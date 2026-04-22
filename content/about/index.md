@@ -1,8 +1,5 @@
 ---
-title: "Özgeçmiş / Hakkımda"
-date: 2026-04-22
-draft: false
-type: "page"
+title: "Hakkımda"
 layout: "page"
 ---
 
