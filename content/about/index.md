@@ -2,6 +2,7 @@
 title: "Özgeçmiş / Hakkımda"
 date: 2026-04-22
 draft: false
+url: "/about/"
 ---
 
 # Muhammet Yusuf Aktaş
@@ -11,22 +12,41 @@ Lisans serüvenimde fizik çalışmalarımın yanı sıra felsefe disiplinine ol
 
 ---
 
-### 🔬 Akademik Çalışmalar ve Projeler
-
-* **[The Unified Event-Action-Metronome (EAM) Framework](/EAM.pdf)**: Kuantum yerçekimindeki zaman problemini çözmek için önerdiğim yeni bir fiziksel çerçeve. ($\tau \equiv S$ kimliği üzerine.)
-* **Spintronik ve İnce Filmler (TÜBİTAK 1001):** Yenilikçi MRAM tasarımları üzerine bursiyer araştırmacı.
-* **Egzotik Parçacıklar (TÜBİTAK 2209-A):** Y Tipi egzotik parçacıkların QCD Sum Rules ile incelenmesi.
+### 🎓 Eğitim Bilgileri
+* **Lisans:** Kocaeli Üniversitesi, Fen-Edebiyat Fakültesi, Fizik Bölümü (Devam Ediyor)
+* **İkinci Üniversite:** İstanbul Üniversitesi (AUZEF), Felsefe Bölümü (Devam Ediyor)
+* **Lise:** Cevizli Anadolu İmam Hatip Lisesi
+* **Diğer Eğitimler:** Ecole 42 (C Programlama Eğitimi)
 
 ---
 
-### 🎓 Eğitim Bilgileri
-* **Lisans:** Kocaeli Üniversitesi, Fizik Bölümü
-* **İkinci Üniversite:** İstanbul Üniversitesi (AUZEF), Felsefe Bölümü
-* **Lise:** Cevizli Anadolu İmam Hatip Lisesi
+### 🔬 Akademik Projeler ve Araştırmalar
+
+#### Lisans Araştırmaları
+* **Spintronik ve İnce Filmler (TÜBİTAK 1001):** "Yenilikçi MRAM Tasarımları İçin Doğrusal Olmayan Antiferromanyetik (Mn3Sn ve Mn3Pt) İnce Filmler ile Spintronik Çalışmaları" projesinde bursiyer araştırmacı (2026 - Günüümüz).
+* **Egzotik Parçacıklar (TÜBİTAK 2209-A):** "Y Tipi Egzotik Parçacıkların Kuantum Kromodinamiği (QCD) Toplam Kuralları ile İncelenmesi" üzerine araştırma projesi yürütücülüğü.
+* **DFT Analizi:** Sakarya Üniversitesi'nden Doç. Dr. Ertuğrul Karaca ile süper iletken sistemlerin teorisi üzerine Yoğunluk Fonksiyonu Teorisi (DFT) analizleri.
+* **Kuantum Teknolojileri:** Gebze Teknik Üniversitesi (GTÜ) Kuantum Teknolojileri Laboratuvarı bünyesinde Kuantum Transdüksiyon alanında çalışmalar.
+
+#### Lise Dönemi (TÜBİTAK 4006)
+* **NURTOPU (Yıldırım Depolama):** Fizik alanında enerji depolama çözümleri üzerine proje (2019).
+* **Turkopoly:** Matematik tabanlı eğitici oyun geliştirme.
+* **Oyuncak Arabayla Basınç Değişimi:** Fen Bilgisi alanında deneysel çalışma.
+
+---
+
+### 🏛️ Felsefe ve Sosyal Çalışmalar
+Fizik eğitimime paralel olarak, Kocaeli Üniversitesi Felsefe Bölüm Başkanı **Prof. Dr. Sinan Özbek**’in lisans, yüksek lisans ve doktora derslerine katılım gösterdim. Presokratik dönemden başlayarak Rönesans'a kadar uzanan süreci tarihsel okumalar ve mantık çerçevesinde analiz etme yetkinliği kazandım.
 
 ---
 
 ### 🗣️ Dil Yetkinlikleri
 * **Türkçe:** Anadil
-* **İngilizce:** B2/C1 (Marmara Üniversitesi SEM Sertifikalı)
-* **Antik Yunanca:** Başlangıç/Orta Seviye
+* **İngilizce:** B2/C1 Seviyesi (Marmara Üniversitesi SEM B1-B2 tüm kurları başarıyla tamamlanmıştır.)
+* **Antik Yunanca:** Başlangıç/Orta Seviye (Etmoloji ve felsefe metinleri üzerine çalışmalar.)
+
+---
+
+### 💻 Teknik Yetkinlikler
+* **Programlama/Yazılım:** C, Python, Mathematica, LaTeX
+* **Simülasyon/Hesaplama:** Quantum Espresso (DFT), LabVIEW (GPIB Kontrol), QCD Sum Rules Hesaplamaları
