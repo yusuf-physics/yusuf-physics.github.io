@@ -14,4 +14,4 @@ Bu çalışmamda, René Descartes'ın felsefi sistemini temel taşlarından ele 
 
 > "Düşüncelerim ve şahsiyeti ufukta tırmanan güneş gibi zihin dünyamı aydınlattı."
 
-👉 **İncelemenin tam metnini (PDF) görüntülemek ve indirmek için tıklayın:** [Descartes İncelemesi (PDF)](/Descartes.pdf)
+👉 **İncelemenin tam metnini (PDF) görüntülemek ve indirmek için tıklayın:** [Descartes İncelemesi (PDF)](/Descartes1.pdf)
