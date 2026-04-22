@@ -1,12 +1,8 @@
-+++
-title = 'About'
-date = 2026-04-22
-draft = false
-+++
 ---
 title: "Özgeçmiş / Hakkımda"
-layout: "about"
-description: "Muhammet Yusuf Aktaş - Akademik Özgeçmiş"
+date: 2026-04-22
+draft: false
+url: "/about/"
 ---
 
 # Muhammet Yusuf Aktaş
