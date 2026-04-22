@@ -1,4 +1,5 @@
 ---
+_build: { list: never }
 title: "About / CV"
 date: 2026-04-22
 draft: false

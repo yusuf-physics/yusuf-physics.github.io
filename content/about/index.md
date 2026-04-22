@@ -1,4 +1,5 @@
 ---
+headless = true
 type: "page"
 title: "Özgeçmiş / Hakkımda"
 date: 2026-04-22
