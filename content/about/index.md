@@ -1,4 +1,5 @@
 ---
+type: "page"
 title: "Özgeçmiş / Hakkımda"
 date: 2026-04-22
 draft: false
@@ -50,3 +51,4 @@ Fizik eğitimime paralel olarak, Kocaeli Üniversitesi Felsefe Bölüm Başkanı
 ### 💻 Teknik Yetkinlikler
 * **Programlama/Yazılım:** C, Python, Mathematica, LaTeX
 * **Simülasyon/Hesaplama:** Quantum Espresso (DFT), LabVIEW (GPIB Kontrol), QCD Sum Rules Hesaplamaları
+
