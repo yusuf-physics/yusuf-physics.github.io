@@ -1,0 +1,66 @@
+{{ define "main" }}
+<section class="hero container">
+  <p class="eyebrow">{{ site.Params.role }}</p>
+  <h1 class="hero-title">{{ site.Params.author }}</h1>
+  {{ with .Params.affiliation }}<p class="hero-affil">{{ . }}</p>{{ end }}
+  {{ with .Params.intro }}<p class="hero-lede">{{ . }}</p>{{ end }}
+  <div class="hero-actions">
+    {{ with site.GetPage "/about" }}<a class="btn btn-primary" href="{{ .RelPermalink }}">{{ i18n "cv" }} {{ partial "icon.html" "arrow" }}</a>{{ end }}
+    <a class="btn" href="mailto:{{ site.Params.email }}">{{ partial "icon.html" "mail" }} {{ i18n "contact" }}</a>
+  </div>
+</section>
+
+{{ with .Params.interests }}
+<section class="section container" aria-labelledby="interests">
+  <h2 class="section-title" id="interests">{{ i18n "researchInterests" }}</h2>
+  <div class="grid-4">
+    {{ range $i, $e := . }}
+    <article class="card">
+      <span class="card-num">{{ printf "%02d" (add $i 1) }}</span>
+      <h3>{{ .title }}</h3>
+      <p>{{ .text }}</p>
+    </article>
+    {{ end }}
+  </div>
+</section>
+{{ end }}
+
+{{ with .Params.work }}
+<section class="section container" aria-labelledby="work">
+  <h2 class="section-title" id="work">{{ i18n "selectedWork" }}</h2>
+  <ul class="work-list">
+    {{ range . }}
+    <li class="work-item">
+      <span class="work-tag">{{ .tag }}</span>
+      <div>
+        <h3>{{ with .link }}<a href="{{ relLangURL . }}">{{ end }}{{ .title }}{{ with .link }}</a>{{ end }}</h3>
+        <p>{{ .meta }}</p>
+      </div>
+    </li>
+    {{ end }}
+  </ul>
+</section>
+{{ end }}
+
+{{ $posts := where site.RegularPages "Section" "posts" }}
+{{ with $posts }}
+<section class="section container" aria-labelledby="writing">
+  <div class="section-head">
+    <h2 class="section-title" id="writing">{{ i18n "recentWriting" }}</h2>
+    {{ with site.GetPage "/posts" }}<a class="link-arrow" href="{{ .RelPermalink }}">{{ i18n "allPosts" }} {{ partial "icon.html" "arrow" }}</a>{{ end }}
+  </div>
+  <ul class="post-list">
+    {{ range first 3 $posts.ByDate.Reverse }}{{ partial "post-item.html" . }}{{ end }}
+  </ul>
+</section>
+{{ end }}
+
+{{ with .Params.quote }}
+<section class="container">
+  <figure class="quote">
+    <blockquote>{{ . }}</blockquote>
+    <figcaption>— {{ $.Params.quoteAuthor }}</figcaption>
+  </figure>
+</section>
+{{ end }}
+{{ end }}
