@@ -1,2 +1,20 @@
 # yusuf-physics.github.io
-Personal Webiste
+
+Muhammet Yusuf Aktaş'ın kişisel akademik web sitesi — [yusuf-physics.github.io](https://yusuf-physics.github.io/)
+
+Hugo ile oluşturulur, harici tema kullanmaz (tüm şablonlar `layouts/` içinde). `main` dalına yapılan her push GitHub Actions ile otomatik yayınlanır.
+
+## Düzenleme rehberi
+
+| Ne değiştirilecek | Dosya |
+|---|---|
+| Ana sayfa (tanıtım, araştırma alanları, seçili çalışmalar, alıntı) | `content/tr/_index.md`, `content/en/_index.md` |
+| Hakkımda / CV | `content/tr/about/index.md`, `content/en/about/index.md` |
+| Yazılar | `content/tr/posts/`, `content/en/posts/` |
+| PDF'ler | `static/` |
+| Menü, e-posta, sosyal bağlantılar | `hugo.toml` |
+| Renkler ve tasarım | `assets/css/main.css` |
+
+Yeni yazı için front matter alanları: `title`, `date`, `summary`, `tags`, `category`, isteğe bağlı `pdf: "/dosya.pdf"`, `pdfPages` ve formül içeriyorsa `math: true`.
+
+Yerelde çalıştırmak için: `hugo server`

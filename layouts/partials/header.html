@@ -1,0 +1,31 @@
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="{{ site.Home.RelPermalink }}" aria-label="{{ i18n "home" }}">
+      <span class="brand-mark" aria-hidden="true">YA</span>
+      <span class="brand-name">{{ site.Params.author }}</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <ul>
+        {{ $current := . }}
+        {{ range site.Menus.main }}
+          {{ $active := or ($current.IsMenuCurrent "main" .) ($current.HasMenuCurrent "main" .) }}
+          {{ $ext := hasPrefix .URL "http" }}
+          <li><a href="{{ .URL }}"{{ if $active }} aria-current="page"{{ end }}{{ if $ext }} target="_blank" rel="noopener"{{ end }}>{{ .Name }}{{ if $ext }}<span class="ext">{{ partial "icon.html" "external" }}</span>{{ end }}</a></li>
+        {{ end }}
+      </ul>
+      <div class="nav-tools">
+        {{ $other := "" }}
+        {{ range site.Languages }}{{ if ne .Lang site.Language.Lang }}{{ $other = . }}{{ end }}{{ end }}
+        {{ with $other }}
+          {{ $href := "" }}
+          {{ range $current.Translations }}{{ if eq .Language.Lang $other.Lang }}{{ $href = .RelPermalink }}{{ end }}{{ end }}
+          {{ if not $href }}{{ range where site.Sites "Language.Lang" $other.Lang }}{{ $href = .Home.RelPermalink }}{{ end }}{{ end }}
+          <a class="lang" href="{{ $href }}" hreflang="{{ .Lang }}" lang="{{ .Lang }}">{{ .LanguageName }}</a>
+        {{ end }}
+        <button class="theme-toggle" type="button" aria-label="{{ i18n "toggleTheme" }}" title="{{ i18n "toggleTheme" }}">
+          <span class="i-sun">{{ partial "icon.html" "sun" }}</span><span class="i-moon">{{ partial "icon.html" "moon" }}</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+</header>

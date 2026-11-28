@@ -1,0 +1,50 @@
+{{ define "main" }}
+{{ $isPost := eq .Section "posts" }}
+<article class="container {{ if .Params.toc }}with-toc{{ else }}narrow{{ end }}">
+  <header class="page-head">
+    {{ if $isPost }}
+    <div class="post-meta">
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_long" }}</time>
+      {{ with .Params.category }}<span class="dot" aria-hidden="true">·</span><span>{{ . }}</span>{{ end }}
+    </div>
+    {{ end }}
+    <h1 class="page-title">{{ .Title }}</h1>
+    {{ with .Params.subtitle }}<p class="page-subtitle">{{ . }}</p>{{ end }}
+    {{ if and $isPost .Summary }}<p class="page-subtitle">{{ .Summary | plainify }}</p>{{ end }}
+    {{ with .GetTerms "tags" }}<ul class="tags">{{ range . }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}</ul>{{ end }}
+  </header>
+
+  <div class="page-body">
+    {{ if .Params.toc }}
+    <aside class="toc" aria-label="{{ i18n "toc" }}">
+      <div class="toc-sticky">
+        <div class="toc-card">{{ .TableOfContents }}</div>
+        <div class="toc-contact">
+          <a class="btn btn-primary btn-block" href="mailto:{{ site.Params.email }}">{{ partial "icon.html" "mail" }} {{ i18n "contact" }}</a>
+        </div>
+      </div>
+    </aside>
+    {{ end }}
+    <div class="prose{{ if .Params.toc }} cv{{ end }}">
+      {{ .Content }}
+      {{ with .Params.pdf }}
+      <a class="pdf-card" href="{{ . }}" target="_blank" rel="noopener">
+        <span class="pdf-icon">{{ partial "icon.html" "file" }}</span>
+        <span class="pdf-text">
+          <strong>{{ i18n "readPdf" }}</strong>
+          <small>{{ path.Base . }}{{ with $.Params.pdfPages }} · {{ . }} {{ i18n "pages" }}{{ end }}</small>
+        </span>
+        <span class="pdf-arrow">{{ partial "icon.html" "arrow" }}</span>
+      </a>
+      {{ end }}
+    </div>
+  </div>
+
+  {{ if $isPost }}
+  <nav class="post-nav">
+    {{ with .PrevInSection }}<a href="{{ .RelPermalink }}"><small>←</small> {{ .Title }}</a>{{ else }}<span></span>{{ end }}
+    {{ with .NextInSection }}<a class="next" href="{{ .RelPermalink }}">{{ .Title }} <small>→</small></a>{{ end }}
+  </nav>
+  {{ end }}
+</article>
+{{ end }}
