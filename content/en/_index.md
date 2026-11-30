@@ -12,6 +12,12 @@ interests:
   - title: "The Problem of Time"
     text: "The Event-Action-Metronome (EAM) framework on the nature of time in quantum gravity."
 work:
+  - tag: "ASELSAN · Defense Industry"
+    title: "Qubit fabrication and calculations at TÜBİTAK UME"
+    meta: "Research scholar · Ongoing"
+  - tag: "ASELSAN · Defense Industry"
+    title: "Quantum radar: resonator fabrication for microwave–optical quantum transduction"
+    meta: "Project role · 6 months · Growth techniques, lithography, characterization"
   - tag: "App · 2026"
     title: "Qur'an app (Kur'ân-ı Kerîm)"
     meta: "The Qur'an in the Turkish Diyanet script, translations and Risale-i Nur notes · Android and web"

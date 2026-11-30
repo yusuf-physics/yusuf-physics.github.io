@@ -4,7 +4,7 @@ subtitle: "Özgeçmiş · Fizik ve Felsefe"
 toc: true
 ---
 
-Kocaeli Üniversitesi Fizik Bölümü'nden mezun oldum. Şu anda Gebze Teknik Üniversitesi'nde fizik yüksek lisansı yapıyor ve TÜBİTAK Ulusal Metroloji Enstitüsü'nde (UME) bursiyer olarak çalışıyorum.
+Kocaeli Üniversitesi Fizik Bölümü'nden mezun oldum. Şu anda Gebze Teknik Üniversitesi'nde fizik yüksek lisansı yapıyorum; TÜBİTAK Ulusal Metroloji Enstitüsü'nde (UME) ise bursiyer olarak, savunma sanayii kapsamındaki bir ASELSAN projesinde kübit (qubit) fabrikasyonu üzerine çalışıyorum.
 
 Lisans serüvenimde, fizik biliminin sunduğu evrensel denklemleri ve hesaplamalı modelleri sadece mekanik bir süreç olarak değil; doğanın temel ontolojisini anlama çabası olarak ele aldım. Bu vizyonla, fizik çalışmalarımdaki teorik derinliği felsefe disipliniyle akademik bir zeminde birleştirdim. 
 
@@ -19,10 +19,14 @@ Bilimsel araştırmalarımı Kuantum Renk Dinamiği (QCD), egzotik hadron spektr
 * **Diğer Eğitimler:** Ecole 42 (C Programlama Eğitimi)
 
 ### Mesleki Deneyim
-* **TÜBİTAK Ulusal Metroloji Enstitüsü (UME) – Bursiyer** *(Devam Ediyor)*
-* **ASELSAN Projesi** *(6 ay)*: TÜBİTAK UME bursiyerliğine başlamadan önce bir ASELSAN projesinde altı ay görev aldım. Bu süreçte büyütme teknikleri, litografi ve karakterizasyon alanlarında uygulamalı deneyim kazandım.
+* **TÜBİTAK Ulusal Metroloji Enstitüsü (UME) – Bursiyer** *(Devam Ediyor)*: Savunma sanayii kapsamındaki bir ASELSAN projesinde kübit fabrikasyonu ve hesaplamaları.
+* **ASELSAN Kuantum Radar Projesi** *(6 ay)*: Savunma sanayii kapsamında, mikrodalga–optik kuantum dönüşümü için rezonatör üretimi; büyütme teknikleri, litografi ve karakterizasyon.
 
 ### Araştırma Deneyimi ve Akademik Projeler
+
+#### Kuantum Teknolojileri – Savunma Sanayii Projeleri (ASELSAN)
+* **Kübit Fabrikasyonu ve Hesaplamaları – TÜBİTAK UME (ASELSAN Projesi, Savunma Sanayii):** TÜBİTAK Ulusal Metroloji Enstitüsü'nde bursiyer olarak, savunma sanayii kapsamında yürütülen bir ASELSAN projesinde kübit (qubit) üretimi üzerine çalışıyorum. Kübitlerin fabrikasyon süreçlerinde görev alıyor; fabrikasyonun yanı sıra kübitlere ilişkin hesaplamaları yürüterek deneysel üretim sürecini ve teorik hesaplamaları birlikte ele alıyorum *(Devam Ediyor)*.
+* **Kuantum Radar – Mikrodalga–Optik Kuantum Dönüşümü (ASELSAN Projesi, Savunma Sanayii):** TÜBİTAK UME bursiyerliğine başlamadan önce, savunma sanayii kapsamındaki bir ASELSAN kuantum radar projesinde altı ay görev aldım. Proje, mikrodalga ve optik fotonlar arasında iki yönlü dönüşümü (mikrodalgadan optiğe ve optikten mikrodalgaya kuantum dönüşümü – *quantum transduction*) hedefliyordu; bu dönüşüm, kuantum radar gibi mikrodalga bandında çalışan kuantum sistemlerin optik teknolojilerle bütünleştirilmesinde kritik bir bileşendir. Bu kapsamda dönüşümde kullanılan rezonatörlerin üretiminde çalıştım ve büyütme teknikleri, litografi ve karakterizasyon alanlarında uygulamalı deneyim kazandım *(6 ay)*.
 
 #### Teorik ve Hesaplamalı Fizik Araştırmaları
 * **Gebze Teknik Üniversitesi (GTÜ) – Manyetizma ve Magneto-İyonik (Magneto-Ionics) Araştırmaları:** Lisans eğitimimin 2. sınıfının bahar yarıyılından itibaren, kendi üniversitemdeki eğitimime ek olarak Gebze Teknik Üniversitesi'nin laboratuvar ve araştırma ekosistemine aktif olarak dahil oldum. Burada **Doç. Dr. Erdem Demirci** danışmanlığında manyetizma ve özellikle **Magneto-İyonik (Magneto-Ionics)** sistemler üzerine ileri düzey araştırmalar yürütmekteyim. Çalışmalarım kapsamında, iyonik hareketliliğin malzemelerin manyetik özellikleri (manyetik anizotropi, spin dinamikleri) üzerindeki dinamik ve tersinir kontrolünü incelemekte; elektrik alan indüklemeli iyon göçünün yeni nesil spintronik ve nöromorfik bilgi işlem aygıtlarındaki potansiyel uygulamalarına dair yoğun bir literatür ve analiz süreci yürütmekteyim. Ayrıca GTÜ Kuantum Teknolojileri Laboratuvarı bünyesinde Kuantum Transdüksiyon alanındaki teorik çalışmalara da katkı sağladım.
@@ -53,7 +57,7 @@ Bilimsel araştırmalarımı Kuantum Renk Dinamiği (QCD), egzotik hadron spektr
 
 **Modelleme, Tasarım ve Laboratuvar**
 * 3D Modelleme: Blender (İleri Seviye), SolidWorks (Orta Seviye)
-* Deneysel Teknikler: Büyütme teknikleri, litografi ve karakterizasyon (uygulamalı deneyim)
+* Deneysel Teknikler: Kübit ve rezonatör fabrikasyonu; büyütme teknikleri, litografi ve karakterizasyon (uygulamalı deneyim)
 * Laboratuvar: LabVIEW (Başlangıç Seviyesi - Gaussmetre vb. cihaz kontrolü)
 * Dokümantasyon ve Web: İleri düzey LaTeX kullanımı ve Hugo mimarisi ile bağımsız web geliştirme.
 

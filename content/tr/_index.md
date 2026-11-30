@@ -12,6 +12,12 @@ interests:
   - title: "Zaman Problemi"
     text: "Kuantum kütleçekimde zamanın doğası üzerine Event-Action-Metronome (EAM) çerçevesi."
 work:
+  - tag: "ASELSAN · Savunma Sanayii"
+    title: "TÜBİTAK UME'de kübit (qubit) fabrikasyonu ve hesaplamaları"
+    meta: "Bursiyer · Devam ediyor"
+  - tag: "ASELSAN · Savunma Sanayii"
+    title: "Kuantum radar: mikrodalga–optik kuantum dönüşümü için rezonatör üretimi"
+    meta: "Proje görevi · 6 ay · Büyütme teknikleri, litografi, karakterizasyon"
   - tag: "Uygulama · 2026"
     title: "Kur'ân-ı Kerîm uygulaması"
     meta: "Diyanet mushafı Türk hattıyla Kur'ân, mealler ve Risale-i Nur haşiyeleri · Android ve web"
