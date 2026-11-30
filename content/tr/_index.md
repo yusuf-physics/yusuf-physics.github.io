@@ -25,6 +25,10 @@ work:
     title: "The Unified Event-Action-Metronome (EAM) Framework"
     meta: "Kuantum kütleçekimde zaman problemine bilgi-temelli bir yaklaşım"
     link: "/posts/eam-framework/"
+  - tag: "Açık kaynak yazılım · 2026"
+    title: "LabSuite: kuantum metroloji laboratuvarı cihaz arayüzü"
+    meta: "67 cihaz, 202 ölçüm/proses · Python, fizik modelleriyle simülasyon"
+    link: "/posts/labsuite/"
 quote: "Ne içindeyim zamanın, ne de büsbütün dışında; yekpare, geniş bir anın parçalanamaz akışında."
 quoteAuthor: "Ahmet Hamdi Tanpınar"
 ---

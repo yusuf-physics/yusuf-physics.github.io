@@ -25,6 +25,10 @@ work:
     title: "The Unified Event-Action-Metronome (EAM) Framework"
     meta: "An informational approach to the problem of time in quantum gravity"
     link: "/posts/eam-framework/"
+  - tag: "Open-source software · 2026"
+    title: "LabSuite: an instrument interface for a quantum metrology lab"
+    meta: "67 instruments, 202 measurements/processes · Python, physics-based simulation"
+    link: "/posts/labsuite/"
 quote: "I am neither inside time nor wholly outside it, but within the indivisible flow of a single, vast moment."
 quoteAuthor: "Ahmet Hamdi Tanpınar"
 ---
