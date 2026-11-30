@@ -4,16 +4,23 @@ subtitle: "Özgeçmiş · Fizik ve Felsefe"
 toc: true
 ---
 
+Kocaeli Üniversitesi Fizik Bölümü'nden mezun oldum. Şu anda Gebze Teknik Üniversitesi'nde fizik yüksek lisansı yapıyor ve TÜBİTAK Ulusal Metroloji Enstitüsü'nde (UME) bursiyer olarak çalışıyorum.
+
 Lisans serüvenimde, fizik biliminin sunduğu evrensel denklemleri ve hesaplamalı modelleri sadece mekanik bir süreç olarak değil; doğanın temel ontolojisini anlama çabası olarak ele aldım. Bu vizyonla, fizik çalışmalarımdaki teorik derinliği felsefe disipliniyle akademik bir zeminde birleştirdim. 
 
 Bilimsel araştırmalarımı Kuantum Renk Dinamiği (QCD), egzotik hadron spektroskopisi, doğrusal olmayan spintronik sistemler, magneto-iyonik (magneto-ionics) ve hesaplamalı yoğun madde fiziği üzerine yoğunlaştırırken; düşünsel arka planımı Antik Yunan felsefesi, bilim felsefesi ve mantık çalışmalarıyla beslemekteyim. Temel amacım, kuantum mekaniği ve genel göreliliğin temellerindeki kavramsal sorunlara (örneğin zaman problemi) hem sıkı bir matematiksel altyapıyla hem de felsefi bir tutarlılıkla yaklaşabilmektir.
 
 ### Eğitim Bilgileri
+* **Yüksek Lisans:** Gebze Teknik Üniversitesi, Fizik Anabilim Dalı *(Devam Ediyor)*
 * **Lisans:** Kocaeli Üniversitesi, Fen-Edebiyat Fakültesi, Fizik Bölümü *(Tamamlandı)*
   * Kuantum ve klasik optik, lazer fiziği, nükleer fizik, akışkanlar mekaniği ve nanofotonik alanlarında kapsamlı teorik altyapı.
 * **Lisans (İkinci Üniversite):** İstanbul Üniversitesi (AUZEF), Felsefe Bölümü *(Devam Ediyor)*
 * **Lise:** Cevizli Anadolu İmam Hatip Lisesi
 * **Diğer Eğitimler:** Ecole 42 (C Programlama Eğitimi)
+
+### Mesleki Deneyim
+* **TÜBİTAK Ulusal Metroloji Enstitüsü (UME) – Bursiyer** *(Devam Ediyor)*
+* **ASELSAN Projesi** *(6 ay)*: TÜBİTAK UME bursiyerliğine başlamadan önce bir ASELSAN projesinde altı ay görev aldım. Bu süreçte büyütme teknikleri, litografi ve karakterizasyon alanlarında uygulamalı deneyim kazandım.
 
 ### Araştırma Deneyimi ve Akademik Projeler
 
@@ -46,6 +53,7 @@ Bilimsel araştırmalarımı Kuantum Renk Dinamiği (QCD), egzotik hadron spektr
 
 **Modelleme, Tasarım ve Laboratuvar**
 * 3D Modelleme: Blender (İleri Seviye), SolidWorks (Orta Seviye)
+* Deneysel Teknikler: Büyütme teknikleri, litografi ve karakterizasyon (uygulamalı deneyim)
 * Laboratuvar: LabVIEW (Başlangıç Seviyesi - Gaussmetre vb. cihaz kontrolü)
 * Dokümantasyon ve Web: İleri düzey LaTeX kullanımı ve Hugo mimarisi ile bağımsız web geliştirme.
 

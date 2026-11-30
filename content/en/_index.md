@@ -1,7 +1,7 @@
 ---
 title: "Muhammet Yusuf Aktaş"
-intro: "I hold a bachelor's degree in physics and am currently studying philosophy at Istanbul University. My research spans Quantum Chromodynamics, spintronics, magneto-ionic systems and computational condensed matter physics; I aim to approach the conceptual problems at the foundations of quantum mechanics and general relativity — above all, the problem of time — with both mathematical rigor and philosophical consistency."
-affiliation: "Kocaeli University, Physics · Gebze Technical University, Magneto-Ionics Research"
+intro: "I graduated in physics from Kocaeli University and am now pursuing a master's in physics at Gebze Technical University while working as a research scholar at TÜBİTAK UME; I also continue my philosophy studies at Istanbul University. My research spans Quantum Chromodynamics, spintronics, magneto-ionic systems and computational condensed matter physics; I aim to approach the conceptual problems at the foundations of quantum mechanics and general relativity — above all, the problem of time — with both mathematical rigor and philosophical consistency."
+affiliation: "Gebze Technical University, M.Sc. Physics · TÜBİTAK UME, Research Scholar"
 interests:
   - title: "Quantum Chromodynamics"
     text: "Exotic hadron spectroscopy via QCD sum rules: X(3940), Y(4008), Tcc(3875)."

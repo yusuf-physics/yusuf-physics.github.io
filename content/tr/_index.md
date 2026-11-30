@@ -1,7 +1,7 @@
 ---
 title: "Muhammet Yusuf Aktaş"
-intro: "Fizik lisans mezunuyum ve İstanbul Üniversitesi'nde felsefe eğitimime devam ediyorum. Kuantum Renk Dinamiği, spintronik, magneto-iyonik sistemler ve hesaplamalı yoğun madde fiziği üzerine çalışıyor; kuantum mekaniği ile genel göreliliğin temellerindeki kavramsal sorunlara — özellikle zaman problemine — hem matematiksel hem felsefi bir titizlikle yaklaşmayı hedefliyorum."
-affiliation: "Kocaeli Üniversitesi, Fizik · Gebze Teknik Üniversitesi, Magneto-İyonik Araştırmaları"
+intro: "Kocaeli Üniversitesi Fizik Bölümü mezunuyum; Gebze Teknik Üniversitesi'nde fizik yüksek lisansı yapıyor, TÜBİTAK UME'de bursiyer olarak çalışıyorum. İstanbul Üniversitesi'nde felsefe eğitimime de devam ediyorum. Kuantum Renk Dinamiği, spintronik, magneto-iyonik sistemler ve hesaplamalı yoğun madde fiziği üzerine çalışıyor; kuantum mekaniği ile genel göreliliğin temellerindeki kavramsal sorunlara — özellikle zaman problemine — hem matematiksel hem felsefi bir titizlikle yaklaşmayı hedefliyorum."
+affiliation: "Gebze Teknik Üniversitesi, Fizik Yüksek Lisans · TÜBİTAK UME, Bursiyer"
 interests:
   - title: "Kuantum Renk Dinamiği"
     text: "QCD toplam kuralları ile egzotik hadron spektroskopisi: X(3940), Y(4008), Tcc(3875)."
