@@ -18,7 +18,7 @@ work:
     link: "/posts/kuran-i-kerim-uygulamasi/"
   - tag: "TÜBİTAK 1001 · 125F020"
     title: "Yenilikçi MRAM tasarımları için doğrusal olmayan antiferromanyetik ince filmlerle spintronik çalışmaları"
-    meta: "Lisansiyer araştırmacı · 2025 – Günümüz"
+    meta: "Lisansiyer araştırmacı · 2025 – 2026"
   - tag: "TÜBİTAK 2209-A"
     title: "Y tipi egzotik parçacıkların QCD toplam kuralları ile incelenmesi"
     meta: "Proje yürütücüsü · Afiş sunumu, Ekim 2025"

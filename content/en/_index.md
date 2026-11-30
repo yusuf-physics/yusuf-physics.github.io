@@ -18,7 +18,7 @@ work:
     link: "/posts/kuran-i-kerim-uygulamasi/"
   - tag: "TÜBİTAK 1001 · 125F020"
     title: "Spintronic studies with nonlinear antiferromagnetic thin films for innovative MRAM designs"
-    meta: "Undergraduate researcher · 2025 – Present"
+    meta: "Undergraduate researcher · 2025 – 2026"
   - tag: "TÜBİTAK 2209-A"
     title: "Investigation of Y-type exotic particles via QCD sum rules"
     meta: "Principal investigator · Poster presentation, October 2025"
