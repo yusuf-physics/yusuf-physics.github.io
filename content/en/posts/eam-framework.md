@@ -9,6 +9,8 @@ pdfPages: 7
 math: true
 ---
 
+> **Note (November 2026):** this is the first draft of the framework. Some of its claims were later revised or turned out to be wrong. For the version with complete proofs and a numerical test, see [Do clocks follow the longest causal chain?](/en/posts/clocks-longest-causal-chain/)
+
 This paper presents the **Event-Action-Metronome (EAM)** framework, a multilayered informational ontology designed to resolve the **problem of time** in quantum gravity.
 
 ### Core layers

@@ -9,6 +9,8 @@ pdfPages: 7
 math: true
 ---
 
+> **Not (Kasım 2026):** Bu, çerçevenin ilk taslağıdır. Buradaki bazı iddialar sonradan gözden geçirildi ya da yanlış çıktı. İspatlı ve sınanmış hâli için: [Saatler en uzun nedensel zinciri mi izler?](/posts/saatler-en-uzun-zincir/)
+
 Bu çalışmada, kuantum kütleçekimdeki **zaman problemini** çözmek amacıyla önerdiğim **Event-Action-Metronome (EAM)** çerçevesini sunuyorum. Model, fiziksel zamanı aksiyon ile özdeşleştirir ($\tau \equiv S$) ve evrenin bilgi işleme yoğunluğundan türeyen **Intrinsic Flux (Fıtri Değişim)** kavramı üzerinden zamanın nasıl ortaya çıktığını tartışır.
 
 ### Temel katmanlar
