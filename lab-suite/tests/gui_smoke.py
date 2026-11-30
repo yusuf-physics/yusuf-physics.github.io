@@ -49,6 +49,23 @@ for ik, mk, name in [("ppms", "rh", "8_ppms_hall"), ("xrd", "xrr", "9_xrr"), ("d
     pump(0.4); shot(name)
     if ws.worker.error: print("ERR", ik, ws.worker.error)
 
+# iç içe döngü: transport R(B) — T ⊃ açı
+from labsuite.core.engine import Step
+w.open_workspace("ppms", "rh"); ws = w.workspace
+base = ws.form.values(); base["points"] = 81
+ws.steps = [Step("loop", "rh", params=base, loop_param="T", loop_values=[2.0, 50.0], loops=[["angle", [90.0, 45.0, 0.0]]])]
+ws._refresh_seq(); ws.run_sequence(); t0 = time.time()
+while ws.busy() and time.time() - t0 < 90: pump(0.1)
+pump(0.4); shot("15_nested_loop"); print("nested runs:", len(ws.plot.runs))
+# 2B haritalar
+for ik, mk, name in [("afm", "image", "16_afm_map"), ("afm", "mfm_image", "17_mfm_map"), ("xrd", "rsm", "18_rsm"), ("raman", "ramanmap", "19_raman_map"),
+                     ("kerr_microscope", "domain_image", "20_kerr_map"), ("optical_microscope", "contrast", "21_optical"), ("rga", "spectrum", "22_rga"),
+                     ("dilution", "jj_switch", "23_jj"), ("transport", "ane_sse", "24_ane")]:
+    w.open_workspace(ik, mk); ws = w.workspace; ws.run_now(); t0 = time.time()
+    while ws.busy() and time.time() - t0 < 120: pump(0.1)
+    pump(0.5); shot(name)
+    if ws.worker.error: print("ERR", ik, ws.worker.error)
+w.show_category("destek"); shot("25_support_category")
 kb = KnowledgeDialog(w, "dilution"); kb.q.setText("Kapitza"); kb.show(); pump(0.5); kb.grab().save(os.path.join(OUT, "13_kb.png")); kb.close()
 dv = DataViewer(c, w)
 import glob

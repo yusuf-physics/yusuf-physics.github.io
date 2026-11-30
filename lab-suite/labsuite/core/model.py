@@ -65,6 +65,11 @@ CATEGORIES: dict[str, dict] = {
         "desc": "Spin kaplama, maske hizalayıcı, Heidelberg lazer yazıcı, "
                 "elektron demeti litografisi (EBL), NanoFrazor.",
     },
+    "destek": {
+        "title": "Vakum, Temiz Oda & Destek",
+        "icon": "🧰",
+        "desc": "RGA, He sızıntı dedektörü, glovebox, partikül sayacı, kritik nokta kurutucu.",
+    },
     "fabrikasyon": {
         "title": "Aşındırma, Proses & Paketleme",
         "icon": "🛠️",

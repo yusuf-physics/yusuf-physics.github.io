@@ -378,6 +378,9 @@ def rh_sweep(key="rh", name="R(B) — magnetodirenç ve Hall", Bmax=9.0, Blimit=
             rS = 0.5 * (ry + ry[::-1])
             hi = np.abs(Bs) > 0.6 * np.max(Bs)
             m, c, r2 = linfit(Bs[hi], rA[hi])
+            if r2 < 0.9 or abs(math.sin(math.radians(p["angle"]))) < 0.05:
+                lines.append(f"Hall eğimi güvenilir değil (R²={r2:.3f}, alan açısı {p['angle']}°): alanın dik bileşeni yok/küçük — n ve µ hesaplanmadı.")
+                m = 0
             if m != 0:
                 t = p["t"] * 1e-9
                 n3 = 1 / (m * ph.e * t) * 1e-6
@@ -579,13 +582,13 @@ def iv_sweep(key="iv", name="I–V karakteristiği", Imax=1e-3, description="Ak�
 # 6) Genel zaman serisi (prosesler: biriktirme, aşındırma, tavlama…)
 # =========================================================================
 def time_process(key, name, description, params, channels, model, duration_key="duration",
-                 dt_key="dt", analyze=None, setup=None, kind="proses", plot_y=None, notes=""):
+                 dt_key="dt", analyze=None, setup=None, kind="proses", plot_y=None, notes="", logy=False):
     def sweep(p):
         n = int(max(p[duration_key] / max(p[dt_key], 1e-6), 2)) + 1
         n = min(n, 20001)
         return np.linspace(0, p[duration_key], n)
     return Measurement(key, name, description, params, Ch("t", "Zaman", "s"), channels, sweep, model,
-                       setup, analyze, plot_y=plot_y, kind=kind, point_delay=0.002, notes=notes)
+                       setup, analyze, plot_y=plot_y, kind=kind, point_delay=0.002, notes=notes, logy=logy)
 
 
 # =========================================================================

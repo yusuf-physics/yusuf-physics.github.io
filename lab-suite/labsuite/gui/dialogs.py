@@ -153,8 +153,21 @@ class DataViewer(QtWidgets.QDialog):
                          for j, k in enumerate(keys)]
                 self.meta.setPlainText("\n".join(f"{k} = {v}" for k, v in meta.items()))
                 self.plot.channels = chans
-                self.plot.set_channels(chans, keys[0], [keys[1]] if len(keys) > 1 else [keys[0]])
-            self.plot.add_run(_R(i + 1, os.path.basename(p), {k: list(v) for k, v in data.items()}))
+                ykey = None
+                try:  # kayıt bir 2B harita mı? (meta veriden ölçüm tanımını bul)
+                    m = registry.get(meta.get("instrument_key", "")).measurement(meta.get("measurement_key", ""))
+                    if m.is_map and m.y.key in data:
+                        ykey = m.y.key
+                except Exception:
+                    pass
+                zk = keys[2] if ykey and len(keys) > 2 else (keys[1] if len(keys) > 1 else keys[0])
+                self.plot.set_channels(chans, keys[0], [zk], ykey=ykey)
+            run = _R(i + 1, os.path.basename(p), {k: list(v) for k, v in data.items()})
+            prm = meta.get("params", {}) if isinstance(meta.get("params"), dict) else {}
+            if self.plot.ykey and "nx" in prm:
+                nx = int(prm["nx"])
+                run.shape = (len(next(iter(data.values()))) // nx, nx)
+            self.plot.add_run(run)
         self.plot.refresh()
 
     def _xy(self):
