@@ -12,6 +12,10 @@ interests:
   - title: "Zaman Problemi"
     text: "Kuantum kütleçekimde zamanın doğası üzerine Event-Action-Metronome (EAM) çerçevesi."
 work:
+  - tag: "Uygulama · 2026"
+    title: "Kur'ân-ı Kerîm uygulaması"
+    meta: "Diyanet mushafı Türk hattıyla Kur'ân, mealler ve Risale-i Nur haşiyeleri · Android ve web"
+    link: "/posts/kuran-i-kerim-uygulamasi/"
   - tag: "TÜBİTAK 1001 · 125F020"
     title: "Yenilikçi MRAM tasarımları için doğrusal olmayan antiferromanyetik ince filmlerle spintronik çalışmaları"
     meta: "Lisansiyer araştırmacı · 2025 – Günümüz"

@@ -12,6 +12,10 @@ interests:
   - title: "The Problem of Time"
     text: "The Event-Action-Metronome (EAM) framework on the nature of time in quantum gravity."
 work:
+  - tag: "App · 2026"
+    title: "Qur'an app (Kur'ân-ı Kerîm)"
+    meta: "The Qur'an in the Turkish Diyanet script, translations and Risale-i Nur notes · Android and web"
+    link: "/posts/kuran-i-kerim-uygulamasi/"
   - tag: "TÜBİTAK 1001 · 125F020"
     title: "Spintronic studies with nonlinear antiferromagnetic thin films for innovative MRAM designs"
     meta: "Undergraduate researcher · 2025 – Present"
