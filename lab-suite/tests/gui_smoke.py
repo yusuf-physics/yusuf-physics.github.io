@@ -65,7 +65,14 @@ for ik, mk, name in [("afm", "image", "16_afm_map"), ("afm", "mfm_image", "17_mf
     while ws.busy() and time.time() - t0 < 120: pump(0.1)
     pump(0.5); shot(name)
     if ws.worker.error: print("ERR", ik, ws.worker.error)
+for ik, mk, name in [("resist_processing", "develop", "26_develop"), ("resist_processing", "strip", "27_strip"), ("oxidation", "barrier", "28_oxidation"),
+                     ("plasma_cleaner", "clean", "29_plasma"), ("vacuum", "pumpdown", "30_vacuum"), ("oscilloscope", "capture", "31_scope")]:
+    w.open_workspace(ik, mk); ws = w.workspace; ws.run_now(); t0 = time.time()
+    while ws.busy() and time.time() - t0 < 120: pump(0.1)
+    pump(0.5); shot(name)
+    if ws.worker.error: print("ERR", ik, ws.worker.error)
 w.show_category("destek"); shot("25_support_category")
+w.show_category("litografi"); shot("32_litho_category")
 kb = KnowledgeDialog(w, "dilution"); kb.q.setText("Kapitza"); kb.show(); pump(0.5); kb.grab().save(os.path.join(OUT, "13_kb.png")); kb.close()
 dv = DataViewer(c, w)
 import glob

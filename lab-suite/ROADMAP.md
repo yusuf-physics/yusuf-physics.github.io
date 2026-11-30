@@ -46,7 +46,21 @@
 34. ✅ Glovebox (O2/H2O, rejenerasyon)
 35. ✅ Temiz oda partikül sayacı (ISO 14644-1)
 
+## F. Temel cihazlar — 2. tur (önem sırasına göre)
+36. ✅ Rezist işleme: HMDS astarı, kaplama sonrası pişirme (soft bake / PEB / hard bake), geliştiriciler, sökücüler (remover)
+37. ✅ Oksidasyon odası: tünel bariyeri için doğal/plazma oksidasyon (AlOx, MgO) + termal SiO2 fırını (Deal–Grove)
+38. ✅ O2 plazma temizleyici (yüzey temizliği, hidrofilikleştirme, hidrofobik geri dönüş)
+39. ✅ Vakum sistemi: pompalar ve vakum ölçerler (pompalama eğrisi, basınç artış testi, ölçer gaz düzeltmesi)
+40. ✅ Sıcaklık kontrolcüsü + akışlı kriyostat (LN2/LHe): PID ayarı, soğuma, termometre kalibrasyonu
+41. ✅ Osiloskop + fonksiyon/sinyal jeneratörü (örnekleme, bant genişliği, FFT)
+42. ✅ RF spektrum analizörü (RBW, gürültü tabanı, harmonikler)
+43. ✅ Gaussmetre / mıknatıs kalibrasyonu (B–I eğrisi, kalıntı alan, homojenlik)
+44. ✅ Temas açısı goniometresi (Young, Owens–Wendt yüzey enerjisi)
+45. ✅ Lazer ışın profilleyici + güç ölçer (bıçak kenarı, M²)
+46. ✅ SEM numune kaplayıcı (Au/Pd, karbon)
+
 ## E. Kalan (en düşük öncelik / sonraki aşama)
+- Soğutma suyu chiller'ı, DI su sistemi, N2/basınçlı hava hatları, hassas terazi (altyapı — ölçüm arayüzü gerektirmez)
 - EBSD, nano-SIMS, APT, Mössbauer, nötron/senkrotron (laboratuvar dışı)
 - Gerçek cihazlarla sürücülerin doğrulanması (cihaz başında yapılmalı)
 - Web/mobil önizleme sürümü

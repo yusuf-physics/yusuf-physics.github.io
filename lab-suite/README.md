@@ -3,7 +3,7 @@
 Temiz odadan dilution fridge'e kadar laboratuvardaki **ölçüm, karakterizasyon, büyütme, litografi ve fabrikasyon**
 cihazları için tek bir Python (PySide6 + matplotlib) masaüstü uygulaması.
 
-- **56 cihaz, 182 ölçüm/proses arayüzü** (bunların 11 tanesi 2B raster harita; liste aşağıda)
+- **67 cihaz, 202 ölçüm/proses arayüzü** (bunların 11 tanesi 2B raster harita; liste aşağıda)
 - Her cihaz için: **fizik ve çalışma ilkesi**, **bileşenlerin görevleri**, **adım adım kullanım kılavuzu**,
   **sorun giderme** (belirti → neden → çözüm), **sınırlar, güvenlik ve bakım**, kaynaklar
 - Şu an **simülasyon modunda** çalışır: veriler gerçek fizik modellerinden üretilir, böylece parametre değiştirdiğinizde
@@ -57,6 +57,7 @@ Windows'ta Python 3.10+ yeterlidir. Linux'ta Qt için `libegl1 libgl1 libxkbcomm
 | ⚡ **Elektron Demeti (E-beam) Buharlaştırıcı** (`ebeam_evap`) | İnce Film Büyütme / Biriktirme | Biriktirme (QCM oran kontrolü, PID) |
 | 🎯 **Elektron Demeti Litografisi (EBL)** (`ebl`) | Litografi | Doz testi + yakınlık etkisi (çift-Gauss PSF); Yakınlık etkisi: ızgara enerji profili; Yazım alanı dikiş (stitching) testi |
 | 🔪 **FIB-SEM (Odaklanmış İyon Demeti)** (`fib`) | Aşındırma, Proses & Paketleme, Yapısal & Kimyasal Karakterizasyon | Frezeleme derinliği – iyon dozu; TEM lameli inceltme (kademeli kV/akım) |
+| 🧲 **Gaussmetre / Mıknatıs Kalibrasyonu** (`gaussmeter`) | Ölçüm, Kalınlık & Yüzey Metrolojisi | Mıknatıs kalibrasyonu: B–I eğrisi (histerezis, doyum); Alan homojenliği (eksen boyunca tarama) |
 | 🧤 **Glovebox (inert atmosfer)** (`glovebox`) | Vakum, Temiz Oda & Destek, Aşındırma, Proses & Paketleme | O2 / H2O izleme ve saflaştırma dinamiği |
 | 🧲 **Hall Etkisi Ölçüm Sistemi (vdP + Hall, sıcaklıklı)** (`hall_system`) | Ölçüm, Kalınlık & Yüzey Metrolojisi | Hall + van der Pauw sıcaklık taraması n(T), µ(T), ρ(T) |
 | 🎈 **He Sızıntı Dedektörü** (`leak_detector`) | Vakum, Temiz Oda & Destek | Püskürtme testi (He sinyali – zaman) |
@@ -66,6 +67,7 @@ Windows'ta Python 3.10+ yeterlidir. Linux'ta Qt için `libegl1 libgl1 libxkbcomm
 | 🔍 **Kerr Mikroskobu (domen görüntüleme)** (`kerr_microscope`) | Ölçüm, Optik & Lazer | Yerel (ROI) histerezis döngüsü; Domen duvarı hızı v(H) — creep yasası; Domen görüntüsü (2B fark görüntüsü) (2B) |
 | 🫧 **Kritik Nokta Kurutucu (CPD)** (`cpd`) | Vakum, Temiz Oda & Destek, Aşındırma, Proses & Paketleme | CPD döngüsü (P–T yolu, faz kontrolü) |
 | 🪡 **Kriyojenik Prob İstasyonu** (`probe_station`) | Ölçüm, Kriyojenik Sistemler | I–V karakteristiği; MOS kapasitans–gerilim (C–V); R(T) — direnç–sıcaklık |
+| 🎯 **Lazer Işın Profilleyici + Güç Ölçer** (`beam_profiler`) | Optik & Lazer, Kalınlık & Yüzey Metrolojisi | Bıçak kenarı (knife-edge) ışın boyutu; Işın kalite faktörü M² (odak boyunca kaustik) |
 | 🔴 **Lazer Kontrolcüleri (diyot akım sürücüsü + TEC)** (`laser`) | Optik & Lazer, Ölçüm | L–I–V karakteristiği; Sıcaklık ayarı ve mod sıçramaları λ(T); TEC PID adım yanıtı; Güç kararlılığı ve Allan sapması; Pound–Drever–Hall (PDH) hata sinyali; Darbe otokorelasyonu (fs lazer) |
 | 〰️ **Lock-in Yükseltici** (`lockin`) | Ölçüm | Frekans tepkisi (Bode) taraması |
 | 🧱 **MBE — Moleküler Demet Epitaksisi** (`mbe`) | İnce Film Büyütme / Biriktirme | Efüzyon hücresi akı kalibrasyonu (BEP–T); Büyütme + RHEED salınımları |
@@ -74,27 +76,36 @@ Windows'ta Python 3.10+ yeterlidir. Linux'ta Qt için `libegl1 libgl1 libxkbcomm
 | ⚡ **Manyetotransport İstasyonu (PHE, AMR, AHE, Hall, SOT)** (`transport`) | Ölçüm | R(T) — direnç–sıcaklık; R(B) — magnetodirenç ve Hall; Açısal magnetotransport (AMR/PHE/SMR); I–V karakteristiği; Harmonik Hall (SOT etkin alanları); Kapı (gate) taraması — alan etkisi; van der Pauw levha direnci (8 konfigürasyon); Anomal Nernst / spin Seebeck gerilimi V(H); Seebeck katsayısı (ΔT taraması); Tek yönlü spin Hall magnetodirenci (USMR); Gerilim gürültü spektrumu (1/f, Hooge, Johnson) |
 | 🖼️ **Maske Hizalayıcı (UV kontakt/yakınlık litografi)** (`mask_aligner`) | Litografi | Kontrast eğrisi (doz testi); Yakınlık baskısı kırınım profili (Fresnel); Çözünürlük – boşluk ilişkisi; Geliştirme süresi testi (çözünme hızı) |
 | 🪶 **NanoFrazor (Termal Tarama Probu Litografisi, t-SPL)** (`nanofrazor`) | Litografi | Derinlik–kuvvet kalibrasyonu (PPA); Gri-ton (3B) yazım profili — kapalı döngü |
+| 🫧 **O2 Plazma Temizleyici** (`plasma_cleaner`) | Aşındırma, Proses & Paketleme, Vakum, Temiz Oda & Destek | Plazma temizlik: temas açısı ve organik kalıntı – süre; Hidrofobik geri dönüş (plazma sonrası bekleme) |
+| 🫁 **Oksidasyon Odası (tünel bariyeri) + Termal Oksidasyon Fırını** (`oxidation`) | İnce Film Büyütme / Biriktirme, Aşındırma, Proses & Paketleme | Tünel bariyeri oksidasyonu: maruziyet (p·t) – kalınlık, RA, Jc; Termal SiO2 büyütme (Deal–Grove, kuru/ıslak) |
 | 🔎 **Optik Mikroskop (parlak/karanlık alan, DIC, 2B malzeme)** (`optical_microscope`) | Yapısal & Kimyasal Karakterizasyon, Optik & Lazer | 2B malzeme optik kontrastı C(λ); Kontrast – katman sayısı (kalibrasyon) |
 | 🔭 **Optik Profilometre (beyaz ışık interferometresi)** (`optical_profiler`) | Kalınlık & Yüzey Metrolojisi | Beyaz ışık korelogramı (tek piksel z-taraması); Yüzey profili + basamak yüksekliği + pürüzlülük |
+| 📺 **Osiloskop + Fonksiyon/Sinyal Jeneratörü** (`oscilloscope`) | Ölçüm | Dalga biçimi yakalama + FFT (fonksiyon jeneratörü kaynaklı) |
 | ☁️ **PECVD — Plazma Destekli Kimyasal Buhar Biriktirme** (`pecvd`) | İnce Film Büyütme / Biriktirme, Aşındırma, Proses & Paketleme | Biriktirme (SiO2 / SiNx) |
 | 💥 **PLD — Darbeli Lazer Biriktirme** (`pld`) | İnce Film Büyütme / Biriktirme | Biriktirme + RHEED (darbe-darbe); Ablasyon eşiği: derinlik/darbe – akı |
 | 🧊 **PPMS (Quantum Design) — ETO, VSM, ACMS, Isı Sığası, Tork** (`ppms`) | Ölçüm, Kriyojenik Sistemler | R(T) — direnç–sıcaklık; R(B) — magnetodirenç ve Hall; Açısal magnetotransport (AMR/PHE/SMR); VSM M–H döngüsü; M(T) — ZFC / FC / Curie–Weiss; AC alınganlık χ'(T), χ''(T); Isı sığası C(T) (relaksasyon); Tork magnetometrisi τ(θ); I–V karakteristiği; Termal transport (TTO): κ(T), S(T), ρ(T), ZT; He-3 opsiyonu: R(T) 0.35–10 K |
 | 💨 **Plazma Asher / Descum** (`asher`) | Aşındırma, Proses & Paketleme | Rezist kaldırma (O2 plazma) + OES bitiş noktası |
 | 📉 **Profilometre (stilus, genel — KLA Tencor / Alpha-Step)** (`profilometer`) | Kalınlık & Yüzey Metrolojisi | Basamak yüksekliği / çukur derinliği (P-7); Film gerilmesi (Stoney, wafer eğriliği) (P-7) |
+| 📶 **RF Spektrum Analizörü** (`spectrum_analyzer`) | Ölçüm | Spektrum: taşıyıcı, harmonikler, faz gürültüsü, gürültü tabanı |
 | ⚗️ **RGA (Artık Gaz Analizörü)** (`rga`) | Vakum, Temiz Oda & Destek | Kütle spektrumu (analog tarama) + teşhis |
 | 🔥 **RIE / ICP-RIE Plazma Aşındırma (+ O₂ plazma asher)** (`rie`) | Aşındırma, Proses & Paketleme | Aşındırma + lazer interferometrik bitiş noktası; Oran ve seçicilik – RF gücü |
 | 🌡️ **RTA / Tavlama Fırını (alan altında tavlama dahil)** (`rta`) | Aşındırma, Proses & Paketleme | Tavlama profili (rampa–bekleme–soğuma) + difüzyon uzunluğu |
 | 🌈 **Raman / PL Mikro-Spektroskopi** (`raman`) | Optik & Lazer, Yapısal & Kimyasal Karakterizasyon | Raman spektrumu (Stokes + anti-Stokes); Sıcaklığa bağlı PL: Varshni ve termal söndürme; Raman haritası (grafen: G, 2D, D, Si) (2B); PL haritası (2B, oda sıcaklığı) (2B) |
+| 🧴 **Rezist İşleme: HMDS, Pişirme, Geliştirme, Sökme** (`resist_processing`) | Litografi, Aşındırma, Proses & Paketleme | HMDS astarı: temas açısı – süre; Pişirme (soft bake / PEB / hard bake): çözücü ve PAC; Geliştirme (developer seçimi, sıcaklık, derişim); Rezist sökme (remover) — sökücü, sıcaklık, sertleşme |
 | 🔬 **SEM / EDX (Taramalı Elektron Mikroskobu)** (`sem`) | Yapısal & Kimyasal Karakterizasyon | EDX spektrumu; Etkileşim hacmi ve kV seçimi; SEM görüntüsü (SE/BSE) + EDX element haritası (2B) |
+| 🪙 **SEM Numune Kaplayıcı (sputter coater / karbon kaplayıcı)** (`sem_coater`) | Yapısal & Kimyasal Karakterizasyon, İnce Film Büyütme / Biriktirme | İletken kaplama (Au/Pd, Pt, Cr, C): kalınlık – süre |
 | 🌀 **SQUID Magnetometre (MPMS3)** (`mpms`) | Ölçüm, Kriyojenik Sistemler | M–H (DC/VSM modu); M(T) — ZFC / FC / Curie–Weiss; AC alınganlık χ'(T), χ''(T) |
 | 🌊 **ST-FMR / Spin Pompalama İstasyonu** (`stfmr`) | Ölçüm | ST-FMR: karışım gerilimi Vmix(H) |
 | 🌗 **Spektroskopik Elipsometre** (`ellipsometer`) | Kalınlık & Yüzey Metrolojisi, Optik & Lazer | Spektroskopik Ψ, Δ + otomatik kalınlık fiti; Değişken açılı ölçüm (VASE) Ψ(θ), Δ(θ) |
 | 💿 **Spin Kaplayıcı + Hotplate** (`spincoater`) | Litografi | Kalınlık – dönüş hızı eğrisi; Spin profili ve incelme dinamiği (Emslie–Bonner–Peck) |
+| 🌡️ **Sıcaklık Kontrolcüsü + Akışlı Kriyostat (LN2/LHe)** (`temp_controller`) | Kriyojenik Sistemler, Ölçüm | Kriyojenik PID adım yanıtı (zone ayarı); Termometre kalibrasyon eğrisi R(T) ve duyarlılık |
 | 🔭 **TEM / STEM (geçirimli elektron mikroskobu)** (`tem`) | Yapısal & Kimyasal Karakterizasyon | SAED halka deseni (polikristal kırınım); EELS spektrumu (sıfır kayıp, plazmon, çekirdek kenarı) |
+| 💧 **Temas Açısı Goniometresi** (`contact_angle`) | Yapısal & Kimyasal Karakterizasyon, Kalınlık & Yüzey Metrolojisi | Temas açısı (çok sıvılı) → yüzey enerjisi (Owens–Wendt) |
 | 🌫️ **Temiz Oda Partikül Sayacı** (`particle_counter`) | Vakum, Temiz Oda & Destek | Kümülatif partikül sayımı – boyut (ISO 14644-1) |
 | 🔥 **Termal (Direnç) Buharlaştırıcı** (`thermal_evap`) | İnce Film Büyütme / Biriktirme | Biriktirme (QCM oran kontrolü, PID) |
 | 🌈 **UV-Vis-NIR Spektrofotometre ve FTIR** (`uvvis_ftir`) | Optik & Lazer, Yapısal & Kimyasal Karakterizasyon | Geçirgenlik/soğurma spektrumu + Tauc analizi; FTIR soğurma spektrumu |
 | 🧭 **VSM — Titreşimli Numune Magnetometresi (oda T + düşük T + fırın)** (`vsm`) | Ölçüm, Kriyojenik Sistemler | M–H histerezis döngüsü; M(T) — ZFC / FC / Curie–Weiss; FORC (birinci dereceden dönüş eğrileri); Açısal remanans (vektör VSM); IRM / DCD remanans eğrileri ve Henkel (ΔM) grafiği |
+| 🌀 **Vakum Sistemi: Pompalar ve Vakum Ölçerler** (`vacuum`) | Vakum, Temiz Oda & Destek | Pompalama eğrisi (atmosferden UHV'ye) + ölçer okumaları; Basınç artış testi (rate-of-rise): sızıntı mı gaz çıkışı mı? |
 | 📡 **Vektör Ağ Analizörü (VNA) — S-parametre, rezonatör, FMR** (`vna`) | Ölçüm, Kriyojenik Sistemler | S-parametre taraması (iletim hattı / DUT); Süperiletken rezonatör (çentik) — Q_i, Q_c, TLS; VNA-FMR: alan taraması (sabit f); VNA-FMR: Kittel & sönüm taraması (f–H_r, ΔH); Zaman alanı reflektometri (TDR); VNA-FMR: frekans taraması (sabit alan) |
 | 🧵 **Wire Bonder (kama/top bağ)** (`wirebonder`) | Aşındırma, Proses & Paketleme | Bağ parametre taraması + çekme (pull) testi |
 | ⚛️ **XPS — X-ışını Fotoelektron Spektroskopisi** (`xps`) | Yapısal & Kimyasal Karakterizasyon | XPS spektrumu (genel tarama / yüksek çözünürlük); Derinlik profili (Ar⁺ aşındırma + XPS); Açı çözümlü XPS (ARXPS): üst katman kalınlığı; UPS: iş fonksiyonu ve değerlik bandı |
@@ -136,11 +147,13 @@ lab-suite/
 │   │   ├── maps_2d.py          # 2B haritalar (registry.extend ile mevcut cihazlara eklenir)
 │   │   ├── extra_measurements.py  # mevcut cihazlara eklenen ölçümler (ROADMAP C10–C22)
 │   │   ├── new_instruments.py  # optik mikroskop, Hall sistemi, UV-Vis/FTIR, FIB, TEM, transfer, ıslak kimya, RGA…
+│   │   ├── resist_ox_plasma.py # rezist işleme (HMDS, pişirme, geliştirici, sökücü), oksidasyon odası, O2 plazma temizleyici
+│   │   ├── basic_instruments.py # vakum, sıcaklık kontrolcüsü, osiloskop, spektrum analizörü, gaussmetre, temas açısı, ışın profilleyici, SEM kaplayıcı
 │   │   └── _template.py        # YENİ CİHAZ ŞABLONU
 │   ├── gui/                    # PySide6 arayüzü (sayfalar, çalışma alanı, diyaloglar, tema)
 │   └── drivers/                # gerçek donanım şablonları (PyVISA: Keithley, SR830, LakeShore, Kepco…)
 ├── ROADMAP.md                  # eksiklerin önem sırası ve durumu
-└── tests/                      # tüm ölçümler + 1588 sınır-değer varyantı + GUI duman testi
+└── tests/                      # tüm ölçümler + 1689 sınır-değer varyantı + GUI duman testi
 ```
 
 ## Komut satırı
@@ -172,7 +185,7 @@ GUI, dizi editörü, kayıt ve grafik hiç değişmez. Örnekler: `labsuite/driv
 
 ```bash
 python tests/test_all_measurements.py     # her ölçüm + otomatik analiz
-python tests/test_fuzz.py                 # tüm seçenekler ve sınır değerler (1588 varyant)
+python tests/test_fuzz.py                 # tüm seçenekler ve sınır değerler (1689 varyant)
 QT_QPA_PLATFORM=offscreen python tests/gui_smoke.py   # GUI gezinme + ölçüm + ekran görüntüleri
 ```
 
