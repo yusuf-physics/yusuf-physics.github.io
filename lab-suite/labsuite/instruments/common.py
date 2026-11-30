@@ -586,3 +586,53 @@ def time_process(key, name, description, params, channels, model, duration_key="
         return np.linspace(0, p[duration_key], n)
     return Measurement(key, name, description, params, Ch("t", "Zaman", "s"), channels, sweep, model,
                        setup, analyze, plot_y=plot_y, kind=kind, point_delay=0.002, notes=notes)
+
+
+# =========================================================================
+# 7) 2B raster harita fabrikası
+# =========================================================================
+def p_raster(x_len=10.0, y_len=10.0, n=64, unit="µm", group="Tarama"):
+    return [P("x0", "X başlangıç", 0.0, unit, group=group), P("x1", "X bitiş", float(x_len), unit, group=group),
+            P("nx", "X piksel sayısı", n, "", min=4, max=1024, group=group),
+            P("y0", "Y başlangıç", 0.0, unit, group=group), P("y1", "Y bitiş", float(y_len), unit, group=group),
+            P("ny", "Y piksel (satır) sayısı", n, "", min=2, max=1024, group=group,
+              tip="Toplam nokta = nx × ny. Hızlı önizleme için 32×32 ile başlayın.")]
+
+
+def raster(key, name, description, params, x, y, channels, model, analyze=None, setup=None, plot_y=None, kind="ölçüm", notes=""):
+    """x hızlı (satır içi), y yavaş (satır) tarama ekseni olan 2B ölçüm. model(x, p, ctx) içinde y = ctx['y']."""
+    return Measurement(key, name, description, params, x, channels,
+                       lambda p: np.linspace(p["x0"], p["x1"], int(p["nx"])), model, setup, analyze,
+                       plot_y=plot_y, kind=kind, point_delay=0.0003, notes=notes, y=y,
+                       sweep_y=lambda p: np.linspace(p["y0"], p["y1"], int(p["ny"])))
+
+
+def grid(d, p, key):
+    """Kaydedilen raster kanalını (ny, nx) diziye çevirir (eksik satırlar atılır)."""
+    nx = int(p["nx"])
+    z = np.asarray(d[key], float)
+    ny = len(z) // nx
+    return z[: ny * nx].reshape(ny, nx)
+
+
+def plane_level(Z):
+    ny, nx = Z.shape
+    yy, xx = np.mgrid[0:ny, 0:nx]
+    A = np.column_stack([xx.ravel(), yy.ravel(), np.ones(Z.size)])
+    c, *_ = np.linalg.lstsq(A, Z.ravel(), rcond=None)
+    return Z - (A @ c).reshape(Z.shape), c
+
+
+def radial_period(Z, pixel):
+    """Görüntünün radyal ortalamalı güç spektrumundan baskın periyot."""
+    F = np.abs(np.fft.fftshift(np.fft.fft2(Z - Z.mean()))) ** 2
+    ny, nx = Z.shape
+    ky, kx = np.mgrid[-ny // 2:ny - ny // 2, -nx // 2:nx - nx // 2]
+    k = np.hypot(kx / nx, ky / ny)
+    bins = np.linspace(0, 0.5, 60)
+    idx = np.digitize(k.ravel(), bins)
+    prof = np.array([F.ravel()[idx == i].mean() if np.any(idx == i) else 0 for i in range(1, len(bins))])
+    prof[:2] = 0
+    kk = 0.5 * (bins[1:] + bins[:-1])
+    j = int(np.argmax(prof))
+    return pixel / kk[j] if kk[j] > 0 else float("nan")

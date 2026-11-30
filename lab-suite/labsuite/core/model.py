@@ -161,6 +161,12 @@ class Measurement:
     point_delay: float = 0.004                   # simülasyonda nokta başı bekleme (s)
     notes: str = ""                              # ölçüme özel ipuçları (markdown)
     logy: bool = False                           # varsayılan logaritmik y ekseni (XRR, XRD…)
+    y: Optional[Ch] = None                       # 2B harita: ikinci (yavaş) tarama ekseni
+    sweep_y: Optional[Callable[[dict], np.ndarray]] = None
+
+    @property
+    def is_map(self) -> bool:
+        return self.y is not None and self.sweep_y is not None
 
     def defaults(self) -> dict:
         return {p.key: p.default for p in self.params}
@@ -172,7 +178,11 @@ class Measurement:
         return None
 
     def all_channels(self) -> list[Ch]:
-        return [self.x] + list(self.channels)
+        return [self.x] + ([self.y] if self.y is not None else []) + list(self.channels)
+
+    def npoints(self, p: dict) -> int:
+        n = len(self.sweep(p))
+        return n * len(self.sweep_y(p)) if self.is_map else n
 
 
 # --------------------------------------------------------------------------

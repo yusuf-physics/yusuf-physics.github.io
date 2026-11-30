@@ -37,6 +37,9 @@ class Driver:
     def set_x(self, value: float) -> None:
         raise NotImplementedError
 
+    def set_y(self, value: float) -> None:      # 2B haritalarda yavaş eksen (satır)
+        pass
+
     def read(self) -> dict:
         raise NotImplementedError
 
@@ -70,6 +73,11 @@ class SimulatedDriver(Driver):
         if prev is not None and value != prev:
             self.ctx["dir"] = 1 if value > prev else -1
         self._x = float(value)
+
+    def set_y(self, value):
+        self.ctx["y"] = float(value)
+        self.ctx["row"] = self.ctx.get("row", -1) + 1
+        self.ctx["x_prev"] = None
 
     def read(self):
         out = self.m.model(self._x, self.p, self.ctx)

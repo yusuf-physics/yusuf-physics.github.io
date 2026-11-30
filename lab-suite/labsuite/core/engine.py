@@ -16,6 +16,7 @@ satırı (cli.py) doğrudan çağırır. Olaylar callback'lerle bildirilir.
 """
 from __future__ import annotations
 
+import itertools
 import time
 from dataclasses import dataclass, field, asdict
 from typing import Callable, Optional
@@ -46,6 +47,19 @@ class Step:
     seconds: float = 0.0
     text: str = ""
     enabled: bool = True
+    loops: list = field(default_factory=list)   # iç içe döngüler: [[parametre, [değerler]], ...] (loop_param'ın içinde)
+
+    def all_loops(self):
+        return [(self.loop_param, list(self.loop_values))] + [(k, list(v)) for k, v in self.loops]
+
+    def combos(self):
+        """(parametre sözlüğü, etiket) listesi — ilk döngü en dışta."""
+        loops = self.all_loops()
+        out = []
+        for vals in itertools.product(*[v for _, v in loops]):
+            d = {k: v for (k, _), v in zip(loops, vals)}
+            out.append((d, ", ".join(f"{k}={v}" for k, v in d.items())))
+        return out
 
     def describe(self, inst: Optional[Instrument] = None) -> str:
         mname = self.measurement
@@ -57,9 +71,12 @@ class Step:
         if self.type == "measure":
             return f"▶ {mname}"
         if self.type == "loop":
-            vals = ", ".join(f"{v:g}" if isinstance(v, (int, float)) else str(v) for v in self.loop_values[:8])
-            more = " …" if len(self.loop_values) > 8 else ""
-            return f"⟳ {mname}  |  {self.loop_param} ∈ [{vals}{more}]  ({len(self.loop_values)} koşu)"
+            parts = []
+            for k, vs in self.all_loops():
+                vals = ", ".join(f"{v:g}" if isinstance(v, (int, float)) and not isinstance(v, bool) else str(v) for v in vs[:6])
+                parts.append(f"{k} ∈ [{vals}{' …' if len(vs) > 6 else ''}]")
+            n = len(self.combos())
+            return f"⟳ {mname}  |  " + "  ⊃  ".join(parts) + f"  ({n} koşu)"
         if self.type == "set":
             return "⚙ Ayarla: " + ", ".join(f"{k}={v}" for k, v in self.env.items())
         if self.type == "wait":
@@ -71,7 +88,8 @@ class Step:
 
     @staticmethod
     def from_dict(d):
-        return Step(**d)
+        known = {f for f in Step.__dataclass_fields__}
+        return Step(**{k: v for k, v in d.items() if k in known})
 
 
 @dataclass
@@ -83,6 +101,7 @@ class RunInfo:
     data: dict = field(default_factory=dict)   # kanal -> liste
     path: str = ""
     analysis: str = ""
+    shape: tuple = ()                           # 2B haritalarda (ny, nx)
 
 
 class SequenceRunner:
@@ -132,10 +151,8 @@ class SequenceRunner:
                 if st.type == "measure":
                     plan.append((m, base, ""))
                 else:
-                    for v in st.loop_values:
-                        p = dict(base)
-                        p[st.loop_param] = v
-                        plan.append((m, p, f"{st.loop_param}={v}"))
+                    for d, tag in st.combos():
+                        plan.append((m, {**base, **d}, tag))
         return plan
 
     def validate(self) -> list[str]:
@@ -151,7 +168,7 @@ class SequenceRunner:
     # ---- çalıştır ----------------------------------------------------------
     def run(self):
         plan = self._plan()
-        total = sum(len(m.sweep(p)) for m, p, _ in plan) or 1
+        total = sum(m.npoints(p) for m, p, _ in plan) or 1
         done = 0
         t0 = time.time()
         self.on_log(f"Dizi başladı: {self.inst.name} — {len(plan)} koşu, {total} nokta"
@@ -179,7 +196,7 @@ class SequenceRunner:
                     base = {**m.defaults(), **st.params}
                     base.update({k: v for k, v in self.env.items() if m.param(k)})
                     jobs = ([(base, "")] if st.type == "measure" else
-                            [({**base, st.loop_param: v}, f"{st.loop_param}={v}") for v in st.loop_values])
+                            [({**base, **d}, tag) for d, tag in st.combos()])
                     for p, tag in jobs:
                         if self._stop:
                             break
@@ -196,6 +213,7 @@ class SequenceRunner:
             p[prm.key] = prm.validate(p[prm.key])
         self.run_counter += 1
         xs = np.asarray(m.sweep(p), dtype=float)
+        ys = np.asarray(m.sweep_y(p), dtype=float) if m.is_map else np.array([np.nan])
         label = f"#{self.run_counter} {m.name}" + (f" [{tag}]" if tag else "")
         run = RunInfo(self.run_counter, label, m, p, {c.key: [] for c in m.all_channels()})
         writer = None
@@ -208,28 +226,35 @@ class SequenceRunner:
             writer = RunWriter(self.save.get("folder", "data"), self.save.get("sample", ""),
                                self.inst.key, m.key, m.all_channels(), meta, suffix=tag)
             run.path = writer.path_csv
-        self.on_log(f"Başladı {label}: {len(xs)} nokta" + (f" → {run.path}" if run.path else ""))
+        if m.is_map:
+            run.shape = (len(ys), len(xs))
+        self.on_log(f"Başladı {label}: {len(xs) * len(ys)} nokta" + (f" ({len(ys)}×{len(xs)} harita)" if m.is_map else "") + (f" → {run.path}" if run.path else ""))
         self.on_run_start(run)
         driver.configure(m, p)
         delay = m.point_delay / max(self.speed, 1e-3)
         try:
-            for x in xs:
-                self._wait_pause()
+            for yv in ys:
                 if self._stop:
                     break
-                driver.set_x(x)
-                vals = driver.read()
-                row = {m.x.key: float(x), **vals}
-                for k, v in row.items():
-                    if k in run.data:
-                        run.data[k].append(v)
-                if writer:
-                    writer.write(row)
-                self.on_point(run, row)
-                done += 1
-                self.on_progress(done / total)
-                if self.simulate and delay > 0:
-                    time.sleep(delay)
+                if m.is_map:
+                    driver.set_y(yv)
+                for x in xs:
+                    self._wait_pause()
+                    if self._stop:
+                        break
+                    driver.set_x(x)
+                    vals = driver.read()
+                    row = {m.x.key: float(x), **({m.y.key: float(yv)} if m.is_map else {}), **vals}
+                    for k, v in row.items():
+                        if k in run.data:
+                            run.data[k].append(v)
+                    if writer:
+                        writer.write(row)
+                    self.on_point(run, row)
+                    done += 1
+                    self.on_progress(done / total)
+                    if self.simulate and delay > 0:
+                        time.sleep(delay)
         finally:
             if m.analyze:
                 try:

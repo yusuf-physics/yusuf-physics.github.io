@@ -219,6 +219,13 @@ class PlotPanel(QtWidgets.QWidget):
         self.points = QtWidgets.QCheckBox("noktalar")
         self.onlylast = QtWidgets.QCheckBox("yalnız son koşu")
         self.legend = QtWidgets.QCheckBox("lejant")
+        self.mapmode = QtWidgets.QCheckBox("2B harita")
+        self.mapmode.setToolTip("Raster ölçümlerde Y1 kanalını (x, y) üzerinde ısı haritası olarak çizer.")
+        self.cmap = QtWidgets.QComboBox()
+        self.cmap.addItems(["viridis", "inferno", "magma", "cividis", "RdBu_r", "gray"])
+        self.ykey = None
+        self.mapmode.toggled.connect(self.refresh)
+        self.cmap.currentIndexChanged.connect(self.refresh)
         for w in (self.cx, self.cy1, self.cy2):
             w.currentIndexChanged.connect(self.refresh)
         for w in (self.logx, self.logy, self.points, self.onlylast, self.legend):
@@ -228,7 +235,7 @@ class PlotPanel(QtWidgets.QWidget):
             bar.addWidget(QtWidgets.QLabel(lab))
             bar.addWidget(w, 1)
         bar2 = QtWidgets.QHBoxLayout()
-        for w in (self.logx, self.logy, self.points, self.onlylast, self.legend):
+        for w in (self.logx, self.logy, self.points, self.onlylast, self.legend, self.mapmode, self.cmap):
             bar2.addWidget(w)
         bar2.addStretch(1)
         self.btn_clear = QtWidgets.QPushButton("Grafiği temizle")
@@ -268,8 +275,14 @@ class PlotPanel(QtWidgets.QWidget):
         ax.title.set_color(c["text"])
         ax.grid(True, color=c["grid"], lw=0.6, alpha=0.7)
 
-    def set_channels(self, chans: list[Ch], xkey: str, ykeys: list[str] | None, logy=False):
+    def set_channels(self, chans: list[Ch], xkey: str, ykeys: list[str] | None, logy=False, ykey=None):
         self.channels = chans
+        self.ykey = ykey
+        self.mapmode.blockSignals(True)
+        self.mapmode.setEnabled(ykey is not None)
+        self.cmap.setEnabled(ykey is not None)
+        self.mapmode.setChecked(ykey is not None)
+        self.mapmode.blockSignals(False)
         for w in (self.cx, self.cy1, self.cy2):
             w.blockSignals(True)
             w.clear()
@@ -321,6 +334,10 @@ class PlotPanel(QtWidgets.QWidget):
         self.ax2 = None
         xk, y1, y2 = self.cx.currentData(), self.cy1.currentData(), self.cy2.currentData()
         chmap = {c.key: c for c in self.channels}
+        if self.mapmode.isChecked() and self.ykey and y1 and self._visible():
+            self._draw_map(self._visible()[-1][1], y1, chmap)
+            self.canvas.draw_idle()
+            return
         if xk and y1:
             marker = "o" if self.points.isChecked() else None
             for idx, run in self._visible():
@@ -363,6 +380,38 @@ class PlotPanel(QtWidgets.QWidget):
                     t.set_color(self.c["text"])
         self.canvas.draw_idle()
 
+    def _draw_map(self, run, zk, chmap):
+        """Raster veriyi (ny × nx) ısı haritası olarak çizer; ölçüm sürerken dolmamış satırlar boş kalır."""
+        xkey = self.channels[0].key
+        x = np.asarray(run.data[xkey], float)
+        y = np.asarray(run.data[self.ykey], float)
+        z = np.asarray(run.data[zk], float)
+        n = min(len(x), len(y), len(z))
+        if n == 0:
+            return
+        if len(getattr(run, "shape", ()) or ()) == 2:
+            ny, nx = run.shape
+        else:
+            ch = np.where(np.diff(y[:n]) != 0)[0]
+            nx = int(ch[0] + 1) if len(ch) else n
+            ny = int(np.ceil(n / nx))
+        Z = np.full(ny * nx, np.nan)
+        Z[:n] = z[:n]
+        Z = Z.reshape(ny, nx)
+        rows = y[:n:nx]
+        dy = rows[1] - rows[0] if len(rows) > 1 else 1.0
+        y0, y1 = rows[0], rows[0] + dy * (ny - 1)
+        x0, x1 = x[0], x[min(nx, n) - 1]
+        im = self.ax.imshow(Z, origin="lower", aspect="auto", cmap=self.cmap.currentText(), interpolation="nearest",
+                            extent=[min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1)])
+        cb = self.fig.colorbar(im, ax=self.ax)
+        cb.set_label(chmap[zk].title if zk in chmap else zk, color=self.c["text"])
+        cb.ax.tick_params(colors=self.c["text"])
+        self.ax.set_xlabel(chmap[xkey].title if xkey in chmap else xkey)
+        self.ax.set_ylabel(chmap[self.ykey].title if self.ykey in chmap else self.ykey)
+        self.ax.grid(False)
+        self.ax.set_title(run.label, fontsize=9, color=self.c["text"])
+
     def save_png(self, path):
         self.fig.savefig(path, dpi=200, facecolor=self.fig.get_facecolor())
 
@@ -373,9 +422,9 @@ class PlotPanel(QtWidgets.QWidget):
 class LoopDialog(QtWidgets.QDialog):
     """Parametre döngüsü: bir parametreyi değer listesi üzerinde tarar."""
 
-    def __init__(self, m: Measurement, parent=None):
+    def __init__(self, m: Measurement, parent=None, level: int = 1):
         super().__init__(parent)
-        self.setWindowTitle("Parametre döngüsü ekle")
+        self.setWindowTitle("Parametre döngüsü ekle" + (f" — {level}. seviye (iç döngü)" if level > 1 else " — dış döngü"))
         self.m = m
         lay = QtWidgets.QFormLayout(self)
         self.cp = QtWidgets.QComboBox()

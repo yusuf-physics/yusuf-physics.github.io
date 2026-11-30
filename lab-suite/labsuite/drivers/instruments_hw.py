@@ -138,3 +138,26 @@ class KepcoBOP(VisaInstrument):
         for k in range(1, n + 1):
             self.write(f"CURR {current_now + (I - current_now) * k / n:.5f}")
             time.sleep(0.05)
+
+
+class LakeShore425(VisaInstrument):
+    """Lake Shore 425 gaussmetre (Hall probu)."""
+
+    def field(self):
+        return float(self.query("RDGFIELD?"))
+
+    def units(self, u="G"):
+        self.write(f"UNIT {dict(G=1, T=2, Oe=3, Am=4)[u]}")
+
+    def zero_probe(self):
+        """Probu sıfır alan odasına koyduktan sonra çağırın."""
+        self.write("ZCLEAR")
+        self.write("ZPROBE")
+
+
+class SR860(SR830):
+    """SR860: SR830 komutlarının çoğu uyumlu; zaman sabiti doğrudan saniye olarak da verilebilir."""
+
+    def set_tc(self, tc_s):
+        self.write(f"OFLT {tc_s}")
+        return tc_s

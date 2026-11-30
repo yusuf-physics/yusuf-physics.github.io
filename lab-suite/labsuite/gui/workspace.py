@@ -275,7 +275,7 @@ class Workspace(QtWidgets.QWidget):
         m = self.meas()
         self.mdesc.setText(m.description + (f"\n\nİpucu: {m.notes}" if m.notes else ""))
         self.form.set_measurement(m)
-        self.plot.set_channels(m.all_channels(), m.x.key, m.plot_y, m.logy)
+        self.plot.set_channels(m.all_channels(), m.x.key, m.plot_y, m.logy, ykey=m.y.key if m.is_map else None)
         while self.readout_grid.count():
             it = self.readout_grid.takeAt(0)
             wdg = it.widget()
@@ -345,7 +345,7 @@ class Workspace(QtWidgets.QWidget):
         try:
             r = SequenceRunner(self.inst, self.steps, {"enabled": False})
             plan = r._plan()
-            npts = sum(len(m.sweep(p)) for m, p, _ in plan)
+            npts = sum(m.npoints(p) for m, p, _ in plan)
             self.est.setText(f"{len(plan)} koşu · {npts} nokta")
         except Exception:
             self.est.setText("")
@@ -361,14 +361,24 @@ class Workspace(QtWidgets.QWidget):
         p = self._form_params()
         if p is None:
             return
-        dlg = LoopDialog(self.meas(), self)
-        if dlg.exec() == QtWidgets.QDialog.Accepted:
+        loops = []
+        while len(loops) < 4:
+            dlg = LoopDialog(self.meas(), self, level=len(loops) + 1)
+            if dlg.exec() != QtWidgets.QDialog.Accepted:
+                break
             try:
-                key, vals = dlg.result_step()
+                loops.append(dlg.result_step())
             except Exception as ex:
                 QtWidgets.QMessageBox.warning(self, "Döngü", str(ex))
                 return
-            self.steps.append(Step("loop", self.meas().key, params=p, loop_param=key, loop_values=vals))
+            r = QtWidgets.QMessageBox.question(
+                self, "İç içe döngü", f"{len(loops)}. döngü eklendi ({loops[-1][0]}).\n"
+                "Bunun İÇİNE bir döngü daha eklemek ister misiniz? (ör. her T için açı taraması)")
+            if r != QtWidgets.QMessageBox.Yes:
+                break
+        if loops:
+            (k0, v0), rest = loops[0], loops[1:]
+            self.steps.append(Step("loop", self.meas().key, params=p, loop_param=k0, loop_values=v0, loops=[list(x) for x in rest]))
             self._refresh_seq()
 
     def add_env(self):
@@ -528,7 +538,7 @@ class Workspace(QtWidgets.QWidget):
             self.cmeas.setCurrentIndex(self.cmeas.findData(run.measurement.key))
             self.cmeas.blockSignals(False)
             m = run.measurement
-            self.plot.set_channels(m.all_channels(), m.x.key, m.plot_y, m.logy)
+            self.plot.set_channels(m.all_channels(), m.x.key, m.plot_y, m.logy, ykey=m.y.key if m.is_map else None)
         self.plot.add_run(run)
 
     def _on_point(self, run, row):
