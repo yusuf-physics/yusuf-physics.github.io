@@ -2,6 +2,7 @@
 title: "Saatler en uzun nedensel zinciri mi izler?"
 date: 2026-11-30
 translationKey: "eam-clocks"
+aliases: ["/posts/eam-framework/"]
 summary: "EAM çerçevesinin ispatlarla yeniden kurulmuş ve sınanmış hâli. Özzamanın, bir sistemin içinden geçtiği olay devresinin derinliği olduğu hipotezi Dünya'nın ısı akısıyla dışlanıyor; geriye olayların sayımı kalıyor."
 tags: ["Fizik", "Kuantum Kütleçekim", "Zaman", "Nedensel Kümeler"]
 category: "Ön baskı"
@@ -10,7 +11,7 @@ pdfPages: 34
 math: true
 ---
 
-Bu makale, [Event-Action-Metronome (EAM) çerçevesinin](/posts/eam-framework/) ilk taslağından doğdu. Taslağı baştan kurdum: tutarsız çıkan kısımları ispatlarıyla birlikte ayıkladım, geriye kalan çekirdeği kesin teoremlere bağladım ve çerçevenin ortaya koyduğu tek yeni hipotezi sayısal simülasyonlarla sınadım. Sonuç olumsuz ama net: hipotez dışlanıyor.
+Bu makale, Event-Action-Metronome (EAM) çerçevesinin 7 sayfalık ilk taslağının yerini alıyor. Taslağı baştan kurdum: tutarsız çıkan kısımları ispatlarıyla birlikte ayıkladım, geriye kalan çekirdeği kesin teoremlere bağladım ve çerçevenin ortaya koyduğu tek yeni hipotezi sayısal simülasyonlarla sınadım. Sonuç olumsuz ama net: hipotez dışlanıyor.
 
 ### Soru
 

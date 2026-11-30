@@ -2,6 +2,7 @@
 title: "Do clocks follow the longest causal chain?"
 date: 2026-11-30
 translationKey: "eam-clocks"
+aliases: ["/en/posts/eam-framework/"]
 summary: "The EAM framework rebuilt with complete proofs and put to a test. The hypothesis that proper time is the depth of the circuit of events a system undergoes is excluded by the Earth's heat flow; what survives is the count of events."
 tags: ["Physics", "Quantum Gravity", "Time", "Causal Sets"]
 category: "Preprint"
@@ -10,7 +11,7 @@ pdfPages: 34
 math: true
 ---
 
-This paper grew out of the first draft of the [Event-Action-Metronome (EAM) framework](/en/posts/eam-framework/). I rebuilt the draft from the ground up: I removed the parts that turned out to be inconsistent, proving why they fail; tied the surviving core to precise theorems; and tested the one new hypothesis the framework makes with numerical simulations. The result is negative but clear: the hypothesis is excluded.
+This paper replaces the seven-page first draft of the Event-Action-Metronome (EAM) framework. I rebuilt the draft from the ground up: I removed the parts that turned out to be inconsistent, proving why they fail; tied the surviving core to precise theorems; and tested the one new hypothesis the framework makes with numerical simulations. The result is negative but clear: the hypothesis is excluded.
 
 ### The question
 
