@@ -18,3 +18,8 @@ Hugo ile oluşturulur, harici tema kullanmaz (tüm şablonlar `layouts/` içinde
 Yeni yazı için front matter alanları: `title`, `date`, `summary`, `tags`, `category`, isteğe bağlı `pdf: "/dosya.pdf"`, `pdfPages` ve formül içeriyorsa `math: true`.
 
 Yerelde çalıştırmak için: `hugo server`
+
+## LabSuite (laboratuvar cihaz arayüzü)
+
+`lab-suite/` klasörü, kuantum metroloji laboratuvarı cihazları için Python/PySide6 masaüstü uygulamasını içerir
+(Hugo sitesinin parçası değildir, yayınlanmaz). Ayrıntılar: [`lab-suite/README.md`](lab-suite/README.md).

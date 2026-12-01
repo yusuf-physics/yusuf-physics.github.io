@@ -29,6 +29,10 @@ work:
     title: "Do clocks follow the longest causal chain? Discrete relational time, circuit depth and a heating bound"
     meta: "The EAM framework with complete proofs and a numerical test: the depth rule is excluded, the event count survives"
     link: "/posts/clocks-longest-causal-chain/"
+  - tag: "Open-source software · 2026"
+    title: "LabSuite: an instrument interface for a quantum metrology lab"
+    meta: "67 instruments, 202 measurements/processes · Python, physics-based simulation"
+    link: "/posts/labsuite/"
 quote: "I am neither inside time nor wholly outside it, but within the indivisible flow of a single, vast moment."
 quoteAuthor: "Ahmet Hamdi Tanpınar"
 ---

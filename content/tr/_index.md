@@ -29,6 +29,10 @@ work:
     title: "Do clocks follow the longest causal chain? Discrete relational time, circuit depth and a heating bound"
     meta: "EAM çerçevesinin ispatlı ve sınanmış hâli: derinlik kuralı dışlanıyor, olay sayımı ayakta kalıyor"
     link: "/posts/saatler-en-uzun-zincir/"
+  - tag: "Açık kaynak yazılım · 2026"
+    title: "LabSuite: kuantum metroloji laboratuvarı cihaz arayüzü"
+    meta: "67 cihaz, 202 ölçüm/proses · Python, fizik modelleriyle simülasyon"
+    link: "/posts/labsuite/"
 quote: "Ne içindeyim zamanın, ne de büsbütün dışında; yekpare, geniş bir anın parçalanamaz akışında."
 quoteAuthor: "Ahmet Hamdi Tanpınar"
 ---
