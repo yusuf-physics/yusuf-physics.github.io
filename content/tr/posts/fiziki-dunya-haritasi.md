@@ -1,6 +1,6 @@
 ---
 title: "Fiziki Dünya Haritası: Döndürülebilir 3B Küre ve Projeksiyonlar"
-date: 2026-12-08
+date: 2026-12-08T19:30:00+03:00
 summary: "Dağları, okyanus çukurlarını ve kıta sahanlıklarını gösteren topoğrafik ve batimetrik dünya haritası. Küre olarak döndürülür, istenen yere yakınlaşılır, 3B arazi ve yükselti profili çıkarılır; 27 harita projeksiyonu karşılaştırılır."
 tags: ["Coğrafya", "Fiziki Coğrafya", "Harita", "Uygulama"]
 category: "Uygulama"

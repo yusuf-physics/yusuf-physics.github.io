@@ -1,6 +1,6 @@
 ---
 title: "Kimya Simülatörü: Karışımlar, Gazlar ve Riskler"
-date: 2026-12-08
+date: 2026-12-08T19:00:00+03:00
 summary: "Çamaşır suyundan sülfürik aside 95 gündelik ve laboratuvar kimyasalının ayrıntılı kartları ve her maddeyi her maddeyle, istediğiniz oranda karıştırabilen bir tepkime simülatörü. pH, ısı, açığa çıkan gaz, çökelti ve oda havasındaki risk hesaplanır."
 tags: ["Kimya", "Uygulama", "Simülasyon", "Güvenlik"]
 category: "Uygulama"

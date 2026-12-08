@@ -1,6 +1,6 @@
 ---
 title: "Chemistry Simulator: Mixtures, Gases and Hazards"
-date: 2026-12-08
+date: 2026-12-08T19:00:00+03:00
 summary: "Detailed cards for 95 household and laboratory chemicals, from bleach to sulfuric acid, plus a reaction simulator that mixes any substance with any other in any ratio. It computes pH, heat, released gases, precipitates and the hazard to room air."
 tags: ["Chemistry", "App", "Simulation", "Safety"]
 category: "App"

@@ -1,6 +1,6 @@
 ---
 title: "Physical World Map: A Rotatable 3D Globe and Map Projections"
-date: 2026-12-08
+date: 2026-12-08T19:30:00+03:00
 summary: "A topographic and bathymetric world map showing mountains, ocean trenches and continental shelves. Spin it as a globe, zoom anywhere, view 3D terrain, draw elevation profiles and compare 27 map projections."
 tags: ["Geography", "Physical Geography", "Map", "App"]
 category: "App"
