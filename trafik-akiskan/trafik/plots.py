@@ -18,6 +18,30 @@ SPEED_CMAP = LinearSegmentedColormap.from_list(
 plt.rcParams.update({"font.size": 9, "axes.titlesize": 10, "figure.dpi": 110})
 
 
+# Harita etiketleri: (kısa ad, ofset [pt], hizalama) — çakışmaları önlemek için elle yerleştirildi
+MAP_LABELS = {
+    "D_CEVIZLI": ("Cevizli", (-4, 6), "right"),
+    "D_KARTAL": ("Kartal/Yakacık", (5, 4), "left"),
+    "D_PENDIK": ("Pendik", (-5, 5), "right"),
+    "D_KAYNARCA": ("Kaynarca", (6, 2), "left"),
+    "D_ICMELER": ("İçmeler", (6, 2), "left"),
+    "D_SIFA": ("Şifa", (2, -12), "left"),
+    "D_CAYIROVA": ("Çayırova", (-6, -12), "right"),
+    "D_FATIH": ("Gebze Fatih", (-5, -11), "right"),
+    "D_GEBZE": ("Gebze", (-5, -11), "right"),
+    "D_GEBZE_DOGU": ("Gebze doğu", (5, -10), "left"),
+    "T_SAMANDIRA": ("Samandıra", (6, 2), "left"),
+    "T_KURTKOY": ("Kurtköy / S. Gökçen", (7, 2), "left"),
+    "T_ORHANLI": ("Orhanlı/Akfırat", (7, 2), "left"),
+    "T_SEKERPINAR": ("Şekerpınar", (7, 3), "left"),
+    "T_GEBZE": ("Gebze (TEM)", (7, 2), "left"),
+    "S_KARTAL": ("Kartal meydan", (-5, -10), "right"),
+    "S_PENDIK": ("Pendik merkez", (-5, -11), "right"),
+    "S_GUZELYALI": ("Güzelyalı", (-6, -2), "right"),
+    "S_TUZLA": ("Tuzla", (-6, -8), "right"),
+}
+
+
 def _link_polyline(L, offset_m=0.0):
     """Bağlantı geometrisi (lat, lon) — OSM geometrisi varsa onu kullanır."""
     a, b = C.NODES[L.a], C.NODES[L.b]
@@ -69,9 +93,10 @@ def corridor_map(res, bottlenecks, fname, title_extra=""):
         ax.add_collection(lc)
         for key, n in C.NODES.items():
             ax.plot(n.lon, n.lat, "o", ms=3.5, color="#222", zorder=5)
-            short = n.name.split("(")[0].split("–")[0].strip()
-            ax.annotate(short, (n.lon, n.lat), xytext=(3, 4), textcoords="offset points",
-                        fontsize=6.6, color="#222", zorder=6)
+            short, off, ha = MAP_LABELS.get(key, (n.name.split("(")[0].strip(), (4, 4), "left"))
+            ax.annotate(short, (n.lon, n.lat), xytext=off, textcoords="offset points", ha=ha,
+                        fontsize=7.2, color="#222", zorder=6,
+                        bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.75))
         for b in [b for b in bottlenecks if b.path[-1] in dirs][:6]:
             i = bottlenecks.index(b)
             p = res.net.paths[b.path]
