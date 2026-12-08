@@ -36,3 +36,9 @@ Karışım matrisi `tools/kimya/matris-uret.js` ile yeniden üretilir.
 `static/harita/` — döndürülebilir 3B küre (MapLibre, topoğrafik/batimetrik renk + gölgelendirme, 3B arazi, yükselti profili)
 ve 27 harita projeksiyonu (D3). Sitede: `/harita/`. Bilgisayar paketi: `static/harita/Fiziki-Dunya-Haritasi.zip`.
 ZIP'ler `tools/paket/paketle.sh` ile üretilir.
+
+## Trafik Akışkan (Kartal–Gebze trafik simülasyonu)
+
+`trafik-akiskan/` klasörü, Kartal–Gebze arasındaki D-100, TEM, sahil yolu ve bağlantı yollarının trafiğini
+LWR akışkan modeliyle simüle eden Python konsol uygulamasını içerir (Hugo sitesinin parçası değildir, yayınlanmaz).
+Ayrıntılar: [`trafik-akiskan/README.md`](trafik-akiskan/README.md), sonuçlar: [`trafik-akiskan/sonuclar/RAPOR.md`](trafik-akiskan/sonuclar/RAPOR.md).
