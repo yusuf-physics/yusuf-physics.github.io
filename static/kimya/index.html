@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kimya Simülatörü — karışım, gaz ve risk hesaplayıcı</title>
+<meta name="description" content="95 gündelik ve laboratuvar kimyasalı için ayrıntılı madde kartları, risk değerleri ve her maddeyi her maddeyle karıştırabilen kimyasal tepkime simülasyonu.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#171b21">
+<link rel="stylesheet" href="css/stil.css">
+</head>
+<body>
+<header class="ust">
+  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 3h8M13 3v9L5 26a2.5 2.5 0 0 0 2.2 3.7h17.6A2.5 2.5 0 0 0 27 26l-8-14V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 21h15l2.3 4.2a1.6 1.6 0 0 1-1.4 2.3H7.6a1.6 1.6 0 0 1-1.4-2.3Z" fill="#5ea2ef"/><circle cx="14" cy="17" r="1.3" fill="#5ea2ef"/><circle cx="18" cy="14" r="1" fill="#5ea2ef"/></svg>Kimya Simülatörü</div>
+  <nav class="sekmeler" role="tablist"></nav>
+  <div class="ust-sag">
+    <button id="kur" class="dugme gizli" title="Bilgisayara uygulama olarak kur">Uygulamayı kur</button>
+    <a class="dugme" href="Kimya-Simulatoru.zip" download title="Çevrimdışı çalışan sürümü indir">İndir (ZIP)</a>
+    <button id="tema" class="dugme ikon-dugme" title="Açık / koyu tema" aria-label="Tema değiştir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</header>
+<div class="uyari-serit"><b>Eğitim amaçlı bir modeldir.</b> Sonuçlar yaklaşık hesaplardır; gerçek karışımlar çok daha tehlikeli olabilir. Evde kimyasal karıştırmayın. Zehirlenmede <b>114</b>, acil durumda <b>112</b>.</div>
+
+<main>
+<!-- LABORATUVAR -->
+<section class="sayfa" id="s-lab">
+  <div class="lab">
+    <div class="panel">
+      <h3>Bileşenler</h3>
+      <div class="arama-kutu"><input id="ekle-ara" type="search" placeholder="Madde ekle: ad, formül veya ticari ad…" autocomplete="off" aria-label="Madde ara ve ekle"><div id="ekle-oneri" class="oneri gizli"></div></div>
+      <div class="hizli" id="hizli"></div>
+      <div class="bilesenler" id="bilesenler"></div>
+      <div id="oran-satir" class="gizli" style="margin-top:12px;font-size:13.5px"></div>
+      <div class="ortam">
+        <div class="alan"><label for="oda">Oda hacmi (m³)</label><input id="oda" type="number" min="0.1" step="any" list="oda-liste"><datalist id="oda-liste"><option value="5">Küçük banyo</option><option value="10">Banyo / tuvalet</option><option value="30">Mutfak</option><option value="60">Salon</option><option value="300">Atölye</option></datalist></div>
+        <div class="alan"><label for="t0">Başlangıç sıcaklığı (°C)</label><input id="t0" type="number" min="-20" max="90" step="1"></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">
+        <button class="dugme kucuk" id="temizle">Temizle</button>
+        <button class="dugme kucuk" id="rastgele">Rastgele ikili</button>
+        <button class="dugme kucuk" id="paylas">Bağlantıyı kopyala</button>
+      </div>
+      <p class="kucuk-not" style="margin-top:12px">Sıvılar mL, katılar g, gazlar L olarak girilir. Formu (derişimi) değiştirerek seyreltik/derişik karşılaştırması yapabilirsiniz. Oran düğmeleri ilk iki bileşene uygulanır.</p>
+    </div>
+    <div class="panel beher-kart">
+      <h3>Beher</h3>
+      <div class="beher-kap"><svg id="beher" role="img" aria-label="Karışımın görünümü"></svg></div>
+      <div class="kucuk-not" id="beher-not" style="text-align:center;min-height:1.4em"></div>
+      <div class="olcer" id="olcer"></div>
+    </div>
+    <div class="sonuc" id="sonuc"></div>
+  </div>
+</section>
+
+<!-- MADDELER -->
+<section class="sayfa" id="s-maddeler">
+  <div class="maddeler">
+    <div class="panel">
+      <div class="arama-kutu"><input id="madde-ara" type="search" placeholder="Ara: ad, formül, ticari ad…" aria-label="Madde ara"></div>
+      <div class="filtre" id="kat-filtre"></div>
+      <div class="kucuk-not" id="madde-sayi" style="margin-top:8px"></div>
+      <div class="madde-liste" id="madde-liste"></div>
+    </div>
+    <div id="madde-detay"></div>
+  </div>
+</section>
+
+<!-- MATRİS -->
+<section class="sayfa" id="s-matris">
+  <div class="panel">
+    <h3>Uyumluluk matrisi — her madde her maddeyle</h3>
+    <p class="kucuk-not" id="matris-ozet"></p>
+    <div class="kontroller" style="margin:8px 0 12px">
+      <div class="alan"><label for="matris-min">Vurgula</label><select id="matris-min" class="sec"><option value="0">Tümü</option><option value="2">Orta ve üzeri</option><option value="3">Yüksek ve üzeri</option><option value="4">Yalnız çok yüksek</option></select></div>
+      <div class="alan"><label for="matris-boyut">Hücre boyutu</label><input id="matris-boyut" type="range" min="7" max="20" value="12"></div>
+      <div class="lejant"><span><i style="background:var(--panel-3)"></i>0 Ek risk yok</span><span><i style="background:var(--r1)"></i>1 Düşük</span><span><i style="background:var(--r2)"></i>2 Orta</span><span><i style="background:var(--r3)"></i>3 Yüksek</span><span><i style="background:var(--r4)"></i>4 Çok yüksek</span></div>
+    </div>
+    <div class="matris-kap"><canvas id="matris"></canvas></div>
+    <p class="kucuk-not">Her hücre iki maddenin varsayılan formu ve miktarı (ör. 100 mL çamaşır suyu + 100 mL tuz ruhu) ile 10 m³ odada hesaplanan <b>karışımdan kaynaklanan ek</b> risktir. Bir hücreye tıklayarak o karışımı laboratuvarda açın; oranı ve derişimi orada değiştirebilirsiniz. Sol ve üstteki renkli şeritler madde kategorisini gösterir.</p>
+  </div>
+  <div class="panel" style="margin-top:14px"><h3>Tablo görünümü — yüksek ve çok yüksek riskli çiftler</h3><div id="matris-tablo" style="max-height:520px;overflow:auto"></div></div>
+</section>
+
+<!-- ORAN -->
+<section class="sayfa" id="s-oran">
+  <div class="panel">
+    <h3>Oran tarayıcı — iki maddenin her karışım oranı</h3>
+    <div class="kontroller">
+      <div class="alan"><label for="oran-a">Madde A</label><select id="oran-a" class="sec"></select></div>
+      <div class="alan"><label for="oran-af">Form A</label><select id="oran-af" class="sec"></select></div>
+      <div class="alan"><label for="oran-b">Madde B</label><select id="oran-b" class="sec"></select></div>
+      <div class="alan"><label for="oran-bf">Form B</label><select id="oran-bf" class="sec"></select></div>
+      <div class="alan" style="min-width:110px"><label for="oran-top">Toplam miktar</label><input id="oran-top" type="number" value="200" min="1" class="sec"></div>
+      <button class="dugme ana" id="oran-calis">Tara</button>
+    </div>
+    <p id="oran-ozet" style="margin:12px 0 0"></p>
+  </div>
+  <div class="grafikler" style="margin-top:12px">
+    <div class="panel grafik"><h4>pH</h4><div id="og-ph"></div></div>
+    <div class="panel grafik"><h4>Sıcaklık (°C)</h4><div id="og-t"></div></div>
+    <div class="panel grafik"><h4>Açığa çıkan gaz (L, 25 °C)</h4><div id="og-gaz-lej"></div><div id="og-gaz"></div></div>
+    <div class="panel grafik"><h4>Karışım riski</h4><div id="og-risk"></div></div>
+  </div>
+  <div class="panel" style="margin-top:12px"><h3>Tablo görünümü</h3><div id="oran-tablo" style="overflow:auto"></div></div>
+</section>
+
+<!-- TİTRASYON -->
+<section class="sayfa" id="s-titrasyon">
+  <div class="panel">
+    <h3>Titrasyon eğrisi</h3>
+    <div class="hizli" id="tit-hazir" style="margin:0 0 12px"></div>
+    <div class="kontroller">
+      <div class="alan"><label for="tit-a">Analit (kaptaki)</label><select id="tit-a" class="sec"></select></div>
+      <div class="alan"><label for="tit-af">Form</label><select id="tit-af" class="sec"></select></div>
+      <div class="alan" style="min-width:100px"><label for="tit-va">Hacim (mL)</label><input id="tit-va" type="number" value="25" min="0.1" class="sec"></div>
+      <div class="alan"><label for="tit-b">Titrant (büretteki)</label><select id="tit-b" class="sec"></select></div>
+      <div class="alan"><label for="tit-bf">Form</label><select id="tit-bf" class="sec"></select></div>
+      <div class="alan" style="min-width:100px"><label for="tit-vb">En çok (mL)</label><input id="tit-vb" type="number" value="50" min="1" class="sec"></div>
+      <button class="dugme ana" id="tit-calis">Çiz</button>
+    </div>
+    <div id="tit-ozet" style="margin-top:12px"></div>
+  </div>
+  <div class="grafikler" style="margin-top:12px">
+    <div class="panel grafik"><h4>pH — renkli bantlar indikatörlerin dönüm aralıkları</h4><div id="tg-ph"></div></div>
+    <div class="panel grafik"><h4>Sıcaklık (°C) — nötürleşme ısısı</h4><div id="tg-t"></div></div>
+  </div>
+</section>
+
+<!-- DENEYLER -->
+<section class="sayfa" id="s-deneyler">
+  <div class="panel"><h3>Hazır deneyler</h3><p class="kucuk-not" style="margin:0">Evde kazara yapılan tehlikeli karışımlar, okul deneyleri ve gündelik kimya örnekleri. Bir karta tıklayarak laboratuvarda açın; miktarları ve oranları sonra değiştirebilirsiniz. Rozet, varsayılan miktarlarla 10 m³ odada hesaplanan genel risktir.</p></div>
+  <div id="deney-kap"></div>
+</section>
+
+<!-- REHBER -->
+<section class="sayfa" id="s-rehber">
+  <div class="rehber">
+    <div class="panel"><h3>Asla karıştırmayın — evde bulunan maddeler</h3><div class="esles" id="asla"></div></div>
+    <div class="panel"><h3>GHS tehlike piktogramları</h3><div class="ghs-izgara" id="ghs-izgara"></div></div>
+    <div class="panel"><h3>NFPA 704 elması</h3><div id="nfpa-rehber"></div></div>
+    <div class="panel"><h3>pH ölçeği</h3>
+      <div class="ph-serit" style="height:18px"></div>
+      <div style="display:flex;justify-content:space-between" class="kucuk-not"><span>0</span><span>2</span><span>4</span><span>6</span><span>7</span><span>8</span><span>10</span><span>12</span><span>14</span></div>
+      <div class="prose kucuk-not" style="margin-top:8px"><p><b>0–2:</b> akü asidi, tuz ruhu, mide asidi · <b>2–4:</b> limon, sirke, kola · <b>4–6:</b> domates, kahve, yağmur · <b>7:</b> saf su · <b>8–9:</b> deniz suyu, karbonat · <b>10–12:</b> sabun, amonyak, magnezya sütü · <b>12–14:</b> çamaşır suyu, kireç, lavabo açıcı (NaOH).</p><p>pH logaritmiktir: 1 birimlik fark asitlikte 10 kat farktır. pH 2'nin altı ve 12'nin üstü ciltte kimyasal yanık yapar.</p></div>
+    </div>
+    <div class="panel"><h3>Gaz maruziyet sınırları</h3><div id="gaz-tablo" style="overflow:auto"></div><p class="kucuk-not">ppm = milyonda bir (hacimce). 10 m³'lük bir banyoda 1 L gaz ≈ 100 ppm eder. TWA: 8 saatlik iş günü ortalaması · STEL: 15 dakikalık kısa süreli sınır · IDLH: hayat ve sağlık için hemen tehlikeli derişim (30 dakikada kaçış) · LEL: havayla patlayıcı karışımın alt sınırı.</p></div>
+    <div class="panel prose"><h3>Model nasıl hesaplıyor?</h3>
+      <ul>
+        <li><b>pH:</b> Tüm güçlü iyonlar ve 20'den fazla asit-baz çifti (sülfat, fosfat, karbonat, amonyum, asetat, sitrat, hipoklorit…) için yük denkliği sayısal olarak çözülür. Aktivite katsayıları 1 kabul edilir (ideal çözelti); derişik asit ve bazlarda gerçek pH farklı olabilir.</li>
+        <li><b>Isı:</b> Derişik asit/bazların seyrelme ısısı (sülfürik asit için Thomsen bağıntısı), nötürleşme ve proton aktarımı entalpileri, redoks tepkime ısıları ve gazların buharlaşma ısısı toplanır. Kap yalıtılmış kabul edilir; gerçekte ısı çevreye kaçar.</li>
+        <li><b>Redoks ve gaz:</b> Hipoklorit + asit → Cl₂, hipoklorit + amonyak → kloraminler, metal + asit → H₂, karbonat + asit → CO₂, sülfür/siyanür + asit → H₂S/HCN, nitrik asit + metal → NO₂ gibi onlarca tepkime stokiyometrik olarak hesaplanır; klorun çözünme dengesi ve Henry yasası ile gazın ne kadarının çözeltiden kaçacağı tahmin edilir.</li>
+        <li><b>Çökelme:</b> 40'tan fazla çözünürlük çarpımı (Ksp) ile çökelti miktarı bulunur (AgCl, BaSO₄, PbI₂, CaCO₃, Fe(OH)₃…).</li>
+        <li><b>Oda derişimi:</b> Gaz, verilen oda hacmine eşit dağılır, havalandırma yoktur. Bu "en kötü durum" yaklaşımıdır; kaynağın yanında derişim çok daha yüksektir.</li>
+        <li><b>Risk:</b> 0–4 ölçeği; zehirli gazın TWA/STEL/IDLH sınırlarına oranı, patlama sınırları (LEL), sıcaklık artışı, pH ve nitel tehlike kurallarıyla (yangın, patlayıcı ürünler) belirlenir. "Karışım riski", maddelerin tek başına taşıdığı riskin üstüne karışımın eklediği risktir.</li>
+        <li>Tepkime hızları (kinetik), yüzey alanı, karıştırma, ışık ve katalizör etkileri ayrıntılı modellenmez.</li>
+      </ul>
+    </div>
+    <div class="panel prose"><h3>Acil durumda</h3>
+      <ul>
+        <li><b>Gaz soluma:</b> Hemen temiz havaya çıkın, kazazedeyi yarı oturur pozisyonda tutun, 112'yi arayın. Klor/amonyak gibi gazlarda belirtiler saatler sonra ağırlaşabilir (akciğer ödemi).</li>
+        <li><b>Cilde/göze sıçrama:</b> En az 15–20 dakika bol akan suyla yıkayın, kontakt lensleri çıkarın, kirlenen giysileri çıkarın. Nötürleştirmeye çalışmayın.</li>
+        <li><b>Yutma:</b> Kusturmayın. Ağzı çalkalayın, 114 Ulusal Zehir Danışma Merkezi'ni arayın, ürün ambalajını yanınızda götürün.</li>
+        <li><b>Acil numaralar (Türkiye):</b> 112 Acil Çağrı · 114 Ulusal Zehir Danışma Merkezi (UZEM).</li>
+      </ul>
+      <p class="kucuk-not">Bu uygulama yalnızca eğitim ve merak amaçlıdır; profesyonel güvenlik bilgi formlarının (SDS/GBF) yerini tutmaz. Gerçek bir maddeyle çalışırken üreticinin güvenlik bilgi formuna bakın.</p>
+    </div>
+  </div>
+</section>
+</main>
+<div id="ipucu" class="ipucu gizli"></div>
+<footer class="altbilgi">Kimya Simülatörü · 95 madde · ~4500 ikili karışım · çevrimdışı çalışır · <a href="https://github.com/yusuf-physics/yusuf-physics.github.io/tree/main/static/kimya">Kaynak kodu</a></footer>
+
+<script src="js/veri-1.js"></script>
+<script src="js/veri-2.js"></script>
+<script src="js/veri-3.js"></script>
+<script src="js/matris.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/arayuz.js"></script>
+</body>
+</html>

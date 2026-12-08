@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiziki Dünya Haritası — döndürülebilir 3B küre ve projeksiyonlar</title>
+<meta name="description" content="Topoğrafik ve batimetrik dünya fiziki haritası: döndürülebilir küre, 3B arazi, yükselti profili ve 20 harita projeksiyonu.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#05070d">
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<link rel="stylesheet" href="css/harita.css">
+</head>
+<body>
+<div id="harita"></div>
+<div id="proj-kap" class="gizli"><canvas id="proj"></canvas></div>
+<div id="yukleniyor" class="yukleniyor">Harita yükleniyor…</div>
+
+<div class="ust">
+  <div class="marka"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="#1d4f8f"/><path d="M8 10c3 0 4 2 6 2s2-3 5-2 3 4 1 6-5 1-6 4-1 5-4 4-3-5-2-8-2-6 0-6zm13 9c2 0 4 1 3 4s-3 3-4 1 0-5 1-5z" fill="#7fb069"/><circle cx="16" cy="16" r="13" fill="none" stroke="#9cc8f5" stroke-width="1.5"/></svg><span>Fiziki Dünya</span></div>
+  <div class="mod" role="group" aria-label="Görünüm">
+    <button id="mod-kure" aria-pressed="true">3B Küre</button>
+    <button id="mod-proj" aria-pressed="false">Projeksiyonlar</button>
+  </div>
+  <div class="arama"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="ara" type="search" placeholder="Ara: Everest, Van Gölü, Sahra… ya da 39.9, 32.8" autocomplete="off" aria-label="Yer ara"><div id="oneri" class="oneri gizli"></div></div>
+  <div class="bosluk"></div>
+  <button id="kur" class="dugme gizli">Uygulamayı kur</button>
+  <a class="dugme" href="Fiziki-Dunya-Haritasi.zip" download title="Bilgisayarda çalışan sürümü indir">İndir (ZIP)</a>
+  <button id="tam" class="dugme" title="Tam ekran" aria-label="Tam ekran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div>
+
+<!-- Küre paneli -->
+<aside class="panel" id="panel-kure">
+  <div class="panel-bas"><h3>Katmanlar</h3><button class="mini" data-kapat title="Paneli daralt">⟨</button></div>
+  <div class="panel-ic">
+    <h4>Görünüm</h4>
+    <label class="secenek"><input type="checkbox" id="k-kure" checked><span>Küre (çembersel) görünüm</span></label>
+    <label class="secenek"><input type="checkbox" id="k-don"><span>Kendiliğinden dönsün</span></label>
+    <label class="secenek"><input type="checkbox" id="k-3b"><span>3B arazi (eğmek için sağ tık + sürükle)</span></label>
+    <div class="kaydirici" id="k-abarti-kap"><span>Yükselti abartısı</span><b id="k-abarti-d">1,5×</b><input type="range" id="k-abarti" min="1" max="5" step="0.1" value="1.5"></div>
+    <h4>Topoğrafya</h4>
+    <label class="secenek"><input type="checkbox" id="k-renk" checked><span>Hipsometrik renkler (canlı yükselti)</span></label>
+    <div class="kaydirici"><span>Opaklık</span><b id="k-renk-op-d">%85</b><input type="range" id="k-renk-op" min="0" max="1" step="0.05" value="0.85"></div>
+    <label class="secenek"><input type="checkbox" id="k-golge" checked><span>Gölgelendirme (rölyef)</span></label>
+    <div class="kaydirici"><span>Güneşin yönü</span><b id="k-gunes-d">315°</b><input type="range" id="k-gunes" min="0" max="359" step="1" value="315"></div>
+    <div class="kaydirici"><span>Gölge şiddeti</span><b id="k-golge-s-d">%60</b><input type="range" id="k-golge-s" min="0" max="1" step="0.05" value="0.6"></div>
+    <div class="lejant-cubuk" id="lejant"></div>
+    <div class="lejant-et"><span>−8000</span><span>−2000</span><span>0</span><span>1000</span><span>3000</span><span>6000 m</span></div>
+    <h4>Altlık</h4>
+    <select id="k-altlik" class="sec">
+      <option value="doku">Fiziki doku (çevrimdışı da çalışır)</option>
+      <option value="uydu">Uydu görüntüsü (Esri)</option>
+      <option value="topo">Topoğrafik harita (OpenTopoMap)</option>
+      <option value="yok">Yok (yalnız yükselti renkleri)</option>
+    </select>
+    <h4>Çizgiler ve adlar</h4>
+    <label class="secenek"><input type="checkbox" id="k-ad" checked><span>Fiziki coğrafya adları</span></label>
+    <label class="secenek"><input type="checkbox" id="k-nehir" checked><span>Nehirler</span></label>
+    <label class="secenek"><input type="checkbox" id="k-gol" checked><span>Göller</span></label>
+    <label class="secenek"><input type="checkbox" id="k-kiyi" checked><span>Kıyı çizgileri</span></label>
+    <label class="secenek"><input type="checkbox" id="k-sinir"><span>Ülke sınırları</span></label>
+    <label class="secenek"><input type="checkbox" id="k-ag"><span>Enlem–boylam ağı</span></label>
+    <h4>Araçlar</h4>
+    <div class="dugmeler">
+      <button class="dugme" id="profil-dugme" title="İki nokta seçerek yükselti profili çıkar">Yükselti profili</button>
+      <button class="dugme" id="git-tr">Türkiye</button>
+      <button class="dugme" id="git-everest">Everest</button>
+      <button class="dugme" id="git-mariana">Mariana Çukuru</button>
+      <button class="dugme" id="git-dunya">Tüm dünya</button>
+    </div>
+    <p class="not">Sürükleyerek döndürün, tekerlekle yakınlaşın, Ctrl/sağ tık + sürükleyerek eğin. Bir ada tıklayınca bilgi kartı açılır. Yükselti verisi AWS Terrain Tiles (SRTM, GMTED, ETOPO1) kaynaklıdır; derinlikler deniz tabanını gösterir.</p>
+  </div>
+</aside>
+
+<!-- Projeksiyon paneli -->
+<aside class="panel gizli" id="panel-proj">
+  <div class="panel-bas"><h3>Harita projeksiyonları</h3><button class="mini" data-kapat title="Paneli daralt">⟨</button></div>
+  <div class="panel-ic">
+    <div class="proj-liste" id="proj-liste"></div>
+    <div class="proj-bilgi" id="proj-bilgi"></div>
+    <h4>Katmanlar</h4>
+    <label class="secenek"><input type="checkbox" id="p-ag" checked><span>Enlem–boylam ağı</span></label>
+    <label class="secenek"><input type="checkbox" id="p-kiyi" checked><span>Kıyı çizgileri</span></label>
+    <label class="secenek"><input type="checkbox" id="p-sinir"><span>Ülke sınırları</span></label>
+    <label class="secenek"><input type="checkbox" id="p-tissot"><span>Tissot göstergeleri (bozulma daireleri)</span></label>
+    <label class="secenek"><input type="checkbox" id="p-ad" checked><span>Önemli adlar</span></label>
+    <label class="secenek"><input type="checkbox" id="p-don"><span>Kendiliğinden dönsün</span></label>
+    <h4>Merkez</h4>
+    <div class="kaydirici"><span>Boylam</span><b id="p-lon-d">0°</b><input type="range" id="p-lon" min="-180" max="180" step="1" value="0"></div>
+    <div class="kaydirici"><span>Enlem</span><b id="p-lat-d">0°</b><input type="range" id="p-lat" min="-90" max="90" step="1" value="0"></div>
+    <div class="dugmeler" style="margin-top:8px"><button class="dugme" id="p-sifirla">Sıfırla</button><button class="dugme" id="p-png">PNG olarak kaydet</button></div>
+    <p class="not">Sürükleyerek dünyayı döndürün, tekerlekle yakınlaşın. Doku tamamen çevrimdışıdır (yükselti verisinden üretilmiş 4096×2048 görüntü).</p>
+  </div>
+</aside>
+
+<div class="durum" id="durum"><span>Enlem <b id="d-lat">—</b></span><span>Boylam <b id="d-lon">—</b></span><span>Yükselti <b id="d-yuk">—</b></span><span id="d-zoom-kap">Yakınlık <b id="d-zoom">—</b></span></div>
+<div class="atif" id="atif">Yükselti: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a> (SRTM, GMTED2010, ETOPO1) · Nehir/göl: © OpenStreetMap katkıcıları (ODbL) · Sınırlar: Natural Earth · <a href="https://maplibre.org" target="_blank" rel="noopener">MapLibre</a>, <a href="https://d3js.org" target="_blank" rel="noopener">D3</a></div>
+
+<div class="profil gizli" id="profil">
+  <div class="profil-bas"><b>Yükselti profili</b><span id="pr-ozet"></span><span class="bosluk"></span><button class="mini" id="pr-kapat" title="Kapat">✕</button></div>
+  <canvas id="pr-cv"></canvas>
+</div>
+<div class="yonerge gizli" id="yonerge">Profilin başlangıç noktasına tıklayın</div>
+<div class="ipucu gizli" id="ipucu"></div>
+
+<script src="veri/yerler.js"></script>
+<script src="lib/d3.min.js"></script>
+<script src="lib/d3-geo-projection.min.js"></script>
+<script src="js/projeksiyon.js"></script>
+<script type="module" src="js/harita.js"></script>
+</body>
+</html>

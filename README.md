@@ -23,3 +23,16 @@ Yerelde çalıştırmak için: `hugo server`
 
 `lab-suite/` klasörü, kuantum metroloji laboratuvarı cihazları için Python/PySide6 masaüstü uygulamasını içerir
 (Hugo sitesinin parçası değildir, yayınlanmaz). Ayrıntılar: [`lab-suite/README.md`](lab-suite/README.md).
+
+## Kimya Simülatörü
+
+`static/kimya/` — 95 kimyasalın kartları ve her maddeyi her maddeyle oranlı karıştıran tepkime simülatörü
+(pH, ısı, gaz, çökelti, oda havası riski, titrasyon, oran tarayıcı). Sitede: `/kimya/`.
+Bilgisayarda çalıştırmak için `static/kimya/Kimya-Simulatoru.zip` (içinde başlatıcılar var) ya da tarayıcıdan "Uygulamayı kur".
+Karışım matrisi `tools/kimya/matris-uret.js` ile yeniden üretilir.
+
+## Fiziki Dünya Haritası
+
+`static/harita/` — döndürülebilir 3B küre (MapLibre, topoğrafik/batimetrik renk + gölgelendirme, 3B arazi, yükselti profili)
+ve 27 harita projeksiyonu (D3). Sitede: `/harita/`. Bilgisayar paketi: `static/harita/Fiziki-Dunya-Haritasi.zip`.
+ZIP'ler `tools/paket/paketle.sh` ile üretilir.
