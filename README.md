@@ -23,3 +23,9 @@ Yerelde çalıştırmak için: `hugo server`
 
 `lab-suite/` klasörü, kuantum metroloji laboratuvarı cihazları için Python/PySide6 masaüstü uygulamasını içerir
 (Hugo sitesinin parçası değildir, yayınlanmaz). Ayrıntılar: [`lab-suite/README.md`](lab-suite/README.md).
+
+## Trafik Akışkan (Kartal–Gebze trafik simülasyonu)
+
+`trafik-akiskan/` klasörü, Kartal–Gebze arasındaki D-100, TEM, sahil yolu ve bağlantı yollarının trafiğini
+LWR akışkan modeliyle simüle eden Python konsol uygulamasını içerir (Hugo sitesinin parçası değildir, yayınlanmaz).
+Ayrıntılar: [`trafik-akiskan/README.md`](trafik-akiskan/README.md), sonuçlar: [`trafik-akiskan/sonuclar/RAPOR.md`](trafik-akiskan/sonuclar/RAPOR.md).
