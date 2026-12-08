@@ -81,9 +81,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .bsm{font-family:var(--f-ar);font-size:calc(var(--ar-size)*.95);text-align:center;color:var(--ar);margin:4px 0 10px;line-height:2}
 
 /* Mushaf */
-.mushaf{direction:rtl;font-family:var(--f-ar);font-size:var(--ar-size);line-height:calc(var(--lh) + var(--ar-lh-add,.5));color:var(--ar);text-align:center;text-align-last:start;margin:0;word-spacing:.05em}
-.mushaf.lined{text-align:right;text-align-last:auto}
-.mushaf.lined .ay{display:block;text-align:right;padding:8px 10px 8px 4px;border-bottom:1px dashed var(--line);border-right:3px solid var(--accent-soft);margin:4px 0}
+.mushaf{direction:rtl;font-family:var(--f-ar);font-size:var(--ar-size);line-height:calc(var(--lh) + var(--ar-lh-add,.5));color:var(--ar);text-align:var(--m-align,center);text-align-last:var(--m-last,start);margin:0;word-spacing:.05em}
+.mushaf.lined{text-align:var(--m-align,right);text-align-last:var(--m-last,auto)}
+.mushaf.lined .ay{display:block;text-align:inherit;text-align-last:inherit;padding:8px 10px 8px 4px;border-bottom:1px dashed var(--line);border-right:3px solid var(--accent-soft);margin:4px 0}
 .ay{border-radius:6px;transition:background .2s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;scroll-margin-top:10px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .lz{color:var(--red)}
 .num{display:inline-grid;place-items:center;min-width:1.25em;height:1.25em;padding:0 .12em;margin:0 .1em;font-size:.5em;line-height:1;vertical-align:.18em;color:#fff;background:var(--accent);border-radius:50%;font-family:"Noto Naskh Arabic",var(--f-ar);font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums}
@@ -119,6 +119,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .hsb[aria-expanded="true"] svg{transform:rotate(90deg)}
 .hsnote{font-size:12.5px;color:var(--muted);margin:8px 2px 2px;line-height:1.5}
 .hsnote b{color:var(--link);font-weight:600}
+.tfc.esb{background:var(--accent-soft)}
+.tfc.esb h4{color:var(--accent)}
+.tfc p.tx{margin:0 0 8px}
+.tfc p.tx:last-child{margin-bottom:0}
+.hs .more{display:flex;flex-direction:column;gap:10px}
+.hs .more[hidden]{display:none}
 .hs{margin-top:8px;display:flex;flex-direction:column;gap:10px}
 .vnum{display:none}
 .plain .vrs{background:transparent;border:0;border-radius:0;padding:6px 2px 4px;margin:0 0 18px}
@@ -155,6 +161,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 /* Reading toolbar */
 .rbar{background:var(--surface);border-top:1px solid var(--line);transition:transform .3s,margin .3s}
+.rstat span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rstat span+span{flex:none}
 .rstat{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);padding:5px max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px));font-variant-numeric:tabular-nums}
 .rbtns{display:flex;align-items:center;justify-content:space-around;padding:2px max(6px,env(safe-area-inset-right,0px)) 4px max(6px,env(safe-area-inset-left,0px));max-width:40rem;margin:0 auto}
 .rbtns button{position:relative;height:40px;min-width:42px;border-radius:12px;font-weight:700;display:grid;place-items:center;padding:0 8px;color:var(--fg)}
@@ -404,7 +412,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
-const KEY='kuran-i-kerim:v3';const APPV='1.4';
+const KEY='kuran-i-kerim:v3';const APPV='1.5';
 const TABS={kutup:'Kütüphane',kuran:"Kur'ân",meal:'Meal',kumeal:"Kur'ân ve Meal",tefsir:'Tefsir'};
 const READ=['meal','kuran','kumeal','tefsir'];
 const IC={
@@ -449,11 +457,11 @@ const DAILY=[[2,286],[94,5],[13,28],[2,152],[3,139],[65,3],[39,53],[2,186],[29,6
 /* ---------- state (browser + account backup) ---------- */
 const DEF={lastTab:'kutup',lastRead:'meal',pos:{kuran:{s:1,v:1},meal:{s:1,v:1},kumeal:{s:1,v:1},tefsir:{s:1,v:1}},
  meal:{meal:'tr-diyanet',kumeal:'tr-diyanet',tefsir:'tr-diyanet',share:'tr-diyanet'},
- st:{skin:'auto',arf:'hamdullah',trf:'literata',ar:30,tr:19,lh:1.75,w:'m',just:false,layout:'page',flow:true,latNum:false,red:true,okunus:false,arInMeal:false,pbreak:true,warm:0,dim:0,focus:false,wake:false,haptic:true,speed:30,tfOnly:false,resumeOnOpen:false,vstyle:'card'},
+ st:{skin:'auto',arf:'hamdullah',trf:'literata',ar:30,tr:19,lh:1.75,w:'m',just:false,layout:'page',flow:true,latNum:false,red:true,okunus:false,arInMeal:false,pbreak:true,warm:0,dim:0,focus:false,wake:false,haptic:true,speed:30,tfOnly:false,resumeOnOpen:false,vstyle:'card',mAlign:'center',hsLen:'short'},
  share:{ar:false,meal:true,ok:false},shareK:{ar:true,meal:true,ok:false},
  bms:[],saved:{},notes:{},hl:{},read:{},coach:false,savedAt:0};
 const merge=o=>{const m=JSON.parse(JSON.stringify(DEF));if(!o||typeof o!=='object')return m;for(const k in o){if(m[k]&&typeof m[k]==='object'&&!Array.isArray(m[k])&&o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k]))Object.assign(m[k],o[k]);else m[k]=o[k]}
- for(const t of READ){const p=m.pos[t];if(!p||!(p.s>=1&&p.s<=114))m.pos[t]={s:1,v:1}}if(!ARF.some(f=>f[0]===m.st.arf)||!m.st.hamSet){m.st.arf='hamdullah';m.st.hamSet=true}if(m.st.hsOpen===undefined)m.st.hsOpen=false;return m};
+ for(const t of READ){const p=m.pos[t];if(!p||!(p.s>=1&&p.s<=114))m.pos[t]={s:1,v:1}}if(!ARF.some(f=>f[0]===m.st.arf)||!m.st.hamSet){m.st.arf='hamdullah';m.st.hamSet=true}if(m.st.hsOpen===undefined)m.st.hsOpen=false;if(!m.st.mAlign)m.st.mAlign='center';if(!m.st.hsLen)m.st.hsLen='short';return m};
 let S=(()=>{try{return merge(JSON.parse(localStorage.getItem(KEY)))}catch(e){return merge(null)}})();
 let saveT,cloud=null,cloudBusy=false,cloudAgain=false;
 function save(now){S.savedAt=Date.now();clearTimeout(saveT);const f=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudPush()};now?f():saveT=setTimeout(f,300)}
@@ -477,6 +485,9 @@ function loadBase(){base=base||getJSON('data/surahs.json').then(j=>{D.sur=j.sura
 const ed=id=>{if(!D.eds.has(id)){const p=id.startsWith('u:')?idbGet(id).then(r=>{if(!r)throw new Error('Kaynak bulunamadı');return r.data}):getJSON('data/'+id+'.json');p.catch(()=>D.eds.delete(id));D.eds.set(id,p)}return D.eds.get(id)};
 const AR=()=>ed(isMedine()?'ar-uthmani':isHam()?'ar-hamdullah':'ar-diyanet'),OK=()=>ed('tr-okunus'),RIX=()=>ed('risale-index');
 const RIS=s=>ed('risale/'+s).catch(()=>({}));
+const EIX=()=>ed('esbab-index'),ESB=s=>ed('esbab/'+s).catch(()=>({}));
+const SHORT=()=>S.st.hsLen!=='long';
+function trimTxt(t,n){if(t.length<=n)return t;let c=t.slice(0,n);const k=Math.max(c.lastIndexOf('. '),c.lastIndexOf('! '),c.lastIndexOf('? '),c.lastIndexOf('.\n'));c=k>n*.45?c.slice(0,k+1):c.slice(0,c.lastIndexOf(' '));return c+' …'}
 const sur=s=>D.sur[s-1];
 const ref=(s,v)=>`${sur(s).tr} ${s}:${v}`;
 const vkey=(s,v)=>s+':'+v;
@@ -504,6 +515,7 @@ function applySt(){const t=S.st;
  root.style.setProperty('--f-tr',`${tr[1]},"Literata",Georgia,serif`);
  root.style.setProperty('--ar-size',t.ar+'px');root.style.setProperty('--tr-size',t.tr+'px');root.style.setProperty('--lh',t.lh);
  root.style.setProperty('--read-w',{s:'34rem',m:'40rem',l:'52rem'}[t.w]||'40rem');
+ const MA={center:['center','start'],right:['right','right'],left:['left','left']}[t.mAlign]||['center','start'];root.style.setProperty('--m-align',MA[0]);root.style.setProperty('--m-last',MA[1]);
  document.body.classList.toggle('just',!!t.just);document.body.classList.toggle('plain',t.vstyle==='plain');
  $('#warm').style.opacity=t.warm/100*.55;$('#dim').style.opacity=t.dim/100*.6;
  $('meta[name="theme-color"]').content=getComputedStyle(root).getPropertyValue('--surface').trim()||'#FFFFFF';
@@ -550,14 +562,15 @@ async function render(tab,keepV,anim){
   if(open)html+='</p>';
  }else{
   const id=S.meal[tab];
-  const [ar,ml,ok,rix]=await Promise.all([tab==='meal'&&!S.st.arInMeal?null:AR(),ed(id),tab==='kumeal'&&S.st.okunus?OK():null,RIX().catch(()=>({}))]);
-  if(tab==='tefsir'&&!isPage()){const n=(rix[p.s]||[]).length;html+=`<div class="filterbar tog"><button data-act="tfonly" aria-pressed="${S.st.tfOnly}">Yalnız Risale-i Nur'da geçen âyetler</button><span style="color:var(--muted);font-size:12.5px">${n?n+' âyet':'Bu sûrede Risale eşleşmesi yok'}</span></div>`}
+  const [ar,ml,ok,rix,eix]=await Promise.all([tab==='meal'&&!S.st.arInMeal?null:AR(),ed(id),tab==='kumeal'&&S.st.okunus?OK():null,RIX().catch(()=>({})),EIX().catch(()=>({}))]);
+  const hasHx=(s,v)=>(rix[s]||[]).includes(v)||(eix[s]||[]).includes(v);
+  if(tab==='tefsir'&&!isPage()){const n=Array.from({length:sur(p.s).count},(_,i)=>i+1).filter(v=>hasHx(p.s,v)).length;html+=`<div class="filterbar tog"><button data-act="tfonly" aria-pressed="${S.st.tfOnly}">Yalnız haşiyeli âyetler</button><span style="color:var(--muted);font-size:12.5px">${n?n+' âyet':'Bu sûrede haşiye yok'}</span></div>`}
   const userT=USER.some(u=>u.type==='tefsir');
-  if(tab!=='tefsir'){const nH=list.filter(([s,v])=>(rix[s]||[]).includes(v)).length;html+=`<p class="hsnote">${nH?`Bu ${isPage()?'sayfada':'sûrede'} <b>${nH} âyette</b> Risale-i Nur haşiyesi var; âyetin altındaki <b>Haşiye ›</b> ile açılır.`:`Bu ${isPage()?'sayfadaki':'sûredeki'} âyetler Risale-i Nur'da geçmiyor, haşiye yok.`}</p>`}
+  if(tab!=='tefsir'){const nH=list.filter(([s,v])=>hasHx(s,v)).length;html+=`<p class="hsnote">${nH?`Bu ${isPage()?'sayfada':'sûrede'} <b>${nH} âyette</b> haşiye var (iniş sebebi veya Risale-i Nur); âyetin altındaki <b>Haşiye ›</b> ile açılır.`:`Bu ${isPage()?'sayfadaki':'sûredeki'} âyetler için haşiye yok.`}</p>`}
   const tf=(tab==='tefsir'||S.st.hsOpen)?Object.fromEntries(await Promise.all(sNeeded.map(async s=>[s,await hasiyeData(s)]))):null;
   for(const [s,v] of list){const i=v-1,k=vkey(s,v);
    if(v===1)html+=shead(s);
-   const hasR=(rix[s]||[]).includes(v);
+   const hasR=hasHx(s,v);
    if(tab==='tefsir'&&S.st.tfOnly&&!isPage()&&!hasR)continue;
    const arT=ar?`<p class="ar">${arHTML(ar[s-1][i])}</p>`:'';
    const okT=ok?`<p class="ok">${esc(ok[s-1][i])}</p>`:'';
@@ -577,10 +590,14 @@ async function render(tab,keepV,anim){
  requestAnimationFrame(()=>{scrollToV(tab,target.s?target:{s:p.s,v:target},false);if(tab===cur)updHdr()});
 }
 function risFmt(t){return esc(t).replace(/([؀-ۿﭐ-﷿ﹰ-﻿][؀-ۿﭐ-﷿ﹰ-﻿\sؐ-ًؚ-ٰٟ۞]{6,})/g,'<span class="arq">$1</span>')}
-async function hasiyeData(s){const [r,elm]=await Promise.all([RIS(s),ed('tr-elmalili').catch(()=>null)]);
- const ut=await Promise.all(USER.filter(u=>u.type==='tefsir').map(async u=>({u,d:await ed(u.id).catch(()=>null)})));return {r,elm,ut}}
-function hasiyeHTML(d,s,v,withElm){let h='';const r=d.r[v];
- if(r)h+=r.map(x=>`<div class="tfc"><h4>Risale-i Nur · ${esc(x[0])}</h4><div class="src">${esc(x[1])}</div><div class="tx clamp">${risFmt(x[2])}</div><div class="row"><button class="lnk" data-rsec="${x[3]}" data-rpi="${x[4]}" data-rlbl="${esc(x[0]+' · '+x[1])}">Tamamını oku ›</button></div></div>`).join('');
+async function hasiyeData(s){const [r,elm,e]=await Promise.all([RIS(s),ed('tr-elmalili').catch(()=>null),ESB(s)]);
+ const ut=await Promise.all(USER.filter(u=>u.type==='tefsir').map(async u=>({u,d:await ed(u.id).catch(()=>null)})));return {r,elm,ut,e}}
+function hasiyeHTML(d,s,v,withElm){let h='';const r=d.r[v];const sh=SHORT();
+ const eb=d.e&&d.e[v];
+ if(eb){const one=x=>`<p class="tx">${esc(x.t)}</p>`;const rng=eb[0].r.includes('-')?`<div class="src">${esc(sur(s).tr)} ${eb[0].r}. âyetler için</div>`:'';
+  h+=`<div class="tfc esb"><h4>İniş sebebi · Esbâb-ı nüzûl</h4>${rng}${(sh?eb.slice(0,1):eb).map(one).join('')}${sh&&eb.length>1?`<div class="row"><button class="lnk" data-act="reveal">${eb.length-1} rivayet daha</button></div><div class="more" hidden>${eb.slice(1).map(one).join('')}</div>`:''}</div>`}
+ if(r){const card=x=>`<div class="tfc"><h4>Risale-i Nur · ${esc(x[0])}</h4><div class="src">${esc(x[1])}</div><div class="tx${sh?'':' clamp'}">${risFmt(sh?trimTxt(x[2],300):x[2])}</div><div class="row"><button class="lnk" data-rsec="${x[3]}" data-rpi="${x[4]}" data-rlbl="${esc(x[0]+' · '+x[1])}">Tamamını oku ›</button></div></div>`;
+  h+=sh?card(r[0])+(r.length>1?`<div class="row"><button class="lnk" data-act="reveal">Risale'den ${r.length-1} bölüm daha</button></div><div class="more" hidden>${r.slice(1).map(card).join('')}</div>`:''):r.map(card).join('')}
  const e=d.elm?.[s-1]?.[v-1];
  if(withElm)h+=`<div class="tfc"><h4>Elmalılı Hamdi Yazır</h4><div class="src">Hak Dini Kur'an Dili · meal</div><div class="tx">${esc(e||'')}</div><div class="row"><a class="lnk" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(`Elmalılı Hamdi Yazır tefsiri ${sur(s).tr} suresi ${v}. ayet`)}">Elmalılı tefsiri ${IC.link}</a><a class="lnk" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(`Kuran Yolu tefsiri ${sur(s).tr} suresi ${v}. ayet`)}">Kur'an Yolu ${IC.link}</a></div></div>`;
  for(const {u,d:dd} of d.ut){const t=dd?.[s-1]?.[v-1];if(t)h+=`<div class="tfc"><h4>${esc(u.name)}</h4><div class="tx clamp">${esc(t)}</div><div class="row"><button class="lnk" data-act="expand">Devamını oku</button></div></div>`}
@@ -619,8 +636,8 @@ function updHdr(){const tab=cur;const mc=$('#modeChip');
  const p=S.pos[tab],x=sur(p.s),pg=pageOf(p.s,p.v),inf=pinfo(pg);
  const sp=[...new Set(D.meta[p.s-1].map(m=>m[1]))];const spi=sp.indexOf(pg)+1;
  $('#ttlName').textContent=`${p.s}. ${x.tr} Sûresi${sp.length>1?` (${spi}/${sp.length})`:''}`;
- $('#ttlSub').textContent=`Sayfa ${pg}/${D.np} · Âyet ${p.v} · ${inf.j}. Cüz (${inf.inJ}/20) · ${inf.hizb}. Hizb`;
- $('#rsL').textContent=`Sayfa ${pg} · ${inf.j}. Cüz / ${inf.inJ}. Sy / ${inf.hizb}. Hizb`;$('#rsR').textContent=`${x.tr} / ${p.v}`;
+ $('#ttlSub').textContent=`Sayfa ${pg} · ${inf.j}. Cüz / ${inf.inJ}. Sy / ${inf.hizb}. Hizb`;
+ $('#rsL').textContent=`Sayfa ${pg}/${D.np} · Âyet ${p.v} · ${inf.j}. Cüz (${inf.inJ}/20) · ${inf.hizb}. Hizb`;$('#rsR').textContent=x.tr;
  mc.hidden=false;mc.textContent=(tab==='kuran'?'Mushaf':mealInfo(S.meal[tab]).short)+' ▾';
  const n=S.bms.length;$('#rbBmN').hidden=!n;$('#rbBmN').textContent=n;
  const key=tab+'|'+(isPage()?curPage(tab):'s');if(key!==lastStrip){lastStrip=key;drawStrip()}}
@@ -708,9 +725,10 @@ async function openMode(tab){const p=S.pos[tab];const items=tab==='kuran'?[]:all
  openSheet('Okuma seçenekleri',`<div class="lbl" style="margin-top:0">Düzen (tüm bölümler)</div><div class="seg" id="ly"><button data-l="page" aria-pressed="${isPage()}">${IC.page.replace('<svg','<svg width="16" height="16" style="vertical-align:-3px"')} Tam sayfa</button><button data-l="surah" aria-pressed="${!isPage()}">Kaydırmalı sûre</button></div>
   ${tab!=='kuran'?`<div class="lbl">Âyet görünümü</div><div class="seg" id="vst"><button data-vs="card" aria-pressed="${S.st.vstyle!=='plain'}">Kutu içinde</button><button data-vs="plain" aria-pressed="${S.st.vstyle==='plain'}">Düz metin</button></div>`:''}
   <p class="src-l" style="margin:8px 0 0">Tam sayfada her ekran bir mushaf sayfasıdır; sayfa bitince sağa kaydırarak sonrakine geçersiniz ve okuduğunuz sayfalar sayılır.</p>
-  ${tab==='kuran'?`<div class="lbl">Mushaf yazımı</div><div class="seg" id="hf">${ARF.map(f=>`<button data-f="${f[0]}" aria-pressed="${S.st.arf===f[0]}">${esc(f[2].split(' (')[0])}</button>`).join('')}</div>`:`<div class="lbl">${TABS[tab]} için meal · önizleme ${esc(ref(p.s,p.v))}</div><div class="mopt">${items.map((m,i)=>`<button data-id="${m.id}" aria-pressed="${S.meal[tab]===m.id}"><b>${esc(m.name)}</b><small>${esc(m.desc)}</small><p>${esc(texts[i])}</p></button>`).join('')}${LOCKED.map(l=>`<button class="lock" data-imp="${l.key}"><b>${esc(l.name)} · ekle</b><small>${esc(l.desc)}</small></button>`).join('')}</div>`}`,b=>{
+  ${tab==='kuran'?`<div class="lbl">Satır hizası</div><div class="seg" id="mal2">${[['center','Ortalı'],['right','Sağa yakın'],['left','Sola yakın']].map(a=>`<button data-ma="${a[0]}" aria-pressed="${S.st.mAlign===a[0]}">${a[1]}</button>`).join('')}</div><div class="lbl">Mushaf yazımı</div><div class="seg" id="hf">${ARF.map(f=>`<button data-f="${f[0]}" aria-pressed="${S.st.arf===f[0]}">${esc(f[2].split(' (')[0])}</button>`).join('')}</div>`:`<div class="lbl">${TABS[tab]} için meal · önizleme ${esc(ref(p.s,p.v))}</div><div class="mopt">${items.map((m,i)=>`<button data-id="${m.id}" aria-pressed="${S.meal[tab]===m.id}"><b>${esc(m.name)}</b><small>${esc(m.desc)}</small><p>${esc(texts[i])}</p></button>`).join('')}${LOCKED.map(l=>`<button class="lock" data-imp="${l.key}"><b>${esc(l.name)} · ekle</b><small>${esc(l.desc)}</small></button>`).join('')}</div>`}`,b=>{
   $('#ly',b).onclick=e=>{const x=e.target.closest('[data-l]');if(!x)return;S.st.layout=x.dataset.l;save();closeSheet();rerenderAll();updHdr();toast(isPage()?'Tam sayfa düzeni':'Kaydırmalı sûre düzeni')};
   const vs=$('#vst',b);if(vs)vs.onclick=e=>{const x=e.target.closest('[data-vs]');if(!x)return;const a={...S.pos[tab]};S.st.vstyle=x.dataset.vs;applySt();save();$$('#vst button',b).forEach(y=>y.setAttribute('aria-pressed',y===x));requestAnimationFrame(()=>scrollToV(tab,a,false))};
+  const m2=$('#mal2',b);if(m2)m2.onclick=e=>{const x=e.target.closest('[data-ma]');if(!x)return;const a={...S.pos[tab]};S.st.mAlign=x.dataset.ma;applySt();save();$$('#mal2 button',b).forEach(y=>y.setAttribute('aria-pressed',y===x));requestAnimationFrame(()=>scrollToV(tab,a,false))};
   const hf=$('#hf',b);if(hf)hf.onclick=e=>{const x=e.target.closest('[data-f]');if(!x)return;S.st.arf=x.dataset.f;applySt();save();closeSheet();rerenderAll()};
   const mo=$('.mopt',b);if(mo)mo.onclick=e=>{const x=e.target.closest('button');if(!x)return;if(x.dataset.imp){openImport(x.dataset.imp);return}S.meal[tab]=x.dataset.id;save();closeSheet();probe(tab);render(tab);toast(mealInfo(x.dataset.id).name+' seçildi')}})}
 
@@ -760,7 +778,7 @@ const openActions=safe(async(tab,s,v)=>{buzz();const k=vkey(s,v);const o=SHP(tab
   $('#aMulti',b).onclick=()=>{closeSheet();SEL={tab,s,set:new Set([v])};drawSel()};
   $$('.dot',b).forEach(x=>x.onclick=()=>{const c=x.dataset.c;if(c==='n')delete S.hl[k];else S.hl[k]=c;save();closeSheet();refreshVerse()});
  })});
-async function openHasiyeSheet(s,v){openSheet('Haşiye · '+ref(s,v),'<div class="skel"></div>');const h=hasiyeHTML(await hasiyeData(s),s,v,true);openSheet('Haşiye · '+ref(s,v),`<div class="hs">${h}</div>`,b=>{b.onclick=e=>{const rs=e.target.closest('[data-rsec]');if(rs){openReader(rs.dataset.rsec,rs.dataset.rpi,rs.dataset.rlbl);return}const a=e.target.closest('[data-act="expand"]');if(a){const tx=a.closest('.tfc').querySelector('.tx');tx.classList.toggle('clamp');a.textContent=tx.classList.contains('clamp')?'Devamını oku':'Kısalt'}}})}
+async function openHasiyeSheet(s,v){openSheet('Haşiye · '+ref(s,v),'<div class="skel"></div>');const h=hasiyeHTML(await hasiyeData(s),s,v,true);openSheet('Haşiye · '+ref(s,v),`<div class="hs">${h}</div>`,b=>{b.onclick=e=>{const rs=e.target.closest('[data-rsec]');if(rs){openReader(rs.dataset.rsec,rs.dataset.rpi,rs.dataset.rlbl);return}const rv=e.target.closest('[data-act="reveal"]');if(rv){const m=rv.parentElement.nextElementSibling;if(m)m.hidden=false;rv.parentElement.remove();return}const a=e.target.closest('[data-act="expand"]');if(a){const tx=a.closest('.tfc').querySelector('.tx');tx.classList.toggle('clamp');a.textContent=tx.classList.contains('clamp')?'Devamını oku':'Kısalt'}}})}
 function refreshVerse(){if(READ.includes(cur)&&rendered[cur]){const y=view(cur).scrollTop;render(cur,S.pos[cur]).then(()=>{view(cur).scrollTop=y})}}
 async function copy(t){if(AND&&AND.copy){try{AND.copy(t);toast('Panoya kopyalandı');return}catch(e){}}try{await navigator.clipboard.writeText(t);toast('Panoya kopyalandı')}catch(e){openSheet('Metni kopyala',`<p style="margin:0 0 8px;color:var(--muted);font-size:13.5px">Metni seçip kopyalayın.</p><textarea class="inp" id="cpt" rows="8" readonly>${esc(t)}</textarea>`,b=>{const x=$('#cpt',b);x.focus();x.select()})}}
 function openBmForm(tab,s,v){const ex=S.bms.find(b=>b.s===s&&b.v===v&&b.tab===tab);const cols=['#B3263A','#C99A3B','#2E9D6E','#4A86E8','#7A6BD8'];let col=ex?.color||cols[0];
@@ -821,8 +839,9 @@ function bindView(el){
   const m=e.target.closest('[data-more]');if(m){const [s,v]=m.dataset.more.split(':').map(Number);openActions(tab,s,v);return}
   const n=e.target.closest('[data-num]');if(n){const a=n.closest('[data-v]');openActions(tab,+a.dataset.s,+a.dataset.v);return}
   const g=e.target.closest('[data-go]');if(g){goTo(tab,+g.dataset.go,1,false);return}
-  const pg=e.target.closest('[data-pg]');if(pg){goPage(+pg.dataset.pg);return}
+  const pg=e.target.closest('button[data-pg]');if(pg){goPage(+pg.dataset.pg);return}
   const a=e.target.closest('[data-act]');if(!a)return;
+  if(a.dataset.act==='reveal'){const m=a.parentElement.nextElementSibling;if(m)m.hidden=false;a.parentElement.remove();return}
   if(a.dataset.act==='expand'){const tx=a.closest('.tfc').querySelector('.tx');tx.classList.toggle('clamp');a.textContent=tx.classList.contains('clamp')?'Devamını oku':'Kısalt'}
   if(a.dataset.act==='tfonly'){S.st.tfOnly=!S.st.tfOnly;save();render('tefsir')}
   if(a.dataset.act==='retry'){D.eds.clear();base=null;render(tab)}});
@@ -858,12 +877,14 @@ function openLook(){const t=S.st;
  <div class="rng"><label>Okuma genişliği</label><div class="seg" id="wseg"><button data-w="s" aria-pressed="${t.w==='s'}">Dar</button><button data-w="m" aria-pressed="${t.w==='m'}">Orta</button><button data-w="l" aria-pressed="${t.w==='l'}">Geniş</button></div><span></span></div>
  <div class="lbl">Gece okuması</div>${rng('rWarm','Sıcak ışık',0,100,1,t.warm,'%')}${rng('rDim','Karartma',0,100,1,t.dim,'%')}
  <div class="lbl">Kur'ân sayfası</div>
+ <div class="lbl" style="margin-top:4px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--fg)">Satır hizası</div><div class="seg" id="mal"><button data-ma="center" aria-pressed="${t.mAlign==='center'}">Ortalı</button><button data-ma="right" aria-pressed="${t.mAlign==='right'}">Sağa yakın</button><button data-ma="left" aria-pressed="${t.mAlign==='left'}">Sola yakın</button></div>
  ${sw('sFlow','Akışkan mushaf düzeni','Kapalıyken her âyet ayrı satırda',t.flow)}
  ${sw('sPb','Sayfa ve cüz ayraçları','Kaydırmalı sûre düzeninde',t.pbreak)}
  ${sw('sLat','Âyet numarası Latin rakamıyla','٣٤ yerine 34',t.latNum)}
  <div class="lbl">Meal sayfaları</div>
  <div class="lbl" style="margin-top:4px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--fg)">Âyet görünümü</div><div class="seg" id="vst"><button data-vs="card" aria-pressed="${t.vstyle!=='plain'}">Kutu içinde</button><button data-vs="plain" aria-pressed="${t.vstyle==='plain'}">Düz metin (numara başta)</button></div>
- <div class="lbl" style="margin-top:4px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--fg)">Haşiye</div><div class="seg" id="hsm"><button data-hm="tap" aria-pressed="${!t.hsOpen}">Dokununca açılsın</button><button data-hm="open" aria-pressed="${!!t.hsOpen}">Her zaman açık</button></div>
+ <div class="lbl" style="margin-top:4px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--fg)">Haşiye uzunluğu</div><div class="seg" id="hsl"><button data-hl="short" aria-pressed="${t.hsLen!=='long'}">Kısa ve öz</button><button data-hl="long" aria-pressed="${t.hsLen==='long'}">Uzun</button></div>
+ <div class="lbl" style="margin-top:10px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--fg)">Haşiye</div><div class="seg" id="hsm"><button data-hm="tap" aria-pressed="${!t.hsOpen}">Dokununca açılsın</button><button data-hm="open" aria-pressed="${!!t.hsOpen}">Her zaman açık</button></div>
  ${sw('sArM','Meal bölümünde Arapçayı da göster','',t.arInMeal)}
  ${sw('sOk','Kur\'ân ve Meal\'de okunuşu göster','Latin harfleriyle okunuş',t.okunus)}
  ${sw('sJust','İki yana yasla','',t.just)}
@@ -884,6 +905,8 @@ function openLook(){const t=S.st;
   const R=(id,k,u='')=>{const i=$('#'+id,b);i.oninput=()=>{keep();t[k]=+i.value;$('#'+id+'o',b).textContent=i.value+u;after()}};
   R('rAr','ar');R('rTr','tr');R('rLh','lh');R('rWarm','warm','%');R('rDim','dim','%');
   const W=(id,k,re)=>{$('#'+id,b).onchange=e=>{keep();t[k]=e.target.checked;after();if(re)rerenderAll();if(k==='wake')wake(t.wake)}};
+  $('#mal',b).onclick=e=>{const x=e.target.closest('[data-ma]');if(!x)return;keep();t.mAlign=x.dataset.ma;$$('#mal button',b).forEach(y=>y.setAttribute('aria-pressed',y===x));after()};
+  $('#hsl',b).onclick=e=>{const x=e.target.closest('[data-hl]');if(!x)return;t.hsLen=x.dataset.hl;$$('#hsl button',b).forEach(y=>y.setAttribute('aria-pressed',y===x));save();rerenderAll()};
   $('#hsm',b).onclick=e=>{const x=e.target.closest('[data-hm]');if(!x)return;t.hsOpen=x.dataset.hm==='open';$$('#hsm button',b).forEach(y=>y.setAttribute('aria-pressed',y===x));save();rerenderAll()};
   W('sRed','red',1);W('sFlow','flow',1);W('sPb','pbreak',1);W('sLat','latNum',1);W('sArM','arInMeal',1);W('sOk','okunus',1);W('sJust','just');W('sRes','resumeOnOpen');W('sFocus','focus');W('sWake','wake');W('sHap','haptic');
   $('#surp',b).onclick=()=>{const pick=a=>a[Math.floor(Math.random()*a.length)];keep();t.skin=pick(SKINS.slice(1).filter(x=>x[0]!==t.skin))[0];t.trf=pick(TRF)[0];after();openLook();toast('Yeni görünüm: '+SKINS.find(x=>x[0]===t.skin)[1])};
@@ -928,7 +951,7 @@ async function renderLib(sub){if(sub!==undefined)SUB=sub;const el=view('kutup');
  if(SUB==='ris')body=`<p class="src-l" style="margin:0 0 10px">Risale-i Nur Külliyatı'nda Arapça metni geçen âyetler. Dokununca Tefsir bölümünde açılır; Meal'de âyetin altındaki <b>Haşiye</b>'den de okunur.</p><div id="rfx" class="rfx"><div class="skel"></div></div>`;
  if(SUB==='src')body='<div id="srcs"></div>';
  if(SUB==='backup')body=`<p class="src-l" style="margin:0 0 10px">${(AND||!window.claude)?'Kaldığınız yerler, ayraç, not ve ayarlarınız bu cihazda saklanır. Telefon değiştirirken yedeği kopyalayıp yeni telefonda geri yükleyin; web sürümünden gelen yedek de buraya yüklenebilir.':'Kaldığınız yerler, ayraç, not ve ayarlarınız Claude hesabınıza otomatik yedeklenir ve uygulamayı yeniden açtığınızda geri gelir. Başka bir yere taşımak için yedeği kopyalayıp orada geri yükleyin.'}</p><div class="rowb"><button class="btn" id="bkO">Yedeği kopyala</button><button class="btn ghost" id="bkI">Yedeği geri yükle</button></div><p class="src-l" id="bkS" style="margin-top:12px"></p>`;
- if(SUB==='about')body=`<div class="src-l">Medine yazımı seçeneği: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil Project</a> Uthmani 1.1 (CC BY 3.0, değiştirilmeden). Mealler ve okunuş: tanzil.net ve qurandatabase.org kaynaklı, <a href="https://github.com/fawazahmed0/quran-api" target="_blank" rel="noopener">fawazahmed0/quran-api</a> derlemesi; telif hakları sahiplerine aittir, kişisel okuma içindir. Risale-i Nur: Diyanet asıl nüsha metni, Hizmet Vakfı yayını, <a href="https://github.com/alitekdemir/Risale-i-Nur-Diyanet" target="_blank" rel="noopener">alitekdemir/Risale-i-Nur-Diyanet</a> (CC BY-ND 4.0); âyet eşleştirmesi Arapça metin taramasıyla otomatik yapılmıştır, metinler değiştirilmeden alıntılanır. Varsayılan hat: Diyanet İşleri Başkanlığı'nın mushaf sayfalarında kullandığı ve kendi sitesinde dağıttığı "Shaikh Hamdullah Mushaf" yazı tipi (© Muhammet Abay). Arapça metin: Diyanet mushafının Türk yazımı, <a href="https://github.com/alperenugus/Kuran" target="_blank" rel="noopener">alperenugus/Kuran</a> derlemesi (CC BY 4.0). Sayfa, cüz ve hizb bilgileri Diyanet mushafının 604 sayfalık baskı düzenindedir; her cüz 20 sayfa, her hizb 5 sayfadır.</div>`;
+ if(SUB==='about')body=`<div class="src-l">Medine yazımı seçeneği: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil Project</a> Uthmani 1.1 (CC BY 3.0, değiştirilmeden). Mealler ve okunuş: tanzil.net ve qurandatabase.org kaynaklı, <a href="https://github.com/fawazahmed0/quran-api" target="_blank" rel="noopener">fawazahmed0/quran-api</a> derlemesi; telif hakları sahiplerine aittir, kişisel okuma içindir. Risale-i Nur: Diyanet asıl nüsha metni, Hizmet Vakfı yayını, <a href="https://github.com/alitekdemir/Risale-i-Nur-Diyanet" target="_blank" rel="noopener">alitekdemir/Risale-i-Nur-Diyanet</a> (CC BY-ND 4.0); âyet eşleştirmesi Arapça metin taramasıyla otomatik yapılmıştır, metinler değiştirilmeden alıntılanır. Varsayılan hat: Diyanet İşleri Başkanlığı'nın mushaf sayfalarında kullandığı ve kendi sitesinde dağıttığı "Shaikh Hamdullah Mushaf" yazı tipi (© Muhammet Abay). Arapça metin: Diyanet mushafının Türk yazımı, <a href="https://github.com/alperenugus/Kuran" target="_blank" rel="noopener">alperenugus/Kuran</a> derlemesi (CC BY 4.0). İniş sebepleri: İbrahim Muhammed el-Ali, <i>Sahîhu Esbâbi'n-Nüzûl</i> (sahih rivayetler), <a href="https://github.com/mostafaahmed97/asbab-al-nuzul-dataset" target="_blank" rel="noopener">mostafaahmed97/asbab-al-nuzul-dataset</a> (MIT); Türkçe özetler bu uygulama için hazırlanmıştır. Sayfa, cüz ve hizb bilgileri Diyanet mushafının 604 sayfalık baskı düzenindedir; her cüz 20 sayfa, her hizb 5 sayfadır.</div>`;
  el.innerHTML=wrapHTML(`<div class="lib"><button class="back" data-back="1">‹ Kütüphane</button><h2 style="margin-top:6px">${SUBT[SUB]}</h2>${body}</div>`);el.scrollTop=0;
  if(SUB==='ris')RIX().then(r=>{$('#rfx',el).innerHTML=Object.keys(r).sort((a,b)=>a-b).map(s=>`<div><b>${esc(sur(+s).tr)} · ${r[s].length}</b><div class="chips">${r[s].map(v=>`<button data-ris="${s}:${v}">${v}</button>`).join('')}</div></div>`).join('')}).catch(()=>{$('#rfx',el).innerHTML='<div class="empty">Yüklenemedi.</div>'});
  if(SUB==='src')drawSrcs();
