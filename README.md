@@ -37,6 +37,14 @@ Karışım matrisi `tools/kimya/matris-uret.js` ile yeniden üretilir.
 ve 27 harita projeksiyonu (D3). Sitede: `/harita/`. Bilgisayar paketi: `static/harita/Fiziki-Dunya-Haritasi.zip`.
 ZIP'ler `tools/paket/paketle.sh` ile üretilir.
 
+## Periyodik Tablo
+
+`static/periyodik/` — 118 elementin ayrıntılı kartları (özellikler, elektronik yapı, izotoplar) ve DFT sekmesi
+(pseudopotansiyel kütüphanelerine bağlantılar, VASP POTCAR/Hubbard U/MAGMOM önerileri, QE ve VASP girdi şablonları). Sitede: `/periyodik/`.
+Veri `tools/periyodik/veri-uret.py` ile üretilir (mendeleev + pymatgen + Periodic-Table-JSON; Türkçe metinler `tools/periyodik/turkce.json`).
+Android APK'sı `tools/periyodik/apk/apk-yap.py` ile Android SDK olmadan derlenir (javac + dx + apksig, Maven Central'dan);
+imza anahtarı depoda tutulmaz, güncellemeler için aynı anahtar saklanmalıdır.
+
 ## Trafik Akışkan (Kartal–Gebze trafik simülasyonu)
 
 `trafik-akiskan/` klasörü, Kartal–Gebze arasındaki D-100, TEM, sahil yolu ve bağlantı yollarının trafiğini

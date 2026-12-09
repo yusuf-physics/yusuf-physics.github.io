@@ -13,6 +13,10 @@ interests:
     text: "Kuantum kütleçekimde zamanın doğası üzerine Event-Action-Metronome (EAM) çerçevesi."
 work:
   - tag: "Uygulama · 2026"
+    title: "Periyodik Tablo"
+    meta: "118 elementin ayrıntılı bilgileri, DFT pseudopotansiyel bağlantıları, QE/VASP girdi şablonları · Android ve web"
+    link: "/posts/periyodik-tablo/"
+  - tag: "Uygulama · 2026"
     title: "Fiziki Dünya Haritası"
     meta: "Döndürülebilir 3B topoğrafik küre, yükselti profili ve 27 harita projeksiyonu · web ve bilgisayar"
     link: "/posts/fiziki-dunya-haritasi/"

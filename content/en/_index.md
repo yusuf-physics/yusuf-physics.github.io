@@ -13,6 +13,10 @@ interests:
     text: "The Event-Action-Metronome (EAM) framework on the nature of time in quantum gravity."
 work:
   - tag: "App · 2026"
+    title: "Periodic Table"
+    meta: "Detailed data for 118 elements, DFT pseudopotential links, QE/VASP input templates · Android and web"
+    link: "/posts/periyodik-tablo/"
+  - tag: "App · 2026"
     title: "Physical World Map"
     meta: "Rotatable 3D topographic globe, elevation profiles and 27 map projections · web and desktop"
     link: "/posts/fiziki-dunya-haritasi/"
