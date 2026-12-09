@@ -1,0 +1,71 @@
+# Formülün Hikâyesi — Fizik ve Matematik Ders Kitapları Dizisi
+
+Popüler bilimden ciddi fizik ve matematik çalışmasına geçenler için bir ders kitabı dizisi.
+Her kitap **en az 200 sayfadır (A4, 11 pt)**. Formülleri ve tanımları vermekle kalmaz; şu soruları da yanıtlar:
+*Kim, hangi soruya karşılık, nasıl buldu ve nasıl kanıtladı? Tarihte ne etkisi oldu? Felsefi sonuçları neydi?*
+Kanıtlar eksiksiz verilir; okur kitabı açıp kalem kâğıtla çalışabilmelidir.
+
+Her fizik kitabı, göze çarpan **"Kısım 0 — Fiziksel Model Nasıl Kurulur?"** ile açılır (`ortak/model-kurma.tex`).
+Her matematik kitabı da **"Kısım 0 — Matematiksel Kuram Nasıl Kurulur?"** ile açılır (`ortak/kuram-kurma.tex`, yazılacak).
+
+Kaynaklar: birincil eserler (Principia, Discorsi, özgün makaleler) ve standart ders kitapları ile bilim tarihi eserleri.
+Her kitabın sonunda kaynakça bulunur.
+
+Durum: ✅ yayımlandı · 🔄 yazılıyor · ⏳ sırada
+
+## Fizik dizisi (ders sırasıyla)
+
+| No | Kitap | Kapsam | Durum |
+|---|---|---|---|
+| F0 | Fiziksel Model Nasıl Kurulur? | Tek başına da yayımlanan giriş kısmı | 🔄 |
+| F1 | Fizik I — Mekanik: Hareketin Hikâyesi | Ölçme, kinematik, Newton, enerji, momentum, dönme, kütleçekim, salınımlar, akışkanlar | 🔄 |
+| F2 | Fizik II — Elektrik ve Manyetizma | Coulomb'dan Maxwell'e: alanlar, Gauss, potansiyel, devreler, manyetizma, indüksiyon, Maxwell denklemleri | ⏳ |
+| F3 | Fizik III — Titreşimler, Dalgalar ve Optik | Dalga denklemi, ses, girişim, kırınım, geometrik ve dalga optiği, polarizasyon | ⏳ |
+| F4 | Fizik IV — Modern Fizik | Özel göreliliğe giriş, kara cisim, fotoelektrik, Bohr, de Broglie, Schrödinger'e giriş, çekirdek | ⏳ |
+| F5 | Matematiksel Fizik | Vektör ve tensör analizi, lineer uzaylar, Fourier, özel fonksiyonlar, Green fonksiyonları, kompleks yöntemler, grup teorisi | ⏳ |
+| F6 | Klasik Mekanik (Analitik Mekanik) | Varyasyon hesabı, Lagrange, Hamilton, Noether, kanonik dönüşümler, Hamilton–Jacobi, katı cisim | ⏳ |
+| F7 | Elektromanyetik Teori | Elektrostatik sınır değer problemleri, çok kutuplar, ortamlarda alanlar, dalga kılavuzları, ışınım, göreli elektrodinamik | ⏳ |
+| F8 | Termodinamik | Carnot'dan Clausius'a, entropi, potansiyeller, faz geçişleri, üçüncü yasa | ⏳ |
+| F9 | İstatistiksel Fizik | Boltzmann, Gibbs toplulukları, kuantum istatistikleri, Ising, kritik olaylar, dengesiz süreçler | ⏳ |
+| F10 | Kuantum Mekaniği | Postulatlar, Hilbert uzayı, harmonik salınıcı, açısal momentum, hidrojen, spin, pertürbasyon, saçılma, dolanıklık, yorumlar | ⏳ |
+| F11 | Görelilik: Özel ve Genel | Lorentz, Minkowski, göreli mekanik, eşdeğerlik, eğrilik, Einstein denklemleri, Schwarzschild, kozmolojiye giriş | ⏳ |
+| F12 | Atom ve Molekül Fiziği | İnce yapı, Zeeman, çok elektronlu atomlar, moleküler bağ, spektroskopi | ⏳ |
+| F13 | Yoğun Madde Fiziği | Kristaller, fononlar, bant teorisi, yarıiletkenler, manyetizma, süperiletkenlik | ⏳ |
+| F14 | Nükleer Fizik | Çekirdek modelleri, radyoaktivite, fisyon, füzyon, nükleer kuvvet | ⏳ |
+| F15 | Parçacık Fiziği | Simetriler, kuarklar, Standart Model, Higgs, nötrino | ⏳ |
+| F16 | Kuantum Alan Teorisi | Klasik alanlar, kanonik nicemleme, Feynman diyagramları, QED, renormalizasyon, ayar kuramları | ⏳ |
+| F17 | Optik ve Kuantum Optik | Lazer, koherens, foton istatistiği, sıkıştırılmış ışık, kavite QED | ⏳ |
+| F18 | Astrofizik ve Kozmoloji | Yıldız yapısı, kompakt cisimler, Büyük Patlama, şişme, karanlık madde ve enerji | ⏳ |
+| F19 | Akışkanlar ve Sürekli Ortamlar Mekaniği | Gerilme tensörü, Navier–Stokes, türbülans, esneklik | ⏳ |
+| F20 | Doğrusal Olmayan Dinamik ve Kaos | Faz uzayı, çatallanmalar, Lorenz, fraktallar, Lyapunov | ⏳ |
+| F21 | Kuantum Bilgi ve Hesaplama | Kübit, kapılar, algoritmalar, hata düzeltme, fiziksel kübit gerçeklemeleri | ⏳ |
+| F22 | Hesaplamalı Fizik | Sayısal yöntemler, Monte Carlo, moleküler dinamik, DFT'ye giriş | ⏳ |
+| F23 | Uzay, Zaman ve Fizik Felsefesi | Mutlak/ilişkisel uzay-zaman, nedensellik, ölçüm problemi, zamanın oku | ⏳ |
+
+## Matematik dizisi (ders sırasıyla)
+
+| No | Kitap | Kapsam | Durum |
+|---|---|---|---|
+| M0 | Matematiksel Kuram Nasıl Kurulur? | Aksiyom, tanım, teorem, kanıt, karşı örnek, soyutlama | ⏳ |
+| M1 | Mantık, Kümeler ve Kanıt | Önermeler mantığı, kümeler, bağıntılar, fonksiyonlar, sonsuzluklar, kanıt yöntemleri | ⏳ |
+| M2 | Analiz I — Tek Değişkenli | Reel sayılar, diziler, limit, süreklilik, türev, integral, seriler | ⏳ |
+| M3 | Analiz II — Çok Değişkenli ve Vektör Analizi | Çok değişkenli türev, katlı integral, Green, Stokes, Gauss | ⏳ |
+| M4 | Lineer Cebir | Vektör uzayları, matrisler, determinant, özdeğerler, iç çarpım, spektral teorem | ⏳ |
+| M5 | Diferansiyel Denklemler | Adi diferansiyel denklemler, varlık-teklik, sistemler, Laplace, seri çözümleri | ⏳ |
+| M6 | Soyut Cebir | Gruplar, halkalar, cisimler, Galois kuramı | ⏳ |
+| M7 | Reel Analiz ve Ölçü Teorisi | Lebesgue ölçüsü ve integrali, Lp uzayları | ⏳ |
+| M8 | Kompleks Analiz | Holomorf fonksiyonlar, Cauchy, rezidüler, konformal dönüşümler | ⏳ |
+| M9 | Topoloji | Topolojik uzaylar, bağlantılılık, kompaktlık, metrik uzaylar | ⏳ |
+| M10 | Diferansiyel Geometri | Eğriler, yüzeyler, manifoldlar, formlar, eğrilik | ⏳ |
+| M11 | Fonksiyonel Analiz | Banach ve Hilbert uzayları, operatörler, spektral kuram | ⏳ |
+| M12 | Kısmi Diferansiyel Denklemler | Dalga, ısı, Laplace denklemleri, karakteristikler, zayıf çözümler | ⏳ |
+| M13 | Olasılık ve İstatistik | Olasılık aksiyomları, rastgele değişkenler, limit teoremleri, çıkarım | ⏳ |
+| M14 | Sayılar Teorisi | Bölünebilirlik, kongrüanslar, ikinci dereceden karşılıklılık, asalların dağılımı | ⏳ |
+| M15 | Grup Teorisi ve Temsiller | Sonlu gruplar, Lie grupları ve cebirleri, temsiller | ⏳ |
+| M16 | Sayısal Analiz | Hata, kök bulma, enterpolasyon, sayısal integral ve ODE | ⏳ |
+| M17 | Cebirsel Topoloji | Temel grup, örtü uzayları, homoloji | ⏳ |
+| M18 | Ayrık Matematik ve Kombinatorik | Sayma, çizgeler, üreteç fonksiyonları | ⏳ |
+
+## Bir kitabı yazarken kurallar
+
+`STIL.md` dosyasına bakın.
