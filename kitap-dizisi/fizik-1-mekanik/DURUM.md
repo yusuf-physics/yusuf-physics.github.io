@@ -17,12 +17,13 @@ Teslim: her kitap bitince PDF + LaTeX zip kullanıcıya gönderilir, sonra sitey
 | b08-momentum | bitti |
 | b09-donme | bitti |
 | b10-acisal-momentum | bitti |
-| b11-statik | |
-| b12-kutlecekim | |
-| b13-salinimlar | |
-| b14-akiskanlar | |
-| b15-newtondan-sonra | |
-| ekler (A matematik, B sabitler, C kronoloji, D yanıtlar) | |
-| kaynakca | |
+| b11-statik | bitti |
+| b12-kutlecekim | bitti |
+| b13-salinimlar | bitti |
+| b14-akiskanlar | bitti |
+| b15-newtondan-sonra | bitti |
+| ekler (A matematik, B sabitler, C kronoloji, D yanıtlar) | bitti |
+| kaynakca | bitti |
 
 Derleme durumu: b01–b10 ile 131 sayfa (9 Aralık 2026).
+Kitap tamamlandı: 210 sayfa (ekler: A matematik, B sabitler, C kronoloji, D kim kimdir, E yanıtlar, F sayısal çözüm, G yol haritası). static/Fizik_1_Mekanik.pdf olarak yayımlandı.

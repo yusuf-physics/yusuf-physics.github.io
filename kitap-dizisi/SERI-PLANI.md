@@ -17,8 +17,8 @@ Durum: ✅ yayımlandı · 🔄 yazılıyor · ⏳ sırada
 
 | No | Kitap | Kapsam | Durum |
 |---|---|---|---|
-| F0 | Fiziksel Model Nasıl Kurulur? | Tek başına da yayımlanan giriş kısmı | 🔄 |
-| F1 | Fizik I — Mekanik: Hareketin Hikâyesi | Ölçme, kinematik, Newton, enerji, momentum, dönme, kütleçekim, salınımlar, akışkanlar | 🔄 |
+| F0 | Fiziksel Model Nasıl Kurulur? | Tek başına da yayımlanan giriş kısmı (21 s.) | ✅ |
+| F1 | Fizik I — Mekanik: Hareketin Hikâyesi | Ölçme, kinematik, Newton, enerji, momentum, dönme, kütleçekim, salınımlar, akışkanlar (210 s.) | ✅ |
 | F2 | Fizik II — Elektrik ve Manyetizma | Coulomb'dan Maxwell'e: alanlar, Gauss, potansiyel, devreler, manyetizma, indüksiyon, Maxwell denklemleri | ⏳ |
 | F3 | Fizik III — Titreşimler, Dalgalar ve Optik | Dalga denklemi, ses, girişim, kırınım, geometrik ve dalga optiği, polarizasyon | ⏳ |
 | F4 | Fizik IV — Modern Fizik | Özel göreliliğe giriş, kara cisim, fotoelektrik, Bohr, de Broglie, Schrödinger'e giriş, çekirdek | ⏳ |

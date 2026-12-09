@@ -12,6 +12,10 @@ interests:
   - title: "Zaman Problemi"
     text: "Kuantum kütleçekimde zamanın doğası üzerine Event-Action-Metronome (EAM) çerçevesi."
 work:
+  - tag: "Kitap dizisi · 2026"
+    title: "Formülün Hikâyesi: fizik ve matematik ders kitapları"
+    meta: "Kanıtları eksiksiz, formüllerin ardındaki insanları ve soruları anlatan dizi · ilk kitap: Fizik I — Mekanik (210 s.)"
+    link: "/posts/formulun-hikayesi-dizisi/"
   - tag: "Uygulama · 2026"
     title: "Periyodik Tablo"
     meta: "118 elementin ayrıntılı bilgileri, DFT pseudopotansiyel bağlantıları, QE/VASP girdi şablonları · Android ve web"

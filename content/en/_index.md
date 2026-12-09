@@ -12,6 +12,10 @@ interests:
   - title: "The Problem of Time"
     text: "The Event-Action-Metronome (EAM) framework on the nature of time in quantum gravity."
 work:
+  - tag: "Book series · 2026"
+    title: "Story of the Formula: physics and mathematics textbooks"
+    meta: "Complete proofs plus the people and questions behind the formulas · first book: Physics I — Mechanics (210 pp., Turkish)"
+    link: "/posts/formulun-hikayesi-dizisi/"
   - tag: "App · 2026"
     title: "Periodic Table"
     meta: "Detailed data for 118 elements, DFT pseudopotential links, QE/VASP input templates · Android and web"

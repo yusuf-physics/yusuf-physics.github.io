@@ -50,3 +50,11 @@ imza anahtarı depoda tutulmaz, güncellemeler için aynı anahtar saklanmalıd�
 `trafik-akiskan/` klasörü, Kartal–Gebze arasındaki D-100, TEM, sahil yolu ve bağlantı yollarının trafiğini
 LWR akışkan modeliyle simüle eden Python konsol uygulamasını içerir (Hugo sitesinin parçası değildir, yayınlanmaz).
 Ayrıntılar: [`trafik-akiskan/README.md`](trafik-akiskan/README.md), sonuçlar: [`trafik-akiskan/sonuclar/RAPOR.md`](trafik-akiskan/sonuclar/RAPOR.md).
+
+## Formülün Hikâyesi (ders kitabı dizisi)
+
+`kitap-dizisi/` — popüler bilimden fiziğe ve matematiğe geçenler için, her biri en az 200 sayfalık LaTeX ders kitapları.
+Plan: [`kitap-dizisi/SERI-PLANI.md`](kitap-dizisi/SERI-PLANI.md), yazım kuralları: [`kitap-dizisi/STIL.md`](kitap-dizisi/STIL.md).
+Ortak önsöz ve her fizik kitabını açan "Fiziksel Model Nasıl Kurulur?" kısmı `kitap-dizisi/ortak/` içindedir.
+Derleme (TeX Live, Türkçe heceleme kalıplarıyla): `cd kitap-dizisi/fizik-1-mekanik && latexmk -xelatex kitap.tex`.
+PDF'ler `static/` içine kopyalanır; sitede: `/posts/formulun-hikayesi-dizisi/`.
