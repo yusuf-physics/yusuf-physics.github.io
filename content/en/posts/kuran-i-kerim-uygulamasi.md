@@ -11,7 +11,7 @@ An app I built for my own reading, bringing the Qur'an, its Turkish translations
 <div class="app-actions">
 <a class="pdf-card" href="/kuran/Kurani-Kerim.apk" download>
   <span class="pdf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>
-  <span class="pdf-text"><strong>Download the Android app (APK)</strong><small>Version 1.5 · 9 MB · Android 7.0 or later · works offline</small></span>
+  <span class="pdf-text"><strong>Download the Android app (APK)</strong><small>Version 1.6 · 9 MB · Android 7.0 or later · works offline</small></span>
 </a>
 <a class="pdf-card" href="/kuran/" target="_blank" rel="noopener">
   <span class="pdf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 6.5C10 4.8 7 4.3 3.5 4.5v13.8c3.5-.2 6.5.3 8.5 2 2-1.7 5-2.2 8.5-2V4.5c-3.5-.2-6.5.3-8.5 2z"/><path d="M12 6.5v13.8"/></svg></span>
@@ -30,7 +30,7 @@ An app I built for my own reading, bringing the Qur'an, its Turkish translations
 - **Four reading sections:** Qur'an, Translation, Qur'an with Translation, and Tafsir. Each remembers its own place; the app opens on the Library screen and returns to your last verse with one tap.
 - **Page-by-page reading:** every screen is one mushaf page. Swipe right at the end of a page for the next one; pages read are counted per day and in total. A scrolling surah view is also available.
 - **Translations:** Diyanet İşleri, Diyanet Vakfı, Muhammad Asad (Turkish) and Elmalılı Hamdi Yazır (original and simplified), plus Latin transliteration.
-- **Commentary notes (haşiye):** the **occasion of revelation** (asbāb al-nuzūl) with the related hadith under 276 verses, from authenticated narrations; a short excerpt under 731 verses quoted in the Risale-i Nur collection, with "read in full" opening the whole section. Notes can be shown short or long, always open or on tap.
+- **Commentary notes (haşiye):** the **occasion of revelation** (asbāb al-nuzūl) with the related hadith under 200 verses, from authenticated narrations. A reason shared by several verses is shown once, at the first verse of the group. Short Risale-i Nur excerpts can be turned on in settings, with "read in full" opening the whole section.
 - **Long press on a verse:** share to WhatsApp, copy, create a verse image, bookmark, note, save, highlight, compare translations.
 - **Search:** words in the translation, "2:255" for a verse, "110. sayfa" for a page.
 - **Appearance:** centred, right- or left-aligned mushaf lines; nine themes, font and size settings, a warm night filter, auto-scroll and keep-screen-on.

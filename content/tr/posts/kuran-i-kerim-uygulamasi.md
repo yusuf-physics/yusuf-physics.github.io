@@ -11,7 +11,7 @@ Kendi okuma alışkanlığım için hazırladığım, Kur'ân'ı, meali ve tefsi
 <div class="app-actions">
 <a class="pdf-card" href="/kuran/Kurani-Kerim.apk" download>
   <span class="pdf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>
-  <span class="pdf-text"><strong>Android uygulamasını indir (APK)</strong><small>Sürüm 1.5 · 9 MB · Android 7.0 ve üzeri · internetsiz çalışır</small></span>
+  <span class="pdf-text"><strong>Android uygulamasını indir (APK)</strong><small>Sürüm 1.6 · 9 MB · Android 7.0 ve üzeri · internetsiz çalışır</small></span>
 </a>
 <a class="pdf-card" href="/kuran/" target="_blank" rel="noopener">
   <span class="pdf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 6.5C10 4.8 7 4.3 3.5 4.5v13.8c3.5-.2 6.5.3 8.5 2 2-1.7 5-2.2 8.5-2V4.5c-3.5-.2-6.5.3-8.5 2z"/><path d="M12 6.5v13.8"/></svg></span>
@@ -30,7 +30,7 @@ Kendi okuma alışkanlığım için hazırladığım, Kur'ân'ı, meali ve tefsi
 - **Dört okuma bölümü:** Kur'ân, Meal, Kur'ân ve Meal, Tefsir. Her bölüm kaldığı yeri ayrı hatırlar; uygulama Kütüphane ekranıyla açılır ve tek dokunuşla kaldığınız âyete döner.
 - **Tam sayfa okuma:** Her ekran bir mushaf sayfasıdır. Sayfa bitince sağa kaydırarak sonrakine geçilir; okunan sayfalar günlük ve toplam olarak sayılır. İsteyen kaydırmalı sûre görünümünü seçebilir.
 - **Mealler:** Diyanet İşleri, Diyanet Vakfı, Muhammed Esed ve Elmalılı Hamdi Yazır (orijinal ve sadeleştirilmiş). Okunuş (Latin harfleriyle) da gösterilebilir.
-- **Haşiye:** 276 âyetin altında, sahih rivayetlerle **iniş sebebi** (esbâb-ı nüzûl) ve ilgili hadis; Risale-i Nur'da geçen 731 âyetin altında ilgili bölümden kısa bir alıntı. "Tamamını oku" ile Risale'nin o bölümü baştan sona açılır. Haşiyeler kısa ve öz ya da uzun gösterilebilir; her zaman açık ya da dokununca açılır olarak ayarlanabilir.
+- **Haşiye:** 200 âyetin altında, sahih rivayetlerle **iniş sebebi** (esbâb-ı nüzûl) ve ilgili hadis. Birden fazla âyetin ortak iniş sebebi, grubun ilk âyetinde bir kez gösterilir. İsteyen ayarlardan Risale-i Nur'dan kısa alıntıları da açabilir; "Tamamını oku" ile ilgili bölüm baştan sona okunur.
 - **Basılı tutunca:** WhatsApp'ta paylaşma, kopyalama, âyet görseli oluşturma, ayraç, not, kaydetme, renkle işaretleme ve mealleri karşılaştırma.
 - **Arama:** Mealde kelime arama, "2:255" ile âyete, "110. sayfa" ile sayfaya gitme.
 - **Görünüm:** Mushaf satırlarını ortalı, sağa ya da sola yakın hizalama; dokuz tema, yazı tipi ve boyut ayarları, gece okuması için sıcak ışık filtresi, otomatik kaydırma, ekranı açık tutma.
