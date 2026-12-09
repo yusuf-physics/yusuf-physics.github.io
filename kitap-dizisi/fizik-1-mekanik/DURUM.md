@@ -7,16 +7,16 @@ Teslim: her kitap bitince PDF + LaTeX zip kullanıcıya gönderilir, sonra sitey
 | Dosya | Durum |
 |---|---|
 | ortak/model-kurma.tex (Kısım 0) | bitti, F0 olarak gönderildi |
-| b01-olcme | |
-| b02-matematik | |
-| b03-aristoteles-galileo | |
-| b04-kinematik | |
-| b05-newton | |
-| b06-uygulamalar | |
-| b07-enerji | |
-| b08-momentum | |
-| b09-donme | |
-| b10-acisal-momentum | |
+| b01-olcme | bitti |
+| b02-matematik | bitti |
+| b03-aristoteles-galileo | bitti |
+| b04-kinematik | bitti |
+| b05-newton | bitti |
+| b06-uygulamalar | bitti |
+| b07-enerji | bitti |
+| b08-momentum | bitti |
+| b09-donme | bitti |
+| b10-acisal-momentum | bitti |
 | b11-statik | |
 | b12-kutlecekim | |
 | b13-salinimlar | |
@@ -24,3 +24,5 @@ Teslim: her kitap bitince PDF + LaTeX zip kullanıcıya gönderilir, sonra sitey
 | b15-newtondan-sonra | |
 | ekler (A matematik, B sabitler, C kronoloji, D yanıtlar) | |
 | kaynakca | |
+
+Derleme durumu: b01–b10 ile 131 sayfa (9 Aralık 2026).
