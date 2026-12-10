@@ -7,25 +7,25 @@ Derleme: `latexmk -xelatex kitap.tex`. Tek bölüm sınaması: `test-bolum.tex` 
 | Dosya | Durum |
 |---|---|
 | kapak, onsoz-metni | yazılacak |
-| b01-yuk | yazılacak |
+| b01-yuk | bitti (17 s. test) |
 | b02-coulomb | yazılacak |
-| b03-alan | yazılacak |
+| b03-alan | yarım (11 s.), sürüyor |
 | b04-gauss | yazılacak |
-| b05-potansiyel | yazılacak |
+| b05-potansiyel | yarım (6 s.), sürüyor |
 | b06-potansiyel-kurami | yazılacak |
-| b07-kondansator | yazılacak |
+| b07-kondansator | yarım (6 s.), sürüyor |
 | b08-dielektrik | yazılacak |
-| b09-akim | yazılacak |
+| b09-akim | yarım (6 s.), sürüyor |
 | b10-dc-devre | yazılacak |
-| b11-manyetik-alan | yazılacak |
+| b11-manyetik-alan | yarım (10 s.), sürüyor |
 | b12-biot-savart | yazılacak |
-| b13-faraday | yazılacak |
+| b13-faraday | yarım (8 s.), sürüyor |
 | b14-induktans | yazılacak |
-| b15-ac | yazılacak |
+| b15-ac | bitti (18 s. test) |
 | b16-madde-manyetizma | yazılacak |
-| b17-maxwell | yazılacak |
+| b17-maxwell | yarım (8 s.), sürüyor |
 | b18-dalgalar | yazılacak |
-| b19-gorelilik-koprusu | yazılacak |
+| b19-gorelilik-koprusu | yarım (5 s.), sürüyor |
 | ekler (A vektör analizi, B sabitler/birimler, C kronoloji, D kim kimdir, E yanıtlar) | yazılacak |
 | kaynakca | yazılacak |
 
