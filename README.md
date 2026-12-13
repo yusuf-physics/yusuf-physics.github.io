@@ -14,6 +14,7 @@ Hugo ile oluşturulur, harici tema kullanmaz (tüm şablonlar `layouts/` içinde
 | PDF'ler | `static/` |
 | Menü, e-posta, sosyal bağlantılar | `hugo.toml` |
 | Renkler ve tasarım | `assets/css/main.css` |
+| Arka plan: "Eriyen Zaman" (yukarıdan akıp eriyen zaman çizelgeleri) | `assets/js/eriyen-zaman.js` |
 
 Yeni yazı için front matter alanları: `title`, `date`, `summary`, `tags`, `category`, isteğe bağlı `pdf: "/dosya.pdf"`, `pdfPages` ve formül içeriyorsa `math: true`.
 
