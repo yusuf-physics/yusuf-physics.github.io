@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>if(!window.claude)window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.csv')?'text/csv':'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}}:null};</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 05 · Jeoloji · Volkanların oluşumu</title>
+<meta name="claude:search" content="Etkileşimli volkan simülasyonu: magmanın silika içeriği, çözünmüş su, sıcaklık, kristal oranı ve yükselme hızıyla magma odasından çıkışa kadar basınç, gaz kabarcıkları ve viskozite hesaplanır; lav akıntısı, Stromboli patlamaları, lav fıskiyesi, lav kubbesi ya da Plinyen kül sütunu canlı bir volkan kesitinde gösterilir. Dünya ve Türkiye volkan haritası levha sınırlarıyla, VEI karşılaştırması, Kilauea, Pinatubo, St. Helens, Erciyes ve Nemrut senaryoları.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: an exact, quiet instrument with one live picture
+   IDEA a volcano cut open: the same physics decides whether lava flows or the magma shatters into ash
+   PICTURE cross-section with sky, edifice, conduit with growing bubbles, chamber, and the eruption above
+   COLOUR Bilim Lab geology brown as header field and marks; magma red-to-amber by silica; ash grey; sky blue
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: section two thirds with predicted style, readouts and controls in a ruled side column; phone: title, section, sticky style, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#a8551b,#7a3c12);--acc:light-dark(#a8551b,#e39a63);--red:light-dark(#c1121f,#ff6b6b);
+--cY:light-dark(#c1121f,#ff6b6b);--cR:light-dark(#2b5fa8,#7fb3ea);--cS:light-dark(#d9822b,#f0a85a);--cK:light-dark(#6b4fa0,#b39ae6);--sky:light-dark(#cfe6f2,#0d1a26);--sky2:light-dark(#f4f9fc,#1b2633);--crust:light-dark(#b89b7d,#4a3a2c);--crust2:light-dark(#9c7f62,#3b2e23);--ash:light-dark(#7a7a7a,#9a9a9a);
+--pot:light-dark(rgba(16,19,26,.10),rgba(230,233,239,.12));--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:68ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:12px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:clamp(380px,66vh,600px);border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.ov{position:absolute;top:10px;left:14px;font:600 13px/1.2 Inter,sans-serif;pointer-events:none;background:color-mix(in srgb,var(--bg) 80%,transparent);padding:4px 8px;border-radius:4px}
+.ov b{display:block;font-size:clamp(20px,2.6vw,28px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 14px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+.side{display:grid;gap:18px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big strong{font-size:34px;letter-spacing:-.02em}
+#status{font:14px/1.45 Inter,sans-serif;color:var(--mute);margin:0;min-height:2.9em}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:250px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 "Literata",serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.real{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:start}
+.real .fig{height:300px}
+#fV{border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.real,.cols{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#main{height:420px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:26px}.ov{display:none}table{font-size:13px}th,td{padding:6px 4px}}
+
+.style{font:600 clamp(24px,2.6vw,30px)/1.15 Literata,serif;margin:0;color:var(--acc)}
+.map{position:relative;aspect-ratio:2.6;width:100%}
+.map canvas{position:absolute;inset:0;width:100%;height:100%}
+.vcard{border-top:3px solid var(--acc);padding-top:10px}
+.vcard h3{margin:0 0 4px}
+.vcard p{margin:0 0 8px}
+.vei{display:grid;gap:8px;font:14px/1.3 Inter,sans-serif}
+.vei div{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:10px;align-items:center}
+.vei i{display:block;height:20px;background:var(--acc);border-radius:2px}
+.vei small{color:var(--mute)}
+.vax{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:10px;font:13px Inter,sans-serif;color:var(--mute)}
+.vax span{position:relative;height:18px}
+.vax b{position:absolute;font-weight:500;transform:translateX(-50%);white-space:nowrap}
+@media(max-width:600px){.vei div,.vax{grid-template-columns:minmax(0,8.5em) minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="/bilim-lab/">Bilim Lab</a> · 05 · Jeoloji</p>
+<h1>Volkanlar: aynı magma neden bir yerde akar, başka yerde patlar?</h1>
+<p class="lead">Bir volkanın sakin bir lav akıntısı mı, yoksa 30 km yükselen bir kül sütunu mu üreteceğini büyük ölçüde üç şey belirler: magmanın silika içeriği, içinde çözünmüş su ve ne kadar hızlı yükseldiği. Magma odasından çıkışa kadar her derinlikte basıncı, gaz kabarcıklarını ve viskoziteyi hesaplayan bu modelde ayarlarla oyna; Kilauea'dan Pinatubo'ya, Erciyes'ten Nemrut'a.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="fig" id="main">
+   <canvas id="cv" aria-label="Volkanın kesiti: magma odası, kanal ve püskürme"></canvas>
+  </div>
+  <div class="bar">
+   <button class="pri" id="play">Duraklat</button>
+   <button id="reset">Senaryoyu baştan al</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <p class="sub" style="margin:4px 0 0">Gerçek püskürmelere benzeyen senaryolar</p>
+  <div class="chips" id="chips" role="group" aria-label="Hazır senaryolar"></div>
+  <p class="sub" id="pnote" style="margin:0"></p>
+ </div>
+ <aside class="side">
+  <div class="sticky" style="display:grid;gap:4px">
+   <span class="sub" style="margin:0">Modelin öngördüğü püskürme</span>
+   <p class="style" id="vSt">–</p>
+  </div>
+  <p id="status">–</p>
+  <div class="read">
+   <div><span>Magma</span><strong id="vRk">–</strong></div>
+   <div><span>Parçalanma derinliği</span><strong id="vZf">–</strong></div>
+   <div><span>Viskozite (odada)</span><strong id="vE0">–</strong></div>
+   <div><span>Viskozite (çıkışta)</span><strong id="vE1">–</strong></div>
+   <div><span>Odadaki suyun çözünürlüğü</span><strong id="vS">–</strong></div>
+   <div><span>Yolda kaçan gaz</span><strong id="vL">–</strong></div>
+   <div><span>Magma debisi</span><strong id="vQ">–</strong></div>
+   <div><span>Kül sütunu</span><strong id="vH">–</strong></div>
+  </div>
+  <div class="ctl">
+   <label>Silika (SiO₂)<output id="oSi"></output><input type="range" id="sSi" min="48" max="77" step="0.5"></label>
+   <label>Çözünmüş su<output id="oW"></output><input type="range" id="sW" min="0" max="7" step="0.1"></label>
+   <label>Sıcaklık<output id="oT"></output><input type="range" id="sT" min="700" max="1250" step="10"></label>
+   <label>Kristal oranı<output id="oC"></output><input type="range" id="sC" min="0" max="50" step="1"></label>
+   <label>Yükselme hızı<output id="oU"></output><input type="range" id="sU" min="-3" max="1.5" step="0.05"></label>
+   <label>Magma odasının derinliği<output id="oH"></output><input type="range" id="sH" min="2" max="10" step="0.5"></label>
+   <label>Kanal yarıçapı<output id="oA"></output><input type="range" id="sA" min="2" max="60" step="1"></label>
+   <label>Animasyon hızı<output id="oSp"></output><input type="range" id="sSp" min="0.25" max="3" step="0.25"></label>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub">Gaz hacim payı – derinlik · kesikli: hiç gaz kaçmasaydı</p><div class="fig" id="fP"><canvas id="cP"></canvas></div></div>
+ <div><p class="sub">Erimiş magmanın viskozitesi – derinlik (log Pa·s)</p><div class="fig" id="fE"><canvas id="cE"></canvas></div></div>
+ <div><p class="sub">Viskozite – sıcaklık, dört kayaç (şimdiki su oranıyla)</p><div class="fig" id="fT"><canvas id="cT"></canvas></div></div>
+</div></section>
+
+<section class="band alt" id="harita"><div class="wrap">
+ <h2>Volkanlar nerede? Ateş Çemberi, riftler, sıcak noktalar ve Anadolu</h2>
+ <p>Volkanların çoğu levha sınırlarında dizilir: yitim zonlarında (kırmızı) dalan levhanın bıraktığı su mantoyu eritir ve silikaca zengin, patlayıcı magmalar oluşur. Okyanus sırtlarında ve riftlerde (mavi) yükselen manto basınç düşüşüyle erir, akışkan bazalt verir. Sıcak noktalar (turuncu) levhaların ortasında, derinden yükselen sıcak manto sütunlarının üzerindedir. Bir volkana dokun; bilgisini gör ve benzer magmayı modelde dene.</p>
+ <div class="real">
+  <div>
+   <div class="bar" style="margin-bottom:10px"><button id="zW" aria-pressed="true">Dünya</button><button id="zT" aria-pressed="false">Türkiye</button></div>
+   <div class="leg" style="margin-bottom:12px"><span><i style="background:var(--cY)"></i>Yitim zonu</span><span><i style="background:var(--cR)"></i>Rift / okyanus sırtı</span><span><i style="background:var(--cS)"></i>Sıcak nokta</span><span><i style="background:var(--cK)"></i>Kıta içi, çarpışma sonrası</span></div>
+   <div class="vcard" id="vcard"></div>
+  </div>
+  <div>
+   <div class="map" id="fM"><canvas id="cM" aria-label="Dünya volkan haritası"></canvas></div>
+   <p class="sub" style="margin-top:6px">Çizgiler: levha sınırları (Bird 2003, PB2002) – kırmızı yakınsak, mavi ıraksak, gri dönüşüm. Kara: Natural Earth. Volkan konumları yaklaşık.</p>
+  </div>
+ </div>
+ <h3 style="margin-top:28px">Püskürmeler ne kadar büyük olabilir? Volkanik patlama indeksi (VEI)</h3>
+ <p>VEI, püsküren kül ve pomzanın hacmine dayanır; her basamak 10 kat büyüklük demektir. Çubuklar logaritmik ölçekte, değerler yaklaşık (yayımlanmış tahminlerin yuvarlanmış hâli).</p>
+ <div class="vax"><span></span><span id="vax"></span></div>
+ <div class="vei" id="vei"></div>
+</div></section>
+
+<section class="band" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: magma nasıl oluşur, neden patlar?</h2>
+  <h3>Magmanın doğuşu</h3>
+  <p>Manto katıdır; erimesi için üç yoldan biri gerekir. <b>Basınç düşmesi:</b> okyanus sırtlarında ve sıcak noktalarda yükselen sıcak manto, sıcaklığı pek değişmeden daha düşük basınca gelir ve kısmen erir. <b>Su eklenmesi:</b> yitim zonunda dalan levhadan çıkan su, mantonun erime sıcaklığını yüzlerce derece düşürür. <b>Isı aktarımı:</b> kabuğun altına yerleşen sıcak bazalt, üstündeki kıta kabuğunu eritip silikaca zengin magmalar üretir.</p>
+  <h3>Silika ve viskozite</h3>
+  <p>SiO₄ dörtyüzlüleri eriyikte birbirine bağlanıp zincirler ve ağlar kurar. Silika arttıkça ağ sıklaşır, magma koyulaşır: 1200 °C'deki bazalt yaklaşık 100 Pa·s (bal kıvamı), 800 °C'deki kuru riyolit 10¹⁰ Pa·s'den fazladır. Çözünmüş su bu bağları koparır, viskoziteyi düşürür.</p>
+  <div class="eq">log η = A + B / (T − C)   (Giordano, Russell, Dingwell 2008)</div>
+  <p>B ve C, oksit bileşimi ve çözünmüş suyla hesaplanır. Kristaller viskoziteyi ayrıca artırır: η<sub>etkin</sub> = η (1 − φ<sub>k</sub>/0,6)<sup>−2,5</sup>.</p>
+  <h3>Gazın serbest kalması</h3>
+  <p>Magmadaki su çözünürlüğü kabaca basıncın kareköküyle artar. Magma yükseldikçe basınç düşer, fazla su kabarcık olur. Kabarcıktaki buharın hacmi ideal gaz yasasıyla büyür: yüzeye yakın 1 kg'lık bir riyolitteki %1'lik su, magmanın kendisinden yüzlerce kat fazla yer kaplar.</p>
+  <div class="eq">ρ<sub>gaz</sub> = P M / (R T),  φ = (x/ρ<sub>gaz</sub>) / (x/ρ<sub>gaz</sub> + (1 − x)/ρ<sub>magma</sub>)</div>
+ </div>
+ <div>
+  <h3>Akmak ya da patlamak</h3>
+  <p>Gaz hacim payı yaklaşık %75'i geçince kabarcıklı köpük parçalanır: magma, gazın içinde savrulan kül ve pomza parçalarına dönüşür (Sparks 1978). Bu olursa püskürme patlayıcıdır. Olmaması için gazın yolda kaçması gerekir. Akışkan bazaltta kabarcıklar magmadan hızlı yükselip kaçabilir. Koyu magmada ise gaz ancak birbirine bağlanmış kabarcıklardan, geçirgen akışla ve yeterince zaman varsa kaçar. Bu yüzden aynı ıslak dasit, yavaş yükselirse kubbe, hızlı yükselirse Plinyen sütun yapar.</p>
+  <h3>Volkan tipleri</h3>
+  <ul>
+   <li><b>Kalkan volkan:</b> akışkan bazalt lavlarının üst üste yığılmasıyla oluşan geniş, az eğimli dağlar (Mauna Loa, Tendürek, Karacadağ).</li>
+   <li><b>Stratovolkan:</b> lav ve kül katmanlarının dönüşümlü birikmesiyle dik koniler (Fuji, Erciyes, Ağrı, Hasan).</li>
+   <li><b>Cüruf konisi:</b> Stromboli tipi kısa püskürmelerle tek seferde oluşan küçük koniler (Kula).</li>
+   <li><b>Lav kubbesi:</b> çok koyu lavın kanal ağzında yığılması (Unzen; Erciyes ve Göllüdağ'daki kubbeler).</li>
+   <li><b>Kaldera:</b> büyük bir püskürmeyle boşalan magma odasının üstünün çökmesi (Nemrut, Santorini, Yellowstone).</li>
+  </ul>
+  <h3>Anadolu neden volkanik?</h3>
+  <p>Arap levhasının Avrasya'ya çarpması ve çarpışma sonrasında kalınlaşan litosferin altının incelmesi Doğu Anadolu'da Ağrı, Tendürek, Nemrut ve Süphan'ı besledi. Orta Anadolu'daki Erciyes, Hasan ve Göllüdağ gibi volkanlar milyonlarca yıl boyunca Kapadokya'yı ignimbrit ve tüflerle örttü; peri bacaları bu tüflerin aşınmasıyla oluştu. Batıda Kula, Ege'nin kuzey–güney gerilmesiyle incelen kabuktan yükselen bazaltlarla oluştu.</p>
+ </div>
+</div></section>
+
+<section class="band alt" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Bileşim:</b> SiO₂ kaydırıcısı tipik bir toleyitik bazalt, andezit, dasit ve riyolit analizi arasında oksitleri doğrusal olarak karıştırır.</p>
+   <p><b>Viskozite:</b> Giordano, Russell ve Dingwell (2008) modeli, mol cinsinden oksitler ve çözünmüş suyla. Kristal etkisi için Einstein–Roscoe bağıntısı (en sıkı paketlenme 0,6). Kabarcıkların viskoziteye etkisi yok sayılır.</p>
+   <p><b>Su çözünürlüğü:</b> Liu, Zhang ve Behrens (2005) riyolit bağıntısı, saf H₂O için. Bazaltta çözünürlük biraz daha düşüktür; model tüm bileşimlere aynı bağıntıyı uygular.</p>
+   <p><b>Yükselme:</b> Magma odadan çıkışa 400 adımda, sabit hızla yükselir. Basınç litostatik (kayaç yoğunluğu 2600 kg/m³). Çözünürlüğü aşan su kabarcığa geçer, buhar ideal gaz olarak genleşir. Kabarcıklar magmaya göre Stokes hızıyla yükselir (etkin kabarcık sayısı 10⁴/m³; kabarcıkların birleşmesini temsil eder). Gaz payı %30'u geçince köpük geçirgen olur ve gaz, Darcy akışıyla kanal duvarına doğru kaçar (geçirgenlik ≤ 10⁻¹⁰ m²). Gaz hacim payı, en az 50 m derinde %75'e ulaşırsa magma parçalanır.</p>
+   <p><b>Püskürme türü:</b> Çıkıştaki viskozite 10<sup>4,5</sup> Pa·s'nin altındaysa: parçalanma olur ve kabarcıklar magmadan yavaşsa lav fıskiyesi, gaz kabarcıklarla kaçarsa ve su ≥ %1 ise Stromboli tipi, değilse lav akıntısı. Daha koyu magmada: parçalanma varsa Plinyen, yoksa lav kubbesi. Kül sütunu yüksekliği Mastin ve ark. (2009) bağıntısından: H = 2,00 · V̇<sup>0,241</sup> km (V̇: yoğun kayaç eşdeğeri m³/s).</p>
+   <p><b>Basitleştirmeler:</b> Model yarı niceldir. Sabit yükselme hızı, sabit kanal yarıçapı ve litostatik basınç gerçek kanal akışının (sürtünme ve basınç düşümü) yerine geçer. CO₂ ve kükürt yok sayılır, kristallenme sabit tutulur. Sınırlar (%75, 10<sup>4,5</sup> Pa·s) gerçekte bileşim ve gerinme hızıyla değişir. Haritadaki konumlar ve VEI hacimleri yaklaşıktır.</p>
+  </div>
+  <div>
+   <p><b>Kaynaklar:</b> Giordano D., Russell J. K., Dingwell D. B. (2008) Earth Planet. Sci. Lett. 271; Hess K.-U., Dingwell D. B. (1996) Am. Mineral. 81; Liu Y., Zhang Y., Behrens H. (2005) J. Volcanol. Geotherm. Res. 143; Sparks R. S. J. (1978) J. Volcanol. Geotherm. Res. 3; Mastin L. G. ve ark. (2009) J. Volcanol. Geotherm. Res. 186; levha sınırları Bird P. (2003) PB2002; volkan bilgileri Smithsonian Küresel Volkanizma Programı'ndan derlendi.</p>
+   <p><b>Senaryo değerleri:</b> St. Helens 1980 (dasit, yaklaşık 930 °C, %4,6 su, 7–8 km), Pinatubo 1991 (dasit, yaklaşık 780 °C, %6 su) gibi yayımlanmış petrolojik tahminlere dayanır. Yükselme hızları ve kanal yarıçapları temsilîdir.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin.</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+</div></section>
+
+<section class="band" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. "Islak dasit, yavaş" (Unzen) senaryosunda yükselme hızını yavaş yavaş artır. Kubbe hangi hızda patlamaya dönüşüyor?</summary><p>Modelde yaklaşık 15–20 cm/s'de. Yavaş yükselen magmada gaz, geçirgen köpükten kanal duvarına kaçmaya zaman bulur. Hız artınca yolculuk kısalır, gaz içeride kalır ve yüzeye yakın genleşip magmayı parçalar. Gerçekte de kubbe büyüten volkanlar (Unzen, Merapi, St. Helens 1980–86) aniden patlayıcı evreye geçebilir.</p></details>
+  <details><summary>2. Kilauea senaryosunda suyu %0,5'ten %3'e çıkar. Ne değişir?</summary><p>Gaz kabarcıkları bazalttan hızlı kaçtığı için püskürme patlayıcı olmaz, ama Stromboli tipine geçer: kaçan gaz büyük kabarcıklar hâlinde yüzeyde patlar ve lav parçaları fırlatır. Suyu %3 olan bu bazalt ancak saniyede 1 metre kadar hızlı yükselirse lav fıskiyesine geçer. Suyu az olan bazalt ise hızlı yükselse de çoğunlukla sakince akar.</p></details>
+  <details><summary>3. Pinatubo senaryosunda sıcaklığı 780 °C'den 950 °C'ye çıkar. Viskozite kaç kat düşüyor?</summary><p>Odadaki viskozite yaklaşık 20 kat düşer (log η'da 1,4 birim). Yine de magma parçalanır, çünkü gaz bu koyulukta kabarcıklardan kaçamaz. Patlayıcılığı belirleyen viskozitenin yanı sıra suyun miktarı ve yükselme hızıdır.</p></details>
+  <details><summary>4. Bir riyolitte suyu sıfıra yakın (%0,2) indir. Ne olur?</summary><p>Gaz olmadığı için parçalanma olmaz; ama çıkıştaki viskozite 10⁹ Pa·s'yi aşar, magma neredeyse katıdır. Model lav kubbesi verir. Türkiye'deki obsidiyen akıntıları (ör. Göllüdağ) böyle gazını kaybetmiş riyolitlerden oluşur.</p></details>
+  <details><summary>5. VEI çubuklarına bak: Tambora 1815, Pinatubo 1991'den kaç kat büyük?</summary><p>Yaklaşık 15 kat (150 km³'e karşı 10 km³). Pinatubo'nun stratosfere taşıdığı kükürt bile Dünya'yı yaklaşık 0,5 °C soğuttu. Tambora'dan sonraki 1816 yılı Avrupa ve Kuzey Amerika'da "yazsız yıl" olarak anılır.</p></details>
+ </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="/bilim-lab/02/"><b>Bilim Lab 02 · Levha tektoniği</b><small>Volkanların dizildiği yitim zonları, okyanus sırtları ve Anadolu levhası.</small></a>
+  <a href="/bilim-lab/03/"><b>Bilim Lab 03 · Reaksiyon kinetiği</b><small>Viskozitenin sıcaklıkla üstel düşüşü, Arrhenius tipi bir aktivasyon sürecidir.</small></a>
+  <span class="soon"><b>Depremler ve sismik dalgalar</b><small>Bilim Lab 11 · volkanik depremler ve magma hareketi, yakında</small></span>
+  <span class="soon"><b>Kayaç döngüsü ve mineraller</b><small>Bilim Lab 18 · bazalttan granite magmatik kayaçlar, yakında</small></span>
+  <span class="soon"><b>Tsunami</b><small>Bilim Lab 38 · Krakatau 1883 ve Hunga Tonga 2022, yakında</small></span>
+  <span class="soon"><b>Dünya'nın iç yapısı</b><small>Bilim Lab 53 · manto, sıcak nokta sütunları, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 05 / Jeoloji. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. Kara: Natural Earth (kamu malı); levha sınırları: Bird (2003) PB2002. <a href="/bilim-lab/" style="color:inherit">Ana sayfaya dön</a></div></footer>
+
+<script>
+{
+/*CORE-START*/
+// ---------- composition (wt% oxides), interpolated by SiO2 between typical bulk rocks ----------
+const OX=['SiO2','TiO2','Al2O3','FeO','MnO','MgO','CaO','Na2O','K2O','P2O5'];
+const MW={SiO2:60.0843,TiO2:79.8658,Al2O3:101.961,FeO:71.8444,MnO:70.9374,MgO:40.3044,CaO:56.0774,Na2O:61.9789,K2O:94.196,P2O5:141.945,H2O:18.0153};
+const ROCKS=[// typical analyses: tholeiitic basalt, andesite, dacite, rhyolite
+ {n:'Bazalt',SiO2:49.9,TiO2:2.5,Al2O3:13.5,FeO:11.3,MnO:0.17,MgO:7.2,CaO:11.4,Na2O:2.3,K2O:0.5,P2O5:0.25},
+ {n:'Andezit',SiO2:59.5,TiO2:0.8,Al2O3:17.2,FeO:6.0,MnO:0.12,MgO:3.4,CaO:6.5,Na2O:3.7,K2O:1.6,P2O5:0.2},
+ {n:'Dasit',SiO2:66.0,TiO2:0.55,Al2O3:16.0,FeO:3.8,MnO:0.08,MgO:1.8,CaO:4.3,Na2O:4.0,K2O:2.4,P2O5:0.15},
+ {n:'Riyolit',SiO2:76.5,TiO2:0.1,Al2O3:12.8,FeO:1.0,MnO:0.05,MgO:0.1,CaO:0.6,Na2O:3.9,K2O:4.6,P2O5:0.02}];
+function comp(si){const R=ROCKS;si=Math.max(R[0].SiO2,Math.min(R[3].SiO2,si));let i=0;while(i<2&&si>R[i+1].SiO2)i++;
+ const u=(si-R[i].SiO2)/(R[i+1].SiO2-R[i].SiO2),o={};for(const k of OX)o[k]=R[i][k]+(R[i+1][k]-R[i][k])*u;return o;}
+function rockName(si){return si<52?'Bazalt':si<57?'Bazaltik andezit':si<63?'Andezit':si<69?'Dasit':'Riyolit';}
+// ---------- melt viscosity: Giordano, Russell & Dingwell (2008), log10 Pa s ----------
+function grd(wt,TK){let mol={},s=0;for(const k in MW){mol[k]=(wt[k]||0)/MW[k];s+=mol[k];}for(const k in mol)mol[k]*=100/s;
+ const m=mol,V=m.H2O,TA=m.TiO2+m.Al2O3,FM=m.FeO+m.MnO+m.MgO,NK=m.Na2O+m.K2O;
+ const B=159.6*(m.SiO2+m.TiO2)-173.3*m.Al2O3+72.1*(m.FeO+m.MnO+m.P2O5)+75.7*m.MgO-39.0*m.CaO-84.1*(m.Na2O+V)+141.5*(V+Math.log(1+V))
+  -2.43*(m.SiO2+m.TiO2)*FM-0.91*(m.SiO2+TA+m.P2O5)*(NK+V)+17.6*m.Al2O3*NK;
+ const C=2.75*m.SiO2+15.7*TA+8.3*FM+10.2*m.CaO-12.3*NK-99.5*Math.log(1+V)+0.30*(m.Al2O3+FM+m.CaO-m.P2O5)*(NK+V);
+ return -4.55+B/(TK-C);}
+// Hess & Dingwell (1996) hydrous leucogranite melt, used as an independent check
+const hessD=(w,TK)=>(-3.545+0.833*Math.log(w))+(9601-2368*Math.log(w))/(TK-(195.7+32.25*Math.log(w)));
+// crystals: Einstein–Roscoe with maximum packing 0.6
+const roscoe=c=>c>=0.59?1e3:Math.pow(1-c/0.6,-2.5);
+function logEta(si,w,TK,cr){return grd(Object.assign(comp(si),{H2O:w}),TK)+Math.log10(roscoe(cr));}
+// ---------- water solubility: Liu, Zhang & Behrens (2005), rhyolite, pure H2O; P in MPa, T in K -> wt% ----------
+function solub(P,TK){return (354.94*Math.sqrt(P)+9.623*P-1.5223*P**1.5)/TK+0.0012439*P**1.5;}
+// ---------- steady ascent from chamber to vent (semi-quantitative) ----------
+const ZMIN=50,KP=1e-10,G=9.81,RG=8.314,MH2O=0.018,RHO_ROCK=2600,MUG=3e-5,NB=1e4,PHI_F=0.75;
+function rhoMelt(si){return 2750-(si-50)*12;}// ~2750 basalt .. ~2430 rhyolite
+function ascend(p){// p:{si,w,T(°C),cr(%),u(m/s),H(km),a(m)}
+ const TK=p.T+273.15,rm=rhoMelt(p.si),steps=400,out=[],dz=p.H*1000/steps;let zf=null,X=0,xp=0;
+ for(let i=0;i<=steps;i++){const z=p.H*1000*(1-i/steps),P=0.1+RHO_ROCK*G*z/1e6,S=solub(P,TK),wd=Math.min(p.w,S),x=Math.max(0,p.w-S)/100;
+  const rg=P*1e6*MH2O/(RG*TK),eta=logEta(p.si,wd,TK,p.cr/100),et=10**eta;
+  X+=Math.max(0,x-xp);xp=x;// newly exsolved water joins the bubbles
+  const frac=(Y,v)=>Y>0?(Y/rg/(p.u+v))/(Y/rg/(p.u+v)+(1-Y)/rm/p.u):0;
+  const phc=frac(x,0);let phi=frac(X,0),vs=0,vp=0;
+  for(let k=0;k<3;k++){const r=Math.cbrt(Math.max(phi,1e-9)/Math.max(1-phi,0.02)*3/(4*Math.PI*NB));vs=2*rm*G*r*r/(9*et);
+   vp=(phi>0.3?KP*((phi-0.3)/0.7)**2:0)*rm*G/MUG;phi=frac(X,vs);}
+  if(i<steps)X*=Math.exp(-(dz/p.u)*vp/p.a);// lateral, permeable escape during the transit of one step
+  if(zf===null&&phi>=PHI_F&&z>=ZMIN)zf=z;out.push({z,P,S,wd,x,phi,phc,eta,vs,vp,X});if(zf!==null&&eta>4.5)break;}
+ const top=out[out.length-1],ch=out[0],mer=rm*p.u*Math.PI*p.a*p.a,lost=top.x>0?1-top.X/top.x:0;let st,col=0;
+ if(top.eta<4.5){st=zf!==null&&top.vs<p.u?'fiskiye':p.w>=1?'stromboli':'akinti';}
+ else if(zf!==null){st='plinyen';col=mastin(mer/2500);}else st='kubbe';
+ return{prof:out,zf,st,col,mer,lost,top,ch,rm,sat:p.w>ch.S};}
+const STY={akinti:'Efüzif lav akıntısı',stromboli:'Stromboli tipi patlamalar',fiskiye:'Hawaii tipi lav fıskiyesi',plinyen:'Plinyen patlama',kubbe:'Lav kubbesi'};
+// Mastin et al. (2009): plume height H (km) = 2.00 * Vdot^0.241, Vdot dense-rock m3/s
+const mastin=V=>2.00*V**0.241;
+// ---------- validation ----------
+async function runTests(cb){const rows=[],f=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
+ // viscosity: GRD vs Hess–Dingwell for rhyolite
+ for(const[w,T]of[[1,800],[2,800],[4,800],[6,800],[4,700]]){const g=grd(Object.assign(comp(76.5),{H2O:w}),T+273.15),h=hessD(w,T+273.15);
+  rows.push(['Viskozite: iki model','Riyolit, %'+f(w,0)+' su, '+T+' °C','log η (GRD / Hess–Dingwell)',f(g,2)+' / '+f(h,2),'fark < 0,6']);}
+ const b=logEta(49.9,0,1473.15,0);rows.push(['Viskozite: bazalt','Kuru, 1200 °C','log η (Pa·s)',f(b,2),'1,5–2,5 (lav gözlemleri)']);
+ const r=logEta(76.5,0.1,1073.15,0);rows.push(['Viskozite: riyolit','%0,1 su, 800 °C','log η (Pa·s)',f(r,2),'10–11']);
+ // solubility
+ rows.push(['Su çözünürlüğü','Riyolit, 100 MPa, 850 °C','ağırlıkça %',f(solub(100,1123.15),2),'yaklaşık 4 (deneyler)']);
+ rows.push(['Su çözünürlüğü','Riyolit, 200 MPa, 850 °C','ağırlıkça %',f(solub(200,1123.15),2),'yaklaşık 6']);
+ // gas law / closed-system fraction check at the vent
+ const p={si:76.5,w:5,T:850,cr:0,u:1e3,H:6,a:30},A=ascend(p),zf=A.zf;
+ const TK=1123.15,rm=rhoMelt(76.5);let lo=0,hi=6000;for(let i=0;i<60;i++){const z=(lo+hi)/2,P=0.1+RHO_ROCK*G*z/1e6,x=Math.max(0,5-solub(P,TK))/100,rg=P*1e6*MH2O/(RG*TK),ph=(x/rg)/(x/rg+(1-x)/rm);if(ph>PHI_F)lo=z;else hi=z;}
+ rows.push(['Parçalanma derinliği','Riyolit %5 su, kapalı sistem','m (adımlı / ikiye bölme)',Math.round(zf)+' / '+Math.round(lo),'±15 m (adım)']);
+ // style map sanity
+ const sty=[['Kilauea benzeri',{si:50,w:0.5,T:1170,cr:5,u:0.005,H:3,a:5},'akinti'],['Stromboli benzeri',{si:51,w:2,T:1150,cr:30,u:0.005,H:3,a:5},'stromboli'],['Hızlı yükselen bazalt',{si:49,w:2.5,T:1100,cr:20,u:1,H:4,a:5},'fiskiye'],['Islak dasit, hızlı',{si:65,w:6,T:800,cr:40,u:10,H:7,a:50},'plinyen'],['Islak dasit, yavaş',{si:65,w:4,T:870,cr:40,u:0.003,H:6,a:15},'kubbe']];
+ for(const[n,q,e]of sty){const s=ascend(q).st;rows.push(['Püskürme türü',n,'model sonucu',STY[s],STY[e]]);}
+ // Mastin plume height for Pinatubo 1991
+ rows.push(['Kül sütunu yüksekliği','Pinatubo 1991, debi 4e8–1,7e9 kg/s','km (Mastin 2009)',f(mastin(4e8/2500),0)+'–'+f(mastin(1.7e9/2500),0),'35–40 (gözlem)']);
+ cb&&cb(rows.slice());return rows;}
+
+const $=id=>document.getElementById(id);
+const TAU=2*Math.PI;
+const STATIC={"rows":[["Viskozite: iki model","Riyolit, %1 su, 800 °C","log η (GRD / Hess–Dingwell)","7,91 / 7,40","fark < 0,6"],["Viskozite: iki model","Riyolit, %2 su, 800 °C","log η (GRD / Hess–Dingwell)","6,82 / 6,34","fark < 0,6"],["Viskozite: iki model","Riyolit, %4 su, 800 °C","log η (GRD / Hess–Dingwell)","5,50 / 5,20","fark < 0,6"],["Viskozite: iki model","Riyolit, %6 su, 800 °C","log η (GRD / Hess–Dingwell)","4,61 / 4,48","fark < 0,6"],["Viskozite: iki model","Riyolit, %4 su, 700 °C","log η (GRD / Hess–Dingwell)","6,57 / 6,23","fark < 0,6"],["Viskozite: bazalt","Kuru, 1200 °C","log η (Pa·s)","1,94","1,5–2,5 (lav gözlemleri)"],["Viskozite: riyolit","%0,1 su, 800 °C","log η (Pa·s)","10,13","10–11"],["Su çözünürlüğü","Riyolit, 100 MPa, 850 °C","ağırlıkça %","3,91","yaklaşık 4 (deneyler)"],["Su çözünürlüğü","Riyolit, 200 MPa, 850 °C","ağırlıkça %","5,87","yaklaşık 6"],["Parçalanma derinliği","Riyolit %5 su, kapalı sistem","m (adımlı / ikiye bölme)","600 / 615","±15 m (adım)"],["Püskürme türü","Kilauea benzeri","model sonucu","Efüzif lav akıntısı","Efüzif lav akıntısı"],["Püskürme türü","Stromboli benzeri","model sonucu","Stromboli tipi patlamalar","Stromboli tipi patlamalar"],["Püskürme türü","Hızlı yükselen bazalt","model sonucu","Hawaii tipi lav fıskiyesi","Hawaii tipi lav fıskiyesi"],["Püskürme türü","Islak dasit, hızlı","model sonucu","Plinyen patlama","Plinyen patlama"],["Püskürme türü","Islak dasit, yavaş","model sonucu","Lav kubbesi","Lav kubbesi"],["Kül sütunu yüksekliği","Pinatubo 1991, debi 4e8–1,7e9 kg/s","km (Mastin 2009)","36–51","35–40 (gözlem)"]],"vol":[["Kīlauea","Hawaii, ABD",19.42,-155.29,"s","Kalkan volkan","2020'ler","2018'de alt doğu rift zonundan çıkan lavlar 700'den fazla evi yaktı.","kilauea"],["Mauna Loa","Hawaii, ABD",19.48,-155.61,"s","Kalkan volkan","2022","Hacimce yeryüzünün en büyük etkin volkanı.","kilauea"],["Stromboli","İtalya",38.79,15.21,"y","Stratovolkan","Sürekli","Binlerce yıldır birkaç dakikada bir küçük patlamalar: Stromboli tipinin adını verdiği volkan.","stromboli"],["Etna","İtalya",37.75,15,"y","Stratovolkan","Sürekli","Avrupa'nın en etkin volkanı; lav fıskiyeleri ve lav akıntıları.","etna"],["Vezüv","İtalya",40.82,14.43,"y","Stratovolkan","1944","MS 79'da Pompeii ve Herculaneum'u kül ve piroklastik akıntılarla gömdü.","sthelens"],["Santorini (Thera)","Yunanistan",36.4,25.4,"y","Kaldera","1950","Tunç Çağı'ndaki Minos püskürmesi, Ege'nin bilinen en büyük püskürmelerinden.","pinatubo"],["Hekla","İzlanda",63.98,-19.7,"r","Stratovolkan","2000","Orta Çağ'da 'cehennemin kapısı' diye anılırdı.","etna"],["Eyjafjallajökull","İzlanda",63.63,-19.62,"r","Stratovolkan","2010","2010'daki kül bulutu Avrupa hava trafiğini günlerce durdurdu.","sthelens"],["St. Helens","ABD",46.2,-122.18,"y","Stratovolkan","2008","18 Mayıs 1980: yanal patlama ve 9 saat süren Plinyen kül sütunu.","sthelens"],["Pinatubo","Filipinler",15.13,120.35,"y","Stratovolkan","1991","1991 püskürmesinin stratosfere taşıdığı kükürt dioksit, küresel sıcaklığı yaklaşık 0,5 °C düşürdü.","pinatubo"],["Fuji","Japonya",35.36,138.73,"y","Stratovolkan","1707","Japonya'nın en yüksek dağı (3776 m).","sthelens"],["Sakurajima","Japonya",31.59,130.66,"y","Stratovolkan","Sürekli","Kagoşima kentinin karşısında, yılda yüzlerce küçük patlama.","sthelens"],["Unzen","Japonya",32.76,130.3,"y","Lav kubbesi","1995","1991–95'te büyüyen kubbenin çöküşleri piroklastik akıntılar yarattı.","unzen"],["Krakatau","Endonezya",-6.1,105.42,"y","Kaldera","2020'ler","1883 patlaması ve tsunamisi; yerine Anak Krakatau büyüyor.","pinatubo"],["Tambora","Endonezya",-8.25,118,"y","Stratovolkan","1967","1815 püskürmesi, tarihteki en büyük püskürme; ertesi yıl 'yazsız yıl' oldu.","pinatubo"],["Merapi","Endonezya",-7.54,110.45,"y","Stratovolkan","Sürekli","Kubbesi sık sık çöker ve piroklastik akıntılar üretir.","unzen"],["Popocatépetl","Meksika",19.02,-98.62,"y","Stratovolkan","Sürekli","Mexico City'ye yaklaşık 70 km uzaklıkta.","sthelens"],["Cotopaxi","Ekvador",-0.68,-78.44,"y","Stratovolkan","2023","Buzullarla kaplı; erimeyle oluşan çamur akıntıları (lahar) en büyük tehlike.","sthelens"],["Villarrica","Şili",-39.42,-71.93,"y","Stratovolkan","Sürekli","Krateri içinde lav gölü.","stromboli"],["Mont Pelée","Martinik",14.81,-61.16,"y","Stratovolkan","1932","1902'de piroklastik akıntı Saint-Pierre kentini yok etti.","unzen"],["Klyuçevskaya","Kamçatka, Rusya",56.06,160.64,"y","Stratovolkan","Sürekli","Avrasya'nın en yüksek etkin volkanı.","etna"],["Hunga Tonga–Hunga Haʻapai","Tonga",-20.55,-175.39,"y","Denizaltı kalderası","2022","2022 patlamasının basınç dalgası Dünya'yı birkaç kez dolaştı.","pinatubo"],["Ruapehu","Yeni Zelanda",-39.28,175.57,"y","Stratovolkan","2007","Krater gölü taşınca laharlar oluşur.","sthelens"],["Nyiragongo","Kongo DC",-1.52,29.25,"r","Stratovolkan","2021","Dünyanın en akışkan lavlarından; 2002 ve 2021'de Goma'ya ulaştı.","kilauea"],["Erta Ale","Etiyopya",13.6,40.67,"r","Kalkan volkan","Sürekli","Doğu Afrika Rifti'nde, yıllardır süren lav gölü.","kilauea"],["Erebus","Antarktika",-77.53,167.17,"r","Stratovolkan","Sürekli","Dünyanın en güneydeki etkin volkanı; kalıcı lav gölü.","stromboli"],["Yellowstone","ABD",44.43,-110.67,"s","Kaldera","~70 bin yıl önce (lav)","2,1 milyon yıl önceki Huckleberry Ridge püskürmesi VEI 8 büyüklüğündeydi.","pinatubo"],["Piton de la Fournaise","Réunion",-21.23,55.71,"s","Kalkan volkan","2020'ler","Hint Okyanusu'ndaki sıcak noktanın üzerinde, neredeyse her yıl püskürür.","kilauea"],["Ağrı Dağı","Ağrı / Iğdır",39.7,44.3,"k","Stratovolkan","Holosen (tarihi belirsiz)","Türkiye'nin en yüksek dağı (5137 m); andezit ve dasit lavlar.","unzen"],["Tendürek","Ağrı / Van",39.37,43.87,"k","Kalkan volkan","Holosen","Geniş bazaltik lav akıntıları; doruğunda fumaroller.","kilauea"],["Nemrut","Bitlis",38.65,42.23,"k","Kaldera","15.–17. yüzyıl kayıtları","Krater gölü; lavları Van Gölü'nün çıkışını kapatarak gölün oluşmasına katkıda bulundu. Peralkalen riyolit ve trakit.","nemrut"],["Süphan","Bitlis",38.92,42.82,"k","Stratovolkan","Holosen","Van Gölü'nün kuzeyinde, 4058 m.","unzen"],["Erciyes","Kayseri",38.53,35.45,"k","Stratovolkan","Holosen","İç Anadolu'nun en yüksek dağı (3917 m); andezit ve dasit kubbeleri.","unzen"],["Hasan Dağı","Aksaray",38.13,34.17,"k","Stratovolkan","Yaklaşık 9 bin yıl önce","Çatalhöyük'teki bir duvar resminin bu volkanın püskürmesini gösterdiği düşünülüyor.","unzen"],["Göllüdağ–Acıgöl","Nevşehir",38.57,34.52,"k","Maar ve kubbeler","Holosen","Riyolit kubbeleri ve maarlar; Kapadokya'nın tüflerini bırakan volkanik alanlardan biri.","nemrut"],["Kula","Manisa",38.58,28.65,"k","Cüruf konileri","Holosen","Genç bazalt cüruf konileri ve lav akıntıları; UNESCO Küresel Jeoparkı.","stromboli"],["Karacadağ","Şanlıurfa / Diyarbakır",37.67,39.83,"k","Kalkan volkan","Pleistosen–Holosen","Güneydoğu Anadolu'da geniş bazalt platosu.","kilauea"]]};
+const tr=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sup=n=>String(n).replace(/[-0-9]/g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)]);
+const etaTxt=v=>'10'+sup(Math.round(v))+' Pa·s';
+const PR={
+ kilauea:{n:'Kilauea 2018',si:50,w:0.5,T:1170,cr:5,lu:Math.log10(0.005),H:3,a:5,note:'Toleyitik bazalt, sığ magma odası, yavaş yükselme: gaz kolayca kaçar, lav akar.'},
+ stromboli:{n:'Stromboli',si:51,w:2,T:1150,cr:30,lu:Math.log10(0.005),H:3,a:5,note:'Kristalce zengin bazalt; gaz büyük kabarcıklar hâlinde ayrılır ve dakikada bir patlar.'},
+ etna:{n:'Etna lav fıskiyesi',si:48,w:2.5,T:1100,cr:20,lu:0,H:4,a:5,note:'Hızlı yükselen sulu bazalt: kabarcıklar ayrılamaz, magma yüzeyde yüzlerce metre fışkırır.'},
+ sthelens:{n:'St. Helens 1980',si:63,w:4.6,T:930,cr:35,lu:Math.log10(5),H:8,a:40,note:'Dasit, yaklaşık 930 °C ve %4,6 su (petrolojik tahmin), 7–8 km derinlikteki odadan.'},
+ pinatubo:{n:'Pinatubo 1991',si:64,w:6,T:780,cr:40,lu:1,H:7,a:50,note:'Soğuk, suca zengin dasit (yaklaşık 780 °C, %6 su): yüzyılın en büyük ikinci püskürmesi.'},
+ unzen:{n:'Unzen kubbesi',si:65,w:4,T:870,cr:40,lu:Math.log10(0.003),H:6,a:15,note:'Islak ama çok yavaş yükselen dasit: gaz yolda kaçar, ağızda bir lav kubbesi büyür.'},
+ nemrut:{n:'Nemrut (riyolit)',si:72,w:4.5,T:850,cr:10,lu:Math.log10(0.5),H:5,a:20,note:'Temsilî bir peralkalen riyolit; Nemrut kalderası benzeri büyük patlamaları tetikleyen bileşim. Değerler örnek amaçlı.'}};
+let P=Object.assign({pre:'sthelens',sp:1},PR.sthelens);
+let A=null,run=true,last=0,tt=0,dl=null,parts=[],bombs=[],mapZ='w',selV=null,MAP=null;
+const hot=window.claude?.hot;
+let col={};function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','cY','cR','cS','cK','sky','sky2','crust','crust2','ash','panel'])col[k]=rs('--'+k);el.remove();}
+function fit(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);g.font='12px Inter,sans-serif';return[g,r.width,r.height];}
+const alpha=(c,a)=>c.replace(/^rgb\(([^)]+)\)$/,'rgba($1,'+a+')');
+const mix=(a,b,u)=>a.map((v,i)=>Math.round(v+(b[i]-v)*u));
+function magmaCol(){const u=(P.si-48)/29;const c=mix([205,52,26],[232,170,70],u);return'rgb('+c.join(',')+')';}
+const u=()=>10**P.lu;
+
+// ---------- model ----------
+function compute(){A=ascend({si:P.si,w:P.w,T:P.T,cr:P.cr,u:u(),H:P.H,a:P.a});readouts();drawProf();drawEtaZ();drawEtaT();}
+function fmtU(v){return v<0.01?tr(v*1000,v<0.002?1:0)+' mm/s':v<1?tr(v*100,v<0.1?1:0)+' cm/s':tr(v,v<10?1:0)+' m/s';}
+function readouts(){const ch=A.ch,tp=A.top;$('vSt').textContent=STY[A.st];$('vRk').textContent=rockName(P.si);
+ $('vZf').textContent=A.zf!==null?(A.zf>=1000?tr(A.zf/1000,1)+' km':Math.round(A.zf/10)*10+' m'):'yok';
+ $('vE0').textContent=etaTxt(ch.eta);$('vE1').textContent=etaTxt(tp.eta);
+ $('vS').textContent='%'+tr(ch.S,1)+(A.sat?' · doygun':'');$('vL').textContent=A.top.x>0?'%'+Math.round(100*A.lost):'–';
+ const q=A.mer;$('vQ').textContent=q>=1e6?tr(q/10**Math.floor(Math.log10(q)),1)+'×10'+sup(Math.floor(Math.log10(q)))+' kg/s':Math.round(q).toLocaleString('tr-TR')+' kg/s';
+ $('vH').textContent=A.st==='plinyen'?tr(A.col,0)+' km':'–';
+ const S={akinti:'Gaz kabarcıkları akışkan magmadan kolayca ayrılıp kaçıyor; geriye gazı azalmış lav kalıyor ve yamaçtan akıyor.',
+  stromboli:'Kabarcıklar magmadan hızlı yükselip birleşiyor; büyük gaz cepleri yüzeyde patlayıp lav parçaları fırlatıyor.',
+  fiskiye:'Magma, kabarcıkların ayrılamayacağı kadar hızlı yükseliyor; köpük parçalanıyor ama akışkan olduğu için lav fıskiyesi oluşuyor.',
+  plinyen:'Gaz koyu magmada hapsoldu; '+(A.zf>=1000?tr(A.zf/1000,1)+' km':Math.round(A.zf/10)*10+' m')+' derinde köpük parçalanıyor ve kül ile gaz karışımı kanaldan yüzlerce m/s hızla çıkıyor.',
+  kubbe:'Koyu magma yavaş yükseldiği için gaz, geçirgen köpükten kanal duvarına kaçtı; gazsız lav ağızda kubbe hâlinde yığılıyor.'};
+ $('status').textContent=S[A.st];}
+function ui(){const set=(id,v,o)=>{$(id).value=v;$(o).textContent=v;};
+ $('sSi').value=P.si;$('oSi').textContent='%'+tr(P.si,1)+' · '+rockName(P.si);$('sW').value=P.w;$('oW').textContent='%'+tr(P.w,1);
+ $('sT').value=P.T;$('oT').textContent=P.T+' °C';$('sC').value=P.cr;$('oC').textContent='%'+P.cr;$('sU').value=P.lu;$('oU').textContent=fmtU(u());
+ $('sH').value=P.H;$('oH').textContent=tr(P.H,1)+' km';$('sA').value=P.a;$('oA').textContent=P.a+' m';$('sSp').value=P.sp;$('oSp').textContent=tr(P.sp,2).replace(/,?0+$/,'')+'×';
+ for(const b of $('chips').children)b.setAttribute('aria-pressed',b.dataset.k===P.pre);$('pnote').textContent=P.pre?PR[P.pre].note:'Kendi ayarların.';
+ $('play').textContent=run?'Duraklat':'Oynat';}
+function load(k){P=Object.assign(P,PR[k],{pre:k});parts=[];bombs=[];tt=0;ui();compute();}
+
+// ---------- main picture ----------
+const cv=$('cv');
+function geom(W,H){const gy=Math.round(H*0.44),sk=(gy-14)/45,dk=(H-18-gy)/10,cx=W*0.5;
+ const si=(P.si-48)/29,hw=W*(0.46-0.24*si),h=H*(0.05+0.11*Math.min(1,si*1.6)),pw=1+0.9*Math.min(1,si*1.6);
+ return{gy,sk,dk,cx,hw,h,pw,prof:x=>{const r=Math.abs(x-cx)/hw;return r>=1?0:h*Math.pow(1-r,pw)*(r<0.06?0.9+r*1.6:1);}};}
+function drawMain(){const[g,W,H]=fit(cv);if(!A)return;const G0=geom(W,H),{gy,sk,dk,cx,hw,h}=G0,mc=magmaCol();
+ // sky
+ let gr=g.createLinearGradient(0,0,0,gy);gr.addColorStop(0,col.sky);gr.addColorStop(1,col.sky2);g.fillStyle=gr;g.fillRect(0,0,W,gy);
+ // crust
+ g.fillStyle=col.crust;g.fillRect(0,gy,W,H-gy);g.fillStyle=col.crust2;for(let i=1;i<5;i++){g.globalAlpha=0.35;g.fillRect(0,gy+i*(H-gy)/5,W,(H-gy)/10);}g.globalAlpha=1;
+ // km ticks
+ g.fillStyle=col.ink;g.font='12px Inter,sans-serif';g.textAlign='left';g.textBaseline='middle';
+ for(let k=2;k<=10;k+=2){const y=gy+k*dk;g.globalAlpha=0.55;g.fillRect(0,y,8,1);g.globalAlpha=1;g.fillText(k+' km',12,y);}
+ g.textAlign='right';for(const k of[10,20,30,40]){const y=gy-k*sk;g.globalAlpha=0.5;g.fillRect(W-8,y,8,1);g.globalAlpha=1;g.fillText(k+' km',W-12,y);}
+ // chamber
+ const cy=gy+P.H*dk,rw=Math.min(W*0.2,90+W*0.05),rh=Math.max(16,dk*0.55);gr=g.createRadialGradient(cx,cy,2,cx,cy,rw);gr.addColorStop(0,'#ffd27a');gr.addColorStop(0.35,mc);gr.addColorStop(1,alpha(mc,0.75));
+ g.fillStyle=gr;g.beginPath();g.ellipse(cx,cy+rh*0.4,rw,rh,0,0,TAU);g.fill();
+ // conduit
+ const cw=Math.max(6,Math.min(26,4+P.a*0.4)),top=gy-h*0.9;g.fillStyle=mc;g.fillRect(cx-cw/2,top,cw,cy-top);
+ // fragmentation zone
+ if(A.zf!==null){const yf=gy+A.zf/1000*dk;g.fillStyle=alpha(col.ash,0.95);g.fillRect(cx-cw/2,top,cw,yf-top);
+  g.strokeStyle=col.ink;g.setLineDash([5,4]);g.beginPath();g.moveTo(cx-cw/2-36,yf);g.lineTo(cx+cw/2+36,yf);g.stroke();g.setLineDash([]);}
+ // particles in conduit
+ for(const p of parts){const y=gy+p.z/1000*dk;if(y<top)continue;const fr=A.zf!==null&&p.z<A.zf;
+  if(fr){g.fillStyle=col.bg;g.globalAlpha=0.8;g.fillRect(cx-cw/2+p.s*(cw-2),y,1.6,1.6);g.globalAlpha=1;}
+  else if(p.r>0.3){g.strokeStyle='rgba(255,240,210,0.85)';g.lineWidth=1;g.beginPath();g.arc(cx-cw/2+cw*(0.2+0.6*p.s),y,p.r,0,TAU);g.stroke();}}
+ // edifice
+ g.beginPath();g.moveTo(cx-hw-2,gy);for(let x=cx-hw;x<=cx+hw;x+=2)g.lineTo(x,gy-G0.prof(x));g.lineTo(cx+hw+2,gy);g.closePath();
+ gr=g.createLinearGradient(cx-hw,0,cx+hw,0);gr.addColorStop(0,'#6b5a4a');gr.addColorStop(0.5,'#857160');gr.addColorStop(1,'#5a4a3c');g.fillStyle=gr;g.fill();
+ g.fillStyle=A.zf!==null?alpha(col.ash,0.95):mc;g.fillRect(cx-cw/2,gy-h*0.9,cw,h*0.9);g.fillStyle='#4a3d31';g.fillRect(cx-cw/2-3,gy-h*0.9-2,cw+6,3);
+ // activity
+ const vy=gy-h*0.9,t=tt;
+ if(A.st==='akinti'||A.st==='stromboli'){const L=Math.min(hw*0.9,40+t*12%(hw*1.4)),ph=A.st==='akinti'?1:0.45;g.strokeStyle=mc;g.lineCap='round';g.lineWidth=5;g.beginPath();g.moveTo(cx+cw/2,vy+2);
+  for(let x=cx+cw/2;x<=cx+cw/2+L*ph;x+=3)g.lineTo(x,gy-G0.prof(x)+2+Math.sin(x*0.08)*1.2);g.stroke();g.strokeStyle='rgba(255,220,120,0.8)';g.lineWidth=1.5;g.stroke();g.lineCap='butt';}
+ if(A.st==='kubbe'){const r=Math.min(cw*2.2,12+Math.min(1,t/20)*cw*1.6);g.fillStyle='#5b4d44';g.beginPath();g.ellipse(cx,vy+2,r,r*0.7,0,Math.PI,TAU);g.fill();
+  g.strokeStyle=mc;g.lineWidth=1.5;g.beginPath();g.moveTo(cx-r*0.4,vy-r*0.3);g.lineTo(cx-r*0.1,vy-r*0.1);g.moveTo(cx+r*0.2,vy-r*0.45);g.lineTo(cx+r*0.35,vy-r*0.15);g.stroke();}
+ for(const b of bombs){g.fillStyle=b.a?alpha(col.ash,b.l):b.c;g.globalAlpha=b.a?1:Math.min(1,b.l*1.5);g.beginPath();g.arc(b.x,b.y,b.r,0,TAU);g.fill();g.globalAlpha=1;}
+ if(A.st==='plinyen'){const Hc=Math.min(44,A.col),yt=gy-Hc*sk,ub=vy-(vy-yt)*0.82;
+  for(let i=0;i<14;i++){const f=i/13,y=vy-(vy-ub)*f,r=cw*0.8+(vy-ub)*0.12*f+Math.sin(t*1.7+i)*2;g.fillStyle=alpha(col.ash,0.75-0.25*f);g.beginPath();g.arc(cx+Math.sin(t*0.9+i*0.7)*3*f,y,r,0,TAU);g.fill();}
+  const uw=Math.min(W*0.45,(vy-yt)*1.4);g.fillStyle=alpha(col.ash,0.7);g.beginPath();g.ellipse(cx+uw*0.15,ub-(ub-yt)*0.1,uw,(ub-yt)*0.9+6,0,0,TAU);g.fill();
+  g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='bottom';g.font='600 13px Inter,sans-serif';g.fillText('kül sütunu ~'+tr(A.col,0)+' km',Math.min(W-150,cx+uw*0.3),yt-4);}
+ // labels in place
+ g.font='600 13px Inter,sans-serif';g.textBaseline='middle';g.textAlign='left';g.fillStyle='#fff';
+ g.fillText('magma odası',cx+rw*0.15,cy+rh*0.45);g.fillStyle=col.ink;g.fillText('kanal',cx+cw/2+8,gy+(cy-gy)*0.62);
+ if(A.zf!==null){const yf=gy+A.zf/1000*dk;g.fillText('parçalanma',cx+cw/2+40,yf);}
+ g.textAlign='left';g.font='600 15px Inter,sans-serif';g.fillText(STY[A.st],14,20);}
+function spawn(dt){const n=Math.min(40,dt*60);const H=P.H*1000;
+ for(let i=0;i<n;i++)if(parts.length<220)parts.push({z:H*(0.4+0.6*Math.random()),s:Math.random(),r:0});
+ const vis=(0.08+0.25*Math.min(1,(P.lu+3)/4.5))*H;// visual speed only
+ for(const p of parts){const fr=A.zf!==null&&p.z<A.zf;p.z-=dt*vis*(fr?4:1)*(0.8+0.4*p.s);const k=Math.min(A.prof.length-1,Math.max(0,Math.round((1-p.z/H)*(A.prof.length-1))));p.r=1+5*A.prof[k].phi;}
+ parts=parts.filter(p=>p.z>0);}
+function erupt(dt,W,H){const G0=geom(W,H),vy=G0.gy-G0.h*0.9,mc=magmaCol();
+ if(A.st==='fiskiye')for(let i=0;i<dt*90;i++)bombs.push({x:G0.cx,y:vy,vx:(Math.random()-0.5)*40,vy:-(120+Math.random()*90),r:1.6+Math.random()*1.6,l:1,c:Math.random()<0.5?mc:'#ffd27a'});
+ if(A.st==='stromboli'&&Math.random()<dt*0.7)for(let i=0;i<26;i++)bombs.push({x:G0.cx,y:vy,vx:(Math.random()-0.5)*140,vy:-(110+Math.random()*150),r:1.5+Math.random()*2,l:1,c:Math.random()<0.6?mc:'#ffd27a'});
+ if(A.st==='plinyen')for(let i=0;i<dt*25;i++)bombs.push({x:G0.cx+(Math.random()-0.5)*30,y:vy-(vy-G0.gy+Math.min(44,A.col)*G0.sk)*0.8*Math.random(),vx:15+Math.random()*25,vy:6+Math.random()*10,r:1.2,l:0.8,a:true});
+ if(A.st==='kubbe'&&Math.random()<dt*0.5)for(let i=0;i<5;i++)bombs.push({x:G0.cx+(Math.random()<0.5?-8:8),y:vy-4,vx:(Math.random()<0.5?-1:1)*(15+Math.random()*25),vy:-5,r:1.8,l:1,c:'#7a6a5c'});
+ for(const b of bombs){b.x+=b.vx*dt;b.y+=b.vy*dt;if(!b.a)b.vy+=180*dt;b.l-=dt*(b.a?0.12:0.55);}
+ bombs=bombs.filter(b=>b.l>0&&b.y<G0.gy-G0.prof(b.x)+2).slice(-600);}
+
+// ---------- charts ----------
+function axes(g,l,r,t,b){g.strokeStyle=col.rule;g.beginPath();g.moveTo(l,t);g.lineTo(l,b);g.lineTo(r,b);g.stroke();}
+function depthAxis(g,l,b,t,Y){g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='middle';const st=P.H>5?2:1;for(let k=0;k<=P.H;k+=st){g.fillText(k+' km',l-5,Y(k*1000));}}
+function drawProf(){const[g,W,H]=fit($('cP'));const l=46,r=W-10,t=10,b=H-28,X=v=>l+(r-l)*v,Y=z=>t+(b-t)*z/(P.H*1000);axes(g,l,r,t,b);depthAxis(g,l,b,t,Y);
+ g.strokeStyle=col.grid;for(const v of[0.25,0.5,1]){g.beginPath();g.moveTo(X(v),t);g.lineTo(X(v),b);g.stroke();}
+ g.strokeStyle=col.cY;g.setLineDash([3,3]);g.beginPath();g.moveTo(X(0.75),t);g.lineTo(X(0.75),b);g.stroke();g.setLineDash([]);
+ g.fillStyle=col.cY;g.textAlign='left';g.textBaseline='top';g.fillText('parçalanma %75',X(0.75)-88,b-16);
+ g.strokeStyle=col.mute;g.setLineDash([5,4]);g.lineWidth=1.5;g.beginPath();A.prof.forEach((p,i)=>{i?g.lineTo(X(p.phc),Y(p.z)):g.moveTo(X(p.phc),Y(p.z));});g.stroke();g.setLineDash([]);
+ g.strokeStyle=col.acc;g.lineWidth=2.4;g.beginPath();A.prof.forEach((p,i)=>{i?g.lineTo(X(Math.min(1,p.phi)),Y(p.z)):g.moveTo(X(p.phi),Y(p.z));});g.stroke();g.lineWidth=1;
+ g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';for(const v of[0,0.25,0.5,0.75,1])g.fillText('%'+v*100,X(v),b+5);g.fillText('gaz hacim payı',(l+r)/2,b+16);}
+function drawEtaZ(){const[g,W,H]=fit($('cE'));const l=46,r=W-10,t=10,b=H-28,X=v=>l+(r-l)*v/12,Y=z=>t+(b-t)*z/(P.H*1000);axes(g,l,r,t,b);depthAxis(g,l,b,t,Y);
+ g.strokeStyle=col.grid;for(let v=0;v<=12;v+=3){g.beginPath();g.moveTo(X(v),t);g.lineTo(X(v),b);g.stroke();}
+ g.strokeStyle=col.mute;g.setLineDash([3,3]);g.beginPath();g.moveTo(X(4.5),t);g.lineTo(X(4.5),b);g.stroke();g.setLineDash([]);
+ g.strokeStyle=col.acc;g.lineWidth=2.4;g.beginPath();A.prof.forEach((p,i)=>{const x=X(Math.max(0,Math.min(12,p.eta)));i?g.lineTo(x,Y(p.z)):g.moveTo(x,Y(p.z));});g.stroke();g.lineWidth=1;
+ g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';for(let v=0;v<=12;v+=3)g.fillText('10'+sup(v),X(v),b+5);g.fillText('Pa·s',(l+r)/2,b+16);}
+function drawEtaT(){const[g,W,H]=fit($('cT'));const l=40,r=W-12,t=10,b=H-28,X=T=>l+(r-l)*(T-700)/600,Y=v=>b-(b-t)*v/13;axes(g,l,r,t,b);
+ g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='middle';for(let v=0;v<=12;v+=3){g.strokeStyle=col.grid;g.beginPath();g.moveTo(l,Y(v));g.lineTo(r,Y(v));g.stroke();g.fillText('10'+sup(v),l-4,Y(v));}
+ const cs=[[49.9,'#c1341a'],[59.5,'#c9671f'],[66,'#b98a2a'],[76.5,'#8a7a50']];
+ for(const[si,c]of cs){g.strokeStyle=c;g.lineWidth=2;g.beginPath();let st=false,lx=0,ly=0;for(let T=700;T<=1300;T+=10){const v=logEta(si,P.w,T+273.15,0);if(v>13||v<0){st=false;continue;}const x=X(T),y=Y(v);st?g.lineTo(x,y):g.moveTo(x,y);st=true;lx=x;ly=y;}g.stroke();
+  g.fillStyle=c;g.textAlign='right';g.textBaseline='bottom';g.font='600 12px Inter,sans-serif';g.fillText(rockName(si).toLowerCase(),lx-2,ly-3);g.font='12px Inter,sans-serif';}
+ const v=logEta(P.si,P.w,P.T+273.15,0);if(v<=13&&P.T<=1300){g.fillStyle=col.ink;g.beginPath();g.arc(X(P.T),Y(Math.max(0,v)),5,0,TAU);g.fill();}
+ g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';for(const T of[700,900,1100,1300])g.fillText(T+' °C',X(T),b+5);g.fillText('kristalsiz, su %'+tr(P.w,1),(l+r)/2,b+16);}
+
+// ---------- map ----------
+const ZB={w:[-180,180,-60,78],t:[25,46,35,43]},VC={y:'cY',r:'cR',s:'cS',k:'cK'};
+function mproj(W,H){const[a,b,c,d]=ZB[mapZ];const s=Math.min(W/(b-a),H/(d-c));return{X:x=>(W-(b-a)*s)/2+(x-a)*s,Y:y=>(H-(d-c)*s)/2+(d-y)*s,s};}
+function drawMap(){const[g,W,H]=fit($('cM'));const{X,Y,s}=mproj(W,H);g.fillStyle=col.bg;g.fillRect(0,0,W,H);
+ g.save();g.beginPath();g.rect(0,0,W,H);g.clip();
+ if(MAP){g.fillStyle=alpha(col.mute,0.22);for(const p of MAP.land){g.beginPath();p.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1])));g.closePath();g.fill();}
+  for(const[k,p]of MAP.b){g.strokeStyle=k==='c'?col.cY:k==='d'?col.cR:alpha(col.mute,0.7);g.lineWidth=mapZ==='t'?2:1.2;g.beginPath();for(let i=0;i<p.length;i+=2){const x=X(p[i]),y=Y(p[i+1]);if(i&&Math.abs(p[i]-p[i-2])>180){g.moveTo(x,y);continue;}i?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();}}
+ else{g.fillStyle=col.mute;g.textAlign='center';g.fillText('Harita yükleniyor…',W/2,H/2);}
+ STATIC.vol.forEach((v,i)=>{const x=X(v[3]),y=Y(v[2]);if(x<-5||x>W+5||y<-5||y>H+5)return;const r=mapZ==='t'?7:5;g.fillStyle=col[VC[v[4]]];g.strokeStyle=col.bg;g.lineWidth=1.5;
+  g.beginPath();g.moveTo(x,y-r*1.2);g.lineTo(x+r,y+r*0.7);g.lineTo(x-r,y+r*0.7);g.closePath();g.fill();g.stroke();
+  if(i===selV){g.strokeStyle=col.ink;g.lineWidth=2;g.beginPath();g.arc(x,y,r+5,0,TAU);g.stroke();}
+  if(mapZ==='t'&&v[4]==='k'){g.fillStyle=col.ink;g.font='12px Inter,sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText(v[0],x+10,y);}});
+ g.restore();}
+function vcard(i){const v=STATIC.vol[i];selV=i;$('vcard').innerHTML=`<h3>${esc(v[0])}</h3><p class="sub">${esc(v[1])} · ${esc(v[5])} · son püskürme: ${esc(v[6])}</p><p>${esc(v[7])}</p>`+(v[8]?`<button id="vLoad">Benzer magmayı modelde dene: ${esc(PR[v[8]].n)}</button>`:'');
+ if(v[8])$('vLoad').onclick=()=>{load(v[8]);$('main').scrollIntoView({behavior:'smooth',block:'center'});};drawMap();}
+$('cM').addEventListener('click',e=>{const r=$('cM').getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,{X,Y}=mproj(r.width,r.height);let best=-1,bd=24;
+ STATIC.vol.forEach((v,i)=>{const d=Math.hypot(X(v[3])-mx,Y(v[2])-my);if(d<bd){bd=d;best=i;}});if(best>=0)vcard(best);});
+$('zW').onclick=()=>{mapZ='w';$('zW').setAttribute('aria-pressed','true');$('zT').setAttribute('aria-pressed','false');drawMap();};
+$('zT').onclick=()=>{mapZ='t';$('zT').setAttribute('aria-pressed','true');$('zW').setAttribute('aria-pressed','false');drawMap();};
+// VEI
+const VEI=[['Huckleberry Ridge (Yellowstone)','2,1 milyon yıl önce',2450,8],['Toba','yaklaşık 74 bin yıl önce',2800,8],['Tambora','1815',150,7],['Minos (Santorini)','MÖ 17. yüzyıl',60,7],['Krakatau','1883',20,6],['Pinatubo','1991',10,6],['Hunga Tonga','2022',6,'5–6'],['Vezüv','MS 79',4,5],['St. Helens','1980',1,5],['Eyjafjallajökull','2010',0.25,4]];
+const vx=v=>100*(Math.log10(v)+1)/(Math.log10(3000)+1);
+$('vei').innerHTML=VEI.map(e=>`<div><span>${e[0]} <small>${e[1]}</small></span><span><i style="width:${vx(e[2]).toFixed(1)}%"></i><small>~${String(e[2]).replace('.',',')} km³ · VEI ${e[3]}</small></span></div>`).join('');
+$('vax').innerHTML=[[0.1,'0,1 km³'],[1,'1'],[10,'10'],[100,'100'],[1000,'1000']].map(([v,s])=>`<b style="left:${vx(v)}%">${s}</b>`).join('');
+
+// ---------- controls ----------
+$('chips').innerHTML=Object.entries(PR).map(([k,p])=>`<button data-k="${k}">${p.n}</button>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b)load(b.dataset.k);};
+let pend=0;const live=(id,k)=>$(id).addEventListener('input',e=>{P[k]=+e.target.value;P.pre=null;ui();cancelAnimationFrame(pend);pend=requestAnimationFrame(compute);});
+live('sSi','si');live('sW','w');live('sT','T');live('sC','cr');live('sU','lu');live('sH','H');live('sA','a');
+$('sSp').addEventListener('input',e=>{P.sp=+e.target.value;ui();});
+$('play').onclick=()=>{run=!run;ui();};$('reset').onclick=()=>{load(P.pre||'sthelens');};
+function csv(){let o='# Bilim Lab 05 · Volkanlar · SiO2='+P.si+'%, su='+P.w+'%, T='+P.T+' C, kristal='+P.cr+'%, yukselme='+u().toPrecision(3)+' m/s, oda='+P.H+' km, kanal='+P.a+' m, puskurme='+STY[A.st]+'\n';
+ o+='derinlik_m,basinc_MPa,cozunurluk_agirlik_yuzde,cozunmus_su_yuzde,acigacikan_su_kesir,tutulan_gaz_kesir,gaz_hacim_payi,kapali_sistem_gaz_payi,log10_viskozite_Pa_s\n';
+ return o+A.prof.map(p=>[Math.round(p.z),p.P.toFixed(3),p.S.toFixed(3),p.wd.toFixed(3),p.x.toExponential(3),p.X.toExponential(3),p.phi.toFixed(4),p.phc.toFixed(4),p.eta.toFixed(3)].join(',')).join('\n');}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>save('volkan_profili.csv',csv(),$('csvBtn'));
+$('pngBtn').onclick=()=>{cv.toBlob(b=>b&&save('volkan_kesiti.png',b,$('pngBtn')),'image/png');};
+
+// ---------- validation ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));
+ b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';};
+
+// ---------- loop ----------
+const red=matchMedia('(prefers-reduced-motion: reduce)');
+function loop(ts){const dt=last?Math.min(0.05,(ts-last)/1000):0;last=ts;if(run&&A&&!red.matches){const d=dt*P.sp;tt+=d;spawn(d);const r=cv.getBoundingClientRect();erupt(d,r.width,r.height);drawMain();}requestAnimationFrame(loop);}
+function redrawAll(){colors();drawMain();if(A){drawProf();drawEtaZ();drawEtaT();}drawMap();}
+const ro=new ResizeObserver(()=>{if(A){drawMain();drawProf();drawEtaZ();drawEtaT();}drawMap();});
+for(const id of['main','fP','fE','fT','fM'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+fetch('data.json').then(r=>r.json()).then(d=>{MAP=d;drawMap();}).catch(()=>{MAP={land:[],b:[]};drawMap();});
+function start(d){if(d&&d.P)P=Object.assign(P,d.P);colors();ui();compute();tt=30;for(let i=0;i<120;i++)spawn(0.05);vcard(STATIC.vol.findIndex(v=>v[0]==='Erciyes'));if(red.matches)drawMain();requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({P}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

@@ -37,6 +37,7 @@ category: "App"
 | 02 | Geology | [Plate tectonics](/en/posts/bilim-lab-02-levha-tektonigi/) |
 | 03 | Chemistry | [Reaction kinetics and chemical equilibrium](/en/posts/bilim-lab-03-reaksiyon-kinetigi/) |
 | 04 | Mathematics | [Fourier series](/en/posts/bilim-lab-04-fourier-serileri/) |
+| 05 | Geology | [How volcanoes work](/en/posts/bilim-lab-05-volkanlar/) |
 
 ### Before Bilim Lab
 

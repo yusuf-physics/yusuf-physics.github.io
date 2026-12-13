@@ -3,7 +3,7 @@ const T=[
 [2, "Jeoloji", "Levha tektoniği ve kıtaların kayması", "https://claude.ai/artifact/UVVBZ1T3dFCvNCjmLvUSfs"],
 [3, "Kimya", "Reaksiyon kinetiği ve kimyasal denge", "https://claude.ai/artifact/VVX2m3TdxZoAtntavFJJbD"],
 [4, "Matematik", "Fourier serileri", "https://claude.ai/artifact/V6q3KqTPFaACUXasR54z7G"],
-[5, "Jeoloji", "Volkanların oluşumu", null],
+[5, "Jeoloji", "Volkanların oluşumu", "https://claude.ai/artifact/AsSUMP48und16oUAaB4igy"],
 [6, "İklim", "Atmosfer dolaşımı", null],
 [7, "Fizik", "Kuark hapsi ve renk akı tüpü", null],
 [8, "Biyoloji", "Doğal seçilim ve evrim", null],

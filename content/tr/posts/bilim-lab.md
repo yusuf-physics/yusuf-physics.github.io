@@ -37,6 +37,7 @@ category: "Uygulama"
 | 02 | Jeoloji | [Levha tektoniği](/posts/bilim-lab-02-levha-tektonigi/) |
 | 03 | Kimya | [Reaksiyon kinetiği ve kimyasal denge](/posts/bilim-lab-03-reaksiyon-kinetigi/) |
 | 04 | Matematik | [Fourier serileri](/posts/bilim-lab-04-fourier-serileri/) |
+| 05 | Jeoloji | [Volkanların oluşumu](/posts/bilim-lab-05-volkanlar/) |
 
 ### Bilim Lab'den önce
 
