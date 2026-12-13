@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yıldız Haritası</title>
+<meta name="claude:search" content="Türkçe etkileşimli yıldız haritası: çıplak gözle görülebilen 5000'den fazla yıldız ve 88 takımyıldız. İki görünüm var: seçilen şehirden o anki gökyüzü (planisfer) ve Dünya'dan görülebilen tüm gökyüzünün dikdörtgen haritası. Yıldızların parlaklık, sıcaklık ve tayf özellikleri, galaksiler, yıldız kümeleri ve bilinen ötegezegenlerin yörünge çizimleri gösterilir. Gece mavisi zemin üzerinde renkli yıldızlar ve Samanyolu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, hushed night wonder
+   IDEA two printed sky charts: the round planisphere you hold overhead, and the wall atlas of the whole celestial sphere
+   PICTURE the live sky drawn large: a disc for one city, a 360° chart for the whole Earth, stars coloured by temperature, Milky Way
+   COLOUR deep night #070b1a ground, starlight ink #e8ecf7, constellation blue #6f8fd8, planet gold #ffc65c
+   TYPE Outfit 700 display + Inter text
+   LAYOUT laptop: sky fills left, info panel 370px right; phone: title, controls, sky, panel */
+:root{color-scheme:dark;--bg:#070b1a;--ink:#e8ecf7;--mut:#94a0bf;--line:#6f8fd8;--gold:#ffc65c;--panel:#0e1530;--edge:#232d55}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 370px;grid-template-rows:auto minmax(0,1fr);height:100%}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px max(16px,2vw);border-bottom:1px solid var(--edge)}
+header h1{font-size:28px;margin-right:auto}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;border:1px solid var(--edge);border-radius:9px;padding:2px;background:var(--panel)}
+.seg button{border:0;background:none;min-height:36px}
+.seg button.on{background:#1b2a5c;color:#fff}
+select,input,button{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:8px;min-height:40px;padding:0 10px}
+button{cursor:pointer}
+button:hover{border-color:var(--line)}
+button.on{background:#1b2a5c;border-color:var(--line)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.sky{position:relative;overflow:hidden;touch-action:none;cursor:grab}
+.sky canvas{position:absolute;inset:0;width:100%;height:100%}
+.tip{position:absolute;pointer-events:none;background:#0b1230e6;border:1px solid var(--edge);border-radius:6px;padding:3px 8px;font-size:13px;display:none;white-space:nowrap}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;padding:0;font-size:20px}
+.time{position:absolute;left:12px;bottom:12px;right:70px;font-size:13px;color:var(--mut)}
+.time span{background:#070b1acc;padding:4px 8px;border-radius:6px}
+aside{border-left:1px solid var(--edge);overflow-y:auto;padding:18px;background:linear-gradient(#0b1128,#070b1a)}
+aside h2{font-size:30px;margin-bottom:4px}
+.sub{color:var(--mut);margin:0 0 14px}
+.toggles{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.toggles button{font-size:14px;min-height:36px}
+label.f{display:grid;gap:4px;margin:0 0 16px;color:var(--mut);font-size:14px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 14px}
+dt{color:var(--mut)}
+dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.note{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:10px 12px;margin:0 0 14px}
+.pl{border-top:1px solid var(--edge);padding:10px 0}
+.pl h3{font-size:18px;color:var(--gold)}
+.pl p{margin:2px 0;color:var(--mut);font-size:14px}
+.orb{width:100%;height:220px;display:block;margin:6px 0 10px}
+.legend{display:flex;height:10px;border-radius:5px;background:linear-gradient(90deg,#9bb0ff,#cad7ff,#f8f7ff,#fff4ea,#ffd2a1,#ffad51);margin:6px 0 2px}
+.lg{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.list{display:grid;gap:4px}
+.list button{text-align:left;min-height:36px;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.list span{color:var(--mut);white-space:nowrap}
+details{margin:0 0 16px}
+summary{cursor:pointer;font-family:Outfit,Inter,sans-serif;font-size:18px;padding:6px 0}
+small{color:var(--mut);font-size:13px}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;height:auto}.sky{height:clamp(380px,100vw,640px)}aside{border-left:0;border-top:1px solid var(--edge)}header h1{font-size:24px;width:100%}.time{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<h1>Yıldız Haritası</h1>
+<div class="ctl">
+<div class="seg" role="group" aria-label="Görünüm"><button id="m-sehir">Şehirden bakış</button><button id="m-tum">Tüm gökyüzü</button></div>
+<select id="loc" aria-label="Konum"></select>
+<input id="dt" type="datetime-local" aria-label="Tarih ve saat">
+<button id="now">Şimdi</button>
+<button id="play" aria-label="Zamanı hızlandır">▶ Hızlı akış</button>
+<input id="q" list="names" placeholder="Yıldız ara…" aria-label="Yıldız, takımyıldız veya cisim ara" style="width:160px">
+<datalist id="names"></datalist>
+</div>
+</header>
+<div class="sky" id="sky">
+<canvas id="cv"></canvas>
+<div class="tip" id="tip"></div>
+<div class="time"><span id="tlabel">Yıldız kataloğu yükleniyor…</span></div>
+<div class="zoom"><button id="zin" aria-label="Yakınlaştır">+</button><button id="zout" aria-label="Uzaklaştır">−</button><button id="zre" aria-label="Görünümü sıfırla">⟲</button></div>
+</div>
+<aside id="panel"><p class="sub">Yıldız kataloğu yükleniyor…</p></aside>
+</div>
+<script src="gokyuzu-verisi.js"></script>
+<script>
+{
+const D2R=Math.PI/180;
+const S=[
+['dubhe','Dubhe','UMa',11.062,61.751,1.79,'K0III',123],['merak','Merak','UMa',11.031,56.382,2.37,'A1V',79],['phecda','Phecda','UMa',11.897,53.695,2.44,'A0V',84],['megrez','Megrez','UMa',12.257,57.033,3.31,'A3V',81],['alioth','Alioth','UMa',12.900,55.960,1.77,'A1III',83],['mizar','Mizar','UMa',13.399,54.925,2.23,'A2V',83],['alkaid','Alkaid','UMa',13.792,49.313,1.86,'B3V',104],['47uma','47 Ursae Majoris','UMa',10.990,40.430,5.03,'G1V',46],
+['polaris','Polaris (Kutup Yıldızı)','UMi',2.530,89.264,1.98,'F7Ib',433],['yildun','Yildun','UMi',17.537,86.586,4.35,'A1V',172],['epsumi','ε Ursae Minoris','UMi',16.766,82.037,4.21,'G5III',347],['zetumi','ζ Ursae Minoris','UMi',15.734,77.794,4.32,'A3V',370],['etaumi','η Ursae Minoris','UMi',16.292,75.755,4.95,'F5V',97],['kochab','Kochab','UMi',14.845,74.156,2.08,'K4III',131],['pherkad','Pherkad','UMi',15.345,71.834,3.05,'A3II',487],
+['caph','Caph','Cas',0.153,59.150,2.27,'F2III',55],['schedar','Schedar','Cas',0.675,56.537,2.24,'K0III',228],['gamcas','γ Cassiopeiae','Cas',0.945,60.717,2.47,'B0IV',550],['ruchbah','Ruchbah','Cas',1.430,60.235,2.68,'A5IV',99],['segin','Segin','Cas',1.907,63.670,3.37,'B3III',410],
+['alderamin','Alderamin','Cep',21.310,62.585,2.45,'A8V',49],['alfirk','Alfirk','Cep',21.478,70.561,3.23,'B1III',690],['errai','Errai','Cep',23.656,77.632,3.22,'K1IV',45],['iotcep','ι Cephei','Cep',22.828,66.200,3.52,'K0III',115],['zetcep','ζ Cephei','Cep',22.181,58.201,3.35,'K1Ib',830],['delcep','δ Cephei','Cep',22.486,58.415,4.07,'F5Ib',887],
+['eltanin','Eltanin','Dra',17.943,51.489,2.24,'K5III',154],['rastaban','Rastaban','Dra',17.507,52.301,2.79,'G2Ib',380],['grumium','Grumium','Dra',17.892,56.873,3.75,'K2III',113],['altais','Altais','Dra',19.209,67.661,3.07,'G9III',97],['aldhibah','Aldhibah','Dra',17.146,65.715,3.17,'B6III',330],['etadra','η Draconis','Dra',16.400,61.514,2.73,'G8III',92],['thedra','θ Draconis','Dra',16.031,58.565,4.01,'F8IV',68],['edasich','Edasich (ι Draconis)','Dra',15.415,58.966,3.29,'K2III',101],['thuban','Thuban','Dra',14.073,64.376,3.65,'A0III',303],['kapdra','κ Draconis','Dra',12.558,69.788,3.87,'B6III',490],['giausar','Giausar','Dra',11.523,69.331,3.84,'M0III',330],
+['vega','Vega','Lyr',18.616,38.784,0.03,'A0V',25],['epslyr','ε Lyrae','Lyr',18.739,39.670,4.67,'A4V',162],['zetlyr','ζ Lyrae','Lyr',18.746,37.605,4.34,'A4V',152],['dellyr','δ² Lyrae','Lyr',18.908,36.899,4.30,'M4II',740],['sulafat','Sulafat','Lyr',18.982,32.690,3.24,'B9III',620],['sheliak','Sheliak','Lyr',18.835,33.363,3.52,'B7V',960],
+['deneb','Deneb','Cyg',20.690,45.280,1.25,'A2Ia',2600],['sadr','Sadr','Cyg',20.370,40.257,2.23,'F8Ib',1800],['gienah','Gienah','Cyg',20.770,33.970,2.48,'K0III',72],['delcyg','δ Cygni','Cyg',19.750,45.131,2.87,'B9III',165],['albireo','Albireo','Cyg',19.512,27.960,3.18,'K3II',430],['zetcyg','ζ Cygni','Cyg',21.216,30.227,3.21,'G8III',143],['etacyg','η Cygni','Cyg',19.938,35.083,3.89,'K0III',139],
+['altair','Altair','Aql',19.846,8.868,0.77,'A7V',16.7],['tarazed','Tarazed','Aql',19.771,10.613,2.72,'K3II',395],['alshain','Alshain','Aql',19.922,6.407,3.71,'G8IV',45],['delaql','δ Aquilae','Aql',19.425,3.115,3.36,'F2IV',50],['zetaql','Okab','Aql',19.090,13.863,2.99,'A0V',83],['lamaql','λ Aquilae','Aql',19.104,-4.882,3.43,'A0V',125],['theaql','θ Aquilae','Aql',20.188,-0.821,3.24,'B9III',287],
+['zether','ζ Herculis','Her',16.688,31.603,2.81,'G1IV',35],['etaher','η Herculis','Her',16.715,38.922,3.48,'G7III',112],['piher','π Herculis','Her',17.251,36.809,3.16,'K3II',377],['epsher','ε Herculis','Her',17.005,30.926,3.92,'A0V',155],['kornephoros','Kornephoros','Her',16.504,21.490,2.77,'G7III',139],['rasalgethi','Rasalgethi','Her',17.244,14.390,3.48,'M5Ib',360],['delher','Sarin','Her',17.250,24.839,3.14,'A1IV',75],['14her','14 Herculis','Her',16.175,44.935,6.61,'K0V',58],
+['alphecca','Alphecca','CrB',15.578,26.715,2.23,'A0V',75],['nusakan','Nusakan','CrB',15.464,29.106,3.66,'F0p',112],['thecrb','θ Coronae Borealis','CrB',15.549,31.359,4.14,'B6V',380],['gamcrb','γ Coronae Borealis','CrB',15.712,26.296,3.84,'A0IV',145],['delcrb','δ Coronae Borealis','CrB',15.827,26.068,4.63,'G5III',165],['epscrb','ε Coronae Borealis','CrB',15.960,26.878,4.15,'K2III',230],['iotcrb','ι Coronae Borealis','CrB',16.024,29.851,4.98,'A0p',310],
+['arcturus','Arcturus','Boo',14.261,19.182,-0.05,'K1III',36.7],['izar','Izar','Boo',14.750,27.074,2.37,'K0II',203],['seginus','Seginus','Boo',14.535,38.308,3.03,'A7III',85],['nekkar','Nekkar','Boo',15.032,40.391,3.49,'G8III',225],['delboo','δ Bootis','Boo',15.258,33.315,3.47,'G8III',117],['muphrid','Muphrid','Boo',13.911,18.398,2.68,'G0IV',37],['zetboo','ζ Bootis','Boo',14.686,13.728,3.78,'A2III',180],['rhoboo','ρ Bootis','Boo',14.530,30.372,3.57,'K3III',150],['tauboo','τ Bootis','Boo',13.787,17.457,4.50,'F7V',51],
+['regulus','Regulus','Leo',10.140,11.967,1.36,'B8IV',79],['denebola','Denebola','Leo',11.818,14.572,2.14,'A3V',36],['algieba','Algieba','Leo',10.333,19.842,2.08,'K0III',130],['zosma','Zosma','Leo',11.235,20.524,2.56,'A4V',58],['chertan','Chertan','Leo',11.237,15.430,3.33,'A2V',165],['etaleo','η Leonis','Leo',10.122,16.763,3.48,'A0Ib',1270],['adhafera','Adhafera','Leo',10.278,23.417,3.44,'F0III',274],['rasalas','Rasalas','Leo',9.879,26.007,3.88,'K2III',124],['epsleo','ε Leonis','Leo',9.764,23.774,2.98,'G1II',250],
+['spica','Spica','Vir',13.420,-11.161,0.97,'B1V',250],['porrima','Porrima','Vir',12.694,-1.449,2.74,'F0V',38],['vindemiatrix','Vindemiatrix','Vir',13.036,10.959,2.85,'G8III',110],['minelauva','Minelauva','Vir',12.927,3.397,3.38,'M3III',202],['heze','Heze','Vir',13.578,-0.596,3.37,'A3V',74],['zavijava','Zavijava','Vir',11.845,1.765,3.61,'F9V',36],['zaniah','Zaniah','Vir',12.332,-0.667,3.89,'A2IV',250],['70vir','70 Virginis','Vir',13.474,13.779,4.98,'G4V',59],
+['antares','Antares','Sco',16.490,-26.432,1.06,'M1Ib',550],['graffias','Acrab','Sco',16.091,-19.806,2.62,'B0V',400],['dschubba','Dschubba','Sco',16.006,-22.622,2.29,'B0IV',440],['pisco','Fang','Sco',15.981,-26.114,2.89,'B1V',590],['alniyat','Al Niyat','Sco',16.353,-25.593,2.89,'B1III',700],['tausco','τ Scorpii','Sco',16.598,-28.216,2.82,'B0V',470],['larawag','Larawag','Sco',16.836,-34.293,2.29,'K1III',64],['musco','μ¹ Scorpii','Sco',16.864,-38.048,3.00,'B1V',500],['zetsco','ζ² Scorpii','Sco',16.910,-42.362,3.62,'K4III',130],['etasco','η Scorpii','Sco',17.203,-43.239,3.33,'F2V',73],['sargas','Sargas','Sco',17.622,-42.998,1.86,'F1II',300],['iotsco','ι¹ Scorpii','Sco',17.793,-40.127,2.99,'F2Ia',1900],['girtab','Girtab','Sco',17.708,-39.030,2.39,'B1III',480],['shaula','Shaula','Sco',17.560,-37.104,1.62,'B2IV',570],['lesath','Lesath','Sco',17.513,-37.296,2.69,'B2IV',580],
+['kausaus','Kaus Australis','Sgr',18.403,-34.385,1.85,'B9III',143],['nunki','Nunki','Sgr',18.921,-26.297,2.05,'B2V',228],['ascella','Ascella','Sgr',19.043,-29.880,2.60,'A2III',88],['kausmed','Kaus Media','Sgr',18.350,-29.828,2.70,'K3III',348],['kausbor','Kaus Borealis','Sgr',18.466,-25.422,2.81,'K1III',78],['alnasl','Alnasl','Sgr',18.097,-30.424,2.99,'K0III',97],['phisgr','φ Sagittarii','Sgr',18.761,-26.991,3.17,'B8III',230],['tausgr','τ Sagittarii','Sgr',19.116,-27.671,3.32,'K1III',120],
+['betelgeuse','Betelgeuse','Ori',5.919,7.407,0.50,'M1Ia',550],['rigel','Rigel','Ori',5.242,-8.202,0.13,'B8Ia',860],['bellatrix','Bellatrix','Ori',5.419,6.350,1.64,'B2III',250],['mintaka','Mintaka','Ori',5.533,-0.299,2.23,'O9II',1200],['alnilam','Alnilam','Ori',5.604,-1.202,1.69,'B0Ia',2000],['alnitak','Alnitak','Ori',5.679,-1.943,1.77,'O9Ib',1260],['saiph','Saiph','Ori',5.796,-9.670,2.09,'B0Ia',650],['meissa','Meissa','Ori',5.585,9.934,3.39,'O8III',1100],
+['aldebaran','Aldebaran','Tau',4.599,16.509,0.86,'K5III',65],['elnath','Elnath','Tau',5.438,28.608,1.65,'B7III',134],['zettau','Tianguan','Tau',5.627,21.143,3.00,'B2IV',440],['thetau','θ² Tauri','Tau',4.478,15.871,3.40,'A7III',150],['gamtau','Prima Hyadum','Tau',4.330,15.628,3.65,'G9III',154],['deltau','δ¹ Tauri','Tau',4.382,17.543,3.76,'G9III',153],['ain','Ain (ε Tauri)','Tau',4.477,19.180,3.53,'K0III',147],['alcyone','Alcyone','Tau',3.791,24.105,2.87,'B7III',440],
+['castor','Castor','Gem',7.577,31.888,1.58,'A1V',51],['pollux','Pollux','Gem',7.755,28.026,1.14,'K0III',34],['alhena','Alhena','Gem',6.629,16.399,1.92,'A1IV',109],['mebsuta','Mebsuta','Gem',6.732,25.131,3.06,'G8Ib',840],['tejat','Tejat','Gem',6.383,22.514,2.87,'M3III',230],['wasat','Wasat','Gem',7.335,21.982,3.53,'F0IV',60],['mekbuda','Mekbuda','Gem',7.068,20.570,3.79,'F7Ib',1200],['kapgem','κ Geminorum','Gem',7.741,24.398,3.57,'G8III',140],
+['sirius','Sirius','CMa',6.752,-16.716,-1.46,'A1V',8.6],['mirzam','Mirzam','CMa',6.378,-17.956,1.98,'B1II',490],['adhara','Adhara','CMa',6.977,-28.972,1.50,'B2II',430],['wezen','Wezen','CMa',7.140,-26.393,1.84,'F8Ia',1600],['aludra','Aludra','CMa',7.402,-29.303,2.45,'B5Ia',2000],['furud','Furud','CMa',6.338,-30.063,3.02,'B2.5V',360],
+['procyon','Procyon','CMi',7.655,5.225,0.34,'F5IV',11.5],['gomeisa','Gomeisa','CMi',7.453,8.289,2.89,'B8V',160],
+['capella','Capella','Aur',5.278,45.998,0.08,'G3III',43],['menkalinan','Menkalinan','Aur',5.992,44.948,1.90,'A1IV',81],['theaur','Mahasim','Aur',5.995,37.213,2.62,'A0p',166],['hassaleh','Hassaleh','Aur',4.950,33.166,2.69,'K3II',490],['almaaz','Almaaz','Aur',5.032,43.823,2.99,'F0Ia',2000],['haedus','Haedus','Aur',5.109,41.234,3.17,'B3V',220],
+['mirfak','Mirfak','Per',3.405,49.861,1.79,'F5Ib',510],['algol','Algol','Per',3.136,40.956,2.12,'B8V',90],['gamper','γ Persei','Per',3.080,53.506,2.93,'G8III',240],['delper','δ Persei','Per',3.715,47.788,3.01,'B5III',520],['epsper','ε Persei','Per',3.964,40.010,2.89,'B0.5V',640],['zetper','Menkib','Per',3.902,31.884,2.85,'B1Ib',750],['miram','Miram','Per',2.845,55.896,3.76,'K3Ib',1000],
+['alpheratz','Alpheratz','And',0.140,29.091,2.06,'B8IV',97],['mirach','Mirach','And',1.162,35.621,2.05,'M0III',197],['almach','Almach','And',2.065,42.330,2.10,'K3II',350],['delandr','δ Andromedae','And',0.655,30.861,3.27,'K3III',101],['upsand','υ Andromedae','And',1.613,41.406,4.09,'F8V',44],['14and','14 Andromedae','And',23.519,39.237,5.22,'K0III',250],
+['markab','Markab','Peg',23.079,15.205,2.48,'B9V',133],['scheat','Scheat','Peg',23.063,28.083,2.42,'M2III',196],['algenib','Algenib','Peg',0.220,15.184,2.83,'B2IV',390],['enif','Enif','Peg',21.736,9.875,2.38,'K2Ib',690],['matar','Matar','Peg',22.717,30.221,2.94,'G2II',215],['homam','Homam','Peg',22.691,10.831,3.40,'B8V',209],['biham','Biham','Peg',22.170,6.198,3.53,'A2V',97],['51peg','51 Pegasi (Helvetios)','Peg',22.958,20.769,5.49,'G2IV',50],['hd209458','HD 209458','Peg',22.053,18.884,7.65,'G0V',157],
+['hamal','Hamal','Ari',2.120,23.462,2.00,'K2III',66],['sheratan','Sheratan','Ari',1.911,20.808,2.64,'A5V',59],['mesarthim','Mesarthim','Ari',1.892,19.294,3.88,'B9V',164],
+['tarf','Tarf','Cnc',8.275,9.186,3.52,'K4III',290],['asellaus','Asellus Australis','Cnc',8.745,18.154,3.94,'K0III',131],['asellbor','Asellus Borealis','Cnc',8.721,21.469,4.66,'A1IV',181],['iotcnc','ι Cancri','Cnc',8.778,28.760,4.02,'G8II',330],['acubens','Acubens','Cnc',8.975,11.858,4.25,'A5m',174],['55cnc','55 Cancri (Copernicus)','Cnc',8.879,28.330,5.95,'K0IV',41],
+['zubenelg','Zubenelgenubi','Lib',14.848,-16.042,2.75,'A3IV',77],['zubenesch','Zubeneschamali','Lib',15.283,-9.383,2.61,'B8V',185],['siglib','Brachium','Lib',15.068,-25.282,3.29,'M3III',290],['zubenelh','Zubenelhakrabi','Lib',15.592,-14.789,3.91,'G8III',152],
+['rasalhague','Rasalhague','Oph',17.582,12.560,2.07,'A5III',49],['kapoph','κ Ophiuchi','Oph',16.961,9.375,3.20,'K2III',88],['cebalrai','Cebalrai','Oph',17.725,4.567,2.77,'K2III',82],['sabik','Sabik','Oph',17.173,-15.725,2.43,'A1V',88],['zetoph','ζ Ophiuchi','Oph',16.619,-10.567,2.54,'O9V',370],['yedprior','Yed Prior','Oph',16.239,-3.694,2.74,'M0III',170],['yedpost','Yed Posterior','Oph',16.305,-4.693,3.23,'G9III',107],
+['fomalhaut','Fomalhaut','PsA',22.961,-29.622,1.16,'A3V',25],
+['acrux','Acrux','Cru',12.443,-63.099,0.77,'B0.5IV',320],['mimosa','Mimosa','Cru',12.795,-59.689,1.25,'B0.5III',280],['gacrux','Gacrux','Cru',12.519,-57.113,1.59,'M3.5III',88],['imai','Imai','Cru',12.252,-58.749,2.79,'B2IV',345],
+['rigilk','Rigil Kentaurus (α Centauri)','Cen',14.660,-60.834,-0.27,'G2V',4.37],['hadar','Hadar','Cen',14.064,-60.373,0.61,'B1III',390],['proxima','Proxima Centauri','Cen',14.495,-62.679,11.13,'M5.5V',4.24],
+['canopus','Canopus','Car',6.399,-52.696,-0.74,'A9II',310],['achernar','Achernar','Eri',1.629,-57.237,0.46,'B6V',139],['epseri','Ran (ε Eridani)','Eri',3.549,-9.458,3.73,'K2V',10.5],['betpic','β Pictoris','Pic',5.788,-51.067,3.86,'A6V',63],
+['diphda','Diphda','Cet',0.727,-17.987,2.04,'K0III',96],['menkar','Menkar','Cet',3.038,4.090,2.54,'M1.5III',250],['mira','Mira','Cet',2.322,-2.978,3.0,'M7III',300],
+['sadalsuud','Sadalsuud','Aqr',21.526,-5.571,2.87,'G0Ib',540],['sadalmelik','Sadalmelik','Aqr',22.096,-0.320,2.94,'G2Ib',520],['skat','Skat','Aqr',22.911,-15.821,3.27,'A3V',160],
+['denalg','Deneb Algedi','Cap',21.784,-16.127,2.85,'A5m',39],['dabih','Dabih','Cap',20.350,-14.781,3.05,'K0II',330],['algedi','Algedi','Cap',20.300,-12.545,3.57,'G9III',109],['nashira','Nashira','Cap',21.668,-16.662,3.69,'F0p',139],
+['mothallah','Mothallah','Tri',1.885,29.579,3.42,'F6IV',64],['bettri','β Trianguli','Tri',2.159,34.987,3.00,'A5III',127],['gamtri','γ Trianguli','Tri',2.289,33.847,4.01,'A1V',112]
+];
+const P={sirius:[1.71,2.06,25.4,'Gece göğünün en parlak yıldızı. Etrafında sönük bir beyaz cüce yoldaş (Sirius B) döner.'],canopus:[71,8,10700,'Gökyüzünün ikinci en parlak yıldızı; Türkiye\'nin güneyinden ufkun hemen üstünde görülebilir.'],arcturus:[25.4,1.08,170,'Kuzey göğünün en parlak yıldızı. Ömrünün son evrelerindeki turuncu bir dev.'],vega:[2.36,2.14,40,'Çok hızlı döner. Yaklaşık 12.000 yıl sonra kutup yıldızı olacak.'],capella:[11.98,2.57,79,'Tek yıldız gibi görünse de iki çift, yani dört yıldızdan oluşan bir sistemdir.'],rigel:[79,21,120000,'Mavi-beyaz bir süperdev; Güneş\'ten on binlerce kat parlak.'],procyon:[2.05,1.5,6.9,'Güneş\'e en yakın yıldızlardan; yanında bir beyaz cüce vardır.'],betelgeuse:[760,17,100000,'Kızıl süperdev. Güneş\'in yerinde olsaydı Jüpiter\'in yörüngesine kadar uzanırdı. Bir gün süpernova olarak patlayacak.'],achernar:[7.3,6.7,3500,'O kadar hızlı döner ki ekvatoru kutuplarından yüzde 35 daha geniştir.'],altair:[1.8,1.86,10.6,'Yaklaşık 9 saatte bir kez döner; bu yüzden basık bir şekli vardır.'],aldebaran:[45,1.16,440,'Boğa\'nın kırmızı gözü. Hyades kümesinin önünde görünür ama onun parçası değildir.'],antares:[680,12,75900,'Adı "Mars\'ın rakibi" demektir; kızıl rengi gezegene benzer.'],spica:[7.5,11.4,20500,'Birbirine çok yakın, 4 günde bir dolanan iki sıcak yıldızdan oluşur.'],pollux:[9.06,1.91,43,'Etrafında bir gaz devi gezegen (Thestias) bulunan turuncu bir dev.'],fomalhaut:[1.84,1.92,16.6,'Çevresinde geniş bir toz ve buz kuşağı vardır.'],deneb:[203,19,196000,'Çıplak gözle görülebilen en uzak yıldızlardan; Yaz Üçgeni\'nin bir köşesi.'],regulus:[4.35,3.8,341,'Aslan\'ın kalbi. Ekliptiğe çok yakın olduğu için Ay sık sık önünden geçer.'],castor:[2.4,2.37,30,'Altı yıldızdan oluşan bir sistem: üç çift.'],polaris:[37.5,5.4,1260,'Gök kutbuna 1 dereceden yakın olduğu için gece boyunca hep aynı yerde durur; kuzeyi gösterir.'],mizar:[2.4,2.2,33,'Yanındaki Alcor ile çıplak gözle görülen ünlü bir çift; teleskopla Mizar\'ın kendisi de çift görünür.'],algol:[2.73,3.17,182,'"Şeytan yıldızı". Örten bir çift: 2 gün 21 saatte bir birkaç saatliğine sönükleşir.'],acrux:[null,null,null,'Güney Haçı\'nın en parlak yıldızı; Türkiye\'den görünmez.'],hadar:[null,null,null,'α Centauri ile birlikte Güney Haçı\'nı bulmak için kullanılan "gösterge" yıldızlardan.'],rigilk:[1.22,1.08,1.52,'Güneş\'e en yakın yıldız sistemi: α Cen A, B ve Proxima.'],proxima:[0.154,0.122,0.0017,'Güneş\'e en yakın yıldız. Çıplak gözle görülemeyecek kadar sönük bir kırmızı cüce.'],'51peg':[1.15,1.09,1.36,'1995\'te Güneş benzeri bir yıldızın etrafında bulunan ilk gezegenin yıldızı (Nobel 2019).'],epseri:[0.74,0.82,0.34,'Güneş\'e benzeyen ama daha genç ve küçük bir yıldız; çevresinde toz kuşakları var.'],mira:[null,null,null,'Değişen yıldızların ilki: 332 günde bir 3. kadirden 9. kadire kadar sönükleşir.'],eltanin:[null,null,null,'Ejderha\'nın gözü. 1,5 milyon yıl sonra Dünya\'ya en yakın parlak yıldızlardan biri olacak.'],albireo:[null,null,null,'Küçük bir teleskopta altın sarısı ve mavi iki yıldız olarak görünür.'],thuban:[null,null,null,'Mısır piramitleri yapılırken kuzey kutup yıldızıydı.'],errai:[4.9,1.4,11,'Bir çift yıldız sistemi; büyük yıldızın etrafında bir gaz devi döner.'],hd209458:[1.2,1.1,1.6,'Gezegeninin yıldızın önünden geçerken (transit) gözlendiği ilk sistem.'],betpic:[1.5,1.8,8.7,'Genç bir yıldız; gezegenleri doğrudan fotoğraflanabilmiştir.']};
+// Ötegezegenler: ad, kütle, yörünge süresi (gün), uzaklık (AU), keşif yılı, not
+const PL={pollux:[['Pollux b (Thestias)','≈2,3 MJ',589.6,1.64,2006]],errai:[['Errai Ab (Tadmor)','≈1,9 MJ',903,2.05,2003]],'47uma':[['47 UMa b (Taphao Thong)','2,5 MJ',1078,2.1,1996],['47 UMa c (Taphao Kaew)','0,54 MJ',2391,3.6,2002],['47 UMa d','1,6 MJ',14002,11.6,2010]],edasich:[['ι Dra b (Hypatia)','≈16 MJ',511,1.45,2002,'Neredeyse kahverengi cüce kadar ağır.']],tauboo:[['τ Boo b','≈6 MJ',3.31,0.046,1996,'Sıcak Jüpiter.']],'70vir':[['70 Vir b','7,5 MJ',116.7,0.48,1996]],algieba:[['γ Leo b','≈8,8 MJ',429,1.19,2009,'Varlığı tartışmalı.']],ain:[['ε Tau b (Amateru)','7,6 MJ',595,1.93,2007,'Bir yıldız kümesinde (Hyades) bulunan ilk gezegen.']],upsand:[['υ And b (Saffar)','0,69 MJ',4.62,0.059,1996],['υ And c (Samh)','≈14 MJ',241,0.83,1999],['υ And d (Majriti)','≈10 MJ',1276,2.5,1999]],'14and':[['14 And b (Spe)','4,8 MJ',186,0.83,2008]],'51peg':[['51 Peg b (Dimidium)','0,46 MJ',4.23,0.052,1995,'İlk keşfedilen sıcak Jüpiter.']],hd209458:[['HD 209458 b (Osiris)','0,69 MJ',3.52,0.047,1999,'Atmosferi buharlaşarak kuyruklu yıldız gibi iz bırakıyor.']],'55cnc':[['55 Cnc e (Janssen)','8 MD',0.74,0.015,2004,'Yüzeyi erimiş kaya olabilecek süper-Dünya.'],['55 Cnc b (Galileo)','0,83 MJ',14.65,0.115,1996],['55 Cnc c (Brahe)','0,17 MJ',44.4,0.24,2004],['55 Cnc f (Harriot)','0,15 MJ',260,0.77,2007],['55 Cnc d (Lipperhey)','3,9 MJ',4800,5.5,2002]],hamal:[['Hamal b','1,8 MJ',381,1.2,2011]],'14her':[['14 Her b','≈9 MJ',1770,2.8,2002]],epseri:[['ε Eri b (AEgir)','0,7 MJ',2690,3.5,2000]],fomalhaut:[['Fomalhaut b (Dagon)','?',620000,115,2008,'Bugün bir gezegen değil, dağılan bir toz bulutu olduğu düşünülüyor.']],betpic:[['β Pic c','8,9 MJ',1200,2.7,2019],['β Pic b','≈12 MJ',8400,9.9,2008,'Doğrudan fotoğrafı çekilen gezegenlerden.']],proxima:[['Proxima d','0,26 MD',5.12,0.029,2022],['Proxima b','1,07 MD',11.19,0.049,2016,'Yaşanabilir bölgede, Dünya kütlesinde.']]};
+// Derin gök cisimleri: ad, tür, RA, Dec, kadir, uzaklık (ışık yılı), takımyıldız, not
+const O=[['Andromeda Galaksisi (M31)','g',0.712,41.269,3.4,2.5e6,'And','Samanyolu\'na en yakın büyük sarmal galaksi; yaklaşık 1 trilyon yıldız. 4,5 milyar yıl sonra Samanyolu ile çarpışacak. Karanlık bir gökte çıplak gözle görülen en uzak cisimdir.'],['Üçgen Galaksisi (M33)','g',1.564,30.660,5.7,2.7e6,'Tri','Yerel Grup\'un üçüncü büyük galaksisi; yaklaşık 40 milyar yıldız.'],['Büyük Macellan Bulutu','g',5.392,-69.756,0.9,163000,'Dor','Samanyolu\'nun uydu galaksisi. Yalnızca güney yarımküreden görülür.'],['Küçük Macellan Bulutu','g',0.877,-72.829,2.7,200000,'Tuc','Samanyolu\'nun küçük uydu galaksisi.'],['Bode Galaksisi (M81)','g',9.926,69.065,6.9,1.18e7,'UMa','Büyük Ayı\'daki parlak sarmal galaksi; dürbünle görülebilir.'],['Girdap Galaksisi (M51)','g',13.498,47.195,8.4,2.3e7,'UMa','Küçük bir komşu galaksiyle etkileşen ünlü sarmal galaksi.'],['Ülker (Pleiades, M45)','k',3.783,24.117,1.6,444,'Tau','Açık yıldız kümesi: yaklaşık 100 milyon yaşında, 1000\'den fazla genç sıcak yıldız. Çıplak gözle 6-7 yıldızı görülür.'],['Hyades','k',4.45,15.87,0.5,153,'Tau','Dünya\'ya en yakın açık yıldız kümesi; Boğa\'nın "V" şeklini oluşturur.'],['Arı Kovanı (Praesepe, M44)','k',8.667,19.67,3.7,577,'Cnc','Yengeç\'in ortasında, çıplak gözle bulanık bir leke gibi görünen açık küme.'],['Herkül Küresel Kümesi (M13)','k',16.695,36.460,5.8,22200,'Her','Yüz binlerce yaşlı yıldızdan oluşan küresel küme. 1974\'te bu yöne radyo mesajı gönderildi.'],['Omega Centauri','k',13.447,-47.479,3.9,17090,'Cen','Samanyolu\'nun en büyük küresel kümesi; yaklaşık 10 milyon yıldız.'],['Perseus Çift Kümesi','k',2.35,57.13,3.7,7500,'Per','Yan yana iki açık küme (h ve χ Persei).'],['Orion Bulutsusu (M42)','n',5.588,-5.391,4.0,1344,'Ori','Yeni yıldızların doğduğu dev gaz bulutu; Avcı\'nın kılıcında çıplak gözle görülür.'],['Lagün Bulutsusu (M8)','n',18.063,-24.383,6.0,4100,'Sgr','Yay takımyıldızında yıldız doğum bölgesi.'],['Halka Bulutsusu (M57)','n',18.894,33.029,8.8,2570,'Lyr','Ölmekte olan bir yıldızın dışarı attığı gaz kabuğu.'],['Samanyolu Merkezi (Sgr A*)','c',17.761,-29.008,null,26700,'Sgr','Galaksimizin merkezi; 4 milyon Güneş kütlesinde bir kara delik barındırır. Toz bulutları yüzünden görünür ışıkta göremeyiz.']];
+const OT={g:'Galaksi',k:'Yıldız kümesi',n:'Bulutsu',c:'Galaksi merkezi'};
+const LOCS=[['İstanbul',41.01,28.98],['Ankara',39.93,32.86],['İzmir',38.42,27.14],['Antalya',36.90,30.70],['Erzurum',39.90,41.27],['Diyarbakır',37.91,40.22],['Londra',51.51,-0.13],['New York',40.71,-74.01],['Ekvator (Quito)',-0.18,-78.47],['Sidney',-33.87,151.21],['Kuzey Kutbu',90,0]];
+const G=window.GOK||{s:[],n:{},c:{},l:{},m:[]};
+// Türkçe takımyıldız adları (katalogdaki adların bazıları daha bilinen hâlleriyle)
+const TRN={Cas:'Kraliçe (Cassiopeia)',Peg:'Kanatlı At (Pegasus)',CrB:'Kuzey Tacı',CrA:'Güney Tacı',PsA:'Güney Balığı',Cru:'Güney Haçı',Psc:'Balıklar',Per:'Kahraman (Perseus)',Ori:'Avcı (Orion)',Cep:'Kral (Cepheus)',Lyr:'Çalgı (Lyra)',Cen:'Erboğa (Centaurus)',Hyi:'Küçük Suyılanı',TrA:'Güney Üçgeni',Pic:'Ressam Sehpası',And:'Andromeda',Eri:'Irmak (Eridanus)',Car:'Karina (Omurga)',Pup:'Pupa (Kıç)'};
+const CON={};for(const k in G.c)CON[k]=TRN[k]||G.c[k][0];
+const short=c=>(CON[c]||c||'').replace(/ \(.*\)/,'');
+// Katalog yıldızları
+const CAT=G.s.map(s=>({ra:s[0],dec:s[1],m:s[2],bv:s[3],hip:s[4]}));
+for(const c of CAT){const n=G.n[c.hip];if(n){c.name=n[0];c.con=n[2];c.desig=n[1]}}
+const gen=c=>G.c[c]?G.c[c][2]:c;
+// Seçilmiş yıldızları (ayrıntılı bilgi ve gezegen) katalogla eşleştir
+const byK={};
+for(const s of S){let best=null,bd=.5;for(const c of CAT){if(Math.abs(c.dec-s[4])>.5)continue;const d=Math.hypot((c.ra-s[3]*15)*Math.cos(s[4]*D2R),c.dec-s[4]);if(d<bd&&Math.abs(c.m-s[5])<1.2){bd=d;best=c}}
+ if(!best){best={ra:s[3]*15,dec:s[4],m:s[5],bv:null,hip:null,extra:true};CAT.push(best)}
+ best.cur=s;best.name=s[1];best.con=s[2];byK[s[0]]=best}
+for(const c of CAT){if(!c.name){c.name=c.desig?(c.desig+' '+gen(c.con)):(c.hip?'HIP '+c.hip:'Yıldız')}}
+const LOC=LOCS;
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),sky=$('sky'),panel=$('panel'),tip=$('tip');
+const st={mode:'sehir',loc:0,t:new Date(),play:false,zoom:1,px:0,py:0,cra:90,sel:null,lines:true,labels:true,grid:false,dso:true,mw:true,hor:true,lim:6};
+const KEYS=['mode','loc','lines','labels','grid','dso','mw','hor','lim'];
+try{const sv=JSON.parse(localStorage.getItem('yh')||'{}');for(const k of KEYS)if(k in sv)st[k]=sv[k];if(!LOC[st.loc])st.loc=0}catch(e){}
+if(location.hash==='#tum-gokyuzu')st.mode='tum';else if(location.hash==='#sehirden')st.mode='sehir';
+const save=()=>{try{const o={};for(const k of KEYS)o[k]=st[k];localStorage.setItem('yh',JSON.stringify(o))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(n,d=0)=>n==null?'—':n.toLocaleString('tr-TR',{maximumFractionDigits:d});
+const TT={O:[45000,30000],B:[30000,10000],A:[10000,7500],F:[7500,6000],G:[6000,5200],K:[5200,3700],M:[3700,2400]};
+function tsp(sp){const c=sp[0],d=parseFloat(sp.slice(1))||0,r=TT[c];return r?Math.round((r[0]-(r[0]-r[1])*d/10)/50)*50:null}
+const tbv=bv=>Math.round(4600*(1/(.92*bv+1.7)+1/(.92*bv+.62))/50)*50;
+function spbv(bv){return bv<-.3?'O':bv<-.02?'B':bv<.3?'A':bv<.58?'F':bv<.81?'G':bv<1.4?'K':'M'}
+function lclass(sp){const m=sp.match(/(Ia|Ib|III|II|IV|V|I)/);return{Ia:'Parlak süperdev',Ib:'Süperdev',I:'Süperdev',II:'Parlak dev',III:'Dev',IV:'Altdev',V:'Anakol (cüce) yıldızı'}[m?m[1]:'']||'—'}
+function tcolor(T){T=Math.max(2400,Math.min(40000,T||6000))/100;let r,g,b;if(T<=66){r=255;g=99.47*Math.log(T)-161.12;b=T<=19?0:138.52*Math.log(T-10)-305.04}else{r=329.7*Math.pow(T-60,-0.1332);g=288.12*Math.pow(T-60,-0.0755);b=255}const f=v=>Math.round(Math.max(0,Math.min(255,v))*.75+64);return[f(r),f(g),f(b)]}
+const SPN={O:'Mavi',B:'Mavi-beyaz',A:'Beyaz',F:'Sarı-beyaz',G:'Sarı',K:'Turuncu',M:'Kırmızı'};
+for(const c of CAT){c.sp=c.cur?c.cur[6]:spbv(c.bv??.6);c.T=c.cur?tsp(c.cur[6]):tbv(c.bv??.6);const k=tcolor(c.T);c.col=`rgb(${k})`;c.glow=`rgba(${k},.35)`;c.key=c.cur?c.cur[0]:null}
+// Samanyolu halkaları: tüm göğü dolanan kenarları işaretle
+const MW=G.m.map(([lv,rings])=>({lv,rings:rings.map(r=>({p:r,wrap:Math.abs(r[r.length-2]-r[0])>180}))}));
+// Gök hesabı
+function lst(d,lon){const jd=d.getTime()/864e5+2440587.5;return((18.697374558+24.06570982441908*(jd-2451545)+lon/15)%24+24)%24}
+function altaz(raD,dec,L,lat){const H=(L*15-raD)*D2R,de=dec*D2R,la=lat*D2R;const alt=Math.asin(Math.sin(de)*Math.sin(la)+Math.cos(de)*Math.cos(la)*Math.cos(H));const az=Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(la)-Math.tan(de)*Math.cos(la))+Math.PI;return[alt,az]}
+function azalt2eq(az,alt,L,lat){const la=lat*D2R;const sd=Math.sin(la)*Math.sin(alt)+Math.cos(la)*Math.cos(alt)*Math.cos(az);const H=Math.atan2(-Math.sin(az)*Math.cos(alt),Math.cos(la)*Math.sin(alt)-Math.sin(la)*Math.cos(alt)*Math.cos(az));return[L*15-H/D2R,Math.asin(sd)/D2R]}
+let W=0,H=0,R=0,CX=0,CY=0,K0=1,dpr=1,LSTh=0,hits=[];
+const sproj=(alt,az)=>{const r=R*st.zoom*Math.tan((Math.PI/2-alt)/2);return[CX+st.px-r*Math.sin(az),CY+st.py-r*Math.cos(az)]};
+const kk=()=>K0*st.zoom;
+const ex=d=>CX-d*kk(),ey=dec=>CY+st.py-dec*kk();
+const wrapd=ra=>((ra-st.cra)%360+540)%360-180;
+function copies(){const k=kk(),n=Math.ceil(W/(360*k))+1,a=[];for(let i=-n;i<=n;i++)a.push(i*360);return a}
+// Bir çizgiyi (RA derece, sürekli) tüm görünür kopyalarıyla çiz
+function eqPath(p,closeTo){const k=kk();const sh=wrapd(p[0])-(p[0]-st.cra);for(const o of copies()){const base=sh+o;let x0=ex(p[0]-st.cra+base);if(x0<-W*3||x0>W*4)continue;ctx.moveTo(x0,ey(p[1]));for(let i=2;i<p.length;i+=2)ctx.lineTo(ex(p[i]-st.cra+base),ey(p[i+1]))}}
+function eclip(){const e=23.44*D2R,a=[];for(let l=0;l<=360;l+=3){const L=l*D2R;let ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))/D2R;ra=(ra+360)%360;a.push([ra,Math.asin(Math.sin(e)*Math.sin(L))/D2R])}let prev=null;const o=[];for(const[r,d]of a){let x=r;if(prev!=null){while(x-prev>180)x-=360;while(prev-x>180)x+=360}prev=x;o.push(x,d)}return o}
+const ECL=eclip();
+function sizeOf(m){return Math.min(9,(.45+.6*Math.pow(Math.max(0,6.3-m),1.15))*Math.sqrt(st.zoom)*.9)}
+function drawStars(P){const lim=st.lim;for(let i=CAT.length-1;i>=0;i--){const c=CAT[i];if(c.m>lim&&!(st.sel&&st.sel.c===c))continue;const p=P(c);if(!p)continue;const[x,y,dim]=p;if(x<-10||y<-10||x>W+10||y>H+10)continue;const r=sizeOf(c.m);let a=Math.min(1,(lim-c.m)*1.2+.35)*(dim?.3:1);ctx.globalAlpha=a;if(c.m<1.5&&!dim){ctx.fillStyle=c.glow;ctx.beginPath();ctx.arc(x,y,r*3.2,0,7);ctx.fill()}ctx.fillStyle=c.col;if(r<1.1)ctx.fillRect(x-r,y-r,r*2,r*2);else{ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}ctx.globalAlpha=1;if(c.key&&PL[c.key]){ctx.strokeStyle='#ffc65c';ctx.lineWidth=1.2;ctx.globalAlpha=dim?.4:1;ctx.beginPath();ctx.arc(x,y,r+4,0,7);ctx.stroke();ctx.globalAlpha=1}hits.push([x,y,{c}]);const show=st.labels&&!dim&&(c.m<(R<200&&st.mode==='sehir'?.9:1.6)||(st.zoom>1.7&&c.m<3&&c.name&&!/^HIP/.test(c.name))||(st.zoom>3&&c.m<4.2&&c.cur));if(show){ctx.fillStyle='rgba(232,236,247,.9)';ctx.font='12px Inter,sans-serif';ctx.textAlign='left';ctx.fillText(c.name.replace(/ \(.*\)/,''),x+r+4,y-r-2)}}}
+function dsoMark(o,x,y,dim){ctx.globalAlpha=dim?.35:1;ctx.strokeStyle=o[1]==='g'?'#e9a6ff':o[1]==='k'?'#8fe3c8':o[1]==='n'?'#ff9fb2':'#ffc65c';ctx.lineWidth=1.4;ctx.beginPath();if(o[1]==='g')ctx.ellipse(x,y,9,4.5,-.5,0,7);else if(o[1]==='k')ctx.arc(x,y,6,0,7);else if(o[1]==='n')ctx.rect(x-5,y-5,10,10);else{ctx.moveTo(x-7,y);ctx.lineTo(x+7,y);ctx.moveTo(x,y-7);ctx.lineTo(x,y+7)}ctx.stroke();if(st.labels&&st.zoom>1.4){ctx.fillStyle='rgba(233,200,255,.85)';ctx.font='12px Inter,sans-serif';ctx.textAlign='left';ctx.fillText(o[0].replace(/ \(.*\)/,''),x+10,y+4)}ctx.globalAlpha=1;hits.push([x,y,{o}])}
+const selCon=()=>st.sel&&st.sel.k;
+const lc=()=>LOC[st.loc];
+function selRaDec(){const s=st.sel;if(!s)return null;if(s.c)return[s.c.ra,s.c.dec];if(s.o)return[s.o[2]*15,s.o[3]];if(s.k&&G.c[s.k])return[G.c[s.k][3],G.c[s.k][4]];return null}
+function drawSehir(){
+ const l=lc(),L=LSTh;const cx=CX+st.px,cy=CY+st.py,RR=R*st.zoom;
+ const gr=ctx.createRadialGradient(cx,cy,0,cx,cy,RR);gr.addColorStop(0,'#0c1638');gr.addColorStop(.8,'#0a1230');gr.addColorStop(1,'#16224d');
+ ctx.beginPath();ctx.arc(cx,cy,RR,0,7);ctx.fillStyle=gr;ctx.fill();
+ ctx.save();ctx.beginPath();ctx.arc(cx,cy,RR,0,7);ctx.clip();
+ const P=(ra,dec)=>{const a=altaz(ra,dec,L,l[1]);return sproj(Math.max(a[0],-1.05),a[1])};
+ if(st.mw){for(const f of MW){ctx.beginPath();for(const r of f.rings){const p=r.p;let q=P(p[0],p[1]);ctx.moveTo(q[0],q[1]);for(let i=2;i<p.length;i+=2){q=P(p[i],p[i+1]);ctx.lineTo(q[0],q[1])}ctx.closePath()}ctx.fillStyle=`rgba(140,160,225,${.045+f.lv*.012})`;ctx.fill('evenodd')}}
+ if(st.grid){ctx.strokeStyle='rgba(111,143,216,.22)';ctx.lineWidth=1;for(const al of[15,30,45,60,75]){ctx.beginPath();ctx.arc(cx,cy,RR*Math.tan((90-al)*D2R/2),0,7);ctx.stroke()}for(let az=0;az<360;az+=30){const p=sproj(0,az*D2R),q=sproj(80*D2R,az*D2R);ctx.beginPath();ctx.moveTo(q[0],q[1]);ctx.lineTo(p[0],p[1]);ctx.stroke()}}
+ if(st.lines){for(const hl of[false,true]){ctx.strokeStyle=hl?'#ffc65c':'rgba(111,143,216,.55)';ctx.lineWidth=hl?2:1.1;ctx.beginPath();for(const c in G.l){if((c===selCon())!==hl)continue;for(const p of G.l[c]){let prev=null;for(let i=0;i<p.length;i+=2){const a=altaz(p[i],p[i+1],L,l[1]);const q=a[0]>-.1?sproj(a[0],a[1]):null;if(q&&prev){ctx.moveTo(prev[0],prev[1]);ctx.lineTo(q[0],q[1])}prev=q}}}ctx.stroke()}}
+ if(st.labels){ctx.font='600 13px Inter,sans-serif';ctx.textAlign='center';for(const c in G.c){const a=altaz(G.c[c][3],G.c[c][4],L,l[1]);if(a[0]<.05)continue;const q=sproj(a[0],a[1]);ctx.fillStyle=c===selCon()?'#ffc65c':'rgba(150,175,235,.8)';ctx.fillText(short(c),q[0],q[1])}}
+ if(st.dso)for(const o of O){const a=altaz(o[2]*15,o[3],L,l[1]);if(a[0]<0)continue;const q=sproj(a[0],a[1]);dsoMark(o,q[0],q[1],false)}
+ drawStars(c=>{const a=altaz(c.ra,c.dec,L,l[1]);c.alt=a[0];if(a[0]<-.01)return null;const q=sproj(a[0],a[1]);return[q[0],q[1],false]});
+ const sr=selRaDec();if(sr){const a=altaz(sr[0],sr[1],L,l[1]);if(a[0]>0){const q=sproj(a[0],a[1]);ctx.strokeStyle='#ffc65c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(q[0],q[1],14,0,7);ctx.stroke()}}
+ ctx.restore();
+ ctx.strokeStyle='#3b4a85';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,RR,0,7);ctx.stroke();
+ ctx.font='700 15px Outfit,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+ for(const[t,az]of[['K',0],['KD',45],['D',90],['GD',135],['G',180],['GB',225],['B',270],['KB',315]]){const r=RR+14;ctx.fillStyle=t.length>1?'#5f6d99':'#ffc65c';ctx.fillText(t,cx-r*Math.sin(az*D2R),cy-r*Math.cos(az*D2R))}
+ ctx.textBaseline='alphabetic';
+ $('tlabel').textContent=`${l[0]} · ${st.t.toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'})} · merkez: başucu, kenar: ufuk`;
+}
+function drawTum(){
+ const l=lc(),L=LSTh,k=kk();const top=ey(90),bot=ey(-90);
+ ctx.fillStyle='#0b1433';ctx.fillRect(0,top,W,bot-top);
+ ctx.save();ctx.beginPath();ctx.rect(0,top,W,bot-top);ctx.clip();
+ if(st.mw){for(const f of MW){ctx.beginPath();for(const r of f.rings){if(r.wrap){const p=r.p,n=p.length;const d=Math.sign(p[n-2]-p[0])*360;const ext=[];for(let j=-3;j<=3;j++)for(let i=0;i<n;i+=2)ext.push(p[i]+j*d,p[i+1]);const sh=wrapd(ext[0])-(ext[0]-st.cra);const X=v=>ex(v-st.cra+sh);ctx.moveTo(X(ext[0]),ey(ext[1]));for(let i=2;i<ext.length;i+=2)ctx.lineTo(X(ext[i]),ey(ext[i+1]));ctx.lineTo(X(ext[ext.length-2]),bot+50);ctx.lineTo(X(ext[0]),bot+50);ctx.closePath()}else{const before=0;eqPath(r.p);ctx.closePath()}}ctx.fillStyle=`rgba(140,160,225,${.045+f.lv*.012})`;ctx.fill('evenodd')}}
+ // ızgara, ekvator, ekliptik
+ ctx.lineWidth=1;ctx.strokeStyle=st.grid?'rgba(111,143,216,.25)':'rgba(111,143,216,.1)';ctx.beginPath();for(let d=-60;d<=60;d+=30){ctx.moveTo(0,ey(d));ctx.lineTo(W,ey(d))}for(let h=0;h<24;h++){const x=ex(wrapd(h*15));for(const o of copies()){const xx=x-o*k;if(xx<0||xx>W)continue;ctx.moveTo(xx,top);ctx.lineTo(xx,bot)}}ctx.stroke();
+ ctx.strokeStyle='rgba(150,175,235,.45)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(0,ey(0));ctx.lineTo(W,ey(0));ctx.stroke();
+ ctx.strokeStyle='rgba(255,198,92,.45)';ctx.setLineDash([2,4]);ctx.beginPath();eqPath(ECL);ctx.stroke();ctx.setLineDash([]);
+ if(st.lines){for(const hl of[false,true]){ctx.strokeStyle=hl?'#ffc65c':'rgba(111,143,216,.6)';ctx.lineWidth=hl?2:1.1;ctx.beginPath();for(const c in G.l){if((c===selCon())!==hl)continue;for(const p of G.l[c])eqPath(p)}ctx.stroke()}}
+ if(st.labels){ctx.font='600 13px Inter,sans-serif';ctx.textAlign='center';for(const c in G.c){const v=G.c[c];for(const o of copies()){const x=ex(wrapd(v[3])+o);if(x<-60||x>W+60)continue;ctx.fillStyle=c===selCon()?'#ffc65c':'rgba(150,175,235,.8)';ctx.fillText(short(c),x,ey(v[4]))}}}
+ const hor=st.hor;
+ if(st.dso)for(const o of O){const a=hor?altaz(o[2]*15,o[3],L,l[1]):[1];for(const oo of copies()){const x=ex(wrapd(o[2]*15)+oo);if(x<-20||x>W+20)continue;dsoMark(o,x,ey(o[3]),a[0]<0)}}
+ const cps=copies();
+ drawStars(c=>{const dim=hor&&altaz(c.ra,c.dec,L,l[1])[0]<0;const d=wrapd(c.ra);let x=ex(d);if(x<-10||x>W+10){for(const o of cps){const xx=ex(d+o);if(xx>=-10&&xx<=W+10){x=xx;break}}}return[x,ey(c.dec),dim]});
+ if(hor){const hp=[];let prev=null;for(let a=0;a<=360;a+=2){let[r,d]=azalt2eq(a*D2R,0,L,l[1]);if(prev!=null){while(r-prev>180)r-=360;while(prev-r>180)r+=360}prev=r;hp.push(r,d)}
+  ctx.strokeStyle='#ffc65c';ctx.lineWidth=1.6;ctx.setLineDash([6,5]);ctx.beginPath();const wr=Math.abs(hp[hp.length-2]-hp[0])>180;if(wr){const n=hp.length,dd=Math.sign(hp[n-2]-hp[0])*360,e=[];for(let j=-3;j<=3;j++)for(let i=0;i<n;i+=2)e.push(hp[i]+j*dd,hp[i+1]);eqPath(e)}else eqPath(hp);ctx.stroke();ctx.setLineDash([]);
+  const zx=ex(wrapd(L*15)),zy=ey(l[1]);ctx.strokeStyle='#ffc65c';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(zx-8,zy);ctx.lineTo(zx+8,zy);ctx.moveTo(zx,zy-8);ctx.lineTo(zx,zy+8);ctx.stroke();ctx.fillStyle='#ffc65c';ctx.font='600 12px Inter,sans-serif';ctx.textAlign='left';ctx.fillText(l[0]+' başucu',zx+10,zy-6)}
+ const sr=selRaDec();if(sr){const x=ex(wrapd(sr[0])),y=ey(sr[1]);ctx.strokeStyle='#ffc65c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,14,0,7);ctx.stroke()}
+ ctx.restore();
+ // eksen etiketleri
+ ctx.fillStyle='#7f8bb3';ctx.font='12px Inter,sans-serif';ctx.textAlign='center';const step=k*15<34?3:1;for(let h=0;h<24;h+=step){for(const o of copies()){const x=ex(wrapd(h*15)+o);if(x<12||x>W-12)continue;ctx.fillText(h+' sa',x,Math.min(H-6,bot+16))}}
+ ctx.textAlign='left';for(const d of[60,30,0,-30,-60]){const y=ey(d);if(y>top+8&&y<bot-4)ctx.fillText((d>0?'+':'')+d+'°',6,y-4)}
+ ctx.fillStyle='rgba(150,175,235,.55)';ctx.fillText('Gök ekvatoru',6,ey(0)+15);
+ ctx.textAlign='center';ctx.font='600 13px Inter,sans-serif';ctx.fillStyle='#94a0bf';if(top>34)ctx.fillText('↑ Kuzey Gök Kutbu (+90°): Kutup Yıldızı\'nın yanı',W/2,top-12);if(bot<H-50)ctx.fillText('↓ Güney Gök Kutbu (−90°)',W/2,bot+38);
+ $('tlabel').textContent=st.hor?`Kesikli altın çizgi: ${l[0]} ufku (${st.t.toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'})}). Soluk yıldızlar şu an ufkun altında.`:'Dünya\'dan görülebilen tüm gökyüzü · sola doğru doğu';
+}
+function draw(){LSTh=lst(st.t,lc()[2]);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#070b1a';ctx.fillRect(0,0,W,H);hits=[];if(st.mode==='tum')drawTum();else drawSehir()}
+function resize(){const r=sky.getBoundingClientRect();dpr=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;R=Math.min(W,H)/2-30;CX=W/2;CY=H/2;K0=W>=700?Math.min(W/360,(H-40)/180):(H-40)/180;draw()}
+const ro=new ResizeObserver(resize);ro.observe(sky);
+// Panel
+function orbitSVG(c,pls){const amax=Math.max(...pls.map(p=>p[3]));const sc=a=>14+Math.sqrt(a/amax)*90;let s=`<svg class="orb" viewBox="-110 -110 220 220" role="img" aria-label="${esc(c.name)} gezegen yörüngeleri">`;if(amax>=1)s+=`<circle r="${sc(1)}" fill="none" stroke="#2c3a6e" stroke-dasharray="3 4"/>`;pls.forEach((p,i)=>{const r=sc(p[3]),ang=i*2.4+.6;s+=`<circle r="${r}" fill="none" stroke="#6f8fd8" stroke-opacity=".6"/><circle cx="${(r*Math.cos(ang)).toFixed(1)}" cy="${(r*Math.sin(ang)).toFixed(1)}" r="4.5" fill="#ffc65c"/>`});s+=`<circle r="7" fill="${c.col}"/>`;if(amax>=1)s+=`<text x="0" y="${-sc(1)-4}" text-anchor="middle" font-size="9" fill="#94a0bf">1 AU (Dünya–Güneş)</text>`;return s+'</svg>'}
+function ptype(p){const m=p[1];if(/MD/.test(m))return parseFloat(m.replace(',','.'))<2?'Kayalık, Dünya benzeri':'Süper-Dünya';if(p[3]<0.1)return'Sıcak Jüpiter';if(m==='?')return'Belirsiz';return'Gaz devi'}
+const altNow=(ra,dec)=>altaz(ra,dec,LSTh,lc()[1])[0];
+const altTxt=(ra,dec)=>{const a=altNow(ra,dec);return a>0?nf(a/D2R,0)+'° yukarıda':'ufkun altında'};
+function back(){return`<p style="margin-top:16px"><button id="back">← Genel bakış</button></p>`}
+function bindBack(){$('back').onclick=()=>{st.sel=null;home();draw()}}
+function showStar(c){const s=c.cur,pr=(c.key&&P[c.key])||[],pls=c.key&&PL[c.key];
+ let h=`<h2>${esc(c.name)}</h2><p class="sub">${esc(CON[c.con]||'—')} takımyıldızı · Samanyolu Galaksisi</p><dl><dt>Görünür parlaklık</dt><dd>${nf(c.m,2)} kadir</dd>`;
+ if(s)h+=`<dt>Uzaklık</dt><dd>${nf(s[7],1)} ışık yılı</dd><dt>Tayf sınıfı</dt><dd>${esc(s[6])}</dd>`;else h+=`<dt>Tayf sınıfı (renkten)</dt><dd>≈${c.sp}</dd><dt>Renk indeksi B−V</dt><dd>${nf(c.bv,2)}</dd>`;
+ h+=`<dt>Renk</dt><dd>${SPN[c.sp[0]]||'—'}</dd><dt>Yüzey sıcaklığı</dt><dd>≈${nf(c.T)} K</dd>`;if(s)h+=`<dt>Tür</dt><dd>${lclass(s[6])}</dd>`;
+ if(pr[0])h+=`<dt>Yarıçap</dt><dd>${nf(pr[0],2)} × Güneş</dd><dt>Kütle</dt><dd>${nf(pr[1],2)} × Güneş</dd><dt>Işıtma</dt><dd>${nf(pr[2],pr[2]<1?4:0)} × Güneş</dd>`;
+ h+=`<dt>${esc(lc()[0])}'dan şu an</dt><dd>${altTxt(c.ra,c.dec)}</dd><dt>Koordinat</dt><dd>${nf(c.ra/15,2)} sa · ${nf(c.dec,1)}°</dd>${c.hip?`<dt>Katalog no</dt><dd>HIP ${c.hip}</dd>`:''}</dl>`;
+ const lat=lc()[1];const never=lat>=0?c.dec<lat-90:c.dec>lat+90,always=lat>=0?c.dec>90-lat:c.dec<-90-lat;
+ h+=`<p class="note">${never?`Bu yıldız ${esc(lc()[0])}'dan hiçbir zaman görünmez; görmek için daha ${lat>=0?'güneye':'kuzeye'} gitmek gerekir.`:always?`Bu yıldız ${esc(lc()[0])}'dan hiç batmaz: her gece gökyüzündedir.`:`Bu yıldız ${esc(lc()[0])}'dan görülebilir; yılın uygun aylarında gece doğar ve batar.`}</p>`;
+ if(pr[3])h+=`<p class="note">${esc(pr[3])}</p>`;
+ if(s)h+=`<p class="note">Bu ışık yıldızdan yaklaşık <b>${nf(s[7],0)} yıl</b> önce çıktı. Yıldız, Güneş gibi Samanyolu Galaksisi'nde yer alır.</p>`;
+ if(pls){h+=`<h3 style="font-size:20px;margin:18px 0 0">Gezegenleri (${pls.length})</h3>${orbitSVG(c,pls)}`;for(const p of pls)h+=`<div class="pl"><h3>${esc(p[0])}</h3><p>${ptype(p)} · kütle ${esc(p[1])} · yıldıza uzaklık ${nf(p[3],3)} AU</p><p>Bir yılı ${p[2]<1000?nf(p[2],2)+' gün':nf(p[2]/365.25,1)+' Dünya yılı'} · keşif ${p[4]}</p>${p[5]?`<p>${esc(p[5])}</p>`:''}</div>`;h+=`<small>MJ: Jüpiter kütlesi, MD: Dünya kütlesi. ≈ ile verilenler yaklaşık ya da en küçük olası değerdir.</small>`}
+ else h+=`<p class="sub">Bu yıldızın etrafında henüz doğrulanmış bir gezegen bilinmiyor.</p>`;
+ panel.innerHTML=h+back();bindBack()}
+function showObj(o){panel.innerHTML=`<h2>${esc(o[0])}</h2><p class="sub">${OT[o[1]]} · ${esc(CON[o[6]]||o[6])}</p><dl><dt>Uzaklık</dt><dd>${o[5]>=1e6?nf(o[5]/1e6,1)+' milyon':nf(o[5])} ışık yılı</dd>${o[4]!=null?`<dt>Parlaklık</dt><dd>${nf(o[4],1)} kadir</dd>`:''}<dt>Bulunduğu yer</dt><dd>${o[1]==='g'?'Kendisi ayrı bir galaksi':'Samanyolu Galaksisi'}</dd><dt>${esc(lc()[0])}'dan şu an</dt><dd>${altTxt(o[2]*15,o[3])}</dd></dl><p class="note">${esc(o[7])}</p>`+back();bindBack()}
+function showCon(k){const v=G.c[k];const ss=CAT.filter(c=>c.con===k).sort((a,b)=>a.m-b.m);const os=O.filter(o=>o[6]===k);
+ panel.innerHTML=`<h2>${esc(CON[k])}</h2><p class="sub">Latince: ${esc(v[1])} · ${ss.length} yıldız (6. kadire kadar)</p><dl><dt>${esc(lc()[0])}'dan şu an</dt><dd>${altTxt(v[3],v[4])}</dd><dt>Merkez koordinatı</dt><dd>${nf(v[3]/15,1)} sa · ${nf(v[4],0)}°</dd></dl><h3 style="font-size:18px;margin-bottom:8px">En parlak yıldızları</h3><div class="list">${ss.slice(0,10).map(c=>`<button data-i="${CAT.indexOf(c)}">${esc(c.name)}<span>${nf(c.m,1)}${c.key&&PL[c.key]?' · gezegenli':''}</span></button>`).join('')}</div>${os.length?`<h3 style="font-size:18px;margin:16px 0 8px">Derin gök cisimleri</h3><div class="list">${os.map(o=>`<button data-o="${O.indexOf(o)}">${esc(o[0])}<span>${OT[o[1]]}</span></button>`).join('')}</div>`:''}`+back();bindBack();bindList()}
+function bindList(){panel.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>select({c:CAT[+b.dataset.i]}));panel.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>select({o:O[+b.dataset.o]}));panel.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>select({k:b.dataset.k}))}
+function home(){const tum=st.mode==='tum';const tg=[['lines','Çizgiler'],['labels','Adlar'],['dso','Galaksi ve kümeler'],['mw','Samanyolu'],['grid','Izgara']];if(tum)tg.push(['hor','Şehrin ufku']);
+ const pool=tum?CAT:CAT.filter(c=>c.m<2.5&&altNow(c.ra,c.dec)>0);const vis=pool.slice().sort((a,b)=>a.m-b.m).slice(0,8);const hosts=CAT.filter(c=>c.key&&PL[c.key]);const shown=CAT.filter(c=>c.m<=st.lim).length;
+ const cons=Object.keys(G.c).sort((a,b)=>CON[a].localeCompare(CON[b],'tr'));
+ panel.innerHTML=(tum?`<h2>Tüm gökyüzü</h2><p class="sub">Dünya'nın her yerinden görülebilen bütün yıldızlar tek haritada. Üst yarı kuzey, alt yarı güney gökyüzü. Sürükleyerek göğü döndürün, bir yıldıza dokunun.</p>`:`<h2>Şu an gökyüzünde</h2><p class="sub">Haritayı başınızın üstüne tutar gibi okuyun: merkez tam tepeniz, kenar ufuk. Bir yıldıza dokunun.</p>`)+
+ `<div class="toggles">${tg.map(t=>`<button data-t="${t[0]}" class="${st[t[0]]?'on':''}" aria-pressed="${st[t[0]]}">${t[1]}</button>`).join('')}</div>
+ <label class="f" for="lim">Gökyüzünün karanlığı (gösterilecek en sönük yıldız)<select id="lim"><option value="3">Şehir merkezi · 3. kadire kadar</option><option value="4.5">Banliyö · 4,5. kadire kadar</option><option value="6">Karanlık kırsal · 6. kadire kadar (tümü)</option></select></label>
+ <p class="note">Haritada <b>${nf(shown)}</b> yıldız gösteriliyor${st.lim>=6?': çıplak gözle görülebilen yıldızların tamamı.':'.'} 88 takımyıldızın hepsi çizili.</p>
+ <h3 style="font-size:18px">${tum?'Gökyüzünün en parlak yıldızları':'En parlak görünenler'}</h3><div class="list" style="margin:8px 0 18px">${vis.map(c=>`<button data-i="${CAT.indexOf(c)}">${esc(c.name)}<span>${nf(c.m,1)} · ${esc(short(c.con))}</span></button>`).join('')||'<small>Şu an ufkun üstünde parlak yıldız yok.</small>'}</div>
+ <h3 style="font-size:18px">Gezegeni olan yıldızlar</h3><p class="sub" style="margin:4px 0 8px">Haritada altın halkayla işaretli.</p><div class="list" style="margin-bottom:18px">${hosts.map(c=>`<button data-i="${CAT.indexOf(c)}">${esc(c.name)}<span>${PL[c.key].length} gezegen${!tum&&!(altNow(c.ra,c.dec)>0)?' · ufuk altı':''}</span></button>`).join('')}</div>
+ <details><summary>88 takımyıldızın tamamı</summary><div class="list">${cons.map(k=>`<button data-k="${k}">${esc(CON[k])}<span>${esc(G.c[k][1])}</span></button>`).join('')}</div></details>
+ <h3 style="font-size:18px">Renkler ve sıcaklık</h3><div class="legend"></div><div class="lg"><span>30.000 K mavi</span><span>Güneş 5.800 K</span><span>3.000 K kırmızı</span></div>
+ <p class="note" style="margin-top:14px">Gördüğünüz tüm yıldızlar bizim galaksimiz <b>Samanyolu</b>'nda. Başka bir galaksiyi çıplak gözle ancak bulanık bir leke olarak görebiliriz: Andromeda (pembe elips) bunların en ünlüsü.</p>
+ <small>Yıldız kataloğu: Hipparcos ve Yale Parlak Yıldız Kataloğu, d3-celestial veri seti (BSD lisansı). Konumlar J2000; Ay, Güneş ve gezegenler gösterilmez.</small>`;
+ $('lim').value=String(st.lim);$('lim').onchange=e=>{st.lim=+e.target.value;save();draw();home()};
+ panel.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{st[b.dataset.t]=!st[b.dataset.t];save();draw();home()});bindList()}
+function select(it){if(!it)return;st.sel=it;if(st.mode==='tum'){const sr=selRaDec();if(sr){st.cra=sr[0];st.py=clampPy(sr[1]*kk())}}if(it.c)showStar(it.c);else if(it.o)showObj(it.o);else showCon(it.k);draw();panel.scrollTop=0}
+// Etkileşim
+let drag=null,moved=false,pts=new Map(),pinch=null;
+sky.addEventListener('pointerdown',e=>{sky.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=false;if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:st.zoom}}else drag=[e.clientX,e.clientY,st.px,st.py,st.cra]});
+sky.addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,[e.clientX,e.clientY]);if(pinch&&pts.size===2){const[a,b]=[...pts.values()];setZoom(pinch.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d);moved=true;return}
+ if(drag&&pts.size===1){const dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(Math.abs(dx)+Math.abs(dy)>4)moved=true;if(st.mode==='tum'){st.cra=((drag[4]+dx/kk())%360+360)%360;st.py=clampPy(drag[3]+dy)}else{st.px=drag[2]+dx;st.py=drag[3]+dy}draw();return}
+ const r=sky.getBoundingClientRect(),h=near(e.clientX-r.left,e.clientY-r.top);if(h){tip.style.display='block';tip.textContent=h.o?h.o[0]:h.c.name+' · '+short(h.c.con);tip.style.left=Math.min(e.clientX-r.left+12,W-160)+'px';tip.style.top=(e.clientY-r.top-30)+'px';sky.style.cursor='pointer'}else{tip.style.display='none';sky.style.cursor='grab'}});
+const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!moved&&drag){const r=sky.getBoundingClientRect(),h=near(e.clientX-r.left,e.clientY-r.top);if(h)select(h.o?{o:h.o}:{c:h.c})}drag=null};
+sky.addEventListener('pointerup',up);sky.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);pinch=null;drag=null});
+sky.addEventListener('pointerleave',()=>tip.style.display='none');
+function near(x,y){let b=null,bd=14;for(const h of hits){const d=Math.hypot(h[0]-x,h[1]-y)-(h[2].c?Math.max(0,3-h[2].c.m):0);if(d<bd){bd=d;b=h[2]}}return b}
+function clampPy(py){const lim=Math.max(0,(180*kk()-H)/2+30);return Math.max(-lim,Math.min(lim,py))}
+function setZoom(z){const nz=Math.max(st.mode==='tum'?1:.8,Math.min(st.mode==='tum'?10:8,z));if(st.mode==='tum'){st.py*=nz/st.zoom;st.zoom=nz;st.py=clampPy(st.py)}else{st.px*=nz/st.zoom;st.py*=nz/st.zoom;st.zoom=nz}draw()}
+sky.addEventListener('wheel',e=>{e.preventDefault();setZoom(st.zoom*(e.deltaY<0?1.15:1/1.15))},{passive:false});
+$('zin').onclick=()=>setZoom(st.zoom*1.3);$('zout').onclick=()=>setZoom(st.zoom/1.3);$('zre').onclick=()=>{st.zoom=1;st.px=0;st.py=0;draw()};
+function setMode(m){st.mode=m;st.zoom=1;st.px=0;st.py=0;if(m==='tum')st.cra=((LSTh*15)%360+360)%360;$('m-sehir').classList.toggle('on',m==='sehir');$('m-tum').classList.toggle('on',m==='tum');$('m-sehir').setAttribute('aria-pressed',m==='sehir');$('m-tum').setAttribute('aria-pressed',m==='tum');try{history.replaceState(null,'',m==='tum'?'#tum-gokyuzu':'#sehirden')}catch(e){}save();draw();if(st.sel)select(st.sel);else home()}
+$('m-sehir').onclick=()=>setMode('sehir');$('m-tum').onclick=()=>setMode('tum');
+addEventListener('hashchange',()=>{if(location.hash==='#tum-gokyuzu'&&st.mode!=='tum')setMode('tum');else if(location.hash==='#sehirden'&&st.mode!=='sehir')setMode('sehir')});
+// Kontroller
+$('loc').innerHTML=LOC.map((l,i)=>`<option value="${i}">${esc(l[0])}</option>`).join('');$('loc').value=st.loc;
+const refresh=()=>{draw();if(st.sel)select(st.sel);else home()};
+$('loc').onchange=e=>{st.loc=+e.target.value;save();refresh()};
+const pad=n=>String(n).padStart(2,'0');
+const setDT=()=>{const d=st.t;$('dt').value=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+$('dt').onchange=e=>{const v=new Date(e.target.value);if(!isNaN(v)){st.t=v;refresh()}};
+$('now').onclick=()=>{st.t=new Date();setDT();refresh()};
+let last=0;
+function tick(ts){if(!st.play)return;if(last){st.t=new Date(st.t.getTime()+(ts-last)*600);setDT();draw()}last=ts;requestAnimationFrame(tick)}
+$('play').onclick=()=>{st.play=!st.play;$('play').classList.toggle('on',st.play);$('play').textContent=st.play?'❚❚ Durdur':'▶ Hızlı akış';last=0;if(st.play)requestAnimationFrame(tick);else refresh()};
+const named=CAT.filter(c=>c.cur||(G.n[c.hip]&&G.n[c.hip][0])).map(c=>c.name);
+$('names').innerHTML=[...named,...Object.keys(G.c).map(k=>CON[k]),...O.map(o=>o[0])].map(n=>`<option value="${esc(n)}">`).join('');
+const lo=s=>s.toLocaleLowerCase('tr');
+$('q').onchange=e=>{const v=lo(e.target.value.trim());if(!v)return;const c=CAT.find(c=>lo(c.name)===v)||CAT.find(c=>lo(c.name).startsWith(v));const k=Object.keys(G.c).find(k=>lo(CON[k])===v||lo(G.c[k][1])===v)||Object.keys(G.c).find(k=>lo(CON[k]).startsWith(v));const o=O.find(o=>lo(o[0]).includes(v));if(c)select({c});else if(k)select({k});else if(o)select({o});e.target.value=''};
+setDT();resize();setMode(st.mode);
+if(!G.s.length)$('tlabel').textContent='Yıldız kataloğu yüklenemedi: gokyuzu-verisi.js dosyası index.html ile aynı klasörde olmalı.';
+const first=['pollux','upsand','51peg','55cnc','47uma','tauboo','edasich'].map(k=>byK[k]).find(c=>altNow(c.ra,c.dec)>0.2);
+if(first&&window.innerWidth>900&&st.mode==='sehir')select({c:first});
+setInterval(()=>{if(!st.play&&Math.abs(Date.now()-st.t.getTime())<9e4){st.t=new Date();setDT();draw()}},60000);
+}
+</script>
+</body>
+</html>

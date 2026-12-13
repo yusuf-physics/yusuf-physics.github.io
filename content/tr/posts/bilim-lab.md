@@ -37,6 +37,13 @@ category: "Uygulama"
 | 02 | Jeoloji | [Levha tektoniği](/posts/bilim-lab-02-levha-tektonigi/) |
 | 03 | Kimya | [Reaksiyon kinetiği ve kimyasal denge](/posts/bilim-lab-03-reaksiyon-kinetigi/) |
 
+### Bilim Lab'den önce
+
+- [Atom ve Molekül Orbital Simülatörü](/posts/atom-ve-molekul-orbital-simulatoru/)
+- [Kütleçekim Laboratuvarı](/posts/kutlecekim-laboratuvari/)
+- [Kozmos: Evrenin 13,8 Milyar Yıllık Haritası](/posts/kozmos-evrenin-haritasi/)
+- [Yıldız Haritası](/posts/yildiz-haritasi/)
+
 Sıradaki konular: Fourier serileri, volkanların oluşumu, atmosfer dolaşımı, kuark hapsi, doğal seçilim… Tam liste ve ilerleme [Bilim Lab ana sayfasında](/bilim-lab/).
 
 Simülasyonlar yapay zekâ (Claude) yardımıyla hazırlanmıştır. Kaynak kodu [GitHub'da](https://github.com/yusuf-physics/yusuf-physics.github.io/tree/main/tools/bilim-lab) duruyor.

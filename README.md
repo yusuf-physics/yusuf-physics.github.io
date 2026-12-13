@@ -57,6 +57,10 @@ Ayrıntılar: [`trafik-akiskan/README.md`](trafik-akiskan/README.md), sonuçlar:
 `static/bilim-lab/` — her gece üç yeni etkileşimli bilim simülasyonu (fizik, jeoloji, kimya, biyoloji…). Sitede: `/bilim-lab/`, yazılar: `/posts/bilim-lab/`.
 Kaynaklar ve derleme `tools/bilim-lab/` (`python3 site.py`); yöntem: [`tools/bilim-lab/OTOMATIK-GOREV.md`](tools/bilim-lab/OTOMATIK-GOREV.md).
 
+## Önceki simülasyonlar
+
+`static/orbital/` (Atom ve Molekül Orbital Simülatörü, three.js), `static/kutlecekim/` (Kütleçekim Laboratuvarı), `static/kozmos/` (Kozmos — evrenin zaman çizelgesi), `static/yildiz-haritasi/` (Yıldız Haritası). Tarayıcıda çalışan tek sayfalık uygulamalar; ekran görüntüleri `static/onceki/ekran/`.
+
 ## Formülün Hikâyesi (ders kitabı dizisi)
 
 `kitap-dizisi/` — popüler bilimden fiziğe ve matematiğe geçenler için, her biri en az 200 sayfalık LaTeX ders kitapları.

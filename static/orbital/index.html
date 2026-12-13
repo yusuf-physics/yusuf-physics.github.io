@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atom ve Molekül Orbital Simülatörü</title>
+  <meta name="claude:search" content="Etkileşimli atom orbital ve kimyasal bağ simülatörü. Proton, nötron ve elektron ekleyip çıkararak elementin, izotopun ve iyonun nasıl değiştiğini 3B orbital bulutları, çekirdek kararlılığı ve özellik panelleriyle görün. Molekül sekmesinde bağ açıları, bağ enerjileri, VSEPR ve MO diyagramları; ayrıca periyodik tablo trendleri ve teori kılavuzu.">
+  <meta name="description" content="Proton, nötron ve elektron ekleyip çıkararak atomların, izotopların, iyonların ve moleküllerin özelliklerini 3B orbital görselleştirmeleriyle inceleyin.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⚛%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
+      <g fill="none" stroke="#5ce1e6" stroke-width="5">
+        <ellipse cx="50" cy="50" rx="44" ry="16"/>
+        <ellipse cx="50" cy="50" rx="44" ry="16" transform="rotate(60 50 50)"/>
+        <ellipse cx="50" cy="50" rx="44" ry="16" transform="rotate(120 50 50)" stroke="#a78bfa"/>
+      </g>
+      <circle cx="50" cy="50" r="8" fill="#ff6b6b"/>
+    </svg>
+    <div>Atom &amp; Molekül Laboratuvarı<small>Orbital simülasyonu · çekirdek fiziği · kimyasal bağlar</small></div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="atom" class="active">⚛ Atom Simülatörü</button>
+    <button data-tab="molecule">🧪 Moleküller &amp; Bağlar</button>
+    <button data-tab="periodic">▦ Periyodik Tablo &amp; Trendler</button>
+    <button data-tab="theory">📘 Teori &amp; Kılavuz</button>
+  </nav>
+  <div class="spacer"></div>
+</header>
+
+<main>
+  <!-- ======================= ATOM SEKME ======================= -->
+  <section class="tab-page active" id="page-atom">
+    <div class="layout">
+      <div class="col left-col">
+        <div class="card">
+          <h3>Element seç</h3>
+          <div class="row">
+            <input type="text" id="el-search" list="el-datalist" placeholder="Ad, sembol veya Z (ör. Fe, Demir, 26)" class="grow">
+            <datalist id="el-datalist"></datalist>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <button class="btn small" id="btn-open-pt">▦ Tablodan seç</button>
+            <button class="btn small" id="btn-random">🎲 Rastgele</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Parçacıklar <span class="hint">+ / − ile ekle, çıkar</span></h3>
+          <div class="counter">
+            <div class="dot p"></div>
+            <div class="lbl">Proton <small>Elementi belirler (Z)</small></div>
+            <div class="ctl"><button class="btn" data-op="p-">−</button><input type="number" id="in-p" min="0" max="118"><button class="btn" data-op="p+">+</button></div>
+          </div>
+          <div class="counter">
+            <div class="dot n"></div>
+            <div class="lbl">Nötron <small>İzotopu belirler (N)</small></div>
+            <div class="ctl"><button class="btn" data-op="n-">−</button><input type="number" id="in-n" min="0" max="300"><button class="btn" data-op="n+">+</button></div>
+          </div>
+          <div class="counter">
+            <div class="dot e"></div>
+            <div class="lbl">Elektron <small>Yükü / iyonu belirler</small></div>
+            <div class="ctl"><button class="btn" data-op="e-">−</button><input type="number" id="in-e" min="0" max="122"><button class="btn" data-op="e+">+</button></div>
+          </div>
+          <div class="row">
+            <button class="btn small" id="btn-neutral" title="Elektron sayısını proton sayısına eşitle">⚖ Nötrle</button>
+            <button class="btn small" id="btn-stable" title="En kararlı/en bol izotopa getir">🛡 Kararlı izotop</button>
+            <button class="btn small" id="btn-decay" title="Çekirdeği bir adım boz">☢ Boz</button>
+            <button class="btn small" id="btn-chain" title="Kararlı çekirdeğe kadar bozunma zinciri">⛓ Zincir</button>
+          </div>
+          <label class="chk small" style="margin-top:8px"><input type="checkbox" id="chk-keepneutral"> Proton değişince elektronları da eşitle (nötr kalsın)</label>
+        </div>
+
+        <div class="card">
+          <h3>Hazır örnekler</h3>
+          <div class="small muted">Atomlar</div>
+          <div class="row" id="preset-atoms" style="margin:4px 0 8px"></div>
+          <div class="small muted">İyonlar</div>
+          <div class="row" id="preset-ions" style="margin:4px 0 8px"></div>
+          <div class="small muted">İzotoplar</div>
+          <div class="row" id="preset-iso" style="margin-top:4px"></div>
+        </div>
+
+        <div class="card">
+          <h3>Olay günlüğü <button class="btn small" id="btn-clearlog">Temizle</button></h3>
+          <div class="log" id="atom-log"></div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="card viewer-card">
+          <div class="viewer-bar">
+            <button class="btn small on" data-view="orbital">3B Orbital Bulutu</button>
+            <button class="btn small" data-view="bohr">Bohr Modeli</button>
+            <button class="btn small" data-view="slice">ψ Kesiti</button>
+            <button class="btn small" data-view="nucleus">Çekirdek</button>
+            <span class="grow"></span>
+            <label class="chk small"><input type="checkbox" id="chk-rotate" checked> Döndür</label>
+          </div>
+          <div class="viewer" id="atom-viewer">
+            <div class="overlay" id="atom-overlay"></div>
+            <canvas class="c2d" id="atom-canvas2d" style="display:none"></canvas>
+            <div class="legend" id="atom-legend"></div>
+            <div class="topright" id="atom-topright"></div>
+          </div>
+          <div class="viewer-bar" id="orbital-controls" style="border-top:1px solid var(--border);border-bottom:none">
+            <span class="small muted">Orbital:</span>
+            <div class="orb-list" id="orb-list"></div>
+          </div>
+          <div class="viewer-bar" style="border-top:1px solid var(--border);border-bottom:none">
+            <label class="chk small"><input type="checkbox" id="chk-all"> Tüm dolu orbitaller</label>
+            <label class="chk small"><input type="checkbox" id="chk-phase" checked> Faz renkleri (±ψ)</label>
+            <label class="chk small"><input type="checkbox" id="chk-axes" checked> Eksenler</label>
+            <span class="small muted">Nokta:</span><input type="range" id="rng-points" min="5000" max="80000" step="5000" value="30000">
+            <span class="small muted">Kesit düzlemi:</span>
+            <select id="sel-plane"><option value="xz">xz</option><option value="xy">xy</option></select>
+          </div>
+        </div>
+        <div class="subviews">
+          <div class="card"><h3>Radyal olasılık dağılımı <span class="hint" id="radial-hint"></span></h3><canvas class="chart" id="chart-radial"></canvas></div>
+          <div class="card"><h3>Orbital enerji diyagramı <span class="hint">Aufbau · Hund · Pauli</span></h3><canvas class="chart" id="chart-energy"></canvas></div>
+        </div>
+        <div class="subviews">
+          <div class="card"><h3>Ardışık iyonlaşma enerjileri <span class="hint">log ölçek</span></h3><canvas class="chart" id="chart-ie"></canvas></div>
+          <div class="card"><h3>Nükleon başına bağ enerjisi</h3><canvas class="chart" id="chart-binding"></canvas></div>
+        </div>
+        <div class="card"><h3>Çekirdek haritası (Segrè diyagramı) <span class="hint">N – Z · kararlılık vadisi</span></h3><canvas class="chart tall" id="chart-segre"></canvas></div>
+      </div>
+
+      <div class="col info-col" id="atom-info"></div>
+    </div>
+  </section>
+
+  <!-- ======================= MOLEKÜL SEKME ======================= -->
+  <section class="tab-page" id="page-molecule">
+    <div class="layout">
+      <div class="col left-col">
+        <div class="card">
+          <h3>Molekül kütüphanesi</h3>
+          <input type="text" id="mol-search" placeholder="Ara: su, H2O, amonyak..." style="width:100%">
+          <div class="mol-list" id="mol-list"></div>
+        </div>
+        <div class="card">
+          <h3>Elektron / proton işlemleri</h3>
+          <div class="counter">
+            <div class="dot e"></div>
+            <div class="lbl">Elektron <small>Moleküler iyon / radikal</small></div>
+            <div class="ctl"><button class="btn" id="m-e-minus">−</button><span id="m-charge" class="mono" style="min-width:52px;text-align:center"></span><button class="btn" id="m-e-plus">+</button></div>
+          </div>
+          <div class="counter">
+            <div class="dot p"></div>
+            <div class="lbl">H⁺ (asit–baz) <small>Protonla / deprotonla</small></div>
+            <div class="ctl"><button class="btn" id="m-h-minus" title="Deprotonla">−</button><span style="min-width:52px;text-align:center" class="small muted">H⁺</span><button class="btn" id="m-h-plus" title="Protonla">+</button></div>
+          </div>
+          <h4>Seçili atomun çekirdeği <span class="small muted" id="m-selinfo">(3B'de atoma tıklayın)</span></h4>
+          <div class="row">
+            <button class="btn small" id="m-p-minus">− proton</button><button class="btn small" id="m-p-plus">+ proton</button>
+            <button class="btn small" id="m-n-minus">− nötron</button><button class="btn small" id="m-n-plus">+ nötron</button>
+          </div>
+          <div class="row" style="margin-top:8px"><button class="btn small" id="m-reset">↺ Orijinal moleküle dön</button></div>
+        </div>
+        <div class="card">
+          <h3>Görünüm</h3>
+          <div class="row">
+            <label class="chk"><input type="checkbox" id="mv-labels" checked> Etiketler</label>
+            <label class="chk"><input type="checkbox" id="mv-lp" checked> Ortaklanmamış çiftler</label>
+            <label class="chk"><input type="checkbox" id="mv-angles" checked> Açılar</label>
+            <label class="chk"><input type="checkbox" id="mv-lengths"> Bağ uzunlukları</label>
+            <label class="chk"><input type="checkbox" id="mv-dipole" checked> Dipol</label>
+            <label class="chk"><input type="checkbox" id="mv-charges"> Kısmi yükler</label>
+            <label class="chk"><input type="checkbox" id="mv-fill"> Uzay dolgu (vdW)</label>
+            <label class="chk"><input type="checkbox" id="mv-rotate" checked> Döndür</label>
+          </div>
+          <p class="small muted" style="margin:8px 0 0">İpucu: 2 atom seç → uzaklık, 3 atom → açı, 4 atom → dihedral açı. Seçimi temizlemek için boş alana tıklayın.</p>
+        </div>
+        <div class="card">
+          <h3>Olay günlüğü</h3>
+          <div class="log" id="mol-log"></div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="card viewer-card">
+          <div class="viewer-bar"><b id="mol-title">—</b><span class="grow"></span><span class="small muted" id="mol-measure"></span></div>
+          <div class="viewer" id="mol-viewer">
+            <div class="overlay" id="mol-overlay"></div>
+            <div class="legend" id="mol-legend"></div>
+          </div>
+        </div>
+        <div class="subviews">
+          <div class="card"><h3>Lewis yapısı <span class="hint">nokta = ortaklanmamış elektron</span></h3><canvas class="chart tall" id="chart-lewis"></canvas></div>
+          <div class="card"><h3 id="mo-title">Molekül orbital diyagramı</h3><canvas class="chart tall" id="chart-mo"></canvas></div>
+        </div>
+        <div class="subviews">
+          <div class="card">
+            <h3>Bağ tipi tahmincisi <span class="hint">iki element seç</span></h3>
+            <div class="row"><select id="bp-a"></select><span>+</span><select id="bp-b"></select></div>
+            <div id="bp-out" style="margin-top:8px"></div>
+          </div>
+          <div class="card">
+            <h3>Bağ enerjilerinden tepkime entalpisi</h3>
+            <select id="rx-sel" style="width:100%"></select>
+            <div id="rx-out" style="margin-top:8px"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col info-col" id="mol-info"></div>
+    </div>
+  </section>
+
+  <!-- ======================= PERİYODİK TABLO ======================= -->
+  <section class="tab-page" id="page-periodic">
+    <div class="card">
+      <h3>Periyodik tablo <span class="hint">Bir elemente tıklayınca Atom Simülatörü'nde açılır</span></h3>
+      <div class="row" style="margin-bottom:10px">
+        <span class="small muted">Renklendirme:</span>
+        <select id="pt-prop"></select>
+        <span class="small muted" id="pt-desc"></span>
+      </div>
+      <div class="ptable" id="ptable"></div>
+      <div class="pt-legend" id="pt-legend"></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>Özelliğin atom numarasına göre değişimi <span class="hint" id="trend-hint"></span></h3>
+      <canvas class="chart tall" id="chart-trend"></canvas>
+    </div>
+  </section>
+
+  <!-- ======================= TEORİ ======================= -->
+  <section class="tab-page" id="page-theory">
+    <div class="card theory" id="theory-content"></div>
+  </section>
+</main>
+
+<div class="modal" id="pt-modal"><div class="box">
+  <div class="row" style="margin-bottom:10px"><b>Element seç</b><span class="grow"></span><button class="btn small" id="pt-modal-close">Kapat ✕</button></div>
+  <div class="ptable mini" id="ptable-mini"></div>
+</div></div>
+<div class="tooltip" id="tooltip"></div>
+
+<footer>Atom &amp; Molekül Laboratuvarı · Eğitim amaçlı simülasyon. Modeller (hidrojen benzeri orbitaller, Slater kuralları, Weizsäcker formülü, VSEPR, basit MO teorisi) yaklaşıktır; ayrıntılar için “Teori &amp; Kılavuz” sekmesine bakın.</footer>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="js/data/elements-1.js"></script>
+<script src="js/data/elements-2.js"></script>
+<script src="js/data/nuclides.js"></script>
+<script src="js/data/spectra.js"></script>
+<script src="js/core/util.js"></script>
+<script src="js/core/electron-config.js"></script>
+<script src="js/core/nuclear.js"></script>
+<script src="js/core/orbitals.js"></script>
+<script src="js/data/bond-data.js"></script>
+<script src="js/data/molecules.js"></script>
+<script src="js/core/molecule-engine.js"></script>
+<script src="js/ui/charts.js"></script>
+<script src="js/ui/viewer3d.js"></script>
+<script src="js/ui/atom-tab.js"></script>
+<script src="js/ui/molecule-tab.js"></script>
+<script src="js/ui/periodic-tab.js"></script>
+<script src="js/ui/theory.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

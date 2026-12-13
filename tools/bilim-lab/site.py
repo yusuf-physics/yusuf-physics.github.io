@@ -12,11 +12,13 @@ SHIM = ('<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n<script>if(
         'const a=document.createElement(\'a\');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();'
         'setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}}:null};</script>\n')
 SITE_PREV = '''const PREV=[
+["Atom ve Molekül Orbital Simülatörü","Kuantum · orbitaller","/posts/atom-ve-molekul-orbital-simulatoru/"],
+["Kütleçekim Laboratuvarı","Fizik · genel görelilik","/posts/kutlecekim-laboratuvari/"],
+["Kozmos — Evrenin 13,8 Milyar Yıllık Haritası","Kozmoloji","/posts/kozmos-evrenin-haritasi/"],
+["Yıldız Haritası","Astronomi","/posts/yildiz-haritasi/"],
 ["QCD Toplam Kuralları ve Egzotik Hadronlar","Parçacık fiziği · makale","/posts/qcd-toplam-kurallari-egzotik-hadronlar/"],
 ["Fiziki Dünya Haritası","Coğrafya · 3B küre","/posts/fiziki-dunya-haritasi/"],
-["Kimya Simülatörü","Kimya · karışımlar","/posts/kimya-simulatoru/"],
-["Periyodik Tablo","Kimya · 118 element","/posts/periyodik-tablo/"],
-["Jeolojik Zaman Cetveli","Jeoloji · PDF","/posts/jeolojik-zaman-cetveli/"]
+["Kimya Simülatörü","Kimya · karışımlar","/posts/kimya-simulatoru/"]
 ];'''
 def site(html):
     for k, v in LINKS.items():
@@ -41,7 +43,7 @@ topics = open(os.path.join(hb, 'topics.js')).read(); data = open(os.path.join(hb
 data = re.sub(r'const PREV=\[.*?\n\];', SITE_PREV, data, flags=re.S)
 dates = re.findall(r"^\d+:\{tarih:'([^']+)'", data, flags=re.M)
 tpl = open(os.path.join(hb, 'tpl.html')).read().replace("/^https:\\/\\//.test(t[3])", "/^(https:\\/\\/|\\/)/.test(t[3])")
-tpl = tpl.replace("Bilim Lab'den önce hazırlanan sayfalar. Serideki konular bunlara atıf yapar.", "Sitedeki ilgili diğer uygulama ve yazılar.")
+tpl = tpl.replace("Bilim Lab'den önce hazırlanan sayfalar. Serideki konular bunlara atıf yapar.", "Bilim Lab'den önce hazırlanan uygulamalar ve sitedeki ilgili diğer çalışmalar.")
 html = tpl.replace('/*DATA*/', topics + '\n' + data).replace('__UPDATED__', dates[-1] if dates else '')
 open(os.path.join(OUT, 'index.html'), 'w').write(site(html))
 print('ok:', sorted(os.listdir(OUT)))
