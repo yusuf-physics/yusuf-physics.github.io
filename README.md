@@ -51,6 +51,11 @@ imza anahtarı depoda tutulmaz, güncellemeler için aynı anahtar saklanmalıd�
 LWR akışkan modeliyle simüle eden Python konsol uygulamasını içerir (Hugo sitesinin parçası değildir, yayınlanmaz).
 Ayrıntılar: [`trafik-akiskan/README.md`](trafik-akiskan/README.md), sonuçlar: [`trafik-akiskan/sonuclar/RAPOR.md`](trafik-akiskan/sonuclar/RAPOR.md).
 
+## Bilim Lab (simülasyon dizisi)
+
+`static/bilim-lab/` — her gece üç yeni etkileşimli bilim simülasyonu (fizik, jeoloji, kimya, biyoloji…). Sitede: `/bilim-lab/`, yazılar: `/posts/bilim-lab/`.
+Kaynaklar ve derleme `tools/bilim-lab/` (`python3 site.py`); yöntem: [`tools/bilim-lab/OTOMATIK-GOREV.md`](tools/bilim-lab/OTOMATIK-GOREV.md).
+
 ## Formülün Hikâyesi (ders kitabı dizisi)
 
 `kitap-dizisi/` — popüler bilimden fiziğe ve matematiğe geçenler için, her biri en az 200 sayfalık LaTeX ders kitapları.

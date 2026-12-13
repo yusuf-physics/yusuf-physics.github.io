@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>if(!window.claude)window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.csv')?'text/csv':'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}}:null};</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 02 · Jeoloji · Levha tektoniği</title>
+<meta name="claude:search" content="Etkileşimli bir levha tektoniği simülasyonu: döndürülebilen bir Dünya küresi üzerinde 52 tektonik levha, gerçek levha sınırları (ıraksak, yakınsak, transform) ve hız okları gösterilir. Zaman kaydırıcısıyla kıtalar bugünkü hızlarla geçmişe ve 250 milyon yıl geleceğe taşınır, sırtlarda yeni okyanus kabuğu açılır. Anadolu, Atlantik, Himalaya ve San Andreas görünümleri, şehirler arası uzaklık grafiği ve Güney Amerika ile Afrika'yı birleştiren Wegener yapbozu içerir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: an exact, quiet lab instrument with one live picture (Bilim Lab series)
+   IDEA a geologist's desk globe with the plate map printed on it, its clock running forward and back
+   PICTURE the globe: plates as rigid ocean tiles over a red "young crust" core that shows through where ridges open, continents, typed boundaries, motion arrows
+   COLOUR white plate and ink; geology rust as header field and accent; sea blue, sand land, carmine ridges, ink trenches, gold transforms
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: globe two thirds with time and readouts in a ruled side column; phone: title, globe, sticky time strip, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#a8551b,#7a3c12);--acc:light-dark(#a8551b,#e39a63);--red:light-dark(#c1121f,#ff6b6b);
+--sea:light-dark(#cfe2ea,#173847);--land:light-dark(#e8dcc3,#4b4232);--coast:light-dark(#a88b62,#8f7a58);--young:light-dark(#f0a58f,#8a3426);
+--div:light-dark(#c1121f,#ff6b6b);--con:light-dark(#10131a,#f3f4f6);--tra:light-dark(#c99700,#ffd24a);--grid:light-dark(rgba(16,19,26,.08),rgba(230,233,239,.08))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:68ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:12px}
+.fig{position:relative;min-height:340px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+#main{height:clamp(380px,64vh,620px);border:1px solid var(--rule);border-radius:6px;background:var(--bg);touch-action:none;cursor:grab}
+#main:active{cursor:grabbing}
+.tbadge{position:absolute;left:14px;top:12px;font:600 13px/1.2 Inter,sans-serif;pointer-events:none}
+.tbadge b{display:block;font-size:clamp(22px,3vw,30px);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#warn{position:absolute;left:12px;right:12px;bottom:12px;font:500 13px/1.4 Inter,sans-serif;background:var(--panel);border:1px solid var(--rule);border-left:3px solid var(--red);padding:8px 12px;border-radius:4px;display:none}
+.zoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}
+.zoom button{width:44px;padding:0;font-size:20px}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px Inter,sans-serif;color:var(--mute)}
+.key span{display:flex;align-items:center;gap:6px}
+.key i{display:inline-block;width:18px;height:4px;border-radius:2px;background:var(--c)}
+.key i.sq{height:12px;width:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.side{display:grid;gap:18px;border-left:1px solid var(--rule);padding-left:22px}
+.sub{font:500 14px/1.35 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.big strong{font-size:30px;letter-spacing:-.02em;white-space:nowrap}
+#info{font:14px/1.5 Inter,sans-serif;background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:12px 14px;min-height:6.2em}
+#info b{font-size:16px}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font-size:14px}
+.tg label{display:flex;gap:8px;align-items:center;min-height:36px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.speeds{display:grid;gap:5px;font:13px/1.2 Inter,sans-serif}
+.speeds div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.6em;gap:8px;align-items:center}
+.speeds i{display:block;height:10px;background:var(--acc);border-radius:2px}
+.speeds b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.charts{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;padding-top:0}
+#fD{height:300px}
+.bt{display:grid;gap:8px;font:14px/1.3 Inter,sans-serif;border-top:1px solid var(--rule);padding-top:12px}
+.bt .r{display:grid;grid-template-columns:11em minmax(0,1fr) 5.4em;gap:10px;align-items:center}
+.bt i{display:block;height:14px;border-radius:2px;background:var(--c)}
+.bt b{text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bt small{grid-column:2/-1;color:var(--mute);margin-top:-4px}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.weg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+#fW{height:380px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.one{grid-template-columns:minmax(0,1fr)}
+.one>div.txt{columns:2 340px;column-gap:48px}.one p{break-inside:avoid}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+#load{position:absolute;inset:0;display:grid;place-items:center;font:500 15px Inter,sans-serif;color:var(--mute)}
+@media(max-width:900px){.lab,.charts,.weg,.cols{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){#main{height:400px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:24px}table{font-size:13px}th,td{padding:6px 4px}.bt .r{grid-template-columns:8.5em minmax(0,1fr) 4.8em}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="/bilim-lab/">Bilim Lab</a> · 02 · Jeoloji</p>
+<h1>Levha tektoniği: kıtalar yılda birkaç santimetre yol alıyor</h1>
+<p class="lead">Dünya'nın kabuğu 52 levhaya bölünmüş durumda. Küreyi döndür, zamanı ileri ya da geri sar: levhaların bugünkü gerçek hızlarıyla Atlantik'in nasıl genişlediğini, Hindistan'ın Asya'ya nasıl gömüldüğünü ve Anadolu'nun batıya nasıl kaydığını izle.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="fig" id="main">
+   <canvas id="cv" aria-label="Dönen Dünya küresi: levhalar, kıtalar ve levha sınırları"></canvas>
+   <div id="load">Levha verisi yükleniyor…</div>
+   <div class="tbadge"><span id="tWhen">Bugün</span><b id="tBig">0 My</b></div>
+   <div class="zoom"><button id="zi" aria-label="Yakınlaştır">+</button><button id="zo" aria-label="Uzaklaştır">−</button></div>
+   <div id="warn">Bu kadar uzak zamanlarda levhaların bugünkü hızlarını koruyacağı varsayımı gerçekçi değildir. Bu görüntü bir tahmin değil, "hızlar hiç değişmeseydi" deneyidir.</div>
+  </div>
+  <div class="key" aria-label="Lejant">
+   <span style="--c:var(--div)"><i></i>Iraksak (sırt, rift)</span>
+   <span style="--c:var(--con)"><i></i>Yakınsak (dalma-batma, çarpışma)</span>
+   <span style="--c:var(--tra)"><i></i>Transform fay</span>
+   <span style="--c:var(--young)"><i class="sq"></i>Bugünden sonra oluşan kabuk</span>
+  </div>
+  <div class="bar">
+   <button class="pri" id="play">Oynat</button>
+   <button id="now">Bugüne dön</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <p class="sub" style="margin:4px 0 0">Görünümler</p>
+  <div class="chips" id="views" role="group" aria-label="Hazır görünümler"></div>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span>Zaman</span><strong id="vT">bugün</strong></div>
+   <div><span>Referans</span><strong id="vRef" style="font-size:18px;white-space:normal">Net dönmesiz</strong></div>
+  </div>
+  <div class="ctl">
+   <label>Zaman (milyon yıl)<output id="oT">0</output><input type="range" id="sT" min="-100" max="250" step="1" value="0"></label>
+   <label>Oynatma hızı<output id="oSp"></output><input type="range" id="sSp" min="1" max="40" step="1" value="8"></label>
+  </div>
+  <div>
+   <p class="sub">Hızları neye göre ölçelim?</p>
+   <div class="chips" id="refs" role="group" aria-label="Referans çerçevesi"></div>
+  </div>
+  <div id="info"><b>Küreye dokun</b><br>Seçtiğin noktanın levhasını, hızını, yönünü ve en yakın levha sınırını burada göreceksin.</div>
+  <div class="tg">
+   <label><input type="checkbox" id="cB" checked> Levha sınırları</label>
+   <label><input type="checkbox" id="cV" checked> Hız okları</label>
+   <label><input type="checkbox" id="cP"> Levhaları renklendir</label>
+   <label><input type="checkbox" id="cC" checked> Şehirler</label>
+  </div>
+  <div>
+   <p class="sub">En hızlı levhalar (seçili referansa göre, ortalama)</p>
+   <div class="speeds" id="speeds"></div>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band charts"><div class="wrap" style="display:contents">
+ <div>
+  <p class="sub" style="margin-top:14px">Şehirler arası uzaklık bugüne göre ne kadar değişiyor? (km, bugünkü hızlar sabit kalırsa)</p>
+  <div class="fig" id="fD"><canvas id="cD"></canvas></div>
+  <div class="key" id="dLeg" style="margin-top:10px"></div>
+ </div>
+ <div>
+  <p class="sub" style="margin-top:14px">Dünya'nın levha sınırları: toplam uzunluk ve ortalama göreli hız (Bird 2003 verisi)</p>
+  <div class="bt" id="bt"></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="wegener"><div class="wrap weg">
+ <div class="fig" id="fW"><canvas id="cW" aria-label="Güney Amerika ve Afrika kıyılarının birleştirilmesi"></canvas></div>
+ <div>
+  <h2>Wegener yapbozu: Atlantik'i kapat</h2>
+  <p>1912'de Alfred Wegener, Güney Amerika'nın doğu kıyısı ile Afrika'nın batı kıyısının yapboz parçaları gibi birbirine uyduğunu öne sürdü. Kaydırıcıyla Güney Amerika'yı Afrika'ya doğru döndür. Kıyılar arasındaki ortalama boşluk küçüldükçe, iki kıtada da bulunan tatlı su sürüngeni <i>Mesosaurus</i> fosillerinin bölgeleri de üst üste gelir.</p>
+  <div class="ctl">
+   <label>Atlantik'i kapat<output id="oW">0%</output><input type="range" id="sW" min="0" max="100" step="1" value="0"></label>
+  </div>
+  <div class="read" style="margin-top:14px">
+   <div><span>Kıyılar arası ortalama boşluk</span><strong id="vW">–</strong></div>
+   <div><span>Dönme açısı</span><strong id="vWa">0°</strong></div>
+  </div>
+  <p class="sub" style="margin-top:12px">Dönme kutbu, kıyıların en iyi örtüştüğü nokta olarak bu sayfada hesaplandı: <span id="wPole"></span>. Bullard ve arkadaşları 1965'te kıta sahanlığı kenarını kullanarak 44,0°K 30,6°B, 57° bulmuştu. Fosil bölgeleri yaklaşıktır.</p>
+ </div>
+</div></section>
+
+<section class="band" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: kabuk parçaları, sıcak mantonun üzerinde kayar</h2>
+  <p>Dünya'nın en dış katmanı olan taş küre (litosfer), yaklaşık 100 km kalınlığında, rijit levhalardan oluşur. Levhalar, altlarındaki sıcak ve yavaş akan astenosferin üzerinde yılda 1–15 cm hızla hareket eder. Bu hız, tırnaklarımızın uzama hızına yakındır.</p>
+  <p>Küre üzerinde rijit bir cismin her hareketi, merkezden geçen bir eksen etrafında dönmedir (Euler teoremi). Bu yüzden her levhanın hareketi bir <b>Euler kutbu</b> ve bir açısal hız ile tamamen tanımlanır:</p>
+  <div class="eq">v = ω × r &nbsp;·&nbsp; |v| = ω R sin Δ</div>
+  <p>Burada Δ, noktanın Euler kutbuna açısal uzaklığıdır. Kutba yakın yerler yavaş, kutuptan 90° uzaktaki yerler en hızlı hareket eder. Bu yüzden aynı levhada bile hız ve yön değişir.</p>
+  <h3>Üç tür levha sınırı</h3>
+  <ul>
+   <li><b>Iraksak:</b> Levhalar birbirinden uzaklaşır, mantodan yükselen magma yeni okyanus kabuğu oluşturur. Örnekler: Orta Atlantik sırtı, Doğu Afrika riftı, İzlanda.</li>
+   <li><b>Yakınsak:</b> Ağır okyanus levhası diğerinin altına dalar (dalma-batma; And Dağları, Japonya, Helen yayı) ya da iki kıta çarpışarak dağ kuşakları yükseltir (Himalayalar, Toroslar).</li>
+   <li><b>Transform:</b> Levhalar yan yana kayar. Kabuk ne oluşur ne yok olur ama büyük depremler üretir. Örnekler: San Andreas, Kuzey Anadolu Fayı.</li>
+  </ul>
+  <p>Levhaları en çok hareket ettiren kuvvet, dalan soğuk ve yoğun levhanın kendi ağırlığıyla geri kalanını çekmesidir (levha çekmesi). Sırt itmesi ve manto akıntıları daha küçük katkılar yapar.</p>
+ </div>
+ <div>
+  <h3>Türkiye neden bu kadar hareketli?</h3>
+  <p>Arabistan levhası kuzeye, Avrasya'ya doğru ilerliyor. Arada sıkışan Anadolu, iki büyük fay boyunca batıya "kaçıyor": sağ yanal <b>Kuzey Anadolu Fayı</b> (1939 Erzincan, 1999 Gölcük depremleri) ve sol yanal <b>Doğu Anadolu Fayı</b> (2023 Kahramanmaraş depremleri). Batıda Helen yayındaki dalma-batma levhayı çektiği için Ege bölgesi kuzey–güney yönde gerilir. Gediz ve Büyük Menderes grabenleri bu gerilmenin izleridir. GPS ölçümleri Orta Anadolu'nun Avrasya'ya göre yılda 2 cm'den biraz fazla batıya, Ege kıyılarının ise yaklaşık 3 cm güneybatıya gittiğini gösteriyor. Simülasyon da bu değerleri veriyor.</p>
+  <h3>Pangea ve gelecekteki süper kıta</h3>
+  <p>Kıtalar yaklaşık 335 milyon yıl önce Pangea adlı tek bir süper kıtada birleşti; 175 milyon yıl kadar önce dağılmaya başladı. Pangea'yı geri kurmak için bugünkü hızları geriye sarmak yetmez. Hızlar her birkaç on milyon yılda değişir. Gerçek yeniden kurulumlar okyanus tabanının yaşına, manyetik şeritlere ve paleomanyetik ölçümlere dayanır. Bu yüzden bu sayfanın zaman kaydırıcısı Pangea'yı değil, "hızlar değişmeseydi" sorusunu gösterir. Wegener yapbozu ise kıtaların bir zamanlar bitişik olduğunun ilk ipucudur.</p>
+  <p>Yaklaşık 200–250 milyon yıl sonra yeni bir süper kıta oluşması bekleniyor. Bilim insanları dört senaryo tartışıyor: Pangea Proxima (Atlantik kapanır), Novopangea (Pasifik kapanır), Amasia (Kuzey Kutbu çevresinde birleşme) ve Aurica (her iki okyanus da kapanır).</p>
+ </div>
+</div></section>
+
+<section class="band alt" id="yontem"><div class="wrap cols one">
+ <div class="txt">
+  <h2>Yöntem ve doğrulama</h2>
+  <p><b>Veri:</b> Levha sınırları ve levha alanları Bird (2003) PB2002 modelinden alındı. Model 52 levha ve sınır boyunca 5824 kısa adım içerir. Her adımda sınırın türü ve iki levhanın göreli hızı verilir. Kıyı çizgileri Natural Earth 1:110m verisinden alınıp levha sınırlarıyla kesildi.</p>
+  <p><b>Euler kutuplarının çıkarılması:</b> 5824 adımın her birindeki göreli hız vektörü, v = (ω<sub>B</sub> − ω<sub>A</sub>) × r denklemine en küçük kareler yöntemiyle oturtuldu. Bunun için önce Afrika sabit alındı ve 51 levhanın açısal hız vektörü (153 bilinmeyen) bulundu. Artık hata ortalama 0,28 mm/yıl, en fazla 2,2 mm/yıl çıktı.</p>
+  <p><b>Net dönmesiz çerçeve (NNR):</b> Tüm yüzey üzerinden alanla ağırlıklandırılmış net dönme sıfıra eşitlendi. Böylece mutlak hızlar elde edildi. Diğer çerçeveler, seçilen levhanın açısal hızı çıkarılarak hesaplanır. Göreli hızlar çerçeveden bağımsızdır.</p>
+  <p><b>Zaman evrimi:</b> Her levha, kıtalarıyla birlikte rijit olarak kendi Euler kutbu etrafında ω·t açısıyla döner. Sınırlar, iki komşu levhanın ortalama dönmesiyle taşınır. Levhaların açılıp birbirinden ayrıldığı yerde alttaki "bugünden sonra oluşan kabuk" katmanı görünür hâle gelir.</p>
+  <p><b>Basitleştirmeler:</b> Levhalar rijittir; Ege veya Tibet gibi geniş deformasyon kuşakları bükülmez. Hızlar zamanla değişmez. Yeni sınırlar oluşmaz. Dalma-batmada kabuk yok edilmez, levhalar üst üste çizilir. Bu nedenle ±20–30 milyon yıldan uzak zamanlar yalnızca bir düşünce deneyidir.</p>
+ </div>
+ <div class="cols" style="gap:28px">
+  <div>
+   <h3>Gerçek ölçümlerle karşılaştırma</h3>
+   <div class="scroll"><table><thead><tr><th>Kontrol</th><th>Koşul</th><th class="n">Model</th><th class="n">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+   <p class="sub" style="margin-top:8px" id="vnote">Değerler sayfa açılırken bu veriden yeniden hesaplanır.</p>
+  </div>
+  <div>
+   <h3>Euler kutupları: literatürle karşılaştırma</h3>
+   <div class="scroll"><table><thead><tr><th>Levha</th><th class="n">Bu sayfa</th><th class="n">NNR-NUVEL-1A</th><th class="n">|Δω| °/My</th></tr></thead><tbody id="nbody"></tbody></table></div>
+   <p class="sub" style="margin-top:8px">NNR-NUVEL-1A: DeMets vd. (1994). Karayip ve Arabistan'daki fark, PB2002'nin bu levhalar için daha yeni kaynaklar (DeMets vd. 2000, McClusky vd. 2000) kullanmasından gelir.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. "Atlantik açılıyor" görünümünde zamanı +50 milyon yıla getir. Atlantik ne kadar genişler?</summary><p>New York ile Lizbon arası yaklaşık 1100 km uzar. Bu, yılda ~2,2 cm demektir. Sırt boyunca açılan kırmızı şerit, o süre içinde oluşacak yeni okyanus tabanıdır.</p></details>
+  <details><summary>2. "Anadolu ve Ege" görünümünde Ankara'ya, sonra İzmir'e dokun. Neden hızları ve yönleri farklı?</summary><p>Ankara Anadolu levhasında yılda ~21 mm batıya, İzmir Ege levhasında ~30 mm güneybatıya gider. Ege, Helen yayındaki dalma-batmanın çekmesiyle daha hızlı hareket eder. Aradaki fark Batı Anadolu'yu gerer ve grabenleri açar.</p></details>
+  <details><summary>3. Los Angeles ile San Francisco ne zaman yan yana gelir?</summary><p>Los Angeles Pasifik levhasında, San Francisco Kuzey Amerika levhasındadır. Pasifik levhası yılda ~4,6 cm kuzeybatıya kayar. Uzaklık grafiğinde iki şehir yaklaşık 20–25 milyon yıl sonra birbirinin yanından geçer, sonra yeniden uzaklaşır.</p></details>
+  <details><summary>4. Referans çerçevesini "Avrasya sabit"ten "Afrika sabit"e çevir. Neler değişir, ne değişmez?</summary><p>Okların uzunluğu ve yönü değişir, çünkü mutlak hız seçilen bakış noktasına bağlıdır. Ancak bir sınırın iki yakası arasındaki göreli hız ve şehirler arası uzaklık grafiği değişmez. Fiziksel olan göreli harekettir.</p></details>
+  <details><summary>5. Hangi levha en hızlı? Neden?</summary><p>Net dönmesiz çerçevede Cocos, Pasifik, Nazca ve Avustralya gibi uzun dalma-batma kenarları olan levhalar en hızlıdır. Bu durum, levhaları en çok levha çekmesinin hareket ettirdiğini destekler.</p></details>
+ </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="/bilim-lab/"><b>Bilim Lab ana sayfası</b><small>Serinin tüm konuları ve yol haritası.</small></a>
+  <span class="soon"><b>Volkanların oluşumu</b><small>Bilim Lab 05 · yakında: Ateş Çemberi ve sıcak noktalar.</small></span>
+  <span class="soon"><b>Depremler ve sismik dalgalar</b><small>Bilim Lab 11 · yakında: Kuzey Anadolu Fayı.</small></span>
+  <span class="soon"><b>Dağ oluşumu</b><small>Bilim Lab 23 · yakında: Himalayalar ve Toroslar.</small></span>
+  <span class="soon"><b>Dünya'nın iç yapısı ve manyetik alanı</b><small>Bilim Lab 53 · yakında: okyanus tabanının manyetik şeritleri.</small></span>
+ </div>
+ <p class="sub" style="margin-top:20px">Kaynaklar: Bird, P. (2003) An updated digital model of plate boundaries, G³ 4(3) · DeMets, Gordon, Argus, Stein (1994) GRL 21 · Bullard, Everett, Smith (1965) Phil. Trans. R. Soc. A 258 · Reilinger vd. (2006) JGR 111 · Natural Earth (kamu malı) · PB2002 GeoJSON: fraxen/tectonicplates (ODC-BY).</p>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 02 / Jeoloji. Tüm hesaplar tarayıcında yapılır. <a href="/bilim-lab/" style="color:inherit">Ana sayfaya dön</a></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+/*CORE-START*/
+const DEG=Math.PI/180,KMM=6371e6*DEG/1e6,RE=6371;
+const xyz=(lon,lat)=>[Math.cos(lat*DEG)*Math.cos(lon*DEG),Math.cos(lat*DEG)*Math.sin(lon*DEG),Math.sin(lat*DEG)];
+const ll=v=>[Math.atan2(v[1],v[0])/DEG,Math.asin(Math.max(-1,Math.min(1,v[2])))/DEG];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const nrm=a=>Math.hypot(a[0],a[1],a[2]);
+function rotV(v,w,t){const m=nrm(w);if(m<1e-12||t===0)return v;const k=[w[0]/m,w[1]/m,w[2]/m],a=m*t*DEG,c=Math.cos(a),s=Math.sin(a),kv=cross(k,v),d=dot(k,v)*(1-c);
+ return[v[0]*c+kv[0]*s+k[0]*d,v[1]*c+kv[1]*s+k[1]*d,v[2]*c+kv[2]*s+k[2]*d];}
+function makeModel(data){const M={plates:data.plates,idx:{},grid:new Uint8Array(360*180)};data.plates.forEach((p,i)=>M.idx[p.c]=i);
+ let o=0;for(let i=0;i<data.grid.length;i+=2){M.grid.fill(data.grid[i],o,o+data.grid[i+1]);o+=data.grid[i+1];}
+ M.at=(lon,lat)=>{let i=Math.floor(((lon+180)%360+360)%360),j=Math.min(179,Math.max(0,Math.floor(lat+90)));const k=M.grid[j*360+i];return k===255?-1:k;};
+ M.w=(k,ref)=>{const w=M.plates[k].w;if(ref==null||ref<0)return w;return sub(w,M.plates[ref].w);};
+ M.vel=(lon,lat,k,ref)=>{const r=xyz(lon,lat),v=cross(M.w(k,ref),r).map(x=>x*KMM);const e=[-Math.sin(lon*DEG),Math.cos(lon*DEG),0],n=cross(r,e);const ve=dot(v,e),vn=dot(v,n);
+  return{ve,vn,s:Math.hypot(ve,vn),az:((Math.atan2(ve,vn)/DEG)+360)%360};};
+ M.move=(lon,lat,k,t,ref)=>ll(rotV(xyz(lon,lat),M.w(k,ref),t));
+ M.netRot=()=>{const Q=[0,0,0];let A=0;for(let j=0;j<180;j++){const la=j-89.5,cw=Math.cos(la*DEG)*DEG*DEG;for(let i=0;i<360;i++){const k=M.grid[j*360+i];if(k===255)continue;const r=xyz(i-179.5,la),w=M.plates[k].w,d=dot(w,r);for(let c=0;c<3;c++)Q[c]+=(w[c]-d*r[c])*cw;A+=cw;}}return Q.map(x=>x/(8*Math.PI/3));};
+ return M;}
+function gdist(a,b){return RE*Math.acos(Math.max(-1,Math.min(1,dot(xyz(a[0],a[1]),xyz(b[0],b[1])))));}
+const CITIES=[['New York',-74.0,40.71,'NA'],['Lizbon',-9.14,38.72,'EU'],['Recife',-34.88,-8.05,'SA'],['Lagos',3.38,6.52,'AF'],['Mumbai',72.88,19.08,'IN'],['Pekin',116.4,39.9,'EU'],['Los Angeles',-118.24,34.05,'PA'],['San Francisco',-122.42,37.77,'NA'],['Ankara',32.86,39.93,'AT'],['Berlin',13.4,52.52,'EU'],['Sidney',151.21,-33.87,'AU'],['Cakarta',106.85,-6.2,'SU'],['İstanbul',28.98,41.01,'EU'],['İzmir',27.14,38.42,'AS'],['Reykjavik',-21.94,64.15,'NA'],['Honolulu',-157.86,21.31,'PA'],['Tokyo',139.69,35.69,'OK'],['Lima',-77.04,-12.05,'SA']];
+const PAIRS=[[0,1,'Atlantik (New York–Lizbon)'],[2,3,'Güney Atlantik (Recife–Lagos)'],[4,5,'Hindistan–Asya (Mumbai–Pekin)'],[6,7,'San Andreas (Los Angeles–San Francisco)'],[8,9,'Anadolu (Ankara–Berlin)'],[10,11,'Avustralya–Asya (Sidney–Cakarta)']];
+function pairSeries(M,ref,t0,t1,dt){const out=[];for(const[a,b]of PAIRS){const A=CITIES[a],B=CITIES[b],ka=M.idx[A[3]],kb=M.idx[B[3]],d0=gdist([A[1],A[2]],[B[1],B[2]]);const s=[];
+ for(let t=t0;t<=t1+1e-9;t+=dt){s.push([t,gdist(M.move(A[1],A[2],ka,t,ref),M.move(B[1],B[2],kb,t,ref))-d0]);}out.push(s);}return out;}
+function checks(M,B){const rows=[];const nr=M.netRot();rows.push(['Net dönme yok (NNR) koşulu','Tüm levhalar, 1°×1° ızgara','|Ω| (°/My)',nrm(nr).toExponential(1),'≈ 0']);
+ const EU=M.idx.EU,AF=M.idx.AF,NA=M.idx.NA,PA=M.idx.PA,IN=M.idx.IN;
+ let v=M.vel(32.86,39.93,M.idx.AT,EU);rows.push(['Anadolu (Ankara) – Avrasya\'ya göre','GPS: ~20–25 mm/yıl batıya (Reilinger vd. 2006)','hız, yön',v.s.toFixed(1)+' mm/yıl, '+v.az.toFixed(0)+'°','≈ 20–25, ~250–290°']);
+ v=M.vel(-42,30,NA,AF);rows.push(['Orta Atlantik sırtı, 30°K','K. Amerika – Afrika açılma hızı','tam açılma hızı',v.s.toFixed(1)+' mm/yıl','≈ 22–25']);
+ v=M.vel(-120.5,36,PA,NA);rows.push(['San Andreas fayı','Pasifik – K. Amerika','göreli hız',v.s.toFixed(1)+' mm/yıl','≈ 45–50']);
+ v=M.vel(85,28,IN,EU);rows.push(['Himalaya cephesi','Hindistan – Avrasya','yaklaşma hızı',v.s.toFixed(1)+' mm/yıl','≈ 35–50']);
+ v=M.vel(151.2,-33.9,M.idx.AU,-1);v=M.vel(27.14,38.42,M.idx.AS,EU);rows.push(['Ege (İzmir) – Avrasya\'ya göre','GPS: ~25–35 mm/yıl güneybatıya','hız, yön',v.s.toFixed(1)+' mm/yıl, '+v.az.toFixed(0)+'°','≈ 25–35, ~200–240°']);
+ v=M.vel(151.2,-33.9,M.idx.AU,-1);rows.push(['Sidney (NNR)','Avustralya levhası mutlak hızı','hız, yön',v.s.toFixed(1)+' mm/yıl, '+v.az.toFixed(0)+'°','≈ 55–60, KKD']);
+ if(B)rows.push(['Wegener yapbozu','G. Amerika kıyısını Afrika\'ya en iyi oturtan dönme','kutup, açı',B.pole[0].toFixed(1)+'°K '+Math.abs(B.pole[1]).toFixed(1)+'°B, '+B.pole[2].toFixed(1)+'°','44,0°K 30,6°B, 57° (Bullard 1965)']);
+ return rows;}
+
+const $=id=>document.getElementById(id);
+const NNR=[["AF", 49.8, -74.6, 0.284, 50.6, -74.0, 0.291, 0.009], ["AN", 62.0, -117.2, 0.231, 62.99, -122.9, 0.238, 0.013], ["AR", 46.3, -6.0, 0.586, 45.2, -4.4, 0.546, 0.042], ["AU", 33.3, 33.4, 0.64, 33.8, 33.2, 0.646, 0.008], ["CA", 32.9, -88.2, 0.285, 25.0, -93.1, 0.214, 0.081], ["CO", 24.2, -115.8, 1.511, 24.5, -115.8, 1.51, 0.008], ["EU", 49.4, -113.2, 0.227, 50.6, -112.3, 0.234, 0.009], ["IN", 45.1, 0.5, 0.538, 45.5, 0.3, 0.545, 0.008], ["NA", -4.7, -86.5, 0.206, -2.4, -83.0, 0.207, 0.015], ["NZ", 47.5, -100.5, 0.737, 47.8, -99.7, 0.743, 0.011], ["PA", -63.2, 107.7, 0.649, -63.0, 107.4, 0.641, 0.008], ["SA", -28.7, -125.8, 0.121, -25.4, -124.6, 0.116, 0.009]],STATIC=[["Net dönme yok (NNR) koşulu","Tüm levhalar, 1°×1° ızgara","|Ω| (°/My)","1.6e-6","≈ 0"],["Anadolu (Ankara) – Avrasya'ya göre","GPS: ~20–25 mm/yıl batıya (Reilinger vd. 2006)","hız, yön","21.4 mm/yıl, 271°","≈ 20–25, ~250–290°"],["Orta Atlantik sırtı, 30°K","K. Amerika – Afrika açılma hızı","tam açılma hızı","22.6 mm/yıl","≈ 22–25"],["San Andreas fayı","Pasifik – K. Amerika","göreli hız","45.7 mm/yıl","≈ 45–50"],["Himalaya cephesi","Hindistan – Avrasya","yaklaşma hızı","48.5 mm/yıl","≈ 35–50"],["Ege (İzmir) – Avrasya'ya göre","GPS: ~25–35 mm/yıl güneybatıya","hız, yön","30.1 mm/yıl, 215°","≈ 25–35, ~200–240°"],["Sidney (NNR)","Avustralya levhası mutlak hızı","hız, yön","55.3 mm/yıl, 18°","≈ 55–60, KKD"],["Wegener yapbozu","G. Amerika kıyısını Afrika'ya en iyi oturtan dönme","kutup, açı","43.2°K 31.6°B, 59.6°","44,0°K 30,6°B, 57° (Bullard 1965)"]],BUL={"pole": [43.24, -31.63, 59.58], "mis": 284.1, "misBullard": 383.3, "mis0": 1274.2, "S": [[-49.97, 1.74], [-49.95, 1.05], [-49.13, -0.19], [-48.62, -0.24], [-47.82, -0.58], [-47.32, -0.73], [-46.82, -0.87], [-46.33, -1.03], [-45.85, -1.2], [-45.38, -1.38], [-44.91, -1.55], [-42.93, -2.52], [-42.45, -2.65], [-41.17, -2.9], [-40.58, -2.89], [-39.98, -2.87], [-39.49, -3.15], [-38.99, -3.42], [-38.5, -3.7], [-38.07, -4.07], [-37.65, -4.45], [-37.22, -4.82], [-36.71, -5.01], [-36.17, -5.12], [-35.6, -5.15], [-35.17, -5.72], [-35.03, -6.23], [-34.9, -6.74], [-34.73, -7.34], [-34.86, -7.89], [-35.0, -8.45], [-35.13, -9.0], [-35.47, -9.43], [-35.84, -9.85], [-36.24, -10.25], [-36.64, -10.64], [-37.05, -11.04], [-37.3, -11.49], [-37.56, -11.95], [-37.87, -12.39], [-38.24, -12.82], [-38.67, -13.06], [-38.86, -13.55], [-38.94, -14.06], [-38.92, -14.6], [-38.9, -15.13], [-38.88, -15.67], [-38.98, -16.18], [-39.07, -16.69], [-39.16, -17.21], [-39.27, -17.87], [-39.58, -18.26], [-39.65, -18.8], [-39.73, -19.33], [-39.93, -19.82], [-40.27, -20.25], [-40.61, -20.69], [-40.82, -21.16], [-40.9, -21.68], [-41.21, -22.08], [-41.75, -22.37], [-41.99, -22.97], [-42.53, -22.97], [-43.07, -22.97], [-43.6, -23.1], [-44.12, -23.22], [-44.65, -23.35], [-46.19, -24.02], [-46.71, -24.25], [-47.18, -24.57], [-47.65, -24.89], [-47.99, -25.28], [-48.33, -25.68], [-48.54, -26.13], [-48.64, -26.62], [-48.47, -27.18], [-48.57, -27.68], [-48.66, -28.19], [-48.89, -28.67], [-49.35, -29.04], [-49.73, -29.44], [-50.14, -30.1], [-50.42, -30.54], [-50.7, -30.98], [-51.14, -31.38], [-51.58, -31.78], [-52.03, -32.09], [-52.37, -32.48], [-52.6, -32.96], [-52.93, -33.39], [-53.37, -33.77], [-53.66, -34.19], [-54.03, -34.51], [-54.48, -34.73], [-54.94, -34.95], [-55.43, -34.82], [-55.94, -34.81], [-57.29, -35.63], [-57.15, -36.12], [-56.74, -36.41], [-56.95, -37.12], [-57.27, -37.54], [-57.59, -37.97], [-58.0, -38.27]], "A": [[13.87, -21.7], [13.52, -21.15], [13.25, -20.63], [13.04, -20.15], [12.83, -19.67], [12.61, -19.05], [12.28, -18.65], [11.96, -18.26], [11.77, -17.81], [11.73, -17.3], [11.64, -16.67], [11.73, -16.09], [11.89, -15.49], [12.12, -14.88], [12.28, -14.15], [12.5, -13.55], [12.93, -12.92], [13.31, -12.48], [13.63, -12.04], [13.74, -11.3], [13.69, -10.73], [13.25, -10.07], [13.0, -9.47], [12.93, -8.96], [13.24, -8.56], [13.08, -8.08], [12.93, -7.6], [12.73, -6.93], [12.39, -6.51], [12.32, -6.1], [12.09, -5.54], [11.92, -5.04], [11.59, -4.61], [11.26, -4.19], [10.89, -3.78], [10.48, -3.37], [10.07, -2.97], [9.74, -2.56], [9.41, -2.14], [9.1, -1.63], [8.8, -1.11], [9.05, -0.46], [9.21, 0.03], [9.36, 0.52], [9.49, 1.01], [9.39, 1.44], [9.56, 2.0], [9.7, 2.55], [9.8, 3.07], [-7.27, 4.43], [-7.71, 4.36], [-8.23, 4.48], [-8.75, 4.71], [-9.23, 5.02], [-9.69, 5.4], [-10.13, 5.73], [-10.55, 6.0], [-10.99, 6.36], [-11.44, 6.79], [-11.95, 6.99], [-12.43, 7.26], [-12.95, 7.8], [-13.19, 8.53], [-13.47, 9.2], [-13.88, 9.69], [-14.33, 10.02], [-14.69, 10.66], [-15.13, 11.04], [-15.66, 11.46], [-16.31, 11.81], [-16.61, 12.17], [-16.73, 12.64], [-16.84, 13.15], [-16.85, 13.85], [-17.13, 14.37], [-17.62, 14.73], [-17.02, 15.15], [-16.7, 15.62]]};
+const REFS=[['NNR','Net dönmesiz'],['EU','Avrasya sabit'],['AF','Afrika sabit'],['NA','Kuzey Amerika sabit'],['PA','Pasifik sabit']];
+const VIEWS=[['Dünya',[-20,-15],1,null,0],['Anadolu ve Ege',[-33,-38],4.2,'EU',0],['Atlantik açılıyor',[35,-15],1.3,'AF',0],['Hindistan–Asya',[-82,-22],2.2,'EU',0],['San Andreas',[120,-35],3.2,'NA',0],['Ateş Çemberi',[175,-5],1,null,0],['+50 milyon yıl',[-20,-15],1,null,50],['+250 milyon yıl',[-20,-15],1,null,250],['−50 milyon yıl',[-20,-15],1,null,-50]];
+const SHOWC=['İstanbul','Ankara','İzmir','New York','Lizbon','Los Angeles','San Francisco','Mumbai','Pekin','Sidney','Tokyo','Reykjavik','Honolulu','Lima','Recife','Lagos','Cakarta','Berlin'];
+let acc=0,D=null,M=null,ref=-1,refCode='NNR',T=0,play=false,spd=8,rot=[-20,-15],zoom=1,show={b:true,v:true,p:false,c:true},sel=null,C={},dl=null,series=null,dirty=true;
+const hot=window.claude?.hot;
+const cv=$('cv'),cx=cv.getContext('2d');
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const g=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','red','sea','land','coast','young','div','con','tra','grid'])C[k]=g('--'+k);el.remove();
+ const m=C.bg.match(/\d+/g);C.dark=m&&(+m[0]+ +m[1]+ +m[2])<300;dirty=true;}
+function fit(c,g){const r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return[r.width,r.height];}
+const fmtT=t=>t===0?'bugün':(t>0?'+':'−')+Math.abs(t)+' My';
+const whenT=t=>t===0?'Bugün':t>0?Math.abs(t)+' milyon yıl sonra':Math.abs(t)+' milyon yıl önce';
+const n1=x=>x.toFixed(1).replace('.',',');
+const dirName=az=>['kuzey','kuzeydoğu','doğu','güneydoğu','güney','güneybatı','batı','kuzeybatı'][Math.round(az/45)%8];
+// geometry cache per time
+let geo=null,geoT=null,geoRef=null;
+function rotRing(ring,w,t){return ring.map(p=>ll(rotV(xyz(p[0],p[1]),w,t)));}
+function wOf(k){return M.w(k,ref);}
+function buildGeo(){if(geoT===T&&geoRef===ref)return;geoT=T;geoRef=ref;
+ const pl=D.plates.map((p,k)=>({type:'Feature',k,geometry:{type:'MultiPolygon',coordinates:p.g.map(poly=>poly.map(r=>rotRing(r,wOf(k),T)))}}));
+ const land=D.land.map(p=>{const k=M.idx[p.c];return{type:'Feature',geometry:{type:'MultiPolygon',coordinates:p.g.map(poly=>poly.map(r=>rotRing(r,wOf(k),T)))}};});
+ const bd={d:[],c:[],t:[]};for(const b of D.bounds){const ka=M.idx[b.a],kb=M.idx[b.b];const wa=wOf(ka),wb=wOf(kb),wm=[(wa[0]+wb[0])/2,(wa[1]+wb[1])/2,(wa[2]+wb[2])/2];bd[b.k].push(T?rotRing(b.p,wm,T):b.p);}
+ const cities=CITIES.filter(c=>SHOWC.includes(c[0])).map(c=>{const k=M.idx[c[3]];return[c[0],...M.move(c[1],c[2],k,T,ref)];});
+ geo={pl,land,bd:{d:{type:'MultiLineString',coordinates:bd.d},c:{type:'MultiLineString',coordinates:bd.c},t:{type:'MultiLineString',coordinates:bd.t}},cities};}
+// make ring winding d3-friendly
+function fixWinding(){for(const p of[...D.plates,...D.land])for(const poly of p.g){const f={type:'Polygon',coordinates:[poly[0]]};if(d3.geoArea(f)>2*Math.PI)for(const r of poly)r.reverse();}}
+const proj=()=>d3.geoOrthographic();
+let P=null;
+function draw(){if(!D)return;const[W,H]=fit(cv,cx);buildGeo();
+ const R0=Math.min(W,H)/2-14;P=proj().rotate([rot[0],rot[1]]).translate([W/2,H/2]).scale(R0*zoom).clipAngle(90).precision(0.4);
+ const path=d3.geoPath(P,cx);cx.clearRect(0,0,W,H);
+ cx.beginPath();path({type:'Sphere'});cx.fillStyle=C.young;cx.fill();
+ const hue=k=>`hsl(${(k*137.508)%360} ${C.dark?35:45}% ${C.dark?24:80}%)`;
+ for(const f of geo.pl){cx.beginPath();path(f);const col=show.p?hue(f.k):C.sea;cx.fillStyle=col;cx.fill();cx.strokeStyle=col;cx.lineWidth=1.2;cx.stroke();}
+ cx.beginPath();path(d3.geoGraticule10());cx.strokeStyle=C.grid;cx.lineWidth=1;cx.stroke();
+ cx.beginPath();for(const f of geo.land)path(f);cx.fillStyle=C.land;cx.fill();cx.strokeStyle=C.coast;cx.lineWidth=0.7;cx.stroke();
+ if(show.b){for(const[k,c]of[['d',C.div],['c',C.con],['t',C.tra]]){cx.beginPath();path(geo.bd[k]);cx.strokeStyle=c;cx.lineWidth=zoom>2?2.6:2;cx.stroke();}}
+ if(show.v)arrows(path);
+ if(show.c){cx.font='600 12px Inter,sans-serif';cx.lineWidth=3;cx.lineJoin='round';const cen=[-rot[0],-rot[1]];
+  for(const c of geo.cities){if(d3.geoDistance([c[1],c[2]],cen)>1.5)continue;const q=P([c[1],c[2]]);if(!q)continue;if((c[0]==='İzmir'||c[0]==='Ankara'||c[0]==='İstanbul')&&zoom<2&&c[0]!=='İstanbul')continue;
+   cx.fillStyle=C.ink;cx.beginPath();cx.arc(q[0],q[1],3,0,7);cx.fill();cx.strokeStyle=C.bg;cx.strokeText(c[0],q[0]+6,q[1]-5);cx.fillText(c[0],q[0]+6,q[1]-5);}}
+ if(sel){const k=sel.k;const pt=M.move(sel.lon0,sel.lat0,k,T,ref);const q=P(pt);if(q&&d3.geoDistance(pt,[-rot[0],-rot[1]])<1.57){cx.strokeStyle=C.red;cx.lineWidth=2.5;cx.beginPath();cx.arc(q[0],q[1],8,0,7);cx.stroke();}}
+ cx.beginPath();path({type:'Sphere'});cx.strokeStyle=C.rule;cx.lineWidth=1;cx.stroke();
+ dirty=false;}
+function arrows(path){const step=zoom>3?3:zoom>1.8?6:12,cen=[-rot[0],-rot[1]],sc=0.32*Math.min(1.6,zoom);cx.strokeStyle=C.ink;cx.fillStyle=C.ink;cx.globalAlpha=.7;cx.lineWidth=1.3;
+ for(let la=-78;la<=78;la+=step)for(let lo=-180;lo<180;lo+=step/Math.max(0.35,Math.cos(la*DEG))){const ang=d3.geoDistance([lo,la],cen);if(ang>1.35)continue;
+  const k=M.at(lo,la);if(k<0)continue;const p0=T?M.move(lo,la,k,T,ref):[lo,la];
+  // velocity at moved point
+  const v=M.vel(p0[0],p0[1],k,ref);if(v.s<2)continue;const a=P(p0);if(!a)continue;
+  const e=[p0[0]+v.ve/(111*Math.max(0.05,Math.cos(p0[1]*DEG)))*0.01,p0[1]+v.vn/111*0.01];const b=P(e);if(!b)continue;
+  let dx=b[0]-a[0],dy=b[1]-a[1];const L=Math.hypot(dx,dy)||1;const len=Math.min(40,v.s*sc*Math.min(1.5,zoom)/1.3);dx=dx/L*len;dy=dy/L*len;
+  cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(a[0]+dx,a[1]+dy);cx.stroke();const ux=dx/len,uy=dy/len;cx.beginPath();cx.moveTo(a[0]+dx,a[1]+dy);cx.lineTo(a[0]+dx-5*ux-3*uy,a[1]+dy-5*uy+3*ux);cx.lineTo(a[0]+dx-5*ux+3*uy,a[1]+dy-5*uy-3*ux);cx.fill();}
+ cx.globalAlpha=1;}
+// time & ui
+function setT(t){T=Math.max(-100,Math.min(250,Math.round(t)));$('sT').value=T;$('oT').textContent=fmtT(T);$('vT').textContent=fmtT(T);$('tBig').textContent=T===0?'0 My':(T>0?'+':'−')+Math.abs(T)+' My';$('tWhen').textContent=whenT(T);
+ $('warn').style.display=Math.abs(T)>30?'block':'none';dirty=true;info();drawD();}
+function setRef(c){refCode=c;ref=c==='NNR'?-1:M.idx[c];for(const b of $('refs').children)b.setAttribute('aria-pressed',b.dataset.c===c);$('vRef').textContent=REFS.find(r=>r[0]===c)[1];speeds();series=pairSeries(M,ref,-100,250,2);dirty=true;info();drawD();}
+function speeds(){const acc=new Float64Array(D.plates.length),wt=new Float64Array(D.plates.length);
+ for(let j=0;j<180;j+=2)for(let i=0;i<360;i+=2){const k=M.grid[j*360+i];if(k===255)continue;const la=j-89.5,c=Math.cos(la*DEG);acc[k]+=M.vel(i-179.5,la,k,ref).s*c;wt[k]+=c;}
+ const rows=D.plates.map((p,k)=>[p.n,wt[k]>3?acc[k]/wt[k]:0,wt[k]]).filter(r=>r[2]>3).sort((a,b)=>b[1]-a[1]).slice(0,9);const mx=rows[0][1]||1;
+ $('speeds').innerHTML=rows.map(r=>`<div><span>${r[0]}</span><i style="width:${(100*r[1]/mx).toFixed(1)}%"></i><b>${n1(r[1])} mm</b></div>`).join('')+'<p class="sub" style="margin:4px 0 0">mm/yıl, levha alanı üzerinden ortalama · yalnız büyük levhalar</p>';}
+function plateAtNow(lon,lat){for(let k=0;k<D.plates.length;k++){const p=M.move(lon,lat,k,-T,ref);const f={type:'MultiPolygon',coordinates:D.plates[k].g};if(d3.geoContains(f,p))return[k,p];}return[-1,null];}
+const CLN={d:'ıraksak',c:'yakınsak',t:'transform'};
+function nearestB(lon,lat){let best=null,bd=1e9;const r=[lon,lat];for(const b of D.bounds)for(let i=0;i<b.p.length;i+=1){const d=d3.geoDistance(r,b.p[i]);if(d<bd){bd=d;best=b;}}return[best,bd*RE];}
+function info(){if(!sel){return;}const k=sel.k,p=D.plates[k];const pt=M.move(sel.lon0,sel.lat0,k,T,ref);const v=M.vel(pt[0],pt[1],k,ref);
+ const[b,dist]=nearestB(sel.lon0,sel.lat0);const bl=b?`${CLN[b.k]} sınır (${D.plates[M.idx[b.a]].n}–${D.plates[M.idx[b.b]].n}), ~${Math.round(dist).toLocaleString('tr-TR')} km uzakta, göreli hız ${n1(b.v)} mm/yıl`:'';
+ $('info').innerHTML=`<b>${p.n} levhası</b><br>Hız: <b>${n1(v.s)} mm/yıl</b> ${dirName(v.az)} yönünde (${Math.round(v.az)}°), ${REFS.find(r=>r[0]===refCode)[1].toLowerCase()} çerçevede<br>Euler kutbu (NNR): ${polestr(p.w)}<br>En yakın sınır (bugün): ${bl}`;}
+function polestr(w){const m=Math.hypot(...w);const q=ll([w[0]/m,w[1]/m,w[2]/m]);return `${n1(Math.abs(q[1]))}°${q[1]>=0?'K':'G'} ${n1(Math.abs(q[0]))}°${q[0]>=0?'D':'B'}, ${m.toFixed(3).replace('.',',')}°/My`;}
+// distance chart
+const cD=$('cD'),dx=cD.getContext('2d'),PCOL=()=>[C.acc,C.red,'hsl(210 60% 45%)',C.tra,C.ink,'hsl(160 50% 35%)'];
+function drawD(){if(!series)return;const[W,H]=fit(cD,dx);dx.clearRect(0,0,W,H);const l=56,r=W-12,t=10,b=H-28;let mn=0,mx=0;for(const s of series)for(const p of s){mn=Math.min(mn,p[1]);mx=Math.max(mx,p[1]);}
+ const st=mx-mn>8000?2000:1000;mn=Math.floor(mn/st)*st;mx=Math.ceil(mx/st)*st;const X=v=>l+(r-l)*(v+100)/350,Y=v=>b-(b-t)*(v-mn)/(mx-mn||1);
+ dx.fillStyle=C.grid;dx.fillRect(l,t,X(-30)-l,b-t);dx.fillRect(X(30),t,r-X(30),b-t);
+ dx.font='12px Inter,sans-serif';dx.fillStyle=C.mute;dx.textAlign='right';dx.textBaseline='middle';
+ for(let v=mn;v<=mx;v+=st){const y=Y(v);dx.strokeStyle=v===0?C.mute:C.rule;dx.lineWidth=1;dx.beginPath();dx.moveTo(l,y);dx.lineTo(r,y);dx.stroke();dx.fillText((v>0?'+':'')+v.toLocaleString('tr-TR'),l-6,y);}
+ dx.textAlign='center';dx.textBaseline='top';for(const v of(W<520?[-100,0,100,250]:[-100,-50,0,50,100,150,200,250]))dx.fillText(v===0?'bugün':(v>0?'+':'')+v,X(v),b+8);
+ const cols=PCOL();series.forEach((s,i)=>{dx.beginPath();s.forEach((p,j)=>j?dx.lineTo(X(p[0]),Y(p[1])):dx.moveTo(X(p[0]),Y(p[1])));dx.strokeStyle=cols[i];dx.lineWidth=2;dx.stroke();});
+ const x=X(T);dx.strokeStyle=C.ink;dx.setLineDash([4,4]);dx.beginPath();dx.moveTo(x,t);dx.lineTo(x,b);dx.stroke();dx.setLineDash([]);
+ dx.textAlign='left';dx.fillStyle=C.mute;dx.fillText('güvenilir aralık ±30 My',X(-30)+4,t+2);
+ $('dLeg').innerHTML=PAIRS.map((p,i)=>{const s=series[i],v=s[Math.round((T+100)/2)][1];return `<span style="--c:${cols[i]}"><i></i>${p[2]}: <b>${(v>0?'+':'')+Math.round(v).toLocaleString('tr-TR')} km</b></span>`;}).join('');}
+// boundary stats
+function bstats(){const N={OSR:['Okyanus ortası sırtı','div'],CRB:['Kıtasal rift','div'],SUB:['Dalma-batma','con'],OCB:['Okyanusal yakınsama','con'],CCB:['Kıta-kıta çarpışması','con'],OTF:['Okyanusal transform','tra'],CTF:['Kıtasal transform','tra']};
+ const rows=Object.entries(D.stats).sort((a,b)=>b[1][0]-a[1][0]);const mx=rows[0][1][0];
+ $('bt').innerHTML=rows.map(([k,v])=>`<div class="r" style="--c:var(--${N[k][1]})"><span>${N[k][0]}</span><i style="width:${(100*v[0]/mx).toFixed(1)}%"></i><b>${Math.round(v[0]/1000).toLocaleString('tr-TR')} bin km</b><small>ortalama ${n1(v[1])} mm/yıl</small></div>`).join('')+'<p class="sub" style="margin:6px 0 0">Toplam '+Math.round(rows.reduce((s,r)=>s+r[1][0],0)/1000)+' bin km: Dünya\'nın çevresinin yaklaşık 6,5 katı.</p>';}
+// Wegener
+const cW=$('cW'),wx=cW.getContext('2d');let wf=0;
+const MESO=[[-50,-27,7],[16,-24,5.5]];
+function wegRot(f){const p=BUL.pole;return[xyz(p[1],p[0]).map(x=>x*p[2]),f];}
+function drawW(){if(!D)return;const[W,H]=fit(cW,wx);wx.clearRect(0,0,W,H);const pr=d3.geoMercator().center([-25,-18]).scale(Math.min(W,H*1.15)*0.58).translate([W/2,H/2]);const path=d3.geoPath(pr,wx);
+ wx.fillStyle=C.sea;wx.fillRect(0,0,W,H);const p=BUL.pole,w=xyz(p[1],p[0]).map(x=>x*p[2]);
+ const r=g=>({type:'MultiPolygon',coordinates:g.map(poly=>poly.map(rg=>rotRing(rg,w,wf)))});
+ const draw1=(pieces,rotate,col)=>{wx.beginPath();for(const lp of pieces)path(rotate?r(lp.g):{type:'MultiPolygon',coordinates:lp.g});wx.fillStyle=col;wx.fill();wx.strokeStyle=C.coast;wx.lineWidth=0.8;wx.stroke();};
+ draw1(D.land.filter(l=>l.c==='AF'||l.c==='SO'),false,C.land);
+ draw1(D.land.filter(l=>l.c==='SA'||l.c==='ND'||l.c==='AP'),true,C.dark?'#5b4a3a':'#dcc7a2');
+ MESO.forEach((m,i)=>{const c=d3.geoCircle().center(i===0?ll(rotV(xyz(m[0],m[1]),w,wf)):[m[0],m[1]]).radius(m[2])();wx.beginPath();path(c);wx.fillStyle=C.dark?'rgba(255,107,107,.35)':'rgba(193,18,31,.25)';wx.fill();wx.strokeStyle=C.red;wx.lineWidth=1.5;wx.stroke();});
+ wx.font='600 13px Inter,sans-serif';wx.fillStyle=C.ink;wx.lineWidth=3;wx.strokeStyle=C.bg;const lab=(t,lo,la)=>{const q=pr([lo,la]);wx.strokeText(t,q[0],q[1]);wx.fillText(t,q[0],q[1]);};
+ lab('Afrika',18,8);const sa=ll(rotV(xyz(-60,-12),w,wf));lab('Güney Amerika',sa[0]-6,sa[1]);lab('Mesosaurus',12,-33);
+ // misfit
+ const tree=BUL.A.map(a=>xyz(a[0],a[1]));let s=0;for(const q of BUL.S){const v=rotV(xyz(q[0],q[1]),w,wf);let m=1e9;for(const a of tree){const d=Math.acos(Math.max(-1,Math.min(1,dot(v,a))));if(d<m)m=d;}s+=Math.min(m,0.2);}
+ $('vW').textContent=Math.round(s/BUL.S.length*RE).toLocaleString('tr-TR')+' km';$('vWa').textContent=n1(p[2]*wf)+'°';$('oW').textContent=Math.round(wf*100)+'%';}
+// events
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,r:rot.slice(),moved:false};cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const dxp=e.clientX-drag.x,dyp=e.clientY-drag.y;if(Math.hypot(dxp,dyp)>4)drag.moved=true;const k=0.35/zoom;rot=[drag.r[0]+dxp*k,Math.max(-89,Math.min(89,drag.r[1]-dyp*k))];dirty=true;});
+cv.addEventListener('pointerup',e=>{if(drag&&!drag.moved&&P){const b=cv.getBoundingClientRect();const g=P.invert([e.clientX-b.left,e.clientY-b.top]);if(g&&d3.geoDistance(g,[-rot[0],-rot[1]])<1.57){const[k,p0]=plateAtNow(g[0],g[1]);if(k>=0){sel={k,lon0:p0[0],lat0:p0[1]};info();dirty=true;}}}drag=null;});
+cv.addEventListener('pointercancel',()=>drag=null);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(0.8,Math.min(8,zoom*(e.deltaY<0?1.12:1/1.12)));dirty=true;},{passive:false});
+$('zi').onclick=()=>{zoom=Math.min(8,zoom*1.3);dirty=true;};$('zo').onclick=()=>{zoom=Math.max(0.8,zoom/1.3);dirty=true;};
+$('sT').addEventListener('input',e=>{play=false;$('play').textContent='Oynat';setT(+e.target.value);});
+$('sSp').addEventListener('input',e=>{spd=+e.target.value;$('oSp').textContent=spd+' My/sn';});
+$('play').onclick=()=>{play=!play;if(play&&T>=250)setT(-100);$('play').textContent=play?'Duraklat':'Oynat';};
+$('now').onclick=()=>{play=false;$('play').textContent='Oynat';setT(0);};
+for(const[id,k]of[['cB','b'],['cV','v'],['cP','p'],['cC','c']])$(id).onchange=e=>{show[k]=e.target.checked;dirty=true;};
+$('sW').addEventListener('input',e=>{wf=+e.target.value/100;drawW();});
+function csv(){let s='# Bilim Lab 02 · Levha tektoniği · Euler vektörleri (NNR, °/My) ve şehir uzaklık değişimleri\nkod,levha,wx,wy,wz,kutup_enlem,kutup_boylam,hiz_derece_My\n';
+ for(const p of D.plates){const m=Math.hypot(...p.w),q=ll(p.w.map(x=>x/m));s+=[p.c,p.n,...p.w,q[1].toFixed(2),q[0].toFixed(2),m.toFixed(4)].join(',')+'\n';}
+ s+='\nzaman_My,'+PAIRS.map(p=>p[2].replace(/,/g,'')).join(',')+' (km degisim; referans: '+refCode+')\n';for(let i=0;i<series[0].length;i++)s+=[series[0][i][0],...series.map(x=>Math.round(x[i][1]))].join(',')+'\n';return s;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn,t)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=t,1600);}}};
+$('csvBtn').onclick=()=>save('levha_tektonigi.csv',csv(),$('csvBtn'),'CSV indir');
+$('pngBtn').onclick=()=>{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const g=c.getContext('2d');g.fillStyle=C.bg;g.fillRect(0,0,c.width,c.height);g.drawImage(cv,0,0);g.font=`600 ${Math.round(c.width/40)}px Inter,sans-serif`;g.fillStyle=C.ink;g.fillText(whenT(T),c.width*0.03,c.height*0.06);c.toBlob(b=>b&&save('levha_tektonigi_'+T+'My.png',b,$('pngBtn'),'Görüntü kaydet'),'image/png');};
+// tables
+$('vbody').innerHTML=STATIC.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');
+$('nbody').innerHTML=NNR.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}°, ${r[2]}°, ${r[3]}</td><td class="n">${r[4]}°, ${r[5]}°, ${r[6]}</td><td class="n">${r[7].toFixed(3)}</td></tr>`).join('');
+$('wPole').textContent=`${n1(BUL.pole[0])}°K ${n1(Math.abs(BUL.pole[1]))}°B, ${n1(BUL.pole[2])}°`;
+// loop
+let last=performance.now();
+function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;if(play&&D){acc+=spd*dt;const s=Math.trunc(acc);if(s){acc-=s;if(T+s>=250){setT(250);play=false;$('play').textContent='Oynat';}else setT(T+s);}}if(dirty)draw();requestAnimationFrame(loop);}
+function start(st){colors();$('oSp').textContent=spd+' My/sn';
+ $('views').innerHTML=VIEWS.map((v,i)=>`<button data-i="${i}" aria-pressed="false">${v[0]}</button>`).join('');
+ $('views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=VIEWS[+b.dataset.i];rot=v[1].slice();zoom=v[2];if(v[3]||refCode!=='NNR')setRef(v[3]||'NNR');play=false;$('play').textContent='Oynat';setT(v[4]);for(const x of $('views').children)x.setAttribute('aria-pressed',x===b);dirty=true;});
+ $('refs').innerHTML=REFS.map(r=>`<button data-c="${r[0]}" aria-pressed="false">${r[1]}</button>`).join('');
+ $('refs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setRef(b.dataset.c);});
+ const pr=fetch('data.json').then(async res=>{const tot=+res.headers.get('content-length')||0;const rd=res.body.getReader();let got=0,ch=[];for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;$('load').textContent='Levha verisi yükleniyor… '+Math.round(got/1024)+' KB';}return JSON.parse(new TextDecoder().decode(await new Blob(ch).arrayBuffer()));});
+ pr.then(d=>{D=d;M=makeModel(D);fixWinding();$('load').remove();if(st&&st.rot){rot=st.rot;zoom=st.zoom;}setRef(st&&st.ref||'NNR');setT(st&&st.T||0);bstats();drawW();
+  const rows=checks(M,BUL);$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}).catch(e=>{$('load').textContent='Veri yüklenemedi: '+e.message;});
+ requestAnimationFrame(loop);}
+new ResizeObserver(()=>{dirty=true;drawD();}).observe($('main'));
+const ro2=new ResizeObserver(()=>{drawD();drawW();});ro2.observe($('fD'));ro2.observe($('fW'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{colors();drawD();drawW();});
+new MutationObserver(()=>{colors();drawD();drawW();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+hot?.snapshot?.(()=>({T,ref:refCode,rot,zoom}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

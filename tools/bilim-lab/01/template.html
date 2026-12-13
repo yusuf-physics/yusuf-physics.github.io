@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 01 · Fizik · Kuantum tünelleme</title>
+<meta name="claude:search" content="Etkileşimli bir kuantum mekaniği simülasyonu: zamana bağlı Schrödinger denklemi bir boyutta çözülür, bir elektron dalga paketinin engele çarpıp kısmen yansıyıp kısmen tünellemesi canlı izlenir. Potansiyel fareyle çizilebilir, hazır senaryolar (tünelleme, çift engel rezonansı, basamak, kuyu, harmonik osilatör) ve canlı yansıma/geçme grafikleri vardır. Faz renkli dalga fonksiyonu, transfer matrisi karşılaştırması ve doğrulama tablosu içerir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: an exact, quiet lab instrument with one live picture
+   IDEA a scientific plate from a physics textbook that has come alive, the wave riding at its own energy over the drawn potential
+   PICTURE the energy diagram: potential as a solid shape, the wave packet coloured by phase, R and T counted live on either side
+   COLOUR white plate, ink, Bilim Lab field colour (physics prussian) as header field and marks, carmine for reflection
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: canvas two thirds with readouts and controls in a ruled side column; phone: title, canvas, sticky R/T strip, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#0b4f8a,#0a3a66);--acc:light-dark(#0b4f8a,#7fb3ea);--red:light-dark(#c1121f,#ff6b6b);
+--pot:light-dark(rgba(16,19,26,.13),rgba(230,233,239,.14));--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:68ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:12px}
+.fig{position:relative;min-height:340px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:clamp(340px,52vh,520px);border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#main.draw canvas{cursor:crosshair;touch-action:none}
+.ov{position:absolute;top:10px;font:600 13px/1.2 Inter,sans-serif;pointer-events:none}
+.ov b{display:block;font-size:clamp(22px,3vw,32px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#ovR{left:52px;color:var(--red)}#ovT{right:14px;text-align:right;color:var(--acc)}
+#hint{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);font:500 14px Inter,sans-serif;background:var(--panel);border:1px solid var(--rule);padding:6px 12px;border-radius:4px;display:none;white-space:nowrap}
+#main.draw #hint{display:block}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,.chip{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.side{display:grid;gap:18px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big strong{font-size:34px;letter-spacing:-.02em}
+#vR{color:var(--red)}#vT{color:var(--acc)}
+#status{font:14px/1.45 Inter,sans-serif;color:var(--mute);margin:0;min-height:2.9em}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl label.off{opacity:.4}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.wheel{width:18px;height:18px;border-radius:50%;background:conic-gradient(from 90deg,hsl(0 75% 50%),hsl(60 75% 50%),hsl(120 75% 45%),hsl(180 75% 45%),hsl(240 75% 55%),hsl(300 75% 50%),hsl(360 75% 50%));display:inline-block}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding-top:0}
+.charts .fig{height:250px;min-height:250px;border-top:1px solid var(--rule)}
+.one{grid-template-columns:minmax(0,1fr) !important}.one>div:first-child{columns:2 340px;column-gap:48px}.one p{break-inside:avoid}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 "Literata",serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#main{height:330px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:26px}#ovR,#ovT{display:none}table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a id="hubLink" href="__HUB__">Bilim Lab</a> · 01 · Fizik</p>
+<h1>Kuantum tünelleme: bir elektron duvarın içinden nasıl geçer?</h1>
+<p class="lead">Zamana bağlı Schrödinger denklemi tarayıcında, gerçek zamanlı çözülüyor. Elektron dalga paketini bir engele gönder; enerjisi engelden düşük olsa bile bir kısmının öbür tarafa sızdığını, kalanının yansıdığını izle. Potansiyeli kendin de çizebilirsin.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="fig" id="main">
+   <canvas id="cv" aria-label="Enerji diyagramı: potansiyel ve dalga paketi"></canvas>
+   <div class="ov" id="ovR">Yansıyan<b id="oR">0%</b></div>
+   <div class="ov" id="ovT">Geçen<b id="oT">0%</b></div>
+   <div id="hint">Sürükleyerek potansiyeli çiz · sıfır çizgisine yakın bırakmak siler</div>
+  </div>
+  <div class="bar">
+   <button class="pri" id="play">Duraklat</button>
+   <button id="reset">Baştan başlat</button>
+   <button id="drawBtn" aria-pressed="false">Potansiyel çiz</button>
+   <button id="clearBtn">Temizle</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Hazır senaryolar"></div>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span>Yansıma R</span><strong id="vR">0%</strong></div>
+   <div><span>Geçme T</span><strong id="vT">0%</strong></div>
+  </div>
+  <p id="status">Paket engele yaklaşıyor.</p><p class="sub" id="loopNote" hidden>Birkaç saniye içinde yeniden başlayacak. Sonucu incelemek için duraklat.</p>
+  <div class="read">
+   <div><span>Durağan hesap T (paket ortalaması)</span><strong id="vTan">–</strong></div>
+   <div><span>Engelin içinde</span><strong id="vIn">0%</strong></div>
+   <div><span>Ortalama enerji ⟨E⟩</span><strong id="vE">–</strong></div>
+   <div><span>Geçen süre</span><strong id="vt">0 as</strong></div>
+   <div><span>Toplam olasılık</span><strong id="vN">1.000000</strong></div>
+   <div><span>Paket merkezi ⟨x⟩</span><strong id="vX">–</strong></div>
+  </div>
+  <div class="ctl">
+   <label id="lE">Paket enerjisi<output id="oE"></output><input type="range" id="sE" min="4" max="190" step="1"></label>
+   <label id="lS">Paket genişliği σ<output id="oS"></output><input type="range" id="sS" min="0.05" max="0.5" step="0.005"></label>
+   <label id="lV">Engel yüksekliği V₀<output id="oV"></output><input type="range" id="sV" min="-80" max="160" step="1"></label>
+   <label id="lA">Engel genişliği a<output id="oA"></output><input type="range" id="sA" min="0.016" max="0.42" step="0.002"></label>
+   <label>Simülasyon hızı<output id="oSp"></output><input type="range" id="sSp" min="5" max="80" step="1"></label>
+   <div class="tg">
+    <label><input type="checkbox" id="cPh" checked> <span class="wheel" aria-hidden="true"></span> Faz rengi</label>
+    <label><input type="checkbox" id="cRI"> Re ψ ve Im ψ</label>
+   </div>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band charts"><div class="wrap" style="display:contents">
+ <div><p class="sub" style="margin-top:14px">Olasılık nereye gidiyor? Zaman içinde yansıyan, engelde kalan ve geçen pay</p><div class="fig" id="fH"><canvas id="cH"></canvas></div></div>
+ <div><p class="sub" style="margin-top:14px">Geçme olasılığı T(E): durağan çözüm, paketin enerji dağılımı ve ölçülen sonuç</p><div class="fig" id="fT"><canvas id="cT"></canvas></div><p class="sub" style="margin-top:8px">Mavi eğri: durağan T(E) · gri alan: paketin enerji dağılımı · halka: beklenen ortalama · kırmızı nokta: ölçülen</p></div>
+</div></section>
+
+<section class="band alt" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: dalga, engelin içinde sönerek ilerler</h2>
+  <p>Kuantum mekaniğinde elektron bir nokta değil, karmaşık değerli bir dalga fonksiyonu ψ(x,t) ile tanımlanır. |ψ|² parçacığı o noktada bulma olasılık yoğunluğudur. Zaman içindeki değişimini Schrödinger denklemi belirler:</p>
+  <div class="eq">iħ ∂ψ/∂t = −(ħ²/2m) ∂²ψ/∂x² + V(x) ψ</div>
+  <p>Klasik bir top, enerjisi E tepenin yüksekliği V₀'dan küçükse mutlaka geri döner. Dalga ise engelin içinde sıfırlanmaz; üstel olarak söner. Engel ince ise öbür tarafa küçük bir genlik ulaşır ve oradan yeniden yayılan bir dalgaya dönüşür:</p>
+  <div class="eq">ψ ∝ e<sup>−κx</sup>, κ = √(2m(V₀ − E)) / ħ</div>
+  <div class="eq">T = [1 + V₀² sinh²(κa) / (4E(V₀ − E))]<sup>−1</sup> ≈ 16 E(V₀−E)/V₀² · e<sup>−2κa</sup></div>
+  <p>Son ifade, tünellemenin neden engel genişliğine bu kadar duyarlı olduğunu gösterir: a iki katına çıkınca T kabaca karesi kadar küçülür. E &gt; V₀ olduğunda da yansıma sıfır değildir; klasik fizikte bu imkânsızdır. Engelin içine tam sayıda yarım dalga sığdığında (qa = nπ) yansıma kaybolur.</p>
+  <p><b>Faz rengi:</b> Dalga paketinin rengi ψ'nin karmaşık fazını gösterir. Renklerin akış yönü paketin hareket yönünü, sıklığı ise momentumu (ħk) verir. Yansıyan dalga ters yönde döner.</p>
+ </div>
+ <div>
+  <h3>Gerçek dünyada nerede görülür?</h3>
+  <ul>
+   <li><b>Taramalı tünelleme mikroskobu (STM):</b> Uç ile yüzey arasındaki birkaç angströmlük boşluktan geçen tünel akımı mesafeye üstel bağlıdır. Bu sayede tek tek atomlar görüntülenir (1986 Nobel Fizik Ödülü).</li>
+   <li><b>Flash bellek ve SSD'ler:</b> Bilgi, elektronların ince bir oksit tabakasından tünelleyerek yüzer kapıya yüklenmesiyle yazılır ve silinir.</li>
+   <li><b>Alfa bozunması:</b> Alfa parçacığı çekirdeğin Coulomb engelini tünelleyerek kaçar. Gamow 1928'de yarı ömürlerin çok geniş aralığını bununla açıkladı.</li>
+   <li><b>Güneş'in yanması:</b> Çekirdekteki protonların ısıl enerjisi Coulomb itmesini aşmaya yetmez. Füzyon tünelleme sayesinde gerçekleşir.</li>
+   <li><b>Rezonans tünelleme diyotu:</b> İki engel arasındaki kuantum kuyusu belirli enerjilerde T ≈ 1 verir. "Çift engel" senaryosu tam olarak bunu gösterir.</li>
+  </ul>
+  <h3>Birimler</h3>
+  <p>Hesap atomik birimlerde yapılır (ħ = mₑ = 1). Uzunluk birimi Bohr yarıçapı a₀ = 0,0529 nm, enerji birimi Hartree = 27,21 eV, zaman birimi 24,19 attosaniyedir. Ekranda nm, eV ve attosaniye (as) gösterilir. Kütle elektron kütlesidir.</p>
+ </div>
+</div></section>
+
+<section class="band" id="yontem"><div class="wrap cols one">
+ <div>
+  <h2>Yöntem ve doğrulama</h2>
+  <p><b>Sayısal yöntem:</b> Bölünmüş adımlı Fourier (Strang ayrıştırması). Her adımda ψ önce potansiyelin yarım adımlık fazıyla çarpılır, hızlı Fourier dönüşümüyle momentum uzayına geçilir ve kinetik enerji fazı uygulanır. Ardından geri dönülür ve yarım potansiyel adımı tekrarlanır. Yöntem üniterdir, yani olasılığı makine hassasiyetinde korur.</p>
+  <p><b>Izgara:</b> 2048 nokta, L = 200 a₀ ≈ 10,6 nm, Δx ≈ 0,0052 nm, Δt = 0,005 atomik birim ≈ 0,12 as.</p>
+  <p><b>Sınırlar:</b> Kenarlarda karmaşık soğurucu potansiyel vardır, böylece dalga ekrandan çıkınca geri yansımaz. Soğurulan olasılık sayılır ve sol ya da sağ tarafa eklenir. Bu yüzden R + T + (engelde kalan) her zaman 1 olur.</p>
+  <p><b>Bağımsız kontrol:</b> Aynı ızgaradaki potansiyel için durağan Schrödinger denklemi transfer matrisi yöntemiyle hücre hücre tam olarak çözülür. T(E), paketin momentum dağılımı üzerinden ortalanır ve zaman adımlı sonuçla karşılaştırılır.</p>
+  <p><b>Basitleştirmeler:</b> Tek boyut, tek parçacık. Spin, görelilik ve elektron-elektron etkileşimi yoktur. Potansiyel her ızgara hücresinde sabittir, bu yüzden çizilen engeller Δx'in katlarına yuvarlanır. Çok yavaş paketlerde (birkaç eV) soğurucu az da olsa yansıtabilir.</p>
+ </div>
+ <div>
+  <div class="scroll"><table class="stack" id="vt2"><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+  <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi bağımsız bir çalıştırmanın sonuçları. Aynı kodu şimdi tarayıcında çalıştırabilirsin.</p>
+  <button id="runT">Testleri tarayıcıda çalıştır</button>
+ </div>
+</div></section>
+
+<section class="band alt" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. "Tünelleme" senaryosunda engel genişliğini 0,053 nm'den 0,106 nm'ye çıkar. T ne olur?</summary><p>Yaklaşık %33'ten %5'in altına düşer. Bu düşüş doğrusal değil üsteldir: T ≈ e<sup>−2κa</sup> ve burada κ ≈ 1/a₀. STM'nin atom ölçeğinde bu kadar hassas olmasının sebebi budur.</p></details>
+  <details><summary>2. "Engel üstü" senaryosunda E &gt; V₀ olduğu hâlde neden yansıma var? Yansımayı neredeyse sıfırlayan genişliği bulabilir misin?</summary><p>Dalga, potansiyelin ani değiştiği her kenardan kısmen yansır. İki kenardan gelen yansımalar birbirini söndürdüğünde (qa = nπ) T = 1 olur. Burada q = 1/a₀ olduğundan a = π a₀ ≈ 0,166 nm civarını dene. T(E) grafiğindeki tepe de tam paket enerjisine kayar.</p></details>
+  <details><summary>3. "Kuyu" senaryosunda paket çukura düşüyor. Klasik bir topun aksine neden geri seken kısım var?</summary><p>Yansıma potansiyelin işaretinden değil, ani değişiminden kaynaklanır. Çekici bir kuyu da dalga boyunu aniden değiştirir. Kuyunun kenarları bir "empedans uyumsuzluğu" gibi davranır.</p></details>
+  <details><summary>4. "Çift engel" senaryosunda paket genişliğini 0,1 nm'ye indir. T neden düşüyor?</summary><p>Dar paket, momentum uzayında geniştir (Δx·Δp ≥ ħ/2). Rezonans tepesi T(E) grafiğinde çok dardır. Geniş enerji dağılımının yalnız küçük bir kısmı rezonansa denk gelir, geri kalanı yansır.</p></details>
+  <details><summary>5. "Harmonik osilatör"de paket kaç attosaniyede başladığı yere geri dönüyor?</summary><p>Periyot 2π/ω = 2π/0,2 atomik birim ≈ 31,4 × 24,19 as ≈ 760 as. Bu "koherent durum" şeklini bozmadan salınır. Klasik yay hareketinin kuantumdaki en yakın karşılığıdır.</p></details>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/8PhqyS1AKUjDywBJsjnPmE"><b>Atom ve Molekül Orbital Simülatörü</b><small>Aynı Schrödinger denkleminin durağan çözümleri: orbitaller, enerji seviyeleri.</small></a>
+  <a href="https://claude.ai/artifact/Mcr6bySkuGp1BPW4iZD7A4"><b>Yıldız Haritası</b><small>Gökyüzündeki her yıldız, çekirdeğindeki proton tünellemesi sayesinde parlar.</small></a>
+  <span class="soon"><b>Çift yarık deneyi</b><small>Bilim Lab 13 · yakında</small></span>
+  <span class="soon"><b>Spin ve Bloch küresi</b><small>Bilim Lab 37 · yakında</small></span>
+  <span class="soon"><b>Nükleer fizik: alfa bozunması</b><small>Bilim Lab 68 · yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 01 / Fizik. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const N=2048,L=200,VX=[-75,75],HO_W=0.2;
+const S=makeSim(N,L,true);S.dt=0.005;
+const PR={
+ tunnel:{n:'Tünelleme',E:2,sg:4,V0:2.5,a:1,sh:'rect'},
+ above:{n:'Engel üstü yansıma',E:2,sg:6,V0:1.5,a:4,sh:'rect'},
+ thick:{n:'Kalın engel',E:2,sg:4,V0:3,a:3,sh:'rect'},
+ double:{n:'Çift engel (rezonans)',E:0.786,sg:9,V0:3,a:0.6,sh:'double'},
+ step:{n:'Basamak',E:2,sg:6,V0:1.5,a:1,sh:'step'},
+ well:{n:'Kuyu',E:0.6,sg:6,V0:-1.5,a:4,sh:'rect'},
+ ho:{n:'Harmonik osilatör',E:8.1,sg:1.58,V0:0,a:1,sh:'ho'},
+ free:{n:'Serbest paket',E:1,sg:1.5,V0:0,a:1,sh:'free'},
+ custom:{n:'Kendi çizimin',E:2,sg:4,V0:0,a:1,sh:'custom'}};
+let P={pre:'tunnel',E:2,sg:4,V0:2.5,a:1,spf:40,ph:true,ri:false};
+let doneAt=0,run=true,draw=false,hist=[],rg=null,Tan=null,E0=0,ER=[0,1],amp=1,done=false,meas=null,custom=null,dl=null,tcurve=null;
+const hot=window.claude?.hot;
+
+function rect(c,a,V0){const n=Math.max(1,Math.round(a/S.dx)),s=Math.round((c+L/2)/S.dx-n/2);for(let i=s;i<s+n;i++)S.V[i]=V0;}
+function buildV(){const sh=PR[P.pre].sh;S.V.fill(0);
+ if(sh==='rect')rect(0,P.a,P.V0);
+ else if(sh==='double'){const g=4.6;rect(-g/2,P.a,P.V0);rect(g/2,P.a,P.V0);}
+ else if(sh==='step'){for(let i=0;i<N;i++)if(S.x[i]>=0)S.V[i]=P.V0;}
+ else if(sh==='ho'){for(let i=0;i<N;i++)S.V[i]=0.5*HO_W*HO_W*S.x[i]**2;}
+ else if(sh==='custom'&&custom)S.V.set(custom);}
+function scat(){const sh=PR[P.pre].sh;return sh!=='ho'&&sh!=='free'&&rg;}
+function reset(){buildV();S.prep();rg=potRange(S);const sh=PR[P.pre].sh;
+ if(sh==='ho'){S.packet(-20,0,Math.sqrt(1/(2*HO_W)));}
+ else{const k0=Math.sqrt(2*P.E),xl=rg?S.x[rg[0]]:0;S.packet(sh==='free'?-30:Math.max(Math.min(xl-5*P.sg-2,-12),-82+3*P.sg),k0,P.sg);}
+ E0=S.energy();hist=[];done=false;meas=null;
+ Tan=scat()?tmAvg(S,Math.sqrt(2*P.E),P.sg,rg):null;
+ ranges();curve();ui();frame(true);}
+function ranges(){let mx=-1e9,mn=1e9;for(let i=0;i<N;i++){const x=S.x[i];if(x<VX[0]||x>VX[1])continue;mx=Math.max(mx,S.V[i]);mn=Math.min(mn,S.V[i]);}
+ const top=Math.max(E0*1.7,Math.min(mx,PR[P.pre].sh==='ho'?E0:10)*1.15,0.6);ER=[Math.min(0,mn)*1.2-0.08*top,top];
+ amp=PR[P.pre].sh==='ho'?1/(Math.sqrt(2*Math.PI)*1.58):1/(Math.sqrt(2*Math.PI)*P.sg);}
+function curve(){tcurve=null;if(!scat())return;const VL=S.V[rg[0]-1];let vm=0;for(let i=rg[0];i<=rg[1];i++)vm=Math.max(vm,S.V[i]-VL);
+ const em=Math.max(2.2*P.E,1.4*vm,1),pts=[];for(let j=1;j<=320;j++){const e=em*j/320;pts.push([e,tmT(S,e+VL,rg[0],rg[1])]);}tcurve={em,pts};}
+
+const fmtP=v=>(100*v).toFixed(v>0.9995||v<0.0005?1:2).replace('.',',')+'%';
+const eV=h=>(h*AU.E).toFixed(1).replace('.',',')+' eV';
+const nm=a=>(a*AU.L).toFixed(3).replace('.',',')+' nm';
+function ui(){const p=PR[P.pre],sh=p.sh;
+ $('sE').value=Math.round(P.E*AU.E);$('oE').textContent=eV(P.E);
+ $('sS').value=(P.sg*AU.L).toFixed(3);$('oS').textContent=nm(P.sg);
+ $('sV').value=Math.round(P.V0*AU.E);$('oV').textContent=eV(P.V0);
+ $('sA').value=(P.a*AU.L).toFixed(3);$('oA').textContent=nm(P.a);
+ $('sSp').value=P.spf;$('oSp').textContent=P.spf+' adım/kare';
+ const off=(id,o)=>{$(id).classList.toggle('off',o);$(id).querySelector('input').disabled=o;};
+ off('lE',sh==='ho');off('lS',sh==='ho');off('lV',sh==='ho'||sh==='free'||sh==='custom');off('lA',sh==='ho'||sh==='free'||sh==='custom'||sh==='step');
+ for(const b of $('chips').children)b.setAttribute('aria-pressed',b.dataset.k===P.pre);
+ $('play').textContent=run?'Duraklat':'Oynat';$('loopNote').hidden=!(done&&run);
+ $('vTan').textContent=Tan==null?'yok':fmtP(Tan);
+ $('vE').textContent=eV(E0);}
+
+const cv=$('cv'),cx=cv.getContext('2d'),cH=$('cH'),hx=cH.getContext('2d'),cT=$('cT'),tx=cT.getContext('2d');
+function fit(c,g){const r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return[r.width,r.height];}
+let C={};function colors(){const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim();
+ const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ C={bg:rs('--bg'),ink:rs('--ink'),mute:rs('--mute'),rule:rs('--rule'),acc:rs('--acc'),red:rs('--red'),pot:rs('--pot'),grid:rs('--grid')};el.remove();
+ C.dark=(()=>{const m=C.bg.match(/\d+/g);return m&&(+m[0]+ +m[1]+ +m[2])<300;})();
+ C.hue=[];for(let i=0;i<64;i++)C.hue.push(`hsl(${(i/64*360).toFixed(0)} ${C.dark?78:72}% ${C.dark?60:44}%)`);}
+const ML=44,MB=26,MT=56;
+function drawMain(){const[W,H]=fit(cv,cx);const pw=W-ML-8,ph=H-MB-MT;cx.clearRect(0,0,W,H);
+ const X=x=>ML+(x-VX[0])/(VX[1]-VX[0])*pw,Y=e=>MT+ph-(e-ER[0])/(ER[1]-ER[0])*ph;
+ cx.font='12px Inter,sans-serif';cx.lineWidth=1;
+ const st=niceStep((ER[1]-ER[0])*AU.E/5);cx.textAlign='right';cx.textBaseline='middle';
+ for(let v=Math.ceil(ER[0]*AU.E/st)*st;v<=ER[1]*AU.E;v+=st){const y=Y(v/AU.E);cx.strokeStyle=C.grid;cx.beginPath();cx.moveTo(ML,y);cx.lineTo(W-8,y);cx.stroke();cx.fillStyle=C.mute;cx.fillText(Math.round(v),ML-6,y);}
+ cx.save();cx.translate(12,MT+ph/2);cx.rotate(-Math.PI/2);cx.textAlign='center';cx.fillText('enerji (eV)',0,0);cx.restore();
+ cx.textAlign='center';cx.textBaseline='top';const nmS=W<520?2:1;
+ for(let v=-3;v<=3;v+=nmS){const x=X(v/AU.L);cx.strokeStyle=C.grid;cx.beginPath();cx.moveTo(x,MT);cx.lineTo(x,MT+ph);cx.stroke();cx.fillStyle=C.mute;cx.fillText(v+' nm',x,MT+ph+7);}
+ // potential
+ cx.beginPath();cx.moveTo(X(VX[0]),Y(Math.max(ER[0],0)));const i0=Math.floor((VX[0]+L/2)/S.dx),i1=Math.ceil((VX[1]+L/2)/S.dx);
+ for(let i=i0;i<=i1;i++){const v=Math.min(Math.max(S.V[i],ER[0]),ER[1]*1.05);cx.lineTo(X(S.x[i]),Y(v));cx.lineTo(X(S.x[i]+S.dx),Y(v));}
+ cx.lineTo(X(VX[1]),Y(Math.max(ER[0],0)));cx.closePath();cx.fillStyle=C.pot;cx.fill();
+ cx.beginPath();for(let i=i0;i<=i1;i++){const v=Math.min(Math.max(S.V[i],ER[0]),ER[1]*1.05);if(i===i0)cx.moveTo(X(S.x[i]),Y(v));cx.lineTo(X(S.x[i]),Y(v));cx.lineTo(X(S.x[i]+S.dx),Y(v));}
+ cx.strokeStyle=C.ink;cx.lineWidth=1.5;cx.stroke();
+ // energy line
+ const yb=Y(E0);cx.setLineDash([5,5]);cx.strokeStyle=C.mute;cx.lineWidth=1;cx.beginPath();cx.moveTo(ML,yb);cx.lineTo(W-8,yb);cx.stroke();cx.setLineDash([]);
+ // packet
+ const hmax=Math.min(ph*0.34,yb-MT+ph*0.1),sc=hmax/amp,cw=2;
+ for(let px=ML;px<W-8;px+=cw){const x=VX[0]+(px-ML)/pw*(VX[1]-VX[0]),i=Math.round((x+L/2)/S.dx);const re=S.re[i],im=S.im[i],p=re*re+im*im,h=p*sc;if(h<0.4)continue;
+  cx.fillStyle=P.ph?C.hue[((Math.floor((Math.atan2(im,re)+Math.PI)/(2*Math.PI)*64))%64+64)%64]:C.acc;cx.fillRect(px,yb-h,cw+0.6,h);}
+ if(P.ri){const sa=hmax*0.8/Math.sqrt(amp);for(const[k,col]of[['re',C.acc],['im',C.mute]]){cx.beginPath();for(let px=ML;px<W-8;px++){const x=VX[0]+(px-ML)/pw*(VX[1]-VX[0]),i=Math.round((x+L/2)/S.dx);const y=yb-S[k][i]*sa;px===ML?cx.moveTo(px,y):cx.lineTo(px,y);}cx.strokeStyle=col;cx.lineWidth=1.3;cx.stroke();}}
+ cx.fillStyle=C.mute;cx.textAlign='left';cx.textBaseline='bottom';cx.fillText('paket enerjisi '+eV(E0),ML+6,yb-4);
+ cv._map={X,Y,pw,ph,W,H};}
+function niceStep(r){const p=10**Math.floor(Math.log10(r)),m=r/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
+function drawHist(){const[W,H]=fit(cH,hx);hx.clearRect(0,0,W,H);const l=40,r=W-74,t=12,b=H-26;hx.font='12px Inter,sans-serif';
+ hx.fillStyle=C.mute;hx.textAlign='right';hx.textBaseline='middle';for(const v of[0,0.5,1]){const y=b-(b-t)*v;hx.fillText((v*100)+'%',l-6,y);hx.strokeStyle=C.grid;hx.beginPath();hx.moveTo(l,y);hx.lineTo(r,y);hx.stroke();}
+ if(hist.length<2){hx.textAlign='left';hx.fillText('Simülasyon başlayınca dolacak',l+8,(t+b)/2);return;}
+ const tm=Math.max(hist[hist.length-1][0],1),X=v=>l+(r-l)*v/tm,Y=v=>b-(b-t)*v;
+ const band=(f0,f1,col)=>{hx.beginPath();hist.forEach((h,i)=>{const x=X(h[0]),y=Y(f1(h));i?hx.lineTo(x,y):hx.moveTo(x,y);});for(let i=hist.length-1;i>=0;i--)hx.lineTo(X(hist[i][0]),Y(f0(hist[i])));hx.closePath();hx.fillStyle=col;hx.fill();};
+ band(h=>0,h=>h[1],C.red);band(h=>h[1],h=>h[1]+h[2],C.rule);band(h=>h[1]+h[2],h=>h[1]+h[2]+h[3],C.acc);
+ const last=hist[hist.length-1];hx.textAlign='left';hx.font='600 12px Inter,sans-serif';
+ const lab=[['R '+fmtP(last[1]),C.red,last[1]/2],['T '+fmtP(last[3]),C.acc,last[1]+last[2]+last[3]/2]];
+ if(lab[1][2]-lab[0][2]<0.12){lab[0][2]=Math.max(0.06,lab[0][2]-0.06);lab[1][2]=Math.min(0.94,lab[1][2]+0.06);}
+ for(const[s,c,v]of lab){hx.fillStyle=c;hx.fillText(s,r+6,Y(v));}
+ hx.fillStyle=C.mute;hx.font='12px Inter,sans-serif';hx.textAlign='center';hx.textBaseline='top';const tfs=tm*AU.t;hx.fillText('0',l,b+6);hx.fillText(Math.round(tfs)+' as',r,b+6);}
+function drawT(){const[W,H]=fit(cT,tx);tx.clearRect(0,0,W,H);const l=40,r=W-12,t=12,b=H-26;tx.font='12px Inter,sans-serif';
+ tx.fillStyle=C.mute;tx.textAlign='right';tx.textBaseline='middle';for(const v of[0,0.5,1]){const y=b-(b-t)*v;tx.fillText((v*100)+'%',l-6,y);tx.strokeStyle=C.grid;tx.beginPath();tx.moveTo(l,y);tx.lineTo(r,y);tx.stroke();}
+ if(!tcurve){tx.textAlign='left';tx.fillText(PR[P.pre].sh==='ho'?'Bu senaryoda saçılma yok: paket kuyuda salınır.':PR[P.pre].sh==='free'?'Engel yok: T = 1. Paketin yayılmasını izle.':'Çizimin kenarlarda sıfıra inmeli.',l+8,(t+b)/2);return;}
+ const em=tcurve.em,X=e=>l+(r-l)*e/em,Y=v=>b-(b-t)*v;
+ // packet energy distribution
+ const k0=Math.sqrt(2*P.E),sk=1/(2*P.sg);tx.beginPath();tx.moveTo(X(0),b);for(let j=0;j<=200;j++){const e=em*j/200,k=Math.sqrt(2*e),g=Math.exp(-((k-k0)**2)/(2*sk*sk));tx.lineTo(X(e),Y(0.85*g));}tx.lineTo(X(em),b);tx.closePath();tx.fillStyle=C.pot;tx.fill();
+ tx.beginPath();tcurve.pts.forEach((p,i)=>{i?tx.lineTo(X(p[0]),Y(p[1])):tx.moveTo(X(p[0]),Y(p[1]));});tx.strokeStyle=C.acc;tx.lineWidth=2;tx.stroke();tx.lineWidth=1;
+ const VL=S.V[rg[0]-1],xe=X(P.E-VL);tx.setLineDash([4,4]);tx.strokeStyle=C.mute;tx.beginPath();tx.moveTo(xe,t);tx.lineTo(xe,b);tx.stroke();tx.setLineDash([]);
+ if(Tan!=null){tx.strokeStyle=C.acc;tx.lineWidth=2;tx.beginPath();tx.arc(xe,Y(Tan),6,0,7);tx.stroke();tx.lineWidth=1;}
+ if(meas!=null){tx.fillStyle=C.red;tx.beginPath();tx.arc(xe,Y(meas),3.5,0,7);tx.fill();}
+ tx.fillStyle=C.mute;tx.textAlign='center';tx.textBaseline='top';tx.fillText('0',X(0),b+6);tx.fillText(eV(em).replace(',0',''),r-20,b+6);tx.fillText('paket',xe,b+6);
+}
+
+function measure(){const a=rg&&scat()?S.x[rg[0]]:0,b=rg&&scat()?S.x[rg[1]]:0;const r=S.region(a,b);return r;}
+function frame(still){const r=measure();const n=r[0]+r[1]+r[2];
+ if(!still||hist.length===0)hist.push([S.t,r[0],r[1],r[2]]);if(hist.length>900)hist=hist.filter((h,i)=>i%2===0);
+ $('vR').textContent=$('oR').textContent=fmtP(r[0]);$('vT').textContent=$('oT').textContent=fmtP(r[2]);$('vIn').textContent=fmtP(r[1]);
+ $('vt').textContent=Math.round(S.t*AU.t).toLocaleString('tr-TR')+' as';$('vN').textContent=n.toFixed(6);
+ const inDom=S.norm();const m=S.moments();$('vX').textContent=inDom>0.02?nm(m[0]):'soğuruldu';
+ const sh=PR[P.pre].sh;let s;
+ if(sh==='ho')s='Paket parabolik kuyuda şeklini bozmadan salınıyor (koherent durum). Periyot ≈ 760 as.';
+ else if(sh==='free')s='Engel yok. Paket ilerlerken yayılıyor: genişlik '+nm(m[1])+'.';
+ else if(!rg)s='Potansiyel boş. "Potansiyel çiz" ile bir engel çiz.';
+ else if(!done&&r[1]<2e-4&&inDom<0.004&&S.t>5){done=true;meas=r[2];doneAt=performance.now();ui();}
+ if(sh!=='ho'&&sh!=='free'&&rg){if(done)s=Tan!=null?`Ölçüm tamam: sayısal T = ${fmtP(meas)}, durağan hesap ${fmtP(Tan)} (fark %${Math.abs(100*(meas-Tan)/Math.max(Tan,1e-9)).toFixed(2).replace('.',',')}).`:'Ölçüm tamam.';
+  else if(r[2]+r[1]<0.002&&r[0]<0.002)s='Paket engele yaklaşıyor.';else if(r[1]>0.01)s='Paket engelle etkileşiyor: bir kısmı içeri sızıyor.';else s='Yansıyan ve geçen paketler ayrışıyor.';}
+ $('status').textContent=s;
+ drawMain();drawHist();drawT();}
+function loop(){if(run){if(done){if(performance.now()-doneAt>3500){const m=meas;reset();}}else{S.step(P.spf);frame();}}requestAnimationFrame(loop);}
+
+// UI wiring
+$('chips').innerHTML=Object.entries(PR).map(([k,p])=>`<button data-k="${k}" aria-pressed="false">${p.n}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,p=PR[k];P.pre=k;P.E=p.E;P.sg=p.sg;P.V0=p.V0;P.a=p.a;
+ if(k==='custom'){if(!custom){custom=new Float64Array(N);for(let i=0;i<N;i++){const x=S.x[i];if(Math.abs(x+3)<0.6)custom[i]=2.8;if(Math.abs(x-1.5)<1.5)custom[i]=-1;if(Math.abs(x-5)<0.6)custom[i]=2.8;}}setDraw(true);}else setDraw(false);run=true;reset();});
+$('play').onclick=()=>{if(done&&!run){run=true;reset();return;}run=!run;ui();};
+$('reset').onclick=()=>{run=true;reset();};
+const sl=(id,f)=>$(id).addEventListener('input',e=>{f(+e.target.value);run=true;reset();});
+sl('sE',v=>P.E=v/AU.E);sl('sS',v=>P.sg=v/AU.L);sl('sV',v=>P.V0=v/AU.E);sl('sA',v=>P.a=v/AU.L);
+$('sSp').addEventListener('input',e=>{P.spf=+e.target.value;$('oSp').textContent=P.spf+' adım/kare';});
+$('cPh').onchange=e=>{P.ph=e.target.checked;drawMain();};$('cRI').onchange=e=>{P.ri=e.target.checked;drawMain();};
+function setDraw(on){draw=on;$('main').classList.toggle('draw',on);$('drawBtn').setAttribute('aria-pressed',on);}
+$('drawBtn').onclick=()=>{if(P.pre!=='custom'){custom=new Float64Array(S.V);P.pre='custom';P.E=Math.max(P.E,0.3);}setDraw(!draw);reset();run=false;ui();};
+$('clearBtn').onclick=()=>{custom=new Float64Array(N);P.pre='custom';setDraw(true);reset();run=false;ui();};
+let drag=null;
+function paint(ev){const m=cv._map;if(!m)return;const b=cv.getBoundingClientRect();const px=ev.clientX-b.left,py=ev.clientY-b.top;
+ const x=VX[0]+(px-ML)/m.pw*(VX[1]-VX[0]);let e=ER[0]+(MT+m.ph-py)/m.ph*(ER[1]-ER[0]);if(Math.abs(e)<0.04*(ER[1]-ER[0]))e=0;e=Math.max(-4,Math.min(8,e));
+ const lim=L/2-16;const xa=Math.max(-lim,Math.min(lim,x));const i=Math.round((xa+L/2)/S.dx);const j=drag&&drag.i!=null?drag.i:i;
+ for(let q=Math.min(i,j);q<=Math.max(i,j);q++)custom[q]=e;drag.i=i;S.V.set(custom);S.prep();drawMain();}
+cv.addEventListener('pointerdown',e=>{if(!draw)return;if(P.pre!=='custom'){custom=new Float64Array(S.V);P.pre='custom';}drag={i:null};cv.setPointerCapture(e.pointerId);run=false;paint(e);});
+cv.addEventListener('pointermove',e=>{if(drag)paint(e);});
+const endDrag=()=>{if(!drag)return;drag=null;reset();run=false;ui();};
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+
+function csv(){const head='# Bilim Lab 01 · Kuantum tünelleme\n# senaryo: '+PR[P.pre].n+', E='+(P.E*AU.E).toFixed(2)+' eV, sigma='+(P.sg*AU.L).toFixed(4)+' nm\nzaman_as,yansima_R,engelde,gecme_T\n';
+ return head+hist.map(h=>[(h[0]*AU.t).toFixed(2),h[1].toFixed(6),h[2].toFixed(6),h[3].toFixed(6)].join(',')).join('\n');}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=btn.dataset.t,1600);}}};
+$('csvBtn').dataset.t='CSV indir';$('pngBtn').dataset.t='Görüntü kaydet';
+$('csvBtn').onclick=()=>save('tunelleme_'+P.pre+'.csv',csv(),$('csvBtn'));
+$('pngBtn').onclick=()=>{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const g=c.getContext('2d');g.fillStyle=C.bg;g.fillRect(0,0,c.width,c.height);g.drawImage(cv,0,0);c.toBlob(b=>b&&save('tunelleme_'+P.pre+'.png',b,$('pngBtn')),'image/png');};
+
+// validation table
+const STATIC=__STATIC__;
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();
+ await runTests(rows=>vtable(rows));b.disabled=false;b.textContent='Testleri tekrar çalıştır';
+ $('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+((performance.now()-t0)/1000).toFixed(1).replace('.',',')+' sn).';};
+
+new ResizeObserver(()=>frame(true)).observe($('main'));
+const ro2=new ResizeObserver(()=>{drawHist();drawT();});ro2.observe($('fH'));ro2.observe($('fT'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{colors();frame(true);});
+new MutationObserver(()=>{colors();frame(true);}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){if(d&&d.P)P=Object.assign(P,d.P);if(d&&d.custom)custom=Float64Array.from(d.custom);colors();reset();requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({P,custom:custom?Array.from(custom):null}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

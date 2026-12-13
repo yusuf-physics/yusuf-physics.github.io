@@ -1,0 +1,40 @@
+---
+title: "Bilim Lab: A New Interactive Science Simulation Every Night"
+date: 2026-12-13T17:00:00+03:00
+summary: "An 80-topic simulation series from physics to geology, chemistry and biology. Each page has a live in-browser model, theory, validation against real data, try-it-yourself questions and data export. The series grows by three simulations every night."
+tags: ["Bilim Lab", "Simulation", "Physics", "Geology", "Chemistry", "App"]
+category: "App"
+---
+
+**Bilim Lab** ("Science Lab") turns the core topics of the natural sciences into things you can play with: from quantum tunnelling and plate tectonics to reaction kinetics and glacier flow, 80 topics are planned. The series grows by three simulations every night. The interface is in Turkish.
+
+<div class="app-actions">
+<a class="pdf-card" href="/bilim-lab/" target="_blank" rel="noopener">
+  <span class="pdf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg></span>
+  <span class="pdf-text"><strong>Open Bilim Lab</strong><small>All simulations, roadmap and progress · runs in the browser</small></span>
+</a>
+</div>
+
+<div class="app-shots single">
+  <figure><img src="/bilim-lab/ekran/00.jpg" alt="Bilim Lab home page: roadmap coloured by field" loading="lazy"><figcaption>Home page and roadmap</figcaption></figure>
+</div>
+
+### What every simulation has
+
+- **A live model** computed in real time in your browser. No data is sent anywhere.
+- **Presets and sliders**, play, pause, reset and speed control.
+- **Live charts**, with CSV and image export.
+- **Theory panel** with intuition, the key equations and, where possible, examples from Turkey.
+- **Method and validation:** the numerical method, its simplifications, and a comparison with analytic results or measured real-world values. Some tests can be re-run on the page.
+- **Try it yourself:** small experiments with collapsible answers.
+- Phone layout, light and dark themes.
+
+### Published so far
+
+| No | Field | Simulation |
+|---|---|---|
+| 01 | Physics | [Quantum tunnelling](/en/posts/bilim-lab-01-kuantum-tunelleme/) |
+| 02 | Geology | [Plate tectonics](/en/posts/bilim-lab-02-levha-tektonigi/) |
+| 03 | Chemistry | [Reaction kinetics and chemical equilibrium](/en/posts/bilim-lab-03-reaksiyon-kinetigi/) |
+
+The simulations were prepared with the help of AI (Claude). Source code is on [GitHub](https://github.com/yusuf-physics/yusuf-physics.github.io/tree/main/tools/bilim-lab).

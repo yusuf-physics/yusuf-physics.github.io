@@ -1,0 +1,42 @@
+---
+title: "Bilim Lab: Her Gece Yeni Bir Etkileşimli Bilim Simülasyonu"
+date: 2026-12-13T17:00:00+03:00
+summary: "Fizikten jeolojiye, kimyadan biyolojiye 80 konuluk bir simülasyon dizisi. Her sayfada tarayıcıda çalışan canlı bir model, teori, gerçek verilerle doğrulama, 'Kendin dene' soruları ve veri dışa aktarma var. Dizi her gece üç yeni simülasyonla büyüyor."
+tags: ["Bilim Lab", "Simülasyon", "Fizik", "Jeoloji", "Kimya", "Uygulama"]
+category: "Uygulama"
+---
+
+**Bilim Lab**, doğa bilimlerinin temel konularını oynanabilir hâle getiren bir simülasyon dizisi. Kuantum tünellemeden levha tektoniğine, tepkime kinetiğinden buzul akışına kadar 80 konu planlandı. Dizi her gece üç yeni simülasyonla büyüyor. Planlanan konular fizik, jeoloji, kimya, matematik, biyoloji, iklim, astronomi, coğrafya ve bilgisayar bilimine yayılıyor.
+
+<div class="app-actions">
+<a class="pdf-card" href="/bilim-lab/" target="_blank" rel="noopener">
+  <span class="pdf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg></span>
+  <span class="pdf-text"><strong>Bilim Lab'ı aç</strong><small>Tüm simülasyonlar, yol haritası ve ilerleme · tarayıcıda çalışır</small></span>
+</a>
+</div>
+
+<div class="app-shots single">
+  <figure><img src="/bilim-lab/ekran/00.jpg" alt="Bilim Lab ana sayfası: alanlara göre renklendirilmiş yol haritası" loading="lazy"><figcaption>Ana sayfa ve yol haritası</figcaption></figure>
+</div>
+
+### Her simülasyonda neler var
+
+- **Canlı model:** Hesap tarayıcıda, gerçek zamanlı yapılır. Hiçbir veri bir sunucuya gönderilmez.
+- **Hazır senaryolar ve kaydırıcılar:** Oynat, duraklat, sıfırla ve hız ayarı.
+- **Canlı grafikler** ve CSV ile görüntü olarak dışa aktarma.
+- **Teori paneli:** Sezgisel açıklama, temel denklemler ve mümkün olduğunda Türkiye'den örnekler.
+- **Yöntem ve doğrulama:** Kullanılan sayısal yöntem, basitleştirmeler ve sonuçların analitik çözümlerle ya da ölçülmüş gerçek değerlerle karşılaştırması. Testlerin bir kısmı sayfada yeniden çalıştırılabilir.
+- **Kendin dene:** Cevabı açılır kapanır küçük deneyler.
+- Telefon uyumu, açık ve koyu tema.
+
+### Yayımlananlar
+
+| No | Alan | Simülasyon |
+|---|---|---|
+| 01 | Fizik | [Kuantum tünelleme](/posts/bilim-lab-01-kuantum-tunelleme/) |
+| 02 | Jeoloji | [Levha tektoniği](/posts/bilim-lab-02-levha-tektonigi/) |
+| 03 | Kimya | [Reaksiyon kinetiği ve kimyasal denge](/posts/bilim-lab-03-reaksiyon-kinetigi/) |
+
+Sıradaki konular: Fourier serileri, volkanların oluşumu, atmosfer dolaşımı, kuark hapsi, doğal seçilim… Tam liste ve ilerleme [Bilim Lab ana sayfasında](/bilim-lab/).
+
+Simülasyonlar yapay zekâ (Claude) yardımıyla hazırlanmıştır. Kaynak kodu [GitHub'da](https://github.com/yusuf-physics/yusuf-physics.github.io/tree/main/tools/bilim-lab) duruyor.
