@@ -1,7 +1,8 @@
 const D={
 1:{tarih:'11 Aralık 2026',baslik:'Kuantum tünelleme: bir elektron duvarın içinden nasıl geçer?',ozet:'Schrödinger denkleminin gerçek zamanlı çözümü; potansiyel çizme, çift engel rezonansı, transfer matrisiyle %0,4 uyum.'},
 2:{tarih:'12 Aralık 2026',baslik:'Levha tektoniği: kıtalar yılda birkaç santimetre yol alıyor',ozet:'PB2002 verisiyle 52 levha ve 5824 sınır adımından Euler kutupları; zamanı ±250 My oynat, Anadolu’nun batıya kaçışı, Atlantik’in açılışı, Wegener kıyı uyumu. NNR-NUVEL-1A ile kutuplar 0,01°/My içinde.'},
-3:{tarih:'13 Aralık 2026',baslik:'Tepkime hızı ve denge: hangi çarpışma tepkimeye dönüşür?',ozet:'Yüzlerce molekülün çarpıştığı 2B gaz; aktivasyon enerjisi, katalizör, Le Chatelier. Hız sabiti çarpışma kuramının %96–98’i, Arrhenius eğimi 9,98/10 kJ/mol; Haber–Bosch ve N₂O₄ dengeleri gerçek verilerle.'}
+3:{tarih:'13 Aralık 2026',baslik:'Tepkime hızı ve denge: hangi çarpışma tepkimeye dönüşür?',ozet:'Yüzlerce molekülün çarpıştığı 2B gaz; aktivasyon enerjisi, katalizör, Le Chatelier. Hız sabiti çarpışma kuramının %96–98’i, Arrhenius eğimi 9,98/10 kJ/mol; Haber–Bosch ve N₂O₄ dengeleri gerçek verilerle.'},
+4:{tarih:'14 Aralık 2026',baslik:'Fourier serileri: her kapalı şekil dönen çemberlerden yapılır',ozet:'Epiçember zinciriyle kalp, gül eğrisi ve Natural Earth verisinden Türkiye kıyı çizgisi; kendi şeklini çiz. Kare dalga harmoniklerini dinle, Gibbs taşması 1,1790; yakınsama üsleri −0,500 ve −1,500.'}
 };
 const PREV=[
 ["Atom ve Molekül Orbital Simülatörü","Kuantum · orbitaller","https://claude.ai/artifact/8PhqyS1AKUjDywBJsjnPmE"],

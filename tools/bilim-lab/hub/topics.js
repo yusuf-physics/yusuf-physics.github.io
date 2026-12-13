@@ -2,7 +2,7 @@ const T=[
 [1, "Fizik", "Zamana bağlı Schrödinger denklemi ve tünelleme", "https://claude.ai/artifact/XgV3ZX9iZfWiXX9u723nru"],
 [2, "Jeoloji", "Levha tektoniği ve kıtaların kayması", "https://claude.ai/artifact/UVVBZ1T3dFCvNCjmLvUSfs"],
 [3, "Kimya", "Reaksiyon kinetiği ve kimyasal denge", "https://claude.ai/artifact/VVX2m3TdxZoAtntavFJJbD"],
-[4, "Matematik", "Fourier serileri", null],
+[4, "Matematik", "Fourier serileri", "https://claude.ai/artifact/V6q3KqTPFaACUXasR54z7G"],
 [5, "Jeoloji", "Volkanların oluşumu", null],
 [6, "İklim", "Atmosfer dolaşımı", null],
 [7, "Fizik", "Kuark hapsi ve renk akı tüpü", null],

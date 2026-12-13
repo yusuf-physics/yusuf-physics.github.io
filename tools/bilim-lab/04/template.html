@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 04 · Matematik · Fourier serileri</title>
+<meta name="claude:search" content="Etkileşimli Fourier serisi simülasyonu: dönen epiçember zincirleri kalp, yıldız, gül eğrisi ya da Türkiye haritası gibi kapalı şekilleri çizer; kendi şeklini fareyle ya da parmakla çizip ayrık Fourier dönüşümüyle yeniden çizdirebilirsin. Çember sayısı, sıralama ve hız ayarlanır; spektrum, yaklaşma hatası ve x(t), y(t) bileşenleri canlı çizilir. İkinci bölümde kare, testere, üçgen dalgaların harmoniklere ayrılması, Gibbs olayı ve harmoniklerin sesi dinlenir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: an exact, quiet instrument with one live picture
+   IDEA a chain of rotating circles whose tip draws a shape: the Fourier series made mechanical
+   PICTURE the epicycle chain tracing a shape over its faint outline
+   COLOUR white plate, ink, Bilim Lab mathematics violet as header field and marks, orange pen
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: drawing two thirds with readouts and controls in a ruled side column; phone: title, drawing, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#5b3a99,#3e2870);--acc:light-dark(#5b3a99,#b39ae6);--red:light-dark(#c1121f,#ff6b6b);
+--cA:light-dark(#d9822b,#f0a85a);--cC:light-dark(#0e7c66,#4fc7a8);--cD:light-dark(#2b5fa8,#7fb3ea);
+--pot:light-dark(rgba(16,19,26,.10),rgba(230,233,239,.12));--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:68ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:12px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:clamp(340px,62vh,580px);border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.ov{position:absolute;top:10px;left:14px;font:600 13px/1.2 Inter,sans-serif;pointer-events:none;background:color-mix(in srgb,var(--bg) 80%,transparent);padding:4px 8px;border-radius:4px}
+.ov b{display:block;font-size:clamp(20px,2.6vw,28px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 14px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+.side{display:grid;gap:18px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big strong{font-size:34px;letter-spacing:-.02em}
+#status{font:14px/1.45 Inter,sans-serif;color:var(--mute);margin:0;min-height:2.9em}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:250px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 "Literata",serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.real{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:start}
+.real .fig{height:300px}
+#fV{border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.real,.cols{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#main{height:360px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:26px}.ov{display:none}table{font-size:13px}th,td{padding:6px 4px}}
+
+.hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);margin:0;font:500 14px/1.4 Inter,sans-serif;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:6px;pointer-events:none;width:max-content;max-width:calc(100% - 28px);text-align:center}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 04 · Matematik</p>
+<h1>Fourier serileri: her kapalı şekil dönen çemberlerden yapılır</h1>
+<p class="lead">Her çember kendi sabit hızında döner ve bir sonrakini ucunda taşır. Yeterince çember zincirlenince en uçtaki kalem bir kalbi, bir yıldızı, hatta Türkiye'nin kıyı çizgisini çizer. Çember sayısını değiştir, kendi şeklini çiz, sonra aynı fikirle bir kare dalganın kaç sinüsten oluştuğunu duy.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="fig" id="main">
+   <canvas id="cv" aria-label="Dönen epiçemberlerin çizdiği şekil"></canvas>
+   <div class="ov">Epiçember<b id="oN">–</b></div>
+   <p class="hint" id="hint" hidden>Kapalı bir şekil çiz: parmağını ya da fareni kaldırınca çember zinciri onu yeniden çizer.</p>
+  </div>
+  <div class="leg"><span><i style="background:var(--acc)"></i>Çemberlerin çizdiği eğri</span><span><i style="background:var(--mute)"></i>Asıl şekil</span><span><i style="background:var(--cA)"></i>Kalem</span></div>
+  <div class="bar">
+   <button class="pri" id="play">Duraklat</button>
+   <button id="drawBtn" aria-pressed="false">Kendin çiz</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <p class="sub" style="margin:4px 0 0">Hazır şekiller</p>
+  <div class="chips" id="chips" role="group" aria-label="Hazır şekiller"></div>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span>Kullanılan çember</span><strong id="vN">–</strong></div>
+   <div><span>Şekle uzaklık (rms)</span><strong id="vE">–</strong></div>
+  </div>
+  <p id="status">–</p>
+  <div class="read">
+   <div><span>Toplam katsayı</span><strong id="vM">–</strong></div>
+   <div><span>Atılan enerji payı</span><strong id="vP">–</strong></div>
+   <div><span>En büyük çember</span><strong id="vR">–</strong></div>
+   <div><span>En hızlı çember</span><strong id="vF">–</strong></div>
+  </div>
+  <div class="ctl">
+   <label>Çember sayısı<output id="oNs"></output><input type="range" id="sN" min="0" max="100" step="1"></label>
+   <label>Bir tur süresi<output id="oSp"></output><input type="range" id="sSp" min="3" max="60" step="1"></label>
+   <div class="tg" role="group" aria-label="Sıralama">
+    <label><input type="radio" name="ord" id="oAmp" checked> Büyükten küçüğe</label>
+    <label><input type="radio" name="ord" id="oFrq"> Yavaştan hızlıya</label>
+   </div>
+   <div class="tg">
+    <label><input type="checkbox" id="cCi" checked> Çemberler</label>
+    <label><input type="checkbox" id="cSh" checked> Asıl şekil</label>
+    <label><input type="checkbox" id="cTr"> Tüm eğri</label>
+   </div>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub">Spektrum |cₖ| (log ölçek) · renkli: kullanılan çemberler</p><div class="fig" id="fS"><canvas id="cS"></canvas></div></div>
+ <div><p class="sub">Şekle uzaklık – çember sayısı (log–log)</p><div class="fig" id="fE"><canvas id="cE"></canvas></div></div>
+ <div><p class="sub">Yatay x(t) ve düşey y(t) bileşenleri · kesikli: asıl şekil</p><div class="fig" id="fX"><canvas id="cX"></canvas></div></div>
+</div></section>
+
+<section class="band alt" id="sinyal"><div class="wrap">
+ <h2>Sinyal ayrıştırma: bir kare dalga kaç sinüsten oluşur?</h2>
+ <p>Aynı fikir tek boyutta: periyodik her sinyal, temel frekansın tam katlarındaki sinüs ve kosinüslerin toplamıdır. Harmonik sayısını artır; köşelerin nasıl keskinleştiğini, sıçramanın yanında ise %9'luk taşmanın (Gibbs olayı) neden hiç kaybolmadığını izle. "Dinle" düğmesi, aynı harmoniklerle oluşan sesi 220 Hz'de çalar.</p>
+ <div class="real">
+  <div class="ctl">
+   <div class="chips" id="wchips" role="group" aria-label="Sinyal türü"></div>
+   <label>Harmonik sayısı N<output id="oK"></output><input type="range" id="sK" min="1" max="101" step="1"></label>
+   <div class="tg"><label><input type="checkbox" id="cH" checked> Tek tek harmonikler</label></div>
+   <div class="read">
+    <div><span>Tepe değeri</span><strong id="wPk">–</strong></div>
+    <div><span>Sıfır olmayan terim</span><strong id="wNz">–</strong></div>
+    <div><span>rms hata</span><strong id="wE">–</strong></div>
+    <div><span>Katsayılar azalır</span><strong id="wD">–</strong></div>
+   </div>
+   <div class="bar"><button id="listen">Dinle</button><button id="stepK">N'yi adım adım artır</button></div>
+   <p class="sub" id="wnote"></p>
+  </div>
+  <div>
+   <div class="fig" id="fW" style="height:300px"><canvas id="cW" aria-label="Sinyal ve kısmi Fourier toplamı"></canvas></div>
+   <p class="sub" style="margin-top:6px">Gri: asıl sinyal, renkli: ilk N harmoniğin toplamı. Yatayda iki tam periyot (−2π…2π).</p>
+   <div class="fig" id="fB" style="height:150px"><canvas id="cB" aria-label="Harmoniklerin genlikleri"></canvas></div>
+   <p class="sub" style="margin-top:6px">Harmoniklerin genliği √(aₖ² + bₖ²), k = 1…40.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: dönen oklarla toplama</h2>
+  <p>Düzlemdeki bir noktayı karmaşık sayı z = x + iy olarak yaz. Bir tur süren t ∈ [0, 1) boyunca kapalı bir eğri çizen z(t), farklı hızlarda dönen okların toplamı olarak yazılabilir:</p>
+  <div class="eq">z(t) = Σ<sub>k</sub> c<sub>k</sub> e<sup>2πikt</sup>,  c<sub>k</sub> = ∫<sub>0</sub><sup>1</sup> z(t) e<sup>−2πikt</sup> dt</div>
+  <p>Her c<sub>k</sub> bir çemberdir: |c<sub>k</sub>| yarıçapı, arg c<sub>k</sub> başlangıç açısı, k ise bir turda kaç kez döndüğüdür (eksi k, saat yönünde). k = 0 terimi şeklin ağırlık merkezidir. Katsayıyı bulmak için eğriyi tersine dönen bir okla çarpıp ortalamak yeter: aynı hızda dönen bileşen "durur" ve ortalamada kalır, diğerleri sıfıra ortalanır.</p>
+  <p>Tek boyutlu, 2π periyotlu gerçek bir sinyal için aynı formül sinüs–kosinüs biçimine döner:</p>
+  <div class="eq">f(x) = a<sub>0</sub>/2 + Σ<sub>k≥1</sub> (a<sub>k</sub> cos kx + b<sub>k</sub> sin kx)</div>
+  <p>Kare dalga için b<sub>k</sub> = 4/(πk) (yalnız tek k). Bu katsayılar 1/k gibi yavaş azalır, çünkü sinyal sıçrar. Üçgen dalga sürekli ama köşelidir: katsayıları 1/k² gibi azalır ve seri çok daha hızlı yakınsar. Genel kural: fonksiyon ne kadar düzgünse yüksek harmonikler o kadar küçüktür.</p>
+  <div class="eq">Parseval: ⟨|z|²⟩ = Σ |c<sub>k</sub>|²</div>
+  <p>Toplam "enerji" katsayılar arasında paylaşılır. Atılan çemberlerin |c<sub>k</sub>|² toplamı, tam olarak kalan hatanın karesidir. Büyükten küçüğe sıralamak bu yüzden her N için en iyi yaklaşımı verir.</p>
+ </div>
+ <div>
+  <h3>Gibbs olayı</h3>
+  <p>Sıçrayan bir sinyalde kısmi toplam, sıçramanın hemen yanında hep sıçramanın yaklaşık %9'u kadar taşar. N arttıkça taşma daralır ama alçalmaz; tepe değeri 2/π·Si(π) ≈ 1,179'a yaklaşır. Hata yine de sıfıra gider, çünkü taşmanın genişliği sıfıra iner.</p>
+  <h3>Nerelerde karşımıza çıkar?</h3>
+  <ul>
+   <li><b>Ses:</b> Bir kemanla bir flütün aynı notayı farklı duyurması, harmoniklerin genliklerinin farklı olmasındandır. MP3 gibi biçimler, kulağın duymayacağı frekans bileşenlerini atarak yer kazanır.</li>
+   <li><b>Görüntü:</b> JPEG, 8×8 piksel bloklarını kosinüs bileşenlerine ayırır ve küçük yüksek frekanslı katsayıları kaba saklar. Sıkıştırılmış fotoğraflardaki kenar çevresi dalgalanması Gibbs olayının akrabasıdır.</li>
+   <li><b>Deprem kayıtları:</b> Sismometre kayıtları frekans bileşenlerine ayrılarak zemin büyütmesi ve binaların rezonans riski incelenir. Bir binanın kendi titreşim periyoduna yakın frekanslar en tehlikelisidir.</li>
+   <li><b>Gelgit tahmini:</b> 19. yüzyılda Kelvin'in gelgit makinesi, Ay ve Güneş'in farklı periyotlu bileşenlerini dişliler ve kasnaklarla toplayarak gelgit tablosu çıkarıyordu.</li>
+   <li><b>Tarih:</b> Batlamyus'un gezegen hareketleri için kullandığı taşıyıcı ve dış çemberler, bugün bakınca kısa bir Fourier serisidir: yeterince çemberle her kapalı yörünge taklit edilebilir. Bu, modelin doğru olduğunu değil, esnek olduğunu gösterir.</li>
+   <li><b>Fourier'nin kendisi:</b> Joseph Fourier seriyi 1807'de ısının metal bir çubukta yayılmasını çözmek için geliştirdi. Her harmonik kendi hızında söner, yüksek frekanslar en hızlısı.</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band alt" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Örnekleme:</b> Şekil, yay uzunluğu boyunca eşit aralıklı M noktaya (hazır şekillerde 512, Türkiye'de 1024, çiziminde 512) yeniden örneklenir, ağırlık merkezine taşınır ve rms yarıçapı 1 olacak biçimde ölçeklenir. Bu sayede kalem eğri boyunca sabit hızla ilerler.</p>
+   <p><b>Ayrık Fourier dönüşümü:</b> c<sub>k</sub> = (1/M) Σ z<sub>n</sub> e<sup>−2πikn/M</sup>, k = −M/2 … M/2 − 1. Doğrudan toplamla, önceden hesaplanmış sinüs–kosinüs tablosuyla hesaplanır. M terimin hepsi kullanıldığında örnek noktalar yuvarlama hatası düzeyinde geri elde edilir.</p>
+   <p><b>Hata ölçüsü:</b> Şekle uzaklık, N çemberli eğri ile örnek noktalar arasındaki rms mesafedir, şeklin rms yarıçapına bölünür. Parseval sayesinde atılan katsayıların |c<sub>k</sub>|² toplamının karekökü olarak tam hesaplanır.</p>
+   <p><b>Sinyaller:</b> Beş sinyalin katsayıları analitik formüllerden gelir. Testte bunlar 8192 noktalı orta nokta kuralıyla sayısal olarak da hesaplanıp karşılaştırılır.</p>
+   <p><b>Türkiye verisi:</b> Kıyı ve kara sınırı, Natural Earth 1:50 milyon ölçekli ülke sınırlarından (kamu malı) alındı. Anadolu ve Trakya tek bir kapalı eğri olarak, İstanbul Boğazı'nda birleştirildi. Adalar dahil edilmedi. Boylam cos 39° ile kısaltıldı, harita bu yüzden doğal oranlarında görünür.</p>
+   <p><b>Basitleştirmeler:</b> Şekil tek bir kapalı eğri olmalı. Çizimin başı ve sonu arasında düz bir çizgiyle kapatılır. Sesteki harmonikler tarayıcının ses motorunda normalize edilir, bu yüzden ses yüksekliği N'ye göre değişmez.</p>
+  </div>
+  <div>
+   <div class="fig" style="height:260px"><canvas id="cA"></canvas></div>
+   <p class="sub" style="margin-top:8px">rms hata – harmonik sayısı (log–log). Noktalar: hesaplanan hata; çizgiler: N<sup>−1/2</sup> (kare dalga, sıçramalı) ve N<sup>−3/2</sup> (üçgen dalga, köşeli). Eğim, sinyalin ne kadar düzgün olduğunu söyler.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin.</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+</div></section>
+
+<section class="band" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. "Üç yapraklı gül"ü seç. Kaç çember yeterli, neden?</summary><p>İki çember. Eğri r = cos 3θ, yani z = cos 3θ · e<sup>iθ</sup> = ½e<sup>4iθ</sup> + ½e<sup>−2iθ</sup>. Yalnızca k = 4 ve k = −2 katsayıları sıfırdan farklıdır; spektrumda iki çubuk görürsün. Biri saat yönünde, diğeri tersine döner.</p></details>
+  <details><summary>2. Kalbi 10 çemberle çiz, sonra sıralamayı "yavaştan hızlıya" çevir. Hangisi daha iyi?</summary><p>"Büyükten küçüğe" daha iyidir: rms hata yaklaşık %2,9'a karşı %3,9. Parseval'e göre hata, atılan çemberlerin |c<sub>k</sub>|² toplamıdır; en büyükleri tutmak bu toplamı en küçük yapar. Çember sayısı tamamlanınca iki sıralama aynı eğriyi verir.</p></details>
+  <details><summary>3. Kare dalgada N'yi 5'ten 101'e çıkar. Köşedeki tepe ne oluyor?</summary><p>Tepe 1,18 civarında kalır, daralır ama alçalmaz. Bu Gibbs olayıdır: sıçramanın %9'u kadar (2'lik sıçramanın 0,179'u) taşma. Ortalama hata yine de azalır, çünkü taşmanın genişliği 1/N gibi küçülür.</p></details>
+  <details><summary>4. Kare dalgayla üçgen dalgayı N = 3'te dinle. Hangisi daha "yumuşak" duyuluyor?</summary><p>Üçgen dalga. Harmonikleri 1/k² gibi azalır (3. harmonik temelin 1/9'u), kare dalgada 1/k (1/3'ü). Yüksek harmonikler sesi "parlak" ve sert yapar; flüt sesi sinüse, klarnet sesi kare dalgaya daha yakındır.</p></details>
+  <details><summary>5. Türkiye'yi 20 çemberle çiz. Hangi ayrıntı önce gelir, hangisi en son?</summary><p>Önce genel dikdörtgen biçim ve Karadeniz kıyısının kavisi gelir. Marmara, Ege'deki girintili çıkıntılı kıyı ve Hatay'ın uzantısı gibi ince ayrıntılar yüksek frekanslıdır ve ancak yüzlerce çemberde belirginleşir. Bu, JPEG'in fotoğrafı sıkıştırırken önce ince ayrıntıları kaybetmesine benzer.</p></details>
+ </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/XgV3ZX9iZfWiXX9u723nru"><b>Bilim Lab 01 · Kuantum tünelleme</b><small>Dalga paketi, farklı momentumlu düzlem dalgaların Fourier toplamıdır; dar paket geniş bir momentum spektrumu ister.</small></a>
+  <a href="https://claude.ai/artifact/8PhqyS1AKUjDywBJsjnPmE"><b>Atom ve Molekül Orbital Simülatörü</b><small>Orbitallerin açısal biçimleri küresel harmoniklerdir: Fourier serisinin küre üzerindeki karşılığı.</small></a>
+  <span class="soon"><b>Çift yarık deneyi</b><small>Bilim Lab 13 · kırınım deseni yarığın Fourier dönüşümüdür, yakında</small></span>
+  <span class="soon"><b>Dalgalar ve akustik</b><small>Bilim Lab 71 · duran dalgalar ve müzik aletlerinin harmonikleri, yakında</small></span>
+  <span class="soon"><b>CMB güç spektrumu</b><small>Bilim Lab 66 · gökyüzünün küresel harmonik ayrışımı, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 04 / Matematik. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. Türkiye sınırı: Natural Earth (kamu malı). <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const STATIC=__STATIC__;
+const tr=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
+const pct=v=>'%'+(v<0.001?tr(100*v,3):v<0.1?tr(100*v,2):tr(100*v,1));
+const poly=(n,r0,r1)=>{const p=[];for(let i=0;i<2*n;i++){const a=-Math.PI/2+Math.PI*i/n,r=i%2?r1:r0;p.push([r*Math.cos(a),r*Math.sin(a)]);}return p;};
+const par=(f,M)=>{const p=[];for(let i=0;i<M;i++)p.push(f(TAU*i/M));return p;};
+const SH={
+ kalp:{n:'Kalp',M:512,pts:()=>heart(600),N:12},
+ turkiye:{n:'Türkiye',M:1024,pts:()=>STATIC.tur,N:60},
+ yildiz:{n:'Yıldız',M:512,pts:()=>poly(5,1,0.42),N:24},
+ kare:{n:'Kare',M:512,pts:()=>[[-1,-1],[1,-1],[1,1],[-1,1]],N:16},
+ gul:{n:'Üç yapraklı gül',M:512,pts:()=>par(t=>[Math.cos(3*t)*Math.cos(t),-Math.cos(3*t)*Math.sin(t)],720),N:2},
+ sekiz:{n:'Sekiz',M:512,pts:()=>par(t=>[Math.sin(t),Math.sin(t)*Math.cos(t)],720),N:4}};
+let P={sh:'kalp',N:12,per:12,amp:true,ci:true,shw:true,full:false,wave:'kare',K:9,harm:true};
+let Z=null,C=null,CO=null,curve=null,cum=null,tot=1,t=0,run=true,last=0,drawing=false,stroke=[],custom=null,dl=null,view=null;
+const hot=window.claude?.hot;
+let col={};function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','red','grid','cA','cC','cD','panel'])col[k]=rs('--'+k);el.remove();}
+function fit(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);g.font='12px Inter,sans-serif';return[g,r.width,r.height];}
+const alpha=(c,a)=>c.replace(/^rgb\(([^)]+)\)$/,'rgba($1,'+a+')');
+
+// ---------- shape ----------
+function setShape(pts,M){Z=normalize(resample(pts,M));C=dft(Z);tot=0;for(const c of C)tot+=c.amp**2;reorder();}
+function reorder(){CO=order(C,P.amp);cum=new Float64Array(CO.length+1);for(let i=0;i<CO.length;i++)cum[i+1]=cum[i]+CO[i].amp**2;$('sN').max=CO.length-1;if(P.N>CO.length-1)P.N=CO.length-1;recurve();}
+function nUsed(){return P.N+1;}// + centre term
+function recurve(){const n=nUsed(),S=Math.min(1200,Math.max(400,Z.length));curve=[];for(let i=0;i<=S;i++)curve.push(partial(CO,n,i/S));readouts();drawAll();}
+function err(n){return Math.sqrt(Math.max(0,tot-cum[n]));}
+function rmsR(){let r=0;for(const p of Z)r+=p[0]**2+p[1]**2;return Math.sqrt(r/Z.length);}
+function readouts(){const n=nUsed(),e=err(n);$('vN').textContent=P.N+' / '+(CO.length-1);$('oN').textContent=P.N;$('vE').textContent=pct(e);
+ const c0=CO[0].amp**2;$('vP').textContent=pct(Math.max(0,tot-cum[n])/Math.max(1e-30,tot-c0));$('vM').textContent=CO.length;
+ const used=CO.slice(1,n);$('vR').textContent=used.length?tr(Math.max(...used.map(c=>c.amp)),3):'–';
+ $('vF').textContent=used.length?Math.max(...used.map(c=>Math.abs(c.f)))+' tur':'–';
+ $('status').textContent=P.N===0?'Hiç çember yok: kalem şeklin ağırlık merkezinde duruyor.':e<0.005?'Şekil göz ayırt edemeyecek kadar iyi çiziliyor.':e<0.03?'Genel biçim tamam; ince ayrıntılar için daha hızlı çemberler gerekiyor.':'Kaba bir yaklaşım: büyük çemberler şeklin genel hatlarını veriyor.';}
+
+function ui(){$('sN').value=P.N;$('oNs').textContent=P.N;$('sSp').value=P.per;$('oSp').textContent=P.per+' sn';$('oAmp').checked=P.amp;$('oFrq').checked=!P.amp;
+ $('cCi').checked=P.ci;$('cSh').checked=P.shw;$('cTr').checked=P.full;$('play').textContent=run?'Duraklat':'Oynat';
+ for(const b of $('chips').children)b.setAttribute('aria-pressed',b.dataset.k===P.sh);
+ $('drawBtn').setAttribute('aria-pressed',drawing);$('hint').hidden=!drawing;}
+function loadPreset(k){P.sh=k;const s=SH[k];P.N=s.N;if(k==='custom'&&custom)setShape(custom,512);else setShape(s.pts(),s.M);t=0;ui();}
+
+// ---------- main drawing ----------
+const cv=$('cv');
+function mkView(W,H){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of Z){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);}
+ const s=Math.min((W-40)/(x1-x0),(H-40)/(y1-y0))*0.86;return{s,cx:W/2-s*(x0+x1)/2,cy:H/2-s*(y0+y1)/2};}
+function drawMain(){const[g,W,H]=fit(cv);if(drawing){g.strokeStyle=col.rule;g.setLineDash([4,5]);g.strokeRect(10,10,W-20,H-20);g.setLineDash([]);
+  if(stroke.length>1){g.strokeStyle=col.ink;g.lineWidth=2.5;g.lineJoin='round';g.beginPath();g.moveTo(stroke[0][0],stroke[0][1]);for(const p of stroke)g.lineTo(p[0],p[1]);g.stroke();}return;}
+ if(!Z)return;view=mkView(W,H);const{s,cx,cy}=view,X=p=>cx+s*p[0],Y=p=>cy+s*p[1];
+ if(P.shw){g.strokeStyle=alpha(col.mute,0.45);g.lineWidth=1.5;g.beginPath();Z.forEach((p,i)=>i?g.lineTo(X(p),Y(p)):g.moveTo(X(p),Y(p)));g.closePath();g.stroke();}
+ const S=curve.length-1,upto=P.full?S:Math.floor(t*S);g.strokeStyle=col.acc;g.lineWidth=2.4;g.lineJoin='round';g.beginPath();
+ if(P.full){curve.forEach((p,i)=>i?g.lineTo(X(p),Y(p)):g.moveTo(X(p),Y(p)));}else{for(let i=0;i<=upto;i++){const p=curve[i];i?g.lineTo(X(p),Y(p)):g.moveTo(X(p),Y(p));}const p=partial(CO,nUsed(),t);g.lineTo(X(p),Y(p));}
+ g.stroke();
+ // epicycle chain
+ let x=CO[0].re,y=CO[0].im;const n=nUsed();g.lineWidth=1;
+ for(let i=1;i<n;i++){const c=CO[i],a=TAU*c.f*t,dx=c.re*Math.cos(a)-c.im*Math.sin(a),dy=c.re*Math.sin(a)+c.im*Math.cos(a),r=c.amp*s;
+  if(P.ci&&r>0.6){g.strokeStyle=alpha(col.ink,r>40?0.22:0.15);g.beginPath();g.arc(X([x,y]),Y([x,y]),r,0,TAU);g.stroke();
+   g.strokeStyle=alpha(col.ink,0.55);g.beginPath();g.moveTo(X([x,y]),Y([x,y]));g.lineTo(X([x+dx,y+dy]),Y([x+dx,y+dy]));g.stroke();}
+  x+=dx;y+=dy;}
+ g.fillStyle=col.cA;g.beginPath();g.arc(X([x,y]),Y([x,y]),5,0,TAU);g.fill();
+ if(P.ci){g.fillStyle=col.ink;g.beginPath();g.arc(X([CO[0].re,CO[0].im]),Y([CO[0].re,CO[0].im]),3,0,TAU);g.fill();}}
+
+// spectrum
+function drawSpec(){const[g,W,H]=fit($('cS'));if(!C)return;const l=36,r=W-8,tp=8,b=H-26,K=Math.min(40,Math.floor(C.length/2)-1);
+ const used=new Set(CO.slice(0,nUsed()).map(c=>c.f)),y0=-4,Y=v=>b-(b-tp)*(Math.max(y0,Math.log10(v+1e-12))-y0)/(0-y0),bw=(r-l)/(2*K+1);
+ g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='middle';for(let v=0;v>=y0;v--){g.strokeStyle=col.grid;g.beginPath();g.moveTo(l,Y(10**v));g.lineTo(r,Y(10**v));g.stroke();g.fillText(v===0?'1':'10'+['','⁻¹','⁻²','⁻³','⁻⁴'][-v],l-4,Y(10**v));}
+ const byF=new Map(C.map(c=>[c.f,c]));
+ for(let k=-K;k<=K;k++){const c=byF.get(k);if(!c)continue;const x=l+(k+K)*bw;g.fillStyle=used.has(k)?col.acc:alpha(col.mute,0.35);g.fillRect(x+bw*0.12,Y(c.amp),Math.max(1,bw*0.76),b-Y(c.amp));}
+ g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';for(const k of[-K,-20,-10,0,10,20,K])if(Math.abs(k)<=K)g.fillText(String(k).replace('-','−'),l+(k+K+0.5)*bw,b+5);
+ g.fillText('k (tur başına dönüş)',(l+r)/2,b+15);}
+// error vs N
+function drawErr(){const[g,W,H]=fit($('cE'));if(!CO)return;const l=44,r=W-10,tp=10,b=H-30,Nm=CO.length-1;
+ const X=n=>l+(r-l)*Math.log10(n)/Math.log10(Nm),y0=-4,y1=0.3,Y=v=>b-(b-tp)*(Math.max(y0,Math.log10(v))-y0)/(y1-y0);
+ g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='middle';for(let v=0;v>=y0;v--){g.strokeStyle=col.grid;g.beginPath();g.moveTo(l,Y(10**v));g.lineTo(r,Y(10**v));g.stroke();g.fillText(v===0?'%100':'%'+String(10**(v+2)).replace('.',','),l-4,Y(10**v));}
+ g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();for(let n=1;n<=Nm;n++){const x=X(n),y=Y(Math.max(1e-6,err(n+1)));n>1?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();
+ if(P.N>0){g.fillStyle=col.cA;g.beginPath();g.arc(X(P.N),Y(Math.max(1e-6,err(nUsed()))),5,0,TAU);g.fill();}
+ g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';for(const n of[1,10,100,1000])if(n<=Nm)g.fillText(n,X(n),b+5);g.fillText('çember sayısı',(l+r)/2,b+16);}
+// x(t), y(t)
+function drawXY(){const[g,W,H]=fit($('cX'));if(!Z)return;const l=10,r=W-10,h=(H-20)/2;const comps=[[0,col.cD,'x'],[1,col.cA,'y']];
+ for(const[k,c,nm]of comps){const top=6+k*(h+8);let mn=1e9,mx=-1e9;for(const p of Z){mn=Math.min(mn,p[k]);mx=Math.max(mx,p[k]);}const Y=v=>top+h-(h-6)*(v-mn)/(mx-mn||1)-3;
+  g.strokeStyle=alpha(col.mute,0.6);g.setLineDash([4,4]);g.lineWidth=1.2;g.beginPath();Z.forEach((p,i)=>{const x=l+(r-l)*i/Z.length;i?g.lineTo(x,Y(p[k])):g.moveTo(x,Y(p[k]));});g.stroke();g.setLineDash([]);
+  g.strokeStyle=c;g.lineWidth=2;g.beginPath();curve.forEach((p,i)=>{const x=l+(r-l)*i/(curve.length-1);i?g.lineTo(x,Y(p[k])):g.moveTo(x,Y(p[k]));});g.stroke();
+  g.fillStyle=c;g.font='600 13px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(nm+'(t)',l+2,top);g.font='12px Inter,sans-serif';
+  g.fillStyle=col.ink;g.fillRect(l+(r-l)*t-1,top,2,h);}}
+function drawAll(){drawMain();drawSpec();drawErr();drawXY();}
+
+// ---------- signal section ----------
+let WC=null;
+function wset(){WC=coefAn(WAVES[P.wave],401);wui();drawW();drawB();}
+function wui(){const w=WAVES[P.wave];$('sK').value=P.K;$('oK').textContent=P.K;$('cH').checked=P.harm;
+ for(const b of $('wchips').children)b.setAttribute('aria-pressed',b.dataset.k===P.wave);
+ let nz=0;for(let k=1;k<=P.K;k++)if(Math.abs(WC.a[k])+Math.abs(WC.b[k])>1e-12)nz++;$('wNz').textContent=nz;
+ let pk=-1e9;for(let i=0;i<=2000;i++){const v=S(WC,P.K,-Math.PI+TAU*i/2000);if(v>pk)pk=v;}$('wPk').textContent=tr(pk,3);
+ $('wE').textContent=tr(rmsErr(w.f,WC,P.K,2048),4);$('wD').textContent=P.wave==='kare'||P.wave==='testere'||P.wave==='darbe'?'1/k gibi':P.wave==='ucgen'||P.wave==='yarim'?'1/k² gibi':'';
+ $('wnote').textContent=w.jump?'Sinyal sıçradığı için tepe değeri gerçek tepenin üstüne çıkar ve N arttıkça 1,179 civarında kalır (Gibbs).':'Sinyal sürekli: Gibbs taşması yok, seri her noktada düzgünce yakınsar.';
+ if(osc)tone();}
+function drawW(){const[g,W,H]=fit($('cW'));const w=WAVES[P.wave],l=34,r=W-8,tp=10,b=H-24,X=x=>l+(r-l)*(x+TAU)/(2*TAU),y0=-1.4,y1=1.4,Y=v=>b-(b-tp)*(v-y0)/(y1-y0);
+ g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='middle';for(const v of[-1,0,1]){g.strokeStyle=v?col.grid:col.rule;g.beginPath();g.moveTo(l,Y(v));g.lineTo(r,Y(v));g.stroke();g.fillText(String(v).replace('-','−'),l-5,Y(v));}
+ g.textAlign='center';g.textBaseline='top';[['−2π',-TAU],['−π',-Math.PI],['0',0],['π',Math.PI],['2π',TAU]].forEach(([s,x])=>g.fillText(s,X(x),b+6));
+ const M=Math.max(400,Math.round(r-l)*2);
+ if(P.harm){for(let k=1;k<=Math.min(P.K,9);k++){const a=WC.a[k],bb=WC.b[k];if(Math.abs(a)+Math.abs(bb)<1e-12)continue;g.strokeStyle=alpha(col.cD,0.45);g.lineWidth=1;g.beginPath();
+  for(let i=0;i<=M;i++){const x=-TAU+2*TAU*i/M,v=a*Math.cos(k*x)+bb*Math.sin(k*x)+(k===1?0:0);i?g.lineTo(X(x),Y(v)):g.moveTo(X(x),Y(v));}g.stroke();}}
+ g.strokeStyle=alpha(col.mute,0.7);g.lineWidth=3;g.beginPath();for(let i=0;i<=M;i++){const x=-TAU+2*TAU*i/M,xx=((x+Math.PI)%TAU+TAU)%TAU-Math.PI,v=w.f(xx);i?g.lineTo(X(x),Y(v)):g.moveTo(X(x),Y(v));}g.stroke();
+ g.strokeStyle=col.acc;g.lineWidth=2.2;g.beginPath();for(let i=0;i<=M;i++){const x=-TAU+2*TAU*i/M,v=S(WC,P.K,x);i?g.lineTo(X(x),Y(v)):g.moveTo(X(x),Y(v));}g.stroke();}
+function drawB(){const[g,W,H]=fit($('cB'));const l=34,r=W-8,tp=8,b=H-22,K=40,bw=(r-l)/K;let mx=0;for(let k=1;k<=K;k++)mx=Math.max(mx,Math.hypot(WC.a[k],WC.b[k]));
+ g.strokeStyle=col.rule;g.beginPath();g.moveTo(l,b);g.lineTo(r,b);g.stroke();
+ for(let k=1;k<=K;k++){const v=Math.hypot(WC.a[k],WC.b[k]),h=(b-tp)*v/mx;g.fillStyle=k<=P.K?col.acc:alpha(col.mute,0.35);g.fillRect(l+(k-1)*bw+bw*0.15,b-h,Math.max(1,bw*0.7),h);}
+ g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';for(const k of[1,10,20,30,40])g.fillText(k,l+(k-0.5)*bw,b+4);g.textAlign='right';g.textBaseline='middle';g.fillText(tr(mx,2),l-4,tp+4);g.fillText('0',l-4,b);}
+// audio
+let actx=null,osc=null,gain=null;
+function tone(){if(!actx)return;const re=new Float32Array(P.K+1),im=new Float32Array(P.K+1);for(let k=1;k<=P.K;k++){re[k]=WC.a[k];im[k]=WC.b[k];}
+ const pw=actx.createPeriodicWave(re,im);if(!osc){osc=actx.createOscillator();osc.frequency.value=220;gain=actx.createGain();gain.gain.value=0.12;osc.connect(gain).connect(actx.destination);osc.setPeriodicWave(pw);osc.start();}else osc.setPeriodicWave(pw);}
+$('listen').onclick=async()=>{try{if(osc){osc.stop();osc.disconnect();osc=null;$('listen').textContent='Dinle';$('listen').setAttribute('aria-pressed','false');return;}
+ actx=actx||new (window.AudioContext||window.webkitAudioContext)();await actx.resume();tone();$('listen').textContent='Sesi durdur';$('listen').setAttribute('aria-pressed','true');}catch(e){$('listen').textContent='Ses çalınamadı';}};
+let stepT=null;$('stepK').onclick=()=>{if(stepT){clearInterval(stepT);stepT=null;$('stepK').textContent="N'yi adım adım artır";return;}P.K=1;wset();$('stepK').textContent='Durdur';
+ stepT=setInterval(()=>{P.K=P.K<15?P.K+1:Math.min(101,P.K+4);wset();if(P.K>=101){clearInterval(stepT);stepT=null;$('stepK').textContent="N'yi adım adım artır";}},650);};
+
+// ---------- controls ----------
+$('chips').innerHTML=Object.entries(SH).map(([k,s])=>`<button data-k="${k}">${s.n}</button>`).join('')+'<button data-k="custom" id="cuBtn" hidden>Senin çizimin</button>';
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;drawing=false;loadPreset(b.dataset.k);};
+$('wchips').innerHTML=Object.entries(WAVES).map(([k,w])=>`<button data-k="${k}">${w.n}</button>`).join('');
+$('wchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.wave=b.dataset.k;wset();};
+$('sK').oninput=e=>{P.K=+e.target.value;wset();};$('cH').onchange=e=>{P.harm=e.target.checked;drawW();};
+$('sN').oninput=e=>{P.N=+e.target.value;$('oNs').textContent=P.N;recurve();};
+$('sSp').oninput=e=>{P.per=+e.target.value;ui();};
+$('oAmp').onchange=()=>{P.amp=true;reorder();};$('oFrq').onchange=()=>{P.amp=false;reorder();};
+$('cCi').onchange=e=>{P.ci=e.target.checked;drawMain();};$('cSh').onchange=e=>{P.shw=e.target.checked;drawMain();};$('cTr').onchange=e=>{P.full=e.target.checked;drawMain();};
+$('play').onclick=()=>{run=!run;ui();};
+$('drawBtn').onclick=()=>{drawing=!drawing;stroke=[];ui();drawMain();};
+const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];};
+cv.addEventListener('pointerdown',e=>{if(!drawing)return;e.preventDefault();cv.setPointerCapture(e.pointerId);stroke=[pos(e)];drawMain();});
+cv.addEventListener('pointermove',e=>{if(!drawing||!stroke.length||!cv.hasPointerCapture(e.pointerId))return;const p=pos(e),q=stroke[stroke.length-1];if(Math.hypot(p[0]-q[0],p[1]-q[1])>2){stroke.push(p);drawMain();}});
+cv.addEventListener('pointerup',e=>{if(!drawing||!stroke.length)return;let L=0;for(let i=1;i<stroke.length;i++)L+=Math.hypot(stroke[i][0]-stroke[i-1][0],stroke[i][1]-stroke[i-1][1]);
+ if(stroke.length<12||L<60){stroke=[];drawMain();$('status').textContent='Çizim çok kısa: biraz daha büyük bir şekil çiz.';return;}
+ custom=stroke.map(p=>[p[0],p[1]]);stroke=[];drawing=false;$('cuBtn').hidden=false;SH.custom={n:'Senin çizimin',M:512,pts:()=>custom,N:40};loadPreset('custom');});
+cv.style.touchAction='pan-y';const setTA=()=>{cv.style.touchAction=drawing?'none':'pan-y';};$('drawBtn').addEventListener('click',setTA);$('chips').addEventListener('click',setTA);cv.addEventListener('pointerup',setTA);
+
+function csv(){const s=SH[P.sh];let o='# Bilim Lab 04 · Fourier serileri · sekil='+s.n+', ornek='+Z.length+', kullanilan_cember='+P.N+', siralama='+(P.amp?'genlik':'frekans')+'\n'+
+ 'sira,k_tur,genlik,faz_rad,re,im,kullaniliyor\n'+CO.map((c,i)=>[i,c.f,c.amp.toExponential(6),c.ph.toFixed(6),c.re.toExponential(6),c.im.toExponential(6),i<nUsed()?1:0].join(',')).join('\n');
+ o+='\n\n# sinyal='+WAVES[P.wave].n+', harmonik='+P.K+'\nk,a_k,b_k\n0,'+WC.a0.toFixed(8)+',0\n';for(let k=1;k<=P.K;k++)o+=k+','+WC.a[k].toFixed(8)+','+WC.b[k].toFixed(8)+'\n';return o;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>save('fourier_katsayilari.csv',csv(),$('csvBtn'));
+$('pngBtn').onclick=()=>{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const g=c.getContext('2d');g.fillStyle=col.bg;g.fillRect(0,0,c.width,c.height);g.drawImage(cv,0,0);c.toBlob(b=>b&&save('fourier_epicember.png',b,$('pngBtn')),'image/png');};
+
+// ---------- validation ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+let AD=null;function drawConv(){const[g,W,H]=fit($('cA'));const Ns=[2,4,8,16,32,64,128,256];
+ if(!AD){const cs=coefAn(WAVES.kare,256),ct=coefAn(WAVES.ucgen,256);AD=Ns.map(N=>[N,rmsErr(WAVES.kare.f,cs,N,2048),rmsErr(WAVES.ucgen.f,ct,N,2048)]);}
+ const l=46,r=W-12,tp=10,b=H-30,X=n=>l+(r-l)*Math.log2(n/2)/7,y0=-5,y1=0,Y=v=>b-(b-tp)*(Math.log10(v)-y0)/(y1-y0);
+ g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='middle';for(let v=y0;v<=y1;v++){g.strokeStyle=col.grid;g.beginPath();g.moveTo(l,Y(10**v));g.lineTo(r,Y(10**v));g.stroke();g.fillText(v?'10'+['','⁻¹','⁻²','⁻³','⁻⁴','⁻⁵'][-v]:'1',l-6,Y(10**v));}
+ for(const[j,c,p]of[[1,col.acc,-0.5],[2,col.cA,-1.5]]){const a=AD[3][j]*16**(-p);g.strokeStyle=c;g.lineWidth=1.5;g.beginPath();g.moveTo(X(2),Y(a*2**p));g.lineTo(X(256),Y(a*256**p));g.stroke();
+  g.fillStyle=c;for(const d of AD){g.beginPath();g.arc(X(d[0]),Y(d[j]),4.5,0,TAU);g.fill();}}
+ g.font='600 13px Inter,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.fillStyle=col.acc;g.fillText('kare dalga',X(64),Y(AD[5][1])-8);g.fillStyle=col.cA;g.textBaseline='top';g.fillText('üçgen dalga',X(2)+6,Y(AD[1][2])+6);g.font='12px Inter,sans-serif';
+ g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';for(const n of Ns)g.fillText(n,X(n),b+6);g.fillText('harmonik sayısı N',(l+r)/2,b+17);}
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows),STATIC.tur);
+ b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,1)+' sn).';};
+
+// ---------- loop ----------
+const red=matchMedia('(prefers-reduced-motion: reduce)');
+function loop(ts){const dt=last?Math.min(0.1,(ts-last)/1000):0;last=ts;if(run&&!drawing&&!red.matches){t=(t+dt/P.per)%1;drawMain();drawXY();}requestAnimationFrame(loop);}
+function redrawAll(){colors();drawAll();drawW();drawB();drawConv();}
+const ro=new ResizeObserver(()=>{if(Z)drawAll();if(WC){drawW();drawB();}drawConv();});
+for(const id of['main','fS','fE','fX','fW','fB'])ro.observe($(id));ro.observe($('cA'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){if(d&&d.P)P=Object.assign(P,d.P);if(d&&d.custom){custom=d.custom;SH.custom={n:'Senin çizimin',M:512,pts:()=>custom,N:40};$('cuBtn').hidden=false;}
+ if(!SH[P.sh])P.sh='kalp';colors();const N=P.N;loadPreset(P.sh);P.N=Math.min(N,CO.length-1);ui();recurve();if(red.matches){t=0.999;P.full=true;ui();drawMain();}wset();drawConv();requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({P,custom}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

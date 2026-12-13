@@ -36,6 +36,7 @@ category: "App"
 | 01 | Physics | [Quantum tunnelling](/en/posts/bilim-lab-01-kuantum-tunelleme/) |
 | 02 | Geology | [Plate tectonics](/en/posts/bilim-lab-02-levha-tektonigi/) |
 | 03 | Chemistry | [Reaction kinetics and chemical equilibrium](/en/posts/bilim-lab-03-reaksiyon-kinetigi/) |
+| 04 | Mathematics | [Fourier series](/en/posts/bilim-lab-04-fourier-serileri/) |
 
 ### Before Bilim Lab
 

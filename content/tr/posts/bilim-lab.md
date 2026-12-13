@@ -36,6 +36,7 @@ category: "Uygulama"
 | 01 | Fizik | [Kuantum tünelleme](/posts/bilim-lab-01-kuantum-tunelleme/) |
 | 02 | Jeoloji | [Levha tektoniği](/posts/bilim-lab-02-levha-tektonigi/) |
 | 03 | Kimya | [Reaksiyon kinetiği ve kimyasal denge](/posts/bilim-lab-03-reaksiyon-kinetigi/) |
+| 04 | Matematik | [Fourier serileri](/posts/bilim-lab-04-fourier-serileri/) |
 
 ### Bilim Lab'den önce
 
