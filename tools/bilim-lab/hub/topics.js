@@ -78,5 +78,9 @@ const T=[
 [77, "Uzay havası", "Güneş rüzgârı ve kutup ışıkları", null],
 [78, "Toprak bilimi", "Toprak oluşumu ve yamaç erozyonu", null],
 [79, "Glasyoloji", "Buzul akışı ve buzulların çekilmesi", null],
-[80, "Botanik", "Fotosentez ve yaprağın gaz alışverişi", null]
+[80, "Botanik", "Fotosentez ve yaprağın gaz alışverişi", null],
+[81, "Jeomorfoloji", "Kumullar: barkhan ve kum denizleri", null],
+[82, "Atmosfer kimyası", "Kar tanesi büyümesi", null],
+[83, "Ekoloji", "Orman yangını yayılımı", null],
+[84, "Mağarabilim", "Damlataş ve sarkıt büyümesi", null]
 ];
