@@ -38,6 +38,7 @@ category: "App"
 | 03 | Chemistry | [Reaction kinetics and chemical equilibrium](/en/posts/bilim-lab-03-reaksiyon-kinetigi/) |
 | 04 | Mathematics | [Fourier series](/en/posts/bilim-lab-04-fourier-serileri/) |
 | 05 | Geology | [How volcanoes work](/en/posts/bilim-lab-05-volkanlar/) |
+| 06 | Climate | [Atmospheric circulation](/en/posts/bilim-lab-06-atmosfer-dolasimi/) |
 
 ### Before Bilim Lab
 

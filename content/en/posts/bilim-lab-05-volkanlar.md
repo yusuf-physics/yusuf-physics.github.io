@@ -37,7 +37,7 @@ Melt viscosity comes from the Giordano, Russell and Dingwell (2008) model using 
 - Dry basalt at 1200 °C gives $10^{1.9}$ Pa·s; nearly dry rhyolite at 800 °C gives $10^{10.1}$ Pa·s.
 - Water solubility is 3.9 and 5.9 wt% at 100 and 200 MPa, against about 4 and 6 wt% in experiments.
 - The fragmentation depth is 600 m from the stepped calculation and 615 m by bisection (step 15 m).
-- All six check scenarios give the expected eruption style: lava flow, Strombolian, fountain, two Plinian and a dome.
+- All five check scenarios give the expected eruption style: lava flow, Strombolian, fountain, Plinian and a dome.
 - For the estimated mass-flow range of Pinatubo 1991 the plume reaches 36–51 km; observed 35–40 km.
 
 ### Simplifications

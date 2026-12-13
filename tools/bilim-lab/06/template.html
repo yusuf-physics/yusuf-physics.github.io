@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 06 · İklim · Atmosfer dolaşımı</title>
+<meta name="claude:search" content="Etkileşimli atmosfer dolaşımı simülasyonu: dönen bir küre üzerinde alize, batı rüzgârları ve kutup doğuluları kuşakları ile enlem–yükseklik kesitinde Hadley, Ferrel ve kutup hücreleri canlı gösterilir. Gezegenin dönüş süresi, ekvator–kutup sıcaklık farkı, troposfer kalınlığı ve mevsim değiştirilir; Held–Hou ve Lindzen–Hou kuramıyla hücre genişliği, ITCZ ve subtropikal jet hesaplanır. Coriolis etkisi döner tabla ve eylemsizlik salınımıyla gösterilir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: an exact, quiet instrument with one live picture
+   IDEA heat drives air poleward, rotation stops it: the planet's wind belts and the cells behind them
+   PICTURE a turning globe streaked with easterly and westerly belts beside the latitude–height section of the cells
+   COLOUR Bilim Lab earth-and-climate blue as header field and marks; easterlies orange, westerlies blue, jets red
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: picture two thirds with readouts and controls in a ruled side column; phone: title, globe over section, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#0a7ea4,#075a75);--acc:light-dark(#0a7ea4,#5cc3e6);--red:light-dark(#c1121f,#ff6b6b);
+--cE:light-dark(#d9822b,#f0a85a);--cW:light-dark(#2b5fa8,#7fb3ea);--cJ:light-dark(#c1121f,#ff6b6b);--sea:light-dark(#dcecf3,#0f2230);--land:light-dark(#c9c3b4,#3a3a33);--air:light-dark(#f2f7fa,#121a22);
+--pot:light-dark(rgba(16,19,26,.10),rgba(230,233,239,.12));--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:68ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:12px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:clamp(380px,60vh,560px);border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.ov{position:absolute;top:10px;left:14px;font:600 13px/1.2 Inter,sans-serif;pointer-events:none;background:color-mix(in srgb,var(--bg) 80%,transparent);padding:4px 8px;border-radius:4px}
+.ov b{display:block;font-size:clamp(20px,2.6vw,28px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 14px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+.side{display:grid;gap:18px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big strong{font-size:34px;letter-spacing:-.02em}
+#status{font:14px/1.45 Inter,sans-serif;color:var(--mute);margin:0;min-height:2.9em}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:250px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 "Literata",serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.real{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:start}
+.real .fig{height:300px}
+#fV{border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.real,.cols{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#main{height:640px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:26px}.ov{display:none}table{font-size:13px}th,td{padding:6px 4px}}
+
+.cor{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+.cor .fig{height:300px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+@media(max-width:900px){.cor{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 06 · İklim</p>
+<h1>Atmosfer dolaşımı: rüzgârlar neden kuşak kuşak eser?</h1>
+<p class="lead">Ekvatorda ısınan hava yükselir, kutuplara doğru akar. Ama Dünya döndüğü için bu akış en fazla 25–30. enleme kadar gidebilir: orada batıya dönen hava çöker ve çölleri, alize rüzgârlarını, jet akımlarını doğurur. Gezegenin dönüş hızını, ekvator ile kutup arasındaki sıcaklık farkını ve mevsimi değiştir; hücrelerin nasıl daraldığını, genişlediğini ve çoğaldığını izle.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="fig" id="main">
+   <canvas id="cv" aria-label="Dünya üzerinde rüzgâr kuşakları ve atmosferin enlem–yükseklik kesitinde dolaşım hücreleri"></canvas>
+  </div>
+  <div class="leg"><span><i style="background:var(--cE)"></i>Doğulu rüzgâr (alizeler, kutup doğuluları)</span><span><i style="background:var(--cW)"></i>Batılı rüzgâr</span><span><i style="background:var(--cJ)"></i>Jet akımı</span></div>
+  <div class="bar">
+   <button class="pri" id="play">Duraklat</button>
+   <button id="reset">Dünya'ya dön</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <p class="sub" style="margin:4px 0 0">Senaryolar</p>
+  <div class="chips" id="chips" role="group" aria-label="Senaryolar"></div>
+  <p class="sub" id="pnote" style="margin:0"></p>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span>Hadley hücresinin sınırı</span><strong id="vH">–</strong></div>
+   <div><span>Hücre sayısı (yarıküre)</span><strong id="vN">–</strong></div>
+  </div>
+  <p id="status">–</p>
+  <div class="read">
+   <div><span>Yükselme kolu (ITCZ)</span><strong id="vI">–</strong></div>
+   <div><span>Subtropikal jet (kuram)</span><strong id="vJ">–</strong></div>
+   <div><span>Coriolis parametresi, 45°</span><strong id="vF">–</strong></div>
+   <div><span>Kış / yaz hücresi şiddeti</span><strong id="vR">–</strong></div>
+  </div>
+  <div class="ctl">
+   <label>Gün uzunluğu (dönüş süresi)<output id="oD"></output><input type="range" id="sD" min="-0.7" max="2.4" step="0.01"></label>
+   <label>Ekvator–kutup sıcaklık farkı<output id="oT"></output><input type="range" id="sT" min="30" max="160" step="5"></label>
+   <label>Dolaşım katmanının kalınlığı<output id="oZ"></output><input type="range" id="sZ" min="4" max="16" step="0.5"></label>
+   <label>Isınmanın en güçlü olduğu enlem<output id="oY"></output><input type="range" id="sY" min="-15" max="15" step="0.5"></label>
+   <label>Animasyon hızı<output id="oSp"></output><input type="range" id="sSp" min="0.25" max="3" step="0.25"></label>
+   <div class="tg"><label><input type="checkbox" id="cL" checked> Kıtalar</label><label><input type="checkbox" id="cR" checked> Küre dönsün</label></div>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub">Sıcaklık – enlem: ışınım dengesi θ<sub>E</sub> (kesikli) ve dolaşımın kurduğu θ<sub>M</sub>; taralı alanlar eşit</p><div class="fig" id="fA"><canvas id="cA"></canvas></div></div>
+ <div><p class="sub">Hadley hücresinin üstünde rüzgâr – enlem (açısal momentum korunumu)</p><div class="fig" id="fU"><canvas id="cU"></canvas></div></div>
+ <div><p class="sub">Hadley sınırı – gün uzunluğu (log) · gezegenlerin gün uzunlukları işaretli</p><div class="fig" id="fD"><canvas id="cD"></canvas></div></div>
+</div></section>
+
+<section class="band alt" id="coriolis"><div class="wrap">
+ <h2>Coriolis etkisi: dönen bir dünyada düz giden hava neden sapar?</h2>
+ <p>Sürtünmesiz bir döner tablada atılan bir pul uzaydan bakınca dümdüz gider; tablanın üstündeki gözlemci ise onu sağa kıvrılırken görür. Atmosfer ve okyanus da dönen bir tablanın üstündedir: kuzey yarıkürede hareket eden her şey sağa, güneyde sola sapar. Kendi hâline bırakılan bir hava ya da su kütlesi, f = 2Ω sin φ'nin belirlediği sürede bir çember çizer.</p>
+ <div class="cor">
+  <div>
+   <div class="fig" id="fK"><canvas id="cK" aria-label="Döner tablada pulun iki gözlemciden görünüşü"></canvas></div>
+   <div class="bar" style="margin-top:10px"><button id="throw" class="pri">Pulu fırlat</button>
+    <label class="sub" style="display:flex;gap:8px;align-items:center;margin:0">Tablanın dönüşü<input type="range" id="sK" min="0" max="1.2" step="0.05" style="width:140px"></label></div>
+  </div>
+  <div>
+   <div class="fig" id="fO"><canvas id="cO" aria-label="Eylemsizlik salınımında su kütlesinin izlediği yol"></canvas></div>
+   <div class="ctl" style="margin-top:10px">
+    <label>Enlem<output id="oLa"></output><input type="range" id="sLa" min="-85" max="85" step="1"></label>
+    <label>Başlangıç hızı<output id="oU"></output><input type="range" id="sU" min="1" max="20" step="0.5"></label>
+   </div>
+   <div class="read" style="margin-top:10px">
+    <div><span>Ölçülen periyot</span><strong id="vP">–</strong></div>
+    <div><span>Kuram 2π/f</span><strong id="vP0">–</strong></div>
+    <div><span>Çemberin yarıçapı</span><strong id="vRr">–</strong></div>
+    <div><span>Kuram U/f</span><strong id="vR0">–</strong></div>
+   </div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: ısı, dönüş ve açısal momentum</h2>
+  <p>Ekvator, kutuplardan çok daha fazla güneş enerjisi alır. Dönmeyen bir gezegende ekvatorda yükselen hava doğrudan kutba kadar gider ve geri döner: her yarıkürede tek bir hücre. Dünya'da bu hücre yolda bozulur, çünkü kutba doğru giden hava açısal momentumunu korur.</p>
+  <div class="eq">M = Ω a² cos²φ + u a cos φ = sabit  ⇒  u = Ω a sin²φ / cos φ</div>
+  <p>Ekvatorda durgun yükselen hava 30. enlemde yaklaşık 130 m/s'lik bir batı rüzgârı olurdu. Bu kadar güçlü bir rüzgâr kararsızdır; büyük girdaplar (siklonlar ve antisiklonlar) momentumu taşıyıp dağıtır. Held ve Hou (1980), sıcaklık dağılımının bu rüzgârla dengede olmasını ve hücrenin ısıyı yalnızca yeniden dağıtmasını (taralı alanların eşitliği) şart koşarak hücrenin genişliğini buldu:</p>
+  <div class="eq">φ<sub>H</sub> = √( 5 g H Δθ / (3 Ω² a² θ<sub>0</sub>) )</div>
+  <p>Hücre, dönüş hızıyla ters orantılı daralır, sıcaklık farkı ve katman kalınlığıyla karekök gibi genişler. Lindzen ve Hou (1988), ısınmanın en güçlü olduğu enlem ekvatordan birkaç derece kayınca yükselme kolunun çok daha fazla kaydığını ve kış yarıküresindeki hücrenin baskın olduğunu gösterdi. Bu yüzden yıllık ortalama Hadley dolaşımı aslında iki mevsimlik asimetrik dolaşımın ortalamasıdır.</p>
+  <h3>Coriolis kuvveti</h3>
+  <div class="eq">f = 2Ω sin φ,  a<sub>Coriolis</sub> = −f k × v</div>
+  <p>Kutuplarda en güçlü, ekvatorda sıfırdır. Bu yüzden tropik siklonlar ekvatorun hemen yakınında oluşamaz.</p>
+ </div>
+ <div>
+  <h3>Rüzgâr kuşakları</h3>
+  <ul>
+   <li><b>ITCZ (Intertropikal yakınsama zonu):</b> alizelerin buluştuğu, havanın yükseldiği yağmurlu kuşak. Mevsimle kuzeye ve güneye kayar; Hint muson yağmurları bu kaymanın en güçlü örneğidir.</li>
+   <li><b>Alizeler:</b> Hadley hücresinin yerdeki kolu ekvatora akarken Coriolis'le batıya döner: kuzeydoğu ve güneydoğu alizeleri. Yelkenli ticaret gemilerinin Atlantik'i geçtiği yol.</li>
+   <li><b>Subtropikal yüksek basınç:</b> Hadley hücresinin çöktüğü 25–35. enlemler. Çöken hava ısınır ve kurur: Sahra, Arabistan ve Avustralya çölleri bu kuşaktadır.</li>
+   <li><b>Batı rüzgârları ve kutup cephesi:</b> 35–60. enlemler arasında Ferrel hücresi; siklonlar, cepheler ve kutup cephesi jet akımı bu kuşaktadır.</li>
+   <li><b>Kutup doğuluları:</b> kutuplarda çöken soğuk hava güneye akarken batıya döner.</li>
+  </ul>
+  <h3>Türkiye'nin iklimi</h3>
+  <p>Türkiye 36–42. enlemlerde, subtropikal yüksek basınç ile batı rüzgârları kuşağının sınırındadır. Yazın Hadley hücresi kuzeye kayar ve Azor yüksek basıncının etkisi bölgeye uzanır: çöken, kuru hava Akdeniz yazlarını sıcak ve kurak yapar. Kışın kuşaklar güneye iner; batı rüzgârlarının taşıdığı siklonlar Akdeniz üzerinden geçerek yağışı getirir. Akdeniz ikliminin "kışın yağışlı, yazın kurak" olması bu mevsimlik kaymadan kaynaklanır.</p>
+  <h3>Değişen iklim</h3>
+  <p>Gözlemler ve iklim modelleri, son on yıllarda tropik kuşağın kutuplara doğru genişlediğini gösteriyor. Held–Hou formülünde ısınan bir troposferin kalınlaşması (H artışı) da hücreyi genişletir. Kurak subtropikal kuşağın kuzeye kayması, Akdeniz havzası için kuraklık riskini artıran etkenlerden biridir.</p>
+ </div>
+</div></section>
+
+<section class="band alt" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Hadley hücresi:</b> Lindzen–Hou (1988) eksen-simetrik modelinin küçük açı (y = sin φ ≈ φ) sürümü. Işınım dengesi sıcaklığı θ<sub>E</sub> = θ<sub>0</sub>[1 + (Δθ/θ<sub>0</sub>)/3 · (1 − 3(y − y<sub>0</sub>)²)], θ<sub>0</sub> = 300 K. Hücrenin üstünde açısal momentum korunur: u = Ωa(y² − y<sub>1</sub>²). Gradyan rüzgârı dengesi θ<sub>M</sub> = θ<sub>1</sub> − (θ<sub>0</sub>Ω²a²/2gH)(y² − y<sub>1</sub>²)² verir. Bilinmeyenler (y<sub>1</sub>, iki kenar, θ<sub>1</sub>), kenarlarda θ<sub>M</sub> = θ<sub>E</sub> sürekliliği ve her hücrede ∫(θ<sub>E</sub> − θ<sub>M</sub>)dy = 0 koşuluyla bulunur. Her kenar için ikiye bölme yöntemi, y<sub>1</sub> için ise iki hücrenin θ<sub>1</sub> değerlerini eşitleyen ikinci bir ikiye bölme kullanılır. y<sub>0</sub> = 0'da sonuç Held–Hou formülüne indirgenir.</p>
+   <p><b>Hücre şiddeti:</b> Held–Hou modelinde düşey hız θ<sub>E</sub> − θ<sub>M</sub> ile orantılıdır; akım fonksiyonu bunun enlem boyunca integralidir ve göreli birimle gösterilir.</p>
+   <p><b>Diğer hücreler:</b> Ferrel ve kutup hücreleri eksen-simetrik modelde yoktur; girdaplarla sürülür. Sayıları ve genişlikleri Rhines ölçeğiyle tahmin edilir: L = π√(2U/β), U = 10 m/s, β = 2Ω cos 45°/a. Dünya'da bu, Hadley'in kutup tarafında iki kuşak verir.</p>
+   <p><b>Coriolis:</b> Döner tabla, Coriolis ve merkezkaç terimleriyle dönen çerçevede RK4 ile çözülür. Eylemsizlik salınımında hava kütlesi, küre üzerinde sürtünmesiz hareket denklemleriyle (du/dt = (f + u tan φ/a)v, dv/dt = −(f + u tan φ/a)u) 60 saniyelik adımlarla izlenir.</p>
+   <p><b>Basitleştirmeler:</b> Küçük açı yaklaşımı, ısınma kayması ±15°'yi aşınca ve çok yavaş dönüşte geçerliliğini yitirir. Bu durumlarda simetrik çözüm kullanılır ve hücre kenarı 90°'de kesilir. Nem, bulutlar, kara–deniz farkı ve dağlar yok. Kuramın jet hızı gözlenenin yaklaşık iki katıdır, çünkü momentumu dağıtan girdaplar modelde yoktur. Küredeki rüzgâr kuşakları kuramdan çizilen şematik bir gösterimdir, ölçülmüş rüzgâr değildir.</p>
+  </div>
+  <div>
+   <p><b>Kaynaklar:</b> Held I. M., Hou A. Y. (1980) J. Atmos. Sci. 37, 515–533; Lindzen R. S., Hou A. Y. (1988) J. Atmos. Sci. 45, 2416–2427; Rhines P. B. (1975) J. Fluid Mech. 69; Gustafson T., Kullenberg B. (1936), Baltık Denizi'nde 1933 eylemsizlik akıntıları ölçümü; kara sınırları Natural Earth.</p>
+   <p><b>Gezegenler:</b> grafikteki gün uzunlukları yıldıza göre dönüş süreleridir (Jüpiter 9,9 saat, Mars 24,6 saat, Titan 15,9 gün, Venüs 243 gün). Eğri yalnızca dönüş süresini değiştirir; gezegenin büyüklüğü, atmosferi ve sıcaklık farkı Dünya'nınki gibi alınmıştır.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin.</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+</div></section>
+
+<section class="band" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. Gün uzunluğunu 1 günden 4 güne çıkar. Hadley hücresi kaç kat genişliyor?</summary><p>Yaklaşık 4 kat: Held–Hou formülünde sınır 1/Ω ile orantılıdır. Dünya için 26°'den 90°'ye dayanır, yani hücre kutba kadar uzanır. Çok yavaş dönen Venüs'te Hadley hücreleri gerçekten de çok geniştir.</p></details>
+  <details><summary>2. "Hızlı dönen gezegen" senaryosunda kaç rüzgâr kuşağı var? Jüpiter'le karşılaştır.</summary><p>6 saatlik günde Hadley hücresi 6–7°'ye daralır ve kutup tarafında beş ayrı kuşak oluşur. Jüpiter hem çok hızlı döner hem çok büyüktür; yüzeyindeki renkli bantlar ve birbirine ters esen onlarca jet, aynı Rhines ölçeği fikriyle açıklanır.</p></details>
+  <details><summary>3. Isınmanın en güçlü olduğu enlemi 0°'den 6° K'ye kaydır. ITCZ ne kadar kayıyor?</summary><p>Yaklaşık 21° K'ye. Küçük bir ısınma kayması, yükselme kolunu üç kattan fazla kaydırır ve güney (kış) yarıküresindeki hücre ekvatoru aşıp çok güçlenir. Yaz musonları, ITCZ'nin bu büyük mevsimlik kaymasıyla ilgilidir.</p></details>
+  <details><summary>4. Dolaşım katmanını 8 km'den 9 km'ye kalınlaştır. Hadley sınırı ne kadar kayıyor?</summary><p>Yaklaşık 1,6° kutba doğru (√(9/8) ≈ 1,06 kat). Isınan iklimde troposferin kalınlaşması, kurak subtropik kuşağın Akdeniz gibi bölgelere doğru kaymasının mekanizmalarından biridir.</p></details>
+  <details><summary>5. Eylemsizlik salınımında enlemi 57°'ye getir. Periyot kaç saat? Baltık Denizi ölçümüyle karşılaştır.</summary><p>Yaklaşık 14,3 saat (12 saat / sin 57°). 1933'te Baltık Denizi'nde ölçülen akıntılar yaklaşık 14 saatlik periyotla dönüyordu: bu, okyanusta eylemsizlik salınımlarının ilk açık gözlemlerinden biridir.</p></details>
+ </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/BMqWbUW4LV26jetUbywnYQ"><b>Kütleçekim Laboratuvarı</b><small>Dönen sistemlerde açısal momentum korunumu: yörüngeler ve hava kütleleri aynı yasaya uyar.</small></a>
+  <a href="https://claude.ai/artifact/AsSUMP48und16oUAaB4igy"><b>Bilim Lab 05 · Volkanlar</b><small>Pinatubo'nun stratosfere taşıdığı aerosoller, rüzgârlarla birkaç haftada tüm Dünya'ya yayıldı.</small></a>
+  <span class="soon"><b>Sera etkisi ve enerji dengesi</b><small>Bilim Lab 20 · ekvator–kutup ısınma farkının kaynağı, yakında</small></span>
+  <span class="soon"><b>Okyanus akıntıları ve gelgitler</b><small>Bilim Lab 26 · rüzgârla sürülen akıntılar, yakında</small></span>
+  <span class="soon"><b>Hava cepheleri ve kasırgalar</b><small>Bilim Lab 35 · kutup cephesi ve siklonlar, yakında</small></span>
+  <span class="soon"><b>Biyomlar ve iklim tipleri</b><small>Bilim Lab 49 · çöller ve yağmur ormanları, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 06 / İklim. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. Kara: Natural Earth (kamu malı). <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const STATIC=__STATIC__;
+const tr=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
+const PR={
+ dunya:{n:'Dünya (yıllık ortalama)',ld:0,dT:100,Hk:8,y0:0,note:'Held–Hou modelinin Dünya için klasik değerleri: ekvator–kutup ışınım dengesi farkı 100 K, dolaşım katmanı 8 km.'},
+ yaz:{n:'Kuzey yarıküre yazı',ld:0,dT:100,Hk:8,y0:6,note:'Isınma maksimumu 6° K: yükselme kolu kuzeye kayar, güney yarıküredeki kış hücresi ekvatoru aşar ve baskın olur.'},
+ kis:{n:'Kuzey yarıküre kışı',ld:0,dT:100,Hk:8,y0:-6,note:'Isınma maksimumu 6° G: bu kez kuzeydeki kış hücresi baskın; Akdeniz kışın batı rüzgârlarının etkisine girer.'},
+ yavas:{n:'Yavaş dönen (Venüs gibi)',ld:Math.log10(243),dT:100,Hk:8,y0:0,note:'243 günlük dönüş: açısal momentum sınırı kalkar, Hadley hücresi kutba kadar uzanır.'},
+ hizli:{n:'Hızlı dönen (6 saatlik gün)',ld:Math.log10(0.25),dT:100,Hk:8,y0:0,note:'Dört kat hızlı dönüş: Hadley hücresi daralır, kutup tarafında çok sayıda rüzgâr kuşağı oluşur (Jüpiter’in bantları gibi).'},
+ sicak:{n:'Isınan iklim',ld:0,dT:90,Hk:9,y0:0,note:'Daha kalın troposfer ve biraz azalan sıcaklık farkı: hücre genişler, kurak kuşak kutba doğru kayar.'}};
+let P=Object.assign({pre:'dunya',sp:1,land:true,spin:true},PR.dunya);
+let S=null,run=true,last=0,rot=0,parts=[],cells=[],MAP=null,dl=null,warn='';
+const hot=window.claude?.hot;
+let col={};function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','cE','cW','cJ','sea','land','air','panel'])col[k]=rs('--'+k);el.remove();}
+function fit(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);g.font='12px Inter,sans-serif';return[g,r.width,r.height];}
+const alpha=(c,a)=>c.replace(/^rgb\(([^)]+)\)$/,'rgba($1,'+a+')');
+const Om=()=>OM_E/10**P.ld,par=()=>({Om:Om(),H:P.Hk*1000,DH:P.dT/300,y0:P.y0*DEG,th0:300});
+const latS=d=>Math.abs(d)<0.05?'ekvator':tr(Math.abs(d),1)+'° '+(d>=0?'K':'G');
+
+// ---------- model ----------
+function compute(){const p=par();let sol=Math.abs(P.y0)>0.01?lindzenHou(p):null;warn='';
+ if(!sol){const h=hhAnalytic(p).yH;if(Math.abs(P.y0)>0.01)warn='Küçük açı yaklaşımı bu ayarlarda mevsimsel çözüm vermiyor; simetrik çözüm gösteriliyor.';sol={y1:0,yw:-h,ys:h,th1:thE(Object.assign({},p,{y0:0}),h)+p.th0*p.Om**2*A_E**2/(2*G0*p.H)*h**4,res:0,sym:true};if(Math.abs(P.y0)>0.01)p.y0=0;}
+ S={p,sol,cap:Math.min(Math.PI/2,-sol.yw)<-sol.yw||sol.ys>Math.PI/2};
+ // cells: list of [lat0, lat1, dir(+1 thermally direct rising at equatorward side), kind, strength]
+ const yN=Math.min(90,sol.ys/DEG),yS=Math.max(-90,sol.yw/DEG),y1=sol.y1/DEG;
+ const N=60;let mw=0,ms=0;for(let i=0;i<N;i++){mw=Math.max(mw,Math.abs(psi(p,sol,sol.yw+(sol.y1-sol.yw)*(i+0.5)/N)));ms=Math.max(ms,Math.abs(psi(p,sol,sol.y1+(sol.ys-sol.y1)*(i+0.5)/N)));}
+ const mx=Math.max(mw,ms)||1;S.ratio=sol.sym?1:Math.max(mw,ms)/Math.max(1e-30,Math.min(mw,ms));S.winterSouth=mw>=ms;
+ cells=[{a:y1,b:yN,k:'H',s:ms/mx,up:'a'},{a:yS,b:y1,k:'H',s:mw/mx,up:'b'}];
+ const bN=cellBands(yN,p.Om),bS=cellBands(-yS,p.Om);
+ bN.forEach((b,i)=>cells.push({a:b[0],b:b[1],k:i===bN.length-1&&bN.length>1?'P':'F',s:0.35,up:i%2?'a':'b',i}));
+ bS.forEach((b,i)=>cells.push({a:-b[1],b:-b[0],k:i===bS.length-1&&bS.length>1?'P':'F',s:0.35,up:i%2?'b':'a',i}));
+ readouts();drawTheta();drawU();drawDay();}
+// surface wind at latitude (deg): [u (east +), v (north +)] in relative units
+function wind(lat){for(const c of cells){if(lat>=c.a&&lat<=c.b){const x=(lat-c.a)/(c.b-c.a),s=Math.sin(Math.PI*x);
+  // surface flow goes toward the rising side; Coriolis turns it right in the north, left in the south
+  const v=(c.up==='a'?-1:1)*s*0.6,u=(lat>=0?1:-1)*v*1.4*Math.min(1,Math.abs(Math.sin(lat*DEG))*4+0.15);return[u,v];}}return[0,0];}
+function readouts(){const s=S.sol,yN=s.ys/DEG,yS=s.yw/DEG;$('vH').style.fontSize=Math.abs(P.y0)>0.01&&!warn?'24px':'';$('vH').textContent=Math.abs(yN+yS)<0.05&&!warn&&Math.abs(P.y0)<0.01?(yN>=90?'kutba kadar':tr(yN,1)+'°'):(yS<=-90?'90°':tr(-yS,0)+'°G')+' – '+(yN>=90?'90°':tr(yN,0)+'°K');
+ $('vN').textContent=String(1+cellBands(Math.min(90,yN),S.p.Om).length);
+ $('vI').textContent=latS(s.y1/DEG);const ue=uM(S.p.Om,Math.min(Math.PI/2*0.999,s.ys),s.y1);$('vJ').textContent=s.ys>=Math.PI/2?'–':Math.round(ue)+' m/s';
+ $('vF').textContent=tr(2*S.p.Om*Math.sin(45*DEG)*1e4,2)+'×10⁻⁴ s⁻¹';$('vR').textContent=s.sym||Math.abs(P.y0)<0.01?'eşit':tr(S.ratio,0)+' kat';
+ const st=warn||(yN>=89?'Dönüş çok yavaş: kutba giden hava açısal momentum yüzünden hızlanmıyor, tek bir hücre ekvatordan kutba uzanıyor.':
+  cells.length>6?'Hızlı dönüş Hadley hücresini daraltıyor; Coriolis etkisi kutup tarafında çok sayıda dar rüzgâr kuşağı oluşturuyor.':
+  Math.abs(P.y0)>0.01?'Isınma maksimumu ekvatordan kayınca yükselme kolu çok daha fazla kayıyor ve kış yarıküresindeki hücre ekvatoru aşarak baskın oluyor.':
+  'Üç hücreli Dünya düzeni: Hadley hücresi subtropiklerde çöküyor, onun kutup tarafında Ferrel ve kutup hücreleri var.');$('status').textContent=st;}
+function ui(){$('sD').value=P.ld;const d=10**P.ld;$('oD').textContent=d<1?tr(d*24,1)+' saat':d<10?tr(d,2)+' gün':Math.round(d)+' gün';
+ $('sT').value=P.dT;$('oT').textContent=P.dT+' K';$('sZ').value=P.Hk;$('oZ').textContent=tr(P.Hk,1)+' km';$('sY').value=P.y0;$('oY').textContent=P.y0===0?'ekvator':latS(P.y0);
+ $('sSp').value=P.sp;$('oSp').textContent=tr(P.sp,2).replace(/,?0+$/,'')+'×';$('cL').checked=P.land;$('cR').checked=P.spin;
+ for(const b of $('chips').children)b.setAttribute('aria-pressed',b.dataset.k===P.pre);$('pnote').textContent=P.pre?PR[P.pre].note:'Kendi ayarların.';$('play').textContent=run?'Duraklat':'Oynat';}
+function load(k){Object.assign(P,PR[k],{pre:k});ui();compute();}
+
+// ---------- main picture: globe + meridional section ----------
+const cv=$('cv');let LAY=null;
+function layout(W,H){const side=W>=640;if(side){const gw=Math.min(W*0.42,H-30);return{side,g:{cx:gw/2+14,cy:H/2,r:gw/2-6},m:{l:W*0.46+30,r:W-14,t:H*0.3,b:H*0.7}};}
+ const gr=Math.min(W/2-20,H*0.27);return{side,g:{cx:W/2,cy:gr+14,r:gr},m:{l:30,r:W-14,t:2*gr+80,b:Math.min(H-40,2*gr+80+(W-44)*0.45)}};}
+const TILT=18*DEG;
+function proj(lat,lon,G){const cl=Math.cos(lat),x=cl*Math.sin(lon),y=Math.sin(lat),z=cl*Math.cos(lon);const y2=y*Math.cos(TILT)-z*Math.sin(TILT),z2=y*Math.sin(TILT)+z*Math.cos(TILT);return[G.cx+G.r*x,G.cy-G.r*y2,z2];}
+function drawGlobe(g,G){g.save();let gr=g.createRadialGradient(G.cx-G.r*0.35,G.cy-G.r*0.35,G.r*0.1,G.cx,G.cy,G.r);gr.addColorStop(0,col.air);gr.addColorStop(1,col.sea);
+ g.fillStyle=gr;g.beginPath();g.arc(G.cx,G.cy,G.r,0,TAU);g.fill();g.clip();
+ // belts
+ for(const c of cells){for(let la=c.a;la<c.b;la+=1){const w=wind(la+0.5),cc=w[0]<0?col.cE:col.cW;g.strokeStyle=alpha(cc,0.08+0.14*Math.min(1,Math.abs(w[0])*1.5));g.lineWidth=G.r*DEG*1.8;g.beginPath();let st=false;
+  for(let lo=-180;lo<=180;lo+=6){const q=proj((la+0.5)*DEG,lo*DEG-rot,G);if(q[2]<0){st=false;continue;}st?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);st=true;}g.stroke();}}
+ if(P.land&&MAP){g.fillStyle=alpha(col.land,0.85);for(const p of MAP.land){let vis=0;const pts=p.map(q=>{const r=proj(q[1]*DEG,q[0]*DEG-rot,G);if(r[2]>0)vis++;return r;});if(vis<p.length*0.6)continue;
+  g.beginPath();pts.forEach((r,i)=>i?g.lineTo(r[0],r[1]):g.moveTo(r[0],r[1]));g.closePath();g.fill();}}
+ // graticule
+ g.strokeStyle=alpha(col.ink,0.12);g.lineWidth=1;for(const la of[-60,-30,0,30,60]){g.beginPath();let st=false;for(let lo=-180;lo<=180;lo+=5){const q=proj(la*DEG,lo*DEG,G);if(q[2]<0){st=false;continue;}st?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);st=true;}g.stroke();}
+ // jets on globe at cell boundaries in the upper air (drawn as red bands)
+ const jets=jetLats();g.strokeStyle=alpha(col.cJ,0.8);g.lineWidth=2.5;g.setLineDash([10,6]);for(const la of jets){g.beginPath();let st=false;for(let lo=-180;lo<=180;lo+=4){const q=proj(la*DEG,lo*DEG-rot*1.6,G);if(q[2]<0){st=false;continue;}st?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);st=true;}g.stroke();}g.setLineDash([]);
+ // wind particles
+ for(const p of parts){const q=proj(p.la*DEG,p.lo*DEG-rot,G);if(q[2]<0.05)continue;const w=wind(p.la),q2=proj((p.la+w[1]*2.4)*DEG,(p.lo+w[0]*2.4/Math.max(0.2,Math.cos(p.la*DEG)))*DEG-rot,G);
+  g.strokeStyle=w[0]<0?col.cE:col.cW;g.lineWidth=1.6;g.globalAlpha=Math.min(1,q[2]*1.4)*p.l;g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(q2[0],q2[1]);g.stroke();}
+ g.globalAlpha=1;g.restore();g.strokeStyle=col.rule;g.lineWidth=1;g.beginPath();g.arc(G.cx,G.cy,G.r,0,TAU);g.stroke();}
+function jetLats(){const j=[];if(S.sol.ys<Math.PI/2*0.99)j.push(S.sol.ys/DEG);if(S.sol.yw>-Math.PI/2*0.99)j.push(S.sol.yw/DEG);
+ for(const c of cells)if(c.k!=='H'&&c.up===(c.a>=0?'b':'a')&&Math.abs(c.a>=0?c.b:c.a)<89)j.push(c.a>=0?c.b:c.a);return j;}
+function drawSection(g,M){const X=la=>M.l+(M.r-M.l)*(la+90)/180,Y=h=>M.b-(M.b-M.t)*h;
+ let gr=g.createLinearGradient(0,M.t,0,M.b);gr.addColorStop(0,col.air);gr.addColorStop(1,col.sea);g.fillStyle=gr;g.fillRect(M.l,M.t,M.r-M.l,M.b-M.t);
+ g.fillStyle=col.land;g.fillRect(M.l,M.b,M.r-M.l,5);
+ // cell loops
+ for(const c of cells){const x0=X(c.a),x1=X(c.b),cx=(x0+x1)/2,rx=(x1-x0)/2-3,ry=(M.b-M.t)/2-8,cy=(M.t+M.b)/2;if(rx<2)continue;
+  g.strokeStyle=alpha(c.k==='H'?col.acc:col.mute,0.35+0.5*c.s);g.lineWidth=1+2.5*c.s;g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,TAU);g.stroke();
+  const n=Math.max(2,Math.round(rx/12));for(let i=0;i<n;i++){let a=(i/n)*TAU+(c.ph||0);const x=cx+rx*Math.cos(a),y=cy+ry*Math.sin(a);g.fillStyle=c.k==='H'?col.acc:col.mute;g.beginPath();g.arc(x,y,2.2+c.s,0,TAU);g.fill();}
+  g.fillStyle=col.ink;g.font='600 13px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';if(rx>20)g.fillText(c.k==='H'?'Hadley':c.k==='P'?'Kutup':'Ferrel',cx,cy);}
+ // ITCZ, jets
+ g.strokeStyle=alpha(col.ink,0.5);g.setLineDash([4,4]);g.beginPath();g.moveTo(X(S.sol.y1/DEG),M.t);g.lineTo(X(S.sol.y1/DEG),M.b);g.stroke();g.setLineDash([]);
+ for(const la of jetLats()){const x=X(la),y=M.t+8;g.fillStyle=col.cJ;g.beginPath();g.arc(x,y,6,0,TAU);g.fill();g.fillStyle=col.bg;g.beginPath();g.arc(x,y,2,0,TAU);g.fill();}
+ g.font='12px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';for(const la of[-90,-60,-30,0,30,60,90])g.fillText(la===0?'0°':Math.abs(la)+'°'+(la>0?'K':'G'),X(la),M.b+8);
+ g.fillStyle=col.ink;g.textBaseline='bottom';g.font='600 13px Inter,sans-serif';g.fillText('ITCZ',X(S.sol.y1/DEG),M.t-4);
+ g.textAlign='left';g.font='12px Inter,sans-serif';g.fillStyle=col.mute;g.fillText('enlem–yükseklik kesiti · ● jet akımı',M.l,M.t-20);}
+function drawMain(){const[g,W,H]=fit(cv);if(!S)return;LAY=layout(W,H);drawGlobe(g,LAY.g);drawSection(g,LAY.m);}
+function step(dt){if(P.spin)rot+=dt*0.15;for(const c of cells)c.ph=(c.ph||0)+dt*(0.25+0.9*c.s)*(c.up==='a'?1:-1);
+ while(parts.length<700)parts.push({la:Math.asin(2*Math.random()-1)/DEG,lo:Math.random()*360-180,l:0});
+ for(const p of parts){const w=wind(p.la);p.la+=w[1]*dt*4;p.lo+=w[0]*dt*4/Math.max(0.2,Math.cos(p.la*DEG));p.l=Math.min(1,p.l+dt*0.8);if(Math.random()<dt*0.12||Math.abs(p.la)>88){p.la=Math.asin(2*Math.random()-1)/DEG;p.lo=Math.random()*360-180;p.l=0;}}}
+
+// ---------- charts ----------
+function axesY(g,l,r,t,b,ticks,fmt,Y){g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='middle';for(const v of ticks){g.strokeStyle=col.grid;g.beginPath();g.moveTo(l,Y(v));g.lineTo(r,Y(v));g.stroke();g.fillText(fmt(v),l-5,Y(v));}}
+function latAxis(g,l,r,b,X){g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';for(const la of[-60,-30,0,30,60])g.fillText(la===0?'0°':Math.abs(la)+'°'+(la>0?'K':'G'),X(la),b+5);}
+function drawTheta(){const[g,W,H]=fit($('cA'));const p=S.p,s=S.sol,l=44,r=W-10,t=10,b=H-24,X=la=>l+(r-l)*(la+70)/140;
+ let mn=1e9,mx=-1e9;for(let la=-70;la<=70;la++){const v=thE(p,la*DEG);mn=Math.min(mn,v);mx=Math.max(mx,v);}mn-=5;mx+=5;const Y=v=>b-(b-t)*(v-mn)/(mx-mn);
+ axesY(g,l,r,t,b,Array.from({length:8},(_,i)=>Math.ceil(mn/40)*40+40*i).filter(v=>v<mx),v=>v+' K',Y);latAxis(g,l,r,b,X);
+ const a=Math.max(-70,s.yw/DEG),z=Math.min(70,s.ys/DEG);
+ for(const[c0,c1]of[[a,s.y1/DEG],[s.y1/DEG,z]]){g.beginPath();for(let la=c0;la<=c1;la+=0.25)g.lineTo(X(la),Y(thM(p,la*DEG,s.y1,s.th1)));for(let la=c1;la>=c0;la-=0.25)g.lineTo(X(la),Y(thE(p,la*DEG)));g.closePath();g.fillStyle=alpha(col.acc,0.18);g.fill();}
+ g.strokeStyle=col.ink;g.setLineDash([5,4]);g.lineWidth=1.5;g.beginPath();for(let la=-70;la<=70;la++){const v=Y(thE(p,la*DEG));la>-70?g.lineTo(X(la),v):g.moveTo(X(la),v);}g.stroke();g.setLineDash([]);
+ g.strokeStyle=col.acc;g.lineWidth=2.4;g.beginPath();for(let la=a;la<=z;la+=0.25){const v=Y(thM(p,la*DEG,s.y1,s.th1));la>a?g.lineTo(X(la),v):g.moveTo(X(la),v);}g.stroke();g.lineWidth=1;}
+function drawU(){const[g,W,H]=fit($('cU'));const s=S.sol,l=44,r=W-10,t=10,b=H-24,X=la=>l+(r-l)*(la+70)/140,um=200,Y=v=>b-(b-t)*(v+40)/(um+40);
+ axesY(g,l,r,t,b,[0,50,100,150,200],v=>v+' m/s',Y);latAxis(g,l,r,b,X);const a=Math.max(-70,s.yw/DEG),z=Math.min(70,s.ys/DEG);
+ g.strokeStyle=col.acc;g.lineWidth=2.4;g.beginPath();for(let la=a;la<=z;la+=0.5){const v=Y(Math.min(um+40,uM(S.p.Om,la*DEG,s.y1)));la>a?g.lineTo(X(la),v):g.moveTo(X(la),v);}g.stroke();g.lineWidth=1;
+ g.fillStyle=alpha(col.cJ,0.2);g.fillRect(X(-70),Y(50),X(70)-X(-70),Y(30)-Y(50));g.fillStyle=col.cJ;g.textAlign='left';g.textBaseline='bottom';g.fillText('gözlenen subtropikal jet ~30–50 m/s',X(-68),Y(50)-2);}
+function drawDay(){const[g,W,H]=fit($('cD'));const l=40,r=W-12,t=10,b=H-24,x0=-0.7,x1=2.5,X=v=>l+(r-l)*(v-x0)/(x1-x0),Y=v=>b-(b-t)*v/90;
+ axesY(g,l,r,t,b,[0,30,60,90],v=>v+'°',Y);const p=par();
+ g.strokeStyle=col.acc;g.lineWidth=2.2;g.beginPath();for(let v=x0;v<=x1;v+=0.02){const h=Math.min(90,hhAnalytic(Object.assign({},p,{Om:OM_E/10**v})).yH/DEG);v>x0?g.lineTo(X(v),Y(h)):g.moveTo(X(v),Y(h));}g.stroke();g.lineWidth=1;
+ for(const[n,d]of[['Jüpiter',0.41],['Dünya',1],['Mars',1.03],['Titan',15.9],['Venüs',243]]){const v=Math.log10(d);g.strokeStyle=col.grid;g.beginPath();g.moveTo(X(v),t);g.lineTo(X(v),b);g.stroke();
+  g.save();g.translate(X(v)+4,b-4);g.rotate(-Math.PI/2);g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='top';g.fillText(n==='Mars'?'':n+(n==='Dünya'?', Mars':''),0,0);g.restore();}
+ const h=Math.min(90,hhAnalytic(p).yH/DEG);g.fillStyle=col.cJ;g.beginPath();g.arc(X(P.ld),Y(h),5,0,TAU);g.fill();
+ g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';for(const[v,s]of[[-0.5,'8 sa'],[0,'1 gün'],[1,'10 gün'],[2,'100 gün']])g.fillText(s,X(v),b+5);}
+
+// ---------- Coriolis: turntable ----------
+let K={om:0.6,trail:[],t:0,on:false};
+function drawK(){const[g,W,H]=fit($('cK'));const R=Math.min(W/4-14,H/2-34),C=[[W/4,H/2+10,'Uzaydan bakan'],[3*W/4,H/2+10,'Tablanın üstündeki gözlemci']];
+ C.forEach(([cx,cy,lab],k)=>{const ang=k===0?K.om*K.t:0;g.fillStyle=col.panel;g.strokeStyle=col.rule;g.beginPath();g.arc(cx,cy,R,0,TAU);g.fill();g.stroke();
+  g.strokeStyle=alpha(col.ink,0.25);for(let i=0;i<4;i++){const a=ang+i*Math.PI/2;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+R*Math.cos(a),cy-R*Math.sin(a));g.stroke();}
+  g.fillStyle=col.ink;g.font='600 13px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';g.fillText(lab,cx,8);g.font='12px Inter,sans-serif';
+  const pts=K.trail.map(q=>{const t=q.t;let x=q.x,y=q.y;if(k===1){const c=Math.cos(-K.om*t),s=Math.sin(-K.om*t);[x,y]=[x*c-y*s,x*s+y*c];}return[cx+x*R,cy-y*R];});
+  g.strokeStyle=col.cJ;g.lineWidth=2.2;g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();g.lineWidth=1;
+  if(pts.length){const q=pts[pts.length-1];g.fillStyle=col.ink;g.beginPath();g.arc(q[0],q[1],5,0,TAU);g.fill();}
+  // launcher mark (rotates with table in the space view)
+  const la=k===0?ang:0;g.fillStyle=col.acc;g.beginPath();g.arc(cx+R*Math.cos(Math.PI+la),cy-R*Math.sin(Math.PI+la),5,0,TAU);g.fill();});
+ g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='bottom';g.fillText(K.om>0?'tabla saat yönünün tersine dönüyor (kuzey yarıküre gibi)':'tabla durgun',W/2,H-4);}
+function stepK(dt){if(!K.on)return;K.t+=dt;const x=-1+0.55*K.t,y=0;if(x>1){K.on=false;return;}K.trail.push({x,y,t:K.t});}
+$('throw').onclick=()=>{K.trail=[{x:-1,y:0,t:0}];K.t=0;K.on=true;};
+$('sK').oninput=e=>{K.om=+e.target.value;drawK();};
+// ---------- Coriolis: inertial oscillation on the sphere ----------
+let IO={lat:45,U:10,res:null};
+function computeIO(){const fco=2*OM_E*Math.sin(Math.abs(IO.lat)*DEG),T0=TAU/fco;const r=inertial(IO.lat,IO.U,OM_E,Math.min(4*T0,6*86400));IO.res=r;IO.T0=T0;
+ const per=r.cross.length>=3?r.cross[2]-r.cross[1]:null;$('vP').textContent=per?tr(per/3600,2)+' saat':'–';$('vP0').textContent=tr(T0/3600,2)+' saat';
+ let mn=1e9,mx=-1e9;for(const q of r.path){mn=Math.min(mn,q[1]);mx=Math.max(mx,q[1]);}$('vRr').textContent=tr((mx-mn)/2*A_E/1000,1)+' km';$('vR0').textContent=tr(IO.U/fco/1000,1)+' km';
+ $('oLa').textContent=latS(IO.lat);$('oU').textContent=tr(IO.U,1)+' m/s';$('sLa').value=IO.lat;$('sU').value=IO.U;drawIO();}
+let ioT=0;function drawIO(){const[g,W,H]=fit($('cO'));const r=IO.res;if(!r)return;const la0=IO.lat*DEG,pts=r.path.map(q=>[(q[2])*A_E*Math.cos(la0)/1000,(q[1]-la0)*A_E/1000]);
+ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of pts){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);}
+ const s=Math.min((W-60)/Math.max(1,x1-x0),(H-60)/Math.max(1,y1-y0)),cx=W/2-s*(x0+x1)/2,cy=H/2+s*(y0+y1)/2;
+ g.strokeStyle=col.grid;g.strokeRect(20,20,W-40,H-40);const n=Math.max(2,Math.floor(ioT*pts.length));
+ g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();for(let i=0;i<n&&i<pts.length;i++){const q=pts[i];i?g.lineTo(cx+s*q[0],cy-s*q[1]):g.moveTo(cx+s*q[0],cy-s*q[1]);}g.stroke();g.lineWidth=1;
+ const q=pts[Math.min(n,pts.length)-1];g.fillStyle=col.ink;g.beginPath();g.arc(cx+s*q[0],cy-s*q[1],5,0,TAU);g.fill();
+ const bar=50,km=bar/s;g.fillStyle=col.mute;g.fillRect(24,H-30,bar,2);g.textAlign='left';g.textBaseline='bottom';g.fillText(Math.round(km)+' km',24,H-33);
+ g.textAlign='right';g.fillText((IO.lat>=0?'saat yönünde':'saat yönünün tersine')+' döner · '+tr(r.path[Math.min(n,pts.length)-1][0]/3600,1)+' saat',W-24,H-24);g.textAlign='center';g.textBaseline='top';g.fillText('kuzey ↑',W/2,24);}
+$('sLa').oninput=e=>{IO.lat=+e.target.value||1;ioT=0;computeIO();};$('sU').oninput=e=>{IO.U=+e.target.value;ioT=0;computeIO();};
+
+// ---------- controls ----------
+$('chips').innerHTML=Object.entries(PR).map(([k,p])=>`<button data-k="${k}">${p.n}</button>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b)load(b.dataset.k);};
+let pend=0;const live=(id,k)=>$(id).addEventListener('input',e=>{P[k]=+e.target.value;P.pre=null;ui();cancelAnimationFrame(pend);pend=requestAnimationFrame(compute);});
+live('sD','ld');live('sT','dT');live('sZ','Hk');live('sY','y0');
+$('sSp').addEventListener('input',e=>{P.sp=+e.target.value;ui();});$('cL').onchange=e=>{P.land=e.target.checked;drawMain();};$('cR').onchange=e=>{P.spin=e.target.checked;};
+$('play').onclick=()=>{run=!run;ui();};$('reset').onclick=()=>load('dunya');
+function csv(){const p=S.p,s=S.sol;let o='# Bilim Lab 06 · Atmosfer dolasimi · gun='+(10**P.ld).toPrecision(3)+' gun, dTheta='+P.dT+' K, H='+P.Hk+' km, isinma_enlemi='+P.y0+' derece\n# Hadley sinirlari: '+(s.yw/DEG).toFixed(2)+', '+(s.ys/DEG).toFixed(2)+' derece; yukselme kolu '+(s.y1/DEG).toFixed(2)+' derece\n';
+ o+='enlem_derece,theta_E_K,theta_M_K,u_ust_m_s,akim_fonksiyonu_goreli,yuzey_ruzgari_dogu,yuzey_ruzgari_kuzey\n';for(let la=-80;la<=80;la+=1){const y=la*DEG,inH=y>s.yw&&y<s.ys;
+  o+=[la,thE(p,y).toFixed(3),inH?thM(p,y,s.y1,s.th1).toFixed(3):'',inH?uM(p.Om,y,s.y1).toFixed(2):'',inH?psi(p,s,y).toExponential(3):'',wind(la)[0].toFixed(3),wind(la)[1].toFixed(3)].join(',')+'\n';}return o;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>save('atmosfer_dolasimi.csv',csv(),$('csvBtn'));
+$('pngBtn').onclick=()=>{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const g=c.getContext('2d');g.fillStyle=col.bg;g.fillRect(0,0,c.width,c.height);g.drawImage(cv,0,0);c.toBlob(b=>b&&save('atmosfer_dolasimi.png',b,$('pngBtn')),'image/png');};
+
+// ---------- validation ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));
+ b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';};
+
+// ---------- loop ----------
+const red=matchMedia('(prefers-reduced-motion: reduce)');
+function loop(ts){const dt=last?Math.min(0.05,(ts-last)/1000):0;last=ts;if(run&&S&&!red.matches){const d=dt*P.sp;step(d);drawMain();stepK(dt);drawK();if(ioT<1){ioT=Math.min(1,ioT+dt/6);drawIO();}}requestAnimationFrame(loop);}
+function redrawAll(){colors();if(S){drawMain();drawTheta();drawU();drawDay();}drawK();drawIO();}
+const ro=new ResizeObserver(()=>{if(S){drawMain();drawTheta();drawU();drawDay();}drawK();drawIO();});
+for(const id of['main','fA','fU','fD','fK','fO'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+fetch('data.json').then(r=>r.json()).then(d=>{MAP=d;drawMain();}).catch(()=>{});
+function start(d){if(d&&d.P)Object.assign(P,d.P);if(d&&d.IO)Object.assign(IO,d.IO);colors();ui();compute();$('sK').value=K.om;for(let i=0;i<60;i++)step(0.1);computeIO();
+ K.trail=[];for(let t=0;t<=3.64;t+=0.02)K.trail.push({x:-1+0.55*t,y:0,t});K.t=3.64;if(red.matches){ioT=1;drawMain();drawIO();}drawK();requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({P,IO:{lat:IO.lat,U:IO.U}}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

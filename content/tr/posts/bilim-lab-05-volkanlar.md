@@ -37,7 +37,7 @@ Eriyiğin viskozitesi Giordano, Russell ve Dingwell (2008) modeliyle oksit bile�
 - Kuru bazalt 1200 °C'de $10^{1{,}9}$ Pa·s, neredeyse kuru riyolit 800 °C'de $10^{10{,}1}$ Pa·s.
 - Su çözünürlüğü 100 ve 200 MPa'da %3,9 ve %5,9; deneylerle bulunan değerler yaklaşık %4 ve %6.
 - Parçalanma derinliği adımlı hesapta 600 m, ikiye bölme yöntemiyle 615 m (adım 15 m).
-- Altı denetim senaryosunun altısı da beklenen püskürme türünü verdi: lav akıntısı, Stromboli, fıskiye, iki Plinyen ve kubbe.
+- Beş denetim senaryosunun beşi de beklenen püskürme türünü verdi: lav akıntısı, Stromboli, fıskiye, Plinyen ve kubbe.
 - Pinatubo 1991'in tahmin edilen debi aralığı için sütun 36–51 km; gözlenen 35–40 km.
 
 ### Basitleştirmeler

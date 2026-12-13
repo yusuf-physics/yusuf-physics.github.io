@@ -38,6 +38,7 @@ category: "Uygulama"
 | 03 | Kimya | [Reaksiyon kinetiği ve kimyasal denge](/posts/bilim-lab-03-reaksiyon-kinetigi/) |
 | 04 | Matematik | [Fourier serileri](/posts/bilim-lab-04-fourier-serileri/) |
 | 05 | Jeoloji | [Volkanların oluşumu](/posts/bilim-lab-05-volkanlar/) |
+| 06 | İklim | [Atmosfer dolaşımı](/posts/bilim-lab-06-atmosfer-dolasimi/) |
 
 ### Bilim Lab'den önce
 
