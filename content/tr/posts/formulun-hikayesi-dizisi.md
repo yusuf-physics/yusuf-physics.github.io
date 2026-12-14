@@ -15,7 +15,7 @@ Bu dizi, popüler bilimden **fizik yapmaya** geçmek isteyenler için yazılıyo
 
 Kaynaklar birincil eserler (Principia, Discorsi, özgün makaleler) ile standart ders kitapları ve bilim tarihi çalışmalarıdır.
 
-> **Her fizik kitabı aynı bölümle açılır: [Fiziksel Model Nasıl Kurulur?](/posts/fiziksel-model-nasil-kurulur/)** Fiziğin asıl becerisi model kurmaktır: önemsizi atmak, önemliyi matematiğe çevirmek, sonucu deneyle sınamak ve modelin nerede çöktüğünü bilmek. Matematik kitapları da bunun karşılığı olan "Matematiksel Kuram Nasıl Kurulur?" bölümüyle açılacak.
+> **Her fizik kitabı aynı bölümle açılır: [Fiziksel Model Nasıl Kurulur?](/posts/fiziksel-model-nasil-kurulur/)** Fiziğin asıl becerisi model kurmaktır: önemsizi atmak, önemliyi matematiğe çevirmek, sonucu deneyle sınamak ve modelin nerede çöktüğünü bilmek. Matematik kitapları da bunun karşılığı olan **[Matematiksel Kuram Nasıl Kurulur?](/posts/matematiksel-kuram-nasil-kurulur/)** bölümüyle açılır: örnekten sana, tanımdan kanıta, karşı örnekten aksiyoma.
 
 ### Fizik dizisi
 
@@ -50,7 +50,7 @@ Kaynaklar birincil eserler (Principia, Discorsi, özgün makaleler) ile standart
 
 | No | Kitap | Durum |
 |---|---|---|
-| M0 | Matematiksel Kuram Nasıl Kurulur? | Sırada |
+| M0 | [Matematiksel Kuram Nasıl Kurulur?](/posts/matematiksel-kuram-nasil-kurulur/) | Yayımlandı (46 s.) |
 | M1 | Mantık, Kümeler ve Kanıt | Sırada |
 | M2 | Analiz I — Tek Değişkenli | Sırada |
 | M3 | Analiz II — Çok Değişkenli ve Vektör Analizi | Sırada |
