@@ -40,6 +40,7 @@ category: "Uygulama"
 | 05 | Jeoloji | [Volkanların oluşumu](/posts/bilim-lab-05-volkanlar/) |
 | 06 | İklim | [Atmosfer dolaşımı](/posts/bilim-lab-06-atmosfer-dolasimi/) |
 | 07 | Fizik | [Kuark hapsi ve renk akı tüpü](/posts/bilim-lab-07-kuark-hapsi/) |
+| 08 | Biyoloji | [Doğal seçilim ve evrim](/posts/bilim-lab-08-dogal-secilim/) |
 
 ### Bilim Lab'den önce
 

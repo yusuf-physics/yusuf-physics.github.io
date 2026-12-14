@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>if(!window.claude)window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.csv')?'text/csv':'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}}:null};</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 08 · Biyoloji · Doğal seçilim ve evrim</title>
+<meta name="claude:search" content="Etkileşimli doğal seçilim ve popülasyon genetiği simülasyonu: isli ağaç kabuğunda biber güvesi (sanayi melanizmi), kuş avıyla seçilim, genetik sürüklenme, Hardy–Weinberg dengesi, orak hücre ve sıtma (heterozigot üstünlüğü), mutasyon–seçilim dengesi ve göç. Wright–Fisher modeliyle onlarca paralel popülasyon; Kimura sabitlenme olasılığı ve heterozigotluk kaybı doğrulanır.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: an exact, quiet instrument with one live picture
+   IDEA evolution is a change in allele frequencies: selection pushes, drift jostles, small populations forget
+   PICTURE moths resting on bark that darkens with soot; birds take the visible ones; beside it many populations' allele trajectories
+   COLOUR Bilim Lab biology green as header and marks; moths in dark, intermediate and pale tones; predation in red
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: picture two thirds with readouts and controls in a ruled side column; phone: title, picture, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#3d7a1f,#2c5a16);--acc:light-dark(#3d7a1f,#8fcf6a);--red:light-dark(#c1121f,#ff6b6b);
+--cA:light-dark(#2a2622,#e8ddc8);--cAa:light-dark(#7a6a55,#a8977c);--ca:light-dark(#d8d0bf,#5a5246);--cJ:light-dark(#c1121f,#ff6b6b);--th:light-dark(#10131a,#e6e9ef);
+--pot:light-dark(rgba(16,19,26,.10),rgba(230,233,239,.12));--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:68ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:12px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:clamp(380px,60vh,560px);border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.ov{position:absolute;top:10px;left:14px;font:600 13px/1.2 Inter,sans-serif;pointer-events:none;background:color-mix(in srgb,var(--bg) 80%,transparent);padding:4px 8px;border-radius:4px}
+.ov b{display:block;font-size:clamp(20px,2.6vw,28px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 14px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+.side{display:grid;gap:18px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big strong{font-size:34px;letter-spacing:-.02em}
+#status{font:14px/1.45 Inter,sans-serif;color:var(--mute);margin:0;min-height:2.9em}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:250px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 "Literata",serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.real{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:start}
+.real .fig{height:300px}
+#fV{border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.real,.cols{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#main{height:640px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:26px}.ov{display:none}table{font-size:13px}th,td{padding:6px 4px}}
+
+.cor{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+.cor .fig{height:300px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+@media(max-width:900px){.cor{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#main{height:420px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="/bilim-lab/">Bilim Lab</a> · 08 · Biyoloji</p>
+<h1>Doğal seçilim: bir popülasyon nasıl evrimleşir?</h1>
+<p class="lead">19. yüzyılda İngiltere'de fabrika isi ağaç kabuklarını karartınca, açık renkli kelebekler kuşlara yem oldu ve 50 yılda koyu renkli kelebekler çoğunluğa geçti. Evrim, kuşaktan kuşağa gen sıklıklarının değişmesidir. Seçilimin gücünü, popülasyonun büyüklüğünü, mutasyonu ve göçü değiştir; aynı anda onlarca popülasyonun nasıl farklı yollara saptığını izle.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="fig" id="main">
+   <canvas id="cv" aria-label="Ağaç kabuğu üzerinde koyu, ara ve açık renkli kelebekler; kuşlar göze batanları yakalıyor"></canvas>
+   <div class="ov">Nesil<b id="ovG">–</b></div>
+  </div>
+  <div class="leg"><span><i style="background:var(--cA)"></i>AA (koyu)</span><span><i style="background:var(--cAa)"></i>Aa</span><span><i style="background:var(--ca)"></i>aa (açık)</span><span><i style="background:var(--cJ)"></i>yakalanan</span></div>
+  <div class="bar">
+   <button class="pri" id="play">Duraklat</button>
+   <button id="stepB">1 nesil ilerle</button>
+   <button id="reset">Baştan başlat</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <p class="sub" style="margin:4px 0 0">Senaryolar</p>
+  <div class="chips" id="chips" role="group" aria-label="Senaryolar"></div>
+  <p class="sub" id="pnote" style="margin:0"></p>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span>A alelinin sıklığı (1. popülasyon)</span><strong id="vP">–</strong></div>
+   <div><span>Koyu fenotip oranı</span><strong id="vD">–</strong></div>
+  </div>
+  <p id="status">–</p>
+  <div class="read">
+   <div><span>Ortalama uygunluk w̄</span><strong id="vW">–</strong></div>
+   <div><span>Heterozigotluk 2pq</span><strong id="vH">–</strong></div>
+   <div><span>Sabitlenen / kaybolan</span><strong id="vF">–</strong></div>
+   <div><span>Beklenen denge</span><strong id="vE">–</strong></div>
+  </div>
+  <div class="ctl">
+   <div class="tg" role="radiogroup" aria-label="Uygunluk modeli"><label><input type="radio" name="md" id="mC" value="c"> Kamuflaj (ağaç kabuğu)</label><label><input type="radio" name="md" id="mM" value="m"> Uygunlukları elle gir</label></div>
+   <div id="gC" class="ctl">
+    <label>Ağaç kabuğunun rengi (açık → isli)<output id="oBg"></output><input type="range" id="sBg" min="0" max="1" step="0.01"></label>
+    <label>Kuş avının şiddeti s<output id="oS"></output><input type="range" id="sS" min="0" max="0.6" step="0.01"></label>
+    <label>Koyu renk baskınlığı h<output id="oHd"></output><input type="range" id="sHd" min="0" max="1" step="0.05"></label>
+   </div>
+   <div id="gM" class="ctl" hidden>
+    <label>Uygunluk w(AA)<output id="oW0"></output><input type="range" id="sW0" min="0" max="1.5" step="0.01"></label>
+    <label>Uygunluk w(Aa)<output id="oW1"></output><input type="range" id="sW1" min="0" max="1.5" step="0.01"></label>
+    <label>Uygunluk w(aa)<output id="oW2"></output><input type="range" id="sW2" min="0" max="1.5" step="0.01"></label>
+   </div>
+   <label>Popülasyon büyüklüğü N<output id="oN"></output><input type="range" id="sN" min="1" max="4" step="0.01"></label>
+   <label>Başlangıç sıklığı p₀<output id="oP0"></output><input type="range" id="sP0" min="0" max="1" step="0.005"></label>
+   <label>Mutasyon hızı μ (her iki yön)<output id="oMu"></output><input type="range" id="sMu" min="-7" max="-2" step="0.25"></label>
+   <label>Göç m (kaynak p = 0,5)<output id="oM"></output><input type="range" id="sM" min="0" max="0.1" step="0.002"></label>
+   <label>Paralel popülasyon sayısı<output id="oR"></output><input type="range" id="sR" min="1" max="40" step="1"></label>
+   <label>Hız (nesil / saniye)<output id="oSp"></output><input type="range" id="sSp" min="0.5" max="30" step="0.5"></label>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub">A alelinin sıklığı – nesil: her ince çizgi bir popülasyon, kalın kesikli çizgi sürüklenmesiz (sonsuz N) beklenti</p><div class="fig" id="fA"><canvas id="cP"></canvas></div></div>
+ <div><p class="sub">1. popülasyonda yeni doğanların genotipleri ve Hardy–Weinberg beklentisi (p², 2pq, q²)</p><div class="fig" id="fG"><canvas id="cG"></canvas></div></div>
+ <div><p class="sub">Popülasyonların ortalama heterozigotluğu; kesikli: yalnız sürüklenmede beklenen (1 − 1/2N)ᵗ azalma</p><div class="fig" id="fH"><canvas id="cH"></canvas></div></div>
+</div></section>
+
+<section class="band" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: alel sıklıklarının dört gücü</h2>
+  <p>Bir gen birkaç farklı biçimde (alel) bulunabilir. Kelebek örneğinde koyu renk alelini A, açık rengi a ile gösterelim; A'nın popülasyondaki sıklığı p, a'nınki q = 1 − p. Evrim bu sıklıkların değişmesidir. Değişimi dört güç sürer.</p>
+  <h3>Hardy–Weinberg dengesi</h3>
+  <div class="eq">AA : Aa : aa = p² : 2pq : q²</div>
+  <p>Rastgele çiftleşen, büyük, seçilim, mutasyon ve göç olmayan bir popülasyonda genotip oranları tek bir nesilde bu değerlere ulaşır ve alel sıklıkları değişmez. Denge, evrimin “sıfır noktası”dır: ondan sapma, bir gücün iş başında olduğunu gösterir.</p>
+  <h3>Doğal seçilim</h3>
+  <div class="eq">p′ = (p² w<sub>AA</sub> + pq w<sub>Aa</sub>) / w̄,   w̄ = p² w<sub>AA</sub> + 2pq w<sub>Aa</sub> + q² w<sub>aa</sub></div>
+  <p>Daha çok yavru bırakan genotipin alelleri çoğalır. Heterozigot en uygunsa (orak hücre ve sıtma) iki alel de korunur ve denge p* = t/(s+t)'de kurulur.</p>
+  <h3>Genetik sürüklenme</h3>
+  <div class="eq">H<sub>t</sub> = H<sub>0</sub> (1 − 1/2N)<sup>t</sup>,   P(sabitlenme) = p₀ (nötr)</div>
+  <p>Her nesil, ebeveynlerin 2N alelinden rastgele bir örnektir. Küçük popülasyonlarda bu şans, seçilimden güçlü olabilir: alellerden biri tesadüfen kaybolur, öteki sabitlenir.</p>
+ </div>
+ <div>
+  <h3>Mutasyon ve göç</h3>
+  <p>Mutasyon yeni aleller yaratır ama çok yavaştır (gen başına nesilde yaklaşık 10⁻⁵–10⁻⁸). Zararlı çekinik bir alel, mutasyonla yaratılma ve seçilimle ayıklanma arasında q ≈ √(μ/s) sıklığında dengelenir. Göç ise popülasyonları birbirine benzetir ve sürüklenmenin etkisini siler: nesil başına bir göçmen bile popülasyonların tamamen ayrışmasını engellemeye yeter.</p>
+  <h3>Gerçek dünyada</h3>
+  <ul>
+   <li><b>Biber güvesi (Biston betularia):</b> Manchester'da 1848'de nadir olan koyu form 1895'te %98'e ulaştı. Haldane 1924'te bunun için koyu formun yaklaşık %30 daha uygun olması gerektiğini hesapladı. Temiz hava yasalarından sonra koyu form yeniden azaldı.</li>
+   <li><b>Orak hücre ve sıtma:</b> HbS taşıyıcıları (AS) sıtmaya dirençlidir, SS hastalıklıdır. Sıtmanın yaygın olduğu bölgelerde alel %10 civarında korunur. Türkiye'de Çukurova'da ve Akdeniz kıyısında orak hücre ve talasemi taşıyıcılığının görece sık olması, bölgenin geçmişteki sıtma yüküyle ilişkilendirilir.</li>
+   <li><b>Laktoz toleransı:</b> süt hayvancılığıyla birlikte son 10 000 yılda Avrupa'da ve bazı Afrika toplumlarında güçlü seçilimle yayıldı.</li>
+   <li><b>Kurucu etkisi:</b> küçük, yalıtılmış topluluklarda bazı kalıtsal hastalıkların sık görülmesi sürüklenmenin sonucudur.</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band alt" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Model:</b> Wright–Fisher, ayrık nesiller, diploid tek gen iki alel. Her nesilde sırasıyla: rastgele çiftleşme (Hardy–Weinberg), genotiplere göre seçilim, iki yönlü mutasyon (A→a ve a→A, aynı hız μ), sabit sıklıklı (p = 0,5) bir kaynaktan m oranında göç ve 2N alelin binom örneklemesiyle sürüklenme.</p>
+   <p><b>Kamuflaj uygunluğu:</b> fenotip rengi AA için 0,9, aa için 0,1, Aa için 0,1 + 0,8h (h = 1: koyu renk tam baskın, biber güvesindeki gibi). Uygunluk w = 1 − s·|renk − kabuk rengi|/0,8. Kabuk koyulaştıkça açık kelebekler göze batar.</p>
+   <p><b>Binom örnekleme:</b> 2N·min(p, q) &lt; 60 iken tam ters çevirme, üstünde normal yaklaşım. Çizimdeki kelebekler 1. popülasyonun yeni doğanlarından en fazla 140 bireylik bir örnektir; yakalananların oranı uygunluklardan hesaplanır.</p>
+   <p><b>Basitleştirmeler:</b> tek gen, sabit popülasyon büyüklüğü, ayrık nesiller, eşey ve yaş yapısı yok, seçilim yalnız hayatta kalma üzerinden. Gerçek biber güvesinde koyu renk tek bir genle belirlenir ve baskındır; bu model o durumu iyi yansıtır.</p>
+  </div>
+  <div>
+   <p><b>Kaynaklar:</b> Haldane J. B. S. (1924) Trans. Camb. Phil. Soc. 23, 19–41; Cook L. M., Turner J. R. G. (2020) Biol. J. Linn. Soc. 129, 273–278 (Haldane'nin hesabının incelemesi); Cook L. M. ve ark. (2012) Biol. Lett. 8, 609–612; Kimura M. (1962) Genetics 47, 713–719; Cavalli-Sforza L. L., Bodmer W. F. (1971) The Genetics of Human Populations (Batı Afrika orak hücre uygunlukları: AA 0,90, AS 1, SS 0,20).</p>
+   <p>Haldane hesabında Manchester için %1'den %99'a yaklaşık 50 nesil varsaydı. Orak hücre uygunlukları bir ders çözüm anahtarında Cavalli-Sforza ve Bodmer verisinden hesaplanmış değerlerdir; özgün kitaptan kontrol edilmedi.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin.</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+</div></section>
+
+<section class="band" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. “Sanayi melanizmi” senaryosunda koyu fenotip %50'yi kaçıncı nesilde geçiyor? Baskınlığı h = 0 yap (koyu renk çekinik). Ne değişiyor?</summary><p>h = 1'de yaklaşık 16 nesilde. Koyu renk çekinik olunca (h = 0) aynı seçilimle yaklaşık 550 nesil gerekir: nadir bir çekinik alel neredeyse hep heterozigotlarda gizlenir ve kuşlar onu “göremez”. Sıklık uzun süre yerinde sayar, sonra hızla yükselir.</p></details>
+  <details><summary>2. “Saf sürüklenme” senaryosunu N = 30 ile birkaç kez başlat. Yaklaşık kaç nesilde popülasyonların yarısı bir aleli kaybediyor?</summary><p>Yaklaşık 60–65 nesilde. Ortalama sabitlenme süresi p₀ = 0,5'ten başlayınca 4N·ln 2 ≈ 83 nesildir. N'yi 300'e çıkar: 50 nesil içinde neredeyse hiçbiri sabitlenmez; sürüklenmenin hızı 1/N ile orantılıdır.</p></details>
+  <details><summary>3. Orak hücre senaryosunda başlangıç sıklığını 0,5'e çıkar. Alel sıklığı nereye gidiyor?</summary><p>Yine yaklaşık 0,11'e: denge s/(s+t) başlangıçtan bağımsızdır. Heterozigot üstünlüğü, iki aleli de popülasyonda tutan “dengeleyici” bir seçilimdir. Sıtma ortadan kalkarsa (w(AA) = 1 yap) S aleli yavaşça azalır.</p></details>
+  <details><summary>4. “Küçük ada” senaryosunda seçilim olduğu halde neden bazı popülasyonlarda koyu alel kayboluyor?</summary><p>Ns küçük olduğunda (burada 15 × 0,05 ≈ 0,75) sürüklenme seçilimden baskındır. Kimura'nın formülü bu ayarlarda sabitlenme olasılığını yalnızca %62 verir: popülasyonların yaklaşık %38'inde faydalı alel kaybolur. Kayıp olasılığı ancak 4Ns ≫ 1 olduğunda küçülür. Nesli tehlikedeki küçük popülasyonlarda faydalı aleller de kaybolabilir.</p></details>
+  <details><summary>5. “Saf sürüklenme” senaryosunda göçü m = 0,02'ye çıkar. Heterozigotluk grafiği ne oluyor?</summary><p>Azalma durur ve heterozigotluk yaklaşık 0,35'te dengelenir: N·m = 0,6 göçmen her nesilde kaybolan çeşitliliği yerine koyar. Nesil başına yaklaşık bir göçmen, popülasyonların tamamen ayrışmasını önlemeye yeter.</p></details>
+ </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="/bilim-lab/03/"><b>Bilim Lab 03 · Tepkime kinetiği</b><small>Seçilim denklemi, kimyasal dengeye yaklaşan bir tepkime gibi bir denge noktasına yaklaşır.</small></a>
+  <span class="soon"><b>Olasılık ve merkezi limit teoremi</b><small>Bilim Lab 16 · sürüklenme, binom örneklemenin rastgele yürüyüşüdür, yakında</small></span>
+  <span class="soon"><b>Salgın modelleri</b><small>Bilim Lab 17 · patojenler ve konakçılar birlikte evrimleşir, yakında</small></span>
+  <span class="soon"><b>DNA'dan proteine</b><small>Bilim Lab 24 · mutasyonun moleküler kaynağı, yakında</small></span>
+  <span class="soon"><b>Ekosistem ve besin ağı</b><small>Bilim Lab 36 · avcı–av ilişkisi seçilimi sürer, yakında</small></span>
+  <span class="soon"><b>Oyun teorisi</b><small>Bilim Lab 63 · işbirliğinin evrimi, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 08 / Biyoloji. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="/bilim-lab/" style="color:inherit">Ana sayfaya dön</a></div></footer>
+
+<script>
+{
+/*CORE-START*/
+// ---------- Wright–Fisher diploid model: random mating -> selection -> mutation -> migration -> drift ----------
+function rng(seed){let s=(seed>>>0)||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296;};}
+function gauss(R){return Math.sqrt(-2*Math.log(R()+1e-300))*Math.cos(2*Math.PI*R());}
+function binom(n,p,R){if(p<=0)return 0;if(p>=1)return n;const q=Math.min(p,1-p),flip=q!==p;let k;
+ if(n*q<60){// inversion
+  const r=q/(1-q);let f=Math.pow(1-q,n),c=f,u=R();k=0;while(u>c&&k<n){f*=r*(n-k)/(k+1);k++;c+=f;}}
+ else{k=Math.round(n*q+Math.sqrt(n*q*(1-q))*gauss(R));k=Math.max(0,Math.min(n,k));}
+ return flip?n-k:k;}
+// one generation, deterministic part: returns allele frequency of A after selection, mutation, migration
+function detStep(p,o){const q=1-p,w=o.w,wbar=p*p*w[0]+2*p*q*w[1]+q*q*w[2];let pp=(p*p*w[0]+p*q*w[1])/wbar;
+ pp=pp*(1-o.mu)+(1-pp)*o.nu;pp=(1-o.m)*pp+o.m*o.pm;return{p:pp,wbar};}
+function wfStep(p,o,R){const d=detStep(p,o);return{p:binom(2*o.N,d.p,R)/(2*o.N),wbar:d.wbar};}
+// camouflage fitness: phenotype colour of AA, Aa, aa vs bark colour bg (0 light .. 1 dark); dark allele A with dominance h
+function phen(h){return[0.9,0.1+0.8*h,0.1];}
+function camoW(bg,s,h){return phen(h).map(c=>1-s*Math.abs(c-bg)/0.8);}
+// Kimura (1962) fixation probability for genic (additive) selection: wAA=1+2s', wAa=1+s', waa=1
+function kimura(p,N,s){if(Math.abs(s)<1e-12)return p;return(1-Math.exp(-4*N*s*p))/(1-Math.exp(-4*N*s));}
+function chi2HW(nAA,nAa,naa){const n=nAA+nAa+naa,p=(2*nAA+nAa)/(2*n),e=[p*p*n,2*p*(1-p)*n,(1-p)*(1-p)*n];let c=0;[nAA,nAa,naa].forEach((o,i)=>{if(e[i]>0)c+=(o-e[i])**2/e[i];});return c;}
+function sampleGenotypes(p,N,R){let a=0,b=0,c=0;for(let i=0;i<N;i++){const x=(R()<p)+(R()<p);x===2?a++:x===1?b++:c++;}return[a,b,c];}
+// ---------- tests ----------
+async function runTests(cb){const rows=[],f=(v,d)=>v.toFixed(d).replace('.',','),pause=()=>new Promise(r=>setTimeout(r,0));const neu={w:[1,1,1],mu:0,nu:0,m:0,pm:0};
+ // 1. heterozygosity decay under drift
+ {const N=50,T=60,R=rng(11),K=4000;let H=0;for(let k=0;k<K;k++){let p=0.5;for(let t=0;t<T;t++)p=wfStep(p,Object.assign({N},neu),R).p;H+=2*p*(1-p);}
+  H/=K;const th=0.5*Math.pow(1-1/(2*N),T);rows.push(['Genetik sürüklenme','N = 50, 60 nesil, 4000 popülasyon','ortalama heterozigotluk: benzetim / (1−1/2N)ᵗ·H₀',f(H,4)+' / '+f(th,4),'± %2 (örnekleme)']);}
+ cb&&cb(rows.slice());await pause();
+ // 2. neutral fixation probability of a new mutant = 1/2N
+ {const N=25,R=rng(23),K=40000;let fx=0;for(let k=0;k<K;k++){let p=1/(2*N);while(p>0&&p<1)p=wfStep(p,Object.assign({N},neu),R).p;if(p>=1)fx++;}
+  rows.push(['Nötr mutasyonun sabitlenmesi','N = 25, tek kopya, 40 000 deneme','sabitlenme olasılığı: benzetim / 1/2N',f(fx/K,4)+' / '+f(1/(2*N),4),'±0,0011 (1σ)']);}
+ cb&&cb(rows.slice());await pause();
+ // 3. Kimura fixation with selection
+ {const N=50,s=0.02,p0=0.05,R=rng(37),K=6000;let fx=0;const o={N,w:[1+2*s,1+s,1],mu:0,nu:0,m:0,pm:0};for(let k=0;k<K;k++){let p=p0;while(p>0&&p<1)p=wfStep(p,o,R).p;if(p>=1)fx++;}
+  rows.push(['Seçilimle sabitlenme','N = 50, s = 0,02 (eklemeli), p₀ = 0,05','olasılık: benzetim / Kimura (1962)',f(fx/K,3)+' / '+f(kimura(p0,N,s),3),'±0,005 (1σ; Kimura difüzyon yaklaşımı)']);}
+ cb&&cb(rows.slice());await pause();
+ // 4. Hardy-Weinberg chi-square calibration
+ {const R=rng(5);let rej=0;const K=4000;for(let k=0;k<K;k++){const g=sampleGenotypes(0.3,200,R);if(chi2HW(...g)>3.841)rej++;}
+  rows.push(['Hardy–Weinberg testi','rastgele çiftleşme, 200 birey, 4000 örnek','χ² > 3,84 oranı','%'+f(100*rej/K,1),'%5 (1 serbestlik derecesi)']);}
+ // 5. heterozygote advantage equilibrium (sickle cell, Cavalli-Sforza & Bodmer West Africa fitnesses)
+ {const w=[0.8975,1,0.1977],s=1-w[0],t=1-w[2];let p=0.5;for(let g=0;g<3000;g++)p=detStep(p,{w,mu:0,nu:0,m:0,pm:0}).p;
+  rows.push(['Heterozigot üstünlüğü (orak hücre)','w = 0,90 / 1 / 0,20','S alel sıklığı: yineleme / s/(s+t)',f(1-p,4)+' / '+f(s/(s+t),4),'gözlenen ≈ 0,09 (Batı Afrika)']);}
+ // 6. mutation-selection balance, recessive deleterious
+ {const mu=1e-5,sd=0.1;let p=1;for(let g=0;g<400000;g++)p=detStep(p,{w:[1,1,1-sd],mu,nu:0,m:0,pm:0}).p;
+  rows.push(['Mutasyon–seçilim dengesi','çekinik zararlı alel, μ = 10⁻⁵, s = 0,1','q: yineleme / √(μ/s)',f(1-p,5)+' / '+f(Math.sqrt(mu/sd),5),'eşit (yaklaşık formül)']);}
+ cb&&cb(rows.slice());await pause();
+ // 7. peppered moth: selection needed for dominant melanic 1% -> 99% in 50 generations (Haldane 1924)
+ {const need=g=>{let lo=0,hi=0.9;for(let i=0;i<60;i++){const s=(lo+hi)/2,w=[1,1,1-s];let p=1-Math.sqrt(0.99);// 1% melanic phenotype (dominant): q^2=0.99
+   for(let t=0;t<g;t++)p=detStep(p,{w,mu:0,nu:0,m:0,pm:0}).p;const mel=1-(1-p)**2;mel<0.99?lo=s:hi=s;}return(lo+hi)/2;};const s=need(50);
+  rows.push(['Sanayi melanizmi','baskın koyu alel, %1 → %99, 50 nesil','gereken seçilim: açık renge karşı s',f(s,3)+' (koyu '+f(1/(1-s),2)+' kat)','Haldane 1924: ≈ %30 üstünlük']);}
+ cb&&cb(rows.slice());return rows;}
+
+const $=id=>document.getElementById(id);
+const STATIC={"rows":[["Genetik sürüklenme","N = 50, 60 nesil, 4000 popülasyon","ortalama heterozigotluk: benzetim / (1−1/2N)ᵗ·H₀","0,2778 / 0,2736","± %2 (örnekleme)"],["Nötr mutasyonun sabitlenmesi","N = 25, tek kopya, 40 000 deneme","sabitlenme olasılığı: benzetim / 1/2N","0,0204 / 0,0200","±0,0011 (1σ)"],["Seçilimle sabitlenme","N = 50, s = 0,02 (eklemeli), p₀ = 0,05","olasılık: benzetim / Kimura (1962)","0,178 / 0,185","±0,005 (1σ; Kimura difüzyon yaklaşımı)"],["Hardy–Weinberg testi","rastgele çiftleşme, 200 birey, 4000 örnek","χ² > 3,84 oranı","%4,8","%5 (1 serbestlik derecesi)"],["Heterozigot üstünlüğü (orak hücre)","w = 0,90 / 1 / 0,20","S alel sıklığı: yineleme / s/(s+t)","0,1133 / 0,1133","gözlenen ≈ 0,09 (Batı Afrika)"],["Mutasyon–seçilim dengesi","çekinik zararlı alel, μ = 10⁻⁵, s = 0,1","q: yineleme / √(μ/s)","0,01000 / 0,01000","eşit (yaklaşık formül)"],["Sanayi melanizmi","baskın koyu alel, %1 → %99, 50 nesil","gereken seçilim: açık renge karşı s","0,299 (koyu 1,43 kat)","Haldane 1924: ≈ %30 üstünlük"]]};
+const tr=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
+const PR={
+ melanizm:{n:'Sanayi melanizmi (Manchester)',md:'c',bg:0.9,s:0.3,hd:1,w:[1,1,1],N:3,p0:0.005,mu:-7,m:0,R:12,note:'İsli ağaç kabuğunda açık renkli kelebekler göze batıyor. Koyu alel baskın ve başta %1’in altında; Haldane’nin hesapladığı %30’luk seçilimle.'},
+ temiz:{n:'Temiz hava sonrası',md:'c',bg:0.1,s:0.2,hd:1,w:[1,1,1],N:3,p0:0.85,mu:-7,m:0,R:12,note:'Kirlilik azalınca kabuklar açıldı; şimdi koyu kelebekler göze batıyor. 1970’lerden sonra İngiltere’de koyu form hızla azaldı.'},
+ suruk:{n:'Saf sürüklenme',md:'c',bg:0.5,s:0,hd:0.5,w:[1,1,1],N:Math.log10(30),p0:0.5,mu:-7,m:0,R:30,note:'Seçilim yok, 30 bireylik popülasyonlar. Her popülasyon şansla bir yöne savruluyor; sonunda alellerden biri sabitleniyor.'},
+ orak:{n:'Orak hücre ve sıtma',md:'m',bg:0.5,s:0,hd:0.5,w:[0.1977,1,0.8975],N:Math.log10(2000),p0:0.01,mu:-7,m:0,R:12,note:'A = HbS aleli. Taşıyıcılar (Aa) sıtmaya dirençli, AA hasta: iki alel de korunuyor. Uygunluklar Batı Afrika verisinden.'},
+ ada:{n:'Küçük ada (sürüklenme seçilime karşı)',md:'m',bg:0.5,s:0,hd:0.5,w:[1.1,1.05,1],N:Math.log10(15),p0:0.3,mu:-7,m:0,R:30,note:'15 bireylik popülasyonlar, A aleli %5 faydalı. Yine de birçok popülasyonda şansla kayboluyor.'},
+ cekinik:{n:'Zararlı çekinik alel',md:'m',bg:0.5,s:0,hd:0.5,w:[0.9,1,1],N:4,p0:0.05,mu:-4,m:0,R:6,note:'A, AA’da %10 zarar veren çekinik bir alel; mutasyonla yeniden üretiliyor. Sıklık √(μ/s) ≈ 0,03 civarında dengeleniyor.'}};
+let P=Object.assign({pre:'melanizm',sp:2},PR.melanizm);
+let run=true,last=0,acc=0,dl=null,col={},POP=[],G=0,HIST=[],DET=[],HM=[],GEN=null,MOTHS=[],anim=0,BARK=null,barkKey='',birds=[];
+const hot=window.claude?.hot;
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','cA','cAa','ca','cJ','th','panel'])col[k]=rs('--'+k);el.remove();}
+function fit(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);g.font='12px Inter,sans-serif';return[g,r.width,r.height];}
+const alpha=(c,a)=>c.replace(/^rgb\(([^)]+)\)$/,'rgba($1,'+a+')');
+const Nn=()=>Math.max(2,Math.round(10**P.N)),MU=()=>P.mu<=-7?0:10**P.mu;
+const W=()=>P.md==='c'?camoW(P.bg,P.s,P.hd):P.w.slice();
+const opts=()=>({N:Nn(),w:W(),mu:MU(),nu:MU(),m:P.m,pm:0.5});
+let R=rng(Date.now()%100000+7);
+function reset(){G=0;POP=Array.from({length:P.R},()=>P.p0);HIST=POP.map(p=>[p]);DET=[P.p0];HM=[mean(POP.map(p=>2*p*(1-p)))];newborns();ui();readouts();drawAll();}
+const mean=a=>a.reduce((x,y)=>x+y,0)/Math.max(1,a.length);
+function newborns(){const n=Math.min(Nn(),1000);GEN=sampleGenotypes(POP[0],n,R);// display sample of moths
+ const k=Math.min(140,Nn());const g=sampleGenotypes(POP[0],k,R);MOTHS=[];const w=W(),wm=Math.max(...w);
+ for(let t=0;t<3;t++)for(let i=0;i<g[t];i++)MOTHS.push({t,x:R(),y:R(),a:R()*0.6-0.3,eat:R()>(w[t]/wm),s:0.85+0.3*R()});
+ MOTHS.sort(()=>R()-0.5);birds=[];anim=0;}
+function generation(){const o=opts();let wb=0;POP=POP.map(p=>{if(p<=0&&o.mu===0&&o.m===0)return 0;if(p>=1&&o.mu===0&&o.m===0)return 1;const r=wfStep(p,o,R);wb+=r.wbar;return r.p;});
+ G++;POP.forEach((p,i)=>{HIST[i].push(p);if(HIST[i].length>600)HIST[i].shift();});DET.push(detStep(DET[DET.length-1],o).p);if(DET.length>600)DET.shift();HM.push(mean(POP.map(p=>2*p*(1-p))));if(HM.length>600)HM.shift();newborns();readouts();drawCharts();}
+function readouts(){const p=POP[0],w=W(),q=1-p,wb=p*p*w[0]+2*p*q*w[1]+q*q*w[2];$('vP').textContent=tr(p,3);$('ovG').textContent=G;
+ const h=P.md==='c'?P.hd:0.5,dark=P.md==='c'?p*p+(h>=0.5?2*p*q:0):p*p+2*p*q;$('vD').textContent='%'+tr(100*(p*p+2*p*q*(P.md==='c'?(h>=0.5?1:0):1)),0);
+ $('vW').textContent=tr(wb/Math.max(...w),3);$('vH').textContent=tr(2*p*q,3);const fx=POP.filter(x=>x>=1).length,ls=POP.filter(x=>x<=0).length;$('vF').textContent=fx+' / '+ls;
+ const s=1-w[0]/w[1],t=1-w[2]/w[1];let eq='yok';if(w[1]>w[0]&&w[1]>w[2])eq='p* = '+tr(t/(s+t),3);else if(MU()>0&&w[0]<w[1]&&Math.abs(w[1]-w[2])<1e-9)eq='p ≈ '+tr(Math.sqrt(MU()/(1-w[0]/w[1])),3);else if(MU()>0&&w[2]<w[1]&&Math.abs(w[0]-w[1])<1e-9)eq='q ≈ '+tr(Math.sqrt(MU()/(1-w[2]/w[1])),3);$('vE').textContent=eq;
+ const Ns=Nn()*Math.abs(w[0]-w[2])/2/Math.max(...w);
+ $('status').textContent=POP.length&&POP.every(x=>x<=0||x>=1)?'Tüm popülasyonlarda alellerden biri sabitlendi: çeşitlilik tükendi. Yeniden başlat ya da mutasyon ve göç ekle.':
+  Math.abs(w[0]-w[2])<1e-9&&Math.abs(w[1]-w[0])<1e-9?'Seçilim yok: alel sıklığını yalnız şans değiştiriyor. Küçük N’de popülasyonlar hızla ayrışıyor.':
+  w[1]>w[0]&&w[1]>w[2]?'Heterozigot üstünlüğü: popülasyonlar aynı ara sıklığa çekiliyor (dengeleyici seçilim).':
+  Ns<1?'N·s ≈ '+tr(Ns,2)+': sürüklenme seçilim kadar güçlü. Faydalı alel bile şansla kaybolabilir.':
+  'N·s ≈ '+tr(Ns,0)+': seçilim sürüklenmeden baskın; popülasyonlar kalın beklenti çizgisini izliyor.';}
+function ui(){const t=(id,v)=>$(id).textContent=v;$('mC').checked=P.md==='c';$('mM').checked=P.md==='m';$('gC').hidden=P.md!=='c';$('gM').hidden=P.md!=='m';
+ $('sBg').value=P.bg;t('oBg',P.bg<0.3?'açık (liken)':P.bg>0.7?'koyu (isli)':'orta');$('sS').value=P.s;t('oS',tr(P.s,2));$('sHd').value=P.hd;t('oHd',P.hd>=0.99?'1 (koyu baskın)':P.hd<=0.01?'0 (koyu çekinik)':tr(P.hd,2));
+ for(let i=0;i<3;i++){$('sW'+i).value=P.w[i];t('oW'+i,tr(P.w[i],3));}
+ $('sN').value=P.N;t('oN',String(Nn()));$('sP0').value=P.p0;t('oP0',tr(P.p0,3));$('sMu').value=P.mu;t('oMu',P.mu<=-7?'0':'10'+sup(P.mu));$('sM').value=P.m;t('oM',tr(P.m,3));$('sR').value=P.R;t('oR',String(P.R));$('sSp').value=P.sp;t('oSp',tr(P.sp,1).replace(',0',''));
+ for(const b of $('chips').children)b.setAttribute('aria-pressed',b.dataset.k===P.pre);$('pnote').textContent=P.pre?PR[P.pre].note:'Kendi ayarların.';$('play').textContent=run?'Duraklat':'Oynat';}
+function sup(v){const m={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹',',':'٫','.':'·'};return String(Math.round(v*100)/100).split('').map(c=>m[c]??c).join('');}
+function load(k){Object.assign(P,JSON.parse(JSON.stringify(PR[k])),{pre:k});reset();}
+// ---------- main picture ----------
+const cv=$('cv');
+function barkColor(bg){const a=[214,206,188],b=[52,48,44];return a.map((v,i)=>Math.round(v+(b[i]-v)*bg));}
+function makeBark(W2,H2){const key=W2+'x'+H2+'|'+P.bg.toFixed(2);if(key===barkKey)return BARK;barkKey=key;const c=document.createElement('canvas'),d=Math.min(2,window.devicePixelRatio||1);c.width=W2*d;c.height=H2*d;const g=c.getContext('2d');g.scale(d,d);
+ const bc=barkColor(P.bg);g.fillStyle=`rgb(${bc})`;g.fillRect(0,0,W2,H2);const r2=rng(99);
+ for(let i=0;i<260;i++){const x=r2()*W2,y=r2()*H2,l=30+r2()*120,dk=r2()<0.5?-1:1,v=18+r2()*26;g.strokeStyle=`rgba(${bc.map(c=>Math.max(0,Math.min(255,c+dk*v))).join(',')},0.55)`;g.lineWidth=1+r2()*3;g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x+r2()*8-4,y+l/3,x+r2()*8-4,y+2*l/3,x+r2()*6-3,y+l);g.stroke();}
+ // lichen patches on light bark
+ if(P.bg<0.6)for(let i=0;i<70;i++){const x=r2()*W2,y=r2()*H2,rr=6+r2()*22;g.fillStyle=`rgba(150,168,132,${0.22*(1-P.bg/0.6)})`;g.beginPath();g.ellipse(x,y,rr,rr*0.7,r2()*3,0,6.283);g.fill();}
+ BARK=c;return c;}
+function moth(g,x,y,sz,a,t,eaten,fade){const c=[col.cA,col.cAa,col.ca][t],ph=P.md==='c'?phen(P.hd):[0.9,0.5,0.1];const shade=Math.round(225-200*ph[t]);const cc=`rgb(${shade},${Math.round(shade*0.95)},${Math.round(shade*0.86)})`;
+ g.save();g.translate(x,y);g.rotate(a);g.globalAlpha=fade;g.fillStyle=cc;g.strokeStyle='rgba(0,0,0,0.35)';g.lineWidth=0.8;
+ for(const sg of[-1,1]){g.beginPath();g.moveTo(0,-sz*0.15);g.quadraticCurveTo(sg*sz*1.2,-sz*0.9,sg*sz*1.05,sz*0.1);g.quadraticCurveTo(sg*sz*0.7,sz*0.7,0,sz*0.35);g.closePath();g.fill();g.stroke();}
+ // speckles (peppered)
+ g.fillStyle='rgba(0,0,0,0.25)';for(let i=0;i<5;i++){g.beginPath();g.arc((i-2)*sz*0.35,((i*37)%5-2)*sz*0.1,sz*0.06,0,6.283);g.fill();}
+ g.fillStyle='rgba(20,18,16,0.8)';g.fillRect(-sz*0.08,-sz*0.45,sz*0.16,sz*0.9);g.restore();
+ if(eaten>0){g.strokeStyle=col.cJ;g.lineWidth=2.2;g.globalAlpha=Math.min(1,eaten);g.beginPath();g.moveTo(x-sz,y-sz);g.lineTo(x+sz,y+sz);g.moveTo(x+sz,y-sz);g.lineTo(x-sz,y+sz);g.stroke();g.globalAlpha=1;}}
+function bird(g,x,y,s){g.save();g.translate(x,y);g.fillStyle=alpha(col.th,0.85);g.beginPath();g.moveTo(-s,0);g.quadraticCurveTo(-s*0.5,-s*0.6,0,-s*0.1);g.quadraticCurveTo(s*0.5,-s*0.6,s,0);g.quadraticCurveTo(s*0.5,-s*0.25,0,s*0.15);g.quadraticCurveTo(-s*0.5,-s*0.25,-s,0);g.fill();g.restore();}
+function drawMain(){const[g,Wd,H]=fit(cv);g.drawImage(makeBark(Math.round(Wd),Math.round(H)),0,0,Wd,H);
+ const sz=Math.max(7,Math.min(14,Math.sqrt(Wd*H/Math.max(1,MOTHS.length))/4.2)),pad=18;
+ MOTHS.forEach((m,i)=>{const x=pad+m.x*(Wd-2*pad),y=pad+m.y*(H-2*pad),k=i/MOTHS.length,ph=Math.max(0,Math.min(1,(anim-0.15-k*0.55)/0.25));
+  const eaten=m.eat?ph:0;if(m.eat&&ph>=1)return;moth(g,x,y,sz*m.s,m.a,m.t,eaten,m.eat?1-ph*0.6:1);
+  if(m.eat&&ph>0&&ph<1)bird(g,x+18*(1-ph),y-30*(1-ph),sz*1.6);});
+ const n=MOTHS.filter(m=>m.eat).length;g.fillStyle=alpha(col.bg,0.85);g.fillRect(Wd-210,H-30,200,22);g.fillStyle=col.ink;g.textAlign='right';g.textBaseline='middle';g.font='12px Inter,sans-serif';
+ g.fillText(MOTHS.length+' bireylik örnek · '+n+' yakalanacak',Wd-16,H-19);}
+// ---------- charts ----------
+function axesY(g,l,r,ticks,fmt,Y){g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='middle';for(const v of ticks){g.strokeStyle=col.grid;g.beginPath();g.moveTo(l,Y(v));g.lineTo(r,Y(v));g.stroke();g.fillText(fmt(v),l-5,Y(v));}}
+function xAxis(g,l,r,b,g0,g1,X){g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';const st=niceStep((g1-g0)/5);for(let v=Math.ceil(g0/st)*st;v<=g1;v+=st)g.fillText(String(v),X(v),b+6);}
+function niceStep(x){const e=10**Math.floor(Math.log10(x)),f=x/e;return(f<1.5?1:f<3.5?2:f<7.5?5:10)*e;}
+function drawP(){const[g,Wd,H]=fit($('cP'));const l=40,r=Wd-12,t=10,b=H-26,n=HIST[0]?.length||1,g1=Math.max(50,G),g0=Math.max(0,g1-599),X=v=>l+(r-l)*(v-g0)/(g1-g0),Y=v=>b-(b-t)*v;
+ axesY(g,l,r,[0,0.25,0.5,0.75,1],v=>tr(v,2),Y);xAxis(g,l,r,b,g0,g1,X);
+ HIST.forEach((h,i)=>{g.strokeStyle=i===0?col.acc:alpha(col.ink,0.28);g.lineWidth=i===0?2:1;g.beginPath();h.forEach((p,k)=>{const gg=G-(h.length-1-k);k?g.lineTo(X(gg),Y(p)):g.moveTo(X(gg),Y(p));});g.stroke();});
+ g.strokeStyle=col.cJ;g.lineWidth=2.4;g.setLineDash([6,4]);g.beginPath();DET.forEach((p,k)=>{const gg=G-(DET.length-1-k);k?g.lineTo(X(gg),Y(p)):g.moveTo(X(gg),Y(p));});g.stroke();g.setLineDash([]);g.lineWidth=1;
+ g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='top';g.fillText('nesil',r-30,b-16);}
+function drawG(){const[g,Wd,H]=fit($('cG'));if(!GEN)return;const n=GEN[0]+GEN[1]+GEN[2],p=(2*GEN[0]+GEN[1])/(2*n),E=[p*p*n,2*p*(1-p)*n,(1-p)**2*n],l=40,r=Wd-10,t=24,b=H-26,mx=Math.max(...GEN,...E)*1.1||1,Y=v=>b-(b-t)*v/mx;
+ axesY(g,l,r,[0,mx/2/1.1,mx/1.1].map(v=>Math.round(v)),v=>String(v),Y);const bw=(r-l)/3;
+ ['AA','Aa','aa'].forEach((k,i)=>{const x=l+bw*i+bw*0.2,w=bw*0.6;g.fillStyle=[col.cA,col.cAa,col.ca][i];g.strokeStyle=col.rule;g.fillRect(x,Y(GEN[i]),w,b-Y(GEN[i]));g.strokeRect(x,Y(GEN[i]),w,b-Y(GEN[i]));
+  g.strokeStyle=col.cJ;g.lineWidth=2.5;g.beginPath();g.moveTo(x-6,Y(E[i]));g.lineTo(x+w+6,Y(E[i]));g.stroke();g.lineWidth=1;g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';g.fillText(k,x+w/2,b+6);});
+ const c2=chi2HW(...GEN);g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='top';g.fillText(n+' yeni doğan · kırmızı: HW beklentisi · χ² = '+tr(c2,2)+(c2>3.84?' (sapma!)':''),l,4);}
+function drawH(){const[g,Wd,H]=fit($('cH'));const l=44,r=Wd-12,t=10,b=H-26,g1=Math.max(50,G),g0=Math.max(0,g1-599),X=v=>l+(r-l)*(v-g0)/(g1-g0),Y=v=>b-(b-t)*v/0.5;
+ axesY(g,l,r,[0,0.1,0.2,0.3,0.4,0.5],v=>tr(v,1),Y);xAxis(g,l,r,b,g0,g1,X);const N=Nn(),H0=2*P.p0*(1-P.p0);
+ g.strokeStyle=col.mute;g.setLineDash([5,4]);g.lineWidth=1.5;g.beginPath();for(let v=g0;v<=g1;v++){const y=Y(H0*Math.pow(1-1/(2*N),v));v>g0?g.lineTo(X(v),y):g.moveTo(X(v),y);}g.stroke();g.setLineDash([]);
+ g.strokeStyle=col.acc;g.lineWidth=2.2;g.beginPath();HM.forEach((h,k)=>{const gg=G-(HM.length-1-k);k?g.lineTo(X(gg),Y(h)):g.moveTo(X(gg),Y(h));});g.stroke();g.lineWidth=1;
+ g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='top';g.fillText(P.R+' popülasyonun ortalaması',r,t);}
+function drawCharts(){drawP();drawG();drawH();}
+function drawAll(){drawMain();drawCharts();}
+// ---------- controls ----------
+$('chips').innerHTML=Object.entries(PR).map(([k,p])=>`<button data-k="${k}">${p.n}</button>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b)load(b.dataset.k);};
+const set=(id,k,re,f)=>$(id).addEventListener('input',e=>{const v=+e.target.value;f?f(v):P[k]=v;P.pre=null;ui();if(re)reset();else{newborns();readouts();drawAll();}});
+set('sBg','bg',false);set('sS','s',false);set('sHd','hd',false);for(let i=0;i<3;i++)set('sW'+i,null,false,v=>{P.w[i]=v;});
+set('sN','N',true);set('sP0','p0',true);set('sMu','mu',false);set('sM','m',false);set('sR','R',true);
+$('sSp').addEventListener('input',e=>{P.sp=+e.target.value;ui();});
+for(const id of['mC','mM'])$(id).onchange=e=>{P.md=e.target.value;P.pre=null;ui();newborns();readouts();drawAll();};
+$('play').onclick=()=>{run=!run;ui();};$('reset').onclick=()=>reset();$('stepB').onclick=()=>{generation();drawMain();};
+function csv(){const o=opts();let s='# Bilim Lab 08 · Dogal secilim · N='+o.N+', w(AA,Aa,aa)='+o.w.map(v=>v.toFixed(4)).join('/')+', mu='+o.mu+', m='+o.m+', p0='+P.p0+'\nnesil,'+HIST.map((_,i)=>'p_pop'+(i+1)).join(',')+',p_deterministik,ortalama_heterozigotluk\n';
+ const L=HIST[0].length;for(let k=0;k<L;k++){const gg=G-(L-1-k);s+=gg+','+HIST.map(h=>h[k].toFixed(5)).join(',')+','+(DET[DET.length-L+k]??DET[0]).toFixed(5)+','+(HM[HM.length-L+k]??HM[0]).toFixed(5)+'\n';}return s;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>save('dogal_secilim.csv',csv(),$('csvBtn'));
+$('pngBtn').onclick=()=>{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const g=c.getContext('2d');g.fillStyle=col.bg;g.fillRect(0,0,c.width,c.height);g.drawImage(cv,0,0);c.toBlob(b=>b&&save('dogal_secilim.png',b,$('pngBtn')),'image/png');};
+// ---------- validation ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));
+ b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';};
+// ---------- loop ----------
+const red=matchMedia('(prefers-reduced-motion: reduce)');
+function loop(ts){const dt=last?Math.min(0.1,(ts-last)/1000):0;last=ts;if(run){acc+=dt*P.sp;const slow=P.sp<=3&&!red.matches;
+  if(slow){anim=Math.min(1,anim+dt*P.sp*1.15);if(acc>=1){acc=0;generation();}drawMain();}
+  else{let n=0;while(acc>=1&&n<40){acc-=1;generation();n++;}if(n){anim=1;drawMain();}}}requestAnimationFrame(loop);}
+function redrawAll(){colors();barkKey='';drawAll();}
+const ro=new ResizeObserver(()=>drawAll());for(const id of['main','fA','fG','fH'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){if(d&&d.P)Object.assign(P,d.P);colors();ui();reset();requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({P}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

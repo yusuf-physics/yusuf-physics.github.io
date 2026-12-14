@@ -6,6 +6,7 @@ const D={
 5:{tarih:'14 Aralık 2026',baslik:'Volkanlar: aynı magma neden bir yerde akar, başka yerde patlar?',ozet:'GRD viskozite modeli ve Liu su çözünürlüğüyle odadan ağıza magma yükselişi; lav akıntısı, Stromboli, fıskiye, kubbe ya da Plinyen sütun. Kilauea’dan Nemrut’a yedi senaryo, levha sınırlı dünya ve Türkiye volkan haritası, VEI karşılaştırması.'},
 6:{tarih:'14 Aralık 2026',baslik:'Atmosfer dolaşımı: rüzgârlar neden kuşak kuşak eser?',ozet:'Dönen kürede alize, batı rüzgârları ve jetler; enlem–yükseklik kesitinde Hadley, Ferrel ve kutup hücreleri. Held–Hou ve Lindzen–Hou kuramı (sınır 25,8°, mevsimde ITCZ 21°K), gün uzunluğuyla hücre sayısı, döner tabla ve 2π/f’yi %0,02 tutturan eylemsizlik salınımı.'}
 ,7:{tarih:'15 Aralık 2026',baslik:'Kuark hapsi: neden hiç kimse tek başına bir kuark görmedi?',ozet:'Kuark ile antikuark arasındaki renk akı tüpünü uzat: Cornell potansiyeli, 15 ton-kuvvetlik sabit çekim ve 1,25 fm’de kopan sicim. Çarmonyum ve bottomonyum seviyeleri deneyle 50 MeV içinde; akan bağlaşım αs(m_τ) = 0,313; Lund modeliyle hadronlaşma.'}
+,8:{tarih:'15 Aralık 2026',baslik:'Doğal seçilim: bir popülasyon nasıl evrimleşir?',ozet:'İsli ağaç kabuğunda biber güveleri ve onları avlayan kuşlar; Wright–Fisher modeliyle 40’a kadar paralel popülasyon. Haldane’nin %30’luk seçilimi, orak hücrede heterozigot üstünlüğü, sürüklenmeyle heterozigotluk kaybı ve Kimura sabitlenme olasılığı.'}
 };
 const PREV=[
 ["Atom ve Molekül Orbital Simülatörü","Kuantum · orbitaller","https://claude.ai/artifact/8PhqyS1AKUjDywBJsjnPmE"],
