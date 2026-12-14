@@ -36,7 +36,7 @@ Bu yüzden her çalışma **yalnızca TEK kitap** üzerinde çalışır. Kullan�
 6. **Denetim:** `latexmk -xelatex kitap.tex` (ya da xelatex ×3). `pdfinfo` ile **en az 200 sayfa** (kenar boşluğu, yazı tipi ya da aralık oynanmadan). 200'ün altındaysa yayımlama; anlamlı içerik ekle (daha fazla kanıt, örnek, bölüm). Tanımsız gönderim (`??`) ve 10 pt'den büyük taşan kutu kalmamalı. Şekilli birkaç sayfayı görüntüye çevirip gözle bak.
 7. **Yayım** (yalnızca kitap tamamsa; iki hattın kitapları birbirinden bağımsız yayımlanır):
    - PDF'yi `static/<Ad>.pdf` olarak kopyala (ASCII dosya adı, ör. `Fizik_2_Elektrik_ve_Manyetizma.pdf`).
-   - `content/tr/posts/<slug>.md` ve `content/en/posts/<slug>.md`: F1 yazılarındaki front matter biçimi (`title`, `date`, `summary`, `tags`, `category`, `pdf`, `pdfPages`, `math: true`), içerik özeti, bölüm listesi, "Bu kitap, yapay zekâ (Claude) yardımıyla hazırlanmıştır." / EN: "(Full text in Turkish.)".
+   - `content/tr/posts/<slug>.md` ve `content/en/posts/<slug>.md`: F1 yazılarındaki front matter biçimi (`title`, `date`, `summary`, `tags`, `category`, `pdf`, `pdfPages`, `math: true`), içerik özeti, bölüm listesi (**`date` gelecekte olmasın:** Hugo gelecek tarihli yazıyı derlemez; UTC'de henüz gelmemiş bir günse `2026-12-15T01:00:00+03:00` gibi saat dilimli yazın ve yayımdan sonra sayfanın açıldığını denetleyin), "Bu kitap, yapay zekâ (Claude) yardımıyla hazırlanmıştır." / EN: "(Full text in Turkish.)".
    - `content/tr/posts/formulun-hikayesi-dizisi.md` tablosunda satırı bağlantı + "Yayımlandı (N s.)" yap; EN sayfasında "Published" tablosuna ekle.
    - `SERI-PLANI.md`'de durumu ✅ ve sayfa sayısıyla güncelle.
    - `main`'e commit ve push (GitHub Actions siteyi yayımlar). Commit mesajında oturumun kendi atıf kurallarına uy.
