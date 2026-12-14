@@ -5,7 +5,7 @@ Hedef: ≥22 sayfa (F0 gibi giriş kısmı; 200 sayfa koşulu bu giriş kitabı 
 
 | Dosya | Durum |
 |---|---|
-| ortak/kuram-kurma.tex (A yarısı: §1–5) | yazılıyor |
+| ortak/kuram-kurma.tex (A yarısı: §1–5) | bitti (≈18 s.; 15 Aralık 2026) |
 | ortak/kuram-kurma-2.tex (B yarısı: §6–12, özet, alıştırmalar) | yazılıyor |
 | ortak/kuram-kurma-yanitlar.tex | yazılıyor |
 | ortak/kuram-kurma-kaynaklar.tex | birleştirilecek |
