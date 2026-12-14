@@ -5,4 +5,3 @@ Bir oturum, burada başka bir oturuma ait geçerli bir satır görürse o kitaba
 
 | Hat | Kitap | Üstlenen oturum | Başlangıç (UTC) |
 |---|---|---|---|
-| Matematik | M0 — Matematiksel Kuram Nasıl Kurulur? (ortak/kuram-kurma*.tex, yanıtlar, kaynaklar, yayım) | https://claude.ai/code/session_01MqEZC1V89H457pXpbjpQhn | 2026-12-14 22:58 |

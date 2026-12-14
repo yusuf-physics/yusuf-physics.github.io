@@ -46,7 +46,7 @@ Durum: ✅ yayımlandı · 🔄 yazılıyor · ⏳ sırada
 
 | No | Kitap | Kapsam | Durum |
 |---|---|---|---|
-| M0 | Matematiksel Kuram Nasıl Kurulur? | Aksiyom, tanım, teorem, kanıt, karşı örnek, soyutlama | 🔄 |
+| M0 | Matematiksel Kuram Nasıl Kurulur? | Aksiyom, tanım, teorem, kanıt, karşı örnek, soyutlama (46 s.) | ✅ |
 | M1 | Mantık, Kümeler ve Kanıt | Önermeler mantığı, kümeler, bağıntılar, fonksiyonlar, sonsuzluklar, kanıt yöntemleri | 🔄 |
 | M2 | Analiz I — Tek Değişkenli | Reel sayılar, diziler, limit, süreklilik, türev, integral, seriler | ⏳ |
 | M3 | Analiz II — Çok Değişkenli ve Vektör Analizi | Çok değişkenli türev, katlı integral, Green, Stokes, Gauss | ⏳ |
