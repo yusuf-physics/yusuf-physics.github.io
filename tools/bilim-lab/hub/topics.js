@@ -7,7 +7,7 @@ const T=[
 [6, "İklim", "Atmosfer dolaşımı", "https://claude.ai/artifact/AquMcJq95pwU4fSxrBy9ZX"],
 [7, "Fizik", "Kuark hapsi ve renk akı tüpü", "https://claude.ai/artifact/NeEeVh3hBUjmuMZCwiED5A"],
 [8, "Biyoloji", "Doğal seçilim ve evrim", "https://claude.ai/artifact/7BZHmeyFPZ9xBD1q5ebh6w"],
-[9, "Kimya", "Kristal yapılar", null],
+[9, "Kimya", "Kristal yapılar", "https://claude.ai/artifact/XbFqhUBQ9TGmc8DA9PPK3W"],
 [10, "Matematik", "Fraktallar", null],
 [11, "Jeoloji", "Depremler ve sismik dalgalar", null],
 [12, "Coğrafya", "Akarsular ve erozyon", null],

@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 09 · Kimya · Kristal yapılar</title>
+<meta name="claude:search" content="Etkileşimli kristal yapı simülasyonu: basit kübik, hacim merkezli kübik, yüzey merkezli kübik, sıkı paketli altıgen, NaCl, CsCl, elmas, çinko sülfür ve grafit birim hücreleri döndürülebilir 3B olarak. Doluluk oranı, koordinasyon sayısı, kafes sabitinden yoğunluk, Miller düzlemleri, ABC katman dizilişi ve X-ışını toz kırınımı deseni (Bragg yasası, yapı faktörü, sönen yansımalar).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: an exact, quiet instrument with one live picture
+   IDEA a crystal is one small box of atoms repeated forever; how the spheres stack sets density, packing and the X-ray fingerprint
+   PICTURE a rotatable 3D unit cell with shaded spheres, bonds, a Miller plane; beside it packing, neighbour shells, density check; below a powder diffraction pattern
+   COLOUR Bilim Lab chemistry teal as header and marks; element colours for atoms; A/B/C close-packed layers in three warm tones; highlights in red
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: 3D picture two thirds with readouts and controls in a ruled side column; phone: title, picture, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#0e7c66,#0a5a4a);--acc:light-dark(#0e7c66,#4fc7a8);--red:light-dark(#c1121f,#ff6b6b);
+--cJ:light-dark(#c1121f,#ff6b6b);--cmp:light-dark(#b3541e,#f0a060);--lA:light-dark(#c8423b,#ff7b6e);--lB:light-dark(#d99a1e,#f2c14e);--lC:light-dark(#2f7fb8,#6cb4ee);--th:light-dark(#10131a,#e6e9ef);
+--pot:light-dark(rgba(16,19,26,.10),rgba(230,233,239,.12));--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:68ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:12px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#cv{cursor:grab}#cv:active{cursor:grabbing}
+#main{height:clamp(380px,60vh,560px);border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.ov{position:absolute;top:10px;left:14px;font:600 13px/1.2 Inter,sans-serif;pointer-events:none;background:color-mix(in srgb,var(--bg) 80%,transparent);padding:4px 8px;border-radius:4px}
+.ov b{display:block;font-size:clamp(20px,2.6vw,28px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 14px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+.side{display:grid;gap:18px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big strong{font-size:34px;letter-spacing:-.02em}
+#status{font:14px/1.45 Inter,sans-serif;color:var(--mute);margin:0;min-height:2.9em}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:250px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 "Literata",serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.real{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:start}
+.real .fig{height:300px}
+#fV{border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.real,.cols{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#main{height:640px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:26px}.ov{display:none}table{font-size:13px}th,td{padding:6px 4px}}
+
+.xr{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:28px;align-items:start}
+#fX{height:340px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+select{font:500 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);width:100%}
+.tg input:disabled+span{opacity:.45}
+@media(max-width:900px){.xr{grid-template-columns:minmax(0,1fr)}}
+.cor{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+.cor .fig{height:300px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+@media(max-width:900px){.xr{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:28px;align-items:start}
+#fX{height:340px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+select{font:500 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);width:100%}
+.tg input:disabled+span{opacity:.45}
+@media(max-width:900px){.xr{grid-template-columns:minmax(0,1fr)}}
+.cor{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#main{height:420px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 09 · Kimya</p>
+<h1>Kristal yapılar: atomlar nasıl istiflenir?</h1>
+<p class="lead">Bir tuz tanesi, bir bakır tel ya da bir elmas, aynı küçük atom kutusunun her yönde milyarlarca kez tekrarlanmasıdır. Kutuyu döndür, atomları büyüt, düzlemleri kes; atomların nasıl istiflendiğinin yoğunluğu, sertliği ve X-ışınlarının çizdiği parmak izini nasıl belirlediğini gör.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="fig" id="main">
+   <canvas id="cv" aria-label="Seçilen kristalin döndürülebilir üç boyutlu birim hücresi"></canvas>
+   <div class="ov"><span id="ovT">–</span><b id="ovN">–</b></div>
+  </div>
+  <div class="leg" id="leg"></div>
+  <div class="bar">
+   <button id="vO" aria-pressed="true">Eğik bakış</button>
+   <button id="vA">[100] boyunca</button>
+   <button id="vB">[111] boyunca</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <p class="sub" style="margin:4px 0 0">Kristal</p>
+  <div class="chips" id="chips" role="group" aria-label="Kristaller"></div>
+  <p class="sub" style="margin:6px 0 0">Kristal düzlemi (Miller indisleri)</p>
+  <div class="chips" id="plc" role="group" aria-label="Kristal düzlemi"></div>
+  <p class="sub" id="pnote" style="margin:0"></p>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span>Doluluk oranı</span><strong id="vPf">–</strong></div>
+   <div><span>Koordinasyon sayısı</span><strong id="vCn">–</strong></div>
+  </div>
+  <p id="status">–</p>
+  <div class="read">
+   <div><span id="vA0l">Kafes sabiti</span><strong id="vA0">–</strong></div>
+   <div><span>Birim hücrede atom</span><strong id="vZ">–</strong></div>
+   <div><span>En yakın komşu uzaklığı</span><strong id="vNn">–</strong></div>
+   <div><span id="vXl">Atom yarıçapı</span><strong id="vX">–</strong></div>
+   <div><span>Yoğunluk: hesap</span><strong id="vRc">–</strong></div>
+   <div><span>Yoğunluk: ölçülen</span><strong id="vRm">–</strong></div>
+  </div>
+  <div class="ctl">
+   <label>Gösterilen hücre sayısı (her yönde)<output id="oN"></output><input type="range" id="sN" min="1" max="3" step="1"></label>
+   <label>Atom boyutu (1 = birbirine değen küreler)<output id="oSz"></output><input type="range" id="sSz" min="0.15" max="1" step="0.01"></label>
+   <label>Dönme hızı<output id="oSp"></output><input type="range" id="sSp" min="0.2" max="3" step="0.1"></label>
+   <div class="tg">
+    <label><input type="checkbox" id="cR"> <span>Kendiliğinden dönsün</span></label>
+    <label><input type="checkbox" id="cB"> <span>Bağları göster</span></label>
+    <label><input type="checkbox" id="cL"> <span>Sıkı paket katmanlarını renklendir</span></label>
+   </div>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub">Doluluk oranı: hacmin atomlarla dolu kısmı. Kesikli çizgi: eşit kürelerle ulaşılabilecek en yüksek değer (%74,05)</p><div class="fig" id="fA"><canvas id="cPk"></canvas></div></div>
+ <div><p class="sub">Seçili atomun komşu kabukları: uzaklığa göre komşu sayısı (sonsuz kristalde)</p><div class="fig" id="fS"><canvas id="cSh"></canvas></div></div>
+ <div><p class="sub">Kafes sabitinden hesaplanan yoğunluk ve ölçülen yoğunluk (g/cm³, logaritmik). Çizgi: tam uyum</p><div class="fig" id="fD"><canvas id="cDn"></canvas></div></div>
+</div></section>
+
+<section class="band alt" id="xrd"><div class="wrap">
+ <h2>X-ışını kırınımı: kristalin parmak izi</h2>
+ <p>Atom düzlemleri X-ışınlarını aynalar gibi yansıtır; ama yalnızca komşu düzlemlerden gelen dalgalar aynı fazda buluştuğunda. Toz hâlindeki bir örnekte her düzlem ailesi bir tepe verir. Tepelerin yeri kafes sabitini, hangilerinin eksik olduğu atomların kutu içindeki yerini, şiddetleri atomların türünü ele verir.</p>
+ <div class="xr" style="margin-top:14px">
+  <div class="stage">
+   <div class="fig" id="fX"><canvas id="cX" aria-label="Toz kırınım deseni: 2θ açısına göre tepe şiddetleri"></canvas></div>
+   <div class="leg"><span><i style="background:var(--acc)"></i><b id="xN1">–</b> (yukarı)</span><span><i style="background:var(--cmp)"></i><b id="xN2">karşılaştırma yok</b> (aşağı)</span><span><i style="background:var(--cJ)"></i>seçili düzlemin tepesi</span></div>
+  </div>
+  <div class="ctl">
+   <label>X-ışını dalga boyu λ<output id="oL"></output><input type="range" id="sL" min="0.5" max="2.5" step="0.0001"></label>
+   <div class="chips"><button id="lCu">Cu Kα · 1,5406 Å</button><button id="lMo">Mo Kα · 0,7107 Å</button></div>
+   <label style="grid-template-columns:1fr">Karşılaştırılacak kristal<select id="cmp"></select></label>
+   <div class="scroll"><table><thead><tr><th>hkl</th><th style="text-align:right">d (Å)</th><th style="text-align:right">2θ (°)</th><th style="text-align:right">Şiddet</th><th style="text-align:right">Çokluk</th></tr></thead><tbody id="pbody"></tbody></table></div>
+   <p class="sub" id="absn" style="margin:0"></p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: kutular, küreler ve dalgalar</h2>
+  <p>Kristal, bir <b>birim hücrenin</b> üç yönde kayarak tekrarlanmasıdır. Hücrenin kenarları kafes sabitleridir (a, gerekirse c); içindeki atomların konumları da yapıyı tamamlar. Bravais 1848'de üç boyutta yalnızca 14 farklı kafes olabileceğini gösterdi. Burada en sık görülenler var.</p>
+  <h3>Doluluk oranı</h3>
+  <div class="eq">φ = Z · (4/3)πr³ / V</div>
+  <p>Z birim hücredeki atom sayısıdır: köşedeki atomun 1/8'i, yüzeydekinin 1/2'si hücreye aittir. Küreler basit kübikte kenar boyunca (2r = a), HMK'de cisim köşegeni boyunca (4r = √3 a), YMK'de yüzey köşegeni boyunca (4r = √2 a) değer. Buradan φ = π/6 ≈ %52, √3π/8 ≈ %68 ve π/(3√2) ≈ %74 çıkar.</p>
+  <p>Eşit kürelerle %74,05'ten sıkı bir dizilim yoktur. Kepler bunu 1611'de tahmin etti; Thomas Hales 1998'de bilgisayar destekli bir ispat sundu ve ispatın biçimsel doğrulaması 2014'te tamamlandı.</p>
+  <h3>ABC ve ABAB</h3>
+  <p>Sıkı paketli bir katmanın üstüne ikinci katman çukurlara oturur (B). Üçüncü katman ya ilkinin tam üstüne gelir (ABAB…: sıkı paketli altıgen) ya da üçüncü bir konuma (ABCABC…: YMK). İkisi de %74,05 doludur ve her atomun 12 komşusu vardır. YMK'de bu katmanlar [111] yönüne dik durur.</p>
+ </div>
+ <div>
+  <h3>İyonik kristaller ve yarıçap oranı</h3>
+  <p>Küçük katyon, büyük anyonların arasına sığabildiği kadar çok komşu ister ama anyonlarla teması kopmamalıdır. Yarıçap oranı r⁺/r⁻ 0,225–0,414 ise 4 (ZnS), 0,414–0,732 ise 6 (NaCl), 0,732'nin üstündeyse 8 komşu (CsCl) beklenir. Kural kaba bir yol göstericidir; bağın kovalent payı arttıkça şaşar.</p>
+  <h3>Bragg yasası ve yapı faktörü</h3>
+  <div class="eq">nλ = 2d sin θ,   d<sub>hkl</sub> = a / √(h² + k² + l²)</div>
+  <div class="eq">F<sub>hkl</sub> = Σ f<sub>j</sub> · e<sup>2πi(hx<sub>j</sub> + ky<sub>j</sub> + lz<sub>j</sub>)</sup></div>
+  <p>Bir yansımanın şiddeti |F|² ile orantılıdır. Hücredeki atomlardan gelen dalgalar birbirini söndürebilir: YMK'de h, k, l karışık (tek ve çift) ise, HMK'de h + k + l tek ise F = 0'dır. Bu <b>sönen yansımalar</b> kafes türünü ilk bakışta ele verir. Von Laue 1912'de kristallerin X-ışınlarını kırdığını gösterdi; Bragg'lar 1913'te NaCl'nin yapısını çözdü.</p>
+ </div>
+</div></section>
+
+<section class="band alt"><div class="wrap cols">
+ <div>
+  <h2>Gerçek dünyada</h2>
+  <ul>
+   <li><b>Çelik:</b> demir oda sıcaklığında HMK'dir; 912 °C'nin üstünde YMK'ye (östenit) döner. YMK'nin daha büyük boşlukları daha çok karbon çözer. Sıcak demiri hızla soğutmak (su verme) karbonu içeride hapseder ve çeliği sertleştirir.</li>
+   <li><b>Elmas ve grafit:</b> aynı karbon atomları. Elmasta her atom dört komşusuna üç boyutta bağlıdır; grafitte üç komşusuyla düz katmanlar oluşturur ve katmanlar zayıfça tutunur. Kurşun kalemin izi kayan grafit katmanlarıdır.</li>
+   <li><b>Sünek ve kırılgan metaller:</b> YMK metallerde (bakır, altın, alüminyum) atom düzlemlerinin kayabileceği çok sayıda doğrultu vardır; bu yüzden tel çekilip dövülebilirler. Sıkı paketli altıgen magnezyum oda sıcaklığında çok daha zor şekillenir.</li>
+  </ul>
+ </div>
+ <div>
+  <ul style="margin-top:46px">
+   <li><b>Silisyum çipler:</b> bilgisayar yongaları, kusursuza yakın tek bir silisyum kristalinden kesilir. Silisyum elmasla aynı yapıdadır.</li>
+   <li><b>Kaya tuzu:</b> Çankırı'daki tuz yatakları gibi kaya tuzu katmanları, eski denizlerin buharlaşmasıyla çökelen NaCl kristallerinden oluşur. Tuz tanelerinin küp biçimi, birim hücrenin kübik olmasından gelir.</li>
+   <li><b>İlaçlar:</b> aynı molekülün farklı kristal biçimleri (polimorflar) farklı hızda çözünür. İlaç firmaları ürünlerinin kristal biçimini X-ışını kırınımıyla denetler.</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Geometri:</b> her yapı, birim hücre vektörleri ve hücre içindeki atomların kesirli konumlarıyla tanımlıdır. Komşu kabukları, çevredeki 5×5×5'ten büyük bir kristal parçası üretilip uzaklıklar %2 hoşgörüyle gruplanarak sayılır. Doluluk oranı Z·(4/3)πr³/V'den, yoğunluk hücredeki atomların toplam kütlesinin hücre hacmine bölünmesinden hesaplanır.</p>
+   <p><b>Yarıçaplar:</b> metallerde ve kovalent kristallerde r, en yakın komşu uzaklığının yarısıdır (küreler birbirine değer). İyonik kristallerde Shannon (1976) iyon yarıçapları kullanılır. Grafitte katman içi bağın yarısı alındığından doluluk oranı düşük görünür; katmanlar arası boşluğu dolduran van der Waals kabuğu sayılmaz.</p>
+   <p><b>Kırınım:</b> tüm (h, k, l) üçlüleri toplanır; aynı d'ye düşenler tek tepe olur. Şiddet = |F|² × Lorentz–kutuplanma çarpanı (1 + cos²2θ)/(sin²θ cos θ) × e<sup>−2Bs²</sup> (B = 0,5 Å²). Atom saçılma çarpanı nitel bir yaklaşımdır: f ≈ Z·e<sup>−3,5 s²</sup> (s = sin θ/λ, Z iyonda elektron sayısı). Tepe konumları kesindir; şiddetler yaklaşıktır.</p>
+  </div>
+  <div>
+   <p><b>Kaynaklar, kafes sabitleri:</b> α-Fe 2,8665 Å (American Mineralogist Crystal Structure Database, Wyckoff 1963, 298 K); W 3,1652 Å (WebElements; Waseda ve ark. 1975); Cu 3,6149 Å ve Al 4,0495 Å (Materials Theory 2024'teki tablo); Au 4,0786 Å (USGS 1967 bülteninden derlenen tablo, 25 °C); Po 3,352, NaCl 5,64, CsCl 4,123, elmas 3,567, Si 5,4310, ZnS 5,420, grafit a = 2,461 / c = 6,708 Å (Wikipedia, “Lattice constant” tablosu, 300 K). Mg a = 3,2091, c = 5,2103 Å Wikipedia bilgi kutusunun bir özetinden alındı; kaynaktan doğrudan kontrol edilmedi.</p>
+   <p><b>Yoğunluklar:</b> Cu 8,935, α-Po 9,196, NaCl 2,17, elmas 3,50–3,53, CsCl 3,988 g/cm³ (Wikipedia bilgi kutuları); Fe 7,874, Al 2,70, Au 19,3, W 19,25, Mg 1,738, Si 2,329 (yoğunluk tabloları). ZnS 4,10 bir buharlaştırma malzemeleri tablosundan; mineral değeri kontrol edilmedi. <b>İyon yarıçapları:</b> Shannon R. D. (1976) Acta Cryst. A32, 751. Na⁺ 1,02, Cl⁻ 1,81, S²⁻ 1,84 Å doğrulandı; Cs⁺ (8 komşu) 1,74 ve Zn²⁺ (4 komşu) 0,60 Å kaynaktan kontrol edilmedi. <b>Kırınım:</b> Cu toz kartı (PDF 4-836, a = 3,6150 Å). Fe, Si, NaCl ve grafitin beklenen 2θ değerleri standart desenlerden bilinen değerlerdir; kart üzerinden kontrol edilmedi.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin.</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+</div></section>
+
+<section class="band alt" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. Bakırı seç, “[111] boyunca” bak ve katmanları renklendir. Sonra magnezyuma geç. Fark ne?</summary><p>Bakırda üç renk sırayla gelir (ABCABC), magnezyumda iki renk (ABAB). İkisinde de her atomun 12 komşusu var ve doluluk oranı ideal durumda aynı: %74,05. Magnezyumun c/a oranı 1,624, idealden (1,633) biraz küçük; bu yüzden burada %73,6 görünüyor.</p></details>
+  <details><summary>2. Elmasın doluluk oranı yalnızca %34. Bu kadar boş bir yapı nasıl en sert doğal malzeme olabilir?</summary><p>Sertlik kürelerin sıkılığından değil bağlardan gelir. Elmasta her atom dört komşusuna güçlü ve yönlü kovalent bağlarla üç boyutta bağlıdır; hiçbir düzlem kolayca kayamaz. Grafitin hesaplanan yoğunluğu 2,27 g/cm³, elmasınki 3,52: aynı karbon elmasta yaklaşık 1,55 kat daha sıkıdır. Grafiti elmasa çevirmek için çok yüksek basınç gerekmesi bundandır.</p></details>
+  <details><summary>3. Demirin kafes sabitinden ve yoğunluğundan Avogadro sayısını hesaplayabilir misin?</summary><p>HMK hücrede 2 atom var: N = 2 × 55,845 / (7,874 × (2,8665×10⁻⁸ cm)³) ≈ 6,022×10²³. X-ışını ile ölçülen kafes sabiti ve tartılan yoğunluk, atomları tek tek saymadan Avogadro sayısını verir. Silisyum kristalleriyle yapılan bu ölçüm, 2019'da kilogramın yeniden tanımlanmasında kullanıldı.</p></details>
+  <details><summary>4. Kırınım desenine bakarak bakırın YMK, demirin HMK olduğunu nasıl anlarsın?</summary><p>Bakırın ilk tepeleri (111), (200), (220), (311); demirinkiler (110), (200), (211). sin²θ değerlerinin oranları YMK'de 3 : 4 : 8 : 11, HMK'de 2 : 4 : 6 : 8 olur. Silisyum ile ZnS'yi karşılaştır: ikisi aynı geometride ama ZnS'de zayıf bir (200) tepesi (yaklaşık %5) görünür, silisyumda hiç yoktur. Çünkü Zn ve S farklı güçte saçar, birbirini tam söndüremez.</p></details>
+  <details><summary>5. Altın ile alüminyumu karşılaştır. Kırınım desenleri neredeyse aynı yerde; yoğunlukları neden 7 kat farklı?</summary><p>İkisi de YMK ve kafes sabitleri çok yakın (4,079 ve 4,050 Å); bu yüzden altının (111) tepesi 38,2°'de, alüminyumunki 38,5°'de. Hücreler aynı büyüklükte ama altın atomu yaklaşık 7,3 kat ağır: 196,97 / 26,98. Yoğunluk oranı 19,3 / 2,70 ≈ 7,1. Sonra λ'yı Mo Kα'ya düşür: bakırın 150°'ye kadar tepe sayısı 8'den 33'e çıkar, çünkü kısa dalga boyu daha küçük d aralıklarını “görebilir”.</p></details>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/AsSUMP48und16oUAaB4igy"><b>Bilim Lab 05 · Volkanlar</b><small>Magma soğurken mineraller kristallenir; yavaş soğuyan kayaçta kristaller büyür.</small></a>
+  <a href="https://claude.ai/artifact/VVX2m3TdxZoAtntavFJJbD"><b>Bilim Lab 03 · Tepkime kinetiği</b><small>Çözeltiden kristallenme de bir hız ve denge sorunudur.</small></a>
+  <span class="soon"><b>Çift yarık deneyi</b><small>Bilim Lab 13 · kırınımın en basit hâli, yakında</small></span>
+  <span class="soon"><b>Kayaç döngüsü ve mineraller</b><small>Bilim Lab 18 · kristallerin doğadaki yolculuğu, yakında</small></span>
+  <span class="soon"><b>Molekül geometrisi</b><small>Bilim Lab 54 · elmastaki dörtyüzlü bağların kaynağı, yakında</small></span>
+  <span class="soon"><b>Kar tanesi büyümesi</b><small>Bilim Lab 82 · altıgen buz kristalinin altı kolu, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 09 / Kimya. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const STATIC=__STATIC__;
+const tr=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
+const NOTE={sc:'Atomlar yalnız küpün köşelerinde. Çok boşluklu olduğu için doğada nadirdir: oda sıcaklığında bu yapıda kristallenen tek element polonyumdur.',
+ bcc:'Köşelere ek olarak küpün tam ortasında bir atom. Demir, krom, tungsten ve alkali metaller bu yapıdadır.',
+ fcc:'Köşelere ek olarak altı yüzeyin ortasında birer atom. Sıkı paketlemenin kübik biçimi (ABC). Bakır, alüminyum, altın, gümüş, nikel.',
+ hcp:'Sıkı paketli katmanlar ABAB… sırasıyla. Altıgen prizma üç birim hücreden oluşur. Magnezyum, çinko, titanyum, kobalt.',
+ nacl:'Na⁺ ve Cl⁻ iki iç içe YMK kafes oluşturur; her iyonun karşı yükten 6 komşusu var. Pek çok tuz ve oksit (MgO, KCl) bu yapıdadır.',
+ cscl:'Bir küpün köşelerinde Cl⁻, ortasında Cs⁺. Büyük katyon 8 anyonla sarılır. HMK değildir: köşe ve merkez farklı iyonlardır.',
+ dia:'YMK kafes ve onun dörtte bir kaydırılmış kopyası. Her atom dörtyüzlünün köşelerindeki 4 komşusuna bağlı. Elmas, silisyum, germanyum.',
+ zns:'Elmas yapısının iki farklı atomlu hâli: Zn ve S sırayla. Birçok yarı iletken (GaAs, GaN’nin kübik biçimi) bu yapıdadır.',
+ gra:'Bal peteği biçiminde karbon katmanları, AB dizilişinde. Katman içinde atomlar arası 1,42 Å; katmanlar arası 3,35 Å.'};
+let P={m:'cu',N:1,sz:0.55,sp:1,rot:true,bond:false,lay:false,pl:null,lam:1.5406,cmp:'',view:'o'};
+let col={},SC=null,M=null,sel=null,dl=null,last=0,drag=null;
+const hot=window.claude?.hot;
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','cJ','cmp','lA','lB','lC','th','panel','field'])col[k]=rs('--'+k);el.remove();GR={};}
+function fit(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);g.font='12px Inter,sans-serif';return[g,r.width,r.height];}
+const alpha=(c,a)=>c.replace(/^rgb\(([^)]+)\)$/,'rgba($1,'+a+')');
+const mat=()=>MAT[P.m],typ=()=>TYP[mat().t];
+// ---------- 3B sahne ----------
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nrm=a=>{const l=Math.hypot(...a);return a.map(v=>v/l);};
+function viewM(f){f=nrm(f);let up=[0,0,1];if(Math.abs(dot(up,f))>0.99)up=[0,1,0];up=nrm(sub(up,f.map(v=>v*dot(up,f))));const r=crs(f,up);return[r,up,f];}
+function mul(A,B){return A.map(row=>[0,1,2].map(j=>row[0]*B[0][j]+row[1]*B[1][j]+row[2]*B[2][j]));}
+const Rz=t=>[[Math.cos(t),-Math.sin(t),0],[Math.sin(t),Math.cos(t),0],[0,0,1]],Rx=t=>[[1,0,0],[0,Math.cos(t),-Math.sin(t)],[0,Math.sin(t),Math.cos(t)]];
+function setView(v){P.view=v;const hex=typ().hex;if(v==='o')M=viewM([-2.4,3.6,-1.7]);else if(v==='a')M=hex?viewM([0,0,-1]):viewM([-1,0,0]);else M=hex?viewM([-1,Math.sqrt(3),0]):viewM([-1,-1,-1]);
+ if(v!=='o'){P.rot=false;}ui();}
+function inHex(p,R){for(let k=0;k<6;k++){const t=(30+60*k)*Math.PI/180;if(p[0]*Math.cos(t)+p[1]*Math.sin(t)>R*Math.cos(Math.PI/6)+1e-6)return false;}return true;}
+function build(){const m=mat(),T=typ(),L=lat(m),N=P.N,A=[],E=[],e=1e-6;
+ if(!T.hex){for(let x=0;x<=N;x++)for(let y=0;y<=N;y++)for(let z=0;z<=N;z++)T.b.forEach((q,qi)=>{const f=[q[0]+x,q[1]+y,q[2]+z];if(f.every(v=>v<=N+e))A.push({f,p:cart(L,f),s:q[3],qi});});
+  for(let i=0;i<=N;i++)for(let j=0;j<=N;j++){E.push([[0,i,j],[N,i,j]],[[i,0,j],[i,N,j]],[[i,j,0],[i,j,N]]);}
+  E.forEach((ed,k)=>E[k]=ed.map(f=>cart(L,f)));}
+ else{const R=N*m.a,n=2*N+2;for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)for(let z=0;z<=N;z++)T.b.forEach((q,qi)=>{const f=[q[0]+i,q[1]+j,q[2]+z];if(f[2]>N+e)return;const p=cart(L,f);if(inHex(p,R))A.push({f,p,s:q[3],qi});});
+  const V=[...Array(6)].map((_,k)=>[R*Math.cos(k*Math.PI/3),R*Math.sin(k*Math.PI/3)]);for(let k=0;k<6;k++){const a=V[k],b=V[(k+1)%6];E.push([[a[0],a[1],0],[b[0],b[1],0]],[[a[0],a[1],N*m.c],[b[0],b[1],N*m.c]],[[a[0],a[1],0],[a[0],a[1],N*m.c]]);}
+  for(let z=1;z<N;z++)for(let k=0;k<6;k++){const a=V[k],b=V[(k+1)%6];E.push([[a[0],a[1],z*m.c],[b[0],b[1],z*m.c]]);}}
+ const ctr=[0,1,2].map(i=>{const v=A.map(a=>a.p[i]);return(Math.min(...v)+Math.max(...v))/2;});A.forEach(a=>a.c=sub(a.p,ctr));E.forEach((ed,k)=>E[k]=ed.map(p=>sub(p,ctr)));
+ const pr=props(m),nn=pr.nn,B=[];for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const d=dist(A[i].p,A[j].p);if(d<nn*1.04)B.push([i,j]);}
+ const span=Math.max(...A.map(a=>Math.hypot(...a.c)))*2+pr.r[0]*2;
+ // düzlem
+ let PL=null;if(P.pl){const h=P.pl.split('').map(Number);
+  if(T.hex){const R=m.a*N,z=0.5*m.c;PL={poly:[...Array(6)].map((_,k)=>sub([R*Math.cos(k*Math.PI/3),R*Math.sin(k*Math.PI/3),z],ctr)),inP:a=>Math.abs(a.f[2]-0.5)<1e-6,h};}
+  else{const pts=[],C=[[0,0,0],[1,0,0],[0,1,0],[0,0,1],[1,1,0],[1,0,1],[0,1,1],[1,1,1]];for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){const a=C[i],b=C[j];if(Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2])!==1)continue;
+    const va=dot(h,a)-1,vb=dot(h,b)-1;if(Math.abs(va)<1e-9)pts.push(a);if(Math.abs(vb)<1e-9)pts.push(b);if(va*vb<-1e-12){const t=va/(va-vb);pts.push(a.map((v,k)=>v+t*(b[k]-v)));}}
+   const U=[];pts.forEach(p=>{if(!U.some(q=>dist(p,q)<1e-6))U.push(p);});const cn=[0,1,2].map(k=>U.reduce((s,p)=>s+p[k],0)/U.length),n=nrm(h),u=nrm(sub(U[0],cn)),v=crs(n,u);
+   U.sort((p,q)=>Math.atan2(dot(sub(p,cn),v),dot(sub(p,cn),u))-Math.atan2(dot(sub(q,cn),v),dot(sub(q,cn),u)));
+   PL={poly:U.map(f=>sub(cart(L,f),ctr)),inP:a=>a.f.every(v=>v<=1+1e-6)&&Math.abs(dot(h,a.f)-1)<1e-6,h};}}
+ SC={A,E,B,span,PL,pr};if(sel!=null&&sel>=A.length)sel=null;}
+function layer(a){const t=mat().t;if(t==='fcc')return((Math.round(a.f[0]+a.f[1]+a.f[2])%3)+3)%3;if(t==='hcp')return Math.round(2*a.f[2])%2;return -1;}
+let GR={};
+function grad(g,c){if(GR[c])return GR[c];const G=g.createRadialGradient(-0.38,-0.42,0.05,0,0,1.02);const m=c.match(/\d+/g).map(Number);const lt=m.map(v=>Math.round(v+(255-v)*0.6)),dk=m.map(v=>Math.round(v*0.45));
+ G.addColorStop(0,`rgb(${lt})`);G.addColorStop(0.45,`rgb(${m})`);G.addColorStop(1,`rgb(${dk})`);return GR[c]=G;}
+function hexRgb(h){const n=parseInt(h.slice(1),16);return`rgb(${n>>16},${(n>>8)&255},${n&255})`;}
+const cv=$('cv');let PROJ=[];
+function drawMain(){const[g,W,H]=fit(cv);if(!SC)return;const m=mat(),s=Math.min(W,H)*1.0/SC.span,D=SC.span*3.2;
+ const pj=p=>{const x=dot(M[0],p),y=dot(M[1],p),z=dot(M[2],p),k=D/(D+z);return[W/2+s*k*x,H/2-s*k*y,z,k];};
+ const items=[],nb=new Set();if(sel!=null)SC.B.forEach(([i,j])=>{if(i===sel)nb.add(j);if(j===sel)nb.add(i);});
+ PROJ=SC.A.map(a=>pj(a.c));
+ // düzlem arkada
+ if(SC.PL){const q=SC.PL.poly.map(pj);g.fillStyle=alpha(col.cJ,0.16);g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();}
+ for(const ed of SC.E){const a=pj(ed[0]),b=pj(ed[1]);items.push({z:(a[2]+b[2])/2+SC.span*0.02,f:()=>{g.strokeStyle=alpha(col.ink,0.45);g.lineWidth=1.2;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();}});}
+ if(P.bond||sel!=null)for(const[i,j]of SC.B){const hl=sel!=null&&(i===sel||j===sel);if(!P.bond&&!hl)continue;const a=PROJ[i],b=PROJ[j];items.push({z:(a[2]+b[2])/2,f:()=>{g.strokeStyle=hl?col.cJ:alpha(col.mute,0.9);g.lineWidth=(hl?3:2.2)*Math.min(a[3],b[3]);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();}});}
+ const r=SC.pr.r,lc=[col.lA,col.lB,col.lC];
+ SC.A.forEach((a,i)=>{const p=PROJ[i],R=Math.max(2,r[a.s]*P.sz*s*p[3]);p[4]=R;const L=P.lay?layer(a):-1;const c=L>=0?lc[L]:hexRgb(SP[m.sp[a.s]].c);const inP=SC.PL&&SC.PL.inP(a);
+  items.push({z:p[2],f:()=>{g.save();g.translate(p[0],p[1]);g.scale(R,R);g.fillStyle=grad(g,c);g.beginPath();g.arc(0,0,1,0,6.2832);g.fill();g.restore();
+   if(i===sel||nb.has(i)||inP){g.strokeStyle=i===sel?col.ink:col.cJ;g.lineWidth=i===sel?3:2.2;g.beginPath();g.arc(p[0],p[1],R+2.5,0,6.2832);g.stroke();}}});});
+ items.sort((a,b)=>b.z-a.z).forEach(it=>it.f());
+ if(SC.PL){const q=SC.PL.poly.map(pj);g.strokeStyle=col.cJ;g.lineWidth=1.6;g.setLineDash([5,4]);g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.stroke();g.setLineDash([]);}
+ // eksen işareti
+ const ax=[[1,0,0,'a'],[0,1,0,'b'],[0,0,1,'c']],o=[46,H-40];g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';
+ const L=typ().hex?[[1,0,0],[-0.5,Math.sqrt(3)/2,0],[0,0,1]]:[[1,0,0],[0,1,0],[0,0,1]];
+ L.forEach((v,k)=>{const x=dot(M[0],v),y=dot(M[1],v);g.strokeStyle=col.mute;g.lineWidth=1.5;g.beginPath();g.moveTo(o[0],o[1]);g.lineTo(o[0]+24*x,o[1]-24*y);g.stroke();g.fillStyle=col.mute;g.fillText(ax[k][3],o[0]+33*x,o[1]-33*y);});}
+function pick(x,y){let best=null,bz=Infinity;PROJ.forEach((p,i)=>{if(Math.hypot(x-p[0],y-p[1])<=Math.max(8,p[4]||0)&&p[2]<bz){bz=p[2];best=i;}});return best;}
+// ---------- okumalar ----------
+function readouts(){const m=mat(),T=typ(),p=SC.pr;$('ovT').textContent=T.n;$('ovN').textContent=m.n;
+ $('vPf').textContent='%'+tr(100*p.pf,1);
+ const qi=sel!=null?SC.A[sel].qi:0,sh=shells(m,qi),s0=sh[0],sp=Object.entries(s0.sp).map(([k,v])=>v+' '+(SP[m.sp[k]].ion||m.sp[k])).join(' + ');
+ $('vCn').textContent=String(s0.n);
+ $('vA0').textContent=m.c?(tr(m.a,3)+' / '+tr(m.c,3)+' Å'):tr(m.a,4)+' Å';$('vA0').style.fontSize=m.c?'17px':'';$('vA0l').textContent=m.c?'Kafes sabitleri a / c':'Kafes sabiti';
+ $('vZ').textContent=m.sp.length>1?p.Z+' ('+p.fu+' '+m.sh+')':String(p.Z);
+ $('vNn').textContent=tr(s0.d,3)+' Å';
+ if(p.ratio!=null){$('vXl').textContent='Yarıçap oranı r⁺/r⁻';$('vX').textContent=tr(p.ratio,3);}else if(m.c){$('vXl').textContent='c/a (ideal 1,633)';$('vX').textContent=tr(m.c/m.a,3);}else{$('vXl').textContent='Atom yarıçapı';$('vX').textContent=tr(p.r[0],3)+' Å';}
+ $('vRc').textContent=tr(p.rho,3)+' g/cm³';$('vRm').textContent=m.rho?tr(m.rho,3)+' g/cm³':'–';
+ let st=NOTE[m.t];if(sel!=null){const a=SC.A[sel];st='Seçili: '+(SP[m.sp[a.s]].ion||m.sp[a.s])+' atomu. En yakın '+s0.n+' komşusu ('+sp+') '+tr(s0.d,3)+' Å uzakta; ikinci kabukta '+sh[1].n+' komşu, '+tr(sh[1].d,3)+' Å. Boş bir yere tıkla: seçim kalkar.';}
+ if(SC.PL&&sel==null){const h=SC.PL.h,d=dhkl(m,...h),th=Math.asin(P.lam/(2*d));st='('+h.join('')+') düzlemi: düzlemler arası d = '+tr(d,3)+' Å. '+(isNaN(th)?'Bu λ ile bu düzlemden yansıma olamaz (λ > 2d).':'Bragg açısı 2θ = '+tr(2*th*180/Math.PI,2)+'°.')+(peakOf(h)?'':' Yapı faktörü sıfır: bu yansıma söner.');}
+ $('status').textContent=st;
+ $('leg').innerHTML=(P.lay&&(m.t==='fcc'||m.t==='hcp')?['A','B','C'].slice(0,m.t==='fcc'?3:2).map((k,i)=>`<span><i style="background:var(--l${k})"></i>${k} katmanı</span>`).join(''):
+  m.sp.map((s,i)=>`<span><i style="background:${SP[s].c}"></i>${SP[s].ion||s}${SP[s].r?' · r = '+tr(SP[s].r,2)+' Å':''}</span>`).join(''))+(SC.PL?`<span><i style="background:var(--cJ)"></i>düzlemdeki atomlar</span>`:'')+(sel!=null?`<span><i style="background:var(--cJ)"></i>en yakın komşular</span>`:'');}
+function famKey(h){return typ().hex?h.map(Math.abs).join(''):h.map(Math.abs).sort((a,b)=>b-a).join('');}
+function peakOf(h){const k=famKey(h);const pk=xrd(mat(),P.lam).find(p=>famKey(p.hkl)===k);return pk;}
+function ui(){const t=(id,v)=>$(id).textContent=v,m=mat(),T=typ();
+ $('sN').value=P.N;t('oN',P.N===1?'1 hücre':P.N+' × '+P.N+' × '+P.N);$('sSz').value=P.sz;t('oSz',tr(P.sz,2));$('sSp').value=P.sp;t('oSp',tr(P.sp,1)+'×');
+ $('cR').checked=P.rot;$('cB').checked=P.bond;const lok=m.t==='fcc'||m.t==='hcp';$('cL').disabled=!lok;$('cL').checked=P.lay&&lok;
+ for(const b of $('chips').children)b.setAttribute('aria-pressed',b.dataset.k===P.m);
+ const pls=T.hex?[['','yok'],['001','(001) bazal']]:[['','yok'],['100','(100)'],['110','(110)'],['111','(111)']];
+ $('plc').innerHTML=pls.map(([k,n])=>`<button data-k="${k}" aria-pressed="${(P.pl||'')===k}">${n}</button>`).join('');
+ $('vA').textContent=T.hex?'c ekseni boyunca':'[100] boyunca';$('vB').textContent=T.hex?'a ekseni yanından':'[111] boyunca';
+ $('vO').setAttribute('aria-pressed',P.view==='o');$('vA').setAttribute('aria-pressed',P.view==='a');$('vB').setAttribute('aria-pressed',P.view==='b');
+ $('pnote').textContent='Sürükleyerek döndür, bir atoma tıklayarak komşularını gör.';
+ $('sL').value=P.lam;t('oL',tr(P.lam,4)+' Å');$('lCu').setAttribute('aria-pressed',Math.abs(P.lam-1.5406)<1e-4);$('lMo').setAttribute('aria-pressed',Math.abs(P.lam-0.7107)<1e-4);
+ $('cmp').value=P.cmp;$('xN1').textContent=m.n;$('xN2').textContent=P.cmp?MAT[P.cmp].n:'karşılaştırma yok';}
+// ---------- grafikler ----------
+function axesY(g,l,r,ticks,fmt,Y){g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='middle';for(const v of ticks){g.strokeStyle=col.grid;g.beginPath();g.moveTo(l,Y(v));g.lineTo(r,Y(v));g.stroke();g.fillText(fmt(v),l-5,Y(v));}}
+function drawPk(){const[g,W,H]=fit($('cPk'));const L=Object.entries(MAT).map(([k,m])=>[k,m,props(m).pf]).sort((a,b)=>b[2]-a[2]);const l=74,r=W-40,t=6,b=H-20,rh=(b-t)/L.length,X=v=>l+(r-l)*v/0.82;
+ g.strokeStyle=col.cJ;g.setLineDash([4,3]);g.beginPath();g.moveTo(X(PF.fcc),t);g.lineTo(X(PF.fcc),b);g.stroke();g.setLineDash([]);
+ g.textBaseline='middle';L.forEach(([k,m,pf],i)=>{const y=t+rh*i,cur=k===P.m;g.fillStyle=cur?col.acc:alpha(col.mute,0.45);g.fillRect(l,y+rh*0.18,X(pf)-l,rh*0.64);
+  g.font=(cur?'600 ':'')+'11px Inter,sans-serif';g.fillStyle=cur?col.ink:col.mute;g.textAlign='right';g.fillText(m.sh,l-6,y+rh/2);g.textAlign='left';g.fillText('%'+tr(100*pf,0),X(pf)+4,y+rh/2);});
+ g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';for(const v of[0,0.2,0.4,0.6])g.fillText('%'+v*100,X(v),b+5);}
+function drawSh(){const[g,W,H]=fit($('cSh'));const m=mat(),qi=sel!=null?SC.A[sel].qi:0,sh=shells(m,qi,3.2*SC.pr.nn).slice(0,9),l=34,r=W-12,t=26,b=H-26,dmx=3.25*SC.pr.nn,mx=Math.max(...sh.map(s=>s.n)),X=v=>l+(r-l)*v/dmx,Y=v=>b-(b-t)*v/(mx*1.1);
+ axesY(g,l,r,[0,Math.round(mx/2),mx],String,Y);g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';const st=dmx>8?2:1;for(let v=0;v<=dmx;v+=st)g.fillText(tr(v,0),X(v),b+5);g.textAlign='right';g.fillText('Å',r,b+5);
+ sh.forEach((s,i)=>{let y0=b;Object.entries(s.sp).forEach(([k,n])=>{g.fillStyle=hexRgb(SP[m.sp[k]].c);const y1=Y(n)-(b-y0);g.fillRect(X(s.d)-4,y1,8,y0-y1);y0=y1;});
+  g.fillStyle=i===0?col.ink:col.mute;g.textAlign='center';g.textBaseline='bottom';g.font=(i===0?'600 ':'')+'11px Inter,sans-serif';g.fillText(String(s.n),X(s.d),y0-3);});
+ g.font='12px Inter,sans-serif';g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='top';g.fillText('1. kabuk: '+sh[0].n+' komşu, '+tr(sh[0].d,3)+' Å · 2. kabuk: '+sh[1].n+', '+tr(sh[1].d,3)+' Å',l,4);}
+const SIDE={w:'l',au:'r',fe:'l',cu:'r',po:'u',nacl:'l',al:'r',si:'l',c:'r',cscl:'r',zns:'l',mg:'r'};
+function drawDn(){const[g,W,H]=fit($('cDn'));const l=40,r=W-12,t=10,b=H-26,lo=Math.log10(1.4),hi=Math.log10(26),X=v=>l+(r-l)*(Math.log10(v)-lo)/(hi-lo),Y=v=>b-(b-t)*(Math.log10(v)-lo)/(hi-lo);
+ const tk=[2,5,10,20];axesY(g,l,r,tk,String,Y);g.textAlign='center';g.textBaseline='top';tk.forEach(v=>{g.strokeStyle=col.grid;g.beginPath();g.moveTo(X(v),t);g.lineTo(X(v),b);g.stroke();g.fillText(String(v),X(v),b+5);});
+ g.strokeStyle=alpha(col.ink,0.5);g.beginPath();g.moveTo(X(1.4),Y(1.4));g.lineTo(X(26),Y(26));g.stroke();
+ g.textAlign='left';g.fillText('hesap →',r-56,b-16);g.save();g.translate(l+12,t+4);g.textBaseline='top';g.fillText('ölçülen ↑',0,0);g.restore();
+ for(const[k,m]of Object.entries(MAT)){if(!m.rho)continue;const p=props(m),x=X(p.rho),y=Y(m.rho),cur=k===P.m;g.fillStyle=cur?col.acc:alpha(col.mute,0.8);g.beginPath();g.arc(x,y,cur?6:3.5,0,6.2832);g.fill();
+  g.font=(cur?'600 ':'')+'11px Inter,sans-serif';g.fillStyle=cur?col.ink:col.mute;g.textBaseline='middle';const sd=SIDE[k]||'r';if(sd==='u'){g.textAlign='center';g.fillText(m.sh,x,y-12);}else{g.textAlign=sd==='l'?'right':'left';g.fillText(m.sh,x+(sd==='l'?-8:8),y);}}
+ const m=mat();if(!m.rho){g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='top';g.font='12px Inter,sans-serif';g.fillText(m.n+': hesap '+tr(props(m).rho,2)+' g/cm³ (ölçülen değer listede yok)',l+6,t+22);}}
+function drawX(){const[g,W,H]=fit($('cX'));const m=mat(),pk=xrd(m,P.lam),c2=P.cmp?xrd(MAT[P.cmp],P.lam):null,l=16,r=W-14,t=22,mid=c2?H/2+6:H-30,b=c2?H-4:H-30,X=v=>l+(r-l)*(v-10)/140,hu=mid-t-14,hd=b-mid-16;
+ g.strokeStyle=col.rule;g.beginPath();g.moveTo(l,mid);g.lineTo(r,mid);g.stroke();g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';for(let v=20;v<=150;v+=10){g.beginPath();g.moveTo(X(v),mid);g.lineTo(X(v),mid+4);g.stroke();g.fillText(String(v),X(v),mid+6);}
+ g.textAlign='right';g.fillText('2θ (°)',r,mid+20);
+ const hk=SC.PL?famKey(SC.PL.h):null;
+ pk.forEach(p=>{const x=X(p.tt),hl=hk&&famKey(p.hkl)===hk;g.strokeStyle=hl?col.cJ:col.acc;g.lineWidth=hl?3.5:2.5;g.beginPath();g.moveTo(x,mid);g.lineTo(x,mid-hu*p.I/100);g.stroke();});
+ const LB=pk.map(p=>({p,hl:!!(hk&&famKey(p.hkl)===hk)})).filter(o=>o.p.I>=3||o.hl).sort((a,b)=>(b.hl-a.hl)||(b.p.I-a.p.I)),pl=[];
+ LB.forEach(o=>{const x=X(o.p.tt);if(pl.some(v=>Math.abs(v-x)<24))return;pl.push(x);g.fillStyle=o.hl?col.cJ:col.ink;g.font=(o.hl?'600 ':'')+'11px Inter,sans-serif';g.textAlign='center';g.textBaseline='bottom';g.fillText(o.p.hkl.join(''),x,mid-hu*o.p.I/100-3);});
+ if(c2){c2.forEach(p=>{const x=X(p.tt);g.strokeStyle=col.cmp;g.lineWidth=2.5;g.beginPath();g.moveTo(x,mid+30);g.lineTo(x,mid+30+hd*p.I/100*0.9);g.stroke();});
+  const p2=[];c2.filter(p=>p.I>=3).sort((a,b)=>b.I-a.I).forEach(p=>{const x=X(p.tt);if(p2.some(v=>Math.abs(v-x)<24))return;p2.push(x);g.fillStyle=col.cmp;g.font='11px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';g.fillText(p.hkl.join(''),x,Math.min(b-12,mid+30+hd*p.I/100*0.9+3));});}
+ g.lineWidth=1;g.font='12px Inter,sans-serif';g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='top';g.fillText(m.n+' · λ = '+tr(P.lam,4)+' Å · '+pk.length+' tepe (2θ ≤ 150°)',l,4);
+ $('pbody').innerHTML=pk.slice(0,8).map(p=>`<tr${hk&&famKey(p.hkl)===hk?' style="color:var(--cJ);font-weight:600"':''}><td>(${p.hkl.join('')})</td><td class="n">${tr(p.d,4)}</td><td class="n">${tr(p.tt,2)}</td><td class="n">${tr(p.I,0)}</td><td class="n">${p.mult}</td></tr>`).join('');
+ const ab=absences(m);$('absn').textContent=ab?('Sönen yansımalar (F = 0): '+ab.filter(a=>a.rel<1e-9).slice(0,6).map(a=>'('+a.hkl.join('')+')').join(', ')+(ab.some(a=>a.rel>1e-9&&a.rel<0.2)?'. Zayıf: '+ab.filter(a=>a.rel>1e-9&&a.rel<0.2).slice(0,3).map(a=>'('+a.hkl.join('')+')').join(', ')+' (iki tür atom birbirini kısmen söndürür).':'.')):
+  'Altıgen yapılarda dört indisli (hkil) gösterim yerine üç indis (hkl) kullanıldı.';}
+function drawCharts(){drawPk();drawSh();drawDn();drawX();}
+function full(){build();readouts();drawMain();drawCharts();}
+// ---------- kontroller ----------
+$('chips').innerHTML=Object.entries(MAT).map(([k,m])=>`<button data-k="${k}">${m.sh}</button>`).join('');
+$('cmp').innerHTML='<option value="">karşılaştırma yok</option>'+Object.entries(MAT).map(([k,m])=>`<option value="${k}">${m.n}</option>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const hx=!!TYP[MAT[b.dataset.k].t].hex!==!!typ().hex;P.m=b.dataset.k;sel=null;if(hx)P.pl=null;if(!(P.m==='cu'||P.m==='al'||P.m==='au'||P.m==='mg'))P.lay=false;const met=['sc','bcc','fcc','hcp'].includes(mat().t);P.bond=!met;P.sz=met?0.55:0.35;if(P.view!=='o'||hx)setView(P.view);ui();full();};
+$('plc').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.pl=b.dataset.k||null;sel=null;ui();full();};
+$('sN').oninput=e=>{P.N=+e.target.value;sel=null;ui();full();};
+$('sSz').oninput=e=>{P.sz=+e.target.value;ui();drawMain();};
+$('sSp').oninput=e=>{P.sp=+e.target.value;ui();};
+$('cR').onchange=e=>{P.rot=e.target.checked;if(P.rot)P.view='o';ui();};$('cB').onchange=e=>{P.bond=e.target.checked;drawMain();};$('cL').onchange=e=>{P.lay=e.target.checked;readouts();drawMain();};
+$('vO').onclick=()=>{setView('o');drawMain();};$('vA').onclick=()=>{setView('a');drawMain();};$('vB').onclick=()=>{setView('b');drawMain();};
+$('sL').oninput=e=>{P.lam=+e.target.value;ui();readouts();drawX();};$('lCu').onclick=()=>{P.lam=1.5406;ui();readouts();drawX();};$('lMo').onclick=()=>{P.lam=0.7107;ui();readouts();drawX();};
+$('cmp').onchange=e=>{P.cmp=e.target.value;ui();drawX();};
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,id:e.pointerId,moved:false};});
+cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>4){if(!drag.moved){drag.moved=true;try{cv.setPointerCapture(e.pointerId);}catch(_){}}}
+ if(!drag.moved)return;drag.x=e.clientX;drag.y=e.clientY;M=mul(M,Rz(dx*0.01));if(e.pointerType==='mouse'||Math.abs(dy)>Math.abs(dx))M=mul(Rx(-dy*0.01),M);P.view='o';ui();drawMain();});
+const endDrag=e=>{if(!drag)return;if(!drag.moved&&e.type==='pointerup'){const r=cv.getBoundingClientRect(),i=pick(e.clientX-r.left,e.clientY-r.top);sel=i===sel?null:i;readouts();drawMain();drawSh();}drag=null;};
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+function csv(){const m=mat(),p=SC.pr;let s='# Bilim Lab 09 · Kristal yapilar · '+m.n+' ('+TYP[m.t].n+'), a='+m.a+(m.c?', c='+m.c:'')+' A, lambda='+P.lam+' A\n';
+ s+='ozellik,deger\ndoluluk_orani,'+p.pf.toFixed(5)+'\nkoordinasyon,'+p.cn+'\nen_yakin_komsu_A,'+p.nn.toFixed(4)+'\nbirim_hucrede_atom,'+p.Z+'\nyogunluk_hesap_g_cm3,'+p.rho.toFixed(4)+'\nyogunluk_olculen_g_cm3,'+(m.rho??'')+'\n\nh,k,l,d_A,iki_teta_derece,siddet,cokluk\n';
+ for(const q of xrd(m,P.lam))s+=q.hkl.join(',')+','+q.d.toFixed(5)+','+q.tt.toFixed(3)+','+q.I.toFixed(2)+','+q.mult+'\n';return s;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>save('kristal_'+P.m+'.csv',csv(),$('csvBtn'));
+$('pngBtn').onclick=()=>{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const g=c.getContext('2d');g.fillStyle=col.bg;g.fillRect(0,0,c.width,c.height);g.drawImage(cv,0,0);c.toBlob(b=>b&&save('kristal_'+P.m+'.png',b,$('pngBtn')),'image/png');};
+// ---------- doğrulama ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));
+ b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';};
+// ---------- döngü ----------
+const red=matchMedia('(prefers-reduced-motion: reduce)');
+function loop(ts){const dt=last?Math.min(0.1,(ts-last)/1000):0;last=ts;if(P.rot&&!drag&&!red.matches&&!document.hidden){M=mul(M,Rz(dt*0.4*P.sp));drawMain();}requestAnimationFrame(loop);}
+function redrawAll(){colors();drawMain();drawCharts();}
+const ro=new ResizeObserver(()=>{drawMain();drawCharts();});for(const id of['main','fA','fS','fD','fX'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){if(d&&d.P)Object.assign(P,d.P);if(red.matches)P.rot=false;colors();M=viewM([-2.4,3.6,-1.7]);if(P.view!=='o')setView(P.view);ui();full();requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({P}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

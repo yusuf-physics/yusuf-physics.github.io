@@ -41,6 +41,7 @@ category: "App"
 | 06 | Climate | [Atmospheric circulation](/en/posts/bilim-lab-06-atmosfer-dolasimi/) |
 | 07 | Physics | [Quark confinement and the colour flux tube](/en/posts/bilim-lab-07-kuark-hapsi/) |
 | 08 | Biology | [Natural selection and evolution](/en/posts/bilim-lab-08-dogal-secilim/) |
+| 09 | Chemistry | [Crystal structures](/en/posts/bilim-lab-09-kristal-yapilar/) |
 
 ### Before Bilim Lab
 
