@@ -7,10 +7,12 @@ Bir bölüm dosyası var ama burada "bitti" yazmıyorsa yarımdır: sonuna bakı
 
 | Dosya | Durum |
 |---|---|
-| kapak, onsoz-metni | yazılacak |
+| kapak, onsoz-metni | bitti |
 | b01–b08 | bitti (20, 19, 19, 21, 22, 17, 16, 19 s. test; yanıt ve notlar yazıldı) |
-| b09–b16 | taslak yazıldı (46–58 KB her biri), kullanım sınırıyla yarıda kesildi: sonlarını, özet/alıştırmaları denetleyin |
-| yanit-bNN.tex, notlar/bNN.md | hiçbiri yok, yazılacak |
-| ekler (A matematik, B tablolar, C kronoloji, D kim kimdir, E yanıtlar), kaynakca | yazılacak |
+| b09–b16 | bitti (19, 18, 21, 21, 19, 20, 20, 22 s. test) |
+| yanit-bNN.tex, notlar/bNN.md | bitti (16/16) |
+| ekler (A matematik, B tablolar, C kronoloji, D kim kimdir, E yanıtlar), kaynakca | bitti (kronoloji, kim kimdir ve kaynakça notlar/bNN.md'den betikle birleştirildi) |
 
 Başlangıç: 14 Aralık 2026 (zamanlanmış görev).
+
+**Tamamlandı ve yayımlandı: 14 Aralık 2026, 388 sayfa** (xelatex; hata, tanımsız gönderim ve 10 pt üstü taşma yok; 173 kanıt).
