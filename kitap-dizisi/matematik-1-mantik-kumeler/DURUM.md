@@ -8,7 +8,12 @@ Bir bölüm dosyası var ama burada "bitti" yazmıyorsa yarımdır: sonuna bakı
 | Dosya | Durum |
 |---|---|
 | kapak, onsoz-metni | yazılacak |
-| b01–b17 | yazılıyor (14 Aralık 2026, paralel yazarlar) |
+| b01, b03, b04, b05 | tam (18–21 s.) |
+| b02, b06, b07, b09 | neredeyse tam (17–20 s.); özet/alıştırma eksik olabilir |
+| b08 | yarım (5 s.) |
+| b10–b17 | taslak yazıldı (36–64 KB her biri), kullanım sınırıyla yarıda kesildi: sonlarını denetleyin |
+| yanit-bNN.tex, notlar/bNN.md | hiçbiri yok, yazılacak |
+| Kısım 0 (ortak/kuram-kurma*.tex, M0) | neredeyse boş; M0 bitmeden M1 yayımlanamaz |
 | ekler (A gösterim sözlüğü, B kronoloji, C kim kimdir, D yanıtlar), kaynakca | yazılacak |
 
 Başlangıç: 14 Aralık 2026 (zamanlanmış görev).
