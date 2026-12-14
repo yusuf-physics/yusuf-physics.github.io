@@ -23,10 +23,11 @@ Sources are primary works (Principia, Discorsi, original papers), standard textb
 |---|---|---|
 | F0 | [How to Build a Physical Model](/en/posts/fiziksel-model-nasil-kurulur/) | Published (21 pp.) |
 | F1 | [Physics I — Mechanics: The Story of Motion](/en/posts/fizik-1-mekanik/) | Published (210 pp.) |
+| F3 | [Physics III — Oscillations, Waves and Optics: The Story of the Wave](/en/posts/fizik-3-dalgalar-optik/) | Published (388 pp.) |
 
 ### Planned
 
-**Physics:** F2 Electricity and Magnetism · F3 Oscillations, Waves and Optics · F4 Modern Physics · F5 Mathematical Physics · F6 Analytical Mechanics · F7 Electromagnetic Theory · F8 Thermodynamics · F9 Statistical Physics · F10 Quantum Mechanics · F11 Special and General Relativity · F12 Atomic and Molecular Physics · F13 Condensed Matter Physics · F14 Nuclear Physics · F15 Particle Physics · F16 Quantum Field Theory · F17 Optics and Quantum Optics · F18 Astrophysics and Cosmology · F19 Fluid and Continuum Mechanics · F20 Nonlinear Dynamics and Chaos · F21 Quantum Information and Computation · F22 Computational Physics · F23 Space, Time and Philosophy of Physics.
+**Physics:** F2 Electricity and Magnetism · F4 Modern Physics · F5 Mathematical Physics · F6 Analytical Mechanics · F7 Electromagnetic Theory · F8 Thermodynamics · F9 Statistical Physics · F10 Quantum Mechanics · F11 Special and General Relativity · F12 Atomic and Molecular Physics · F13 Condensed Matter Physics · F14 Nuclear Physics · F15 Particle Physics · F16 Quantum Field Theory · F17 Optics and Quantum Optics · F18 Astrophysics and Cosmology · F19 Fluid and Continuum Mechanics · F20 Nonlinear Dynamics and Chaos · F21 Quantum Information and Computation · F22 Computational Physics · F23 Space, Time and Philosophy of Physics.
 
 **Mathematics:** M0 How to Build a Mathematical Theory · M1 Logic, Sets and Proof · M2 Analysis I · M3 Analysis II and Vector Calculus · M4 Linear Algebra · M5 Differential Equations · M6 Abstract Algebra · M7 Real Analysis and Measure Theory · M8 Complex Analysis · M9 Topology · M10 Differential Geometry · M11 Functional Analysis · M12 Partial Differential Equations · M13 Probability and Statistics · M14 Number Theory · M15 Group Theory and Representations · M16 Numerical Analysis · M17 Algebraic Topology · M18 Discrete Mathematics and Combinatorics.
 
