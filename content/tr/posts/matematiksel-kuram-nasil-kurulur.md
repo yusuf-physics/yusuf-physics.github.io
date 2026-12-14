@@ -1,6 +1,6 @@
 ---
 title: "Matematiksel Kuram Nasıl Kurulur?"
-date: 2026-12-15
+date: 2026-12-15T01:00:00+03:00
 summary: "Formülün Hikâyesi dizisindeki her matematik kitabını açan bölüm: örnek, tanım, san, kanıt, karşı örnek, soyutlama ve aksiyom; Öklid'den Hilbert'e, Gödel'den Bourbaki'ye. Kanıtları eksiksiz, 46 sayfa."
 tags: ["Matematik", "Matematik Felsefesi", "Kanıt", "Formülün Hikâyesi"]
 category: "Kitap"

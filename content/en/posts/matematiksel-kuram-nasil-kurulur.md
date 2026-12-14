@@ -1,6 +1,6 @@
 ---
 title: "How to Build a Mathematical Theory"
-date: 2026-12-15
+date: 2026-12-15T01:00:00+03:00
 summary: "The opening part of every mathematics book in the Story of the Formula series: example, definition, conjecture, proof, counterexample, abstraction and axiom, from Euclid to Hilbert and from Gödel to Bourbaki. Complete proofs, 46 pages. (Full text in Turkish.)"
 tags: ["Mathematics", "Philosophy of Mathematics", "Proof", "Story of the Formula"]
 category: "Book"
