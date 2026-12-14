@@ -8,7 +8,7 @@ Bir bölüm dosyası var ama burada "bitti" yazmıyorsa yarımdır: sonuna bakı
 | Dosya | Durum |
 |---|---|
 | kapak, onsoz-metni | yazılacak |
-| b01–b08 | b03 tam; b02, b04, b05 neredeyse tam (16–20 s.); b01, b06, b07, b08 yarım (4–7 s.) |
+| b01–b08 | bitti (20, 19, 19, 21, 22, 17, 16, 19 s. test; yanıt ve notlar yazıldı) |
 | b09–b16 | taslak yazıldı (46–58 KB her biri), kullanım sınırıyla yarıda kesildi: sonlarını, özet/alıştırmaları denetleyin |
 | yanit-bNN.tex, notlar/bNN.md | hiçbiri yok, yazılacak |
 | ekler (A matematik, B tablolar, C kronoloji, D kim kimdir, E yanıtlar), kaynakca | yazılacak |
