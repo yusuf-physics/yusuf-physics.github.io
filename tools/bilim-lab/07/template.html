@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 07 · Fizik · Kuark hapsi ve renk akı tüpü</title>
+<meta name="claude:search" content="Etkileşimli kuark hapsi simülasyonu: bir kuark ile antikuark arasındaki renk akı tüpünü uzat, Cornell potansiyeliyle enerjiyi ve 15 ton-kuvvetlik sabit çekimi gör; yaklaşık 1,25 fm’de sicim kopar ve yeni mezonlar oluşur. Çarmonyum ve bottomonyum seviyeleri Schrödinger denklemiyle hesaplanıp PDG değerleriyle karşılaştırılır; akan bağlaşım αs ve Lund sicim modeliyle hadronlaşma.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: an exact, quiet instrument with one live picture
+   IDEA a quark cannot be pulled out alone: the colour field squeezes into a tube whose energy grows with distance until the tube snaps into new hadrons
+   PICTURE a quark and an antiquark joined by a glowing flux tube you can stretch; beside it the potential, the quarkonium ladder and the running coupling
+   COLOUR Bilim Lab physics blue as header and marks; the three colour charges red, green, blue; breaking and jets in red
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: picture two thirds with readouts and controls in a ruled side column; phone: title, picture, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#0b4f8a,#0a3a66);--acc:light-dark(#0b4f8a,#7fb3ea);--red:light-dark(#c1121f,#ff6b6b);
+--qR:light-dark(#d1342f,#ff6f68);--qG:light-dark(#1f8a3b,#5fd07f);--qB:light-dark(#2f5fd0,#7fa6ff);--cJ:light-dark(#c1121f,#ff6b6b);--tube:light-dark(#0b4f8a,#7fb3ea);--vac:light-dark(#f4f6f9,#11161d);
+--pot:light-dark(rgba(16,19,26,.10),rgba(230,233,239,.12));--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:68ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:12px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:clamp(380px,60vh,560px);border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.ov{position:absolute;top:10px;left:14px;font:600 13px/1.2 Inter,sans-serif;pointer-events:none;background:color-mix(in srgb,var(--bg) 80%,transparent);padding:4px 8px;border-radius:4px}
+.ov b{display:block;font-size:clamp(20px,2.6vw,28px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 14px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+.side{display:grid;gap:18px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big strong{font-size:34px;letter-spacing:-.02em}
+#status{font:14px/1.45 Inter,sans-serif;color:var(--mute);margin:0;min-height:2.9em}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:250px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 "Literata",serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.real{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:start}
+.real .fig{height:300px}
+#fV{border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.real,.cols{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#main{height:640px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:26px}.ov{display:none}table{font-size:13px}th,td{padding:6px 4px}}
+
+.cor{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+.cor .fig{height:300px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+@media(max-width:900px){.cor{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#main{height:400px}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 07 · Fizik</p>
+<h1>Kuark hapsi: neden hiç kimse tek başına bir kuark görmedi?</h1>
+<p class="lead">Bir protonun içindeki kuarkları birbirinden ayırmaya çalış. Aralarındaki renk alanı yayılmaz, ince bir tüpe sıkışır. Tüpü uzattıkça içinde depolanan enerji artar ve yaklaşık 15 tonluk bir kuvvetle geri çeker. Yaklaşık bir fermi uzaklıkta tüp kopar, ama kopan yerde yeni bir kuark–antikuark çifti oluşur: elinde tek bir kuark yerine iki yeni mezon kalır.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="fig" id="main">
+   <canvas id="cv" aria-label="Bir kuark ile bir antikuark arasında gerilen renk akı tüpü; uzaklık arttıkça tüp kopar ve yeni mezonlar oluşur"></canvas>
+   <div class="ov" id="ov">Ayrım<b id="ovR">–</b></div>
+  </div>
+  <div class="leg"><span><i style="background:var(--qR)"></i>kırmızı</span><span><i style="background:var(--qG)"></i>yeşil</span><span><i style="background:var(--qB)"></i>mavi renk yükü</span><span><i style="background:transparent;border:2px solid var(--mute)"></i>antikuark (karşıt renk)</span><span><i style="background:var(--tube);opacity:.5"></i>renk akı tüpü</span></div>
+  <div class="bar">
+   <button class="pri" id="play">Duraklat</button>
+   <button id="reset">Baştan başla</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <p class="sub" style="margin:4px 0 0">Senaryolar</p>
+  <div class="chips" id="chips" role="group" aria-label="Senaryolar"></div>
+  <p class="sub" id="pnote" style="margin:0"></p>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span>Kuark–antikuark uzaklığı</span><strong id="vR">–</strong></div>
+   <div><span>Geri çeken kuvvet</span><strong id="vF">–</strong></div>
+  </div>
+  <p id="status">–</p>
+  <div class="read">
+   <div><span>Potansiyel enerji V(r)</span><strong id="vV">–</strong></div>
+   <div><span>Kopma uzaklığı</span><strong id="vC">–</strong></div>
+   <div><span>Taban durumunda sicim payı</span><strong id="vW">–</strong></div>
+   <div><span>Kuvvet, newton</span><strong id="vN">–</strong></div>
+  </div>
+  <div class="ctl">
+   <label>Uzaklık (elle)<output id="oR"></output><input type="range" id="sR" min="0.05" max="2" step="0.01"></label>
+   <label>Sicim gerilimi σ<output id="oS"></output><input type="range" id="sS" min="0.4" max="1.6" step="0.01"></label>
+   <label>Kısa mesafe bağlaşımı κ<output id="oK"></output><input type="range" id="sK" min="0" max="1" step="0.01"></label>
+   <label>Animasyon hızı<output id="oSp"></output><input type="range" id="sSp" min="0.25" max="3" step="0.25"></label>
+   <div class="tg"><label><input type="checkbox" id="cA" checked> Kendiliğinden uzat</label><label><input type="checkbox" id="cB" checked> Sicim kopabilsin</label><label><input type="checkbox" id="cQ"> Elektrik alanıyla karşılaştır (QED)</label><label><input type="checkbox" id="cS"> Deniz kuarkı: tuhaf (s)</label></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub">Potansiyel V(r): Cornell (kalın), yalnız Coulomb ve yalnız doğrusal kısım (kesikli); kırmızı: sicim kopunca gerçek taban durumu</p><div class="fig" id="fA"><canvas id="cPa"></canvas></div></div>
+ <div><p class="sub" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">Kuarkonyum seviyeleri · <span class="chips" id="qf" style="display:inline-flex"><button data-f="c" style="min-height:32px">cc̄ (çarmonyum)</button><button data-f="b" style="min-height:32px">bb̄ (bottomonyum)</button></span></p><div class="fig" id="fS"><canvas id="cSp"></canvas></div></div>
+ <div><p class="sub">Akan bağlaşım αs(Q): yüksek enerjide zayıf (asimptotik özgürlük), düşük enerjide güçlü (hapsi)</p><div class="fig" id="fR"><canvas id="cAs"></canvas></div></div>
+</div></section>
+
+<section class="band alt" id="hadron"><div class="wrap">
+ <h2>Hadronlaşma: bir çarpışmada sicim kaç parçaya kopar?</h2>
+ <p>Bir elektron ile pozitron çarpışıp yok olduğunda, ortaya zıt yönlere uçan bir kuark ve bir antikuark çıkar. Aralarındaki sicim uzayıp tekrar tekrar kopar. Lund sicim modelinde her kopma noktası uzay–zamanda bir köşe; iki köşe arasındaki sicim parçası bir mezon olur. Hızlı mezonlar uzakta ve geç, yavaşlar merkezde ve erken oluşur (“içten dışa” zincir).</p>
+ <div class="cor">
+  <div>
+   <div class="fig" id="fH"><canvas id="cH" aria-label="Lund sicim modelinde kopma noktaları ve oluşan mezonlar, uzay–zaman diyagramı"></canvas></div>
+   <div class="bar" style="margin-top:10px"><button id="ev" class="pri">Yeni olay</button><button id="ev100">100 olay ekle</button>
+    <label class="sub" style="display:flex;gap:8px;align-items:center;margin:0">Çarpışma enerjisi √s<output id="oW" style="font-weight:600"></output><input type="range" id="sW" min="1" max="2.3" step="0.01" style="width:150px"></label></div>
+  </div>
+  <div>
+   <div class="read">
+    <div><span>Bu olayda birincil hadron</span><strong id="vHn">–</strong></div>
+    <div><span>Bozunmadan sonra yüklü (tahmin)</span><strong id="vHc">–</strong></div>
+    <div><span>Kopmaların ortalama öz zamanı</span><strong id="vHt">–</strong></div>
+    <div><span>Biriktirilen olay</span><strong id="vHe">–</strong></div>
+   </div>
+   <p class="sub" style="margin-top:14px">Hızlılık (rapidite) dağılımı dN/dy: ortası düz bir “plato”</p>
+   <div class="fig" id="fY" style="height:200px;border-top:1px solid var(--rule)"><canvas id="cY"></canvas></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: renk yükü ve akı tüpü</h2>
+  <p>Kuarklar elektrik yükünün yanında üç değerli bir <b>renk yükü</b> taşır: kırmızı, yeşil, mavi. Kuvvetli kuvveti taşıyan gluonların kendileri de renkli olduğu için birbirleriyle etkileşir. Fotonlar ise yüksüzdür. Bu tek fark her şeyi değiştirir: elektrik alanı çizgileri uzaya yayılır, renk alanı çizgileri ise birbirini çekerek ince bir tüpe toplanır.</p>
+  <div class="eq">V(r) = −(4/3) α<sub>s</sub> ħc / r + σ r  ≡  −κ ħc / r + σ r</div>
+  <p>Kısa mesafede gluon alışverişi Coulomb benzeri bir çekim verir. Uzak mesafede tüpün kesit alanı sabit kaldığı için birim uzunluk başına enerji (sicim gerilimi σ) sabittir: enerji uzaklıkla doğrusal artar ve kuvvet sabit kalır.</p>
+  <div class="eq">σ ≈ 0,9 GeV/fm ≈ 1,5×10⁵ N ≈ 15 ton-kuvvet</div>
+  <h3>Sicimin kopması</h3>
+  <p>Tüpte depolanan enerji, hafif bir kuark–antikuark çifti yaratıp iki ayrı mezon oluşturmaya yettiği anda sicim kopar. Örgü (lattice) QCD hesapları bu kopmayı yaklaşık 1,1–1,3 fm'de bulur. Kuantum mekaniğinde iki durum karışır: kopma noktasında enerji düzeyleri kesişmez, birbirini iter.</p>
+  <h3>Asimptotik özgürlük</h3>
+  <div class="eq">α<sub>s</sub>(Q) ≈ 12π / [(33 − 2n<sub>f</sub>) ln(Q²/Λ²)]</div>
+  <p>Bağlaşım yüksek enerjide (kısa mesafede) zayıflar. Gross, Wilczek ve Politzer bu keşifle 2004 Nobel Fizik Ödülü'nü aldı. Düşük enerjide bağlaşım büyür ve pertürbasyon hesabı çöker: hapsi bu güçlü bağlaşım bölgesinin sonucudur.</p>
+ </div>
+ <div>
+  <h3>Kuarkonyum: QCD'nin hidrojen atomu</h3>
+  <p>Ağır bir c veya b kuarkı ile antikuarkı, hidrojen atomu gibi bağlı durumlar oluşturur: J/ψ (1974'te keşfi “Kasım Devrimi” olarak anılır) ve Υ (1977). Kuarklar ağır olduğu için göreli olmayan Schrödinger denklemi iyi bir başlangıçtır. Seviyelerin dizilişi potansiyelin biçimini gösterir: saf Coulomb'da 2S ile 1P aynı enerjidedir, doğrusal terim 1P'yi aşağı iter.</p>
+  <h3>Gerçek dünyada</h3>
+  <ul>
+   <li><b>LEP ve LHC'deki jetler:</b> yüksek enerjili kuarklar dedektörde tek bir parçacık olarak değil, aynı yöne uçan onlarca hadrondan oluşan bir “jet” olarak görünür.</li>
+   <li><b>Proton kütlesi:</b> protonun kütlesinin yalnızca yaklaşık %1'i u ve d kuarklarının kütlesinden gelir; geri kalanı hapsedilmiş renk alanının enerjisidir.</li>
+   <li><b>Kuark–gluon plazması:</b> yaklaşık 2 trilyon kelvinin üstünde hapsi çözülür. Evren ilk mikrosaniyelerinde bu haldeydi; RHIC ve LHC'deki ağır iyon çarpışmaları onu yeniden yaratır.</li>
+   <li><b>Türkiye:</b> Türk fizikçiler CERN'deki ATLAS, CMS ve ALICE deneylerinde ve QCD toplam kuralları gibi kuramsal yöntemlerle hadron fiziğinde çalışıyor. Türkiye 2015'ten beri CERN'in ortak üyesidir.</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band alt" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Potansiyel:</b> Cornell potansiyeli, Eichten ve Quigg'in (1995) derlediği değerlerle: κ = 0,52, a = 2,34 GeV⁻¹ (σ = 1/a² = 0,183 GeV² = 0,926 GeV/fm), m<sub>c</sub> = 1,84 GeV, m<sub>b</sub> = 5,18 GeV.</p>
+   <p><b>Kuarkonyum:</b> radyal Schrödinger denklemi 0–5 fm arasında 2400 noktalı sonlu farklarla yazılır; özdeğerler Sturm dizisiyle ikiye bölerek, dalga fonksiyonları ters yinelemeyle bulunur. Potansiyelin sıfır noktası serbest olduğu için deneyle seviye aralıkları karşılaştırılır; grafikte 1S deneye hizalanır. Deney değerleri spin ortalamasıdır, ör. (3M<sub>J/ψ</sub> + M<sub>ηc</sub>)/4.</p>
+   <p><b>Sicim kopması:</b> iki durumlu karışım modeli. Sicim durumu V(r), kopmuş durum (iki mezon) sabit enerjidedir; kesişme noktası u/d deniz kuarkları için 1,25 fm'ye ayarlanır (Bali ve ark. 2005, n<sub>f</sub> = 2). Karışım, kesişmedeki enerji aralığını o çalışmadaki ΔE·r<sub>c</sub> ≈ 0,33 değerine eşitler. Tuhaf deniz kuarkı kopma eşiğini 0,3 GeV yükseltir (kaba tahmin).</p>
+   <p><b>Akan bağlaşım:</b> MS-bar şemasında 2 döngülü β fonksiyonu, RK4 ile; c, b, t kütlelerinde (1,27; 4,18; 172,6 GeV) n<sub>f</sub> değişir. Başlangıç: α<sub>s</sub>(M<sub>Z</sub>) = 0,1180 (PDG dünya ortalaması).</p>
+   <p><b>Hadronlaşma:</b> 1+1 boyutlu Lund sicim modeli. Hadronlar sicimin bir ucundan sırayla, Lund simetrik parçalanma fonksiyonu f(z) ∝ (1−z)<sup>a</sup> z⁻¹ exp(−b m<sub>T</sub>²/z) ile koparılır (a = 0,68, b = 0,98 GeV⁻², enine momentum σ = 0,335 GeV; Pythia 8'in varsayılanları). Hadron türleri sabit oranlarla seçilir (π, ρ, K, ω).</p>
+   <p><b>Basitleştirmeler:</b> Kuarkonyumda spin–spin, spin–yörünge ve göreli düzeltmeler yok; bu yüzden seviye aralıkları ±50 MeV içinde tutar. Akı tüpünün çizimi şematiktir: dipol alan çizgileri tüp genişliğine sıkıştırılır. Hadronlaşmada gluon ışıması (üç ve daha fazla jet), baryonlar ve tam bozunma zincirleri yok; bu yüzden Z kütlesinde çokluk ölçülenden düşük çıkar.</p>
+  </div>
+  <div>
+   <p><b>Kaynaklar:</b> Eichten E. ve ark. (1978) Phys. Rev. D 17, 3090; Eichten E., Quigg C. (1995) Phys. Rev. D 52, 1726 (hep-ph/9503356); Bali G. S. ve ark. (2005) Phys. Rev. D 71, 114513 (hep-lat/0505012); Andersson B. ve ark. (1983) Phys. Rep. 97, 31 (Lund modeli); Sommer R. (1994) Nucl. Phys. B 411, 839; Particle Data Group, Navas S. ve ark. (2024) Phys. Rev. D 110, 030001.</p>
+   <p><b>Deney değerleri:</b> h<sub>c</sub>(1P) 3525,37, η<sub>b</sub>(1S) 9398,7 ve h<sub>b</sub>(1P) 9899,3 MeV PDG 2024 ağır kuarkonyum incelemesinin tablosundan okundu. J/ψ 3096,9, η<sub>c</sub>(1S) 2984,1, ψ(2S) 3686,1, η<sub>c</sub>(2S) 3637,7, Υ(1S) 9460,4, Υ(2S) 10023,4, η<sub>b</sub>(2S) 9999, Υ(3S) 10355,2 MeV PDG özet tablosundaki bilinen değerlerdir; bu çalışmada kaynaktan tek tek kontrol edilmedi. Sommer ölçeği, √σ ve α<sub>s</sub>(m<sub>τ</sub>) için verilen beklenen aralıklar da hafızadan yazıldı.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin.</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+</div></section>
+
+<section class="band" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. Kuarkları 0,5 fm'den 1 fm'ye ayır. Kuvvet ne kadar değişiyor? Elektrik kuvvetiyle karşılaştır.</summary><p>Neredeyse hiç: 0,5 fm'de yaklaşık 1,33 GeV/fm, 1 fm'de 1,03 GeV/fm. Kuvvet uzak mesafede σ ≈ 0,93 GeV/fm'ye yaklaşır ve sabit kalır. İki elektrik yükü arasındaki kuvvet ise uzaklık iki katına çıkınca dörtte birine düşer.</p></details>
+  <details><summary>2. “Sicim kopabilsin” açıkken uzaklığı yavaşça artır. Sicim nerede kopuyor? Tuhaf deniz kuarkını seç.</summary><p>u/d çiftleriyle yaklaşık 1,25 fm'de. Tuhaf kuark çifti daha ağır olduğu için daha fazla enerji gerekir: kopma yaklaşık 1,56 fm'ye kayar. Gerçekte iki kanal birlikte vardır ve önce hafif olanı açılır; bu yüzden çarpışmalarda pionlar kaonlardan çok daha sık oluşur.</p></details>
+  <details><summary>3. Çarmonyumda κ'yı sıfıra indir (yalnız doğrusal potansiyel), sonra 0,9'a çıkar. 1P seviyesi 1S ile 2S arasında nerede duruyor?</summary><p>Sıra değişmez, ama yeri değişir. 1S–2S aralığının yalnız doğrusal potansiyelde yaklaşık %59'unda, κ = 0,52'de %73'ünde, κ = 0,9'da %82'sinde durur; saf Coulomb'da 1P ile 2S aynı enerjiye iner. Deneyde bu oran %75'tir. Gerçek çarmonyum iki uç arasında durduğu için Cornell potansiyelinin iki terimine de ihtiyaç vardır.</p></details>
+  <details><summary>4. αs grafiğinde bağlaşım 1,8 GeV'de (τ leptonunun kütlesi) ve 91 GeV'de (Z bozonu) kaçtır? Kaç kat fark var?</summary><p>Yaklaşık 0,31 ve 0,118: neredeyse üç kat. Bağlaşım enerjinin logaritmasıyla yavaşça azalır. 1 GeV'in altında ise hızla büyür ve pertürbasyon hesabı anlamını yitirir.</p></details>
+  <details><summary>5. Hadronlaşmada enerjiyi 20 GeV'den 200 GeV'e çıkar ve birkaç yüz olay biriktir. Hadron sayısı 10 kat artıyor mu?</summary><p>Hayır, yalnızca yaklaşık iki kat: modelde 9'dan 17'ye. Yeni hadronlar rapidite platosunu yanlara doğru uzatır, platonun yüksekliği ise değişmez; plato genişliği ln s ile büyür. Gerçek çarpışmalarda gluon ışıması çokluğu biraz daha hızlı artırır.</p></details>
+ </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/QzZ5ktiJ39qQ7hZU9BQ2NE"><b>QCD toplam kuralları ve egzotik hadronlar</b><small>Hapsedilmiş kuarklardan oluşan hadronların kütleleri, QCD'den nasıl hesaplanır?</small></a>
+  <a href="https://claude.ai/artifact/XgV3ZX9iZfWiXX9u723nru"><b>Bilim Lab 01 · Schrödinger denklemi</b><small>Kuarkonyum seviyeleri aynı denklemin bağlı durum çözümleridir.</small></a>
+  <a href="https://claude.ai/artifact/8PhqyS1AKUjDywBJsjnPmE"><b>Atom ve Molekül Orbital Simülatörü</b><small>Hidrojen atomu: saf Coulomb potansiyelinde seviyeler. Kuarkonyumla karşılaştır.</small></a>
+  <span class="soon"><b>Hadron sınıflandırıcı</b><small>Bilim Lab 48 · Sekizli yol, tetrakuark ve pentakuark, yakında</small></span>
+  <span class="soon"><b>Feynman diyagramı çizici</b><small>Bilim Lab 64 · gluon alışverişi ve kuark köşeleri, yakında</small></span>
+  <span class="soon"><b>Nükleer fizik</b><small>Bilim Lab 68 · çekirdeği bir arada tutan kuvvetli kuvvetin artığı, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 07 / Fizik. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const STATIC=__STATIC__;
+const tr=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
+const DEFP=CORNELL,RC0=1.25,EB0=Vc(RC0,DEFP);
+const PR={
+ cek:{n:'Kuarkları çekip ayır',r:0.3,sig:DEFP.sig,kap:DEFP.kap,auto:true,br:true,qed:false,sea:false,note:'Uzaklık kendiliğinden artıyor. Önce Coulomb benzeri çekim, sonra sabit kuvvetle çeken bir tüp; yaklaşık 1,25 fm’de sicim kopuyor.'},
+ yakin:{n:'Proton içindeki mesafe',r:0.4,sig:DEFP.sig,kap:DEFP.kap,auto:false,br:true,qed:false,sea:false,note:'0,4 fm: kuarklar kabaca bir hadronun yarıçapı kadar uzakta. Alan henüz tüp biçimini tam almamış.'},
+ kop:{n:'Sicim kopuyor',r:1.2,sig:DEFP.sig,kap:DEFP.kap,auto:false,br:true,qed:false,sea:false,note:'Kopma noktasının hemen önü. Uzaklığı biraz artır: taban durumu sicimden iki mezona geçiyor.'},
+ tuhaf:{n:'Tuhaf kuark çifti',r:1.3,sig:DEFP.sig,kap:DEFP.kap,auto:false,br:true,qed:false,sea:true,note:'Kopan yerde s s̄ çifti oluşması daha fazla enerji ister; kopma daha uzağa kayar.'},
+ qed:{n:'Elektrik alanıyla karşılaştır',r:0.9,sig:DEFP.sig,kap:DEFP.kap,auto:false,br:false,qed:true,sea:false,note:'Aynı uzaklıkta iki zıt elektrik yükü: çizgiler her yöne yayılır, enerji uzaklıkla azalarak sabite yaklaşır.'},
+ kopmasin:{n:'Kopmayan sicim (saf ayar QCD)',r:1.8,sig:DEFP.sig,kap:DEFP.kap,auto:false,br:false,qed:false,sea:false,note:'Hafif kuark yoksa (yalnız gluonlar) sicim hiç kopmaz ve enerji sınırsız artar: kesin hapsi.'}};
+let P=Object.assign({pre:'cek',sp:1},PR.cek);
+let run=true,last=0,dl=null,col={},T=0,ci=0,gl=[],brk=null,qf='c',QL={},LINES=null,linesKey='',H={W:45.6,ev:null,tt:0,hist:new Float64Array(24),n:0,seed:1};
+const hot=window.claude?.hot;
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','qR','qG','qB','cJ','tube','vac','panel'])col[k]=rs('--'+k);el.remove();}
+function fit(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);g.font='12px Inter,sans-serif';return[g,r.width,r.height];}
+const alpha=(c,a)=>c.replace(/^rgb\(([^)]+)\)$/,'rgba($1,'+a+')');
+const par=()=>({kap:P.kap,sig:P.sig});
+const Eb=()=>EB0+(P.sea?0.3:0);
+function rcOf(){const p=par();let lo=0.02,hi=20;if(Vc(hi,p)<Eb())return Infinity;for(let i=0;i<70;i++){const m=(lo+hi)/2;Vc(m,p)>Eb()?hi=m:lo=m;}return(lo+hi)/2;}
+const QC=()=>['qR','qG','qB'][ci],QN=['kırmızı','yeşil','mavi'];
+// ---------- readouts ----------
+function readouts(){const p=par(),r=P.r,rc=rcOf(),F=Fc(r,p),broken=P.br&&!P.qed&&r>rc;
+ $('vR').textContent=tr(r,2)+' fm';$('ovR').textContent=tr(r,2)+' fm';
+ if(P.qed){const Fe=1/137.036*HC/(r*r);$('vF').textContent=tr(Fe*1000,1)+' MeV/fm';$('vV').textContent=tr(-HC/137.036/r*1000,2)+' MeV';$('vN').textContent=Math.round(Fe*1.602176634e5)+' N';$('vW').textContent='–';$('vC').textContent='kopmaz';}
+ else{$('vF').textContent=broken?'≈ 0':tr(F*1.602176634e5/9806.65,1)+' ton';$('vV').textContent=tr(Vc(r,p)*1000,0)+' MeV';$('vN').textContent=broken?'≈ 0':tr(F*1.602176634e5/1e5,2)+'×10⁵ N';
+  $('vC').textContent=P.br&&isFinite(rc)?tr(rc,2)+' fm':'kopmaz';$('vW').textContent=P.br&&isFinite(rc)?'%'+Math.round(100*mixWeight(r,p,rc)):'%100';}
+ $('status').textContent=P.qed?'Elektrik alanı: foton yüksüz olduğu için alan çizgileri yayılır. Kuvvet 1/r² ile azalır; yükleri ayırmak için sonlu bir enerji yeter.':
+  broken?'Sicim koptu: depolanan enerji yeni bir '+(P.sea?'s s̄':'kuark–antikuark')+' çifti yarattı. Elde tek bir kuark değil, iki renksiz mezon var.':
+  r<0.4?'Kısa mesafe: gluon alışverişi Coulomb benzeri bir çekim veriyor ve bağlaşım zayıf (asimptotik özgürlük).':
+  'Renk alanı bir tüpe sıkıştı. Tüpün her fermisi yaklaşık '+tr(P.sig,2)+' GeV enerji tutuyor; kuvvet uzaklıktan bağımsız.';}
+function ui(){$('sR').value=P.r;$('oR').textContent=tr(P.r,2)+' fm';$('sS').value=P.sig;$('oS').textContent=tr(P.sig,2)+' GeV/fm';$('sK').value=P.kap;$('oK').textContent=tr(P.kap,2);
+ $('sSp').value=P.sp;$('oSp').textContent=tr(P.sp,2).replace(/,?0+$/,'')+'×';$('cA').checked=P.auto;$('cB').checked=P.br;$('cQ').checked=P.qed;$('cS').checked=P.sea;
+ for(const b of $('chips').children)b.setAttribute('aria-pressed',b.dataset.k===P.pre);$('pnote').textContent=P.pre?PR[P.pre].note:'Kendi ayarların.';$('play').textContent=run?'Duraklat':'Oynat';
+ for(const b of $('qf').children)b.setAttribute('aria-pressed',b.dataset.f===qf);}
+function load(k){Object.assign(P,PR[k],{pre:k});brk=null;ui();update(true);}
+// ---------- field lines (dipole, then squeezed into a tube for QCD) ----------
+function fieldLines(r,qcd){const key=r.toFixed(3)+qcd;if(key===linesKey)return LINES;linesKey=key;const A=-r/2,B=r/2,out=[],n=18,w=0.17,sm=Math.min(1,Math.max(0,(r-0.08)/0.5)),bl=qcd?sm*sm*(3-2*sm):0;
+ for(let k=0;k<n;k++){const th=(k+0.5)/n*TAU;let x=A+0.02*Math.cos(th),y=0.02*Math.sin(th);const pts=[[x,y]];
+  for(let s=0;s<900;s++){const d1=Math.hypot(x-A,y),d2=Math.hypot(x-B,y);if(d2<0.02)break;const ex=(x-A)/d1**3-(x-B)/d2**3,ey=y/d1**3-y/d2**3,e=Math.hypot(ex,ey),ds=Math.min(0.02,0.25*Math.min(d1,d2))+0.002;
+   x+=ex/e*ds;y+=ey/e*ds;if(Math.abs(x)>4||Math.abs(y)>3)break;pts.push([x,y]);}
+  const end=pts[pts.length-1];if(qcd&&bl>0.5&&Math.hypot(end[0]-B,end[1])>0.05)continue;
+  out.push(pts.map(([x,y])=>{let X=x,Y=y;if(bl>0){const ty=w*Math.tanh(y/w);Y=(1-bl)*y+bl*ty;if(x<A)X=(1-bl)*x+bl*(A-w*Math.tanh((A-x)/w));if(x>B)X=(1-bl)*x+bl*(B+w*Math.tanh((x-B)/w));}return[X,Y];}));}
+ LINES=out;return out;}
+// ---------- main picture ----------
+const cv=$('cv');
+function drawQuark(g,x,y,c,anti,R,lab){g.save();if(anti){g.fillStyle=col.bg;g.strokeStyle=c;g.lineWidth=4;g.beginPath();g.arc(x,y,R,0,TAU);g.fill();g.stroke();g.fillStyle=c;g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(lab||'q̄',x,y+1);}
+ else{const gr=g.createRadialGradient(x-R*0.35,y-R*0.35,R*0.1,x,y,R);gr.addColorStop(0,alpha(c,0.55));gr.addColorStop(1,c);g.fillStyle=gr;g.beginPath();g.arc(x,y,R,0,TAU);g.fill();g.fillStyle='#fff';g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(lab||'q',x,y+1);}g.restore();}
+function tube(g,x0,x1,y,s,a){const h=0.17*s*2.2,gr=g.createLinearGradient(0,y-h,0,y+h);gr.addColorStop(0,alpha(col.tube,0));gr.addColorStop(0.5,alpha(col.tube,a));gr.addColorStop(1,alpha(col.tube,0));g.fillStyle=gr;g.fillRect(Math.min(x0,x1),y-h,Math.abs(x1-x0),2*h);}
+function drawMain(){const[g,W,H]=fit(cv);const s=Math.min((W-80)/2.3,H*0.9/1.6),cx=W/2,cy=H*0.5,X=x=>cx+x*s,Y=y=>cy-y*s,R=Math.max(10,Math.min(16,s*0.06));
+ g.fillStyle=col.vac;g.fillRect(0,0,W,H);
+ // scale bar
+ g.fillStyle=col.mute;g.fillRect(20,H-26,s*0.5,2);g.textAlign='left';g.textBaseline='bottom';g.fillText('0,5 fm',20,H-30);
+ const c=col[QC()],r=P.r;
+ if(brk){// broken: two mesons flying apart
+  const t=brk.t,m=0.32,sep=Math.min(1.05,brk.r/2-m/2+0.14*t),cs=[col[['qR','qG','qB'][brk.c1]],col[['qR','qG','qB'][brk.c2]]];
+  for(const[sg,cq,cn]of[[-1,cs[0],cs[1]],[1,cs[1],cs[0]]]){const mc=sg*sep,xa=mc-m/2,xb=mc+m/2;tube(g,X(xa),X(xb),cy,s,0.5);
+   g.strokeStyle=alpha(col.tube,0.45);g.lineWidth=1;for(let k=-2;k<=2;k++){g.beginPath();g.moveTo(X(xa),cy);g.bezierCurveTo(X(xa+m*0.25),Y(k*0.03),X(xb-m*0.25),Y(k*0.03),X(xb),cy);g.stroke();}
+   if(sg<0){drawQuark(g,X(xa),cy,cq,false,R,'q');drawQuark(g,X(xb),cy,cq,true,R,P.sea?'s̄':'q̄');}else{drawQuark(g,X(xa),cy,cq,false,R,P.sea?'s':'q');drawQuark(g,X(xb),cy,cq,true,R,'q̄');}}
+  // flash at breaking point
+  if(t<0.6){g.fillStyle=alpha(col.cJ,0.5*(1-t/0.6));g.beginPath();g.arc(cx,cy,10+60*t,0,TAU);g.fill();}
+  g.fillStyle=col.ink;g.font='600 14px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';g.fillText('iki renksiz mezon',cx,14);return;}
+ const sm=Math.min(1,Math.max(0,(r-0.08)/0.5)),bl=P.qed?0:sm*sm*(3-2*sm),rcs=rcOf();
+ if(!P.qed&&P.br&&r>rcs){// manual: string already broken -> two mesons at the ends
+  const m=Math.min(0.35,r/2-0.05),c2=col[['qR','qG','qB'][(ci+1)%3]];for(const[xa,xb,ca]of[[-r/2,-r/2+m,c],[r/2-m,r/2,c2]]){tube(g,X(xa),X(xb),cy,s,0.5);
+   g.strokeStyle=alpha(col.tube,0.6);g.lineWidth=1.2;for(let k=-3;k<=3;k++){g.beginPath();for(let x=xa;x<=xb+1e-9;x+=0.005){const f=Math.tanh((x-xa)/0.05)*Math.tanh((xb-x)/0.05),yy=Y(k/3*0.12*f);x>xa?g.lineTo(X(x),yy):g.moveTo(X(x),yy);}g.stroke();}}
+  drawQuark(g,X(-r/2),cy,c,false,R,'q');drawQuark(g,X(-r/2+m),cy,c,true,R,P.sea?'s̄':'q̄');drawQuark(g,X(r/2-m),cy,c2,false,R,P.sea?'s':'q');drawQuark(g,X(r/2),cy,c2,true,R,'q̄');
+  g.fillStyle=alpha(col.cJ,0.7);g.font='600 13px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';g.fillText('sicim koptu: iki mezon',cx,Y(0.32));return;}
+ if(bl<1){const L=fieldLines(r,false);g.strokeStyle=alpha(P.qed?col.ink:col.tube,(P.qed?0.45:0.75)*(1-bl));g.lineWidth=1.2;for(const pl of L){g.beginPath();pl.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1])));g.stroke();}}
+ if(!P.qed){tube(g,X(-r/2),X(r/2),cy,s,0.35*bl+0.05);g.strokeStyle=alpha(col.tube,0.75*bl);g.lineWidth=1.2;const A=-r/2,B=r/2,w=0.17;
+  for(let k=-4;k<=4;k++){g.beginPath();for(let x=A;x<=B+1e-9;x+=0.005){const f=Math.tanh((x-A)/0.06)*Math.tanh((B-x)/0.06),yy=Y(k/4*w*f);x>A?g.lineTo(X(x),yy):g.moveTo(X(x),yy);}g.stroke();}}
+ // gluons travelling along the tube
+ if(!P.qed)for(const q of gl){const x=-r/2+q.f*r,y=0.05*Math.sin(q.f*18+q.ph);g.fillStyle=col[['qR','qG','qB'][q.a]];g.beginPath();g.arc(X(x)-3,Y(y),3.4,0,TAU);g.fill();g.strokeStyle=col[['qR','qG','qB'][q.b]];g.lineWidth=2;g.beginPath();g.arc(X(x)+3,Y(y),3,0,TAU);g.stroke();}
+ if(P.qed){drawQuark(g,X(-r/2),cy,col.cJ,false,R,'+');drawQuark(g,X(r/2),cy,col.acc,true,R,'−');}
+ else{drawQuark(g,X(-r/2),cy,c,false,R,'q');drawQuark(g,X(r/2),cy,c,true,R,'q̄');}
+ g.fillStyle=col.mute;g.font='12px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';
+ g.fillText(P.qed?'elektrik alanı çizgileri (aynı uzaklık)':W<600?'kuarkın rengi: '+QN[ci]+' · antikuark: anti-'+QN[ci]:'renk alanı çizgileri · kuarkın rengi şu an '+QN[ci]+', antikuarkınki “anti-'+QN[ci]+'”',cx,14);}
+// ---------- animation ----------
+function step(dt){T+=dt;if(brk){brk.t+=dt;if(brk.t>2.6){brk=null;if(P.auto){P.r=0.2;}else{P.r=Math.max(0.2,rcOf()-0.15);}ui();update(false);}return;}
+ if(P.auto){P.r=Math.min(2,P.r+dt*0.28);$('sR').value=P.r;$('oR').textContent=tr(P.r,2)+' fm';if(P.r>=2&&!(P.br&&!P.qed))P.r=0.2;update(false);}
+ // gluon exchange: colour of the pair changes, gluon carries (old, anti-new)
+ if(!P.qed&&Math.random()<dt*0.9){const n=(ci+1+Math.floor(Math.random()*2))%3;gl.push({f:0,a:ci,b:n,ph:Math.random()*6});ci=n;}
+ for(const q of gl)q.f+=dt*1.4;gl=gl.filter(q=>q.f<1);
+ const rc=rcOf();if(P.br&&!P.qed&&P.r>rc+0.04&&P.auto){brk={t:0,r:P.r,c1:ci,c2:(ci+1)%3};}}
+function update(full){readouts();drawPot();if(full)drawSpec();}
+// ---------- charts ----------
+function axesY(g,l,r,ticks,fmt,Y){g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='middle';for(const v of ticks){g.strokeStyle=col.grid;g.beginPath();g.moveTo(l,Y(v));g.lineTo(r,Y(v));g.stroke();g.fillText(fmt(v),l-5,Y(v));}}
+function drawPot(){const[g,W,H]=fit($('cPa'));const p=par(),l=46,r=W-22,t=10,b=H-26,x1=2,X=v=>l+(r-l)*v/x1,y0=-1,y1=1.5,Y=v=>b-(b-t)*(v-y0)/(y1-y0),cl=v=>Math.max(y0-0.1,Math.min(y1+0.1,v));
+ axesY(g,l,r,[-1,-0.5,0,0.5,1,1.5],v=>tr(v,1),Y);g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';for(const v of[0,0.5,1,1.5,2])g.fillText(tr(v,1)+' fm',X(v),b+6);
+ g.save();g.beginPath();g.rect(l,t,r-l,b-t);g.clip();
+ const line=(f,c,w,d)=>{g.strokeStyle=c;g.lineWidth=w;g.setLineDash(d||[]);g.beginPath();for(let v=0.03;v<=x1;v+=0.01){const yy=Y(cl(f(v)));v>0.03?g.lineTo(X(v),yy):g.moveTo(X(v),yy);}g.stroke();g.setLineDash([]);};
+ line(v=>-p.kap*HC/v,col.mute,1.2,[4,4]);line(v=>p.sig*v,col.mute,1.2,[1,3]);line(v=>Vc(v,p),col.acc,2.6);
+ const rc=rcOf();if(P.br&&isFinite(rc)){line(v=>Vc(rc,p),alpha(col.cJ,0.5),1.2,[6,4]);line(v=>breakLevels(v,p,rc).lo+Vc(rc,p),col.cJ,2);}
+ if(P.qed)line(v=>-HC/137.036/v*20,col.ink,1.2,[2,2]);
+ g.restore();const pr=Math.min(x1,P.r),vy=P.br&&isFinite(rc)&&!P.qed?breakLevels(pr,p,rc).lo+Vc(rc,p):Vc(pr,p);g.fillStyle=col.ink;g.beginPath();g.arc(X(pr),Y(cl(vy)),5,0,TAU);g.fill();
+ g.textAlign='left';g.textBaseline='top';g.fillStyle=col.mute;g.fillText('V (GeV)',l+4,t);if(P.qed){g.fillText('QED ×20 (noktalı)',l+4,t+15);}}
+function qlist(){return qf==='c'?[['1S',1,0,3068.65],['1P',1,1,3525.37],['2S',2,0,3674.0]]:[['1S',1,0,9444.97],['1P',1,1,9899.3],['2S',2,0,10017.3],['3S',3,0,10355.2]];}
+function drawSpec(){const[g,W,H]=fit($('cSp'));const p=par(),m=qf==='c'?DEFP.mc:DEFP.mb,EX=qlist(),L=levels(p,m,EX.map(e=>[e[1],e[2]]),qf==='c'?5:3,1600);QL={L,EX,m};
+ const off=EX[0][3]/1000-L[0].M,l=48,r=W-60,t=10,b=H-26,x1=qf==='c'?1.6:1.0,X=v=>l+(r-l)*v/x1;
+ const lo=EX[0][3]/1000-0.25,hi=EX[EX.length-1][3]/1000+0.25,Y=v=>b-(b-t)*(v-lo)/(hi-lo);
+ const tk=[];for(let v=Math.ceil(lo*10)/10;v<hi;v+=0.1)tk.push(v);axesY(g,l,r,tk.filter((v,i)=>tk.length<8||i%2===0),v=>tr(v,1),Y);
+ g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';for(let v=0;v<=x1+1e-9;v+=qf==='c'?0.4:0.25)g.fillText(tr(v,qf==='c'?1:2)+' fm',X(v),b+6);
+ g.save();g.beginPath();g.rect(l,t,r-l,b-t);g.clip();
+ g.strokeStyle=col.acc;g.lineWidth=2.2;g.beginPath();for(let v=0.01;v<=x1;v+=0.005){const yy=Y(2*m+Vc(v,p)+off);v>0.01?g.lineTo(X(v),yy):g.moveTo(X(v),yy);}g.stroke();
+ for(const q of L){const E=q.M+off,yy=Y(E);let rt=0;for(let v=0.01;v<x1;v+=0.002)if(2*m+Vc(v,p)+off<E)rt=v;
+  g.strokeStyle=col.ink;g.lineWidth=1.5;g.beginPath();g.moveTo(X(0),yy);g.lineTo(X(rt),yy);g.stroke();
+  let mx=0;for(let i=0;i<q.u.length;i++)mx=Math.max(mx,q.u[i]*q.u[i]);g.fillStyle=alpha(q.l?col.qG:col.qB,0.3);g.beginPath();g.moveTo(X(0),yy);for(let i=0;i<q.u.length;i+=4){const v=(i+1)*q.h;if(v>x1)break;g.lineTo(X(v),yy-22*q.u[i]*q.u[i]/mx);}g.lineTo(X(Math.min(x1,q.u.length*q.h)),yy);g.fill();}
+ g.restore();
+ g.textAlign='left';g.textBaseline='middle';g.font='12px Inter,sans-serif';
+ L.forEach((q,i)=>{const yd=Y(EX[i][3]/1000),ym=Y(q.M+off);g.strokeStyle=col.cJ;g.lineWidth=2;g.beginPath();g.moveTo(r+2,yd);g.lineTo(r+12,yd);g.stroke();g.fillStyle=col.ink;g.fillText(EX[i][0],r+16,(yd+ym)/2);
+  g.strokeStyle=col.ink;g.lineWidth=1.5;g.beginPath();g.moveTo(r-8,ym);g.lineTo(r,ym);g.stroke();});
+ g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='top';g.fillText('M (GeV) · siyah: model, kırmızı: deney',l+4,t);}
+function drawAs(){const[g,W,H]=fit($('cAs'));const l=40,r=W-30,t=10,b=H-26,q0=Math.log10(1),q1=Math.log10(1000),X=q=>l+(r-l)*(Math.log10(q)-q0)/(q1-q0),Y=v=>b-(b-t)*v/0.5;
+ axesY(g,l,r,[0,0.1,0.2,0.3,0.4,0.5],v=>tr(v,1),Y);g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';for(const q of[1,10,100,1000])g.fillText(q+' GeV',X(q),b+6);
+ g.fillStyle=alpha(col.cJ,0.12);g.fillRect(X(1),t,X(1.3)-X(1),b-t);
+ g.strokeStyle=col.acc;g.lineWidth=2.4;g.beginPath();let first=true;for(let e=Math.log10(1.15);e<=3;e+=0.01){const q=10**e,a=runAs(0.118,MZ,q);if(a>0.5)continue;const yy=Y(a);first?g.moveTo(X(q),yy):g.lineTo(X(q),yy);first=false;}g.stroke();g.lineWidth=1;
+ for(const[n,q]of[['m_τ',1.77686],['m_b',4.18],['M_Z',MZ],['m_t',172.6]]){const a=runAs(0.118,MZ,q);g.fillStyle=col.ink;g.beginPath();g.arc(X(q),Y(a),4,0,TAU);g.fill();g.textAlign='left';const up=n!=='m_t';g.textBaseline=up?'bottom':'top';g.fillText(n+' '+tr(a,3),X(q)+(up?5:-10),Y(a)+(up?-3:6));}
+ g.fillStyle=col.cJ;g.textAlign='left';g.textBaseline='top';g.save();g.translate(X(1)+3,b-4);g.rotate(-Math.PI/2);g.fillText('güçlü bağlaşım',0,0);g.restore();}
+// ---------- hadronisation ----------
+function newEvent(){H.seed++;H.ev=fragment(H.W,{seed:H.seed*2654435761,kap:DEFP.sig});H.tt=0;addHist(H.ev);hReadouts();}
+function addHist(ev){for(const h of ev.had){const i=Math.floor((h.y+6)/0.5);if(i>=0&&i<24)H.hist[i]++;}H.n++;}
+function hReadouts(){const e=H.ev;$('vHn').textContent=e.had.length;let ch=0;for(const h of e.had)ch+=chargedAfterDecay(h.t);$('vHc').textContent='≈ '+Math.round(ch);
+ let st=0;for(const v of e.vtx)st+=Math.sqrt(v.xp*v.xm);$('vHt').textContent=e.vtx.length?tr(st/e.vtx.length,2)+' fm/c':'–';$('vHe').textContent=H.n;$('oW').textContent=' '+Math.round(2*H.W)+' GeV';drawY();}
+const HC2={'π':'qB','ρ':'qR','K':'qG','ω':'mute'};
+function drawH(){const[g,W,Hh]=fit($('cH'));const e=H.ev;if(!e)return;const Lc=e.W/DEFP.sig,Lv=Math.min(Lc,7),s=Math.min((W-30)/(2*Lv),(Hh-40)/(Lv*1.25)),cx=W/2,by=Hh-24,X=x=>cx+x*s,Y=t=>by-t*s;
+ const pt=(xp,xm)=>[X((xp-xm)/2),Y((xp+xm)/2)],tNow=H.tt*Lv*1.4;
+ g.save();g.beginPath();g.rect(0,0,W,Hh);g.clip();g.strokeStyle=col.rule;g.beginPath();g.moveTo(X(-Lv),by);g.lineTo(X(Lv),by);g.stroke();
+ let tau=0;for(const v of e.vtx)tau+=Math.sqrt(v.xp*v.xm);tau/=Math.max(1,e.vtx.length);g.strokeStyle=alpha(col.cJ,0.35);g.setLineDash([2,4]);g.beginPath();for(let x=-Lv;x<=Lv;x+=0.05){const q=[X(x),Y(Math.sqrt(tau*tau+x*x))];x>-Lv?g.lineTo(...q):g.moveTo(...q);}g.stroke();g.setLineDash([]);
+ // light cone and string area
+ const V=[{xp:Lc,xm:0},...e.vtx,{xp:0,xm:Lc}];
+ g.fillStyle=alpha(col.tube,0.12);g.beginPath();g.moveTo(...pt(0,0));for(const v of V)g.lineTo(...pt(v.xp,v.xm));g.closePath();g.fill();
+ g.strokeStyle=alpha(col.ink,0.5);g.setLineDash([4,4]);g.beginPath();g.moveTo(...pt(Lc,0));g.lineTo(...pt(0,0));g.lineTo(...pt(0,Lc));g.stroke();g.setLineDash([]);
+ // hadron yo-yo diamonds between consecutive vertices
+ const n=V.length-1;for(let i=0;i<n;i++){const a=V[i],c=V[i+1],tb=(Math.min(a.xp+a.xm,c.xp+c.xm))/2;if(tb>tNow)continue;const h=e.had[Math.min(i,e.had.length-1)];
+  const p1=pt(a.xp,a.xm),p2=pt(c.xp,a.xm),p3=pt(c.xp,c.xm),p4=pt(a.xp,c.xm);g.fillStyle=alpha(col[HC2[h.t]||'mute'],0.55);g.beginPath();g.moveTo(...p1);g.lineTo(...p2);g.lineTo(...p3);g.lineTo(...p4);g.closePath();g.fill();
+  // world line after formation (top corner = (a.xp, c.xm))
+  const t0=(a.xp+c.xm)/2,x0=(a.xp-c.xm)/2;if(tNow>t0){const bt=Math.tanh(h.y),dt=tNow-t0;g.strokeStyle=col[HC2[h.t]||'mute'];g.lineWidth=1.4;g.beginPath();g.moveTo(X(x0),Y(t0));g.lineTo(X(x0+bt*dt),Y(t0+dt));g.stroke();g.lineWidth=1;}}
+ for(const v of e.vtx){const tv=(v.xp+v.xm)/2;if(tv>tNow)continue;const q=pt(v.xp,v.xm);g.fillStyle=col.cJ;g.beginPath();g.arc(q[0],q[1],2.6,0,TAU);g.fill();}
+ g.restore();g.fillStyle=col.bg;g.fillRect(0,0,W,24);g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='top';g.fillText('zaman ↑ · uzay → · kırmızı: kopma noktaları ve ortalama öz zaman hiperbolü',10,8);
+ g.textAlign='right';let yy=8;for(const[k,c]of[['π','qB'],['ρ','qR'],['K','qG'],['ω','mute']]){g.fillStyle=col[c];g.fillRect(W-24,yy+2,10,10);g.fillStyle=col.ink;g.fillText(k,W-30,yy);yy+=16;}
+ g.textAlign='center';g.textBaseline='top';g.fillStyle=col.mute;g.textBaseline='middle';g.textAlign='right';g.fillText('q̄',X(-Lv*0.62)-8,Y(Lv*0.62));g.textAlign='left';g.fillText('q',X(Lv*0.62)+8,Y(Lv*0.62));g.textAlign='center';g.textBaseline='top';for(const x of[-5,0,5])if(Math.abs(x)<Lv)g.fillText(x+' fm',X(x),by+4);}
+function drawY(){const[g,W,Hh]=fit($('cY'));const l=36,r=W-20,t=10,b=Hh-24,X=y=>l+(r-l)*(y+6)/12;let mx=0;const d=H.hist.map(v=>v/Math.max(1,H.n)/0.5);for(const v of d)mx=Math.max(mx,v);mx=Math.max(1,Math.ceil(mx));const Y=v=>b-(b-t)*v/mx;
+ axesY(g,l,r,[0,mx/2,mx],v=>tr(v,1),Y);g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';for(const y of[-4,-2,0,2,4])g.fillText('y = '+y,X(y),b+6);
+ d.forEach((v,i)=>{g.fillStyle=alpha(col.acc,0.7);g.fillRect(X(-6+i*0.5)+1,Y(v),X(-5.5)-X(-6)-2,b-Y(v));});const ym=Math.log(2*H.W/0.14);g.strokeStyle=col.cJ;g.setLineDash([3,3]);for(const s of[-1,1]){g.beginPath();g.moveTo(X(s*ym),t);g.lineTo(X(s*ym),b);g.stroke();}g.setLineDash([]);
+ g.fillStyle=col.cJ;g.textAlign='left';g.textBaseline='top';g.fillText('kinematik sınır',Math.min(X(ym)+3,r-80),t);}
+// ---------- controls ----------
+$('chips').innerHTML=Object.entries(PR).map(([k,p])=>`<button data-k="${k}">${p.n}</button>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b)load(b.dataset.k);};
+$('qf').onclick=e=>{const b=e.target.closest('button');if(b){qf=b.dataset.f;ui();drawSpec();}};
+let pend=0;const sched=()=>{cancelAnimationFrame(pend);pend=requestAnimationFrame(()=>{linesKey='';update(true);drawMain();});};
+$('sR').addEventListener('input',e=>{P.r=+e.target.value;P.auto=false;P.pre=null;brk=null;ui();update(false);drawMain();});
+$('sS').addEventListener('input',e=>{P.sig=+e.target.value;P.pre=null;ui();sched();});$('sK').addEventListener('input',e=>{P.kap=+e.target.value;P.pre=null;ui();sched();});
+$('sSp').addEventListener('input',e=>{P.sp=+e.target.value;ui();});
+$('cA').onchange=e=>{P.auto=e.target.checked;P.pre=null;ui();};$('cB').onchange=e=>{P.br=e.target.checked;brk=null;P.pre=null;ui();update(false);};
+$('cQ').onchange=e=>{P.qed=e.target.checked;brk=null;P.pre=null;linesKey='';ui();update(false);drawMain();};$('cS').onchange=e=>{P.sea=e.target.checked;P.pre=null;ui();update(false);};
+$('play').onclick=()=>{run=!run;ui();};$('reset').onclick=()=>load('cek');
+$('ev').onclick=()=>newEvent();$('ev100').onclick=()=>{for(let i=0;i<99;i++){H.seed++;addHist(fragment(H.W,{seed:H.seed*2654435761}));}newEvent();};
+$('sW').addEventListener('input',e=>{H.W=10**(+e.target.value)/2;H.hist.fill(0);H.n=0;newEvent();});
+function csv(){const p=par(),rc=rcOf();let o='# Bilim Lab 07 · Kuark hapsi · kappa='+P.kap+', sigma='+P.sig.toFixed(4)+' GeV/fm, kopma_uzakligi='+(isFinite(rc)?rc.toFixed(4):'yok')+' fm\nr_fm,V_cornell_GeV,V_coulomb_GeV,V_dogrusal_GeV,kuvvet_GeV_fm,taban_durumu_GeV,sicim_payi\n';
+ for(let r=0.05;r<=2.0001;r+=0.05){const bl=isFinite(rc)?breakLevels(r,p,rc).lo+Vc(rc,p):Vc(r,p);o+=[r.toFixed(2),Vc(r,p).toFixed(5),(-p.kap*HC/r).toFixed(5),(p.sig*r).toFixed(5),Fc(r,p).toFixed(5),bl.toFixed(5),isFinite(rc)?mixWeight(r,p,rc).toFixed(4):'1'].join(',')+'\n';}
+ if(QL.L){o+='\n# Kuarkonyum ('+(qf==='c'?'cc':'bb')+'), m_Q='+QL.m+' GeV\ndurum,model_kutle_GeV,deney_spin_ortalamasi_GeV,rms_yaricap_fm\n';QL.L.forEach((q,i)=>{o+=[QL.EX[i][0],q.M.toFixed(4),(QL.EX[i][3]/1000).toFixed(5),q.rms.toFixed(4)].join(',')+'\n';});}
+ if(H.ev){o+='\n# Son hadronlasma olayi, sqrt(s)='+(2*H.W).toFixed(1)+' GeV\nhadron,kutle_GeV,p_arti_GeV,p_eksi_GeV,rapidite\n';for(const h of H.ev.had)o+=[h.t==='π'?'pi':h.t==='ρ'?'rho':h.t==='ω'?'omega':'K',h.m,h.pp.toFixed(5),h.pm.toFixed(5),h.y.toFixed(4)].join(',')+'\n';}return o;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>save('kuark_hapsi.csv',csv(),$('csvBtn'));
+$('pngBtn').onclick=()=>{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const g=c.getContext('2d');g.fillStyle=col.bg;g.fillRect(0,0,c.width,c.height);g.drawImage(cv,0,0);c.toBlob(b=>b&&save('kuark_hapsi.png',b,$('pngBtn')),'image/png');};
+// ---------- validation ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));
+ b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';};
+// ---------- loop ----------
+const red=matchMedia('(prefers-reduced-motion: reduce)');
+function loop(ts){const dt=last?Math.min(0.05,(ts-last)/1000):0;last=ts;if(run&&!red.matches){step(dt*P.sp);drawMain();if(H.tt<1){H.tt=Math.min(1,H.tt+dt/5);drawH();}}requestAnimationFrame(loop);}
+function redrawAll(){colors();drawMain();update(true);drawAs();drawH();drawY();}
+const ro=new ResizeObserver(()=>{drawMain();drawPot();drawSpec();drawAs();drawH();drawY();});
+for(const id of['main','fA','fS','fR','fH','fY'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){if(d&&d.P)Object.assign(P,d.P);if(d&&d.qf)qf=d.qf;if(d&&d.W)H.W=d.W;colors();ui();$('sW').value=Math.log10(2*H.W);update(true);drawAs();
+ for(let i=0;i<99;i++){H.seed++;addHist(fragment(H.W,{seed:H.seed*2654435761}));}newEvent();if(red.matches){H.tt=1;}drawH();drawMain();requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({P,qf,W:H.W}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

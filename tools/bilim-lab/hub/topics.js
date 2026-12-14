@@ -5,7 +5,7 @@ const T=[
 [4, "Matematik", "Fourier serileri", "https://claude.ai/artifact/V6q3KqTPFaACUXasR54z7G"],
 [5, "Jeoloji", "Volkanların oluşumu", "https://claude.ai/artifact/AsSUMP48und16oUAaB4igy"],
 [6, "İklim", "Atmosfer dolaşımı", "https://claude.ai/artifact/AquMcJq95pwU4fSxrBy9ZX"],
-[7, "Fizik", "Kuark hapsi ve renk akı tüpü", null],
+[7, "Fizik", "Kuark hapsi ve renk akı tüpü", "https://claude.ai/artifact/NeEeVh3hBUjmuMZCwiED5A"],
 [8, "Biyoloji", "Doğal seçilim ve evrim", null],
 [9, "Kimya", "Kristal yapılar", null],
 [10, "Matematik", "Fraktallar", null],

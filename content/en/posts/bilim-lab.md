@@ -39,6 +39,7 @@ category: "App"
 | 04 | Mathematics | [Fourier series](/en/posts/bilim-lab-04-fourier-serileri/) |
 | 05 | Geology | [How volcanoes work](/en/posts/bilim-lab-05-volkanlar/) |
 | 06 | Climate | [Atmospheric circulation](/en/posts/bilim-lab-06-atmosfer-dolasimi/) |
+| 07 | Physics | [Quark confinement and the colour flux tube](/en/posts/bilim-lab-07-kuark-hapsi/) |
 
 ### Before Bilim Lab
 

@@ -39,6 +39,7 @@ category: "Uygulama"
 | 04 | Matematik | [Fourier serileri](/posts/bilim-lab-04-fourier-serileri/) |
 | 05 | Jeoloji | [Volkanların oluşumu](/posts/bilim-lab-05-volkanlar/) |
 | 06 | İklim | [Atmosfer dolaşımı](/posts/bilim-lab-06-atmosfer-dolasimi/) |
+| 07 | Fizik | [Kuark hapsi ve renk akı tüpü](/posts/bilim-lab-07-kuark-hapsi/) |
 
 ### Bilim Lab'den önce
 
