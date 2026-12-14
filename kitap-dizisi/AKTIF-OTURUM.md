@@ -5,5 +5,4 @@ Bir oturum, burada başka bir oturuma ait geçerli bir satır görürse o kitaba
 
 | Hat | Kitap | Üstlenen oturum | Başlangıç (UTC) |
 |---|---|---|---|
-| Fizik | F2 — Fizik II: Elektrik ve Manyetizma (bütün kalan bölümler, ekler, kapak, yayım) | https://claude.ai/code/session_01MqEZC1DZ2qXzVoEtda81dr | 2026-12-13 22:35 |
-| Matematik | M0 — Matematiksel Kuram Nasıl Kurulur? (ortak/kuram-kurma*.tex, yayım) | https://claude.ai/code/session_01MqEZC1DZ2qXzVoEtda81dr | 2026-12-13 22:35 |
+| Matematik | M0 — Matematiksel Kuram Nasıl Kurulur? (ortak/kuram-kurma*.tex, yanıtlar, kaynaklar, yayım) | https://claude.ai/code/session_01MqEZC1V89H457pXpbjpQhn | 2026-12-14 22:58 |
