@@ -42,6 +42,7 @@ category: "Uygulama"
 | 07 | Fizik | [Kuark hapsi ve renk akı tüpü](/posts/bilim-lab-07-kuark-hapsi/) |
 | 08 | Biyoloji | [Doğal seçilim ve evrim](/posts/bilim-lab-08-dogal-secilim/) |
 | 09 | Kimya | [Kristal yapılar](/posts/bilim-lab-09-kristal-yapilar/) |
+| 10 | Matematik | [Fraktallar](/posts/bilim-lab-10-fraktallar/) |
 
 ### Bilim Lab'den önce
 

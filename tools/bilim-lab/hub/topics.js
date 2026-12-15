@@ -8,7 +8,7 @@ const T=[
 [7, "Fizik", "Kuark hapsi ve renk akı tüpü", "https://claude.ai/artifact/NeEeVh3hBUjmuMZCwiED5A"],
 [8, "Biyoloji", "Doğal seçilim ve evrim", "https://claude.ai/artifact/7BZHmeyFPZ9xBD1q5ebh6w"],
 [9, "Kimya", "Kristal yapılar", "https://claude.ai/artifact/XbFqhUBQ9TGmc8DA9PPK3W"],
-[10, "Matematik", "Fraktallar", null],
+[10, "Matematik", "Fraktallar", "https://claude.ai/artifact/EQb5zSdFCcVCQczXsaNyGw"],
 [11, "Jeoloji", "Depremler ve sismik dalgalar", null],
 [12, "Coğrafya", "Akarsular ve erozyon", null],
 [13, "Fizik", "Çift yarık deneyi", null],

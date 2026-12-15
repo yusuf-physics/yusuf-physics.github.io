@@ -8,6 +8,7 @@ const D={
 ,7:{tarih:'15 Aralık 2026',baslik:'Kuark hapsi: neden hiç kimse tek başına bir kuark görmedi?',ozet:'Kuark ile antikuark arasındaki renk akı tüpünü uzat: Cornell potansiyeli, 15 ton-kuvvetlik sabit çekim ve 1,25 fm’de kopan sicim. Çarmonyum ve bottomonyum seviyeleri deneyle 50 MeV içinde; akan bağlaşım αs(m_τ) = 0,313; Lund modeliyle hadronlaşma.'}
 ,8:{tarih:'15 Aralık 2026',baslik:'Doğal seçilim: bir popülasyon nasıl evrimleşir?',ozet:'İsli ağaç kabuğunda biber güveleri ve onları avlayan kuşlar; Wright–Fisher modeliyle 40’a kadar paralel popülasyon. Haldane’nin %30’luk seçilimi, orak hücrede heterozigot üstünlüğü, sürüklenmeyle heterozigotluk kaybı ve Kimura sabitlenme olasılığı.'}
 ,9:{tarih:'15 Aralık 2026',baslik:'Kristal yapılar: atomlar nasıl istiflenir?',ozet:'Dokuz yapıda 13 kristal: döndürülebilir 3B birim hücre, Miller düzlemleri, ABC ve ABAB katmanları. Doluluk oranı, koordinasyon, kafes sabitinden yoğunluk (12 kristalde ölçümle %1 içinde) ve X-ışını toz kırınım deseni; sönen yansımalar ve iki kristali karşılaştırma.'}
+,10:{tarih:'16 Aralık 2026',baslik:'Fraktallar: sonsuz ayrıntının geometrisi',ozet:'Mandelbrot ve Julia kümelerinde 10⁹ kata kadar yakınlaştırma, tıkladığın noktanın yörüngesi ve Julia kesiti. Yedi L-sisteminde (Koch, Sierpinski, ejderha, Hilbert, bitki) nesil ve açıyla değişen ölçülen fraktal boyut; kutu sayma, cetvel yöntemi ve Feigenbaum çatallanma diyagramı.'}
 };
 const PREV=[
 ["Atom ve Molekül Orbital Simülatörü","Kuantum · orbitaller","https://claude.ai/artifact/8PhqyS1AKUjDywBJsjnPmE"],

@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 10 · Matematik · Fraktallar</title>
+<meta name="claude:search" content="Etkileşimli fraktal simülasyonu: Mandelbrot kümesinde derin yakınlaştırma, Julia kümeleri, z → z² + c yörüngeleri, L-sistemleriyle Koch kar tanesi, Sierpinski üçgeni, ejderha eğrisi, Hilbert eğrisi ve fraktal bitki. Kıyı paradoksu, Richardson cetvel yöntemi ve kutu saymayla fraktal boyut, Feigenbaum periyot ikilenmesi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: an exact, quiet instrument with one live picture
+   IDEA a few lines of rule, repeated forever, make infinite detail: escape-time sets and rewriting rules, and a dimension between 1 and 2
+   PICTURE a deep-zoom complex plane (Mandelbrot or Julia) or an L-system drawing; beside it the orbit of the chosen point, a ruler/box-count plot, the period-doubling cascade
+   COLOUR Bilim Lab mathematics violet as header and marks; fractal images in a fixed dark palette; measurements in red
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: picture two thirds with readouts and controls in a ruled side column; phone: title, picture, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#5b3a99,#3e2870);--acc:light-dark(#5b3a99,#b39ae6);--red:light-dark(#c1121f,#ff6b6b);
+--cJ:light-dark(#c1121f,#ff6b6b);--cmp:light-dark(#b3541e,#f0a060);--lA:light-dark(#c8423b,#ff7b6e);--lB:light-dark(#d99a1e,#f2c14e);--lC:light-dark(#2f7fb8,#6cb4ee);--th:light-dark(#10131a,#e6e9ef);
+--pot:light-dark(rgba(16,19,26,.10),rgba(230,233,239,.12));--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:68ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:12px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#ov2{cursor:crosshair;touch-action:none!important}#cv,#ov2{position:absolute;inset:0;width:100%;height:100%}
+.ov{color:var(--ink)}
+#main{height:clamp(380px,60vh,560px);border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.ov{position:absolute;top:10px;left:14px;font:600 13px/1.2 Inter,sans-serif;pointer-events:none;background:color-mix(in srgb,var(--bg) 80%,transparent);padding:4px 8px;border-radius:4px}
+.ov b{display:block;font-size:clamp(20px,2.6vw,28px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 14px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+.side{display:grid;gap:18px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big strong{font-size:34px;letter-spacing:-.02em}
+#status{font:14px/1.45 Inter,sans-serif;color:var(--mute);margin:0;min-height:2.9em}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:250px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 "Literata",serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.real{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:start}
+.real .fig{height:300px}
+#fV{border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}td,th{overflow-wrap:anywhere}#r1,#r2{overflow-wrap:anywhere;white-space:normal}.read>div{min-width:0}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.real,.cols{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#main{height:640px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:26px}.ov{display:none}table{font-size:13px}th,td{padding:6px 4px}}
+
+.xr{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:28px;align-items:start}
+#fX{height:340px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+select{font:500 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);width:100%}
+.tg input:disabled+span{opacity:.45}
+@media(max-width:900px){.xr{grid-template-columns:minmax(0,1fr)}}
+.cor{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+.cor .fig{height:300px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+@media(max-width:900px){.xr{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:28px;align-items:start}
+#fX{height:340px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+select{font:500 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);width:100%}
+.tg input:disabled+span{opacity:.45}
+@media(max-width:900px){.xr{grid-template-columns:minmax(0,1fr)}}
+.cor{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#main{height:420px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 10 · Matematik</p>
+<h1>Fraktallar: sonsuz ayrıntı, basit kurallar</h1>
+<p class="lead">Tek satırlık bir kural, z → z² + c, sonsuza kadar yakınlaştırılabilen bir dünya çizer. Birkaç harfi tekrar tekrar yeniden yazan bir kural kar tanesi, ejderha ya da eğrelti otu çıkarır. Bu şekillerin boyutu 1 ile 2 arasında bir sayıdır. Aynı fikir bir kıyının neden “ölçülemez uzunlukta” olduğunu da açıklar.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="fig" id="main">
+   <canvas id="cv" aria-hidden="true"></canvas>
+   <canvas id="ov2" aria-label="Fraktal görüntüsü. Sürükleyerek kaydır, tekerlek ya da iki parmakla yakınlaştır, bir noktaya tıklayarak yörüngesini gör"></canvas>
+   <div class="ov"><span id="ovT">–</span><b id="ovN">–</b></div>
+  </div>
+  <div class="bar">
+   <button class="pri" id="play">Yolculuğu başlat</button>
+   <button id="zin">Yakınlaştır</button>
+   <button id="zout">Uzaklaştır</button>
+   <button id="reset">Baştan</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <div class="chips" id="modes" role="group" aria-label="Fraktal türü"></div>
+  <p class="sub" style="margin:4px 0 0">Hazır görünümler</p>
+  <div class="chips" id="chips" role="group" aria-label="Hazır görünümler"></div>
+  <p class="sub" id="pnote" style="margin:0"></p>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span id="vDl">Fraktal boyut (tahmin)</span><strong id="vD">–</strong></div>
+   <div><span id="vZl">Yakınlaştırma</span><strong id="vZ">–</strong></div>
+  </div>
+  <p id="status">–</p>
+  <div class="read">
+   <div><span id="r1l">Görüntü merkezi</span><strong id="r1">–</strong></div>
+   <div><span id="r2l">Seçili nokta c</span><strong id="r2">–</strong></div>
+   <div><span id="r3l">Seçili noktanın kaderi</span><strong id="r3">–</strong></div>
+   <div><span id="r4l">Adım sınırı</span><strong id="r4">–</strong></div>
+  </div>
+  <div class="ctl" id="gC">
+   <label>Adım sınırı (en çok kaç kez yinelensin)<output id="oIt"></output><input type="range" id="sIt" min="1.7" max="3.9" step="0.05"></label>
+   <label>Renk sıklığı<output id="oCs"></output><input type="range" id="sCs" min="0.02" max="0.4" step="0.01"></label>
+   <div id="gJ" class="ctl">
+    <label>Julia c, gerçel kısım<output id="oJr"></output><input type="range" id="sJr" min="-2" max="0.5" step="0.001"></label>
+    <label>Julia c, sanal kısım<output id="oJi"></output><input type="range" id="sJi" min="-1.2" max="1.2" step="0.001"></label>
+   </div>
+   <div class="chips" id="pal" role="group" aria-label="Renk paleti"></div>
+  </div>
+  <div class="ctl" id="gL" hidden>
+   <label>Nesil (kural kaç kez uygulansın)<output id="oG"></output><input type="range" id="sG" min="0" max="7" step="1"></label>
+   <label>Dönüş açısı<output id="oA"></output><input type="range" id="sA" min="5" max="120" step="0.5"></label>
+   <label>Çizim hızı<output id="oSp"></output><input type="range" id="sSp" min="0.2" max="4" step="0.1"></label>
+   <p class="sub" id="rule" style="margin:0;font-family:ui-monospace,Menlo,monospace;overflow-wrap:anywhere"></p>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub" id="c1t">Seçili noktanın yörüngesi: z₀ = 0'dan başlayarak z → z² + c. Kesikli çember: |z| = 2, ötesine geçen kaçar</p><div class="fig" id="fA"><canvas id="cO"></canvas></div></div>
+ <div><p class="sub" id="c2t">Fraktal boyutun ölçümü</p><div class="fig" id="fD"><canvas id="cD"></canvas></div></div>
+ <div><p class="sub">Gerçek eksende periyot ikilenmesi: c'ye göre z'nin sonunda dolaştığı değerler. Kırmızı çizgi: seçili c'nin gerçel kısmı</p><div class="fig" id="fB"><canvas id="cB"></canvas></div></div>
+</div></section>
+
+<section class="band" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: kendine benzerlik ve kesirli boyut</h2>
+  <h3>Mandelbrot ve Julia kümeleri</h3>
+  <div class="eq">z<sub>n+1</sub> = z<sub>n</sub>² + c,   z<sub>0</sub> = 0</div>
+  <p>Karmaşık bir c sayısı için z'yi yinele. |z| bir kez 2'yi aşarsa sonsuza kaçar; hiç aşmazsa c Mandelbrot kümesindedir. Renkler kaçışın kaç adım sürdüğünü gösterir. c'yi sabit tutup başlangıç noktası z₀'ı değiştirince Julia kümesi çıkar. Fatou ve Julia'nın 1919 civarında gösterdiği gibi, c Mandelbrot kümesindeyse Julia kümesi tek parçadır; dışındaysa toza dağılır. Mandelbrot kümesi, tüm Julia kümelerinin haritasıdır.</p>
+  <h3>Benzerlik boyutu</h3>
+  <div class="eq">N = s<sup>D</sup>  ⇒  D = log N / log s</div>
+  <p>Bir doğruyu 3 eşit parçaya bölersen 3 kopya, bir kareyi 3'e bölersen 9 kopya elde edersin: boyutlar 1 ve 2. Koch eğrisinde her parça 4 kopyaya ayrılır ve her kopya 3 kat küçüktür: D = log 4 / log 3 ≈ 1,262. Eğri bir çizgiden “fazla”, bir alandan “az”dır.</p>
+ </div>
+ <div>
+  <h3>Kıyı paradoksu ve cetvel yöntemi</h3>
+  <div class="eq">L(r) ∝ r<sup>1−D</sup></div>
+  <p>Lewis Fry Richardson bir kıyıyı küçülen cetvellerle ölçtüğünde uzunluğun durmadan arttığını gördü. Benoît Mandelbrot 1967'de bunu kesirli boyutla açıkladı: log L–log r doğrusunun eğimi 1 − D'dir. Britanya'nın batı kıyısı için D ≈ 1,25 buldu. Cetveli yarıya indirmek ölçülen kıyıyı 2<sup>0,25</sup> ≈ %19 uzatır.</p>
+  <h3>Feigenbaum evrenselliği</h3>
+  <p>Gerçek eksende c azaldıkça z'nin dolaştığı döngünün periyodu 1, 2, 4, 8, … diye ikiye katlanır ve ardışık aralıklar her seferinde δ ≈ 4,669 kat kısalır. Mitchell Feigenbaum 1978'de bu sayının pek çok farklı sistemde aynı olduğunu buldu; damlayan musluktan ısınan akışkana kadar kaosa giden yol aynı oranla ilerler.</p>
+  <h3>Doğada</h3>
+  <ul>
+   <li><b>Dallanma:</b> ağaçlar, akciğer bronşları ve damarlar az malzemeyle geniş bir yüzeye ulaşmak için fraktal biçimde dallanır.</li>
+   <li><b>Akarsu ağları ve kıyılar:</b> Ege kıyısının girinti çıkıntıları da kullanılan ölçeğe göre farklı uzunlukta ölçülür.</li>
+   <li><b>Romanesko brokolisi ve eğrelti otları:</b> her parça bütünün küçük bir kopyası gibidir; L-sistemleri bitki büyümesini modellemek için Aristid Lindenmayer tarafından 1968'de geliştirildi.</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band alt" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Kaçış zamanı:</b> her piksel için z ← z² + c en fazla “adım sınırı” kadar yinelenir; |z|² > 256 olunca durulur ve renk için düzgün adım sayısı n + 1 − log₂(log₂|z|) kullanılır. Ana kardiyoid ve periyot-2 diski içindeki noktalar formülle hemen “içeride” sayılır. Görüntü önce kaba, sonra ince çözünürlükte, kare kare çizilir. Hesaplar 64 bitlik sayılarla yapılır; bu yüzden yaklaşık 10¹³ kat yakınlaştırmadan sonra görüntü bozulur.</p>
+   <p><b>L-sistemleri:</b> başlangıç dizisindeki her harf kurala göre yeniden yazılır; F ileri çizer, + ve − dönüş açısı kadar döndürür, [ ve ] dalı başlatıp bitirir.</p>
+   <p><b>Fraktal boyut:</b> eğrilerde Richardson cetvel yöntemi: pergel açıklığı r ile eğri boyunca adım atılır, L(r) ölçülür, D = 1 − eğim. Dallanan bitkide ve Julia kümelerinin sınırında kutu sayma: kenarı ε olan karelerden kaç tanesinin şekle değdiği sayılır, D = eğim(log N, log 1/ε). Kutu boyutları 1,2 kat adımlarla seçilir ve dört ızgara kaymasının en küçük sayısı alınır. Julia sınırı 1024 × 1024 (canlı ekranda 512 × 512) ızgarada, dışarıya komşu olan iç pikseller olarak bulunur.</p>
+  </div>
+  <div>
+   <p><b>Sınırlar:</b> sonlu nesildeki bir L-sistemi gerçek fraktalın yaklaşığıdır; düşük nesilde boyut tahmini kabadır. Ejderha, Hilbert ve Lévy eğrileri sonsuz nesilde düzlemi doldurur (D = 2); sonlu nesilde cetvel yöntemi bu eğrilerde güvenilir değildir. Mandelbrot alanı sınırdaki piksellerden ve adım sınırından dolayı biraz büyük çıkar.</p>
+   <p><b>Kaynaklar:</b> Mandelbrot B. (1967) “How long is the coast of Britain?” Science 156, 636 (batı kıyısı D = 1,25); Förstemann'ın piksel sayma tahmini, Mandelbrot alanı 1,5065918849 ± 2,8×10⁻⁹ (Munafo, Mu-Ency); Feigenbaum sabiti δ = 4,669201609… ve Feigenbaum noktası c = −1,401155 (Wikipedia, “Feigenbaum constants”); Basilika (c = −1) Julia kümesinin Hausdorff boyutu 1,268352–1,268353 (Pollicott, 2025 notu); Lindenmayer A. (1968) J. Theor. Biol. 18, 280.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin (birkaç saniye sürer).</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+</div></section>
+
+<section class="band" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. Koch eğrisinde açıyı 60°'den 80°'ye çıkar. Boyut nasıl değişiyor? 30°'ye indir.</summary><p>Her parça yine 4 kopyaya ayrılır ama kopyalar 2 + 2cos θ kat küçülür. 80°'de D = log 4 / log(2 + 2cos 80°) ≈ 1,62; eğri daha kıvrımlı, düzlemi daha çok doldurur. 30°'de D ≈ 1,05: neredeyse düz bir çizgi. Cetvel ölçümü bu değerleri birkaç yüzde içinde bulur.</p></details>
+  <details><summary>2. Mandelbrot'ta c = −1'e, sonra gerçek eksende −1,3107'ye ve −1,7549'a tıkla. Yörüngeler ne yapıyor?</summary><p>c = −1'de z 0, −1, 0, −1… diye periyot 2 ile döner. −1,3107'de periyot 4, −1,7549'da periyot 3: bu nokta, ana kümenin sol ucundaki küçük “mini Mandelbrot”un merkezidir. Mandelbrot kümesinin içinde kendisinin sayısız küçük kopyası vardır.</p></details>
+  <details><summary>3. Julia moduna geç, c'yi 0,25'ten 0,26'ya çek. Ne oluyor?</summary><p>c = 0,25 Mandelbrot kümesinin sağ ucundaki “sivri” noktadır. 0,26'da c kümenin dışına çıkar ve Julia kümesi birden tek parçalı bir şekilden bağlantısız bir toza (Cantor tozu) dağılır. Sınırdaki bu ani değişim, Mandelbrot kümesinin neden Julia kümelerinin haritası sayıldığını gösterir.</p></details>
+  <details><summary>4. Bir kıyıyı yarı boyda bir cetvelle ölçersen uzunluk ne kadar artar? Koch eğrisinde ve Britanya kıyısında karşılaştır.</summary><p>L ∝ r<sup>1−D</sup> olduğundan cetveli yarıya indirmek uzunluğu 2<sup>D−1</sup> kat artırır: Koch eğrisinde 2<sup>0,262</sup> ≈ 1,20, Britanya'nın batı kıyısında (D ≈ 1,25) 2<sup>0,25</sup> ≈ 1,19. Cetveli 3 kat küçültünce Koch eğrisi tam 4/3 kat uzar. Bir kıyının “gerçek” uzunluğu yoktur; ancak ölçeği belirterek konuşulabilir.</p></details>
+  <details><summary>5. Periyot ikilenmesi grafiğinde ardışık çatallanmaların aralıklarını karşılaştır. Oran neye yaklaşıyor?</summary><p>Periyodun 1, 2, 4, 8… olduğu süperkararlı noktalar c = 0; −1; −1,3107; −1,3815; −1,3969… Ardışık aralıkların oranı 3,22; 4,39; 4,60; 4,655; 4,666… diye Feigenbaum sabiti δ ≈ 4,669'a yaklaşır. Noktalar c ≈ −1,4012'de birikir; ötesinde kaos başlar.</p></details>
+ </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/V6q3KqTPFaACUXasR54z7G"><b>Bilim Lab 04 · Fourier serileri</b><small>Karmaşık sayılar ve dönen çemberler; z² + c'nin dili.</small></a>
+  <a href="https://claude.ai/artifact/XbFqhUBQ9TGmc8DA9PPK3W"><b>Bilim Lab 09 · Kristal yapılar</b><small>Kristal düzenli tekrardır; fraktal ise her ölçekte tekrar.</small></a>
+  <span class="soon"><b>Akarsular ve erozyon</b><small>Bilim Lab 12 · akarsu ağlarının dallanması, yakında</small></span>
+  <span class="soon"><b>Hücresel otomatlar</b><small>Bilim Lab 34 · basit kurallardan karmaşık desenler, yakında</small></span>
+  <span class="soon"><b>Kaotik sistemler</b><small>Bilim Lab 67 · Lorenz çekeri ve kaosa giden yol, yakında</small></span>
+  <span class="soon"><b>Yıldırımın dallanması</b><small>Bilim Lab 85 · doğadaki fraktal boşalmalar, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 10 / Matematik. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const STATIC=__STATIC__;
+const tr=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
+const sci=v=>{if(!isFinite(v))return'–';if(v>0&&v<0.01){const e=Math.floor(Math.log10(v));return tr(v/10**e,1)+'×10'+sup(e);}if(v<1e4)return tr(v,v<10?2:0);const e=Math.floor(Math.log10(v));return tr(v/10**e,1)+'×10'+sup(e);};
+function sup(v){const m={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};return String(v).split('').map(c=>m[c]??c).join('');}
+const cpx=(x,y,d=4)=>tr(x,d)+(y<0?' − ':' + ')+tr(Math.abs(y),d)+'i';
+const PRE={
+ m:{tum:{n:'Tüm küme',cx:-0.6,cy:0,w:3.4,it:300,sel:[-1,0],note:'Siyah bölge Mandelbrot kümesi: z hiç kaçmıyor. Bir noktaya tıkla, yörüngesini ve o c için Julia kümesini (sağ üstte) gör.'},
+  denizati:{n:'Deniz atı vadisi',cx:-0.7453,cy:0.1127,w:0.012,it:600,sel:[-0.7453,0.1127],note:'Ana kardiyoid ile periyot-2 diskinin birleştiği boyun: kıvrılan “deniz atı” kuyrukları.'},
+  fil:{n:'Fil vadisi',cx:0.285,cy:0.0115,w:0.03,it:600,sel:[0.285,0.0115],note:'Kardiyoidin sağ tarafında hortuma benzeyen spiraller.'},
+  mini:{n:'Mini Mandelbrot',cx:-1.7549,cy:0,w:0.04,it:500,sel:[-1.7548776662,0],note:'Gerçek eksenin solunda kümenin küçük bir kopyası. Merkezinde periyot-3 döngüsü var.'},
+  derin:{n:'Derin spiral (×10⁹)',cx:-0.7436438870371587,cy:0.1318259042053127,w:4e-9,it:3500,cs:0.012,sel:[-0.7436438870371587,0.1318259042053127],note:'Bir milyar kat yakınlaştırma. Hesap 64 bit sayılarla yapıldığı için yaklaşık 10¹³ kattan sonra görüntü bozulur.'}},
+ j:{basilika:{n:'Basilika (c = −1)',c:[-1,0],it:300,note:'İki büyük göl ve sonsuz sayıda küçüğü. Sınırın boyutu yaklaşık 1,268 (Pollicott 2025).'},
+  tavsan:{n:'Douady tavşanı',c:[-0.123,0.745],it:400,note:'Periyot-3 diskinden bir c: her yerde üç kulaklı “tavşan” birleşimleri.'},
+  dendrit:{n:'Dendrit (c = i)',c:[0,1],it:400,note:'İçi boş, ağaç gibi dallanan bir küme: c = i kümenin sınırında, sınırlı ama kararsız.'},
+  siegel:{n:'Siegel diski',c:[-0.390540870218399,-0.586787907346969],it:800,note:'Altın oranlı dönme: içteki noktalar sonsuza dek döner ama hiç yerleşmez.'},
+  toz:{n:'Cantor tozu (c = 0,26)',c:[0.26,0],it:500,note:'c kümenin hemen dışında: Julia kümesi bağlantısız bir toza dağıldı. 0,25’e çekince birden birleşir.'}},
+ l:Object.fromEntries(Object.entries(LS).map(([k,L])=>[k,{n:L.n,ls:k}]))};
+const MODES={m:'Mandelbrot kümesi',j:'Julia kümeleri',l:'L-sistemleri'};
+const PALS={gece:{n:'Gece',s:[[0,'#000764'],[0.16,'#206bcb'],[0.42,'#edffff'],[0.6425,'#ffaa00'],[0.8575,'#000200'],[1,'#000764']]},
+ mor:{n:'Mor',s:[[0,'#120a2a'],[0.3,'#5b3a99'],[0.55,'#e8dcff'],[0.75,'#f2a65a'],[1,'#120a2a']]},
+ kul:{n:'Kül',s:[[0,'#0d0d0d'],[0.5,'#f2f2f2'],[1,'#0d0d0d']]}};
+let P={mode:'m',pre:'tum',cx:-0.6,cy:0,w:3.4,it:300,cs:0.06,pal:'gece',jc:[-1,0],sel:[-1,0],ls:'koch',g:5,ang:60,sp:1};
+let col={},dl=null,LUT=null,R={gen:0,pass:0,row:0,img:null,buf:null,W:0,H:0,d:1,blocks:[8,2,1]},SEG=null,DRAW=1,play=false,last=0,JD=null,jdKey='',jdT=0,PTR=new Map(),gest=null,BIF=null;
+const hot=window.claude?.hot;
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','cJ','field'])col[k]=rs('--'+k);el.remove();}
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);g.font='12px Inter,sans-serif';return[g,r.width,r.height];}
+const alpha=(c,a)=>c.replace(/^rgb\(([^)]+)\)$/,'rgba($1,'+a+')');
+function hex(h){const n=parseInt(h.slice(1),16);return[n>>16,(n>>8)&255,n&255];}
+function makeLUT(){const s=PALS[P.pal].s,N=2048;LUT=new Uint32Array(N);for(let i=0;i<N;i++){const t=i/N;let k=0;while(k<s.length-2&&t>s[k+1][0])k++;const a=hex(s[k][1]),b=hex(s[k+1][1]),u=(t-s[k][0])/(s[k+1][0]-s[k][0]);const c=a.map((v,j)=>Math.round(v+(b[j]-v)*u));LUT[i]=0xff000000|(c[2]<<16)|(c[1]<<8)|c[0];}}
+const INSIDE=0xff140b0b;
+// ---------- karmaşık düzlem çizimi ----------
+const cv=$('cv'),ov=$('ov2');
+function sizeMain(){const r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1),W=Math.max(1,Math.round(r.width*d)),H=Math.max(1,Math.round(r.height*d));if(W!==R.W||H!==R.H){R.W=W;R.H=H;R.d=d;cv.width=W;cv.height=H;R.img=null;}return[W,H];}
+function invalidate(blocks){R.gen++;R.pass=0;R.row=0;R.blocks=blocks||(play?[6,3]:[8,2,1]);}
+const scale=()=>P.w/R.W; // karmaşık birim / cihaz pikseli
+function toC(px,py){return[P.cx+(px-R.W/2)*scale(),P.cy-(py-R.H/2)*scale()];}
+function toPx(x,y){return[(x-P.cx)/scale()+R.W/2,R.H/2-(y-P.cy)/scale()];}
+function renderStep(budget){if(P.mode==='l')return;sizeMain();const W=R.W,H=R.H;if(!R.img){R.img=cv.getContext('2d').createImageData(W,H);R.buf=new Uint32Array(R.img.data.buffer);invalidate();}
+ if(R.pass>=R.blocks.length)return;const t0=performance.now(),buf=R.buf,sc=scale(),mx=P.it,cs=P.cs,jm=P.mode==='j',jx=P.jc[0],jy=P.jc[1];
+ while(performance.now()-t0<budget&&R.pass<R.blocks.length){const b=R.blocks[R.pass],y=R.row,py=y+b/2,im=P.cy-(py-H/2)*sc;
+  for(let x=0;x<W;x+=b){const re=P.cx+(x+b/2-W/2)*sc,v=jm?escape(re,im,jx,jy,mx):mandel(re,im,mx);const c=v<0?INSIDE:LUT[Math.floor(((v*cs)%1+1)%1*2048)];
+   const ye=Math.min(H,y+b),xe=Math.min(W,x+b);for(let yy=y;yy<ye;yy++){const o=yy*W;for(let xx=x;xx<xe;xx++)buf[o+xx]=c;}}
+  R.row+=b;if(R.row>=H){R.pass++;R.row=0;}}
+ cv.getContext('2d').putImageData(R.img,0,0);}
+// ---------- L-sistemi çizimi ----------
+function buildL(){SEG=turtle(LS[P.ls],P.g,P.ang);}
+function drawL(){const r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);R.W=0;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);
+ const W=r.width,H=r.height;g.fillStyle=col.bg;g.fillRect(0,0,W,H);if(!SEG||!SEG.length)return;let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;for(const s of SEG){x0=Math.min(x0,s[0],s[2]);x1=Math.max(x1,s[0],s[2]);y0=Math.min(y0,s[1],s[3]);y1=Math.max(y1,s[1],s[3]);}
+ const pad=28,k=Math.min((W-2*pad)/Math.max(1e-9,x1-x0),(H-2*pad)/Math.max(1e-9,y1-y0)),ox=(W-(x1-x0)*k)/2-x0*k,oy=(H+(y1-y0)*k)/2+y0*k,n=Math.floor(SEG.length*DRAW);
+ g.lineWidth=Math.max(0.6,Math.min(2.2,k*0.35));g.lineCap='round';const steps=48;
+ for(let b=0;b<steps;b++){const i0=Math.floor(SEG.length*b/steps),i1=Math.min(n,Math.floor(SEG.length*(b+1)/steps));if(i1<=i0)break;const c=LUT[Math.floor((0.15+0.7*b/steps)*2048)];g.strokeStyle=P.pal==='kul'?col.ink:`rgb(${c&255},${(c>>8)&255},${(c>>16)&255})`;
+  g.beginPath();for(let i=i0;i<i1;i++){const s=SEG[i];g.moveTo(ox+s[0]*k,oy-s[1]*k);g.lineTo(ox+s[2]*k,oy-s[3]*k);}g.stroke();}}
+// ---------- üst katman: yörünge ve Julia önizlemesi ----------
+let INS=null,insKey='';
+function inset(){const n=128,key=P.sel.join(',');if(key===insKey&&INS)return INS;insKey=key;const c=document.createElement('canvas');c.width=n;c.height=n;const g=c.getContext('2d'),im=g.createImageData(n,n),b=new Uint32Array(im.data.buffer),R0=1.7,h=2*R0/n;
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){const v=escape(-R0+(i+.5)*h,R0-(j+.5)*h,P.sel[0],P.sel[1],120);b[j*n+i]=v<0?INSIDE:LUT[Math.floor(((v*0.08)%1)*2048)];}g.putImageData(im,0,0);return INS=c;}
+function drawOv(){const[g,W,H]=fitc(ov);if(P.mode==='l')return;const d=R.d||1,pc=(x,y)=>{const p=toPx(x,y);return[p[0]/d,p[1]/d];};
+ const z0=P.mode==='j'?P.sel:[0,0],c=P.mode==='j'?P.jc:P.sel,o=orbit(z0[0],z0[1],c[0],c[1],80);
+ g.strokeStyle='rgba(255,255,255,0.85)';g.lineWidth=1.2;g.beginPath();o.forEach((p,i)=>{const q=pc(p[0],p[1]);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});g.stroke();
+ g.fillStyle='rgba(255,255,255,0.9)';o.slice(1,40).forEach(p=>{const q=pc(p[0],p[1]);g.beginPath();g.arc(q[0],q[1],1.8,0,6.283);g.fill();});
+ const s=pc(P.sel[0],P.sel[1]);g.strokeStyle='#ff5a5f';g.lineWidth=2.2;g.beginPath();g.arc(s[0],s[1],6,0,6.283);g.stroke();
+ if(P.mode==='m'&&W>420){const im=inset(),sz=Math.min(150,W*0.24);g.fillStyle='rgba(0,0,0,0.55)';g.fillRect(W-sz-14,10,sz+4,sz+22);g.imageSmoothingEnabled=true;g.drawImage(im,W-sz-12,12,sz,sz);g.fillStyle='#fff';g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('Julia kümesi, bu c için',W-sz-10,sz+15);}
+ g.fillStyle='rgba(255,255,255,0.85)';g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText('genişlik '+sci(P.w).replace('×','×')+(P.w<1e-13?' · 64 bit sınırına ulaşıldı':''),W-10,H-8);}
+// ---------- kader ----------
+function fate(){const z0=P.mode==='j'?P.sel:[0,0],c=P.mode==='j'?P.jc:P.sel;let x=z0[0],y=z0[1];const N=Math.max(2000,P.it);
+ for(let i=1;i<=N;i++){const t=x*x-y*y+c[0];y=2*x*y+c[1];x=t;if(x*x+y*y>4)return{esc:i,txt:i+'. adımda kaçtı'};}
+ const h=[];for(let i=0;i<256;i++){const t=x*x-y*y+c[0];y=2*x*y+c[1];x=t;h.push([x,y]);}const L=h[h.length-1];for(let p=1;p<=128;p++){const q=h[h.length-1-p];if(Math.hypot(q[0]-L[0],q[1]-L[1])<1e-7)return{per:p,txt:'sınırlı, periyot '+p};}
+ return{txt:'sınırlı, döngü yok'};}
+// ---------- okumalar ----------
+function readouts(){const t=(id,v)=>$(id).textContent=v;$('ovT').textContent=MODES[P.mode];
+ if(P.mode==='l'){const L=LS[P.ls];t('ovN',L.n);t('vDl','Fraktal boyut (ölçülen)');t('vZl','Parça sayısı');t('vZ',SEG.length.toLocaleString('tr-TR'));
+  const D=SEG.length>3?lsysDim(L,SEG):null;t('vD',D&&isFinite(D.dim)?tr(D.dim,3):'–');
+  const exact=P.ls==='koch'||P.ls==='kar'?kochDim(P.ang):L.dim;
+  t('r1l','Nesil');t('r1',String(P.g));t('r2l','Tam (sonsuz nesil) boyut');t('r2',exact?tr(exact,3):'bilinmiyor');
+  const bb=s=>{let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;for(const q of s){x0=Math.min(x0,q[0],q[2]);x1=Math.max(x1,q[0],q[2]);y0=Math.min(y0,q[1],q[3]);y1=Math.max(y1,q[1],q[3]);}return Math.max(x1-x0,y1-y0);};
+  const s0=turtle(L,0,P.ang),rel=s0.length&&bb(s0)>0?(SEG.length/bb(SEG))/(s0.length/bb(s0)):NaN;t('r3l','Uzunluk (0. nesle göre)');t('r3',isFinite(rel)?tr(rel,3)+' kat':'–');t('r4l','Dönüş açısı');t('r4',tr(P.ang,1)+'°');
+  $('status').textContent=(L.dim===2?'Bu eğri sonsuz nesilde düzlemi doldurur (D = 2). Sonlu nesilde cetvel yöntemi güvenilir bir boyut vermez; nesil arttıkça eğrinin kareyi nasıl doldurduğunu izle.':L.tree?'Dallanan bir yapı: boyut kutu saymayla ölçülüyor. Gerçek bitkilerde dallanma sonsuza kadar sürmez; fraktal yalnız birkaç ölçekte geçerlidir.':
+   'Her nesilde her parça aynı desenle değiştiriliyor. Nesli artırdıkça ölçülen boyut tam değere yaklaşır; açıyı değiştirince boyut da değişir.');
+  $('rule').textContent='Başlangıç: '+L.ax+' · Kurallar: '+Object.entries(L.r).map(([k,v])=>k+' → '+v).join(' ; ');return;}
+ t('ovN',P.mode==='j'?'c = '+cpx(P.jc[0],P.jc[1],3):cpx(P.cx,P.cy,P.w<1e-3?8:4));
+ t('vDl','Julia sınırı boyutu (tahmin)');t('vZl','Yakınlaştırma');t('vZ','×'+sci(3.4/P.w));
+ t('r1l','Görüntü merkezi');t('r1',cpx(P.cx,P.cy,P.w<1e-3?7:3));t('r2l',P.mode==='j'?'Seçili başlangıç z₀':'Seçili nokta c');t('r2',cpx(P.sel[0],P.sel[1],P.w<1e-3?7:3));$('r1').style.fontSize=$('r2').style.fontSize=P.w<1e-3?'15px':'';
+ const F=fate();t('r3l','Seçili noktanın kaderi');t('r3',F.txt);t('r4l','Adım sınırı');t('r4',String(P.it));
+ const jc=P.mode==='j'?P.jc:P.sel,inM=mandel(jc[0],jc[1],3000)<0;
+ $('status').textContent=P.mode==='m'?(F.esc?'Bu c kümenin dışında: z '+F.esc+' adımda 2’yi aştı. Bu c için Julia kümesi bağlantısız bir tozdur.':'Bu c kümenin içinde: z hiç kaçmıyor'+(F.per?' ve '+F.per+' adımda bir kendini tekrarlıyor.':'.')+' Bu c için Julia kümesi tek parçadır.'):
+  (inM?'c Mandelbrot kümesinin içinde: Julia kümesi tek parça. ':'c Mandelbrot kümesinin dışında: Julia kümesi bağlantısız bir toz. ')+(F.esc?'Seçili z₀ kaçıyor.':'Seçili z₀ kümenin içinde kalıyor.');
+ if(JD&&jdKey===jc.join(','))t('vD',isFinite(JD.dim)?tr(JD.dim,3):'toz');else t('vD','…');}
+function scheduleJD(){const jc=P.mode==='j'?P.jc:P.sel,key=jc.join(',');if(key===jdKey&&JD)return;clearTimeout(jdT);jdT=setTimeout(()=>{JD=juliaDim(jc[0],jc[1],9,300);jdKey=key;readouts();drawD();},220);}
+function ui(){const t=(id,v)=>$(id).textContent=v,L=P.mode==='l';$('gC').hidden=L;$('gL').hidden=!L;$('gJ').hidden=P.mode!=='j';
+ for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.k===P.mode);
+ $('chips').innerHTML=Object.entries(PRE[P.mode]).map(([k,p])=>`<button data-k="${k}" aria-pressed="${k===P.pre}">${p.n}</button>`).join('');
+ for(const b of $('pal').children)b.setAttribute('aria-pressed',b.dataset.k===P.pal);
+ $('sIt').value=Math.log10(P.it);t('oIt',String(P.it));$('sCs').value=P.cs;t('oCs',tr(P.cs,2));$('sJr').value=P.jc[0];t('oJr',tr(P.jc[0],3));$('sJi').value=P.jc[1];t('oJi',tr(P.jc[1],3));
+ const Lx=LS[P.ls];$('sG').max=Lx.gmax;$('sG').value=P.g;t('oG',String(P.g));$('sA').value=P.ang;t('oA',tr(P.ang,1)+'°');$('sSp').value=P.sp;t('oSp',tr(P.sp,1)+'×');
+ $('zin').hidden=L;$('zout').hidden=L;$('play').textContent=L?(play?'Çizim sürüyor…':'Çizimi oynat'):(play?'Yolculuğu durdur':'Yolculuğu başlat');
+ $('pnote').textContent=P.pre&&PRE[P.mode][P.pre]?.note?PRE[P.mode][P.pre].note:(L?'Nesli ve açıyı değiştir; ölçülen boyutu tam değerle karşılaştır.':'Kendi görünümün. Sürükle, tekerlekle ya da iki parmakla yakınlaştır.');
+ $('c1t').textContent=L?'Nesillere göre parça sayısı (logaritmik): her nesilde aynı oranla artar':'Seçili noktanın yörüngesi: '+(P.mode==='j'?'z₀ seçili nokta, c sabit':'z₀ = 0, c seçili nokta')+', z → z² + c. Kesikli çember: |z| = 2';
+ $('c2t').textContent=L?(LS[P.ls].tree?'Kutu sayma: log N(ε) – log(1/ε). Eğim = boyut':'Cetvel yöntemi (kıyı paradoksu): log uzunluk – log cetvel. Eğim = 1 − D'):'Julia sınırında kutu sayma (512² ızgara): log N(ε) – log(1/ε). Eğim = boyut';}
+// ---------- grafikler ----------
+function axesY(g,l,r,ticks,fmt,Y){g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='middle';for(const v of ticks){g.strokeStyle=col.grid;g.beginPath();g.moveTo(l,Y(v));g.lineTo(r,Y(v));g.stroke();g.fillText(fmt(v),l-5,Y(v));}}
+function drawO(){const[g,W,H]=fitc($('cO'));if(P.mode==='l'){const L=LS[P.ls],pts=[];for(let k=0;k<=L.gmax;k++){const n=turtle(L,k,P.ang).length;if(n>0)pts.push([k,n]);}
+  const l=48,r=W-12,t=12,b=H-26,mx=Math.log10(Math.max(...pts.map(p=>p[1]))),X=v=>l+(r-l)*v/L.gmax,Y=v=>b-(b-t)*Math.log10(v)/Math.max(1,mx);
+  axesY(g,l,r,[...Array(Math.floor(mx)+1)].map((_,i)=>10**i),v=>v>=1e4?'10'+sup(Math.log10(v)):String(v),Y);g.textAlign='center';g.textBaseline='top';pts.forEach(p=>g.fillText(String(p[0]),X(p[0]),b+5));
+  g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.stroke();pts.forEach(p=>{g.fillStyle=p[0]===P.g?col.cJ:col.acc;g.beginPath();g.arc(X(p[0]),Y(p[1]),p[0]===P.g?5:3,0,6.283);g.fill();});
+  g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='bottom';g.fillText('nesil',r,b-2);return;}
+ const z0=P.mode==='j'?P.sel:[0,0],c=P.mode==='j'?P.jc:P.sel,o=orbit(z0[0],z0[1],c[0],c[1],200),s=Math.min(W,H)/2-14,cx=W/2,cy=H/2,k=s/2.2,X=x=>cx+x*k,Y=y=>cy-y*k;
+ g.strokeStyle=col.grid;g.beginPath();g.moveTo(X(-2.2),cy);g.lineTo(X(2.2),cy);g.moveTo(cx,Y(-2.2));g.lineTo(cx,Y(2.2));g.stroke();g.setLineDash([4,4]);g.strokeStyle=col.mute;g.beginPath();g.arc(cx,cy,2*k,0,6.283);g.stroke();g.setLineDash([]);
+ g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='top';g.fillText('Re',X(2.2)-16,cy+4);g.fillText('Im',cx+4,Y(2.2));
+ g.strokeStyle=alpha(col.acc,0.7);g.lineWidth=1.2;g.beginPath();o.forEach((p,i)=>{const x=Math.max(-3,Math.min(3,p[0])),y=Math.max(-3,Math.min(3,p[1]));i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y));});g.stroke();
+ o.forEach((p,i)=>{if(Math.abs(p[0])>2.6||Math.abs(p[1])>2.6)return;g.fillStyle=i===0?col.cJ:col.acc;g.beginPath();g.arc(X(p[0]),Y(p[1]),i===0?4:2.4,0,6.283);g.fill();});
+ g.fillStyle=col.ink;g.font='12px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(fate().txt,8,6);}
+function drawD(){const[g,W,H]=fitc($('cD'));let pts,fitL,lab,xl,yl;
+ if(P.mode==='l'){if(!SEG||SEG.length<4){g.fillStyle=col.mute;g.fillText('Ölçüm için nesli artır.',12,20);return;}const D=lsysDim(LS[P.ls],SEG);pts=D.pts;fitL=D.fit;lab='D ≈ '+tr(D.dim,3);xl=D.meth==='cetvel'?'log r (cetvel)':'log(1/ε)';yl=D.meth==='cetvel'?'log L':'log N';}
+ else{if(!JD){g.fillStyle=col.mute;g.fillText('Hesaplanıyor…',12,20);return;}if(!JD.pts.length){g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='top';g.fillText('Bu c için Julia kümesi toz: ızgarada sınır pikseli kalmıyor.',10,10);return;}pts=JD.pts;fitL=JD.fit;lab='D ≈ '+tr(JD.dim,3)+' · '+JD.B+' sınır pikseli';xl='log(1/ε)';yl='log N';}
+ const l=40,r=W-12,t=24,b=H-26,xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),py=(y1-y0)*0.08||1,X=v=>l+(r-l)*(v-x0)/((x1-x0)||1),Y=v=>b-(b-t)*(v-y0+py)/((y1-y0)+2*py);
+ axesY(g,l,r,[y0,(y0+y1)/2,y1],v=>tr(v,1),Y);g.textAlign='center';g.textBaseline='top';[x0,(x0+x1)/2,x1].forEach(v=>g.fillText(tr(v,1),X(v),b+5));
+ g.strokeStyle=col.cJ;g.lineWidth=2;g.beginPath();g.moveTo(X(x0),Y(fitL.m*x0+fitL.b));g.lineTo(X(x1),Y(fitL.m*x1+fitL.b));g.stroke();
+ pts.forEach(p=>{g.fillStyle=col.acc;g.beginPath();g.arc(X(p[0]),Y(p[1]),3.2,0,6.283);g.fill();});
+ g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='top';g.font='600 12px Inter,sans-serif';g.fillText(lab,l,4);g.font='12px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='bottom';g.fillText(xl+' →',r,b-2);g.textAlign='left';g.textBaseline='top';g.fillText('↑ '+yl,l+4,t);}
+function drawB(){const[g,W,H]=fitc($('cB'));const l=34,r=W-10,t=10,b=H-26,c0=-2,c1=0.25,X=v=>l+(r-l)*(v-c0)/(c1-c0),Y=v=>b-(b-t)*(v+2)/4;
+ if(!BIF){BIF=[];for(let i=0;i<=600;i++){const c=c0+(c1-c0)*i/600;BIF.push([c,bifur(c,800,140)]);}}
+ axesY(g,l,r,[-2,-1,0,1,2],v=>tr(v,0),Y);g.textAlign='center';g.textBaseline='top';for(const v of[-2,-1.5,-1,-0.5,0])g.fillText(tr(v,1),X(v),b+5);
+ g.fillStyle=alpha(col.ink,0.55);for(const[c,xs]of BIF)for(const x of xs)g.fillRect(X(c),Y(x),1,1);
+ const cr=(P.mode==='j'?P.jc:P.sel)[0];if(P.mode!=='l'&&cr>=c0&&cr<=c1){g.strokeStyle=col.cJ;g.lineWidth=1.6;g.beginPath();g.moveTo(X(cr),t);g.lineTo(X(cr),b);g.stroke();}
+ g.strokeStyle=col.acc;g.setLineDash([3,3]);g.beginPath();g.moveTo(X(-1.401155),t);g.lineTo(X(-1.401155),b);g.stroke();g.setLineDash([]);g.fillStyle=col.acc;g.textAlign='left';g.textBaseline='top';g.fillText('kaos başlar (−1,4012)',X(-1.401155)+4,t);
+ g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='bottom';g.fillText('c (gerçek) →',r,b-2);}
+function drawCharts(){drawO();drawD();drawB();}
+// ---------- kontroller ----------
+$('modes').innerHTML=Object.entries(MODES).map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('');
+$('pal').innerHTML=Object.entries(PALS).map(([k,p])=>`<button data-k="${k}">${p.n}</button>`).join('');
+function load(k){const p=PRE[P.mode][k];P.pre=k;play=false;
+ if(P.mode==='m'){Object.assign(P,{cx:p.cx,cy:p.cy,w:p.w,it:p.it,cs:p.cs||0.06,sel:p.sel.slice()});}
+ else if(P.mode==='j'){Object.assign(P,{cx:0,cy:0,w:3.6,it:p.it,jc:p.c.slice(),sel:[0,0]});}
+ else{const L=LS[p.ls];Object.assign(P,{ls:p.ls,g:L.g,ang:L.a});buildL();DRAW=0;play=true;}
+ full();}
+function setMode(m){P.mode=m;load(Object.keys(PRE[m])[0]);drawOv();}
+$('modes').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.k);};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b)load(b.dataset.k);};
+$('pal').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.pal=b.dataset.k;makeLUT();insKey='';ui();invalidate();if(P.mode==='l')drawL();};
+$('sIt').oninput=e=>{P.it=Math.round(10**+e.target.value);P.pre=null;ui();readouts();invalidate();drawO();};
+$('sCs').oninput=e=>{P.cs=+e.target.value;ui();invalidate();};
+const jset=()=>{P.pre=null;ui();invalidate();readouts();drawOv();drawCharts();scheduleJD();};
+$('sJr').oninput=e=>{P.jc[0]=+e.target.value;jset();};$('sJi').oninput=e=>{P.jc[1]=+e.target.value;jset();};
+const lset=()=>{buildL();DRAW=1;ui();readouts();drawL();drawCharts();};
+$('sG').oninput=e=>{P.g=+e.target.value;lset();};$('sA').oninput=e=>{P.ang=+e.target.value;P.pre=null;lset();};$('sSp').oninput=e=>{P.sp=+e.target.value;ui();};
+function zoomAt(px,py,f){const p=toC(px,py);P.w=Math.max(1e-15,Math.min(8,P.w*f));P.cx=p[0]-(px-R.W/2)*scale();P.cy=p[1]+(py-R.H/2)*scale();P.pre=null;invalidate();readouts();drawOv();ui();}
+$('zin').onclick=()=>zoomAt(R.W/2,R.H/2,1/3);$('zout').onclick=()=>zoomAt(R.W/2,R.H/2,3);
+$('reset').onclick=()=>load(Object.keys(PRE[P.mode])[0]);
+$('play').onclick=()=>{if(P.mode==='l'){DRAW=0;play=true;ui();return;}play=!play;ui();invalidate();};
+function select(px,py){P.sel=toC(px,py);insKey='';readouts();drawOv();drawCharts();if(P.mode==='m')scheduleJD();}
+ov.addEventListener('wheel',e=>{if(P.mode==='l')return;e.preventDefault();const r=ov.getBoundingClientRect();zoomAt((e.clientX-r.left)*R.d,(e.clientY-r.top)*R.d,Math.pow(1.0015,e.deltaY));},{passive:false});
+ov.addEventListener('dblclick',e=>{if(P.mode==='l')return;const r=ov.getBoundingClientRect();zoomAt((e.clientX-r.left)*R.d,(e.clientY-r.top)*R.d,1/3);});
+ov.addEventListener('pointerdown',e=>{if(P.mode==='l')return;PTR.set(e.pointerId,{x:e.clientX,y:e.clientY});try{ov.setPointerCapture(e.pointerId);}catch(_){}gest={moved:false,x0:e.clientX,y0:e.clientY,d:null};});
+ov.addEventListener('pointermove',e=>{if(!PTR.has(e.pointerId)||!gest)return;const prev=PTR.get(e.pointerId),r=ov.getBoundingClientRect();PTR.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(PTR.size===2){const[a,b]=[...PTR.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(gest.d)zoomAt(((a.x+b.x)/2-r.left)*R.d,((a.y+b.y)/2-r.top)*R.d,gest.d/d);gest.d=d;gest.moved=true;return;}
+ if(Math.hypot(e.clientX-gest.x0,e.clientY-gest.y0)>4)gest.moved=true;if(!gest.moved)return;P.cx-=(e.clientX-prev.x)*R.d*scale();P.cy+=(e.clientY-prev.y)*R.d*scale();P.pre=null;invalidate();readouts();drawOv();});
+const up=e=>{if(!PTR.has(e.pointerId))return;PTR.delete(e.pointerId);if(gest&&!gest.moved&&e.type==='pointerup'&&PTR.size===0){const r=ov.getBoundingClientRect();select((e.clientX-r.left)*R.d,(e.clientY-r.top)*R.d);}if(PTR.size===0)gest=null;else gest.d=null;};
+ov.addEventListener('pointerup',up);ov.addEventListener('pointercancel',up);
+function csv(){let s;if(P.mode==='l'){const L=LS[P.ls],D=lsysDim(L,SEG);s='# Bilim Lab 10 · Fraktallar · '+L.n+', nesil '+P.g+', aci '+P.ang+' derece, olculen D='+D.dim.toFixed(4)+' ('+D.meth+')\n'+(D.meth==='cetvel'?'log_r,log_L\n':'log_1_bolu_eps,log_N\n');for(const p of D.pts)s+=p[0].toFixed(5)+','+p[1].toFixed(5)+'\n';return s;}
+ const z0=P.mode==='j'?P.sel:[0,0],c=P.mode==='j'?P.jc:P.sel;s='# Bilim Lab 10 · Fraktallar · '+MODES[P.mode]+', c='+c[0]+(c[1]<0?'':'+')+c[1]+'i, z0='+z0[0]+(z0[1]<0?'':'+')+z0[1]+'i, merkez='+P.cx+(P.cy<0?'':'+')+P.cy+'i, genislik='+P.w+'\nn,re_z,im_z,abs_z\n';
+ orbit(z0[0],z0[1],c[0],c[1],200).forEach((p,i)=>s+=i+','+p[0]+','+p[1]+','+Math.hypot(p[0],p[1])+'\n');return s;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>save('fraktal.csv',csv(),$('csvBtn'));
+$('pngBtn').onclick=()=>{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const g=c.getContext('2d');g.drawImage(cv,0,0);if(P.mode!=='l')g.drawImage(ov,0,0,c.width,c.height);c.toBlob(b=>b&&save('fraktal.png',b,$('pngBtn')),'image/png');};
+// ---------- doğrulama ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));
+ b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';};
+// ---------- döngü ----------
+const red=matchMedia('(prefers-reduced-motion: reduce)');
+function loop(ts){const dt=last?Math.min(0.1,(ts-last)/1000):0;last=ts;
+ if(P.mode==='l'){if(play){DRAW=red.matches?1:Math.min(1,DRAW+dt*0.45*P.sp);drawL();if(DRAW>=1){play=false;ui();}}}
+ else{if(play){const f=Math.exp(-dt*0.55*P.sp);const tx=P.sel[0],ty=P.sel[1];P.cx+=(tx-P.cx)*(1-Math.exp(-dt*2));P.cy+=(ty-P.cy)*(1-Math.exp(-dt*2));P.w*=f;P.it=Math.max(P.it,Math.min(5000,Math.round(150+60*Math.log10(3.4/P.w)**1.6)));invalidate([6,3]);readouts();drawOv();ui();
+   if(P.w<2e-13){play=false;ui();invalidate();}}
+  else if(R.blocks.length<3&&R.pass>=R.blocks.length)invalidate();
+  renderStep(play?40:14);}
+ requestAnimationFrame(loop);}
+function full(){ui();if(P.mode==='l'){if(!SEG)buildL();readouts();drawL();}else{invalidate();readouts();drawOv();scheduleJD();}drawCharts();}
+function redrawAll(){colors();if(P.mode==='l')drawL();drawOv();drawCharts();}
+const ro=new ResizeObserver(()=>{if(P.mode==='l')drawL();else{sizeMain();invalidate();drawOv();}drawCharts();});for(const id of['main','fA','fD','fB'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){if(d&&d.P)Object.assign(P,d.P);colors();makeLUT();if(P.mode==='l')buildL();full();requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({P}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
