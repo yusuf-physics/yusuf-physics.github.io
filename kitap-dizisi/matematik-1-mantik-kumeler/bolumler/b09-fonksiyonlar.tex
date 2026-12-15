@@ -1,0 +1,793 @@
+% =====================================================================
+\chapter{Fonksiyonlar}
+\label{b09:ch}
+% =====================================================================
+
+\epigraph{Eskiden yeni bir fonksiyon icat edildiğinde bunun pratik bir amacı vardı. Bugün ise fonksiyonlar, atalarımızın akıl yürütmelerindeki kusurları göstermek için bilerek icat ediliyor.}{--- Henri Poincaré, ``Matematik bilimde ve öğretimde mantık ve sezgi'' (1899)}
+
+\begin{hikaye}[Bir formülden bir kümeye: fonksiyonun kimliğini yitirmesi]
+Kısım~0'da fonksiyon kavramının Euler'den Dirichlet'ye nasıl evrildiğini gördük. Euler 1748'de, \textit{Introductio in analysin infinitorum}'da, fonksiyonu ``değişken bir nicelikten ve sabitlerden herhangi bir biçimde oluşturulmuş analitik ifade'' olarak tanımlamıştı. Fonksiyon bir \emph{formüldü}. Dirichlet 1837'de bu bağı kopardı: $x$'in her değerine belirli bir $y$ karşılık geliyorsa, bu karşılık gelişin hangi kuralla, hatta bir kuralla olup olmadığı önemsizdi. Bu bölüm hikâyenin bir sonraki perdesiyle başlar: Dirichlet'nin özgürlüğü, ondan sonraki kuşağın elinde neye dönüştü?
+
+Önce canavarlar geldi. Riemann, ``her yerde süreksiz'' ya da sonsuz çoklukta süreksizlik noktası olan ama integrallenebilen fonksiyonlar kurdu. Weierstrass 1872'de Berlin Akademisi'nde her yerde sürekli olduğu hâlde hiçbir noktada türevi olmayan bir fonksiyon sundu. Yaşlı kuşak dehşete düştü. Charles Hermite, 1893'te Stieltjes'e yazdığı bir mektupta ``türevi olmayan sürekli fonksiyonların bu acınası yarasından korku ve dehşetle yüz çevirdiğini'' yazacaktı. Poincaré'nin yukarıdaki epigrafı da aynı huzursuzluğun ürünüdür: Fonksiyon artık doğayı betimlemek için değil, sezgiyi sınamak için kullanılıyordu.
+
+Ama asıl dönüşüm sessizce, küme kuramının içinde gerçekleşti. Cantor'un yeni dilinde (Bölüm~7) her şey bir kümeydi; bağıntılar da sıralı ikililerin kümeleriydi (Bölüm~8). Fonksiyon da bu dilde yazılabilirdi: $f$ fonksiyonu, $(x,f(x))$ ikililerinin kümesiyle, yani \emph{grafiğiyle} özdeşleştirilebilirdi. Peano 1911'de, Hausdorff 1914'te \textit{Grundzüge der Mengenlehre}'de bu bakışı açıkça benimsedi. Bu tanımda ``kural'' sözcüğü yoktur. Bir fonksiyon, her girdisi için tam bir çıktı içeren bir ikililer kümesidir, o kadar. Euler'in formülü önce bir ``yasa''ya, sonra bir ``karşılık gelme''ye, sonunda da bir \emph{kümeye} dönüşmüştü.
+
+Bu soyutlamanın bedeli de, ödülü de büyüktür. Bedeli: Fonksiyon, onu hesaplayan bir yönteme sahip olmak zorunda değildir; bu yüzden ``var olduğunu kanıtladığımız ama hiçbir zaman yazamayacağımız'' fonksiyonlar ortaya çıkar (Bölüm~16'daki seçim fonksiyonları gibi). Ödülü: Fonksiyon kavramı, sayılardan kurtulup \emph{her} küme arasında çalışan evrensel bir alete dönüşür. Permütasyonlar, sayma, sonsuz kümelerin büyüklüğü, olasılık, bilgisayar programlarının anlamı\dots{} hepsi aynı dille konuşur. 20.\ yüzyılın ortasında Bourbaki grubu bu dili sistemleştirdi ve bugün her öğrencinin ilk yıl öğrendiği üç sözcüğü yaygınlaştırdı: \emph{injection}, \emph{surjection}, \emph{bijection}. Bu bölüm o üç sözcüğün ve çevrelerinde örülen kuramın hikâyesidir.
+\end{hikaye}
+
+\section{Fonksiyon bir bağıntıdır}
+
+Bölüm~8'de $A$'dan $B$'ye bir \emph{bağıntıyı} $A\times B$'nin bir alt kümesi olarak tanımlamıştık. Fonksiyon, özel bir bağıntıdır: Her $a\in A$ için, $a$ ile ilişkili \emph{tam bir} $b$ vardır.
+
+\begin{tanim}[Fonksiyon]\label{b09:tanim-fonksiyon}
+$A$ ve $B$ kümeler olsun. $A$'dan $B$'ye bir \emph{fonksiyon} \eng{function} ya da \emph{gönderim} \eng{map}, $A\times B$'nin aşağıdaki koşulu sağlayan bir $f$ alt kümesiyle birlikte $(A,B,f)$ üçlüsüdür:
+\[
+\text{her } a\in A \text{ için, } (a,b)\in f \text{ olacak biçimde \emph{tek bir} } b\in B \text{ vardır.}
+\]
+Bu tek $b$'ye $f(a)$ denir ve $f\colon A\to B$, $a\mapsto f(a)$ yazılır. $A$'ya $f$'nin \emph{tanım kümesi} \eng{domain}, $B$'ye \emph{değer kümesi} \eng{codomain}, $f$ alt kümesinin kendisine $f$'nin \emph{grafiği} \eng{graph} denir.
+\end{tanim}
+
+Koşulun iki yarısı vardır ve ikisi de önemlidir:
+\begin{itemize}
+\item \emph{Varlık}: Her $a$'nın en az bir eşi vardır. (``Her yerde tanımlılık''.)
+\item \emph{Teklik}: Hiçbir $a$'nın iki farklı eşi yoktur. (``İyi tanımlılık''.) Biçimsel olarak: $(a,b)\in f$ ve $(a,b')\in f$ ise $b=b'$.
+\end{itemize}
+Gerçel fonksiyonlar için teklik koşulu, okulda öğrenilen \emph{düşey doğru testidir}: Grafiği her düşey doğru en çok bir noktada keser. Varlık koşulu ise her düşey doğrunun ($x\in A$ için) grafiği \emph{en az} bir noktada kesmesini ister.
+
+Tanımda değer kümesini üçlünün içine koymamızın bir nedeni var. Yalnızca grafiğe bakarsak $x\mapsto x^2$ fonksiyonunun $\R\to\R$ mi, yoksa $\R\to[0,\infty)$ mi olduğunu söyleyemeyiz; ikisinin grafiği aynı kümedir. Oysa birazdan göreceğimiz ``örtenlik'' tam da bu farka bağlıdır. Bu yüzden birçok ders kitabı (ve bu kitap) fonksiyonu tanım kümesi, değer kümesi ve grafikten oluşan üçlü olarak görür. Kimi kaynaklar ise fonksiyonu yalnızca grafiğiyle özdeşleştirir ve ``değer kümesi''ni bağlamdan okur; bu yalnızca bir uzlaşma farkıdır.
+
+\begin{tanim}[Görüntü ve ters görüntü]\label{b09:tanim-goruntu}
+$f\colon A\to B$ ve $X\subseteq A$, $Y\subseteq B$ olsun.
+\begin{itemize}
+\item $X$'in \emph{görüntüsü} \eng{image}: $f(X)=\set{f(x)}{x\in X}=\set{b\in B}{\text{bir } x\in X \text{ için } f(x)=b}$.
+\item $Y$'nin \emph{ters görüntüsü} \eng{preimage}: $f^{-1}(Y)=\set{a\in A}{f(a)\in Y}$.
+\end{itemize}
+$f(A)$ kümesine $f$'nin \emph{görüntü kümesi} ya da \emph{erimi} \eng{range} denir ve $\ran f$ ile de gösterilir. Tek elemanlı $Y=\{b\}$ için $f^{-1}(\{b\})$ kümesine $b$'nin \emph{lifi} \eng{fiber} denir.
+\end{tanim}
+
+$f^{-1}(Y)$ gösterimi bir ters fonksiyonun varlığını \emph{gerektirmez}: Her fonksiyonun, her alt küme için ters görüntüsü vardır. Ters fonksiyon $f^{-1}$ ile ters görüntü $f^{-1}(\,\cdot\,)$ arasındaki bu gösterim çakışması yerleşmiştir ve bağlamdan ayırt edilir.
+
+\begin{tanim}[Fonksiyonların eşitliği]
+$f\colon A\to B$ ve $g\colon C\to D$ fonksiyonları, $A=C$, $B=D$ ve her $a\in A$ için $f(a)=g(a)$ ise \emph{eşittir}.
+\end{tanim}
+
+Bu tanım, kümelerin genişleme ilkesinin (Bölüm~7) fonksiyonlara yansımasıdır. Bir fonksiyon, ne \emph{yaptığı} ile belirlenir; \emph{nasıl} hesaplandığı ile değil. $f(x)=(x+1)^2$ ile $g(x)=x^2+2x+1$, $\R\to\R$ fonksiyonları olarak eşittir, oysa ``kural'' olarak farklı yazılmışlardır. Bu küçük gözlem, bölüm sonundaki felsefi tartışmanın tohumudur.
+
+\begin{ornek}[Fonksiyon mu, değil mi?]
+Aşağıdakilerin hangileri belirtilen kümeler arasında fonksiyondur?
+\begin{enumerate}[label=(\alph*)]
+\item $f=\set{(x,y)\in\R\times\R}{x=y^2}$, $\R\to\R$.
+\item $g=\set{(x,y)\in\R\times\R}{y=\sqrt{x}}$, $\R\to\R$.
+\item $h\colon\Q\to\Z$, $h(p/q)=p$.
+\item $k\colon\Q\to\Q$, $k(p/q)=\dfrac{p^2}{q^2}$.
+\item $A=\bos$ için $\bos\subseteq\bos\times B$.
+\end{enumerate}
+
+\emph{Çözüm.} (a) Değil, iki nedenle. Varlık bozulur: $x=-1$ için $-1=y^2$ olan $y$ yoktur. Teklik de bozulur: $(4,2)$ ve $(4,-2)$ ikisi de $f$'dedir.
+
+(b) Değil: Teklik tamamdır ($\sqrt x$ negatif olmayan kökü gösterir), ama $x<0$ için eş yoktur. Tanım kümesini $[0,\infty)$'a daraltırsak fonksiyon olur. Bu örnek, tanım kümesinin fonksiyonun \emph{parçası} olduğunu gösterir.
+
+(c) Değil, ama ince bir nedenle. $1/2=2/4$ olduğu hâlde ``kural'' $1/2$'yi $1$'e, $2/4$'ü $2$'ye götürür. Yani aynı $a\in\Q$'nun iki farklı eşi çıkar. Kural, $a$'nın kendisine değil, $a$'nın bir \emph{yazılışına} bağlıdır. Bu tür denetime \emph{iyi tanımlılık} \eng{well-definedness} denir; Bölüm~8'de $\Z_n$'deki işlemler için aynı sorunla karşılaşmıştık.
+
+(d) Fonksiyondur. $p/q=p'/q'$ ise $pq'=p'q$, kareleri alınırsa $p^2q'^2=p'^2q^2$, yani $p^2/q^2=p'^2/q'^2$. Kural yazılıştan bağımsızdır. (Elbette $k(r)=r^2$ olduğunu görmek daha kısadır.)
+
+(e) Fonksiyondur! ``Her $a\in\bos$ için\dots'' koşulu boş yere doğrudur. $\bos$'dan herhangi bir $B$'ye tam \emph{bir} fonksiyon vardır: \emph{boş fonksiyon}. Öte yandan $B=\bos$ ve $A\neq\bos$ ise $A\to\bos$ fonksiyonu yoktur, çünkü $a\in A$'nın eşi olacak eleman bulunmaz.
+\end{ornek}
+
+\begin{ornek}[Özdeşlik, sabit, içerme, izdüşüm]
+Her bölümde kullanacağımız birkaç temel fonksiyon:
+\begin{itemize}
+\item \emph{Özdeşlik} \eng{identity}: $\id_A\colon A\to A$, $\id_A(a)=a$. Grafiği köşegendir: $\Delta_A=\set{(a,a)}{a\in A}$.
+\item \emph{Sabit fonksiyon}: Bir $b_0\in B$ için $c(a)=b_0$. Grafiği $A\times\{b_0\}$'dır.
+\item \emph{İçerme} \eng{inclusion}: $X\subseteq A$ ise $\iota\colon X\to A$, $\iota(x)=x$. $\id_X$ ile aynı grafiğe sahiptir, ama değer kümesi farklı olduğundan (bizim uzlaşmamızda) farklı bir fonksiyondur.
+\item \emph{İzdüşümler} \eng{projections}: $\pi_1\colon A\times B\to A$, $\pi_1(a,b)=a$ ve $\pi_2(a,b)=b$.
+\item \emph{Bölüm gönderimi}: $\sim$, $A$ üzerinde bir denklik bağıntısıysa $q\colon A\to A/{\sim}$, $q(a)=[a]$ (Bölüm~8).
+\end{itemize}
+\end{ornek}
+
+\subsection{Kısıtlama ve genişletme}
+
+\begin{tanim}[Kısıtlama, genişletme]
+$f\colon A\to B$ ve $X\subseteq A$ olsun. $f|_X\colon X\to B$, $f|_X(x)=f(x)$ fonksiyonuna $f$'nin $X$'e \emph{kısıtlaması} \eng{restriction} denir; grafiği $f\cap(X\times B)$'dir. Tersine, $A\subseteq A'$ ve $g\colon A'\to B$ için $g|_A=f$ ise $g$'ye $f$'nin bir \emph{genişletmesi} \eng{extension} denir.
+\end{tanim}
+
+Kısıtlama her zaman tektir; genişletme ise genellikle tek değildir. $f\colon\N\to\R$, $f(n)=n!$ fonksiyonunun $[0,\infty)$'a sayısız genişletmesi vardır; Euler'in Gamma fonksiyonu (kaydırılmış biçimiyle $\Gamma(x+1)$) bunlardan yalnızca ``en doğal'' olanıdır ve bu doğallığı Bohr--Mollerup teoremi (1922) kesin bir anlamda açıklar: logaritması dışbükey olan tek genişletme odur. Analizin büyük bir kısmı, böyle ``doğal genişletme'' sorularından oluşur.
+
+Kısıtlamanın tersi olan bir işlem de \emph{yapıştırmadır}. $A=A_1\cup A_2$ ve $f_1\colon A_1\to B$, $f_2\colon A_2\to B$ verilmiş olsun. $f_1\cup f_2$ birleşimi (grafiklerin birleşimi) ne zaman bir fonksiyondur?
+
+\begin{onerme}[Yapıştırma]\label{b09:yapistirma}
+$f_1\cup f_2$, $A_1\cup A_2$'den $B$'ye bir fonksiyondur ancak ve ancak her $a\in A_1\cap A_2$ için $f_1(a)=f_2(a)$ ise.
+\end{onerme}
+
+\begin{kanit}
+$(\gerek)$ $h=f_1\cup f_2$ bir fonksiyon ve $a\in A_1\cap A_2$ olsun. $(a,f_1(a))\in f_1\subseteq h$ ve $(a,f_2(a))\in f_2\subseteq h$ olduğundan, $h$'nin teklik koşulu $f_1(a)=f_2(a)$ verir.
+
+$(\Leftarrow)$ Varlık: $a\in A_1\cup A_2$ ise $a$ ya $A_1$'de ya $A_2$'dedir; birinci durumda $(a,f_1(a))\in h$, ikincisinde $(a,f_2(a))\in h$. Teklik: $(a,b),(a,b')\in h$ olsun. Her ikili $f_1$'den ya da $f_2$'den gelir. İkisi de aynı $f_i$'den geliyorsa $f_i$'nin teklik koşulu $b=b'$ verir. Biri $f_1$'den, öteki $f_2$'den geliyorsa $a\in A_1\cap A_2$'dir ve $b=f_1(a)=f_2(a)=b'$ olur.
+\end{kanit}
+
+Mutlak değer fonksiyonu, $[0,\infty)$ üzerinde $x\mapsto x$ ile $(-\infty,0]$ üzerinde $x\mapsto -x$'in yapıştırılmasıdır; iki parça yalnızca $0$'da örtüşür ve orada ikisi de $0$ verir.
+
+\section{Bire bir, örten, eşleme}
+
+\begin{tanim}[Bire bir, örten, eşleme]\label{b09:tanim-birebir}
+$f\colon A\to B$ olsun.
+\begin{itemize}
+\item $f$ \emph{bire bir} \eng{injective, one-to-one} ise: her $a,a'\in A$ için $f(a)=f(a')\gerek a=a'$. Bire bir fonksiyona \emph{içine gömme} ya da kısaca \emph{injeksiyon} da denir.
+\item $f$ \emph{örten} \eng{surjective, onto} ise: her $b\in B$ için $f(a)=b$ olan bir $a\in A$ vardır; yani $f(A)=B$.
+\item $f$ hem bire bir hem örtense \emph{eşleme} \eng{bijection} ya da \emph{bire bir eşleme} denir.
+\end{itemize}
+\end{tanim}
+
+Lifler diliyle söylenirse: $f$ bire birdir $\esdeg$ her lif \emph{en çok} bir elemanlıdır; $f$ örtendir $\esdeg$ her lif \emph{en az} bir elemanlıdır; $f$ eşlemedir $\esdeg$ her lif \emph{tam} bir elemanlıdır. Bu, fonksiyon tanımındaki ``varlık ve teklik'' ikilisinin bir aynadaki yansımasıdır: Fonksiyon olmak, $A$'nın her elemanının tam bir oku olması demekti; eşleme olmak, $B$'nin her elemanına tam bir ok gelmesi demektir. Şekil~\ref{b09:sek-oklar} dört durumu yan yana gösteriyor.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  nok/.style={circle,fill=lacivert,inner sep=1.4pt},
+  ok/.style={-{Stealth[length=2mm]},bordo,thick,shorten >=2pt,shorten <=2pt},
+  kume/.style={draw=lacivert!70,thick,rounded corners=8pt}]
+\newcommand{\diyagram}[5]{%
+  % #1 x-kaydırma, #2 A eleman sayısı, #3 B eleman sayısı, #4 oklar, #5 başlık
+  \begin{scope}[xshift=#1cm]
+   \draw[kume] (-0.35,-0.45) rectangle (0.35,{#2*0.6-0.15});
+   \draw[kume] (1.45,-0.45) rectangle (2.15,{#3*0.6-0.15});
+   \foreach \i in {1,...,#2} \node[nok] (a\i) at (0,{(\i-1)*0.6}) {};
+   \foreach \j in {1,...,#3} \node[nok] (b\j) at (1.8,{(\j-1)*0.6}) {};
+   \foreach \p/\q in {#4} \draw[ok] (a\p) -- (b\q);
+   \node[font=\small\sffamily,align=center] at (0.9,-0.95) {#5};
+   \node[font=\scriptsize] at (0,{max(#2,#3)*0.6+0.05}) {$A$};
+   \node[font=\scriptsize] at (1.8,{max(#2,#3)*0.6+0.05}) {$B$};
+  \end{scope}}
+\diyagram{0}{3}{4}{1/1,2/3,3/4}{bire bir,\\ örten değil}
+\diyagram{3.4}{4}{3}{1/1,2/1,3/2,4/3}{örten,\\ bire bir değil}
+\diyagram{6.8}{3}{3}{1/2,2/3,3/1}{eşleme}
+\diyagram{10.2}{3}{3}{1/1,2/1,3/3}{ikisi de\\ değil}
+\end{tikzpicture}
+\caption{Ok diyagramları. Fonksiyon olmak: soldaki her noktadan \emph{tam bir} ok çıkar. Bire bir: sağdaki hiçbir noktaya iki ok gelmez. Örten: sağdaki her noktaya en az bir ok gelir. Eşleme: sağdaki her noktaya \emph{tam bir} ok gelir.}
+\label{b09:sek-oklar}
+\end{figure}
+
+\begin{ornek}[Dört fonksiyonun sınıflandırılması]
+Her birinin bire bir ve örten olup olmadığını kanıtlayın.
+\begin{enumerate}[label=(\alph*)]
+\item $f\colon\Z\to\Z$, $f(n)=2n+3$.
+\item $g\colon\R\to\R$, $g(x)=x^3-x$.
+\item $h\colon\N\times\N\to\N$, $h(m,n)=2^m(2n+1)-1$ (burada $\N=\{0,1,2,\dots\}$).
+\item $k\colon\R\setminus\{1\}\to\R\setminus\{1\}$, $k(x)=\dfrac{x+1}{x-1}$.
+\end{enumerate}
+
+\emph{Çözüm.} (a) Bire bir: $2n+3=2n'+3\gerek 2n=2n'\gerek n=n'$. Örten değil: $f(n)$ her zaman tektir, bu yüzden $0$ görüntüde değildir. Ama $f\colon\Z\to2\Z+3$ olarak görülürse eşlemedir. Örtenlik, değer kümesinin seçimine bağlıdır.
+
+(b) Örten: $g$ süreklidir, $x\to\pm\infty$ iken $g(x)\to\pm\infty$; ara değer teoremine göre her $y$ değeri alınır. (Ara değer teoremini M2'de kanıtlayacağız; burada kullanıyoruz.) Bire bir değil: $g(0)=g(1)=g(-1)=0$.
+
+(c) Eşleme. Örten: $N\in\N$ verilsin. $N+1\geq1$ sayısı, $2$'nin bir kuvveti ile tek bir sayının çarpımı olarak yazılır: $N+1$'i $2$'ye bölünebildiği kadar bölün; $m$ bölme sayısı, kalan tek sayı da $2n+1$ olsun. O zaman $h(m,n)=N$. Bire bir: $2^m(2n+1)=2^{m'}(2n'+1)$ ve örneğin $m<m'$ olsun. $2^m$ ile sadeleştirirsek $2n+1=2^{m'-m}(2n'+1)$; sol yan tek, sağ yan çift: çelişki. O hâlde $m=m'$, sadeleştirince $n=n'$. Bu fonksiyon, $\N\times\N$'nin $\N$ ile ``aynı büyüklükte'' olduğunun bir tanığıdır (Bölüm~11).
+
+(d) $x\neq1$ için $k(x)=1$ olsaydı $x+1=x-1$, yani $1=-1$ olurdu; bu yüzden $k$ gerçekten $\R\setminus\{1\}$'e gider. Hesap: $k(k(x))=\dfrac{\frac{x+1}{x-1}+1}{\frac{x+1}{x-1}-1}=\dfrac{2x}{2}=x$. Yani $k\circ k=\id$. Birazdan kanıtlayacağımız Teorem~\ref{b09:teo-tersler}'e göre bu, $k$'nin eşleme olduğunu (ve kendi tersi olduğunu) gösterir. Böyle fonksiyonlara \emph{involüsyon} \eng{involution} denir.
+\end{ornek}
+
+\subsection{Sonlu kümelerde bire bir ile örten çakışır}
+
+Sonlu kümeler için fonksiyonlarla sayma arasındaki temel köprüyü kuralım. $\card{A}$, sonlu $A$'nın eleman sayısıdır.
+
+\begin{lemma}[Lif toplamı]\label{b09:lif}
+$A$ sonlu ve $f\colon A\to B$ ise
+\[
+\card{A}=\sum_{b\in f(A)}\card{f^{-1}(\{b\})}\geq\card{f(A)},
+\]
+ve eşitlik ancak ve ancak $f$ bire bir ise sağlanır.
+\end{lemma}
+
+\begin{kanit}
+$b\neq b'$ ise $f^{-1}(\{b\})\cap f^{-1}(\{b'\})=\bos$'dır, çünkü bir $a$ ikisinde birden olsaydı $f(a)=b$ ve $f(a)=b'$ olurdu. Ayrıca her $a\in A$, $f(a)\in f(A)$ olduğundan $f^{-1}(\{f(a)\})$ lifindedir. Demek ki $\set{f^{-1}(\{b\})}{b\in f(A)}$ ailesi $A$'nın bir bölüntüsüdür (Bölüm~8). Ayrık sonlu kümelerin birleşiminin eleman sayısı, eleman sayılarının toplamıdır (toplama ilkesi, Bölüm~7); bu, eşitliği verir. $b\in f(A)$ olduğundan her lif en az bir elemanlıdır; bu yüzden toplam en az $\card{f(A)}$'dır. Eşitlik, ancak her terim $1$ ise, yani her lif tek elemanlıysa sağlanır; bu da tam olarak $f$'nin bire bir olmasıdır.
+\end{kanit}
+
+\begin{teorem}\label{b09:sonlu-birebir}
+$A$ ve $B$ sonlu kümeler, $\card{A}=\card{B}$ ve $f\colon A\to B$ olsun. O zaman
+\[
+f \text{ bire birdir} \esdeg f \text{ örtendir} \esdeg f \text{ eşlemedir.}
+\]
+\end{teorem}
+
+\begin{kanit}
+Bire bir ise Lemma~\ref{b09:lif}'e göre $\card{f(A)}=\card{A}=\card{B}$. $f(A)\subseteq B$ ve iki sonlu kümenin eleman sayısı eşit olduğundan $f(A)=B$'dir. (Sonlu bir kümenin öz alt kümesi daha az elemanlıdır: $B=f(A)\cup(B\setminus f(A))$ ayrık birleşimdir ve $B\setminus f(A)$ boş değilse $\card{B}>\card{f(A)}$ olur.) Demek ki $f$ örtendir.
+
+Örten ise $f(A)=B$, dolayısıyla $\card{f(A)}=\card{B}=\card{A}$; Lemma~\ref{b09:lif}'in eşitlik durumu $f$'nin bire bir olduğunu söyler.
+
+Son denklik, ilk ikisinin ve eşleme tanımının doğrudan sonucudur.
+\end{kanit}
+
+Bu teorem sonsuz kümelerde tamamen çöker. $s\colon\N\to\N$, $s(n)=n+1$ bire birdir ama $0$ görüntüde olmadığından örten değildir. $d\colon\N\to\N$, $d(n)=\lfloor n/2\rfloor$ örtendir ama $d(0)=d(1)$'dir. Dedekind 1888'de bu çöküşü bir \emph{tanıma} çevirdi: Bir küme, kendisinin bir öz alt kümesiyle eşlenebiliyorsa \emph{Dedekind-sonsuzdur}. Galileo'yu şaşırtan ``kareler doğal sayılar kadardır'' gözlemi (Bölüm~11), Dedekind'in elinde sonsuzluğun ta kendisi oldu.
+
+\begin{kuramnotu}[Bir teoremin doğduğu yer: sınır]
+Teorem~\ref{b09:sonlu-birebir}, kuram kurma döngüsünün (Kısım~0) tipik bir anını gösterir. Sonlu örneklerle oynarken ``bire bir ise örtendir'' bir yasa gibi görünür. Bunu genel bir \emph{san} olarak ileri sürmek ve hemen $\N$ üzerinde bir \emph{karşı örnek} bulmak, insanı iki yola iter. Birinci yol, sanın \emph{varsayımlarını} netleştirmektir: ``$A$ ve $B$ sonlu, $\card{A}=\card{B}$'' koşulları teoremin bir parçası olur. İkinci yol daha cesurdur: Karşı örneği bir aksaklık değil, yeni bir kavramın \emph{tanımı} olarak benimsemek. Dedekind bunu yaptı. Lakatos'un \textit{Kanıtlar ve Çürütmeler}'inde (1976) karşı örneği dışarıda bırakmaya çalışan ``canavar engelleme'' \eng{monster-barring} tutumunun tam tersidir bu: Karşı örnekten öğrenmek. Kuralı bozan şey, yeni bir kuramın kapısını açtı.
+\end{kuramnotu}
+
+\section{Bileşke ve ters fonksiyonlar}
+
+\begin{tanim}[Bileşke]
+$f\colon A\to B$ ve $g\colon B\to C$ ise $g\circ f\colon A\to C$, $(g\circ f)(a)=g(f(a))$ fonksiyonuna $f$ ile $g$'nin \emph{bileşkesi} \eng{composition} denir. Grafik diliyle:
+\[
+g\circ f=\set{(a,c)\in A\times C}{\text{bir } b\in B \text{ için } (a,b)\in f \text{ ve } (b,c)\in g},
+\]
+ki bu tam olarak Bölüm~8'deki bağıntı bileşkesidir.
+\end{tanim}
+
+Bileşkenin gerçekten bir fonksiyon olduğunu denetleyelim. Varlık: $a\in A$ için $b=f(a)$ ve $c=g(b)$ alınırsa $(a,c)\in g\circ f$. Teklik: $(a,c)$ ve $(a,c')$ bileşkede olsun; bunlara tanıklık eden $b$ ve $b'$ için $(a,b),(a,b')\in f$, dolayısıyla $b=b'$; sonra $(b,c),(b,c')\in g$, dolayısıyla $c=c'$.
+
+Yazım sırasına dikkat: $g\circ f$'de \emph{önce} $f$ uygulanır. Bu ters sıra, $g(f(a))$ yazımından gelir ve öğrencilerin en sık yaptığı hatalardan birinin kaynağıdır.
+
+\begin{teorem}[Birleşme]\label{b09:birlesme}
+$f\colon A\to B$, $g\colon B\to C$, $h\colon C\to D$ ise $h\circ(g\circ f)=(h\circ g)\circ f$. Ayrıca $f\circ\id_A=f=\id_B\circ f$.
+\end{teorem}
+
+\begin{kanit}
+İki yan da $A\to D$ fonksiyonudur. Eşitlik için değerlerin aynı olduğunu göstermek yeter. Her $a\in A$ için
+\[
+\bigl(h\circ(g\circ f)\bigr)(a)=h\bigl((g\circ f)(a)\bigr)=h\bigl(g(f(a))\bigr)=(h\circ g)\bigl(f(a)\bigr)=\bigl((h\circ g)\circ f\bigr)(a).
+\]
+Her adım bileşke tanımının bir uygulamasıdır. İkinci iddia için $(f\circ\id_A)(a)=f(\id_A(a))=f(a)$ ve $(\id_B\circ f)(a)=\id_B(f(a))=f(a)$.
+\end{kanit}
+
+Bileşke genellikle \emph{değişmeli değildir}. $f(x)=x+1$, $g(x)=x^2$ için $(g\circ f)(x)=(x+1)^2$, ama $(f\circ g)(x)=x^2+1$; $x=1$'de değerler $4$ ve $2$'dir.
+
+\begin{onerme}[Bileşke ve bire bir/örten]\label{b09:bileske-ozellik}
+$f\colon A\to B$, $g\colon B\to C$ olsun.
+\begin{enumerate}[label=(\roman*)]
+\item $f$ ve $g$ bire birse $g\circ f$ bire birdir.
+\item $f$ ve $g$ örtense $g\circ f$ örtendir.
+\item $g\circ f$ bire birse $f$ bire birdir.
+\item $g\circ f$ örtense $g$ örtendir.
+\end{enumerate}
+\end{onerme}
+
+\begin{kanit}
+(i) $g(f(a))=g(f(a'))$ olsun. $g$ bire bir olduğundan $f(a)=f(a')$; $f$ bire bir olduğundan $a=a'$.
+
+(ii) $c\in C$ verilsin. $g$ örten olduğundan $g(b)=c$ olan bir $b$, $f$ örten olduğundan $f(a)=b$ olan bir $a$ vardır; $(g\circ f)(a)=c$.
+
+(iii) $f(a)=f(a')$ ise iki yana $g$ uygulanırsa $(g\circ f)(a)=(g\circ f)(a')$, buradan $a=a'$.
+
+(iv) $c\in C$ için $(g\circ f)(a)=c$ olan bir $a$ vardır; $b=f(a)$ alınırsa $g(b)=c$.
+\end{kanit}
+
+(iii) ve (iv)'ün ``öteki yarıları'' yanlıştır: $g\circ f$ bire bir olduğu hâlde $g$ bire bir olmayabilir, $g\circ f$ örten olduğu hâlde $f$ örten olmayabilir. Alıştırma~\ref{b09:al-karsi}'de karşı örnek isteniyor.
+
+\subsection{Sol ters, sağ ters, ters}
+
+\begin{tanim}[Tersler]
+$f\colon A\to B$ olsun. $g\colon B\to A$ fonksiyonu
+\begin{itemize}
+\item $g\circ f=\id_A$ ise $f$'nin bir \emph{sol tersi} \eng{left inverse} (ya da geri çekmesi, \textit{retraction}),
+\item $f\circ g=\id_B$ ise $f$'nin bir \emph{sağ tersi} \eng{right inverse} (ya da kesiti, \textit{section}),
+\item ikisi birden ise $f$'nin bir \emph{tersi} \eng{inverse}
+\end{itemize}
+diye adlandırılır.
+\end{tanim}
+
+Bu bölümün merkezindeki teorem, cebirsel bir özellik (ters fonksiyonun varlığı) ile kümesel bir özelliği (bire bir/örten) birbirine bağlar.
+
+\begin{teorem}[Tersler ve bire bir/örten]\label{b09:teo-tersler}
+$f\colon A\to B$ olsun.
+\begin{enumerate}[label=(\alph*)]
+\item $A\neq\bos$ ise: $f$'nin sol tersi vardır $\esdeg$ $f$ bire birdir.
+\item $f$'nin sağ tersi vardır $\esdeg$ $f$ örtendir. (Soldan sağa yön her zaman, sağdan sola yön seçim aksiyomuyla doğrudur.)
+\item $f$'nin tersi vardır $\esdeg$ $f$ eşlemedir. Bu durumda ters tektir; $f^{-1}$ ile gösterilir ve $f^{-1}$ de bir eşlemedir, $(f^{-1})^{-1}=f$.
+\end{enumerate}
+\end{teorem}
+
+\begin{kanit}
+(a) $(\gerek)$ $g\circ f=\id_A$ olsun. $\id_A$ bire bir olduğundan Önerme~\ref{b09:bileske-ozellik}(iii) $f$'nin bire bir olduğunu verir. (Doğrudan: $f(a)=f(a')$ ise $a=g(f(a))=g(f(a'))=a'$.)
+
+$(\Leftarrow)$ $f$ bire bir ve $A\neq\bos$ olsun; bir $a_0\in A$ sabitleyelim. $g\colon B\to A$'yı şöyle tanımlayalım:
+\[
+g(b)=\begin{cases} \text{$f(a)=b$ olan tek $a$}, & b\in f(A) \text{ ise},\\ a_0, & b\notin f(A) \text{ ise}.\end{cases}
+\]
+Birinci satırdaki $a$ vardır, çünkü $b\in f(A)$; tektir, çünkü $f$ bire birdir. Demek ki $g$ iyi tanımlı bir fonksiyondur (iki parçanın yapıştırılması; tanım kümeleri ayrık). Her $a\in A$ için $f(a)\in f(A)$ ve $f(a)$'yı veren tek eleman $a$ olduğundan $g(f(a))=a$. Yani $g\circ f=\id_A$. ($A=\bos$, $B\neq\bos$ durumunda boş fonksiyon bire birdir ama $B\to\bos$ fonksiyonu olmadığından sol tersi yoktur; varsayım bu yüzden gerekli.)
+
+(b) $(\gerek)$ $f\circ g=\id_B$ ise $\id_B$ örten olduğundan Önerme~\ref{b09:bileske-ozellik}(iv) $f$'yi örten yapar. (Doğrudan: her $b$ için $a=g(b)$ alınırsa $f(a)=b$.)
+
+$(\Leftarrow)$ $f$ örten olsun. Her $b\in B$ için $f^{-1}(\{b\})$ lifi boş değildir. Bu boş olmayan kümelerin her birinden \emph{bir} eleman seçen bir fonksiyon $g\colon B\to A$, $g(b)\in f^{-1}(\{b\})$, seçim aksiyomunun (Bölüm~16) tam olarak garanti ettiği şeydir. Böyle bir $g$ için $f(g(b))=b$, yani $f\circ g=\id_B$.
+
+(c) $(\gerek)$ Ters hem sol hem sağ ters olduğundan (a) ve (b)'nin ``$\gerek$'' yönleri $f$'yi bire bir ve örten yapar. (Bu yönlerde $A\neq\bos$ ya da seçim gerekmez.)
+
+$(\Leftarrow)$ $f$ eşleme olsun. Her lif tam bir elemanlı olduğundan, $g(b)$ = ``$f^{-1}(\{b\})$'nin tek elemanı'' tanımı \emph{seçim gerektirmez}: Seçilecek bir şey yoktur. Bu $g$ için $f(g(b))=b$ ve $g(f(a))=a$ (çünkü $a$, $f(a)$'nın lifindeki tek elemandır). Demek ki $g$ bir terstir.
+
+Teklik: $g$ ve $g'$ iki ters olsun. Birleşme özelliğiyle
+\[
+g=g\circ\id_B=g\circ(f\circ g')=(g\circ f)\circ g'=\id_A\circ g'=g'.
+\]
+Aslında bu hesap daha fazlasını gösterir: $f$'nin \emph{herhangi} bir sol tersi ile \emph{herhangi} bir sağ tersi, ikisi de varsa, eşittir. Son olarak $f^{-1}\circ f=\id_A$ ve $f\circ f^{-1}=\id_B$ eşitlikleri, $f$'nin $f^{-1}$'in tersi olduğunu söyler; (c)'nin ilk kısmına göre $f^{-1}$ eşlemedir ve teklikten $(f^{-1})^{-1}=f$.
+\end{kanit}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+A \arrow[r,"f",shift left=1.2ex] \arrow[rd,"\id_A"'] & B \arrow[l,"g",shift left=1.2ex] \arrow[d,"g"] \\
+ & A
+\end{tikzcd}
+\qquad\qquad
+\begin{tikzcd}[column sep=large,row sep=large]
+A \arrow[r,"f"] \arrow[d,"g\circ f"'] \arrow[rd,"h\circ g\circ f" description] & B \arrow[d,"h\circ g"] \arrow[ld,"g" description] \\
+C \arrow[r,"h"'] & D
+\end{tikzcd}
+\caption{Değişmeli diyagramlar. Solda: $g$, $f$'nin sol tersidir; $A$'dan çıkıp $f$ ile $B$'ye, $g$ ile geri dönen yol, $\id_A$ ile aynı sonucu verir. Sağda: birleşme özelliği; $A$'dan $D$'ye giden bütün yollar aynı fonksiyonu verir, bu yüzden ``$h\circ g\circ f$'' parantezsiz yazılabilir.}
+\label{b09:sek-diyagram}
+\end{figure}
+
+Şekil~\ref{b09:sek-diyagram}'deki ok diyagramları, 20.\ yüzyılın ortasından itibaren matematiğin ortak dili hâline geldi. Eilenberg ile Mac Lane'in kategori kuramı (1945), ``bir nesneyi elemanlarıyla değil, ona giren ve ondan çıkan oklarla tanımak'' fikrini sistemleştirdi. Teorem~\ref{b09:teo-tersler} bu bakışın ilk örneğidir: ``Bire bir'' (elemanlardan söz eden bir özellik) yerine ``sol tersi olan'' (yalnızca bileşkeden söz eden bir özellik) diyebiliriz.
+
+\begin{felsefe}[Sağ tersin bedeli: seçmek]
+Teorem~\ref{b09:teo-tersler}(b)'deki asimetri dikkat çekicidir. Bire bir bir fonksiyonun sol tersini yazmak için hiçbir şey seçmemiz gerekmedi (yalnızca boş olmayan $A$'dan bir $a_0$; bu tek seçim, sıradan mantığın ``var olandan birini adlandır'' kuralıyla yapılır). Örten bir fonksiyonun sağ tersi ise, \emph{her lif için ayrı} bir seçim ister. Lifler sonlu sayıdaysa, tümevarımla bu seçimler tek tek yapılabilir. Ama sonsuz sayıda lif varsa, ``hepsinden aynı anda birer eleman seç'' komutu, ZF aksiyomlarından türetilemez. Aslında daha güçlüsü doğrudur: ``Her örten fonksiyonun sağ tersi vardır'' önermesi, ZF üzerinde \emph{seçim aksiyomuna denktir} (Alıştırma~\ref{b09:al-secim}).
+
+Bu, matematikte yapıcılığın sınırını gösteren en sade yerlerden biridir. $f\colon\R\to\R/\Q$, $x\mapsto x+\Q$ bölüm gönderimini düşünün (her reel sayıyı, rasyonel bir farkla ondan elde edilebilen sayıların sınıfına götürür). $f$ örtendir. Bir sağ tersi, her sınıftan bir temsilci seçmektir. Böyle bir temsilciler kümesi, Vitali'nin 1905'te kurduğu ünlü ölçülemez kümedir (Bölüm~16). Seçim aksiyomu ona ``vardır'' der; ama kimse onu bir formülle yazamaz. Dirichlet'nin ``kural gerekmez'' özgürlüğü burada son sınırına varır: Var olduğu kanıtlanan ama hiçbir zaman ``verilemeyecek'' bir fonksiyon.
+\end{felsefe}
+
+\begin{onerme}[Bileşkenin tersi]\label{b09:bileske-ters}
+$f\colon A\to B$ ve $g\colon B\to C$ eşlemelerse $g\circ f$ eşlemedir ve $(g\circ f)^{-1}=f^{-1}\circ g^{-1}$.
+\end{onerme}
+
+\begin{kanit}
+Birleşme özelliğiyle $(f^{-1}\circ g^{-1})\circ(g\circ f)=f^{-1}\circ(g^{-1}\circ g)\circ f=f^{-1}\circ\id_B\circ f=f^{-1}\circ f=\id_A$, benzer biçimde $(g\circ f)\circ(f^{-1}\circ g^{-1})=\id_C$. Demek ki $f^{-1}\circ g^{-1}$, $g\circ f$'nin tersidir; Teorem~\ref{b09:teo-tersler}(c)'ye göre $g\circ f$ eşlemedir ve ters tek olduğundan eşitlik doğrudur.
+\end{kanit}
+
+Bu ``çorap--ayakkabı kuralı''dır: Önce çorap sonra ayakkabı giyilir, çıkarırken önce ayakkabı sonra çorap çıkarılır.
+
+\begin{ornek}[Sol tersler tek değildir]
+$f\colon\{1,2\}\to\{a,b,c\}$, $f(1)=a$, $f(2)=b$ bire birdir ama örten değildir. Sol terslerinde $g(a)=1$ ve $g(b)=2$ zorunludur; $g(c)$ ise $1$ ya da $2$ olabilir. Yani tam iki sol ters vardır ve hiçbiri sağ ters değildir: $f(g(c))\in\{a,b\}$ olduğundan $f\circ g\neq\id$.
+
+Genel olarak, bire bir $f\colon A\to B$'nin sol ters sayısı ($A,B$ sonlu, $A\neq\bos$) $\card{A}^{\card{B}-\card{A}}$'dır: $f(A)$ üzerinde $g$ zorunludur, kalan $\card{B}-\card{A}$ elemanın her biri $A$'nın herhangi bir elemanına gidebilir. Benzer biçimde örten $f$'nin sağ ters sayısı $\prod_{b\in B}\card{f^{-1}(\{b\})}$'dir. İkisi de ancak $f$ eşleme olduğunda $1$'e eşittir.
+\end{ornek}
+
+\section{Görüntü ve ters görüntü}
+
+Bir $f\colon A\to B$ fonksiyonu, kendiliğinden iki yeni fonksiyon doğurur:
+\[
+f_*\colon\Pow{A}\to\Pow{B},\ X\mapsto f(X), \qquad f^*\colon\Pow{B}\to\Pow{A},\ Y\mapsto f^{-1}(Y).
+\]
+Bu iki gönderimin küme işlemleriyle ilişkisi, analizde ve topolojide sürekli kullanılır. (Örneğin süreklilik, M2'de ``açık kümelerin ters görüntüsü açıktır'' biçiminde yeniden yazılacak.) Burada şaşırtıcı bir asimetri var: Ters görüntü \emph{her} küme işlemine saygı gösterir; görüntü ise yalnızca birleşime.
+
+\begin{teorem}[Ters görüntü küme işlemlerini korur]\label{b09:ters-goruntu}
+$f\colon A\to B$, $Y,Y_1,Y_2\subseteq B$ ve $(Y_i)_{i\in I}$, $B$'nin alt kümelerinden oluşan bir aile olsun.
+\begin{enumerate}[label=(\roman*)]
+\item $f^{-1}\bigl(\bigcup_{i\in I}Y_i\bigr)=\bigcup_{i\in I}f^{-1}(Y_i)$,
+\item $f^{-1}\bigl(\bigcap_{i\in I}Y_i\bigr)=\bigcap_{i\in I}f^{-1}(Y_i)$ \quad ($I\neq\bos$),
+\item $f^{-1}(B\setminus Y)=A\setminus f^{-1}(Y)$,
+\item $f^{-1}(Y_1\setminus Y_2)=f^{-1}(Y_1)\setminus f^{-1}(Y_2)$,
+\item $Y_1\subseteq Y_2\gerek f^{-1}(Y_1)\subseteq f^{-1}(Y_2)$.
+\end{enumerate}
+\end{teorem}
+
+\begin{kanit}
+Her biri, eleman kovalama yöntemiyle (Bölüm~7) ve bir denklik zinciriyle kanıtlanır. $a\in A$ olsun.
+
+(i) $a\in f^{-1}(\bigcup Y_i)\esdeg f(a)\in\bigcup Y_i\esdeg$ bir $i$ için $f(a)\in Y_i$ $\esdeg$ bir $i$ için $a\in f^{-1}(Y_i)\esdeg a\in\bigcup f^{-1}(Y_i)$.
+
+(ii) Aynı zincir, ``bir $i$ için'' yerine ``her $i$ için'' yazılarak.
+
+(iii) $a\in f^{-1}(B\setminus Y)\esdeg f(a)\in B\setminus Y\esdeg f(a)\notin Y\esdeg a\notin f^{-1}(Y)\esdeg a\in A\setminus f^{-1}(Y)$. (Burada $f(a)\in B$ olduğu kullanıldı.)
+
+(iv) $a\in f^{-1}(Y_1\setminus Y_2)\esdeg f(a)\in Y_1$ ve $f(a)\notin Y_2\esdeg a\in f^{-1}(Y_1)$ ve $a\notin f^{-1}(Y_2)$.
+
+(v) $a\in f^{-1}(Y_1)$ ise $f(a)\in Y_1\subseteq Y_2$, yani $a\in f^{-1}(Y_2)$.
+\end{kanit}
+
+Ters görüntünün bu ``kusursuz'' davranışının nedeni, onun tanımında hiçbir \emph{niceleyici} bulunmamasıdır: $a\in f^{-1}(Y)$ demek, doğrudan $f(a)\in Y$ demektir. Görüntünün tanımında ise bir varlık niceleyicisi vardır ($b\in f(X)\esdeg\exists x\in X\colon f(x)=b$) ve Bölüm~4'ten bildiğimiz gibi $\exists$, $\vee$ ile değişir ama $\wedge$ ile değişmez.
+
+\begin{teorem}[Görüntünün özellikleri]\label{b09:goruntu}
+$f\colon A\to B$, $X_1,X_2\subseteq A$ ve $(X_i)_{i\in I}$, $A$'nın alt kümelerinden oluşan bir aile olsun.
+\begin{enumerate}[label=(\roman*)]
+\item $f\bigl(\bigcup_{i\in I}X_i\bigr)=\bigcup_{i\in I}f(X_i)$,
+\item $f\bigl(\bigcap_{i\in I}X_i\bigr)\subseteq\bigcap_{i\in I}f(X_i)$ \quad ($I\neq\bos$),
+\item $f(X_1)\setminus f(X_2)\subseteq f(X_1\setminus X_2)$,
+\item $X_1\subseteq X_2\gerek f(X_1)\subseteq f(X_2)$.
+\end{enumerate}
+(ii) ve (iii)'te genel olarak eşitlik yoktur.
+\end{teorem}
+
+\begin{kanit}
+(i) $b\in f(\bigcup X_i)\esdeg$ bir $x\in\bigcup X_i$ için $f(x)=b$ $\esdeg$ bir $i$ ve bir $x\in X_i$ için $f(x)=b$ $\esdeg$ bir $i$ için $b\in f(X_i)\esdeg b\in\bigcup f(X_i)$. (Ortadaki adımda iki varlık niceleyicisinin yer değiştirmesi kullanıldı: $\exists x\,\exists i\esdeg\exists i\,\exists x$.)
+
+(ii) $b\in f(\bigcap X_i)$ ise bir $x\in\bigcap X_i$ için $f(x)=b$. Bu $x$ her $X_i$'de olduğundan her $i$ için $b\in f(X_i)$.
+
+(iii) $b\in f(X_1)\setminus f(X_2)$ olsun. Bir $x\in X_1$ için $f(x)=b$. Eğer $x\in X_2$ olsaydı $b\in f(X_2)$ olurdu; demek ki $x\in X_1\setminus X_2$ ve $b\in f(X_1\setminus X_2)$.
+
+(iv) $b\in f(X_1)$ ise bir $x\in X_1\subseteq X_2$ için $f(x)=b$; yani $b\in f(X_2)$.
+\end{kanit}
+
+\begin{karsiornek}[Kesişimin görüntüsü]
+$f\colon\R\to\R$, $f(x)=x^2$; $X_1=\{-1\}$, $X_2=\{1\}$. O zaman $f(X_1\cap X_2)=f(\bos)=\bos$, ama $f(X_1)\cap f(X_2)=\{1\}\cap\{1\}=\{1\}$. Aynı örnek (iii)'te de eşitliğin bozulduğunu gösterir: $f(X_1)\setminus f(X_2)=\bos$, oysa $f(X_1\setminus X_2)=f(\{-1\})=\{1\}$. Kapsama doğru yöndedir ($\bos\subseteq\{1\}$), ama kesindir.
+\end{karsiornek}
+
+Karşı örnekte suçlu açıktır: $-1$ ve $1$ aynı yere gidiyor. Bu gözlemi bir teoreme dönüştürelim.
+
+\begin{teorem}[Bire birliğin görüntüyle nitelenmesi]\label{b09:birebir-kesisim}
+$f\colon A\to B$ için aşağıdakiler denktir:
+\begin{enumerate}[label=(\alph*)]
+\item $f$ bire birdir.
+\item Her $X_1,X_2\subseteq A$ için $f(X_1\cap X_2)=f(X_1)\cap f(X_2)$.
+\item Her $X\subseteq A$ için $f^{-1}(f(X))=X$.
+\end{enumerate}
+\end{teorem}
+
+\begin{kanit}
+(a)$\gerek$(b): ``$\subseteq$'' her zaman doğrudur (Teorem~\ref{b09:goruntu}(ii)). ``$\supseteq$'': $b\in f(X_1)\cap f(X_2)$ olsun; $x_1\in X_1$ ve $x_2\in X_2$ için $f(x_1)=b=f(x_2)$. $f$ bire bir olduğundan $x_1=x_2$; bu eleman $X_1\cap X_2$'dedir, yani $b\in f(X_1\cap X_2)$.
+
+(b)$\gerek$(a): $f(a)=f(a')$ olsun ve $X_1=\{a\}$, $X_2=\{a'\}$ alalım. $f(X_1)\cap f(X_2)=\{f(a)\}\neq\bos$. (b)'ye göre $f(\{a\}\cap\{a'\})\neq\bos$, yani $\{a\}\cap\{a'\}\neq\bos$; bu da $a=a'$ demektir.
+
+(a)$\gerek$(c): $X\subseteq f^{-1}(f(X))$ her zaman doğrudur: $x\in X$ ise $f(x)\in f(X)$. Tersine $a\in f^{-1}(f(X))$ ise $f(a)\in f(X)$, yani bir $x\in X$ için $f(a)=f(x)$; bire birlikten $a=x\in X$.
+
+(c)$\gerek$(a): $f(a)=f(a')$ ise $a'\in f^{-1}(f(\{a\}))=\{a\}$, yani $a'=a$.
+\end{kanit}
+
+Bunun ikizi örtenlik içindir: $f$ örtendir $\esdeg$ her $Y\subseteq B$ için $f(f^{-1}(Y))=Y$. Genel olarak yalnızca $f(f^{-1}(Y))=Y\cap f(A)\subseteq Y$ doğrudur. Kanıt Alıştırma~\ref{b09:al-ortengoruntu}'ye bırakıldı.
+
+\begin{ornek}[Bir ters görüntü hesabı]
+$f\colon\R^2\to\R$, $f(x,y)=x^2+y^2$ olsun. $f^{-1}(\{1\})$ birim çemberdir, $f^{-1}([0,1])$ kapalı birim disktir, $f^{-1}((-\infty,0))=\bos$'dır. Teorem~\ref{b09:ters-goruntu}(iii) ile
+\[
+f^{-1}((1,\infty))=f^{-1}(\R\setminus(-\infty,1])=\R^2\setminus f^{-1}((-\infty,1])=\R^2\setminus\text{(kapalı disk)},
+\]
+yani birim diskin dışı. Öte yandan $f(\text{birim çember})=\{1\}$ ve $f^{-1}(f(\text{birim çember}))=$ birim çember; ama $X=\{(1,0)\}$ için $f^{-1}(f(X))$ bütün çemberdir. Teorem~\ref{b09:birebir-kesisim}(c)'ye göre $f$ bire bir değildir; bunu zaten biliyorduk, ama teorem bize bunun bir ``görüntü tanığını'' veriyor.
+\end{ornek}
+
+\begin{derinlik}[Galois bağlantısı]
+$f_*$ ve $f^*$ arasındaki ilişki, kısmi sıralamalar arasında (Bölüm~8) özel bir yapıdır: Her $X\subseteq A$, $Y\subseteq B$ için
+\[
+f(X)\subseteq Y\ \esdeg\ X\subseteq f^{-1}(Y).
+\]
+(Kanıt: İki yan da ``her $x\in X$ için $f(x)\in Y$'' demektir.) Sıralı kümeler arasında bu biçimde birbirine bağlanan iki tekdüze gönderime \emph{Galois bağlantısı} ya da kategori dilinde \emph{eşlenik} \eng{adjoint} denir; $f_*$ soldan, $f^*$ sağdan eşleniktir. Teorem~\ref{b09:goruntu}(i) ile Teorem~\ref{b09:ters-goruntu}(ii)'nin aslında bu tek denkliğin genel bir sonucu olduğu kanıtlanabilir: Sol eşlenikler birleşimleri (``supremumları''), sağ eşlenikler kesişimleri (``infimumları'') korur. Görüntünün kesişime saygısızlığı bir kaza değil, onun ``sol'' tarafta olmasının bedelidir.
+\end{derinlik}
+
+\section{Fonksiyon kümeleri ve karakteristik fonksiyonlar}
+
+\begin{tanim}[Fonksiyon kümesi]
+$A$'dan $B$'ye bütün fonksiyonların kümesi $B^A$ ile gösterilir: $B^A=\set{f}{f\colon A\to B}$. (Bu bir kümedir: Her $f$, $\Pow{A\times B}$'nin bir elemanıdır; ayırma aksiyomu ile $B^A\subseteq\Pow{A\times B}$ olarak kurulur, Bölüm~15.)
+\end{tanim}
+
+Gösterim bilerek seçilmiştir; birazdan $\card{B^A}=\card{B}^{\card{A}}$ olduğunu kanıtlayacağız. Özel olarak $2=\{0,1\}$ alınırsa, $2^A$ kümesi $A$'dan $\{0,1\}$'e fonksiyonlardan oluşur. Bu, kuvvet kümesinin bir başka yüzüdür.
+
+\begin{tanim}[Karakteristik fonksiyon]
+$X\subseteq A$ için $\chi_X\colon A\to\{0,1\}$,
+\[
+\chi_X(a)=\begin{cases}1,& a\in X,\\ 0,& a\notin X\end{cases}
+\]
+fonksiyonuna $X$'in \emph{karakteristik fonksiyonu} \eng{characteristic function, indicator function} denir.
+\end{tanim}
+
+\begin{teorem}\label{b09:karakteristik}
+$\chi\colon\Pow{A}\to2^A$, $X\mapsto\chi_X$ bir eşlemedir; tersi $\varphi\mapsto\varphi^{-1}(\{1\})$'dir. Ayrıca her $X,Y\subseteq A$ ve her $a\in A$ için
+\[
+\chi_{X\cap Y}=\chi_X\chi_Y,\qquad \chi_{\tumle{X}}=1-\chi_X,\qquad \chi_{X\cup Y}=\chi_X+\chi_Y-\chi_X\chi_Y,\]
+\[\chi_{X\triangle Y}(a)\equiv\chi_X(a)+\chi_Y(a) \pmod 2 .
+\]
+\end{teorem}
+
+\begin{kanit}
+$\psi\colon2^A\to\Pow{A}$, $\psi(\varphi)=\varphi^{-1}(\{1\})$ olsun. $\psi(\chi_X)=\set{a}{\chi_X(a)=1}=X$, yani $\psi\circ\chi=\id_{\Pow A}$. Öte yandan $\varphi\in2^A$ ve $X=\varphi^{-1}(\{1\})$ için: $\varphi(a)=1\esdeg a\in X\esdeg\chi_X(a)=1$; değerler yalnızca $0$ ya da $1$ olduğundan $\varphi(a)=0\esdeg\chi_X(a)=0$ de doğrudur. Demek ki $\chi_X=\varphi$, yani $\chi\circ\psi=\id_{2^A}$. Teorem~\ref{b09:teo-tersler}(c)'ye göre $\chi$ eşlemedir ve tersi $\psi$'dir.
+
+Özdeşlikler için $a$'nın $X$ ve $Y$'ye göre dört olası konumunu denetlemek yeter (bu, Bölüm~2'deki doğruluk tablosunun ta kendisidir). Örneğin $\chi_{X\cup Y}$: $a$ ikisinde de değilse $0=0+0-0$; yalnız birindeyse $1=1+0-0$; ikisindeyse $1=1+1-1$. Öbürleri aynı biçimde.
+\end{kanit}
+
+Bu eşleme, küme cebirini sayıların cebirine çevirir. Bölüm~7'de uzun eleman kovalamalarıyla kanıtladığımız bir özdeşliği bir satırda yeniden kanıtlayabiliriz: $\chi_{X\cap(Y\cup Z)}=\chi_X(\chi_Y+\chi_Z-\chi_Y\chi_Z)$ ile $\chi_{(X\cap Y)\cup(X\cap Z)}=\chi_X\chi_Y+\chi_X\chi_Z-\chi_X^2\chi_Y\chi_Z$ eşittir, çünkü $\chi_X^2=\chi_X$ ($0^2=0$, $1^2=1$). Kapsama--dışlama ilkesinin (Bölüm~7) en zarif kanıtı da buradan gelir: $A_1,\dots,A_n$ sonlu bir $U$'nun alt kümeleriyse
+\[
+\chi_{\tumle{(A_1\cup\cdots\cup A_n)}}=\prod_{i=1}^n(1-\chi_{A_i})=\sum_{S\subseteq\{1,\dots,n\}}(-1)^{\card S}\chi_{A_S},\qquad A_S=\bigcap_{i\in S}A_i \ (A_{\bos}=U),
+\]
+ve iki yan $U$'nun bütün elemanları üzerinden toplanınca $\chi_X$'in toplamı $\card{X}$ verir. Bu fikir, Boole'un 1854'te mantığı cebire çevirme düşünün (Bölüm~2) kümeler düzeyindeki karşılığıdır.
+
+\begin{teorem}[Fonksiyonları saymak]\label{b09:sayma}
+$\card{A}=m$, $\card{B}=n$ sonlu olsun.
+\begin{enumerate}[label=(\alph*)]
+\item $\card{B^A}=n^m$.
+\item $A$'dan $B$'ye bire bir fonksiyon sayısı $n(n-1)\cdots(n-m+1)=\dfrac{n!}{(n-m)!}$'dir ($m\le n$; $m>n$ ise $0$).
+\item $A$'dan $A$'ya eşleme sayısı $m!$'dir.
+\end{enumerate}
+\end{teorem}
+
+\begin{kanit}
+(a) $m$ üzerinden tümevarım. $m=0$: $A=\bos$ ve tek fonksiyon boş fonksiyondur; $n^0=1$. (Bu, $0^0=1$ uzlaşmasının küme kuramındaki gerekçesidir: $\bos^\bos$ tek elemanlıdır.) Adım: $\card{A}=m+1$, $a_0\in A$ ve $A'=A\setminus\{a_0\}$ olsun. $\Phi\colon B^A\to B^{A'}\times B$, $\Phi(f)=(f|_{A'},f(a_0))$ bir eşlemedir: Tersi, $(g,b)$'yi $g\cup\{(a_0,b)\}$'ye götüren yapıştırmadır (Önerme~\ref{b09:yapistirma}; tanım kümeleri ayrık). Çarpım ilkesi (Bölüm~7) ve tümevarım varsayımıyla $\card{B^A}=\card{B^{A'}}\cdot n=n^m\cdot n=n^{m+1}$.
+
+(b) Yine $m$ üzerinden tümevarım; $m=0$'da boş fonksiyon bire birdir, sayı $1$'dir (boş çarpım). Adımda aynı $\Phi$'yi bire bir fonksiyonlara kısıtlayalım: $f$ bire birdir $\esdeg$ $f|_{A'}$ bire birdir ve $f(a_0)\notin f(A')$. Her bire bir $g\colon A'\to B$ için $\card{g(A')}=m$ (Lemma~\ref{b09:lif}), dolayısıyla $f(a_0)$ için $n-m$ seçenek kalır. Toplam $n(n-1)\cdots(n-m+1)\cdot(n-m)$.
+
+(c) (b)'de $n=m$ alınır ve Teorem~\ref{b09:sonlu-birebir} kullanılır: $A\to A$ bire bir fonksiyonlar tam olarak eşlemelerdir.
+\end{kanit}
+
+\begin{sonuc}
+$\card{A}=n$ ise $\card{\Pow A}=2^n$.
+\end{sonuc}
+
+\begin{kanit}
+Teorem~\ref{b09:karakteristik}'teki eşleme ve Teorem~\ref{b09:sayma}(a) ile $\card{\Pow A}=\card{2^A}=2^n$.
+\end{kanit}
+
+Bölüm~7'deki tümevarımlı kanıtla karşılaştırın: Bu kanıt bir \emph{eşleme} kurup saymayı başka bir kümeye aktarıyor. Kombinatorikte bu yöntemin adı \emph{eşlemeli kanıttır} \eng{bijective proof} ve birçok matematikçi onu en ``anlayış verici'' sayma kanıtı olarak görür. Bölüm~12'de aynı eşleme, sonsuz $A$ için de $\Pow A$ ile $2^A$'nın eşgüçlü olduğunu söyleyecek; Cantor teoremi orada $\card{A}<\card{2^A}$ biçimini alacak.
+
+\section{Permütasyonlar}
+
+\begin{tanim}[Permütasyon]
+Bir $X$ kümesinden kendisine eşlemelere $X$'in \emph{permütasyonları} denir. $X=\{1,\dots,n\}$ ise permütasyonlar kümesi $S_n$ ile gösterilir. Teorem~\ref{b09:sayma}(c)'ye göre $\card{S_n}=n!$.
+\end{tanim}
+
+$S_n$, bileşke altında kapalıdır (Önerme~\ref{b09:bileske-ters}), birleşmelidir, $\id$ birim elemandır ve her elemanın tersi vardır. Bu dört özellik, $S_n$'yi bir \emph{grup} yapar; adı \emph{simetrik grup}tur. Bir permütasyon iki satırlı tabloyla yazılabilir:
+\[
+\sigma=\begin{pmatrix}1&2&3&4&5&6&7&8\\4&6&1&3&8&2&7&5\end{pmatrix}.
+\]
+Üst satır girdiyi, alt satır çıktıyı gösterir: $\sigma(1)=4$, $\sigma(2)=6$ ve böyle sürer. Ama bu yazım, permütasyonun \emph{yapısını} gizler. $1$'den başlayıp $\sigma$'yı tekrar tekrar uygulayalım: $1\mapsto4\mapsto3\mapsto1$. Üç adımda başa döndük. $2\mapsto6\mapsto2$. $5\mapsto8\mapsto5$. $7\mapsto7$. Permütasyon, birbirinden bağımsız dönen dört ``çark''tan oluşuyor:
+\[
+\sigma=(1\,4\,3)(2\,6)(5\,8)(7).
+\]
+Bu \emph{döngü gösterimidir} \eng{cycle notation}. $(a_1\,a_2\,\dots\,a_k)$, $a_1\mapsto a_2\mapsto\cdots\mapsto a_k\mapsto a_1$ gönderen ve öbür elemanları sabit bırakan permütasyondur; $k$'ye döngünün \emph{uzunluğu} denir. Uzunluğu $1$ olan döngüler genellikle yazılmaz; uzunluğu $2$ olan döngülere \emph{yer değiştirme} \eng{transposition} denir.
+
+\begin{teorem}[Ayrık döngülere ayrışım]\label{b09:dongu}
+$S_n$'nin her permütasyonu, ayrık döngülerin bileşkesi olarak yazılabilir. Bu yazılış, döngülerin sırası ve 1 uzunluklu döngüler dışında tektir. Ayrık döngüler birbiriyle değişmelidir.
+\end{teorem}
+
+\begin{kanit}
+$X=\{1,\dots,n\}$ üzerinde $x\approx y\esdeg$ bir $k\in\Z$ için $y=\sigma^k(x)$ bağıntısını tanımlayalım ($\sigma^0=\id$, $\sigma^{-k}=(\sigma^{-1})^k$). Bu bir denklik bağıntısıdır: Yansıma $k=0$ ile, simetri $x=\sigma^{-k}(y)$ ile, geçişme $\sigma^{l}(\sigma^k(x))=\sigma^{k+l}(x)$ ile. Denklik sınıflarına $\sigma$'nın \emph{yörüngeleri} \eng{orbits} denir ve $X$'in bir bölüntüsünü oluştururlar (Bölüm~8).
+
+Bir $x$ için $x,\sigma(x),\sigma^2(x),\dots$ dizisi sonlu $X$'te değer aldığından, güvercin yuvası ilkesiyle bir tekrar içerir: $i<j$ için $\sigma^i(x)=\sigma^j(x)$. $\sigma$ bire bir olduğundan iki yana $\sigma^{-i}$ uygulanabilir: $x=\sigma^{j-i}(x)$. $\ell\geq1$, $\sigma^\ell(x)=x$ olan en küçük sayı olsun. O zaman $x,\sigma(x),\dots,\sigma^{\ell-1}(x)$ birbirinden farklıdır (yoksa daha küçük bir dönüş olurdu) ve $x$'in yörüngesi tam olarak bunlardan oluşur: Her $k\in\Z$'yi $k=q\ell+r$, $0\le r<\ell$ biçiminde yazarsak $\sigma^k(x)=\sigma^r(\sigma^{q\ell}(x))=\sigma^r(x)$. Demek ki $\sigma$, bu yörüngeyi tam olarak $(x\ \sigma(x)\ \cdots\ \sigma^{\ell-1}(x))$ döngüsü gibi döndürür.
+
+$O_1,\dots,O_r$ yörüngeler ve $\gamma_i$, $O_i$ üzerinde $\sigma$ gibi davranıp dışında sabit kalan döngü olsun. Bir $x\in O_j$ için $\gamma_i(x)=x$ ($i\neq j$) ve $\gamma_j(x)=\sigma(x)\in O_j$ olduğundan, $\gamma_1\circ\cdots\circ\gamma_r$ hangi sırada bileştirilirse bileştirilsin $x$'i $\sigma(x)$'e götürür. Böylece hem varlık hem de ayrık döngülerin değişmeliliği kanıtlanmış olur. Teklik: $\sigma=\delta_1\cdots\delta_s$ herhangi bir ayrık döngü ayrışımıysa, her $\delta_i$'nin hareket ettirdiği elemanlar $\sigma$'nın bir yörüngesini oluşturur ve $\delta_i$ orada $\sigma$ gibi davranır; yörüngeler ve $\sigma$'nın üzerlerindeki etkisi yalnızca $\sigma$'ya bağlı olduğundan ayrışım, sıra dışında, belirlenmiştir.
+\end{kanit}
+
+\subsection{İşaret: tek ve çift permütasyonlar}
+
+Her döngü yer değiştirmelerin bileşkesidir. Bileşkeyi sağdan sola okuyarak denetlenebilir:
+\[
+(a_1\,a_2\,\dots\,a_k)=(a_1\,a_k)(a_1\,a_{k-1})\cdots(a_1\,a_3)(a_1\,a_2).
+\]
+(Örneğin $a_1$ önce $(a_1\,a_2)$ ile $a_2$'ye gider, sonraki yer değiştirmelerin hiçbiri $a_2$'ye dokunmaz.) Demek ki her permütasyon yer değiştirmelerin bileşkesidir. Ama bu yazılış hiç de tek değildir: $\id=(1\,2)(1\,2)$, $(1\,2\,3)=(1\,3)(1\,2)=(2\,3)(1\,3)=(1\,3)(2\,3)(1\,2)(1\,3)$. Kullanılan yer değiştirme \emph{sayısı} da değişiyor. Değişmeyen bir şey var mı?
+
+\begin{tanim}[Ters dönüş ve işaret]
+$\sigma\in S_n$ için $i<j$ ve $\sigma(i)>\sigma(j)$ olan $\{i,j\}$ çiftlerine $\sigma$'nın \emph{ters dönüşleri} \eng{inversions} denir; sayıları $\mathrm{inv}(\sigma)$ ile gösterilir. $\sigma$'nın \emph{işareti} \eng{sign} $\sgn\sigma=(-1)^{\mathrm{inv}(\sigma)}$'dur. $\sgn\sigma=1$ ise $\sigma$ \emph{çift}, $-1$ ise \emph{tek} permütasyondur.
+\end{tanim}
+
+\begin{lemma}[Çarpım formülü]\label{b09:carpim}
+Her $\sigma\in S_n$ için
+\[
+\sgn\sigma=\prod_{1\le i<j\le n}\frac{\sigma(j)-\sigma(i)}{j-i}.
+\]
+\end{lemma}
+
+\begin{kanit}
+$P$, $\{1,\dots,n\}$'nin iki elemanlı alt kümelerinin kümesi olsun. $\{i,j\}\mapsto\{\sigma(i),\sigma(j)\}$, $P$'den $P$'ye bir eşlemedir (tersi $\sigma^{-1}$ ile verilir). Bu yüzden payların mutlak değerlerinin çarpımı $\prod_{\{i,j\}\in P}\abs{\sigma(j)-\sigma(i)}$, paydaların çarpımı $\prod_{\{i,j\}\in P}\abs{j-i}$'ye eşittir: Aynı çarpanlar başka sırayla çarpılıyor. Demek ki kesrin mutlak değeri $1$'dir. Bir çarpan ($i<j$ için) ancak $\sigma(j)<\sigma(i)$ ise, yani $\{i,j\}$ bir ters dönüşse negatiftir. Böylece çarpımın işareti $(-1)^{\mathrm{inv}(\sigma)}$ olur.
+\end{kanit}
+
+\begin{teorem}[İşaret çarpımsaldır]\label{b09:isaret}
+Her $\sigma,\tau\in S_n$ için $\sgn(\sigma\circ\tau)=\sgn\sigma\cdot\sgn\tau$. Her yer değiştirmenin işareti $-1$'dir. Bu yüzden, $\sigma$ $k$ tane yer değiştirmenin bileşkesi olarak yazılmışsa $\sgn\sigma=(-1)^k$'dir; özellikle $k$'nin tek ya da çift oluşu yalnızca $\sigma$'ya bağlıdır.
+\end{teorem}
+
+\begin{kanit}
+Lemma~\ref{b09:carpim} ile
+\[
+\sgn(\sigma\tau)=\prod_{i<j}\frac{\sigma(\tau(j))-\sigma(\tau(i))}{j-i}
+=\prod_{i<j}\frac{\sigma(\tau(j))-\sigma(\tau(i))}{\tau(j)-\tau(i)}\cdot\prod_{i<j}\frac{\tau(j)-\tau(i)}{j-i}.
+\]
+(Paydalar sıfır değildir, çünkü $\tau$ bire birdir.) İkinci çarpım $\sgn\tau$'dur. Birinci çarpımın her çarpanı, $u=\tau(i)$, $v=\tau(j)$ için $\frac{\sigma(v)-\sigma(u)}{v-u}$ biçimindedir ve bu ifade $u$ ile $v$'nin yer değiştirmesiyle değişmez (pay ve payda birlikte işaret değiştirir). Yani her çarpan yalnızca $\{u,v\}$ \emph{kümesine} bağlıdır. $\{i,j\}\mapsto\{\tau(i),\tau(j)\}$, $P$'nin bir eşlemesi olduğundan birinci çarpım, $\prod_{\{u,v\}\in P,\,u<v}\frac{\sigma(v)-\sigma(u)}{v-u}=\sgn\sigma$'ya eşittir.
+
+Yer değiştirme $\tau=(a\,b)$, $a<b$ olsun. Ters dönüşleri sayalım. $\{a,b\}$ çiftinin kendisi bir ters dönüştür. $a<k<b$ olan her $k$ için $\{a,k\}$ ($\tau(a)=b>k=\tau(k)$) ve $\{k,b\}$ ($\tau(k)=k>a=\tau(b)$) ters dönüştür. Başka hiçbir çiftte sıra bozulmaz: $a$ ve $b$'nin dışındaki çiftler yerinde kalır, $k<a$ ya da $k>b$ için $k$ ile $a$, $b$ arasındaki sıra korunur. Toplam $1+2(b-a-1)$, tek bir sayı; $\sgn\tau=-1$.
+
+Son iddia çarpımsallıktan: $\sigma=\tau_1\cdots\tau_k$ ise $\sgn\sigma=\prod\sgn\tau_i=(-1)^k$. İki farklı yazılış $k$ ve $k'$ yer değiştirme kullanıyorsa $(-1)^k=(-1)^{k'}$, yani $k\equiv k'\pmod 2$.
+\end{kanit}
+
+Yukarıdaki döngü formülüne göre $k$ uzunluklu bir döngünün işareti $(-1)^{k-1}$'dir. Örneğimizdeki $\sigma=(1\,4\,3)(2\,6)(5\,8)$ için $\sgn\sigma=(+1)(-1)(-1)=+1$; doğrudan sayılırsa $\mathrm{inv}(\sigma)=12$, gerçekten çift.
+
+\begin{sasirtan}[On beş bulmacası ve çözülemeyen konumlar]
+1870'lerin sonunda Amerika'yı ve Avrupa'yı bir bulmaca çılgınlığı sardı: $4\times4$'lük bir kutuda $1$'den $15$'e numaralı kayan taşlar ve bir boş kare. Taşlar karışık verilir, amaç onları sıraya dizmektir. Sonradan bulmacayı kendisinin icat ettiğini ileri süren ünlü bulmacacı Sam Loyd'un, son iki taşı ($14$ ile $15$'i) yer değiştirmiş konumu çözene büyük bir ödül koyduğu anlatılır; tarihçiler hem icat iddiasının hem de ödül hikâyesinin Loyd'un kendi abartıları olduğunu düşünüyor. Ödülü kimse kazanamazdı. 1879'da W.~W.~Johnson ve W.~E.~Story, \textit{American Journal of Mathematics}'te bunun nedenini kanıtladı.
+
+Kanıtın özü Teorem~\ref{b09:isaret}'tir. Boş kareyi $16$ numaralı taş sayalım; her hamle, $16$ ile komşu bir taşın yer değiştirmesidir, yani $16$ kare üzerinde bir yer değiştirme. Satranç tahtası gibi boyanmış kutuda boş kare her hamlede renk değiştirir; boş kare başladığı köşeye dönecekse \emph{çift} sayıda hamle yapılmıştır. Demek ki ulaşılabilen her konum, başlangıçtan çift bir permütasyonla elde edilir. $14$ ile $15$'in yer değiştirmesi ise tek bir yer değiştirme, yani tek bir permütasyondur. Hiçbir hamle dizisi onu üretemez. Johnson ve Story, öte yandan, bütün çift konumların ulaşılabilir olduğunu da gösterdiler: $16!$ konumun tam yarısı çözülebilir, yarısı asla.
+\end{sasirtan}
+
+\begin{etki}[Permütasyonlardan gruplara]
+Permütasyonlar, cebirin 19.\ yüzyıldaki büyük dönüşümünün merkezindedir. Lagrange (1770--71), denklemlerin köklerinin permütasyonları altında bir ifadenin kaç farklı değer alabildiğini inceleyerek beşinci derece denklemin neden zor olduğunu anlamaya çalıştı. Cauchy 1815'te permütasyonlar üzerine yazdığı bir anı yazısında iki satırlı gösterimi kullandı ve 1840'larda bugünkü döngü gösterimini sistemli olarak kullandı. Ruffini ve Abel'in genel beşinci derece denklemin köklerle çözülemeyeceğini kanıtlamaları ve Galois'nın (1832'de, ölümcül düellosundan önceki gece arkadaşı Chevalier'ye yazdığı mektupta özetlediği) çözülebilirliği bir permütasyon grubunun yapısına bağlaması, ``grup'' kavramını doğurdu. Cayley 1854'te soyut grubu tanımladı ve aynı makalede her sonlu grubun bir permütasyon grubu olarak görülebileceğini gözledi (Cayley teoremi: $G$'nin her elemanı, $G$ üzerinde $x\mapsto gx$ eşlemesini tanımlar). Fonksiyonlar, bileşke ve tersler, yani bu bölümün dili, grup kuramının ta kendisidir.
+\end{etki}
+
+\section{Güvercin yuvası ve Erdős--Szekeres teoremi}
+
+Kısım~0'da güvercin yuvası ilkesini bir örnekle tanıtmıştık: $n+1$ güvercin $n$ yuvaya girerse bir yuvada en az iki güvercin olur. Fonksiyon diliyle: $\card{A}>\card{B}$ ise hiçbir $f\colon A\to B$ bire bir olamaz. Bu, Lemma~\ref{b09:lif}'in doğrudan sonucudur: $\card{f(A)}\le\card{B}<\card{A}$ olduğundan eşitlik durumu gerçekleşemez.
+
+İlke genellikle Dirichlet'nin adıyla anılır; Almancadaki adı \textit{Schubfachprinzip}, ``çekmece ilkesi''dir ve Dirichlet onu sayılar kuramında, gerçel sayıların rasyonellerle yaklaşımında ustaca kullanmıştır. Ama ilke çok daha eskidir. Rittaud ile Heeffer'in 2014'te gösterdiği gibi, Cizvit Jean Leurechon'un 1622 tarihli \textit{Selectæ Propositiones}'unda, saç teli sayısı aynı olan iki insanın bulunması gerektiği tam bu akıl yürütmeyle kanıtlanıyordu: İnsanların sayısı, bir başta bulunabilecek saç teli sayısından fazladır.
+
+\begin{teorem}[Genelleştirilmiş güvercin yuvası ilkesi]\label{b09:guvercin}
+$A$ ve $B$ sonlu, $B\neq\bos$, $f\colon A\to B$ ve $k\geq0$ bir tamsayı olsun. $\card{A}>k\card{B}$ ise en az $k+1$ elemanlı bir lif vardır. Eşdeğer olarak: Bazı $b\in B$ için $\card{f^{-1}(\{b\})}\geq\left\lceil\card{A}/\card{B}\right\rceil$.
+\end{teorem}
+
+\begin{kanit}
+Lemma~\ref{b09:lif}'teki gibi lifler $A$'yı ayrık parçalara böler (boş lifler toplama $0$ katar): $\card{A}=\sum_{b\in B}\card{f^{-1}(\{b\})}$. Her lif en çok $k$ elemanlı olsaydı, toplam en çok $k\card{B}$ olurdu; bu, $\card{A}>k\card{B}$ ile çelişir.
+
+İkinci biçim: $m=\card{A}$, $n=\card{B}$, $q=\lceil m/n\rceil$ olsun. $q-1<m/n$, yani $m>(q-1)n$; birinci biçimi $k=q-1$ ile uygularız.
+\end{kanit}
+
+\begin{ornek}[Bölen çifti]
+$\{1,2,\dots,2n\}$'den seçilen herhangi $n+1$ sayı arasında, biri ötekini bölen iki sayı vardır. Kanıtlayın ve $n$ sayının yetmediğini gösterin.
+
+\emph{Çözüm.} Her $x\geq1$ tamsayısı tek bir biçimde $x=2^e\cdot t$ olarak yazılır, $t$ tek ($h(m,n)=2^m(2n+1)-1$ örneğindeki gibi). $t(x)$'e $x$'in \emph{tek kısmı} diyelim. $x\le2n$ ise $t(x)\in\{1,3,\dots,2n-1\}$, ki bu kümenin $n$ elemanı vardır. Seçilen $n+1$ sayının kümesi $S$ olsun; $t\colon S\to\{1,3,\dots,2n-1\}$ bire bir olamaz. Demek ki $x\neq y$ için $t(x)=t(y)=t$: $x=2^e t$, $y=2^{e'}t$. $e\neq e'$ olmalıdır; $e<e'$ ise $x\mid y$.
+
+$n$ sayı yetmez: $\{n+1,n+2,\dots,2n\}$ kümesinde $x<y$ için $y/x<2n/(n+1)<2$, yani $y$, $x$'in bir katı olamaz.
+
+Anlatıldığına göre Paul Erdős bu soruyu bir akşam yemeğinde henüz çocuk yaşta olan Lajos Pósa'ya sormuş, Pósa da yemek bitmeden yukarıdaki kanıtı bulmuştur; soru, Erdős'ün genç yeteneklere en sevdiği ``giriş sınavı'' olarak kalmıştır. (Hikâye, Aigner ile Ziegler'in \textit{Proofs from THE BOOK}'unda aktarılır.)
+\end{ornek}
+
+\subsection{Mutlu son problemi}
+
+\begin{hikaye}[Budapeşte, 1933: beş nokta ve bir düğün]
+1933'te Budapeşte'de, bir grup genç matematikçi şehir parkında ya da birbirlerinin evinde buluşup problemler tartışıyordu. Aralarında yirmi yaşındaki Paul Erdős, kimya mühendisliği okuyan George Szekeres ve fizik öğrencisi Esther Klein vardı. Bir gün Klein şu gözlemi ortaya attı: Düzlemde, herhangi üçü aynı doğru üzerinde olmayan beş nokta verilirse, bunlardan dördü her zaman bir \emph{dışbükey} dörtgenin köşeleridir. Kanıtı da kendisi verdi. Soru hemen genelleşti: Her $n$ için, yeterince çok nokta arasında bir dışbükey $n$-gen bulunur mu?
+
+Szekeres bunu Ramsey kuramının bir biçimini yeniden keşfederek kanıtladı. Erdős ise ikinci, daha keskin bir kanıt buldu. Ortak makaleleri ``A combinatorial problem in geometry'' 1935'te \textit{Compositio Mathematica}'da çıktı. O arada Klein ile Szekeres evlendi. Erdős soruya bu yüzden ``mutlu son problemi'' \eng{happy ending problem} adını verdi. Hikâyenin hüzünlü bir sonu da var: Szekeres ile Klein, 2005'te aynı gün, birkaç saat arayla öldüler.
+
+Makalenin kanıtlarından birinde, bugün kendi başına ünlü olan bir lemma vardı: Uzun bir sayı dizisinin içinde her zaman ya artan ya da azalan uzun bir alt dizi gizlidir. Bu lemmanın en kısa kanıtı yirmi dört yıl sonra, A.~Seidenberg'in 1959'da yayımladığı bir sayfalık notta geldi ve bu kanıt, güvercin yuvası ilkesinin en güzel uygulamalarından biri sayılır.
+\end{hikaye}
+
+\begin{teorem}[Erdős--Szekeres, 1935]\label{b09:erdos-szekeres}
+$r,s\geq1$ tamsayılar olsun. $rs+1$ terimli, terimleri birbirinden farklı her $a_1,a_2,\dots,a_{rs+1}$ gerçel sayı dizisi, ya $r+1$ uzunluklu artan bir alt dizi ya da $s+1$ uzunluklu azalan bir alt dizi içerir. Özel olarak $n^2+1$ farklı sayıdan oluşan her dizi, $n+1$ uzunluklu tekdüze bir alt dizi içerir.
+\end{teorem}
+
+\begin{kanit}
+$N=rs+1$ olsun. Her $i\in\{1,\dots,N\}$ için
+\begin{itemize}
+\item $x_i$: $a_i$ ile \emph{biten} en uzun artan alt dizinin uzunluğu,
+\item $y_i$: $a_i$ ile \emph{biten} en uzun azalan alt dizinin uzunluğu
+\end{itemize}
+olsun. ($a_i$ tek başına hem artan hem azalan bir alt dizidir, bu yüzden $x_i,y_i\geq1$.) $i\mapsto(x_i,y_i)$ etiketleme fonksiyonunun \emph{bire bir} olduğunu gösterelim. $i<j$ alalım. Terimler farklı olduğundan ya $a_i<a_j$ ya da $a_i>a_j$'dir.
+\begin{itemize}
+\item $a_i<a_j$ ise: $a_i$ ile biten $x_i$ uzunluklu artan alt dizinin sonuna $a_j$ eklenebilir; $a_j$ ile biten $x_i+1$ uzunluklu artan bir alt dizi elde edilir. Demek ki $x_j\geq x_i+1>x_i$.
+\item $a_i>a_j$ ise: aynı akıl yürütmeyle $y_j\geq y_i+1>y_i$.
+\end{itemize}
+Her iki durumda $(x_i,y_i)\neq(x_j,y_j)$.
+
+Şimdi teoremin sonucunun yanlış olduğunu varsayalım: Her $i$ için $x_i\le r$ ve $y_i\le s$. O zaman etiketleme, $N=rs+1$ elemanlı $\{1,\dots,N\}$ kümesinden $rs$ elemanlı $\{1,\dots,r\}\times\{1,\dots,s\}$ kümesine bire bir bir fonksiyondur. Bu, güvercin yuvası ilkesiyle çelişir. Demek ki bir $i$ için $x_i\geq r+1$ ya da $y_i\geq s+1$'dir.
+\end{kanit}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[xscale=1.05,yscale=0.42]
+\draw[->,black!60] (0.4,0) -- (10.7,0) node[right,font=\scriptsize] {$i$};
+\draw[->,black!60] (0.4,0) -- (0.4,11.2) node[above,font=\scriptsize] {$a_i$};
+\foreach \y in {2,4,6,8,10} \draw[black!40] (0.33,\y) -- (0.47,\y) node[left=3pt,font=\tiny] {\y};
+% artan: 5,8,9,10 (i=1,2,4,8); azalan: 8,7,6,4 (i=2,6,9,10)
+\draw[zeytin,very thick] (1,5) -- (2,8) -- (4,9) -- (8,10);
+\draw[bordo,very thick,dashed] (2,8) -- (6,7) -- (9,6) -- (10,4);
+\foreach \i/\a/\x/\y in {1/5/1/1,2/8/2/1,3/2/1/2,4/9/3/1,5/1/1/3,6/7/2/2,7/3/2/3,8/10/4/1,9/6/3/3,10/4/3/4}{
+  \fill[lacivert] (\i,\a) circle (2.2pt);
+  \node[font=\tiny,above=1.5pt,fill=white,inner sep=0.6pt] at (\i,\a) {$(\x,\y)$};
+  \node[font=\tiny,below] at (\i,0) {\i};
+}
+\end{tikzpicture}
+\caption{$n=3$, $n^2+1=10$ terimli $5,8,2,9,1,7,3,10,6,4$ dizisi. Her noktanın etiketi $(x_i,y_i)$'dir: o terimde biten en uzun artan ve azalan alt dizilerin uzunlukları. On etiketin hepsi farklıdır; $\{1,2,3\}^2$'de yalnızca dokuz etiket olduğundan, bir etiket $4$ içermek zorundadır. Düz çizgi artan $5,8,9,10$ alt dizisini, kesikli çizgi azalan $8,7,6,4$ alt dizisini gösteriyor.}
+\label{b09:sek-es}
+\end{figure}
+
+Teorem keskindir: $rs$ terimli, ne $r+1$ uzunluklu artan ne $s+1$ uzunluklu azalan alt dizisi olan bir dizi vardır. $r=s=3$ için $3,2,1,\ 6,5,4,\ 9,8,7$ dizisine bakın: Her ``blok'' azalan, bloklar arası artan. Artan bir alt dizi her bloktan en çok bir terim alabilir (uzunluk $\le3$), azalan bir alt dizi tek bir blokta kalmak zorundadır (uzunluk $\le3$). Genel durum Alıştırma~\ref{b09:al-keskin}'dedir.
+
+\begin{sasirtan}[Rastgele bir dizide kaçınılmaz düzen]
+Erdős--Szekeres teoremi, ``tam düzensizlik olanaksızdır'' diye özetlenen Ramsey kuramının ilk örneklerindendir. $101$ öğrenciyi rastgele bir sıraya dizin: Teoreme göre, sırada \emph{yerlerinden kıpırdamadan}, boyları soldan sağa artan ya da azalan $11$ öğrenci seçebilirsiniz. Daha şaşırtıcısı, bu sayı ``ortalama''da çok aşılmaz. 1999'da Baik, Deift ve Johansson, $n$ terimli rastgele bir permütasyondaki en uzun artan alt dizinin uzunluğunun yaklaşık $2\sqrt n$ olduğunu ve bu ortalama etrafındaki dalgalanmaların, rastgele matrislerin en büyük öz değerini betimleyen Tracy--Widom dağılımına uyduğunu kanıtladılar. Bir iskambil oyunundan (``sabır'' oyunu, \textit{patience sorting}) kuantum fiziğinin rastgele matrislerine uzanan bu beklenmedik köprü, basit bir güvercin yuvası kanıtıyla başlayan sorunun bugün hâlâ canlı bir araştırma alanı olduğunu gösteriyor.
+\end{sasirtan}
+
+\section{Örten fonksiyonları saymak ve Stirling sayıları}
+
+Teorem~\ref{b09:sayma} bütün fonksiyonları ve bire bir fonksiyonları saydı. Örten fonksiyonlar daha inatçıdır; onları doğrudan saymak zordur, ama ``örten \emph{olmayanları}'' saymak kolaydır. Bu, kapsama--dışlama ilkesinin (Bölüm~7) tam olarak yapmak için tasarlandığı iştir.
+
+\begin{teorem}[Örten fonksiyon sayısı]\label{b09:orten-sayi}
+$\card{A}=m$, $\card{B}=k$ olsun. $A$'dan $B$'ye örten fonksiyonların sayısı
+\[
+\mathrm{Ört}(m,k)=\sum_{j=0}^{k}(-1)^j\binom{k}{j}(k-j)^m
+\]
+dir.
+\end{teorem}
+
+\begin{kanit}
+$B=\{b_1,\dots,b_k\}$ ve $U=B^A$ olsun. Her $i$ için $E_i=\set{f\in U}{b_i\notin f(A)}$, $b_i$'yi ``ıskalayan'' fonksiyonlar olsun. $f$ örten değildir $\esdeg$ $f$ en az bir $b_i$'yi ıskalar $\esdeg$ $f\in E_1\cup\cdots\cup E_k$. Demek ki aradığımız sayı $\card{U\setminus(E_1\cup\cdots\cup E_k)}$'dır. Kapsama--dışlama ilkesine göre
+\[
+\card{U\setminus\textstyle\bigcup_i E_i}=\sum_{S\subseteq\{1,\dots,k\}}(-1)^{\card S}\card{E_S},\qquad E_S=\bigcap_{i\in S}E_i,\ E_\bos=U.
+\]
+$E_S$, $\set{b_i}{i\in S}$'deki elemanların hiçbirini almayan fonksiyonlardır; yani $A$'dan $B\setminus\set{b_i}{i\in S}$'ye fonksiyonlar. Bu kümenin $k-\card S$ elemanı olduğundan Teorem~\ref{b09:sayma}(a) ile $\card{E_S}=(k-\card S)^m$. Bu sayı yalnızca $j=\card S$'ye bağlıdır ve $j$ elemanlı $S$'lerin sayısı $\binom kj$'dir. Toplam, istenen formüldür.
+\end{kanit}
+
+$m<k$ ise örten fonksiyon olamaz (güvercin yuvası); demek ki formül bu durumda $0$ vermelidir. Bu, ilk bakışta hiç de açık olmayan bir özdeşliktir: Örneğin $\sum_j(-1)^j\binom3j(3-j)^2=9-12+3-0=0$. Formülün bize bedavaya verdiği bir başka sonuç da $m=k$ durumudur: Örten fonksiyonlar tam olarak eşlemelerdir (Teorem~\ref{b09:sonlu-birebir}), bu yüzden
+\[
+\sum_{j=0}^{k}(-1)^j\binom kj(k-j)^k=k!.
+\]
+Bu özdeşliği doğrudan cebirle kanıtlamak hiç kolay değildir; sayma kanıtı ise onu bir satıra indirdi.
+
+\begin{ornek}[Görevleri paylaştırmak]
+Beş farklı görev üç kişiye, her birine en az bir görev düşecek biçimde kaç yolla dağıtılabilir?
+
+\emph{Çözüm.} Görevler kümesinden kişiler kümesine örten fonksiyonları sayıyoruz: $m=5$, $k=3$.
+\[
+\mathrm{Ört}(5,3)=3^5-\binom31 2^5+\binom32 1^5-\binom33 0^5=243-96+3-0=150.
+\]
+Denetim: Görev sayıları $(3,1,1)$ dağılımında: hangi kişinin üç görev alacağı $3$ yolla, hangi üç görevin ona gideceği $\binom53=10$ yolla, kalan iki görevin iki kişiye dağılımı $2$ yolla seçilir: $60$. $(2,2,1)$ dağılımında: tek görev alan kişi $3$ yolla, onun görevi $5$ yolla, kalan dört görevin ikişer ikişer iki kişiye dağılımı $\binom42=6$ yolla: $90$. Toplam $150$.
+\end{ornek}
+
+\begin{tanim}[İkinci tür Stirling sayıları]
+$m$ elemanlı bir kümenin, $k$ tane boş olmayan bloka bölüntülerinin sayısına \emph{ikinci tür Stirling sayısı} denir ve $S(m,k)$ ya da $\left\{{m\atop k}\right\}$ ile gösterilir.
+\end{tanim}
+
+Ad, bu sayıları 1730'da \textit{Methodus Differentialis}'te, kuvvetleri ``azalan çarpımlar'' cinsinden yazma katsayıları olarak ele alan James Stirling'den gelir. Örten fonksiyonlarla bağları doğrudandır:
+
+\begin{onerme}\label{b09:stirling}
+$\mathrm{Ört}(m,k)=k!\,S(m,k)$. Ayrıca $m,k\geq1$ için
+\[
+S(m,k)=S(m-1,k-1)+k\,S(m-1,k),\qquad S(0,0)=1,\quad S(m,0)=S(0,k)=0\ (m,k\geq1).
+\]
+\end{onerme}
+
+\begin{kanit}
+Örten $f\colon A\to B$, lifleriyle $A$'nın $k$ bloklu bir bölüntüsünü belirler (lifler boş değildir, çünkü $f$ örtendir). Tersine, $k$ bloklu bir bölüntü ve blokları $B$'nin $k$ elemanıyla eşleyen bir eşleme verilirse, ``her elemanı, bulunduğu blokla eşlenen $b$'ye gönder'' kuralı örten bir fonksiyon tanımlar. Bu iki işlem birbirinin tersidir ve bloklar ile $B$ arasındaki eşleme sayısı $k!$'dir (Teorem~\ref{b09:sayma}(c)). Demek ki örten fonksiyonlar, (bölüntü, eşleme) çiftleriyle eşlenir: $\mathrm{Ört}(m,k)=S(m,k)\cdot k!$.
+
+Yineleme bağıntısı: $A=\{1,\dots,m\}$'nin $k$ bloklu bölüntülerini, $m$ elemanının konumuna göre iki ayrık sınıfa ayıralım. (1) $\{m\}$ kendi başına bir bloksa, geri kalanlar $\{1,\dots,m-1\}$'in $k-1$ bloklu bir bölüntüsüdür; bu eşleme sayısı $S(m-1,k-1)$ verir. (2) $m$ başka elemanlarla aynı bloktaysa, $m$'yi silince $\{1,\dots,m-1\}$'in $k$ bloklu bir bölüntüsü kalır; tersine, böyle bir bölüntüden, $m$'yi $k$ bloktan birine ekleyerek başlanmış olabilir. Her $(m-1)$-bölüntüsü tam $k$ farklı $m$-bölüntüsü verir; toplam $k\,S(m-1,k)$. Başlangıç değerleri tanımdan: Boş kümenin tek bölüntüsü boş bölüntüdür ($0$ blok); boş olmayan bir küme $0$ bloka, boş küme de $k\geq1$ boş olmayan bloka bölünemez.
+\end{kanit}
+
+Yinelemeyle ilk değerler kolayca tablolanır:
+
+\begin{center}
+\small
+\begin{tabular}{c|cccccc}
+$m\backslash k$ & 1 & 2 & 3 & 4 & 5 & 6\\\midrule
+1 & 1 &&&&&\\
+2 & 1 & 1 &&&&\\
+3 & 1 & 3 & 1 &&&\\
+4 & 1 & 7 & 6 & 1 &&\\
+5 & 1 & 15 & 25 & 10 & 1 &\\
+6 & 1 & 31 & 90 & 65 & 15 & 1
+\end{tabular}
+\end{center}
+
+Satır $5$'te $S(5,3)=25$ ve $3!\cdot25=150$; bir önceki örnekle uyumlu. Her satırın toplamı, $m$ elemanlı bir kümenin \emph{bütün} bölüntülerinin, yani denklik bağıntılarının sayısıdır (Bölüm~8): $1,2,5,15,52,203,\dots$ Bunlara \emph{Bell sayıları} denir.
+
+\begin{ornek}[Fonksiyonları lif yapısına göre ayırmak]
+Her $f\colon A\to B$ fonksiyonu, görüntüsüne ``örten'' bir fonksiyondur. Bu gözlem, $\card{A}=m$, $\card{B}=n$ için şu özdeşliği verir:
+\[
+n^m=\sum_{k=0}^{n}\binom nk\,k!\,S(m,k).
+\]
+\emph{Kanıt.} Sol yan bütün fonksiyonları sayar (Teorem~\ref{b09:sayma}). Bunları görüntülerine göre ayıralım. $k$ elemanlı bir $C\subseteq B$ için, görüntüsü tam $C$ olan fonksiyonlar, $A\to C$ örten fonksiyonlardır: $k!\,S(m,k)$ tane (Önerme~\ref{b09:stirling}). $C$ için $\binom nk$ seçim vardır; farklı $C$'ler ayrık sınıflar verir. Toplama ilkesi istenen eşitliği verir. $m=2$, $n=3$ için denetim: $9=\binom31 1!\cdot1+\binom32 2!\cdot1=3+6$. Böylece $k!\binom nk=n(n-1)\cdots(n-k+1)$ olduğundan, $x^m=\sum_k S(m,k)\,x(x-1)\cdots(x-k+1)$ polinom özdeşliği her doğal sayı $x=n$ için, dolayısıyla (iki polinom sonsuz noktada çakıştığı için) her $x$ için doğrudur. Stirling'in 1730'daki tanımı tam olarak buydu.
+\end{ornek}
+
+\section{Kural mı, grafik mi?}
+
+Bu bölüm boyunca fonksiyonu bir grafik, yani ikililerin bir kümesi olarak tanımladık ve bu tanım bize çok şey kazandırdı: Bileşke, tersler, görüntüler, sayma kanıtları, permütasyonlar, hepsi aynı kesin dille yazıldı. Ama matematikçiler gündelik işlerinde fonksiyonu nadiren bir ``ikililer kümesi'' olarak düşünür. ``$x$'in karesini al'', ``bir sonrakine geç'', ``bu permütasyonu uygula'' derken bir \emph{süreç}, bir \emph{eylem}, bir \emph{kural} düşünürüz. Hangisi fonksiyonun ``gerçek'' doğasıdır?
+
+\begin{felsefe}[İki yüzlü bir kavram]
+Küme kuramı \emph{genişlemeci} \eng{extensional} bir cevap verir: Fonksiyon, değerlerinden ibarettir; aynı değerleri veren iki kural aynı fonksiyondur. $(x+1)^2$ ile $x^2+2x+1$ arasındaki fark, ``fonksiyonun'' değil, onun iki ayrı \emph{adının} farkıdır. Frege 1891'deki ``Funktion und Begriff'' (Fonksiyon ve Kavram) konferansında bu ayrımı açıkça yaptı: $2\cdot x^3+x$ ifadesi bir fonksiyonun \emph{adıdır}; fonksiyonun kendisi ise ``doymamış'' \eng{unsaturated} bir şeydir, bir boşluğu olan ve ancak bir argümanla tamamlanınca bir değer veren bir yapıdır. Frege için fonksiyon bir nesne değil, nesnelerden nesnelere bir \emph{geçişti}.
+
+Öbür uçta \emph{içlemci} \eng{intensional} bakış vardır: Fonksiyon bir yöntemdir ve iki yöntem aynı sonuçları verse de farklı olabilir. Bu bakış, 1930'larda Alonzo Church'ün $\lambda$-hesabında biçimsel bir dil kazandı: $\lambda x.\,x^2$, ``bir $x$ al, $x^2$ döndür'' talimatıdır. Bilgisayar bilimi bu mirasın üzerindedir: İki sıralama algoritması (örneğin kabarcık sıralaması ve birleştirmeli sıralama) aynı girdilere aynı çıktıları verir, yani küme kuramı açısından \emph{aynı} fonksiyondur; ama biri $n^2$, öbürü $n\log n$ adımda çalışır ve bir mühendis için bu, ikisini apayrı şeyler yapar.
+
+Sezgiciler (Brouwer; Bölüm~14) daha da ileri gitti: Bir fonksiyon, ancak değerlerini hesaplamanın bir yolu verildiğinde vardır. Bu bakışta Teorem~\ref{b09:teo-tersler}(b)'nin ``$\Leftarrow$'' yönü, yani seçimle kurulan sağ ters, bir fonksiyon değil, bir \emph{umuttur}. Turing'in 1936'daki çalışması (Bölüm~17) bu sezgiye kesin bir biçim verdi ve şaşırtıcı bir sonuca ulaştı: $\N\to\{0,1\}$ fonksiyonlarının \emph{neredeyse hiçbiri} hesaplanabilir değildir. Hesaplanabilir fonksiyonlar, sonlu talimatlarla verildiğinden sayılabilir çokluktadır; $\{0,1\}^\N$ ise sayılamaz (Bölüm~12). Grafik tanımının evreni, kural tanımının evreninden ölçülemeyecek kadar büyüktür.
+
+Bugünkü matematik bu iki yüzü bir arada taşır. Kanıtlarda grafik tanımına sığınırız; çünkü o, ``kural'' sözcüğünün belirsizliğinden bizi kurtarır. Düşünürken ve hesaplarken kuralı kullanırız; çünkü ancak onunla bir şey \emph{yapabiliriz}. Euler'in formülü ile Hausdorff'un kümesi arasındaki gerilim çözülmedi; yalnızca iş bölümüne dönüştü.
+\end{felsefe}
+
+\begin{etki}[Üç sözcük ve bir kuşak]
+``Bire bir'' \eng{one-to-one} ifadesinin talihsiz bir belirsizliği vardır: İngilizcede kimi yazarlar onu ``injective'', kimileri ``bijective'' (``one-to-one correspondence'') anlamında kullanır. 20.\ yüzyılın ortasında Fransız Bourbaki grubunun yaygınlaştırdığı \textit{injection}, \textit{surjection}, \textit{bijection} sözcükleri bu karışıklığı giderdi ve bütün dünyada benimsendi. Bourbaki'nin etkisi sözcüklerle sınırlı değildi. 1950'lerden itibaren ``her şeyi kümeler ve fonksiyonlar diliyle yazma'' üslubu üniversite derslerine, 1960'larda da ``Yeni Matematik'' \eng{New Math} hareketiyle pek çok ülkede ilkokul programlarına girdi. Çocuklara Venn diyagramları ve ok diyagramları erken yaşta öğretildi. Hareket, öğretmenlere ve velilere yabancı geldiği için 1970'lerde büyük ölçüde geri çekildi; Richard Feynman bile ders kitabı inceleme kurulundaki deneyimlerini anlatırken bu kitapların gereksiz soyutluğundan yakınmıştır. Ama fonksiyonun bir kural değil bir eşleme olarak öğretilmesi, bugünkü lise ve üniversite programlarında kalıcı bir iz bıraktı: Bu bölümün ilk sayfasındaki tanım, Euler'in değil Bourbaki'nin tanımıdır.
+\end{etki}
+
+\begin{ozet}
+\begin{itemize}
+\item Bir $f\colon A\to B$ fonksiyonu, her $a\in A$ için tam bir $(a,b)$ ikilisi içeren bir $A\times B$ alt kümesidir (grafik). Bu tanım Euler'in ``analitik ifade''sinden Dirichlet'nin ``keyfî eşleme''sine uzanan evrimin sonudur.
+\item Bire bir: $f(a)=f(a')\gerek a=a'$; örten: $f(A)=B$; eşleme: ikisi birden. Sonlu ve eşit büyüklükteki kümeler arasında bire bir, örten ve eşleme aynı şeydir.
+\item Bileşke birleşmelidir. $f$ (boş olmayan $A$ için) bire birdir $\esdeg$ sol tersi vardır; örtendir $\esdeg$ sağ tersi vardır; ikincisi seçim aksiyomunu kullanır ve ona denktir. Eşlemenin tersi tektir ve $(g\circ f)^{-1}=f^{-1}\circ g^{-1}$.
+\item Ters görüntü birleşim, kesişim ve tümleyeni korur; görüntü yalnızca birleşimi korur. $f$ bire birdir $\esdeg$ görüntü kesişimi korur $\esdeg$ $f^{-1}(f(X))=X$; örtendir $\esdeg$ $f(f^{-1}(Y))=Y$.
+\item $\card{B^A}=\card B^{\card A}$; $\Pow A$ ile $\{0,1\}^A$ karakteristik fonksiyonlarla eşlenir. Bire bir fonksiyon sayısı $k(k-1)\cdots(k-m+1)$, örten fonksiyon sayısı $\sum_j(-1)^j\binom kj(k-j)^m=k!\,S(m,k)$.
+\item Her permütasyon ayrık döngülerin çarpımıdır; işaret iyi tanımlı ve çarpımsaldır. On beş bulmacasının konumlarının yarısı çözülemez.
+\item Genelleştirilmiş güvercin yuvası: $n$ nesne $k$ kutuya konursa bir kutuda en az $\lceil n/k\rceil$ nesne vardır. Erdős--Szekeres (1935): $rs+1$ farklı sayının her dizisinde $r+1$ uzunluklu artan ya da $s+1$ uzunluklu azalan bir alt dizi vardır ve bu sınır keskindir.
+\end{itemize}
+\end{ozet}
+
+\alistirmalar
+\begin{alist}[ref=\thechapter.\arabic*]
+\item Aşağıdakilerin hangisi $\R$'den $\R$'ye bir fonksiyonun grafiğidir? (a) $\set{(x,y)}{y^2=x}$; (b) $\set{(x,y)}{y^3=x}$; (c) $\set{(x,y)}{x^2+y^2=1}$; (d) $\set{(x,y)}{y=\lfloor x\rfloor}$. Fonksiyon olanların bire bir ve örten olup olmadığını belirleyin.
+\item $f\colon\R\to\R$, $f(x)=x^2-2x$ için $f([0,3])$, $f^{-1}([0,3])$, $f^{-1}(\{-1\})$ ve $f^{-1}(\{-2\})$ kümelerini bulun.
+\item $f\colon\Z\times\Z\to\Z$, $f(m,n)=2m+3n$ örten midir, bire bir midir? $g\colon\N\times\N\to\N$, $g(m,n)=2^m3^n$ için aynı soruları yanıtlayın. Yanıtlarınızı kanıtlayın.
+\item\label{b09:al-karsi} Önerme~\ref{b09:bileske-ozellik}'in (iii) ve (iv) şıklarının ``öteki yarıları'' için karşı örnek verin: $g\circ f$ bire bir ama $g$ bire bir değil; $g\circ f$ örten ama $f$ örten değil. Örneklerinizde kümeler en çok iki elemanlı olsun.
+\item Kanıtlayın: $f\colon A\to B$ ve $g\colon B\to A$ için $g\circ f=\id_A$ ve $f\circ g=\id_B$ ise $f$ bir eşlemedir ve $g=f^{-1}$'dir. Yalnızca $g\circ f=\id_A$ yetmez; bir örnek verin.
+\item $f(x)=\frac{x}{1+|x|}$ fonksiyonunun $\R$'den $(-1,1)$'e bir eşleme olduğunu kanıtlayın ve tersini bulun. Buradan $\R$ ile $(-1,1)$ aralığının ``aynı sayıda'' elemanı olduğu sonucunu çıkarın (Bölüm~11).
+\item Ters görüntünün farkı da koruduğunu kanıtlayın: $f^{-1}(Y_1\setminus Y_2)=f^{-1}(Y_1)\setminus f^{-1}(Y_2)$. Görüntü için $f(X_1\setminus X_2)\supseteq f(X_1)\setminus f(X_2)$ olduğunu ve eşitliğin ancak $f$ bire birse her zaman geçerli olduğunu gösterin.
+\item\label{b09:al-ortengoruntu} Kanıtlayın: (a) Her $Y\subseteq B$ için $f(f^{-1}(Y))=Y\cap f(A)$; (b) $f$ örtendir ancak ve ancak her $Y\subseteq B$ için $f(f^{-1}(Y))=Y$.
+\item\label{b09:al-secim} Seçim aksiyomunun şu biçimini kabul edelim: \emph{Boş olmayan kümelerden oluşan her $\{A_i\}_{i\in I}$ ailesi için her $i$'ye $A_i$'nin bir elemanını karşılık getiren bir fonksiyon vardır.} (a) Bu aksiyomdan her örten fonksiyonun sağ tersi olduğunu kanıtlayın. (b) Tersine, ``her örten fonksiyonun sağ tersi vardır'' ilkesinden seçim aksiyomunu çıkarın. (\emph{İpucu:} $\bigsqcup A_i=\set{(i,a)}{a\in A_i}$ kümesinden $I$'ya giden izdüşümü düşünün.)
+\item $A=\{1,2,3\}$, $B=\{a,b\}$ için bütün fonksiyonları, bire bir olanları ve örten olanları sayın; Teorem~\ref{b09:orten-sayi}'deki formülle karşılaştırın.
+\item $\sigma=(1\,3\,5)(2\,4)$ ve $\tau=(1\,2)(3\,4\,5)$ permütasyonları için $\sigma\tau$, $\tau\sigma$, $\sigma^{-1}$ ve $\sigma^6$'yı hesaplayın. Her birinin işaretini bulun.
+\item Bir $k$-döngünün $k-1$ yer değiştirmenin çarpımı olduğunu kanıtlayın. $n$ elemanlı bir permütasyonun işaretinin $(-1)^{n-c}$ olduğunu gösterin; burada $c$, (bir elemanlı döngüler de sayılarak) döngü sayısıdır.
+\item Kenar uzunluğu $2$ olan bir eşkenar üçgenin içine rastgele 5 nokta konuyor. İkisinin arasındaki uzaklığın en çok $1$ olduğunu kanıtlayın. $1$ yerine daha küçük bir sayı yazılabilir mi?
+\item Kanıtlayın: $\{1,2,\dots,2n\}$'den seçilen $n+1$ sayıdan ikisi aralarında asaldır; ayrıca birinin ötekini böldüğü iki sayı vardır. (\emph{İpucu:} İkincisi için her sayıyı $2^km$, $m$ tek, biçiminde yazın.)
+\item\label{b09:al-keskin} Erdős--Szekeres teoreminin keskin olduğunu kanıtlayın: Her $r,s\ge1$ için $rs$ farklı sayıdan oluşan, $r+1$ uzunluklu artan ve $s+1$ uzunluklu azalan alt dizisi olmayan bir dizi kurun.
+\item\zor Stirling sayılarının özyineleme bağıntısını kullanarak $S(m,2)=2^{m-1}-1$ ve $S(m,m-1)=\binom m2$ olduğunu kanıtlayın. $\sum_kS(m,k)=B_m$ (Bell sayısı, Bölüm~8) olduğunu açıklayın.
+\item\zor $f\colon A\to A$ bir fonksiyon ve $A$ sonlu olsun. $f\circ f=f$ (eşkuvvetli) ise $f$'nin $f(A)$ üzerinde özdeşlik olduğunu kanıtlayın. $n$ elemanlı bir kümede eşkuvvetli fonksiyonların sayısının $\sum_{k=1}^n\binom nk k^{n-k}$ olduğunu gösterin.
+\end{alist}

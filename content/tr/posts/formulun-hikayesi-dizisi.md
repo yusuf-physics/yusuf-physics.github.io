@@ -51,7 +51,7 @@ Kaynaklar birincil eserler (Principia, Discorsi, özgün makaleler) ile standart
 | No | Kitap | Durum |
 |---|---|---|
 | M0 | [Matematiksel Kuram Nasıl Kurulur?](/posts/matematiksel-kuram-nasil-kurulur/) | Yayımlandı (46 s.) |
-| M1 | Mantık, Kümeler ve Kanıt | Sırada |
+| M1 | [Mantık, Kümeler ve Kanıt: Kesinliğin Hikâyesi](/posts/mantik-kumeler-ve-kanit/) | Yayımlandı (409 s.) |
 | M2 | Analiz I — Tek Değişkenli | Sırada |
 | M3 | Analiz II — Çok Değişkenli ve Vektör Analizi | Sırada |
 | M4 | Lineer Cebir | Sırada |
