@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 11 · Jeoloji · Depremler ve sismik dalgalar</title>
+<meta name="claude:search" content="Etkileşimli deprem simülasyonu: P, S ve yüzey dalgalarının yayılması, sentetik sismogramlar, üç istasyonla S−P süresinden merkez üssü bulma, 1999 İzmit ve 2023 Pazarcık (Kahramanmaraş) senaryoları, normal, ters ve doğrultu atımlı faylar, moment büyüklüğü, enerji, Gutenberg–Richter yasası ve Omori artçı şok yasası.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a quiet seismology instrument
+   IDEA the ground speaks in waves of different speeds; the gap between P and S tells the distance, three distances tell the place, and slip area tells the size
+   PICTURE a schematic map with expanding P, S and surface wavefronts and stations; live seismograms; fault blocks; magnitude-energy ladder
+   COLOUR Bilim Lab geology brown as header and marks; P blue, S red, surface amber; measurements in field colour
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: map two thirds with readouts and controls in a ruled side column; phone: title, map, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#a8551b,#7a3c12);--acc:light-dark(#a8551b,#e39a63);--red:light-dark(#c1121f,#ff6b6b);
+--cJ:light-dark(#c1121f,#ff6b6b);--wP:light-dark(#2f6fb0,#6cb4ee);--wS:light-dark(#c8423b,#ff7b6e);--wR:light-dark(#b7791f,#f2c14e);--flt:light-dark(#7a1f12,#ff9a7a);--land:light-dark(#f5efe6,#1b1a17);--cmp:light-dark(#b3541e,#f0a060);--lA:light-dark(#c8423b,#ff7b6e);--lB:light-dark(#d99a1e,#f2c14e);--lC:light-dark(#2f7fb8,#6cb4ee);--th:light-dark(#10131a,#e6e9ef);
+--pot:light-dark(rgba(16,19,26,.10),rgba(230,233,239,.12));--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:68ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:12px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#ov2{cursor:crosshair;touch-action:none!important}#cv,#ov2{position:absolute;inset:0;width:100%;height:100%}
+.ov{color:var(--ink)}
+#main{height:clamp(380px,60vh,560px);border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.ov{position:absolute;top:10px;left:14px;font:600 13px/1.2 Inter,sans-serif;pointer-events:none;background:color-mix(in srgb,var(--bg) 80%,transparent);padding:4px 8px;border-radius:4px}
+.ov b{display:block;font-size:clamp(20px,2.6vw,28px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 14px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+.side{display:grid;gap:18px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big strong{font-size:34px;letter-spacing:-.02em}
+#status{font:14px/1.45 Inter,sans-serif;color:var(--mute);margin:0;min-height:2.9em}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:250px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 "Literata",serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.real{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:start}
+.real .fig{height:300px}
+#fV{border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.real,.cols{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#main{height:640px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:26px}.ov{display:none}table{font-size:13px}th,td{padding:6px 4px}}
+
+.xr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:28px;align-items:start}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start}
+.panel{height:320px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.charts2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px}
+.charts2 .fig{height:300px;border-top:1px solid var(--rule)}
+.stt{width:100%;font:13px/1.3 Inter,sans-serif}.stt th,.stt td{padding:5px 4px}.stt td.n{font-variant-numeric:tabular-nums}
+#main{cursor:crosshair}
+@media(max-width:900px){.xr,.two,.charts2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#main{height:440px}.panel{height:280px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 11 · Jeoloji</p>
+<h1>Depremler ve sismik dalgalar</h1>
+<p class="lead">Bir fay kırıldığında yer, farklı hızlarda koşan dalgalarla konuşur. Önce hızlı P dalgası gelir, sonra daha güçlü S dalgası, en son yüzey dalgaları. Bu iki varış arasındaki süre depremin ne kadar uzakta olduğunu, üç istasyonun ölçümü nerede olduğunu söyler. Kırılan fayın alanı ve kayma miktarı ise ne kadar büyük olduğunu.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="fig" id="main">
+   <canvas id="cv" aria-label="Şematik harita: merkez üssü, istasyonlar ve yayılan deprem dalgaları. Haritaya dokunarak merkez üssünü taşı, istasyonları sürükle"></canvas>
+   <div class="ov"><span id="ovT">–</span><b id="ovN">–</b></div>
+  </div>
+  <div class="leg" aria-hidden="true"><span><i style="background:var(--wP)"></i>P dalgası (birincil, sıkışma)</span><span><i style="background:var(--wS)"></i>S dalgası (ikincil, makaslama)</span><span><i style="background:var(--wR)"></i>Yüzey dalgası</span><span><i style="background:var(--acc)"></i>Bulunan merkez üssü</span></div>
+  <div class="bar">
+   <button class="pri" id="play">Depremi başlat</button>
+   <button id="reset">Baştan</button>
+   <button id="pick">Yeni okuma</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Harita kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <p class="sub" style="margin:4px 0 0">Senaryolar</p>
+  <div class="chips" id="chips" role="group" aria-label="Senaryolar"></div>
+  <p class="sub" id="pnote" style="margin:0"></p>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span>Deprem anından beri</span><strong id="vT">–</strong></div>
+   <div><span>Bulunan merkezin hatası</span><strong id="vE">–</strong></div>
+  </div>
+  <p id="status">–</p>
+  <div class="scroll"><table class="stt"><thead><tr><th>İstasyon</th><th style="text-align:right">Uzaklık</th><th style="text-align:right">S−P</th><th style="text-align:right">Tahmin</th></tr></thead><tbody id="stb"></tbody></table></div>
+  <div class="ctl">
+   <label>Odak derinliği<output id="oH"></output><input type="range" id="sH" min="0" max="70" step="1"></label>
+   <label>P dalgası hızı (kabuk)<output id="oVp"></output><input type="range" id="sVp" min="4.5" max="8" step="0.1"></label>
+   <label>vP / vS oranı<output id="oVr"></output><input type="range" id="sVr" min="1.6" max="2.0" step="0.01"></label>
+   <label>Okuma hatası (zaman, 1σ)<output id="oSg"></output><input type="range" id="sSg" min="0" max="2" step="0.05"></label>
+   <label>Oynatma hızı<output id="oSp"></output><input type="range" id="sSp" min="1" max="30" step="1"></label>
+   <label>Zaman<output id="oTm"></output><input type="range" id="sTm" min="0" max="100" step="0.1"></label>
+   <div class="tg"><label><input type="checkbox" id="kC" checked><span>Uzaklık çemberleri</span></label><label><input type="checkbox" id="kF" checked><span>Fay hattı</span></label></div>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap charts2">
+ <div><p class="sub">Sismogramlar: her istasyonun kaydı. Mavi çizgi P'nin, kırmızı S'nin okunan varışı; aradaki süre uzaklığı verir</p><div class="fig" id="fS"><canvas id="cS"></canvas></div></div>
+ <div><p class="sub">Yol–zaman eğrisi: dalgaların uzaklığa göre varış süresi. Noktalar istasyonlar</p><div class="fig" id="fT"><canvas id="cT"></canvas></div></div>
+</div></section>
+
+<section class="band alt" id="fay"><div class="wrap">
+ <h2>Fay tipleri ve dalga türleri</h2>
+ <div class="two">
+  <div class="stage">
+   <div class="fig panel" id="fF"><canvas id="cF" aria-label="Fay bloğu çizimi"></canvas></div>
+   <div class="chips" id="fchips" role="group" aria-label="Fay tipi"></div>
+   <div class="bar"><button id="fplay">Kaydır</button><div class="ctl" style="flex:1;min-width:180px"><label>Atım<output id="oF"></output><input type="range" id="sF" min="0" max="1" step="0.01"></label></div></div>
+   <p class="sub" id="fnote"></p>
+  </div>
+  <div class="stage">
+   <div class="fig panel" id="fW"><canvas id="cW" aria-label="Dalga türlerinde parçacık hareketi"></canvas></div>
+   <div class="chips" id="wchips" role="group" aria-label="Dalga türü"></div>
+   <p class="sub" id="wnote"></p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="buyukluk"><div class="wrap">
+ <h2>Büyüklük ve enerji</h2>
+ <div class="xr">
+  <div class="stage">
+   <p style="margin:0">Moment büyüklüğü, kırılan fayın alanından ve ne kadar kaydığından hesaplanır: <b>M₀ = μ · L · W · D</b>. Bir fayın uzunluğunu, derinliğini ve kaymasını değiştir.</p>
+   <div class="chips" id="mchips" role="group" aria-label="Tarihsel depremler"></div>
+   <div class="read">
+    <div><span>Moment büyüklüğü</span><strong id="mW" style="font-size:30px">–</strong></div>
+    <div><span>Sismik moment</span><strong id="m0">–</strong></div>
+    <div><span>Işınan enerji</span><strong id="mE">–</strong></div>
+    <div><span>TNT eşdeğeri</span><strong id="mT">–</strong></div>
+   </div>
+   <p class="sub" id="mnote" style="margin:0"></p>
+   <div class="ctl">
+    <label>Kırık uzunluğu L<output id="oL"></output><input type="range" id="sL" min="0" max="3" step="0.01"></label>
+    <label>Kırık genişliği W (derinliğe doğru)<output id="oW"></output><input type="range" id="sW" min="0" max="2.4" step="0.01"></label>
+    <label>Ortalama kayma D<output id="oD"></output><input type="range" id="sD" min="-2" max="1.5" step="0.01"></label>
+    <label>Kayma modülü μ (kayanın sertliği)<output id="oMu"></output><input type="range" id="sMu" min="2" max="7" step="0.1"></label>
+   </div>
+  </div>
+  <div><p class="sub">Büyüklüğe göre ışınan enerji (logaritmik). Her büyüklük birimi yaklaşık 32 kat enerji. Kırmızı nokta: senin fayın</p><div class="fig panel" id="fM"><canvas id="cM"></canvas></div></div>
+ </div>
+ <div class="two" style="margin-top:28px">
+  <div class="stage">
+   <p class="sub">Gutenberg–Richter yasası: büyüklüğü M'den büyük deprem sayısı (sentetik katalog, logaritmik)</p>
+   <div class="fig panel" id="fG"><canvas id="cG"></canvas></div>
+   <div class="ctl"><label>b değeri<output id="oB"></output><input type="range" id="sB" min="0.6" max="1.5" step="0.01"></label></div>
+   <div class="bar"><button id="newcat">Yeni katalog</button><span class="sub" id="gnote" style="margin:0"></span></div>
+  </div>
+  <div class="stage">
+   <p class="sub">Omori yasası: ana şoktan sonra günlük artçı sayısı (log–log). Reasenberg–Jones genel modeli</p>
+   <div class="fig panel" id="fO"><canvas id="cO"></canvas></div>
+   <div class="ctl"><label>Ana şok büyüklüğü<output id="oMm"></output><input type="range" id="sMm" min="5" max="9" step="0.1"></label>
+   <label>Sayılan en küçük artçı<output id="oMn"></output><input type="range" id="sMn" min="3" max="6" step="0.1"></label></div>
+   <p class="sub" id="onote" style="margin:0"></p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band alt" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: kırılan kaya, yayılan dalga</h2>
+  <h3>Elastik geri sekme</h3>
+  <p>Levhalar yılda birkaç santimetre kayar ama fay yüzeyi sürtünmeyle kilitlidir. Kayalar yüzyıllarca bir yay gibi gerilir; dayanım aşılınca fay saniyeler içinde metrelerce kayar ve biriken enerji dalga olarak yayılır. Kuzey Anadolu Fayı yılda yaklaşık 2–2,5 cm kayar; 1999'da İzmit'te birkaç metrelik kayma, yaklaşık iki yüzyıllık birikimi bir anda boşalttı.</p>
+  <h3>Dalga hızları</h3>
+  <div class="eq">v<sub>P</sub> = √((K + 4μ/3) / ρ),   v<sub>S</sub> = √(μ / ρ)</div>
+  <p>P dalgası sıkışma dalgasıdır; katı, sıvı ve gazda ilerler. S dalgası makaslamadır; sıvıda ilerlemez, çünkü sıvının kayma direnci (μ) sıfırdır. Dış çekirdekte S dalgasının kaybolması, çekirdeğin sıvı olduğunu böyle gösterdi. Kabukta v<sub>P</sub> ≈ 6 km/s, v<sub>S</sub> ≈ 3,5 km/s. Yüzey dalgaları daha yavaştır ama en büyük salınımları ve hasarı onlar getirir.</p>
+  <h3>S−P süresi ve üçgenleme</h3>
+  <div class="eq">d = Δt<sub>S−P</sub> · v<sub>P</sub>v<sub>S</sub> / (v<sub>P</sub> − v<sub>S</sub>) ≈ 8 km × Δt</div>
+  <p>Bir istasyon depremin yalnızca ne kadar uzakta olduğunu söyler: merkez üssü o yarıçaplı bir çemberin üzerindedir. İkinci istasyon olası yeri iki noktaya, üçüncüsü tek noktaya indirir. Gerçek ağlarda yüzlerce istasyon ve P varış zamanları birlikte kullanılır; derinlik de böyle bulunur.</p>
+ </div>
+ <div>
+  <h3>Büyüklük ölçekleri</h3>
+  <div class="eq">M<sub>w</sub> = ⅔ (log<sub>10</sub> M<sub>0</sub> − 9,1),   M<sub>0</sub> = μ A D</div>
+  <p>Charles Richter'in 1935 ölçeği bir sismografın kaydettiği en büyük salınımın logaritmasıydı; büyük depremlerde doyar. Hanks ve Kanamori'nin 1979 moment büyüklüğü doğrudan fiziksel bir niceliğe, sismik momente dayanır ve doymaz. Bir birim artış 10<sup>1,5</sup> ≈ 32 kat enerji demektir: M 8, M 6'nın 1000 katı enerji salar.</p>
+  <h3>Gutenberg–Richter ve Omori yasaları</h3>
+  <div class="eq">log<sub>10</sub> N(≥M) = a − b M,   n(t) = K / (t + c)<sup>p</sup></div>
+  <p>Bir bölgede büyüklüğü bir birim fazla olan depremler yaklaşık 10 kat seyrektir (b ≈ 1). Dünyada yılda ortalama bir tane M 8 ve üzeri, 15 civarında M 7–7,9 deprem olur. Büyük bir depremden sonra artçılar zamanla kabaca 1/t gibi azalır (Fusakichi Omori, 1894). Båth yasasına göre en büyük artçı, ana şoktan ortalama 1,2 birim küçüktür; bu bir ortalamadır, bazen çok daha büyük bir artçı da olur. 2023'te Pazarcık depreminden dokuz saat sonra Elbistan'da Mw 7,5'lik ikinci bir deprem oldu.</p>
+  <h3>Türkiye</h3>
+  <ul>
+   <li><b>Kuzey Anadolu Fayı:</b> yaklaşık 1200–1500 km, sağ yanal. 1939 Erzincan depremiyle başlayan dizide kırılmalar batıya ilerledi; 1999'da İzmit ve Düzce.</li>
+   <li><b>Doğu Anadolu Fayı:</b> sol yanal. Arap levhası kuzeye ilerlerken Anadolu batıya kaçar; 2023'te 300 km'yi aşan bir kırık oluştu.</li>
+   <li><b>Ege graben sistemi:</b> kuzey–güney yönünde gerilme ve normal faylar: Gediz ve Büyük Menderes grabenleri.</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Yayılma:</b> kabuk tek tip bir ortam: dalgalar odaktan (merkez üssünün altında, seçilen derinlikte) düz çizgilerle yayılır. P ve S varışı hiposantr uzaklığı R = √(r² + h²) ile, yüzey dalgası episantr uzaklığı r ile hesaplanır. Yüzey dalgasının hızı 0,92 v<sub>S</sub> (Rayleigh dalgası, Poisson katısı).</p>
+   <p><b>Sismogram:</b> her varış sönümlü bir sinüs paketiyle temsil edilir: P kısa ve yüksek frekanslı, S daha güçlü, yüzey dalgası uzun periyotlu. Genlik cisim dalgalarında 1/R, yüzey dalgalarında 1/√r ile azalır. Kayıtlar her istasyonda ayrı ölçeklenir.</p>
+   <p><b>Okuma ve yer belirleme:</b> P ve S varışlarına seçilen standart sapmayla rastgele okuma hatası eklenir. S−P süresinden episantr uzaklığı hesaplanır; merkez üssü, çemberlere uzaklıkların kareleri toplamını en küçük yapan nokta olarak ızgara araması ve yerel iyileştirmeyle bulunur. Derinlik bilindiği varsayılır.</p>
+   <p><b>Harita:</b> şematiktir. Fay hatları yaklaşık izlerdir; istasyonlar şehir konumlarına konmuş varsayımsal sismometrelerdir. Merkez üssü konumları USGS'den: İzmit 40,748° K, 29,864° D, 17 km; Pazarcık 37,226° K, 37,014° D, 10 km.</p>
+  </div>
+  <div>
+   <p><b>Büyüklük:</b> M<sub>w</sub> = ⅔(log M<sub>0</sub> − 9,1), M<sub>0</sub> N·m cinsinden (Hanks ve Kanamori 1979'un N·m biçimi). Işınan enerji E = 10<sup>1,5M + 4,8</sup> J, yani E ≈ M<sub>0</sub> / 20 000 (Kanamori 1977). Kırık uzunluğu ölçeklemesi Wells ve Coppersmith (1994), tüm fay tipleri: log L = −3,22 + 0,69 M. Artçılar Reasenberg ve Jones (1989) genel Kaliforniya parametreleriyle: a = −1,67, b = 0,91, p = 1,08, c = 0,05 gün.</p>
+   <p><b>Sınırlar:</b> gerçek kabuk katmanlıdır, dalgalar kırılır ve yansır; yerel jeoloji salınımı büyütür. Büyük bir deprem tek bir noktadan değil, yüzlerce kilometrelik bir fay boyunca saniyeler süren bir kırılmadan doğar. Artçı modeli bir ortalamadır; tek bir dizinin nasıl gelişeceğini söylemez. Deprem tahmini (yer, zaman ve büyüklük) bugün mümkün değildir; yapılabilen, olasılığa dayalı tehlike hesabıdır.</p>
+   <p><b>Kaynaklar:</b> USGS olay sayfaları ve “Earthquake travel times”, “Earthquake magnitude, energy release, and shaking intensity” sayfaları; Hanks T.C. ve Kanamori H. (1979) J. Geophys. Res. 84, 2348; Wells D.L. ve Coppersmith K.J. (1994) BSSA 84, 974; Reasenberg P.A. ve Jones L.M. (1989) Science 243, 1173; Aki K. (1965) b değeri için en çok olabilirlik; Wikipedia “North Anatolian Fault” ve “1999 İzmit earthquake”; Barka vd. (2002) BSSA 92, 43; McClusky vd. (2000) GPS hızları.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin.</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+</div></section>
+
+<section class="band alt" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. İzmit senaryosunda depremi başlat. İstanbul'a P dalgası kaç saniyede, S dalgası kaç saniyede ulaşıyor?</summary><p>Merkez üssü İstanbul'a yaklaşık 80 km uzakta, odak 17 km derinde. P dalgası yaklaşık 14 saniyede, S dalgası yaklaşık 24 saniyede gelir. Aradaki 10 saniye, “saniye başına 8 km” kuralıyla 80 km civarı bir uzaklık verir. Erken uyarı sistemleri bu farkı kullanır: P dalgasını algılayıp, yıkıcı S dalgası gelmeden önce birkaç saniyelik uyarı verir.</p></details>
+  <details><summary>2. Serbest senaryoda üç istasyonu aynı doğru üzerine dizmeye çalış. Merkez bulma ne oluyor?</summary><p>İstasyonlar bir doğru üzerindeyse çemberler doğrunun iki yanında simetrik iki noktada kesişir; hangisinin doğru olduğu bilinemez. Okuma hatası eklendiğinde çözüm iki yer arasında atlayabilir. Bu yüzden sismometre ağları depremi çevreleyecek biçimde kurulur. Merkez üssü ağın dışında kalınca hata hızla büyür.</p></details>
+  <details><summary>3. vP/vS oranını 1,73'ten 1,9'a çıkar. Aynı S−P süresi daha mı uzak, daha mı yakın bir depremi gösteriyor?</summary><p>Oran büyüdükçe S dalgası P'ye göre daha yavaşlar ve iki varış arasındaki süre aynı uzaklıkta daha uzun olur. Bu yüzden aynı S−P süresi daha yakın bir depremi gösterir: “km başına saniye” katsayısı küçülür. Suya doymuş tortul kayalarda oran yüksektir; doğru hız modeli yer belirlemenin en önemli parçasıdır.</p></details>
+  <details><summary>4. Büyüklük bölümünde kaymayı (D) iki katına çıkar. Mw ne kadar artıyor? Uzunluğu 10 katına çıkarınca?</summary><p>M₀ iki katına çıkar ve Mw yalnızca ⅔ · log 2 ≈ 0,2 artar. Uzunluğu 10 katına çıkarmak Mw'yi ⅔ artırır. Büyük depremler uzun faylardan gelir: Mw 9'luk bir deprem için yüzlerce kilometre uzunluğunda ve yüz kilometreyi aşan genişlikte bir kırık gerekir. Bu yüzden Mw 9 depremleri yalnız büyük dalma–batma zonlarında görülür.</p></details>
+  <details><summary>5. Omori grafiğinde ana şok 7,8 iken ilk günde ve ilk ayda kaç M ≥ 4 artçı bekleniyor? Ana şoku 6,8'e indir.</summary><p>Genel modelde 7,8'lik bir ana şoktan sonra ilk gün 200 civarında, ilk ay 400 civarında M ≥ 4 artçı beklenir; yani artçıların yarısı ilk günde olur. Ana şok bir birim küçülünce sayı 10<sup>0,91</sup> ≈ 8 kat azalır. Gerçek diziler bu ortalamadan sapabilir ve tek tük büyük artçılar aylar, hatta yıllar sonra da gelebilir.</p></details>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/UVVBZ1T3dFCvNCjmLvUSfs"><b>Bilim Lab 02 · Levha tektoniği</b><small>Fayları yükleyen levha hareketleri.</small></a>
+  <a href="https://claude.ai/artifact/AsSUMP48und16oUAaB4igy"><b>Bilim Lab 05 · Volkanlar</b><small>Levha sınırlarının öteki yüzü: magma ve volkanik depremler.</small></a>
+  <a href="https://claude.ai/artifact/EQb5zSdFCcVCQczXsaNyGw"><b>Bilim Lab 10 · Fraktallar</b><small>Fay ağları ve Gutenberg–Richter yasası: ölçekten bağımsız desenler.</small></a>
+  <span class="soon"><b>Akarsular ve erozyon</b><small>Bilim Lab 12 · fay vadileri ve yer şekilleri, yakında</small></span>
+  <span class="soon"><b>Tsunamiler</b><small>Bilim Lab 38 · denizin altındaki faylar, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 11 / Jeoloji. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. Bu bir öğretim aracıdır; deprem tahmini ya da tehlike değerlendirmesi için kullanılamaz. <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const STATIC=__STATIC__;
+const tr=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
+function sup(v){const m={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};return String(v).split('').map(c=>m[c]??c).join('');}
+const sci=(v,d=1)=>{if(!isFinite(v)||v<=0)return'–';const e=Math.floor(Math.log10(v));let m=v/10**e;if(+m.toFixed(d)>=10){m/=10;return tr(m,d)+'×10'+sup(e+1);}return tr(m,d)+'×10'+sup(e);};
+const lg=v=>Math.log10(v);
+let S={scn:'izmit',ep:[0,0],st:[],h:17,vp:6,ratio:1.73,sig:0.3,sp:8,t:0,seed:1,showC:true,showF:true,flt:'sag',fs:0.65,wv:'P',L:145,Wd:20,D:3,mu:3,mpre:'izmit',b:1,cseed:3,Mm:7.8,Mn:4};
+let col={},dl=null,play=false,fplay=false,last=0,tw=0,PR=null,ARR=[],PK=[],LOC=null,TEND=60,TR=null,trKey='',drag=null,CAT=null,catKey='';
+const hot=window.claude?.hot;
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','cJ','field','wP','wS','wR','flt','land','panel'])col[k]=rs('--'+k);el.remove();}
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);g.font='12px Inter,sans-serif';return[g,r.width,r.height];}
+const alpha=(c,a)=>c.replace(/^rgb\(([^)]+)\)$/,'rgba($1,'+a+')');
+const red=matchMedia('(prefers-reduced-motion: reduce)');
+// ---------- senaryo ve hesap ----------
+function V(){return speeds(S.vp,S.ratio);}
+function loadScn(k,keepT){S.scn=k;const s=SCN[k];PR=proj(s);S.ep=[PR.x(s.ep),PR.y(s.ep)];S.st=s.st.map(q=>[q[0],PR.x([q[1],q[2]]),PR.y([q[1],q[2]])]);S.h=s.h;S.seed=1;compute();S.t=TEND;play=false;full();}
+function compute(){const v=V();ARR=S.st.map(q=>arrivals(S.ep,S.h,[q[1],q[2]],v));
+ const rnd=mulberry(S.seed*7919+13);PK=ARR.map(a=>{const eP=S.sig*gauss(rnd),eS=S.sig*gauss(rnd);const tP=a.tP+eP,tS=a.tS+eS;return{tP,tS,sp:tS-tP,d:epiDist(tS-tP,S.h,v)};});
+ const s=SCN[S.scn],pad=40;LOC=locate(S.st.map(q=>[q[1],q[2]]),PK.map(p=>p.d),[Math.min(PR.X0,...S.st.map(q=>q[1]))-pad,Math.max(PR.X1,...S.st.map(q=>q[1]))+pad,Math.min(PR.Y0,...S.st.map(q=>q[2]))-pad,Math.max(PR.Y1,...S.st.map(q=>q[2]))+pad]);
+ LOC.err=Math.hypot(LOC.x-S.ep[0],LOC.y-S.ep[1]);
+ TEND=Math.ceil((Math.max(...ARR.map(a=>a.tR))+18)/5)*5;$('sTm').max=TEND;trKey='';}
+const allS=()=>PK.every(p=>S.t>=p.tS);
+// ---------- harita ----------
+let MT=null;
+function mapT(W,H){const X0=PR.X0,X1=PR.X1,Y0=PR.Y0,Y1=PR.Y1,k=Math.min(W/(X1-X0),H/(Y1-Y0)),cx=(X0+X1)/2,cy=(Y0+Y1)/2;
+ return{k,px:x=>W/2+(x-cx)*k,py:y=>H/2-(y-cy)*k,ix:p=>cx+(p-W/2)/k,iy:p=>cy-(p-H/2)/k};}
+function star(g,x,y,r){g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*0.45:r;g.lineTo(x+rr*Math.cos(a),y+rr*Math.sin(a));}g.closePath();}
+function drawMap(){const[g,W,H]=fitc($('cv'));const T=mapT(W,H);MT=T;const s=SCN[S.scn],v=V();
+ g.fillStyle=col.land;g.fillRect(0,0,W,H);
+ // ızgara
+ g.strokeStyle=col.grid;g.lineWidth=1;g.fillStyle=col.mute;g.font='11px Inter,sans-serif';
+ if(s.lon){for(let lo=Math.ceil(PR.inv(T.ix(0),0)[0]);lo<=PR.inv(T.ix(W),0)[0];lo++){const x=T.px((lo-PR.lo0)*PR.kx);g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();g.textAlign='center';g.textBaseline='bottom';g.fillText(lo+'° D',x,H-4);}
+  for(let la=Math.ceil(PR.inv(0,T.iy(H))[1]);la<=PR.inv(0,T.iy(0))[1];la++){const y=T.py((la-PR.la0)*PR.ky);g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();g.textAlign='right';g.textBaseline='bottom';g.fillText(la+'° K',W-6,y-2);}}
+ else{for(let x=Math.ceil(T.ix(0)/50)*50;x<=T.ix(W);x+=50){const p=T.px(x);g.beginPath();g.moveTo(p,0);g.lineTo(p,H);g.stroke();}for(let y=Math.ceil(T.iy(H)/50)*50;y<=T.iy(0);y+=50){const p=T.py(y);g.beginPath();g.moveTo(0,p);g.lineTo(W,p);g.stroke();}}
+ // fay
+ if(s.fault&&S.showF){g.strokeStyle=col.flt;g.lineWidth=3;g.setLineDash([]);g.beginPath();s.fault.p.forEach((q,i)=>{const x=T.px(PR.x(q)),y=T.py(PR.y(q));i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();
+  const q=s.fault.la;g.font='600 12px Inter,sans-serif';g.textAlign=q[2]==='r'?'right':'left';g.textBaseline='middle';const lx=T.px(PR.x(q)),ly=T.py(PR.y(q));g.lineWidth=3;g.strokeStyle=col.land;g.strokeText(s.fault.n+' (şematik)',lx,ly);g.fillStyle=col.flt;g.fillText(s.fault.n+' (şematik)',lx,ly);}
+ // dalga cepheleri
+ const t=S.t,ex=T.px(S.ep[0]),ey=T.py(S.ep[1]);
+ const ring=(r,c,w,fa)=>{if(r<=0)return;const R=r*T.k;g.beginPath();g.arc(ex,ey,R,0,2*Math.PI);if(fa){g.fillStyle=alpha(c,fa);g.fill();}g.strokeStyle=c;g.lineWidth=w;g.stroke();};
+ if(t>0&&t<TEND){const rp=Math.sqrt(Math.max(0,(v.vp*t)**2-S.h**2)),rs=Math.sqrt(Math.max(0,(v.vs*t)**2-S.h**2)),rr=v.vr*(t-0.5*S.h/v.vs);
+  ring(rp,col.wP,2.5,0.05);ring(rs,col.wS,3,0.07);if(rr>0){ring(rr,col.wR,2,0);ring(Math.max(0,rr-12),alpha(col.wR,0.5),1.2,0);ring(Math.max(0,rr-24),alpha(col.wR,0.3),1,0);}
+  ring(Math.max(0,rs-8),alpha(col.wS,0.4),1.2,0);}
+ // uzaklık çemberleri
+ const done=allS();
+ if(S.showC){g.setLineDash([6,5]);S.st.forEach((q,i)=>{if(t<PK[i].tS)return;g.strokeStyle=alpha(col.acc,0.8);g.lineWidth=1.6;g.beginPath();g.arc(T.px(q[1]),T.py(q[2]),PK[i].d*T.k,0,2*Math.PI);g.stroke();});g.setLineDash([]);}
+ // gerçek merkez üssü
+ g.fillStyle=col.cJ;g.strokeStyle=col.bg;g.lineWidth=1.5;star(g,ex,ey,10);g.fill();g.stroke();
+ // istasyonlar
+ S.st.forEach((q,i)=>{const x=T.px(q[1]),y=T.py(q[2]);const c=t>=PK[i].tS?col.wS:t>=PK[i].tP?col.wP:col.bg;g.beginPath();g.moveTo(x,y-9);g.lineTo(x+8,y+6);g.lineTo(x-8,y+6);g.closePath();g.fillStyle=c;g.fill();g.strokeStyle=col.ink;g.lineWidth=1.5;g.stroke();
+  g.font='600 12px Inter,sans-serif';g.textAlign='left';g.textBaseline='middle';const lab=q[0];g.lineWidth=3;g.strokeStyle=col.land;g.strokeText(lab,x+11,y);g.fillStyle=col.ink;g.fillText(lab,x+11,y);});
+ // bulunan merkez
+ if(done&&LOC){const lx=T.px(LOC.x),ly=T.py(LOC.y);if(LOC.err*T.k>3){g.strokeStyle=col.acc;g.lineWidth=1;g.beginPath();g.moveTo(ex,ey);g.lineTo(lx,ly);g.stroke();}
+  g.beginPath();g.moveTo(lx,ly-8);g.lineTo(lx+8,ly);g.lineTo(lx,ly+8);g.lineTo(lx-8,ly);g.closePath();g.fillStyle=alpha(col.acc,0.25);g.fill();g.strokeStyle=col.acc;g.lineWidth=2.2;g.stroke();}
+ // ölçek
+ const sk=s.lon?50:50,sx=14,sy=H-30;g.fillStyle=col.ink;g.fillRect(sx,sy,sk*T.k,3);g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.fillText(sk+' km',sx,sy-3);
+ $('ovT').textContent=s.n;$('ovN').textContent='t = '+tr(S.t,1)+' s';}
+// ---------- sismogram ----------
+function traces(){const key=[S.scn,S.ep,S.st.map(q=>q.slice(1)),S.h,S.vp,S.ratio,S.seed,TEND].join('|');if(key===trKey&&TR)return TR;trKey=key;
+ const N=1400,rnd=mulberry(S.seed*31+7),M=SCN[S.scn].M;TR=ARR.map((a,i)=>{const y=new Float32Array(N);let mx=0;for(let k=0;k<N;k++){const t=TEND*k/(N-1);y[k]=seis(a,t,M,0);mx=Math.max(mx,Math.abs(y[k]));}
+  const nz=mx*0.025;for(let k=0;k<N;k++)y[k]=(y[k]+nz*gauss(rnd))/(mx*1.05);return y;});return TR;}
+function drawS(){const[g,W,H]=fitc($('cS'));const tr_=traces(),ord=ARR.map((a,i)=>i).sort((i,j)=>ARR[i].r-ARR[j].r),n=ord.length;
+ const l=96,r=W-10,t=6,b=H-24,rh=(b-t)/n,X=v=>l+(r-l)*v/TEND;
+ g.strokeStyle=col.rule;g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';for(let s=0;s<=TEND;s+=TEND>120?20:10){const x=X(s);g.beginPath();g.moveTo(x,t);g.lineTo(x,b);g.stroke();if(x<r-80)g.fillText(s+'',x,b+4);}
+ g.textAlign='right';g.fillText('zaman (s) →',r,b+4);
+ ord.forEach((i,k)=>{const y0=t+rh*(k+0.5),A=rh*0.46,y=tr_[i],N=y.length,kn=Math.min(N,Math.floor((N-1)*Math.min(1,S.t/TEND))+1);
+  g.fillStyle=col.ink;g.font='600 12px Inter,sans-serif';g.textAlign='right';g.textBaseline='middle';g.fillText(S.st[i][0],l-8,y0-7);g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.fillText(tr(ARR[i].r,0)+' km',l-8,y0+8);
+  g.strokeStyle=col.ink;g.lineWidth=1;g.beginPath();for(let q=0;q<kn;q++){const xx=X(TEND*q/(N-1)),yy=y0-A*y[q];q?g.lineTo(xx,yy):g.moveTo(xx,yy);}g.stroke();
+  const p=PK[i];for(const[tt,c,lab]of[[p.tP,col.wP,'P'],[p.tS,col.wS,'S']]){if(S.t<tt)continue;const x=X(tt);g.strokeStyle=c;g.lineWidth=2;g.beginPath();g.moveTo(x,y0-rh*0.48);g.lineTo(x,y0+rh*0.48);g.stroke();g.fillStyle=c;g.font='600 11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(lab,x+3,y0-rh*0.48);}
+  if(S.t>=p.tS){const x1=X(p.tP),x2=X(p.tS),yy=y0+rh*0.36;g.strokeStyle=col.acc;g.lineWidth=1.2;g.beginPath();g.moveTo(x1,yy);g.lineTo(x2,yy);g.stroke();g.fillStyle=col.acc;g.font='600 11px Inter,sans-serif';g.textAlign='left';g.textBaseline='middle';
+   const txt='S−P '+tr(p.sp,1)+' s';const tw_=g.measureText(txt).width;const tx=x2+6+tw_<r?x2+6:x1-6-tw_;g.fillText(txt,tx,yy);}});
+ if(S.t<TEND){const x=X(S.t);g.strokeStyle=col.acc;g.lineWidth=1;g.setLineDash([3,3]);g.beginPath();g.moveTo(x,t);g.lineTo(x,b);g.stroke();g.setLineDash([]);}}
+function drawT(){const[g,W,H]=fitc($('cT'));const v=V(),rmax=Math.max(60,Math.ceil(Math.max(...ARR.map(a=>a.r))*1.15/20)*20),l=40,r=W-12,t=12,b=H-26,X=x=>l+(r-l)*x/rmax,Y=y=>b-(b-t)*y/TEND;
+ g.strokeStyle=col.rule;g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='middle';for(let s=0;s<=TEND;s+=TEND>120?40:20){g.beginPath();g.moveTo(l,Y(s));g.lineTo(r,Y(s));g.stroke();g.fillText(s+'',l-5,Y(s));}
+ g.textAlign='center';g.textBaseline='top';const st=rmax>300?100:rmax>120?50:20;for(let x=0;x<=rmax;x+=st)if(X(x)<r-95)g.fillText(x+'',X(x),b+4);g.textAlign='right';g.fillText('uzaklık (km) →',r,b+4-0);g.textAlign='left';g.fillText('↑ s',l+4,t-10<0?0:t-2);
+ const cur=(f,c)=>{g.strokeStyle=c;g.lineWidth=2;g.beginPath();for(let k=0;k<=100;k++){const x=rmax*k/100,y=f(x);if(y>TEND)break;k?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y));}g.stroke();};
+ cur(x=>Math.hypot(x,S.h)/v.vp,col.wP);cur(x=>Math.hypot(x,S.h)/v.vs,col.wS);cur(x=>x/v.vr+0.5*S.h/v.vs,col.wR);
+ ARR.forEach((a,i)=>{for(const[tt,c]of[[PK[i].tP,col.wP],[PK[i].tS,col.wS]]){g.beginPath();g.arc(X(a.r),Y(tt),3.5,0,2*Math.PI);g.fillStyle=c;g.fill();}});
+ g.font='600 11px Inter,sans-serif';const lab=(x,f,c,s)=>{const y=f(x);if(y<TEND){g.fillStyle=c;g.textAlign='right';g.textBaseline='bottom';g.fillText(s,X(x)-4,Y(y)-4);}};
+ lab(rmax*0.9,x=>Math.hypot(x,S.h)/v.vp,col.wP,'P');lab(rmax*0.7,x=>Math.hypot(x,S.h)/v.vs,col.wS,'S');lab(rmax*0.5,x=>x/v.vr+0.5*S.h/v.vs,col.wR,'yüzey');
+ if(S.t<TEND){g.strokeStyle=col.acc;g.setLineDash([3,3]);g.lineWidth=1;g.beginPath();g.moveTo(l,Y(S.t));g.lineTo(r,Y(S.t));g.stroke();g.setLineDash([]);}}
+// ---------- okumalar ----------
+function readouts(){const v=V(),done=allS();
+ $('vT').textContent=tr(S.t,1)+' s';$('vE').textContent=done?tr(LOC.err,1)+' km':'bekleniyor';
+ $('stb').innerHTML=S.st.map((q,i)=>{const got=S.t>=PK[i].tS;return`<tr><td>${q[0]}</td><td class="n">${tr(ARR[i].r,0)} km</td><td class="n">${got?tr(PK[i].sp,1)+' s':'–'}</td><td class="n">${got?tr(PK[i].d,0)+' km':'–'}</td></tr>`;}).join('');
+ let st;const k=spK(v);
+ if(S.t<=0)st='Deprem henüz olmadı. Başlat düğmesine bas ya da zaman kaydırıcısını sürükle.';
+ else if(!PK.some(p=>S.t>=p.tP))st='Dalgalar yolda. P dalgası '+tr(v.vp,1)+' km/s, S dalgası '+tr(v.vs,2)+' km/s hızla ilerliyor.';
+ else if(!done)st='P dalgası bazı istasyonlara ulaştı. S dalgası gelince aradaki süreden uzaklık hesaplanır: her saniye ≈ '+tr(k,1)+' km.';
+ else st='Tüm istasyonlar S dalgasını kaydetti. '+S.st.length+' çemberin kesiştiği yer merkez üssü: hata '+tr(LOC.err,1)+' km'+(S.sig>0?' (okuma hatası ±'+tr(S.sig,2)+' s).':'.');
+ $('status').textContent=st;}
+function ui(){$('play').textContent=play?'Durdur':S.t>=TEND?'Depremi yeniden başlat':S.t>0?'Sürdür':'Depremi başlat';
+ $('sH').value=S.h;$('oH').textContent=S.h+' km';$('sVp').value=S.vp;$('oVp').textContent=tr(S.vp,1)+' km/s';$('sVr').value=S.ratio;$('oVr').textContent=tr(S.ratio,2)+' (vS '+tr(S.vp/S.ratio,2)+' km/s)';
+ $('sSg').value=S.sig;$('oSg').textContent='±'+tr(S.sig,2)+' s';$('sSp').value=S.sp;$('oSp').textContent=S.sp+'× gerçek';$('sTm').value=S.t;$('oTm').textContent=tr(S.t,1)+' s';
+ $('kC').checked=S.showC;$('kF').checked=S.showF;$('kF').disabled=!SCN[S.scn].fault;
+ [...$('chips').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.scn));$('pnote').textContent=SCN[S.scn].note;}
+function full(){ui();readouts();drawMap();drawS();drawT();}
+function liveFrame(){readouts();drawMap();drawS();drawT();$('sTm').value=S.t;$('oTm').textContent=tr(S.t,1)+' s';}
+// ---------- etkileşim ----------
+$('chips').innerHTML=Object.entries(SCN).map(([k,s])=>`<button data-k="${k}">${s.n}</button>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b)loadScn(b.dataset.k);};
+$('play').onclick=()=>{if(play){play=false;}else{if(S.t>=TEND)S.t=0;play=true;}ui();};
+$('reset').onclick=()=>{play=false;S.t=0;ui();liveFrame();};
+$('pick').onclick=()=>{S.seed++;compute();full();};
+const chg=(keepEnd)=>{const atEnd=S.t>=TEND-1e-6;compute();if(atEnd)S.t=TEND;S.t=Math.min(S.t,TEND);full();};
+$('sH').oninput=e=>{S.h=+e.target.value;chg();};$('sVp').oninput=e=>{S.vp=+e.target.value;chg();};$('sVr').oninput=e=>{S.ratio=+e.target.value;chg();};
+$('sSg').oninput=e=>{S.sig=+e.target.value;chg();};$('sSp').oninput=e=>{S.sp=+e.target.value;ui();};
+$('sTm').oninput=e=>{S.t=+e.target.value;play=false;ui();liveFrame();};
+$('kC').onchange=e=>{S.showC=e.target.checked;drawMap();};$('kF').onchange=e=>{S.showF=e.target.checked;drawMap();};
+const cvs=$('cv');
+function hit(px,py){if(!MT)return null;let best=null,bd=18;S.st.forEach((q,i)=>{const d=Math.hypot(MT.px(q[1])-px,MT.py(q[2])-py);if(d<bd){bd=d;best={k:'st',i};}});const de=Math.hypot(MT.px(S.ep[0])-px,MT.py(S.ep[1])-py);if(de<bd)best={k:'ep'};return best;}
+cvs.addEventListener('pointerdown',e=>{const r=cvs.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;const h=hit(px,py);
+ if(e.pointerType!=='mouse'&&!h){drag={k:'tap',x:e.clientX,y:e.clientY};return;}
+ drag=h||{k:'ep'};if(!h){S.ep=[MT.ix(px),MT.iy(py)];chg();}try{cvs.setPointerCapture(e.pointerId);}catch(_){}});
+cvs.addEventListener('pointermove',e=>{const r=cvs.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+ if(!drag){const h=hit(px,py);cvs.style.cursor=h?'grab':'crosshair';return;}if(drag.k==='tap')return;
+ const x=MT.ix(px),y=MT.iy(py);if(drag.k==='ep')S.ep=[x,y];else{S.st[drag.i][1]=x;S.st[drag.i][2]=y;}chg();});
+const pup=e=>{if(drag&&drag.k==='tap'&&e.type==='pointerup'&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8){const r=cvs.getBoundingClientRect();S.ep=[MT.ix(e.clientX-r.left),MT.iy(e.clientY-r.top)];chg();}drag=null;};
+cvs.addEventListener('pointerup',pup);cvs.addEventListener('pointercancel',pup);
+// ---------- fay blokları ----------
+const FAY={normal:{n:'Normal fay',note:'Kabuk gerilince tavan bloğu fay düzlemi boyunca aşağı kayar. Ege’deki Gediz ve Büyük Menderes grabenleri böyle oluştu.'},
+ ters:{n:'Ters (bindirme) fay',note:'Kabuk sıkışınca tavan bloğu yukarı ve öne itilir. Dalma–batma zonlarındaki en büyük depremler (2011 Tōhoku, Mw 9,1) bindirme faylarında olur.'},
+ sag:{n:'Sağ yanal doğrultu atımlı',note:'Bloklar yatay olarak birbirini geçer; fayın karşısındaki blok sağa gider. Kuzey Anadolu Fayı sağ yanaldır: 1999’da yollar ve duvarlar birkaç metre kaydı.'},
+ sol:{n:'Sol yanal doğrultu atımlı',note:'Fayın karşısındaki blok sola gider. Doğu Anadolu Fayı sol yanaldır; 2023’te bazı yerlerde 8 m’yi aşan kayma ölçüldü.'}};
+const STRATA=['#d9b27c','#b98a57','#e3cfa6','#9c6b43','#cdb08a','#8a5a3a'];
+function arrow(g,x1,y1,x2,y2,c,w=2.5){g.strokeStyle=c;g.fillStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();const a=Math.atan2(y2-y1,x2-x1),h=9;g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45));g.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45));g.closePath();g.fill();}
+function drawF(){const[g,W,H]=fitc($('cF'));const s=S.fs,k=S.flt;g.font='12px Inter,sans-serif';
+ if(k==='normal'||k==='ters'){const y0=H*0.3,dip=60*Math.PI/180,xf=W*0.45,bh=(H-y0)/6,off=s*Math.min(70,H*0.22),sg=k==='normal'?1:-1,dx=sg*off*Math.cos(dip),dy=sg*off*Math.sin(dip);
+  g.fillStyle=alpha(col.wP,0.08);g.fillRect(0,0,W,H);
+  const fx=y=>xf+(y-y0)/Math.tan(dip);
+  const block=(poly,ox,oy)=>{g.save();g.beginPath();poly.forEach((p,i)=>i?g.lineTo(p[0]+ox,p[1]+oy):g.moveTo(p[0]+ox,p[1]+oy));g.closePath();g.clip();for(let i=-2;i<9;i++){g.fillStyle=STRATA[(i+12)%6];g.fillRect(-50,y0+oy+i*bh,W+100,bh+1);}g.restore();
+   g.strokeStyle=col.ink;g.lineWidth=1.2;g.beginPath();poly.forEach((p,i)=>i?g.lineTo(p[0]+ox,p[1]+oy):g.moveTo(p[0]+ox,p[1]+oy));g.closePath();g.stroke();};
+  const B=H+200;block([[-10,y0],[xf,y0],[fx(B),B],[-10,B]],0,0);block([[xf,y0],[W+300,y0],[W+300,B],[fx(B),B]],dx,dy);
+  g.strokeStyle=col.flt;g.lineWidth=3;g.beginPath();g.moveTo(fx(y0-40),y0-40);g.lineTo(fx(H),H);g.stroke();
+  const mx=fx((y0+H)/2)+24,my=(y0+H)/2;arrow(g,mx+12-sg*16*Math.cos(dip),my-sg*16*Math.sin(dip),mx+12+sg*16*Math.cos(dip),my+sg*16*Math.sin(dip),col.ink);
+  const ax=fx((y0+H)/2)-30;arrow(g,ax-12+sg*16*Math.cos(dip),my+sg*16*Math.sin(dip),ax-12-sg*16*Math.cos(dip),my-sg*16*Math.sin(dip),col.ink);
+  g.fillStyle=col.ink;g.font='600 12px Inter,sans-serif';g.textAlign='center';g.fillText('Taban bloğu',W*0.18,y0+bh*2.6);g.fillText('Tavan bloğu',W*0.8,y0+dy+bh*2.6);
+  g.font='600 13px Inter,sans-serif';g.fillStyle=col.ink;g.textAlign='center';
+  const ya=y0*0.62;if(k==='normal'){arrow(g,W*0.2,ya,W*0.04,ya,col.acc,3);arrow(g,W*0.8,ya,W*0.96,ya,col.acc,3);}else{arrow(g,W*0.04,ya,W*0.2,ya,col.acc,3);arrow(g,W*0.96,ya,W*0.8,ya,col.acc,3);}
+  g.textBaseline='middle';const lbl=k==='normal'?'gerilme: kabuk uzar':'sıkışma: kabuk kısalır';const lw=g.measureText(lbl).width;g.fillStyle=col.bg;g.fillRect(W*0.27-4,ya-10,lw+8,20);g.fillStyle=col.acc;g.textAlign='left';g.fillText(lbl,W*0.27,ya);
+  g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='right';g.fillText('kesit · fay eğimi 60°',W-10,18);}
+ else{const sg=k==='sag'?1:-1,ym=H*0.5,off=s*Math.min(80,W*0.15)*sg;g.fillStyle=col.land;g.fillRect(0,0,W,H);
+  const half=(top,ox)=>{g.save();g.beginPath();top?g.rect(0,0,W,ym):g.rect(0,ym,W,H-ym);g.clip();g.translate(ox,0);
+   g.fillStyle='#8fb36b';for(let i=-3;i<14;i++){g.fillRect(i*W/9,top?ym*0.25:ym+20,W/22,top?ym*0.5:(H-ym)*0.5);}
+   g.fillStyle='#777';g.fillRect(W*0.5-16,0,32,H);g.strokeStyle='#fff';g.lineWidth=2;g.setLineDash([10,8]);g.beginPath();g.moveTo(W*0.5,0);g.lineTo(W*0.5,H);g.stroke();g.setLineDash([]);
+   g.strokeStyle=col.wP;g.lineWidth=5;g.beginPath();for(let y=0;y<=H;y+=4){const x=W*0.25+10*Math.sin(y/18);y?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();
+   g.strokeStyle='#6b4a2b';g.lineWidth=2;g.beginPath();g.moveTo(W*0.75,0);g.lineTo(W*0.75,H);g.stroke();for(let y=8;y<H;y+=16){g.beginPath();g.moveTo(W*0.75-5,y);g.lineTo(W*0.75+5,y);g.stroke();}
+   g.restore();};
+  half(true,off/2);half(false,-off/2);
+  g.strokeStyle=col.flt;g.lineWidth=3;g.beginPath();g.moveTo(0,ym);g.lineTo(W,ym);g.stroke();
+  arrow(g,W*0.42-sg*30,ym-18,W*0.42+sg*30,ym-18,col.ink);arrow(g,W*0.62+sg*30,ym+18,W*0.62-sg*30,ym+18,col.ink);
+  g.font='11px Inter,sans-serif';g.fillStyle=col.ink;g.textAlign='left';g.fillText('yukarıdan görünüş: yol, dere ve çit fayı kesiyor',8,H-8);
+  g.font='600 12px Inter,sans-serif';g.textAlign='right';g.fillStyle=col.flt;g.fillText('fay',W-8,ym-6);}
+ g.font='600 14px Inter,sans-serif';g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle=col.bg;g.fillRect(4,4,g.measureText(FAY[k].n).width+12,24);g.fillStyle=col.ink;g.fillText(FAY[k].n,10,21);
+ $('oF').textContent=tr(s*100,0)+'%';$('sF').value=s;$('fnote').textContent=FAY[k].note;[...$('fchips').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));$('fplay').textContent=fplay?'Durdur':'Kaydır';}
+$('fchips').innerHTML=Object.entries(FAY).map(([k,f])=>`<button data-k="${k}">${f.n}</button>`).join('');
+$('fchips').onclick=e=>{const b=e.target.closest('button');if(b){S.flt=b.dataset.k;S.fs=0;fplay=!red.matches;if(red.matches)S.fs=0.65;drawF();}};
+$('fplay').onclick=()=>{if(fplay)fplay=false;else{if(S.fs>=1)S.fs=0;fplay=true;}drawF();};
+$('sF').oninput=e=>{S.fs=+e.target.value;fplay=false;drawF();};
+// ---------- dalga türleri ----------
+const DT={P:{n:'P dalgası',note:'Sıkışma–genleşme: parçacıklar dalganın ilerleme yönünde ileri geri gider. En hızlısı (kabukta ≈ 6 km/s); katı, sıvı ve gazda ilerler.'},
+ S:{n:'S dalgası',note:'Makaslama: parçacıklar ilerleme yönüne dik salınır. P’nin yaklaşık 0,58 katı hızla gider; sıvıda ilerlemez.'},
+ R:{n:'Rayleigh dalgası',note:'Yüzeyde parçacıklar elips çizer; yüzeyde ters yönde döner ve derinlikte hareket hızla söner. Okyanus dalgasına benzer yuvarlanma.'},
+ L:{n:'Love dalgası',note:'Yüzeyde yatay makaslama: zemin yana sallanır. Yukarıdan görünüş. Binaların temellerini yana zorlar.'}};
+function drawW(){const[g,W,H]=fitc($('cW'));const k=S.wv,lam=W/2.2,om=2*Math.PI*0.6,kk=2*Math.PI/lam,top=k==='L'?20:H*0.22,amp=Math.min(14,lam*0.07);
+ const nx=Math.floor(W/16),ny=Math.floor((H-top-14)/16);
+ if(k==='R'||k==='P'||k==='S'){g.fillStyle=alpha(col.wR,0.07);g.fillRect(0,top-6,W,H-top);}
+ for(let j=0;j<ny;j++)for(let i=0;i<=nx;i++){const x0=8+i*(W-16)/nx,y0=top+j*16,ph=kk*x0-om*tw;let dx=0,dy=0;const z=(y0-top)/lam;
+  if(k==='P')dx=amp*Math.sin(ph);else if(k==='S'||k==='L')dy=amp*Math.sin(ph);else{const d=Math.exp(-2.2*z);dx=amp*d*Math.sin(ph);dy=-amp*d*Math.cos(ph)*1.3;}
+  const hi=(i===Math.round(nx/2)&&j===0);g.beginPath();g.arc(x0+dx,y0+dy,hi?5:2.3,0,2*Math.PI);g.fillStyle=hi?col.cJ:col.ink;g.fill();}
+ // izlenen parçacığın yolu
+ const i=Math.round(nx/2),x0=8+i*(W-16)/nx,y0=top;g.strokeStyle=col.cJ;g.lineWidth=1.2;g.beginPath();for(let q=0;q<=60;q++){const ph=2*Math.PI*q/60;let dx=0,dy=0;if(k==='P')dx=amp*Math.sin(ph);else if(k==='S'||k==='L')dy=amp*Math.sin(ph);else{dx=amp*Math.sin(ph);dy=-amp*Math.cos(ph)*1.3;}q?g.lineTo(x0+dx,y0+dy):g.moveTo(x0+dx,y0+dy);}g.stroke();
+ g.font='600 14px Inter,sans-serif';g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='alphabetic';g.fillText(DT[k].n,10,k==='L'?H-10:20);
+ arrow(g,W-120,k==='L'?H-14:16,W-20,k==='L'?H-14:16,col.acc,2);g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='right';g.fillText('ilerleme yönü',W-125,k==='L'?H-10:20);
+ if(k==='R'){g.fillStyle=col.mute;g.textAlign='left';g.fillText('yüzey',8,top-10);}}
+$('wchips').innerHTML=Object.entries(DT).map(([k,f])=>`<button data-k="${k}">${f.n}</button>`).join('');
+$('wchips').onclick=e=>{const b=e.target.closest('button');if(b){S.wv=b.dataset.k;wui();drawW();}};
+function wui(){[...$('wchips').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.wv));$('wnote').textContent=DT[S.wv].note;}
+// ---------- büyüklük ----------
+const MPRE={izmit:{n:'1999 İzmit',L:145,W:20,D:3,mu:3,note:'Gözlenen Mw 7,6 (USGS 7,4–7,6). Yüzey kırığı yaklaşık 145 km, en büyük kayma birkaç metre.'},
+ pazarcik:{n:'2023 Pazarcık',L:350,W:18,D:4,mu:3,note:'Gözlenen Mw 7,8 (USGS). Kırık 310–370 km; bazı yerlerde kayma 8–9 m.'},
+ tohoku:{n:'2011 Tōhoku',L:500,W:200,D:12,mu:4,note:'Gözlenen Mw 9,1 (USGS). Japonya Hendeği’nde bindirme; hendeğe yakın yerlerde kayma onlarca metre.'},
+ sili:{n:'1960 Şili',L:1000,W:200,D:20,mu:4,note:'Gözlenen Mw 9,5: aletsel kayıtlardaki en büyük deprem. Kırık yaklaşık 1000 km.'},
+ kucuk:{n:'Hissedilen küçük deprem',L:1,W:1,D:0.03,mu:3,note:'1 km’lik bir fay parçası 3 cm kayınca: yaklaşık M 4. Yakınında hissedilir, hasar yapmaz.'}};
+const HIST=[[7.0,'2020 Sisam–İzmir','l'],[7.6,'1999 İzmit','l'],[7.8,'1939 Erzincan · 2023 Pazarcık','r'],[9.1,'2011 Tōhoku','l'],[9.5,'1960 Şili','r']];
+const REF=[[15e3*TNT,'Hiroşima bombası (15 kt)'],[50e6*TNT,'Çar Bombası (50 Mt)']];
+const tnt=E=>{const t=E/TNT;return t<1e3?tr(t,t<10?1:0)+' ton':t<1e6?tr(t/1e3,t<1e4?1:0)+' kiloton':t<1e9?tr(t/1e6,t<1e7?1:0)+' megaton':tr(t/1e9,1)+' gigaton';};
+function mcalc(){const M0=moment(S.L,S.Wd,S.D,S.mu*1e10),m=Mw(M0),E=energy(m);
+ $('mW').textContent='Mw '+tr(m,2);$('m0').textContent=sci(M0,2)+' N·m';$('mE').textContent=sci(E,1)+' J';$('mT').textContent=tnt(E);
+ const L0=WC.srl(m);const pre=S.mpre&&MPRE[S.mpre];$('mnote').textContent=(pre?pre.note+' ':'')+'Bu büyüklük için tipik yüzey kırığı (Wells–Coppersmith): ≈ '+tr(L0,0)+' km.';
+ $('sL').value=lg(S.L);$('oL').textContent=tr(S.L,S.L<10?1:0)+' km';$('sW').value=lg(S.Wd);$('oW').textContent=tr(S.Wd,S.Wd<10?1:0)+' km';$('sD').value=lg(S.D);$('oD').textContent=S.D<1?tr(S.D*100,S.D<0.1?1:0)+' cm':tr(S.D,1)+' m';$('sMu').value=S.mu;$('oMu').textContent=tr(S.mu,1)+'×10¹⁰ Pa';
+ [...$('mchips').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.mpre));drawM(m);}
+function drawM(m){const[g,W,H]=fitc($('cM'));const l=46,r=W-14,t=14,b=H-28,m0=3,m1=10,e0=9,e1=21,X=v=>l+(r-l)*(v-m0)/(m1-m0),Y=v=>b-(b-t)*(v-e0)/(e1-e0);
+ g.strokeStyle=col.rule;g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='middle';for(let e=e0;e<=e1;e+=3){g.beginPath();g.moveTo(l,Y(e));g.lineTo(r,Y(e));g.stroke();g.fillText('10'+sup(e),l-6,Y(e));}
+ g.textAlign='center';g.textBaseline='top';for(let v=m0;v<=m1;v++)if(X(v)<r-30)g.fillText(v+'',X(v),b+4);g.textAlign='right';g.fillText('Mw →',r,b+4);g.textAlign='left';g.fillText('↑ joule',l+4,t-12<0?2:t-10);
+ g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();g.moveTo(X(m0),Y(1.5*m0+4.8));g.lineTo(X(m1),Y(1.5*m1+4.8));g.stroke();
+ g.font='12px Inter,sans-serif';
+ for(const[M,n,side]of HIST){const x=X(M),y=Y(1.5*M+4.8);g.beginPath();g.arc(x,y,4.5,0,2*Math.PI);g.fillStyle=col.ink;g.fill();g.textBaseline='middle';g.fillStyle=col.ink;
+  if(side==='l'){g.textAlign='right';g.fillText(n,x-9,y-3);}else{g.textAlign='left';g.fillText(n,x+9,y+5);}}
+ for(const[E,n]of REF){const M=(lg(E)-4.8)/1.5,x=X(M),y=Y(lg(E));g.strokeStyle=col.mute;g.lineWidth=1.5;g.strokeRect(x-4,y-4,8,8);g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='middle';g.fillText(n,x+9,y+6);}
+ if(isFinite(m)){const x=X(Math.max(m0,Math.min(m1,m))),y=Y(Math.max(e0,Math.min(e1,1.5*m+4.8)));g.beginPath();g.arc(x,y,7,0,2*Math.PI);g.fillStyle=col.cJ;g.fill();g.strokeStyle=col.bg;g.lineWidth=2;g.stroke();}}
+$('mchips').innerHTML=Object.entries(MPRE).map(([k,p])=>`<button data-k="${k}">${p.n}</button>`).join('');
+$('mchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=MPRE[b.dataset.k];Object.assign(S,{L:p.L,Wd:p.W,D:p.D,mu:p.mu,mpre:b.dataset.k});mcalc();};
+$('sL').oninput=e=>{S.L=10**+e.target.value;S.mpre=null;mcalc();};$('sW').oninput=e=>{S.Wd=10**+e.target.value;S.mpre=null;mcalc();};$('sD').oninput=e=>{S.D=10**+e.target.value;S.mpre=null;mcalc();};$('sMu').oninput=e=>{S.mu=+e.target.value;S.mpre=null;mcalc();};
+// ---------- Gutenberg–Richter ----------
+function drawG(){const key=S.b+'|'+S.cseed;if(key!==catKey){catKey=key;CAT=grCatalog(3000,S.b,2,S.cseed*97+1).sort((a,b)=>b-a);}
+ const[g,W,H]=fitc($('cG'));const l=46,r=W-12,t=12,b=H-28,mx=Math.max(7,Math.ceil(CAT[0]+0.2)),X=v=>l+(r-l)*(v-2)/(mx-2),Y=v=>b-(b-t)*v/4;
+ g.strokeStyle=col.rule;g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='middle';for(let e=0;e<=4;e++){g.beginPath();g.moveTo(l,Y(e));g.lineTo(r,Y(e));g.stroke();g.fillText(String(10**e).replace(/\B(?=(\d{3})+$)/g,'.'),l-6,Y(e));}
+ g.textAlign='center';g.textBaseline='top';for(let v=2;v<=mx;v++)if(X(v)<r-30)g.fillText(v+'',X(v),b+4);g.textAlign='right';g.fillText('M →',r,b+4);
+ g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();g.moveTo(X(2),Y(lg(3000)));const me=2+lg(3000)/S.b;g.lineTo(X(Math.min(mx,me)),Y(Math.max(0,lg(3000)-S.b*(Math.min(mx,me)-2))));g.stroke();
+ g.fillStyle=col.ink;for(let m=2;m<=CAT[0]+1e-9;m+=0.1){let n=0;while(n<CAT.length&&CAT[n]>=m)n++;if(!n)break;g.beginPath();g.arc(X(m),Y(lg(n)),3,0,2*Math.PI);g.fill();}
+ const bh=akiB(CAT,2),n5=CAT.filter(m=>m>=5).length;$('gnote').textContent='3000 olay (M ≥ 2). Aki tahmini b = '+tr(bh,2)+'; M ≥ 5: '+n5+' olay; en büyüğü M '+tr(CAT[0],1)+'.';
+ $('sB').value=S.b;$('oB').textContent=tr(S.b,2);}
+$('sB').oninput=e=>{S.b=+e.target.value;drawG();};$('newcat').onclick=()=>{S.cseed++;drawG();};
+// ---------- Omori ----------
+function drawO(){const[g,W,H]=fitc($('cO'));const A=10**(RJ.a+RJ.b*(S.Mm-S.Mn)),rate=t=>A*(t+RJ.c)**-RJ.p,l=50,r=W-12,t=12,b=H-28,x0=-2,x1=3,yv=[rate(1e3),rate(1e-2)],y0=Math.floor(lg(yv[0])),y1=Math.ceil(lg(yv[1])),X=v=>l+(r-l)*(v-x0)/(x1-x0),Y=v=>b-(b-t)*(v-y0)/(y1-y0);
+ g.strokeStyle=col.rule;g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='middle';const ys=Math.max(1,Math.ceil((y1-y0)/5));for(let e=y0;e<=y1;e+=ys){g.beginPath();g.moveTo(l,Y(e));g.lineTo(r,Y(e));g.stroke();g.fillText('10'+sup(e),l-6,Y(e));}
+ g.textAlign='center';g.textBaseline='top';const tl={'-2':'15 dk','-1':'2,4 sa','0':'1 gün','1':'10 gün','2':'100 gün','3':'3 yıl'};for(let v=x0;v<=x1;v++)g.fillText(tl[v],X(v),b+4);
+ g.textAlign='left';g.fillText('↑ artçı / gün',l+4,t-12<0?2:t-10);
+ g.strokeStyle=col.acc;g.lineWidth=2.2;g.beginPath();for(let q=0;q<=200;q++){const lt=x0+(x1-x0)*q/200,y=lg(rate(10**lt));q?g.lineTo(X(lt),Y(y)):g.moveTo(X(lt),Y(y));}g.stroke();
+ const c1=rjCount(S.Mm,S.Mn,0,1),c7=rjCount(S.Mm,S.Mn,0,7),c30=rjCount(S.Mm,S.Mn,0,30),c365=rjCount(S.Mm,S.Mn,0,365);
+ for(const[d,n]of[[1,'1. gün'],[7,'1. hafta'],[30,'1. ay']]){const x=X(lg(d));g.strokeStyle=col.mute;g.setLineDash([3,3]);g.lineWidth=1;g.beginPath();g.moveTo(x,t);g.lineTo(x,b);g.stroke();g.setLineDash([]);if(d>1){g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='top';g.fillText(n,x+4,t+2);}}
+ const f=v=>v<10?tr(v,1):String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g,'.');
+ $('onote').textContent='M ≥ '+tr(S.Mn,1)+' artçı beklenen sayısı: ilk gün '+f(c1)+', ilk hafta '+f(c7)+', ilk ay '+f(c30)+', ilk yıl '+f(c365)+'. Båth yasası: en büyük artçı ortalama M '+tr(S.Mm-BATH,1)+'.';
+ $('sMm').value=S.Mm;$('oMm').textContent='M '+tr(S.Mm,1);$('sMn').value=S.Mn;$('oMn').textContent='M '+tr(S.Mn,1);}
+$('sMm').oninput=e=>{S.Mm=+e.target.value;drawO();};$('sMn').oninput=e=>{S.Mn=+e.target.value;drawO();};
+// ---------- dışa aktarım ----------
+function csv(){const s=SCN[S.scn];let o='# Bilim Lab 11 · Depremler · '+s.n+', derinlik '+S.h+' km, vP '+S.vp+' km/s, vP/vS '+S.ratio+', okuma hatasi '+S.sig+' s\n';
+ const ep=s.lon?PR.inv(S.ep[0],S.ep[1]):S.ep;o+='# merkez ussu '+ep[0].toFixed(4)+', '+ep[1].toFixed(4)+(s.lon?' (boylam, enlem)':' (km)')+'; bulunan merkezin hatasi '+LOC.err.toFixed(2)+' km\n';
+ o+='istasyon,uzaklik_km,tP_s,tS_s,S_eksi_P_s,tahmini_uzaklik_km\n';S.st.forEach((q,i)=>o+=q[0]+','+ARR[i].r.toFixed(2)+','+PK[i].tP.toFixed(2)+','+PK[i].tS.toFixed(2)+','+PK[i].sp.toFixed(2)+','+PK[i].d.toFixed(2)+'\n');
+ const T=traces(),N=T[0].length;o+='\nzaman_s,'+S.st.map(q=>q[0]).join(',')+'\n';for(let k=0;k<N;k+=2)o+=(TEND*k/(N-1)).toFixed(3)+','+T.map(y=>y[k].toFixed(4)).join(',')+'\n';return o;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>save('deprem.csv',csv(),$('csvBtn'));
+$('pngBtn').onclick=()=>$('cv').toBlob(b=>b&&save('deprem-harita.png',b,$('pngBtn')),'image/png');
+// ---------- doğrulama ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));
+ b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';};
+// ---------- döngü ----------
+let wvis=true;new IntersectionObserver(es=>{for(const e of es)wvis=e.isIntersecting;}).observe($('fW'));
+function loop(ts){const dt=last?Math.min(0.1,(ts-last)/1000):0;last=ts;
+ if(play){S.t=Math.min(TEND,S.t+dt*S.sp);if(S.t>=TEND){play=false;ui();}else if(S.t>=TEND-1e-9)ui();liveFrame();if(!play)ui();}
+ if(fplay){S.fs=Math.min(1,S.fs+dt*0.5);if(S.fs>=1)fplay=false;drawF();}
+ if(wvis&&!red.matches){tw+=dt;drawW();}
+ requestAnimationFrame(loop);}
+function redrawAll(){colors();full();drawF();drawW();mcalc();drawG();drawO();}
+const ro=new ResizeObserver(()=>{drawMap();drawS();drawT();drawF();drawW();drawM(Mw(moment(S.L,S.Wd,S.D,S.mu*1e10)));drawG();drawO();});for(const id of['main','fS','fT','fF','fW','fM','fG','fO'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){colors();if(d&&d.S){Object.assign(S,d.S);PR=proj(SCN[S.scn]);compute();full();}else loadScn(S.scn);wui();drawF();drawW();mcalc();drawG();drawO();requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

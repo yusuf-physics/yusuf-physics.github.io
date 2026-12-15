@@ -9,7 +9,7 @@ const T=[
 [8, "Biyoloji", "Doğal seçilim ve evrim", "https://claude.ai/artifact/7BZHmeyFPZ9xBD1q5ebh6w"],
 [9, "Kimya", "Kristal yapılar", "https://claude.ai/artifact/XbFqhUBQ9TGmc8DA9PPK3W"],
 [10, "Matematik", "Fraktallar", "https://claude.ai/artifact/EQb5zSdFCcVCQczXsaNyGw"],
-[11, "Jeoloji", "Depremler ve sismik dalgalar", null],
+[11, "Jeoloji", "Depremler ve sismik dalgalar", "https://claude.ai/artifact/AUnKGe1GuutUEqp8QQmNgd"],
 [12, "Coğrafya", "Akarsular ve erozyon", null],
 [13, "Fizik", "Çift yarık deneyi", null],
 [14, "Kimya", "Asit–baz titrasyonu", null],

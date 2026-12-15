@@ -43,6 +43,7 @@ category: "Uygulama"
 | 08 | Biyoloji | [Doğal seçilim ve evrim](/posts/bilim-lab-08-dogal-secilim/) |
 | 09 | Kimya | [Kristal yapılar](/posts/bilim-lab-09-kristal-yapilar/) |
 | 10 | Matematik | [Fraktallar](/posts/bilim-lab-10-fraktallar/) |
+| 11 | Jeoloji | [Depremler ve sismik dalgalar](/posts/bilim-lab-11-depremler/) |
 
 ### Bilim Lab'den önce
 
