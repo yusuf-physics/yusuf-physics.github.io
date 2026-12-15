@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 12 · Coğrafya · Akarsular ve erozyon</title>
+<meta name="claude:search" content="Etkileşimli akarsu ve erozyon simülasyonu: tektonik yükselme ve akarsu aşındırmasıyla vadi ve akarsu ağı oluşumu, drenaj havzaları, boyuna profil, eğim–alan yasası, Strahler dereceleri ve Horton yasası, Hack yasası, menderes göçü ve mendere gölleri, Hjulström ve Shields diyagramıyla tortu taşınması, Büyük Menderes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a quiet landscape instrument
+   IDEA rivers carve the land they flow over: uplift raises it, running water cuts it, and a branching network, concave profiles and wandering meanders emerge from a few rules
+   PICTURE a shaded-relief landscape where a drainage network grows; a meandering channel leaving oxbow lakes; a grain-size versus velocity diagram
+   COLOUR Bilim Lab geography teal as header and marks; terrain in hypsometric tints; rivers blue, the selected river red
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: landscape two thirds with readouts and controls in a ruled side column; phone: title, landscape, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#0a7ea4,#075a75);--acc:light-dark(#0a7ea4,#5cc3e6);--red:light-dark(#c1121f,#ff6b6b);
+--cJ:light-dark(#c1121f,#ff6b6b);--riv:light-dark(#1f6fd1,#7cc4ff);--sel:light-dark(#c1121f,#ff6b6b);--land:light-dark(#eef3e6,#17201a);--sand:light-dark(#d8c39a,#6d5f45);--cmp:light-dark(#b3541e,#f0a060);--lA:light-dark(#c8423b,#ff7b6e);--lB:light-dark(#d99a1e,#f2c14e);--lC:light-dark(#2f7fb8,#6cb4ee);--th:light-dark(#10131a,#e6e9ef);
+--pot:light-dark(rgba(16,19,26,.10),rgba(230,233,239,.12));--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:68ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:12px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#ov2{cursor:crosshair;touch-action:none!important}#cv,#ov2{position:absolute;inset:0;width:100%;height:100%}
+.ov{color:var(--ink)}
+#main{height:clamp(380px,60vh,560px);border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.ov{position:absolute;top:10px;left:14px;font:600 13px/1.2 Inter,sans-serif;pointer-events:none;background:color-mix(in srgb,var(--bg) 80%,transparent);padding:4px 8px;border-radius:4px}
+.ov b{display:block;font-size:clamp(20px,2.6vw,28px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 14px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+.side{display:grid;gap:18px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big strong{font-size:34px;letter-spacing:-.02em}
+#status{font:14px/1.45 Inter,sans-serif;color:var(--mute);margin:0;min-height:2.9em}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:250px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 "Literata",serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.real{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:start}
+.real .fig{height:300px}
+#fV{border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.real,.cols{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#main{height:640px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:26px}.ov{display:none}table{font-size:13px}th,td{padding:6px 4px}}
+
+.xr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:28px;align-items:start}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start}
+.panel{height:320px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.charts2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px}
+.charts2 .fig{height:300px;border-top:1px solid var(--rule)}
+.stt{width:100%;font:13px/1.3 Inter,sans-serif}.stt th,.stt td{padding:5px 4px}.stt td.n{font-variant-numeric:tabular-nums}
+#main{cursor:crosshair}
+.me{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+#fMe{height:clamp(220px,34vh,320px);border:1px solid var(--rule);border-radius:6px}
+#fSi{height:150px;border-top:1px solid var(--rule)}
+#fHj{height:380px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+@media(max-width:900px){.me{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.xr,.two,.charts2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#main{height:260px}.panel{height:280px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 12 · Coğrafya</p>
+<h1>Akarsular ve erozyon</h1>
+<p class="lead">Yağmur suyu yokuş aşağı akar, birleşir ve aktığı yeri aşındırır. Tektonik yükselme araziyi yukarı iterken akarsular onu oyar; milyonlarca yılda dallanan vadiler, iç bükey nehir profilleri ve kıvrıla kıvrıla yer değiştiren menderesler ortaya çıkar. Bu sayfada üçünü de birkaç basit kuraldan doğarken izleyebilirsin.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="fig" id="main">
+   <canvas id="cv" aria-label="Gölgeli kabartma haritası: yükselen arazi ve onu oyan akarsu ağı. Bir noktaya tıklayarak oradan denize akan akarsuyu seç"></canvas>
+   <div class="ov"><span id="ovT">–</span><b id="ovN">–</b></div>
+  </div>
+  <div class="bar">
+   <button class="pri" id="play">Başlat</button>
+   <button id="reset">Baştan</button>
+   <button id="seed">Yeni arazi</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Harita kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <div class="chips" id="lay" role="group" aria-label="Harita katmanı"></div>
+  <div class="chips" id="bnd" role="group" aria-label="Akarsuların döküldüğü kenar"></div>
+  <p class="sub" style="margin:0">Haritada bir noktaya tıkla: o noktadan denize akan su yolu kırmızıyla seçilir ve aşağıdaki profil grafiğinde görünür.</p>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span>Geçen süre</span><strong id="vT">–</strong></div>
+   <div><span>En yüksek tepe</span><strong id="vH">–</strong></div>
+  </div>
+  <p id="status">–</p>
+  <div class="read">
+   <div><span>Ortalama yükseklik</span><strong id="r1">–</strong></div>
+   <div><span>Aşınma / yükselme</span><strong id="r2">–</strong></div>
+   <div><span>En büyük havza</span><strong id="r3">–</strong></div>
+   <div><span>Seçili akarsu boyu</span><strong id="r4">–</strong></div>
+  </div>
+  <div class="ctl">
+   <label>Tektonik yükselme<output id="oU"></output><input type="range" id="sU" min="0" max="5" step="0.05"></label>
+   <label>Aşınabilirlik K (kayanın direnci tersi)<output id="oK"></output><input type="range" id="sK" min="-5.7" max="-4.3" step="0.02"></label>
+   <label>Yağış (akış çarpanı)<output id="oR"></output><input type="range" id="sR" min="-0.6" max="0.6" step="0.02"></label>
+   <label>İç bükeylik θ = m/n<output id="oM"></output><input type="range" id="sM" min="0.3" max="0.7" step="0.01"></label>
+   <label>Yamaç kayması (difüzyon)<output id="oD"></output><input type="range" id="sD" min="0" max="0.05" step="0.001"></label>
+   <label>Simülasyon hızı<output id="oS"></output><input type="range" id="sS" min="1" max="8" step="1"></label>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub">Seçili akarsuyun boyuna profili. Kesikli: aynı akış alanıyla kararlı durumda beklenen profil</p><div class="fig" id="fP"><canvas id="cP"></canvas></div></div>
+ <div><p class="sub">Eğim–alan ilişkisi (log–log): akarsu hücrelerinde eğim, akış alanının kuvvetiyle azalır</p><div class="fig" id="fA"><canvas id="cA"></canvas></div></div>
+ <div><p class="sub">Strahler dereceleri: her dereceden kaç kol var (logaritmik). Ardışık oran çatallanma oranı Rb</p><div class="fig" id="fN"><canvas id="cN"></canvas></div></div>
+</div></section>
+
+<section class="band alt" id="menderes"><div class="wrap">
+ <h2>Menderesler: kıvrılan, kopan, göç eden nehir</h2>
+ <p>Düz bir kanalda en küçük kıvrım bile büyür: dış kıyıda akıntı hızlanıp kıyıyı oyar, iç kıyıda yavaşlayıp kum bırakır. Kıvrımlar genişler, aşağı akıma kayar ve sonunda iki kıvrım birbirine değince nehir kısa yolu seçer. Geride at nalı biçimli bir mendere gölü kalır. “Menderes” sözcüğü, Ege'deki Büyük Menderes'in eski adı Maiandros'tan gelir.</p>
+ <div class="me">
+  <div class="stage">
+   <div class="fig" id="fMe"><canvas id="cMe" aria-label="Yukarıdan görünüşte kıvrılan bir nehir kanalı, eski kanal izleri ve mendere gölleri"></canvas></div>
+   <div class="bar"><button class="pri" id="mplay">Akıt</button><button id="mreset">Düz kanala dön</button><div class="ctl" style="flex:1;min-width:180px"><label>Hız<output id="oMs"></output><input type="range" id="sMs" min="1" max="12" step="1"></label></div></div>
+  </div>
+  <aside class="side">
+   <div class="read">
+    <div><span>Kıvrımlılık</span><strong id="mS" style="font-size:28px">–</strong></div>
+    <div><span>Mendere gölü</span><strong id="mC" style="font-size:28px">–</strong></div>
+    <div><span>Kıvrım dalga boyu</span><strong id="mL">–</strong></div>
+    <div><span>Geçen süre</span><strong id="mT">–</strong></div>
+   </div>
+   <p class="sub" id="mnote" style="margin:0"></p>
+   <div><p class="sub">Kıvrımlılık zamanla: kopmalarda düşer</p><div class="fig" id="fSi"><canvas id="cSi"></canvas></div></div>
+  </aside>
+ </div>
+</div></section>
+
+<section class="band" id="tortu"><div class="wrap">
+ <h2>Tortu taşınması: hangi tane, hangi hızda?</h2>
+ <div class="xr">
+  <div class="stage">
+   <p style="margin:0">Akıntı tabandaki bir taneyi ancak belli bir hızın üzerinde koparabilir. Kum en kolay hareket eden tanedir: çakıl ağır olduğu için, kil ve silt ise birbirine yapıştığı için daha hızlı akıntı ister. Bir kez kalkan ince tane ise çok yavaş akıntıda bile askıda kalır.</p>
+   <div class="read">
+    <div><span>Tane</span><strong id="hN">–</strong></div>
+    <div><span>Kopma hızı</span><strong id="hU">–</strong></div>
+    <div><span>Çökelme hızı (durgun suda)</span><strong id="hW">–</strong></div>
+    <div><span>Shields sayısı θc</span><strong id="hT">–</strong></div>
+   </div>
+   <p id="hS" style="font:600 16px/1.4 Inter,sans-serif;margin:0">–</p>
+   <div class="ctl">
+    <label>Tane boyu<output id="oGd"></output><input type="range" id="sGd" min="-3" max="3" step="0.01"></label>
+    <label>Akıntı hızı (ortalama)<output id="oGu"></output><input type="range" id="sGu" min="-2" max="1" step="0.01"></label>
+    <label>Su derinliği<output id="oGh"></output><input type="range" id="sGh" min="-1" max="1" step="0.01"></label>
+   </div>
+   <div class="chips" id="gchips" role="group" aria-label="Örnek akarsular"></div>
+  </div>
+  <div><p class="sub">Tane boyu–akıntı hızı diyagramı (log–log). Üst çizgi: tabandan kopma; alt çizgi: askıda kalma sınırı. Nokta: seçtiğin tane ve akıntı</p><div class="fig" id="fHj"><canvas id="cHj"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: suyun yeryüzünü biçimlendirmesi</h2>
+  <h3>Su döngüsü ve drenaj havzası</h3>
+  <p>Güneşin buharlaştırdığı su yağış olarak geri döner. Karaya düşen yağışın bir kısmı buharlaşır, bir kısmı toprağa sızar, kalanı yüzeyde akarak derelere ve nehirlere katılır. Bir noktaya su gönderen bütün alan o noktanın drenaj (su toplama) havzasıdır; havzaları birbirinden su bölümü çizgileri ayırır. Bir akarsudaki su miktarı kabaca havzasının alanıyla orantılıdır.</p>
+  <h3>Akarsu güç yasası</h3>
+  <div class="eq">∂z/∂t = U − K A<sup>m</sup> S<sup>n</sup> + D ∇²z</div>
+  <p>Bir yerin yüksekliği z, tektonik yükselmeyle (U) artar; akarsu aşındırmasıyla azalır. Aşınma, akış alanının (A, su miktarının yerine) ve eğimin (S) kuvvetleriyle büyür. Son terim yamaçlardaki yavaş toprak kaymasıdır. Yükselme ile aşınma eşitlenince arazi kararlı duruma ulaşır: yükseklik değişmez ama kaya sürekli yenilenir.</p>
+  <h3>İç bükey profil</h3>
+  <div class="eq">S = k<sub>s</sub> A<sup>−θ</sup>,   k<sub>s</sub> = (U/K)<sup>1/n</sup>,   θ = m/n</div>
+  <p>Kararlı durumda kaynağa yakın, küçük alanlı dereler diktir; aşağıda su çoğaldıkça eğim azalır. Bu yüzden nehirlerin boyuna profili iç bükeydir. Doğada θ genellikle 0,35 ile 0,6 arasında ölçülür. Aynı yükselmede sert kayada (küçük K) vadiler daha dik, dağlar daha yüksek olur.</p>
+ </div>
+ <div>
+  <h3>Akarsu ağının yasaları</h3>
+  <p><b>Strahler dereceleri:</b> kaynak kolları 1. derecedir; iki aynı dereceli kol birleşince derece bir artar. <b>Horton yasası:</b> her dereceden kol sayısı bir sonrakinin yaklaşık Rb katıdır; doğal ağlarda Rb 3–5 arasıdır. <b>Hack yasası:</b> ana akarsu boyu havza alanının yaklaşık 0,6 kuvvetiyle büyür (L ∝ A<sup>0,6</sup>); büyük havzalar uzar.</p>
+  <h3>Menderes ve vadi biçimleri</h3>
+  <p>Hızlı yükselen dağlarda akarsu tabanını derine oyar: dar, V biçimli vadiler ve kanyonlar oluşur. Eğim azalınca enerji yanlara harcanır; nehir taşkın ovasında kıvrılarak menderes çizer. Kıvrım dalga boyu kanal genişliğinin yaklaşık 10–14 katıdır. Kıvrımlılık (nehir boyunun vadi boyuna oranı) 1,5'i aşan nehirlere menderesli denir.</p>
+  <h3>Tortu ve delta</h3>
+  <p>Akarsu kum, silt ve kili askıda, çakılı tabanda sürükleyerek taşır. Denize ya da göle ulaşınca akıntı yavaşlar ve yük çöker: iri taneler kıyıda, ince taneler açıkta birikir; böylece delta büyür. Türkiye'de Kızılırmak (Bafra), Yeşilırmak (Çarşamba), Göksu (Silifke) ve Büyük Menderes deltaları bu yolla oluştu. Büyük Menderes'in taşıdığı tortu, antik çağda kıyı kenti olan Priene ve Milet'i bugün kıyıdan kilometrelerce içeride bıraktı.</p>
+ </div>
+</div></section>
+
+<section class="band" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Arazi:</b> 128 × 80 hücrelik ızgara, hücre 500 m (64 × 40 km). Her adımda (10 000 yıl) yüzey çukurları doldurulur (öncelikli doldurma; göller tortuyla dolmuş sayılır), su en dik inen komşuya (8 yön) yönlendirilir, akış alanı biriktirilir. Akarsu aşındırması n = 1 için Braun ve Willett'in (2013) koşulsuz kararlı örtük yöntemiyle, yamaç difüzyonu açık yöntemle çözülür. Güney kenarı (ya da ada kipinde dört kenar) deniz düzeyidir.</p>
+   <p><b>Menderes:</b> Howard ve Knutson (1984) tipi bir eğrilik modeli. Kanal ekseni noktalarla temsil edilir; her nokta, yerel eğrilikle akış yukarısındaki eğriliklerin üstel ağırlıklı ortalamasının toplamıyla orantılı hızda dış kıyıya göç eder (Ω = −1, Γ = 2,5). İki uzak nokta bir kanal genişliğinden fazla yaklaşınca kanal kısalır, aradaki kıvrım mendere gölü olarak kalır.</p>
+   <p><b>Tortu:</b> kopma eşiği Shields ölçütüyle (Soulsby ve Whitehouse 1997 bağıntısı), derinlik ortalamalı hız logaritmik hız profiliyle (pürüzlülük 2,5 D) hesaplanır. Askıda kalma sınırı kayma hızının çökelme hızına eşit olduğu yerdir; çökelme hızı Ferguson ve Church (2004) bağıntısından. 0,0625 mm'den küçük taneler için yapışkanlık nedeniyle artan eşik yaklaşık çizilmiştir.</p>
+  </div>
+  <div>
+   <p><b>Sınırlar:</b> yağış ve kaya her yerde aynı; gerçekte iklim ve jeoloji değişir. Aşınmada n = 1 alındı; akarsu tortusunun yeniden birikmesi, heyelanlar ve buzul aşındırması modelde yok. Zaman adımları ve hücre boyu büyüktür; tek tek dereleri değil, yüzlerce metre ölçeğindeki deseni gösterir. Menderes modelinin zamanı boyutsuzdur ve gerçek bir nehre ayarlanmamıştır.</p>
+   <p><b>Kaynaklar:</b> Braun J. ve Willett S.D. (2013) Geomorphology 180–181, 170; Barnes R. vd. (2014) Computers &amp; Geosciences 62, 117; Howard A.D. ve Knutson T.R. (1984) Water Resources Research 20, 1659; Sylvester Z. vd. (2019) GSA Bulletin 131, 2049 (meanderpy); Leopold L.B. ve Wolman M.G. (1960) GSA Bulletin 71, 769; Hack J.T. (1957) USGS Professional Paper 294-B; Strahler A.N. (1957); Horton R.E. (1945); Hjulström F. (1935); Soulsby R.L. ve Whitehouse R.J.S. (1997); Ferguson R.I. ve Church M. (2004) J. Sediment. Res. 74, 933; Wentworth C.K. (1922) tane boyu sınıfları.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin (birkaç saniye sürer).</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+</div></section>
+
+<section class="band alt" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. Araziyi en az 6 milyon yıl çalıştır. Aşınma / yükselme oranı neye yaklaşıyor? Sonra yükselmeyi ikiye katla.</summary><p>Oran 1'e yaklaşır: kararlı durumda her yer yükseldiği kadar aşınır. Yükselmeyi ikiye katlayınca oran önce 1'in altına düşer, dağlar yükselir ve akarsular dikleşir. Akarsu güç yasasında n = 1 olduğu için kararlı durumda bütün eğimler, dolayısıyla rölyef de iki katına çıkar.</p></details>
+  <details><summary>2. İç bükeylik θ'yı 0,3'ten 0,7'ye değiştir ve kararlı duruma ulaşmasını bekle. Boyuna profil nasıl değişiyor?</summary><p>θ büyüdükçe eğim akış alanıyla daha hızlı azalır: dereler kaynakta çok dik, aşağıda çok düzleşir ve profil daha çukur olur. Eğim–alan grafiğindeki doğrunun eğimi −θ'ya oturur. Doğadaki nehirlerde ölçülen θ çoğunlukla 0,35–0,6 aralığındadır.</p></details>
+  <details><summary>3. Yağışı artır. Dağlar alçalıyor mu, akarsu ağı sıklaşıyor mu?</summary><p>Daha çok su aynı eğimde daha hızlı aşındırır; kararlı durumda daha alçak ve daha az dik bir arazi oluşur. Yağış, aşınabilirlikle aynı rolü oynar: modelde K · yağış<sup>m</sup> çarpımı önemlidir. Gerçekte yağışlı dağların daha hızlı aşındığı, bitki örtüsü ve heyelanlarla birlikte tartışılan bir konudur.</p></details>
+  <details><summary>4. Menderes bölümünde nehri akıt ve ilk mendere gölünün oluşmasını bekle. Kopmadan hemen önce ve sonra kıvrımlılık ne oluyor?</summary><p>Kıvrımlılık 1'den başlayarak 2'nin üzerine çıkar; bir kıvrım koptuğunda nehir birden kısalır ve kıvrımlılık düşer. Uzun sürede kıvrımlılık, büyüme ve kopmaların dengesiyle 2–3 civarında dalgalanır. Mendere gölleri zamanla tortuyla dolup bataklığa dönüşür.</p></details>
+  <details><summary>5. Tortu diyagramında 0,01 mm silt ile 0,3 mm kumu karşılaştır. Hangisi daha yavaş akıntıyla koparılır? Hangisi daha uzun süre askıda kalır?</summary><p>Kum daha kolay kopar: Hjulström diyagramının en alçak noktası 0,1–0,5 mm civarındadır. Silt ise yapışkan olduğu için daha hızlı akıntı ister; ama bir kez kalkınca çok yavaş çöker (durgun suda saniyede yaklaşık 0,1 mm). Bu yüzden nehirlerin bulanık suyu çoğunlukla askıdaki ince tanedir ve deltanın açık kısımlarında birikir.</p></details>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/UVVBZ1T3dFCvNCjmLvUSfs"><b>Bilim Lab 02 · Levha tektoniği</b><small>Dağları yükselten levha hareketleri: modeldeki U.</small></a>
+  <a href="https://claude.ai/artifact/AquMcJq95pwU4fSxrBy9ZX"><b>Bilim Lab 06 · Atmosfer dolaşımı</b><small>Yağışın nereye düştüğünü belirleyen hava hareketleri.</small></a>
+  <a href="https://claude.ai/artifact/EQb5zSdFCcVCQczXsaNyGw"><b>Bilim Lab 10 · Fraktallar</b><small>Akarsu ağları ve kıyılar: kendine benzer desenler.</small></a>
+  <a href="https://claude.ai/artifact/AUnKGe1GuutUEqp8QQmNgd"><b>Bilim Lab 11 · Depremler</b><small>Fay vadileri: akarsular çoğu zaman fayları izler.</small></a>
+  <span class="soon"><b>Karst ve erozyon şekilleri</b><small>Bilim Lab 45 · kireçtaşında suyun kimyasal aşındırması, yakında</small></span>
+  <span class="soon"><b>Buzul akışı</b><small>Bilim Lab 79 · U biçimli vadileri oyan buzullar, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 12 / Coğrafya. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const STATIC=__STATIC__;
+const tr=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
+function sup(v){const m={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};return String(v).split('').map(c=>m[c]??c).join('');}
+const th=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g,'.');
+const lg=Math.log10;
+let S={U:1,lK:-5.3,lR:0,m:0.5,D:0.005,spf:2,lay:'kab',bnd:'deniz',seed:4,sel:null,run:false,mrun:false,msp:4,gd:Math.log10(0.3),gu:Math.log10(0.5),gh:0};
+let col={},dl=null,L=null,last=0,MS=null,SIH=[],ANA=null,anaT=-1,img=null,imgC=null,VIEW=null;
+const NX=128,NY=80,DX=500,DT=1e4,Ac=1e6;
+const hot=window.claude?.hot;
+const red=matchMedia('(prefers-reduced-motion: reduce)');
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','field','riv','sel','land','sand','panel'])col[k]=rs('--'+k);el.remove();}
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);g.font='12px Inter,sans-serif';return[g,r.width,r.height];}
+const alpha=(c,a)=>c.replace(/^rgb\(([^)]+)\)$/,'rgba($1,'+a+')');
+const PRM=()=>({U:S.U*1e-3,K:10**S.lK,m:S.m,rain:10**S.lR,D:S.D});
+// ---------- arazi ----------
+function newLand(pre){L=makeLand(NX,NY,DX,S.seed,S.bnd);S.sel=null;anaT=-1;fill(L);route(L);if(pre)for(let i=0;i<pre;i++)step(L,PRM(),DT);analyse(true);}
+function analyse(force){if(!force&&L.t===anaT)return ANA;anaT=L.t;const P=PRM();
+ const path=mainStem(L,S.sel);let len=0;for(let i=0;i<path.length-1;i++)len+=L.dist[path[i]];
+ const sa=slopeArea(L,Ac),fit=sa.length>10?linfit(sa):null,st=strahler(L,Ac),z=ssProfile(L,P,path);
+ let mx=0,sum=0,ero=0,c=0;for(let k=0;k<L.N;k++){if(L.base[k])continue;mx=Math.max(mx,L.h[k]);sum+=L.h[k];ero+=L.ero[k];c++;}
+ const outA=new Map();for(let k=0;k<L.N;k++)if(L.base[k])outA.set(k,L.A[k]);let big=0;for(const v of outA.values())big=Math.max(big,v);
+ ANA={path,len,sa,fit,st,z,mx,mean:sum/c,ero:ero/c,big};return ANA;}
+// renkler
+const HYP=[[0,[96,150,96]],[0.18,[150,178,104]],[0.38,[205,196,132]],[0.6,[176,132,86]],[0.82,[140,112,96]],[1,[240,238,232]]];
+function hyp(t){t=Math.max(0,Math.min(1,t));let k=0;while(k<HYP.length-2&&t>HYP[k+1][0])k++;const a=HYP[k],b=HYP[k+1],u=(t-a[0])/(b[0]-a[0]);return a[1].map((v,i)=>v+(b[1][i]-v)*u);}
+function basinIds(){const id=new Int32Array(L.N).fill(-1);for(let s=0;s<L.ns;s++){const k=L.stack[s],r=L.rec[k];id[k]=r===k?k:id[r];}return id;}
+function render(){if(!imgC){imgC=document.createElement('canvas');imgC.width=NX;imgC.height=NY;}const g=imgC.getContext('2d'),im=g.createImageData(NX,NY),d=im.data,h=L.h,a=analyse();
+ const zmax=Math.max(50,a.mx),bid=S.lay==='hav'?basinIds():null,P=PRM();
+ for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k=j*NX+i,o=((NY-1-j)*NX+i)*4;
+  if(L.base[k]){d[o]=70;d[o+1]=130;d[o+2]=190;d[o+3]=255;continue;}
+  const hx=(h[j*NX+Math.min(NX-1,i+1)]-h[j*NX+Math.max(0,i-1)])/(2*DX),hy=(h[Math.min(NY-1,j+1)*NX+i]-h[Math.max(0,j-1)*NX+i])/(2*DX);
+  const ex=4,nx_=-ex*hx,ny_=-ex*hy,nz=1,nl=Math.hypot(nx_,ny_,nz),sh=Math.max(0,(nx_*-0.6+ny_*0.6+nz*0.55)/nl/Math.hypot(0.6,0.6,0.55));
+  let c;if(S.lay==='hav'){const b=bid[k],hue=((b*2654435761)>>>0)%360;const s=0.45,l=0.62;const f=n=>{const kk=(n+hue/30)%12,aa=s*Math.min(l,1-l);return 255*(l-aa*Math.max(-1,Math.min(kk-3,9-kk,1)));};c=[f(0),f(8),f(4)];}
+  else if(S.lay==='ero'){const r=Math.max(0,Math.min(2,L.ero[k]/Math.max(1e-9,P.U)));c=r<1?[60+r*190,120+r*120,200-r*20]:[250,240-(r-1)*170,180-(r-1)*150];}
+  else c=hyp(h[k]/zmax);
+  const f=0.45+0.75*sh;d[o]=Math.min(255,c[0]*f);d[o+1]=Math.min(255,c[1]*f);d[o+2]=Math.min(255,c[2]*f);d[o+3]=255;}
+ g.putImageData(im,0,0);}
+function drawMap(){const cv=$('cv'),[g,W,H]=fitc(cv),a=analyse();render();
+ const sc=Math.min(W/NX,H/NY),ox=(W-NX*sc)/2,oy=(H-NY*sc)/2;VIEW={sc,ox,oy};
+ g.fillStyle=col.panel;g.fillRect(0,0,W,H);g.imageSmoothingEnabled=true;g.drawImage(imgC,ox,oy,NX*sc,NY*sc);
+ const X=k=>ox+((k%NX)+0.5)*sc,Y=k=>oy+(NY-1-Math.floor(k/NX)+0.5)*sc;
+ // akarsular
+ const bins=[[],[],[],[],[],[]];for(let k=0;k<L.N;k++){if(L.A[k]<Ac||L.base[k])continue;const b=Math.min(5,Math.floor(lg(L.A[k]/Ac)/0.55));bins[b].push(k);}
+ g.lineCap='round';g.strokeStyle=S.lay==='kab'?'rgb(40,110,205)':'rgba(20,50,110,0.85)';
+ bins.forEach((arr,b)=>{if(!arr.length)return;g.lineWidth=Math.max(0.6,(0.5+b*0.55)*sc/5);g.beginPath();for(const k of arr){const r=L.rec[k];g.moveTo(X(k),Y(k));g.lineTo(X(r),Y(r));}g.stroke();});
+ g.strokeStyle=col.sel;g.lineWidth=Math.max(2,sc*0.5);g.beginPath();a.path.forEach((k,i)=>i?g.lineTo(X(k),Y(k)):g.moveTo(X(k),Y(k)));g.stroke();
+ const k0=a.path[0];g.beginPath();g.arc(X(k0),Y(k0),5,0,2*Math.PI);g.fillStyle=col.sel;g.fill();
+ // ölçek
+ g.fillStyle='rgba(255,255,255,0.85)';g.fillRect(ox+8,oy+NY*sc-30,10e3/DX*sc+12,22);g.fillStyle='#10131a';g.fillRect(ox+14,oy+NY*sc-14,10e3/DX*sc,3);g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.fillText('10 km',ox+14,oy+NY*sc-16);
+ if(S.bnd==='deniz'){g.fillStyle='rgba(255,255,255,0.9)';g.textAlign='center';g.textBaseline='bottom';g.fillText('deniz',ox+NX*sc/2,oy+NY*sc-2);}
+ $('ovT').textContent=S.lay==='hav'?'Drenaj havzaları':S.lay==='ero'?'Aşınma hızı (mavi yavaş, kırmızı hızlı)':'Gölgeli kabartma';$('ovN').textContent=tr(L.t/1e6,2)+' milyon yıl';}
+// ---------- grafikler ----------
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;for(const[x,s]of xt)if(x+g.measureText(s).width/2<r-lw-8)g.fillText(s,x,b+4);g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='top';g.fillText(yl,l+4,t-12<0?0:t-12);}
+function drawP(){const[g,W,H]=fitc($('cP')),a=analyse(),p=a.path;const d=[0];for(let i=0;i<p.length-1;i++)d.push(d[i]+L.dist[p[i]]/1e3);
+ const tot=d[d.length-1]||1,zm=Math.max(10,L.h[p[0]],a.z[0])*1.08,l=46,r=W-10,t=18,b=H-26,X=v=>l+(r-l)*v/tot,Y=v=>b-(b-t)*v/zm;
+ const ys=zm>2000?1000:zm>800?250:zm>300?100:zm>80?25:5;const yt=[];for(let v=0;v<=zm;v+=ys)yt.push([Y(v),th(v)]);const xs=tot>40?10:tot>15?5:2,xt=[];for(let v=0;v<=tot;v+=xs)xt.push([X(v),v+'']);
+ axes(g,l,r,t,b,xt,yt,'kaynaktan uzaklık (km) →','↑ yükseklik (m)');
+ g.strokeStyle=col.mute;g.setLineDash([5,4]);g.lineWidth=1.5;g.beginPath();p.forEach((k,i)=>i?g.lineTo(X(d[i]),Y(a.z[i])):g.moveTo(X(d[i]),Y(a.z[i])));g.stroke();g.setLineDash([]);
+ g.strokeStyle=col.sel;g.lineWidth=2.2;g.beginPath();p.forEach((k,i)=>i?g.lineTo(X(d[i]),Y(L.h[k])):g.moveTo(X(d[i]),Y(L.h[k])));g.stroke();}
+function drawA(){const[g,W,H]=fitc($('cA')),a=analyse(),pts=a.sa;const l=46,r=W-10,t=18,b=H-26;
+ let x0=6,x1=Math.max(7,Math.ceil(Math.max(...pts.map(p=>p[0]),7))),y0=-4,y1=0;for(const p of pts){y0=Math.min(y0,Math.floor(p[1]));y1=Math.max(y1,Math.ceil(p[1]));}y0=Math.max(y0,-6);
+ const X=v=>l+(r-l)*(v-x0)/(x1-x0),Y=v=>b-(b-t)*(v-y0)/(y1-y0);
+ const xt=[];for(let v=x0;v<=x1;v++)xt.push([X(v),v===6?'1 km²':v===8?'100 km²':'10'+sup(v)]);const yt=[];for(let v=y0;v<=y1;v++)yt.push([Y(v),'10'+sup(v)]);
+ axes(g,l,r,t,b,xt,yt,'akış alanı (m²) →','↑ eğim');
+ g.fillStyle=alpha(col.riv,0.35);const step=Math.max(1,Math.floor(pts.length/2500));for(let i=0;i<pts.length;i+=step){const p=pts[i];g.fillRect(X(p[0])-1.2,Y(p[1])-1.2,2.4,2.4);}
+ if(a.fit){g.strokeStyle=col.sel;g.lineWidth=2;g.beginPath();g.moveTo(X(x0),Y(a.fit.a+a.fit.b*x0));g.lineTo(X(x1),Y(a.fit.a+a.fit.b*x1));g.stroke();
+  g.fillStyle=col.sel;g.font='600 12px Inter,sans-serif';g.textAlign='right';g.textBaseline='top';g.fillText('ölçülen eğim '+tr(a.fit.b,2)+' (−θ = '+tr(-S.m,2)+')',r,t);}}
+function drawN(){const[g,W,H]=fitc($('cN')),a=analyse(),N=a.st.Nw;const om=[];for(let i=1;i<N.length;i++)if(N[i])om.push([i,N[i]]);
+ const l=46,r=W-10,t=18,b=H-26,mxo=Math.max(4,om.length?om[om.length-1][0]:1),ymax=Math.max(1,Math.ceil(lg(Math.max(...om.map(o=>o[1]),1))));
+ const X=v=>l+(r-l)*(v-0.5)/mxo,Y=v=>b-(b-t)*v/ymax;const yt=[];for(let v=0;v<=ymax;v++)yt.push([Y(v),th(10**v)]);const xt=[];for(let v=1;v<=mxo;v++)xt.push([X(v),v+'']);
+ axes(g,l,r,t,b,xt,yt,'derece →','↑ kol sayısı');
+ const bw=(r-l)/mxo*0.55;for(const[o,n]of om){g.fillStyle=col.acc;g.fillRect(X(o)-bw/2,Y(lg(n)),bw,b-Y(lg(n)));g.fillStyle=col.ink;g.textAlign='center';g.textBaseline='bottom';g.font='600 12px Inter,sans-serif';g.fillText(n+'',X(o),Y(lg(n))-2);}
+ const rb=[];for(let i=0;i+1<om.length;i++)if(om[i+1][0]===om[i][0]+1)rb.push(om[i][1]/om[i+1][1]);if(rb.length){const R=Math.exp(rb.reduce((s,v)=>s+Math.log(v),0)/rb.length);g.fillStyle=col.ink;g.textAlign='right';g.textBaseline='top';g.font='600 12px Inter,sans-serif';g.fillText('Rb ≈ '+tr(R,2),r,t);}}
+// ---------- okumalar ----------
+function readouts(){const a=analyse(),P=PRM();$('vT').textContent=tr(L.t/1e6,2)+' My';$('vH').textContent=th(a.mx)+' m';
+ $('r1').textContent=th(a.mean)+' m';const ratio=P.U>0?a.ero/P.U:NaN;$('r2').textContent=L.t>0&&isFinite(ratio)?tr(ratio,2):'–';$('r3').textContent=tr(a.big/1e6,0)+' km²';$('r4').textContent=tr(a.len/1e3,1)+' km';
+ let s;if(L.t===0)s='Hafifçe engebeli, alçak bir düzlük. Başlat: yükselme ve akarsu aşındırması milyonlarca yıl boyunca çalışacak.';
+ else if(P.U===0)s='Yükselme durdu: akarsular araziyi aşındırıp alçaltıyor. Rölyef yavaşça azalır.';
+ else if(Math.abs(ratio-1)<0.03)s='Kararlı duruma yakın: her yer yükseldiği kadar aşınıyor. Profil kesikli çizgiye oturdu.';
+ else if(ratio<1)s='Arazi büyüyor: yükselme aşınmadan hızlı. Akarsular geriye doğru oyarak yaylaya ilerliyor.';
+ else s='Arazi alçalıyor: aşınma yükselmeden hızlı.';$('status').textContent=s;}
+function ui(){$('play').textContent=S.run?'Duraklat':'Başlat';
+ $('sU').value=S.U;$('oU').textContent=tr(S.U,2)+' mm/yıl';$('sK').value=S.lK;$('oK').textContent=tr(10**S.lK/10**Math.floor(S.lK),1)+'×10'+sup(Math.floor(S.lK))+' /yıl';
+ $('sR').value=S.lR;$('oR').textContent=tr(10**S.lR,2)+'×';$('sM').value=S.m;$('oM').textContent=tr(S.m,2);$('sD').value=S.D;$('oD').textContent=tr(S.D*1e3,0)+' cm²/yıl';$('sS').value=S.spf;$('oS').textContent=S.spf+' adım / kare';
+ [...$('lay').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.lay));[...$('bnd').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.bnd));}
+function full(){ui();readouts();drawMap();drawP();drawA();drawN();}
+$('lay').innerHTML=[['kab','Kabartma'],['hav','Havzalar'],['ero','Aşınma hızı']].map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('');
+$('bnd').innerHTML=[['deniz','Deniz güneyde'],['ada','Ada: her yöne']].map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('');
+$('lay').onclick=e=>{const b=e.target.closest('button');if(b){S.lay=b.dataset.k;ui();drawMap();}};
+$('bnd').onclick=e=>{const b=e.target.closest('button');if(b){S.bnd=b.dataset.k;newLand(0);full();}};
+$('play').onclick=()=>{S.run=!S.run;ui();};
+$('reset').onclick=()=>{S.run=false;newLand(0);full();};
+$('seed').onclick=()=>{S.seed++;newLand(0);S.run=true;full();};
+const pchg=()=>{ui();anaT=-1;readouts();drawP();};
+$('sU').oninput=e=>{S.U=+e.target.value;pchg();};$('sK').oninput=e=>{S.lK=+e.target.value;pchg();};$('sR').oninput=e=>{S.lR=+e.target.value;pchg();};$('sM').oninput=e=>{S.m=+e.target.value;pchg();};$('sD').oninput=e=>{S.D=+e.target.value;pchg();};$('sS').oninput=e=>{S.spf=+e.target.value;ui();};
+$('cv').addEventListener('click',e=>{if(!VIEW)return;const r=$('cv').getBoundingClientRect(),i=Math.floor((e.clientX-r.left-VIEW.ox)/VIEW.sc),jj=Math.floor((e.clientY-r.top-VIEW.oy)/VIEW.sc);if(i<0||jj<0||i>=NX||jj>=NY)return;const k=(NY-1-jj)*NX+i;S.sel=L.base[k]?null:k;anaT=-1;full();});
+// ---------- menderes ----------
+const MP={alpha:0.7,E:1,cutd:1.1,sm:40},MLEN=150;
+function mInit(){MS=meanderInit(MLEN,7+(MS?MS.cut:0));MS.scroll=[];SIH=[[0,1]];}
+function drawMe(){const[g,W,H]=fitc($('cMe'));const sc=W/(MLEN+6),ox=3*sc,oy=H/2;const X=v=>ox+v*sc,Y=v=>oy-v*sc;
+ g.fillStyle=col.land;g.fillRect(0,0,W,H);
+ g.strokeStyle=alpha(col.sand,0.55);g.lineWidth=1;for(const s of MS.scroll){g.beginPath();for(let i=0;i<s.x.length;i+=2)i?g.lineTo(X(s.x[i]),Y(s.y[i])):g.moveTo(X(s.x[i]),Y(s.y[i]));g.stroke();}
+ for(const o of MS.ox){const age=MS.t-o.t,a=Math.max(0.15,1-age/400);g.strokeStyle=alpha(col.riv,0.6*a);g.fillStyle=alpha(col.riv,0.15*a);g.lineWidth=Math.max(1.5,sc*0.8);g.beginPath();o.x.forEach((x,i)=>i?g.lineTo(X(x),Y(o.y[i])):g.moveTo(X(x),Y(o.y[i])));g.stroke();}
+ g.strokeStyle=col.riv;g.lineWidth=Math.max(2.5,sc*1.0);g.lineJoin='round';g.lineCap='round';g.beginPath();MS.x.forEach((x,i)=>i?g.lineTo(X(x),Y(MS.y[i])):g.moveTo(X(x),Y(MS.y[i])));g.stroke();
+ g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.fillText('akış yönü →',8,H-8);
+ g.fillStyle=col.ink;g.fillRect(W-8-10*sc,H-14,10*sc,3);g.textAlign='right';g.fillText('10 kanal genişliği',W-8,H-17);
+ $('mS').textContent=tr(sinuosity(MS),2);$('mC').textContent=String(MS.cut);const wl=wavelength(MS);$('mL').textContent=isFinite(wl)&&sinuosity(MS)>1.08?'≈ '+tr(wl,0)+' genişlik':'–';$('mT').textContent=tr(MS.t,0)+' birim';
+ $('mplay').textContent=S.mrun?'Durdur':'Akıt';$('sMs').value=S.msp;$('oMs').textContent=S.msp+'×';
+ const si=sinuosity(MS);$('mnote').textContent=MS.t===0?'Neredeyse düz bir kanal: çok küçük rastgele kıvrımlarla başlıyor.':si<1.5?'Kıvrımlar büyüyor ve aşağı akıma kayıyor. Açık sarı çizgiler kanalın eski konumları: iç kıyıda biriken kum setleri.':'Menderesli bir nehir (kıvrımlılık > 1,5). Kıvrım boyunları daralınca kopma olur ve mendere gölü kalır.';}
+function drawSi(){const[g,W,H]=fitc($('cSi'));const l=34,r=W-8,t=8,b=H-20,tm=Math.max(50,SIH[SIH.length-1][0]),ym=Math.max(2,Math.ceil(Math.max(...SIH.map(p=>p[1]))*2)/2),X=v=>l+(r-l)*v/tm,Y=v=>b-(b-t)*(v-1)/(ym-1);
+ const yt=[];for(let v=1;v<=ym;v+=0.5)yt.push([Y(v),tr(v,1)]);axes(g,l,r,t,b,[],yt,'zaman →','');g.strokeStyle=col.mute;g.setLineDash([3,3]);g.beginPath();g.moveTo(l,Y(1.5));g.lineTo(r,Y(1.5));g.stroke();g.setLineDash([]);
+ g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();SIH.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.stroke();}
+$('mplay').onclick=()=>{S.mrun=!S.mrun;drawMe();};$('mreset').onclick=()=>{mInit();drawMe();drawSi();};$('sMs').oninput=e=>{S.msp=+e.target.value;drawMe();};
+let mstep=0;function mAdvance(n){for(let i=0;i<n;i++){meanderStep(MS,MP,0.05);mstep++;if(mstep%60===0){MS.scroll.push({x:MS.x.slice(),y:MS.y.slice()});if(MS.scroll.length>40)MS.scroll.shift();}if(mstep%10===0){SIH.push([MS.t,sinuosity(MS)]);if(SIH.length>2000)SIH.splice(1,1);}}
+ MS.ox=MS.ox.filter(o=>MS.t-o.t<600);}
+// ---------- tortu ----------
+const WENT=[[0.0039,'kil'],[0.0625,'silt'],[0.25,'ince kum'],[0.5,'orta kum'],[2,'iri kum'],[64,'çakıl'],[256,'iri çakıl'],[1e9,'blok']];
+const grain=dmm=>WENT.find(w=>dmm<w[0])[1];
+const uc=(D,h)=>{if(D>=6.25e-5)return Ucrit(D,h);return Ucrit(6.25e-5,h)*Math.sqrt(6.25e-5/D);};
+function sedText(D,U,h){const c=uc(D,h),s=Ususp(D,h);if(U>=c)return U>=s?['Tabandan kalkar ve askıda taşınır.',col.acc]:['Tabanda yuvarlanır ve sıçrar: taban yükü.',col.acc];return U>=s?['Tabandan koparılamaz; ama zaten askıdaysa taşınmayı sürdürür.',col.mute]:['Hareket etmez; askıdaysa çöker.',col.sel];}
+const GPRE={dere:{n:'Dağ deresi',d:Math.log10(40),u:Math.log10(2),h:Math.log10(0.4)},ova:{n:'Ova nehri',d:Math.log10(0.3),u:Math.log10(0.8),h:Math.log10(3)},delta:{n:'Delta ağzı',d:Math.log10(0.01),u:Math.log10(0.15),h:Math.log10(2)},taskin:{n:'Taşkın',d:Math.log10(200),u:Math.log10(4),h:Math.log10(4)}};
+function drawHj(){const[g,W,H]=fitc($('cHj'));const h=10**S.gh,l=54,r=W-12,t=16,b=H-48,x0=-3,x1=3,y0=-2,y1=1,X=v=>l+(r-l)*(v-x0)/(x1-x0),Y=v=>b-(b-t)*(v-y0)/(y1-y0);
+ const xt=[];for(let v=x0;v<=x1;v++)xt.push([X(v),v<0?tr(10**v,-v):th(10**v)]);const yt=[];for(let v=y0;v<=y1;v++)yt.push([Y(v),v<0?tr(10**v,-v):th(10**v)]);
+ axes(g,l,r,t,b,xt,yt,'tane boyu (mm) →','↑ akıntı hızı (m/s)');
+ // sınıf şeritleri
+ g.font='11px Inter,sans-serif';let px=x0;for(const[w,n]of[[0.0039,'kil'],[0.0625,'silt'],[2,'kum'],[64,'çakıl'],[256,'iri çakıl'],[1e9,'blok']]){const xe=Math.min(x1,lg(w));if(xe>px){g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';const cx=(X(px)+X(xe))/2;if(X(xe)-X(px)>26)g.fillText(n,cx,b+22);g.strokeStyle=col.rule;g.beginPath();g.moveTo(X(xe),b+20);g.lineTo(X(xe),b+34);g.stroke();}px=xe;if(px>=x1)break;}
+ const curve=(f,c,dash,x_from,x_to)=>{g.strokeStyle=c;g.lineWidth=2.4;g.setLineDash(dash);g.beginPath();let first=true;for(let q=0;q<=200;q++){const lx=x_from+(x_to-x_from)*q/200,D=10**lx/1e3,u=f(D);if(!isFinite(u)||u<=0)continue;const y=Y(Math.max(y0-0.2,Math.min(y1+0.2,lg(u))));first?g.moveTo(X(lx),y):g.lineTo(X(lx),y);first=false;}g.stroke();g.setLineDash([]);};
+ g.save();g.beginPath();g.rect(l,t,r-l,b-t);g.clip();
+ curve(D=>Ucrit(D,h),col.sel,[],lg(0.0625),x1);curve(D=>uc(D,h),col.sel,[5,4],x0,lg(0.0625));curve(D=>Ususp(D,h),col.riv,[],x0,x1);
+ const D=10**S.gd/1e3,U=10**S.gu;g.beginPath();g.arc(X(S.gd),Y(S.gu),8,0,2*Math.PI);g.fillStyle=col.ink;g.fill();g.strokeStyle=col.bg;g.lineWidth=2.5;g.stroke();g.restore();
+ g.font='600 12px Inter,sans-serif';g.fillStyle=col.sel;g.textAlign='left';g.textBaseline='bottom';g.fillText('kopma (aşınma) eşiği',X(1.2),Y(lg(Ucrit(10**1.2/1e3,h)))-6);
+ g.fillStyle=col.riv;g.textAlign='left';g.textBaseline='top';g.fillText('askıda kalma sınırı',X(-0.1)+4,Y(lg(Ususp(10**-0.1/1e3,h)))+8);
+ g.fillStyle=col.mute;g.font='12px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('kohezyon (yaklaşık)',X(-2.9),Y(lg(uc(10**-2.6/1e3,h)))+6);
+ g.fillText('askıda taşınma',X(-2.6),t+4);g.fillText('çökelme',X(1.5),b-20);
+ const[txt,c]=sedText(D,U,h);$('hS').textContent=txt;$('hS').style.color=c;
+ const dmm=10**S.gd;$('hN').textContent=(dmm<1?tr(dmm,dmm<0.01?4:dmm<0.1?3:2):tr(dmm,dmm<10?1:0))+' mm, '+grain(dmm);$('hU').textContent=tr(uc(D,h),2)+' m/s'+(D<6.25e-5?' ≈':'');
+ const w=settle(D);$('hW').textContent=w<1e-3?tr(w*1e3,3)+' mm/s':w<1?tr(w*100,1)+' cm/s':tr(w,2)+' m/s';$('hT').textContent=D>=6.25e-5?tr(shields(D),3):'–';
+ $('sGd').value=S.gd;$('oGd').textContent=$('hN').textContent;$('sGu').value=S.gu;$('oGu').textContent=tr(U,U<1?2:1)+' m/s';$('sGh').value=S.gh;$('oGh').textContent=tr(h,h<1?2:1)+' m';}
+$('gchips').innerHTML=Object.entries(GPRE).map(([k,p])=>`<button data-k="${k}">${p.n}</button>`).join('');
+$('gchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=GPRE[b.dataset.k];S.gd=p.d;S.gu=p.u;S.gh=p.h;drawHj();};
+$('sGd').oninput=e=>{S.gd=+e.target.value;drawHj();};$('sGu').oninput=e=>{S.gu=+e.target.value;drawHj();};$('sGh').oninput=e=>{S.gh=+e.target.value;drawHj();};
+// ---------- dışa aktarım ----------
+function csv(){const a=analyse(),P=PRM();let o='# Bilim Lab 12 · Akarsular ve erozyon · t='+(L.t/1e6).toFixed(3)+' My, U='+S.U+' mm/yil, K='+P.K.toExponential(3)+' /yil, yagis carpani='+P.rain.toFixed(3)+', m/n='+S.m+', D='+S.D+' m2/yil\n# secili akarsu boyuna profili\nuzaklik_km,yukseklik_m,kararli_durum_m,akis_alani_km2\n';
+ let d=0;a.path.forEach((k,i)=>{o+=(d/1e3).toFixed(3)+','+L.h[k].toFixed(2)+','+a.z[i].toFixed(2)+','+(L.A[k]/1e6).toFixed(4)+'\n';d+=L.dist[k];});
+ o+='\n# yukseklik izgarasi ('+NX+'x'+NY+', hucre '+DX+' m, satir 0 = guney)\n';for(let j=0;j<NY;j++){const r=[];for(let i=0;i<NX;i++)r.push(L.h[j*NX+i].toFixed(1));o+=r.join(',')+'\n';}return o;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>save('akarsu.csv',csv(),$('csvBtn'));
+$('pngBtn').onclick=()=>$('cv').toBlob(b=>b&&save('akarsu-harita.png',b,$('pngBtn')),'image/png');
+// ---------- doğrulama ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));
+ b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';};
+// ---------- döngü ----------
+let mvis=false,lvis=true;const io=new IntersectionObserver(es=>{for(const e of es){if(e.target.id==='fMe')mvis=e.isIntersecting;else lvis=e.isIntersecting;}});io.observe($('fMe'));io.observe($('main'));
+let fr=0;
+function loop(ts){last=ts;
+ if(S.run&&lvis){const t0=performance.now();let n=0;while(n<S.spf&&performance.now()-t0<14){step(L,PRM(),DT);n++;}fr++;readouts();drawMap();if(fr%4===0){drawP();drawA();drawN();}ui();}
+ if(S.mrun&&mvis){mAdvance(red.matches?S.msp*6:S.msp*3);drawMe();if(fr%3===0)drawSi();fr++;}
+ requestAnimationFrame(loop);}
+function redrawAll(){colors();full();drawMe();drawSi();drawHj();}
+const ro=new ResizeObserver(()=>{drawMap();drawP();drawA();drawN();drawMe();drawSi();drawHj();});for(const id of['main','fP','fA','fN','fMe','fSi','fHj'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){colors();if(d&&d.S)Object.assign(S,d.S);S.run=false;S.mrun=false;newLand(100);mInit();for(let i=0;i<900;i++){meanderStep(MS,MP,0.05);mstep++;if(mstep%60===0)MS.scroll.push({x:MS.x.slice(),y:MS.y.slice()});if(mstep%10===0)SIH.push([MS.t,sinuosity(MS)]);}
+ full();drawMe();drawSi();drawHj();requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S:{...S,run:false,mrun:false}}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

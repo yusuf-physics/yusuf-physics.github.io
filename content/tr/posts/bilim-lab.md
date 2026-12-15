@@ -44,6 +44,7 @@ category: "Uygulama"
 | 09 | Kimya | [Kristal yapılar](/posts/bilim-lab-09-kristal-yapilar/) |
 | 10 | Matematik | [Fraktallar](/posts/bilim-lab-10-fraktallar/) |
 | 11 | Jeoloji | [Depremler ve sismik dalgalar](/posts/bilim-lab-11-depremler/) |
+| 12 | Coğrafya | [Akarsular ve erozyon](/posts/bilim-lab-12-akarsular/) |
 
 ### Bilim Lab'den önce
 

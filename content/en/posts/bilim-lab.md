@@ -44,6 +44,7 @@ category: "App"
 | 09 | Chemistry | [Crystal structures](/en/posts/bilim-lab-09-kristal-yapilar/) |
 | 10 | Mathematics | [Fractals](/en/posts/bilim-lab-10-fraktallar/) |
 | 11 | Geology | [Earthquakes and seismic waves](/en/posts/bilim-lab-11-depremler/) |
+| 12 | Geography | [Rivers and erosion](/en/posts/bilim-lab-12-akarsular/) |
 
 ### Before Bilim Lab
 
