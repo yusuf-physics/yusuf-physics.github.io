@@ -82,5 +82,7 @@ const T=[
 [81, "Jeomorfoloji", "Kumullar: barkhan ve kum denizleri", null],
 [82, "Atmosfer kimyası", "Kar tanesi büyümesi", null],
 [83, "Ekoloji", "Orman yangını yayılımı", null],
-[84, "Mağarabilim", "Damlataş ve sarkıt büyümesi", null]
+[84, "Mağarabilim", "Damlataş ve sarkıt büyümesi", null],
+[85, "Meteoroloji", "Yıldırımın dallanması ve elektrik boşalmaları", null],
+[86, "Jeomorfoloji", "Kapadokya peribacaları", null]
 ];

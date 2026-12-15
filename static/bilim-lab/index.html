@@ -68,6 +68,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offse
 .sg b{display:block;font-size:17px;margin:4px 0}
 .sg p{font-size:15px;margin:0 0 4px;color:var(--mute)}
 .st{font:600 12px Inter,sans-serif;padding:2px 8px;border-radius:10px;border:1px solid currentColor;white-space:nowrap}
+.nolist{list-style:none;padding:0;margin:0;font:15px/1.4 Inter,sans-serif}.nolist li{display:grid;gap:2px;padding:9px 0;border-bottom:1px solid var(--rule);max-width:none}.nolist span{font-size:13px;color:var(--mute)}.nolist b{font-weight:500}
 .st.w{color:var(--ekonomi)}.st.ok{color:var(--biyoloji)}.st.no{color:var(--red)}
 details{border-top:1px solid var(--rule);padding-top:12px;margin-top:16px}
 summary{cursor:pointer;font-weight:600}
@@ -111,8 +112,11 @@ footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--r
  </div>
  <div>
   <h2>Öneri havuzu</h2>
-  <p class="lead">Her sabah araştırılan, doğayla ilgili yeni konu adayları. Onaylananlar listenin sonuna eklenir; reddedilenler bir daha önerilmez.</p>
+  <p class="lead">Her sabah araştırılan, doğayla ilgili yeni konu adayları. Onaylananlar listenin sonuna eklenir.</p>
   <div class="sg" id="sg"></div>
+  <h3 style="margin-top:28px">Eklenmeyen öneriler</h3>
+  <p class="lead">Seriye alınmamasına karar verilen konular. Bunlar bir daha önerilmez.</p>
+  <ul class="nolist" id="sgno"></ul>
  </div>
 </div></section>
 
@@ -213,7 +217,9 @@ const T=[
 [81, "Jeomorfoloji", "Kumullar: barkhan ve kum denizleri", null],
 [82, "Atmosfer kimyası", "Kar tanesi büyümesi", null],
 [83, "Ekoloji", "Orman yangını yayılımı", null],
-[84, "Mağarabilim", "Damlataş ve sarkıt büyümesi", null]
+[84, "Mağarabilim", "Damlataş ve sarkıt büyümesi", null],
+[85, "Meteoroloji", "Yıldırımın dallanması ve elektrik boşalmaları", null],
+[86, "Jeomorfoloji", "Kapadokya peribacaları", null]
 ];
 const D={
 1:{tarih:'11 Aralık 2026',baslik:'Kuantum tünelleme: bir elektron duvarın içinden nasıl geçer?',ozet:'Schrödinger denkleminin gerçek zamanlı çözümü; potansiyel çizme, çift engel rezonansı, transfer matrisiyle %0,4 uyum.'},
@@ -253,10 +259,10 @@ const SG=[
 {tarih:'14 Aralık 2026',alan:'Limnoloji',konu:'Göllerde tabakalaşma ve devrilme',ne:'Suyun 4 °C’de en yoğun olmasıyla göllerin yazın sıcak üst katman ve termoklin oluşturması, sonbahar ve ilkbaharda alt üst olması (devrilme), dipteki oksijen; Van Gölü, Eğirdir ve Salda örnekleri.',neden:'Balıkların kışın neden donmadığını, bazı göllerin dibinin neden oksijensiz kaldığını ve iklim ısınmasının gölleri nasıl etkilediğini somutlaştırır.',zorluk:'Orta: 1B sıcaklık–yoğunluk–karışım modeli, gerçek göl verileriyle doğrulanabilir.',durum:'reddedildi'},
 {tarih:'14 Aralık 2026',alan:'Gezegen bilimi',konu:'Çarpma kraterleri',ne:'Göktaşı boyu, hızı, açısı ve hedef kayaca göre krater çapı (pi-ölçekleme yasaları), basit ve karmaşık kraterler, Ay’daki krater sayımıyla yüzey yaşı tahmini; Meteor Krateri ve Chicxulub.',neden:'Ay’ın yüzeyinin neden delik deşik, Dünya’nınkinin neden temiz olduğunu ve dinozorları yok eden çarpmanın büyüklüğünü sayılarla gösterir.',zorluk:'Orta: ölçekleme yasaları basit, rastgele kraterlerle yüzey doygunluğu biraz uğraştırır.',durum:'reddedildi'},
 {tarih:'14 Aralık 2026',alan:'Paleontoloji',konu:'Fosil kaydı ve kitlesel yok oluşlar',ne:'Cinslerin doğum–ölüm sürecinden çeşitlilik eğrisi, beş büyük kitlesel yok oluş, iyileşme süresi ve fosilleşme olasılığının kayda etkisi (Signor–Lipps etkisi).',neden:'Bir türün yok oluşunun fosil kaydında neden ‘yavaş’ görünebildiğini ve yaşamın her büyük yıkımdan sonra nasıl yeniden çeşitlendiğini gösterir.',zorluk:'Orta: stokastik model kolay, gerçek çeşitlilik verisiyle karşılaştırma dikkat ister.',durum:'reddedildi'},
-{tarih:'15 Aralık 2026',alan:'Meteoroloji',konu:'Yıldırımın dallanması ve elektrik boşalmaları',ne:'Bulutla yer arasındaki öncü kanalın elektrik alanın en güçlü olduğu yönlere olasılıkla büyüyerek dallanması; Niemeyer–Pietronero–Wiesmann (1984) dielektrik kırılma modeliyle fraktal boyutu yaklaşık 1,7 olan desenler, Lichtenberg figürleri ve yıldırımın neden en yüksek noktaya düşmediği.',neden:'Laplace denklemini, olasılığı ve fraktalları gözle görülen bir doğa olayında birleştiriyor; 10 Fraktallar ile doğrudan bağlantılı.',zorluk:'orta',durum:'onay bekliyor'},
-{tarih:'15 Aralık 2026',alan:'Biyofizik',konu:'Yapısal renkler: tavus kuşu tüyü ve kelebek kanadı',ne:'Pigmentsiz renk: ince katmanlarda ve fotonik kristallerde ışık girişimi. Tavus kuşu tüyündeki melanin çubuklarının iki boyutlu fotonik kristali (Zi ve ark. 2003, PNAS) ve katman aralığını değiştirince rengin maviden sarıya kayması; bakış açısıyla değişen yanardönerlik.',neden:'Kristal yapılar ve optikle doğal güzelliği birleştiren, kaydırıcıyla rengin anında değiştiği çok görsel bir simülasyon.',zorluk:'orta',durum:'onay bekliyor'},
-{tarih:'15 Aralık 2026',alan:'Hayvan davranışı',konu:'Bal arısının salınım dansı',ne:'Kovandaki arının dansındaki açının çiçeğin Güneş’e göre yönünü, salınım süresinin uzaklığı bildirmesi; gün içinde Güneş ilerledikçe dans açısının değişmesi ve izleyici arıların dansı çözüp yiyecek kaynaklarını paylaşması. Karl von Frisch bu çalışmayla 1973 Nobel Fizyoloji veya Tıp Ödülü’nü paylaştı.',neden:'Hayvanlarda sembolik iletişimin en net örneği; açı, zaman ve toplu karar vermeyi bir arada gösteriyor.',zorluk:'kolay',durum:'onay bekliyor'},
-{tarih:'15 Aralık 2026',alan:'Jeomorfoloji',konu:'Kapadokya peribacaları',ne:'Volkanik küllerin (ignimbrit ve tüf) soğuma çatlakları boyunca yarılması; sert bir şapka kayacın altındaki yumuşak tüfü yağmurdan koruması ve şapka düşünce sütunun hızla aşınması. Kozmojenik izotoplarla ölçülen aşınma hızları: şapkada binyılda yaklaşık 3 cm, şapka gidince yaklaşık 28 cm (Sarıkaya ve ark. 2015).',neden:'Türkiye’nin simgesel bir doğa harikası; farklı aşınma hızlarının nasıl biçim ürettiğini adım adım gösteriyor ve 05 Volkanlar ile bağlantılı.',zorluk:'orta',durum:'onay bekliyor'}
+{tarih:'15 Aralık 2026',alan:'Meteoroloji',konu:'Yıldırımın dallanması ve elektrik boşalmaları',ne:'Bulutla yer arasındaki öncü kanalın elektrik alanın en güçlü olduğu yönlere olasılıkla büyüyerek dallanması; Niemeyer–Pietronero–Wiesmann (1984) dielektrik kırılma modeliyle fraktal boyutu yaklaşık 1,7 olan desenler, Lichtenberg figürleri ve yıldırımın neden en yüksek noktaya düşmediği.',neden:'Laplace denklemini, olasılığı ve fraktalları gözle görülen bir doğa olayında birleştiriyor; 10 Fraktallar ile doğrudan bağlantılı.',zorluk:'orta',durum:'onaylandı'},
+{tarih:'15 Aralık 2026',alan:'Biyofizik',konu:'Yapısal renkler: tavus kuşu tüyü ve kelebek kanadı',ne:'Pigmentsiz renk: ince katmanlarda ve fotonik kristallerde ışık girişimi. Tavus kuşu tüyündeki melanin çubuklarının iki boyutlu fotonik kristali (Zi ve ark. 2003, PNAS) ve katman aralığını değiştirince rengin maviden sarıya kayması; bakış açısıyla değişen yanardönerlik.',neden:'Kristal yapılar ve optikle doğal güzelliği birleştiren, kaydırıcıyla rengin anında değiştiği çok görsel bir simülasyon.',zorluk:'orta',durum:'reddedildi'},
+{tarih:'15 Aralık 2026',alan:'Hayvan davranışı',konu:'Bal arısının salınım dansı',ne:'Kovandaki arının dansındaki açının çiçeğin Güneş’e göre yönünü, salınım süresinin uzaklığı bildirmesi; gün içinde Güneş ilerledikçe dans açısının değişmesi ve izleyici arıların dansı çözüp yiyecek kaynaklarını paylaşması. Karl von Frisch bu çalışmayla 1973 Nobel Fizyoloji veya Tıp Ödülü’nü paylaştı.',neden:'Hayvanlarda sembolik iletişimin en net örneği; açı, zaman ve toplu karar vermeyi bir arada gösteriyor.',zorluk:'kolay',durum:'reddedildi'},
+{tarih:'15 Aralık 2026',alan:'Jeomorfoloji',konu:'Kapadokya peribacaları',ne:'Volkanik küllerin (ignimbrit ve tüf) soğuma çatlakları boyunca yarılması; sert bir şapka kayacın altındaki yumuşak tüfü yağmurdan koruması ve şapka düşünce sütunun hızla aşınması. Kozmojenik izotoplarla ölçülen aşınma hızları: şapkada binyılda yaklaşık 3 cm, şapka gidince yaklaşık 28 cm (Sarıkaya ve ark. 2015).',neden:'Türkiye’nin simgesel bir doğa harikası; farklı aşınma hızlarının nasıl biçim ürettiğini adım adım gösteriyor ve 05 Volkanlar ile bağlantılı.',zorluk:'orta',durum:'onaylandı'}
 ];
 
 const FC={Fizik:'fizik',Jeoloji:'jeoloji',Kimya:'kimya',Matematik:'matematik',Biyoloji:'biyoloji',Coğrafya:'yer',İklim:'yer',Oşinografi:'yer',Meteoroloji:'yer',Astronomi:'astronomi',Bilgisayar:'bilgisayar',Ekonomi:'ekonomi',Botanik:'biyoloji',Mikrobiyoloji:'biyoloji','Hayvan davranışı':'biyoloji',Hidroloji:'yer','Uzay havası':'astronomi',Jeomorfoloji:'jeoloji','Atmosfer kimyası':'kimya',Ekoloji:'biyoloji',Mağarabilim:'jeoloji',Ornitoloji:'biyoloji','Toprak bilimi':'yer',Glasyoloji:'yer',Biyofizik:'biyoloji',Limnoloji:'yer','Gezegen bilimi':'astronomi',Paleontoloji:'biyoloji'};
@@ -274,8 +280,9 @@ $('g').innerHTML=T.map(t=>{const inner=`<span class="no">${t[0]}</span><span cla
  return t[3]&&/^(https:\/\/|\/)/.test(t[3])?`<a class="cell${t[0]===last?' today':''}" style="--c:${col(t[1])}" href="${esc(t[3])}">${inner}</a>`:`<div class="cell" style="--c:${col(t[1])}">${inner}</div>`;}).join('');
 $('done').innerHTML=done.slice().reverse().map(t=>{const d=D[t[0]]||{};return `<a class="card" style="--c:${col(t[1])}" href="${esc(t[3])}"><small>${t[0]} · ${esc(t[1])}${d.tarih?' · '+esc(d.tarih):''}</small><b>${esc(d.baslik||t[2])}</b><span>${esc(d.ozet||'')}</span></a>`;}).join('')||'<p>Henüz yok.</p>';
 $('prev').innerHTML=PREV.map(p=>`<a href="${esc(p[2])}"><b>${esc(p[0])}</b><small>${esc(p[1])}</small></a>`).join('');
+$('sgno').innerHTML=SG.filter(s=>s.durum==='reddedildi').map(s=>`<li><span>${esc(s.tarih)} · ${esc(s.alan)}</span><b>${esc(s.konu)}</b></li>`).join('');
 const stc={'onay bekliyor':'w','onaylandı':'ok','reddedildi':'no'};
-$('sg').innerHTML=SG.slice().reverse().map(s=>`<article><header><span>${esc(s.tarih)} · ${esc(s.alan)}</span><span class="st ${stc[s.durum]||'w'}">${esc(s.durum)}</span></header><b>${esc(s.konu)}</b><p>${esc(s.ne)}</p><p>${esc(s.neden)} Zorluk: ${esc(s.zorluk)}.</p></article>`).join('');
+$('sg').innerHTML=SG.filter(s=>s.durum!=='reddedildi').reverse().map(s=>`<article><header><span>${esc(s.tarih)} · ${esc(s.alan)}</span><span class="st ${stc[s.durum]||'w'}">${esc(s.durum)}</span></header><b>${esc(s.konu)}</b><p>${esc(s.ne)}</p><p>${esc(s.neden)} Zorluk: ${esc(s.zorluk)}.</p></article>`).join('');
 }
 </script>
 </body>

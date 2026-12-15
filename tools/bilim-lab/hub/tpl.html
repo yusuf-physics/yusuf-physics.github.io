@@ -66,6 +66,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offse
 .sg b{display:block;font-size:17px;margin:4px 0}
 .sg p{font-size:15px;margin:0 0 4px;color:var(--mute)}
 .st{font:600 12px Inter,sans-serif;padding:2px 8px;border-radius:10px;border:1px solid currentColor;white-space:nowrap}
+.nolist{list-style:none;padding:0;margin:0;font:15px/1.4 Inter,sans-serif}.nolist li{display:grid;gap:2px;padding:9px 0;border-bottom:1px solid var(--rule);max-width:none}.nolist span{font-size:13px;color:var(--mute)}.nolist b{font-weight:500}
 .st.w{color:var(--ekonomi)}.st.ok{color:var(--biyoloji)}.st.no{color:var(--red)}
 details{border-top:1px solid var(--rule);padding-top:12px;margin-top:16px}
 summary{cursor:pointer;font-weight:600}
@@ -109,8 +110,11 @@ footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--r
  </div>
  <div>
   <h2>Öneri havuzu</h2>
-  <p class="lead">Her sabah araştırılan, doğayla ilgili yeni konu adayları. Onaylananlar listenin sonuna eklenir; reddedilenler bir daha önerilmez.</p>
+  <p class="lead">Her sabah araştırılan, doğayla ilgili yeni konu adayları. Onaylananlar listenin sonuna eklenir.</p>
   <div class="sg" id="sg"></div>
+  <h3 style="margin-top:28px">Eklenmeyen öneriler</h3>
+  <p class="lead">Seriye alınmamasına karar verilen konular. Bunlar bir daha önerilmez.</p>
+  <ul class="nolist" id="sgno"></ul>
  </div>
 </div></section>
 
@@ -143,8 +147,9 @@ $('g').innerHTML=T.map(t=>{const inner=`<span class="no">${t[0]}</span><span cla
  return t[3]&&/^https:\/\//.test(t[3])?`<a class="cell${t[0]===last?' today':''}" style="--c:${col(t[1])}" href="${esc(t[3])}">${inner}</a>`:`<div class="cell" style="--c:${col(t[1])}">${inner}</div>`;}).join('');
 $('done').innerHTML=done.slice().reverse().map(t=>{const d=D[t[0]]||{};return `<a class="card" style="--c:${col(t[1])}" href="${esc(t[3])}"><small>${t[0]} · ${esc(t[1])}${d.tarih?' · '+esc(d.tarih):''}</small><b>${esc(d.baslik||t[2])}</b><span>${esc(d.ozet||'')}</span></a>`;}).join('')||'<p>Henüz yok.</p>';
 $('prev').innerHTML=PREV.map(p=>`<a href="${esc(p[2])}"><b>${esc(p[0])}</b><small>${esc(p[1])}</small></a>`).join('');
+$('sgno').innerHTML=SG.filter(s=>s.durum==='reddedildi').map(s=>`<li><span>${esc(s.tarih)} · ${esc(s.alan)}</span><b>${esc(s.konu)}</b></li>`).join('');
 const stc={'onay bekliyor':'w','onaylandı':'ok','reddedildi':'no'};
-$('sg').innerHTML=SG.slice().reverse().map(s=>`<article><header><span>${esc(s.tarih)} · ${esc(s.alan)}</span><span class="st ${stc[s.durum]||'w'}">${esc(s.durum)}</span></header><b>${esc(s.konu)}</b><p>${esc(s.ne)}</p><p>${esc(s.neden)} Zorluk: ${esc(s.zorluk)}.</p></article>`).join('');
+$('sg').innerHTML=SG.filter(s=>s.durum!=='reddedildi').reverse().map(s=>`<article><header><span>${esc(s.tarih)} · ${esc(s.alan)}</span><span class="st ${stc[s.durum]||'w'}">${esc(s.durum)}</span></header><b>${esc(s.konu)}</b><p>${esc(s.ne)}</p><p>${esc(s.neden)} Zorluk: ${esc(s.zorluk)}.</p></article>`).join('');
 }
 </script>
 </body>

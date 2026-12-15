@@ -1,12 +1,12 @@
 ---
 title: "Bilim Lab: Her Gece Yeni Bir Etkileşimli Bilim Simülasyonu"
 date: 2026-12-13T17:00:00+03:00
-summary: "Fizikten jeolojiye, kimyadan biyolojiye 84 konuluk bir simülasyon dizisi. Her sayfada tarayıcıda çalışan canlı bir model, teori, gerçek verilerle doğrulama, 'Kendin dene' soruları ve veri dışa aktarma var. Dizi her gece üç yeni simülasyonla büyüyor."
+summary: "Fizikten jeolojiye, kimyadan biyolojiye 86 konuluk bir simülasyon dizisi. Her sayfada tarayıcıda çalışan canlı bir model, teori, gerçek verilerle doğrulama, 'Kendin dene' soruları ve veri dışa aktarma var. Dizi her gece üç yeni simülasyonla büyüyor."
 tags: ["Bilim Lab", "Simülasyon", "Fizik", "Jeoloji", "Kimya", "Uygulama"]
 category: "Uygulama"
 ---
 
-**Bilim Lab**, doğa bilimlerinin temel konularını oynanabilir hâle getiren bir simülasyon dizisi. Kuantum tünellemeden levha tektoniğine, tepkime kinetiğinden buzul akışına kadar 84 konu planlandı. Dizi her gece üç yeni simülasyonla büyüyor. Planlanan konular fizik, jeoloji, kimya, matematik, biyoloji, iklim, astronomi, coğrafya ve bilgisayar bilimine yayılıyor.
+**Bilim Lab**, doğa bilimlerinin temel konularını oynanabilir hâle getiren bir simülasyon dizisi. Kuantum tünellemeden levha tektoniğine, tepkime kinetiğinden buzul akışına kadar 86 konu planlandı. Dizi her gece üç yeni simülasyonla büyüyor. Planlanan konular fizik, jeoloji, kimya, matematik, biyoloji, iklim, astronomi, coğrafya ve bilgisayar bilimine yayılıyor.
 
 <div class="app-actions">
 <a class="pdf-card" href="/bilim-lab/" target="_blank" rel="noopener">
