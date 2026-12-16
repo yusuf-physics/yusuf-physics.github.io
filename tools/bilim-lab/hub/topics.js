@@ -84,5 +84,10 @@ const T=[
 [83, "Ekoloji", "Orman yangını yayılımı", null],
 [84, "Mağarabilim", "Damlataş ve sarkıt büyümesi", null],
 [85, "Meteoroloji", "Yıldırımın dallanması ve elektrik boşalmaları", null],
-[86, "Jeomorfoloji", "Kapadokya peribacaları", null]
+[86, "Jeomorfoloji", "Kapadokya peribacaları", null],
+[87, "Atmosfer optiği", "Gökkuşağı ve haleler", null],
+[88, "Kar bilimi", "Çığlar: kar örtüsü nasıl kopar?", null],
+[89, "Limnoloji", "Göllerde tabakalaşma ve devrilme", null],
+[90, "Gezegen bilimi", "Çarpma kraterleri", null],
+[91, "Paleontoloji", "Fosil kaydı ve kitlesel yok oluşlar", null]
 ];
