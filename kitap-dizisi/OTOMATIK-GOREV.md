@@ -10,6 +10,7 @@ Hepsi siteye yayımlanacak. Kullanıcı devam yolu olarak bu zamanlanmış göre
 **iki hattı birlikte** yürütür: bir fizik kitabı ve bir matematik kitabı (paralel yazarlarla, aynı oturumda).
 **14 Aralık 2026 ikinci güncelleme (geçerli olan budur):** 16 paralel yazar kullanım sınırını dakikalar içinde bitirdi; kullanıcı "Sen tek kitap tek kitap yap, çok token yiyor" dedi.
 Bu yüzden her çalışma **yalnızca TEK kitap** üzerinde çalışır. Kullanıcı ardından "Önce fiziği bitir, sonra matematik kitabına başla" dedi: **önce F3** (Titreşimler, Dalgalar ve Optik) bitirilip yayımlanır; F3 yayımlanana kadar matematiğe dokunulmaz. Sonra matematik hattına geçilir (önce M0, sonra M1). Ondan sonra hatlar kitap kitap sırayla değişir.
+**16 Aralık 2026 güncellemesi:** Kullanıcı "Fizikte sırada F2, sonra F4 ve devamı sırasıyla gitsin" dedi. Fizik hattı F2, F4, F5, F6, … sırasıyla ilerler; hiçbir fizik kitabı atlanmaz. (F2 o gün kullanıcının isteğiyle canlı oturumda sürdürüldü.)
 **Paralel yazar (alt ajan) yığını açma:** bölümleri sırayla yaz, aynı anda en çok bir yazar alt ajanı (ya da hiç). Her bölümden sonra commit ve push.
 
 ## Her çalışmada
