@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>if(!window.claude)window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.csv')?'text/csv':'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}}:null};</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 14 · Kimya · Asit–baz titrasyonu</title>
+<meta name="claude:search" content="Etkileşimli asit–baz titrasyonu simülasyonu: büretten damla damla baz ya da asit ekle, pH eğrisi canlı çizilsin; güçlü ve zayıf asitler, amonyak, soda, çok protonlu fosforik ve sitrik asit; fenolftalein, metil oranj, bromtimol mavisi gibi indikatörlerin renk değişimi ve titrasyon hatası; eşdeğerlik noktası, yarı eşdeğerlikte pH = pKa, tür dağılımı (log derişim diyagramı), tampon kapasitesi, Henderson–Hasselbalch, kanın bikarbonat tamponu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a quiet chemistry bench
+   IDEA adding base drop by drop barely moves the pH, then a single drop jumps it several units; indicators and buffers are read off the same curve
+   PICTURE a burette and flask whose colour follows the indicator, beside a titration curve drawn as you add titrant; species and buffer charts below
+   COLOUR Bilim Lab chemistry green for header and marks; flask liquid in the indicator's true colours
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: bench two thirds with readouts and controls in a ruled side column; phone: title, bench, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#0e7c66,#0a5a4a);--acc:light-dark(#0e7c66,#4fd1b0);--red:light-dark(#c1121f,#ff6b6b);
+--lA:light-dark(#c8423b,#ff7b6e);--lB:light-dark(#b07a00,#f2c14e);--lC:light-dark(#2f6fb8,#7cb8f2);--lD:light-dark(#7a3fa0,#c79bf0);
+--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:68ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:12px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#ov2{cursor:crosshair;touch-action:none!important}#cv,#ov2{position:absolute;inset:0;width:100%;height:100%}
+.ov{color:var(--ink)}
+#main{height:clamp(380px,60vh,560px);border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.ov{position:absolute;top:10px;left:14px;font:600 13px/1.2 Inter,sans-serif;pointer-events:none;background:color-mix(in srgb,var(--bg) 80%,transparent);padding:4px 8px;border-radius:4px}
+.ov b{display:block;font-size:clamp(20px,2.6vw,28px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 14px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+.side{display:grid;gap:18px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big strong{font-size:34px;letter-spacing:-.02em}
+#status{font:14px/1.45 Inter,sans-serif;color:var(--mute);margin:0;min-height:2.9em}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:250px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 "Literata",serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.real{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:start}
+.real .fig{height:300px}
+#fV{border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.real,.cols{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#main{height:600px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:26px}.ov{display:none}table{font-size:13px}th,td{padding:6px 4px}}
+.ph{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+#fB{height:340px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#fK{height:96px;margin-top:10px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--rule);vertical-align:-2px;margin-right:4px}
+@media(max-width:900px){.ph{grid-template-columns:minmax(0,1fr)}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="/bilim-lab/">Bilim Lab</a> · 14 · Kimya</p>
+<h1>Asit–baz titrasyonu</h1>
+<p class="lead">Bir asidin üzerine büretten damla damla baz ekle. pH uzun süre neredeyse hiç değişmez; sonra tek bir damla onu birkaç birim zıplatır ve indikatör rengini değiştirir. O damla, asidin ne kadar olduğunu söyler. Bu sayfada titrasyonu kendin yapabilir, indikatör seçebilir ve tamponların pH'ı nasıl koruduğunu görebilirsin.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="fig" id="main">
+   <canvas id="cv" aria-label="Solda büret ve erlen, sağda eklenen hacme karşı pH titrasyon eğrisi"></canvas>
+  </div>
+  <div class="bar">
+   <button class="pri" id="play">Musluğu aç</button>
+   <button id="drop">1 damla (0,05 mL)</button>
+   <button id="ml">+1 mL</button>
+   <button id="reset">Baştan</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Grafiği kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <p class="sub" style="margin:4px 0 0">Erlendeki çözelti (analit)</p>
+  <div class="chips" id="an" role="group" aria-label="Analit"></div>
+  <p class="sub" style="margin:4px 0 0">İndikatör</p>
+  <div class="chips" id="ind" role="group" aria-label="İndikatör"></div>
+  <div class="tg"><label><input type="checkbox" id="stop" checked> Renk değişince musluğu kapat</label><label><input type="checkbox" id="thc"> Kuram eğrisini göster</label></div>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span>pH</span><strong id="vP">–</strong></div>
+   <div><span>Eklenen titrant</span><strong id="vV">–</strong></div>
+  </div>
+  <p id="status">–</p>
+  <div class="read">
+   <div><span>Eşdeğerlik hacmi</span><strong id="r1">–</strong></div>
+   <div><span>Baskın tür</span><strong id="r2">–</strong></div>
+   <div><span>Dönüm noktası (renk)</span><strong id="r3">–</strong></div>
+   <div><span>Titrasyon hatası</span><strong id="r4">–</strong></div>
+  </div>
+  <div class="ctl">
+   <label>Analit derişimi<output id="oCa"></output><input type="range" id="sCa" min="-3" max="0" step="0.01"></label>
+   <label>Analit hacmi<output id="oVa"></output><input type="range" id="sVa" min="10" max="50" step="1"></label>
+   <label><span id="lCt">Titrant (NaOH) derişimi</span><output id="oCt"></output><input type="range" id="sCt" min="-2" max="0" step="0.01"></label>
+   <label>Musluk akışı<output id="oR"></output><input type="range" id="sR" min="-1.5" max="0.5" step="0.05"></label>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub">Türlerin derişimi (log), pH'a göre. Dikey çizgi: erlenin şu anki pH'ı</p><div class="fig" id="fS"><canvas id="cS"></canvas></div></div>
+ <div><p class="sub">Eğimin büyüklüğü dpH/dV: tepeler eşdeğerlik noktalarıdır</p><div class="fig" id="fD"><canvas id="cD"></canvas></div></div>
+ <div><p class="sub">Tampon kapasitesi β: pH'ı bir birim değiştirmek için gereken güçlü baz (mol/L)</p><div class="fig" id="fQ"><canvas id="cQ"></canvas></div></div>
+</div></section>
+
+<section class="band alt" id="tampon"><div class="wrap">
+ <h2>Tampon: pH nasıl korunur?</h2>
+ <div class="ph">
+  <div>
+   <div class="fig" id="fB"><canvas id="cB" aria-label="Saf su ve tampon çözeltiye güçlü asit ya da baz eklendikçe pH'ın değişimi"></canvas></div>
+   <div class="chips" id="bsys" role="group" aria-label="Tampon sistemi" style="margin-top:10px"></div>
+  </div>
+  <div>
+   <p>Zayıf bir asit ile kendi tuzunun (eşlenik bazının) karışımı, eklenen asidi ve bazı “yutar”: eklenen H⁺ iyonlarını baz, OH⁻ iyonlarını asit tüketir. Saf suya 0,01 M asit eklemek pH'ı 7'den 2'ye düşürür; aynı asit 0,2 M'lık asetat tamponunda pH'ı yalnızca 0,09 değiştirir.</p>
+   <div class="ctl">
+    <label>Tampon derişimi (asit + baz)<output id="oBc"></output><input type="range" id="sBc" min="-3" max="0" step="0.01"></label>
+    <label>Oran [baz] / [asit]<output id="oBr"></output><input type="range" id="sBr" min="-2" max="2" step="0.01"></label>
+    <label>Eklenen güçlü asit (−) ya da baz (+)<output id="oBx"></output><input type="range" id="sBx" min="-0.1" max="0.1" step="0.001"></label>
+   </div>
+   <div class="read" style="margin-top:12px">
+    <div><span>pH (tampon)</span><strong id="b1">–</strong></div>
+    <div><span>pH (saf su)</span><strong id="b2">–</strong></div>
+    <div><span>Henderson–Hasselbalch</span><strong id="b3">–</strong></div>
+    <div><span>Tampon kapasitesi β</span><strong id="b4">–</strong></div>
+   </div>
+   <h3>Kanın bikarbonat tamponu</h3>
+   <p class="sub">Akciğerler CO₂'yi, böbrekler bikarbonatı ayarlar. pH = 6,1 + log([HCO₃⁻] / (0,03 · PCO₂))</p>
+   <div class="ctl">
+    <label>Bikarbonat [HCO₃⁻]<output id="oH"></output><input type="range" id="sH" min="10" max="40" step="0.5"></label>
+    <label>Kandaki CO₂ basıncı PCO₂<output id="oPc"></output><input type="range" id="sPc" min="20" max="80" step="1"></label>
+   </div>
+   <div class="fig" id="fK"><canvas id="cK" aria-label="Kan pH'ının normal aralıkla karşılaştırıldığı ölçek"></canvas></div>
+   <p id="kS" style="font:14px/1.45 Inter,sans-serif;color:var(--mute);margin:6px 0 0">–</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="secim"><div class="wrap">
+ <h2>Hangi indikatör, hangi titrasyona?</h2>
+ <p>İndikatör, renginin değiştiği aralık eşdeğerlik noktasındaki dik sıçramanın içinde kalıyorsa doğru sonucu verir. Aşağıdaki tablo her analit için sıçramayı (eşdeğerlik hacminin ±%0,5'i arasında pH) hesaplar ve uygun indikatörleri seçer (0,1 M analit, 25 mL, 0,1 M titrant).</p>
+ <div class="scroll"><table><thead><tr><th>Analit</th><th>Titrant</th><th style="text-align:right">pKa</th><th style="text-align:right">Eşdeğerlik pH</th><th style="text-align:right">Sıçrama (pH)</th><th>Uygun indikatörler</th></tr></thead><tbody id="tbody"></tbody></table></div>
+</div></section>
+
+<section class="band alt" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: proton alışverişi</h2>
+  <h3>pH ve su</h3>
+  <p>Bir asit çözeltiye H⁺ (aslında H₃O⁺) verir, bir baz onu alır. pH, H⁺ derişiminin eksi logaritmasıdır; bir birimlik değişim on kat demektir. Su kendi kendine az miktarda ayrışır; 25 °C'de [H⁺][OH⁻] = 10⁻¹⁴ olduğu için nötr su pH 7'dedir.</p>
+  <div class="eq">pH = −log [H⁺],   K<sub>w</sub> = [H⁺][OH⁻] = 10<sup>−14,0</sup> (25 °C)</div>
+  <h3>Zayıf asitler ve pKa</h3>
+  <p>Güçlü asit (HCl) suda tamamen ayrışır; zayıf asit (sirkedeki asetik asit) yalnızca kısmen. Ne kadar ayrıştığını pKa söyler. pH = pKa olduğunda asidin yarısı ayrışmıştır: titrasyonda bu, eşdeğerliğin tam yarısındaki noktadır. pKa'yı ölçmenin en kolay yolu budur.</p>
+  <div class="eq">pH = pK<sub>a</sub> + log ([A⁻] / [HA])   (Henderson–Hasselbalch)</div>
+  <h3>Eşdeğerlik noktası</h3>
+  <p>Eklenen bazın mol sayısı asidinkine eşit olduğunda eşdeğerlik noktasına gelinir: C<sub>a</sub>V<sub>a</sub> = C<sub>b</sub>V<sub>b</sub>. Güçlü asitte bu nokta pH 7'dedir; zayıf asitte eşlenik baz ortamı bazik yapar (asetik asitte yaklaşık 8,7), zayıf bazda asidik. Çok protonlu asitlerin (fosforik, sitrik) her protonu için ayrı bir eşdeğerlik vardır; pKa'ları birbirine yakınsa sıçramalar birleşir.</p>
+ </div>
+ <div>
+  <h3>İndikatörler</h3>
+  <p>İndikatör kendisi zayıf bir asittir; asit ve baz biçimlerinin rengi farklıdır. Göz, iki biçimin oranı yaklaşık on katı geçince rengi değişmiş görür; bu yüzden geçiş aralığı yaklaşık pK<sub>In</sub> ± 1'dir. Fenolftalein 8,2–10,0 arasında renksizden pembeye, metil oranj 3,1–4,4 arasında kırmızıdan sarıya döner.</p>
+  <h3>Tampon kapasitesi</h3>
+  <div class="eq">β = dC<sub>baz</sub> / dpH ≈ 2,303 ( [H⁺] + [OH⁻] + C [HA][A⁻] / ([HA] + [A⁻])² )</div>
+  <p>Tampon en güçlü olduğu yerde, pH = pKa'da, β = 2,303 C / 4 olur. Titrasyon eğrisinin yatay kısmı tamponun çalıştığı bölgedir; dik kısım tamponun tükendiği yerdir.</p>
+  <h3>Gerçek dünyada</h3>
+  <p>Kanın pH'ı 7,35–7,45 aralığında tutulur; başlıca tamponu bikarbonattır. Toprak pH'ı hangi bitkinin yetişeceğini belirler: Karadeniz'in yağışlı bölgelerinde topraklar asidik (çay pH 4,5–5,5 sever), İç Anadolu'nun kireçli toprakları baziktir. Gıda ve ilaç sanayinde asitlik, su arıtmada alkalinite titrasyonla ölçülür. Sirkedeki asetik asit oranını evde bir şırınga, karbonat ve kırmızı lahana suyuyla bile kabaca ölçebilirsin.</p>
+ </div>
+</div></section>
+
+<section class="band" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>pH hesabı:</b> her eklemede çözeltinin bütün türleri için kesin yük denkliği kurulur: [H⁺] − K<sub>w</sub>/[H⁺] + [Na⁺] − [Cl⁻] + C Σ αᵢ zᵢ = 0. Burada αᵢ, asidin i protonunu vermiş biçiminin oranıdır (pKa'lardan). Denklem pH'ta ikiye bölmeyle 10⁻¹² hassasiyetle çözülür; yaklaşık formül kullanılmaz. Seyrelme (toplam hacmin artması) hesaba katılır.</p>
+   <p><b>İndikatör rengi:</b> baz biçiminin oranı, tablolardaki geçiş aralığının uçlarında %10 ve %90 olacak biçimde lojistik bir eğriyle hesaplanır; renk iki biçimin renklerinin karışımıdır. “Dönüm noktası” rengin yarı yarıya değiştiği andır.</p>
+  </div>
+  <div>
+   <p><b>Sınırlar:</b> aktivite katsayıları 1 alındı (ideal çözelti); derişik çözeltilerde gerçek pH biraz farklıdır. Sıcaklık 25 °C, pKa'ların sıcaklıkla değişimi yok. Karbonat sisteminde CO₂'nin havaya kaçışı yok sayıldı (kapalı kap). İndikatörün kendi asitliği ihmal edildi. Kan hesabı, Henderson–Hasselbalch'ın klinikte kullanılan açık sistem biçimidir.</p>
+   <p><b>Kaynaklar:</b> pKa değerleri CRC Handbook of Chemistry and Physics (84. baskı, LibreTexts tablosu aracılığıyla): asetik 4,756; formik 3,75; HF 3,17; fosforik 2,15 / 7,20 / 12,32; sitrik 3,13 / 4,76 / 6,40; karbonik 6,35 / 10,33. Amonyum 9,25 (yaygın değer, birincil kaynaktan kontrol edilmedi). pK<sub>w</sub> = 13,995: IAPWS R11-24. İndikatör aralıkları ders kitabı tablolarından (kaynaklar arasında ±0,2 fark olabilir). Kan pH aralığı ve 6,1 / 0,03 sabitleri: klinik fizyoloji kaynakları.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin.</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+</div></section>
+
+<section class="band alt" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. Asetik asidi fenolftaleinle titre et, sonra aynısını metil oranjla yap. Hangisinde hata büyük?</summary><p>Fenolftaleinin rengi pH 9 civarında, asetik asidin eşdeğerlik pH'ının (yaklaşık 8,7) hemen üstünde döner; hata yalnızca %0,02 kadardır. Metil oranj ise pH 3,7 civarında, asidin onda biri bile nötrleşmeden renk değiştirir: dönüm noktası 2,2 mL'de gelir, hata yaklaşık −%91'dir.</p></details>
+  <details><summary>2. HCl'yi 0,1 M yerine 0,001 M yap. Eşdeğerlikteki sıçrama nasıl değişiyor?</summary><p>Sıçrama küçülür: eşdeğerliğin ±%0,5'i içinde pH 0,1 M'da 3,6'dan 10,4'e, 0,001 M'da yalnızca 5,6'dan 8,4'e çıkar. Seyreltik çözeltilerde indikatör seçimi daha kritik olur; bromtimol mavisi hâlâ uygun, metil oranj ve fenolftalein değil.</p></details>
+  <details><summary>3. Fosforik asitte kaç sıçrama görüyorsun? Neden üç protonun hepsi görünmüyor?</summary><p>İki sıçrama görünür (yaklaşık pH 4,7 ve 9,7). Üçüncü pKa 12,32'dir; bu kadar bazik ortamda suyun kendisi de tampon gibi davranır ve PO₄³⁻ oluşumu belirgin bir sıçrama üretmez.</p></details>
+  <details><summary>4. Tampon bölümünde oranı 1'de tut, sonra 0,01'e indir. Aynı asit eklemesinde pH değişimi ne oluyor?</summary><p>Oran 1'de (pH = pKa) tampon kapasitesi en büyüktür. Oran 0,01'de neredeyse hiç baz biçimi kalmadığı için eklenen asidi tüketecek tür yoktur ve pH çok daha hızlı düşer.</p></details>
+  <details><summary>5. Kan bölümünde PCO₂'yi 60 mmHg'ya çıkar (nefes yetersizliği). pH ne oluyor? Böbrekler bunu nasıl dengeler?</summary><p>pH yaklaşık 7,22'ye düşer: solunum asidozu. Böbrekler günler içinde bikarbonatı artırır; [HCO₃⁻]'i 36 mM'a çıkarırsan pH yeniden 7,40'a yaklaşır. Buna metabolik telafi denir.</p></details>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="/bilim-lab/03/"><b>Bilim Lab 03 · Tepkime hızı ve denge</b><small>Le Chatelier ilkesi: asit ayrışması da bir dengedir.</small></a>
+  <a href="/orbital/"><b>Atom ve Molekül Orbital Simülatörü</b><small>Asitliği belirleyen bağ polaritesi ve elektron dağılımı.</small></a>
+  <span class="soon"><b>Elektrokimya</b><small>Bilim Lab 27 · pil ve elektrotlar; pH metreler de bir elektrottur, yakında</small></span>
+  <span class="soon"><b>Enzim kinetiği</b><small>Bilim Lab 44 · enzimler belirli bir pH'ta en iyi çalışır, yakında</small></span>
+  <span class="soon"><b>Damlataş ve sarkıt büyümesi</b><small>Bilim Lab 84 · CO₂ ve karbonat dengesiyle büyüyen sarkıtlar, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 14 / Kimya. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="/bilim-lab/" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE-START*/
+// ---------- Bilim Lab 14 · Asit–baz titrasyonu: çekirdek ----------
+// Analit: toplam derişimi C olan bir asit–baz sistemi (pKa listesi, tam protonlu biçimin yükü z0) + güçlü iyonlar.
+// Titrant: NaOH (Na⁺) ya da HCl (Cl⁻). Yük denkliği h − Kw/h + [Na⁺] − [Cl⁻] + C Σ αᵢ (z0 − i) = 0, ikiye bölme ile çözülür.
+const AN={
+ hcl:{n:'Hidroklorik asit (HCl)',pk:[],z0:0,strong:{cl:1},tit:'baz',np:1},
+ asetik:{n:'Asetik asit (sirke)',pk:[4.756],z0:0,tit:'baz',np:1},
+ formik:{n:'Formik asit',pk:[3.75],z0:0,tit:'baz',np:1},
+ hf:{n:'Hidroflorik asit',pk:[3.17],z0:0,tit:'baz',np:1},
+ fosforik:{n:'Fosforik asit',pk:[2.15,7.20,12.32],z0:0,tit:'baz',np:3},
+ sitrik:{n:'Sitrik asit (limon)',pk:[3.13,4.76,6.40],z0:0,tit:'baz',np:3},
+ naoh:{n:'Sodyum hidroksit (NaOH)',pk:[],z0:0,strong:{na:1},tit:'asit',np:1},
+ amonyak:{n:'Amonyak',pk:[9.25],z0:1,start:1,tit:'asit',np:1},
+ karbonat:{n:'Sodyum karbonat (soda)',pk:[6.35,10.33],z0:0,start:2,strong:{na:2},tit:'asit',np:2}};
+function alphas(pk,h){const n=pk.length,t=[1];let p=1;for(let i=0;i<n;i++){p*=10**(-pk[i])/h;t.push(p);}const s=t.reduce((a,b)=>a+b,0);return t.map(v=>v/s);}
+// karışım: {C, sp:{pk,z0}, na, cl, kw}
+function chargeF(pH,m){const h=10**(-pH);let q=h-m.kw/h+m.na-m.cl;if(m.C>0&&m.pk.length){const a=alphas(m.pk,h);for(let i=0;i<a.length;i++)q+=m.C*a[i]*(m.z0-i);}return q;}
+function solvePH(m){let lo=-3,hi=17;for(let it=0;it<80;it++){const mid=(lo+hi)/2;if(chargeF(mid,m)>0)lo=mid;else hi=mid;}return(lo+hi)/2;}
+// titrasyon noktası: Va (mL) analit, Ca; Vt (mL) titrant Ct
+function mix(key,Ca,Va,Ct,Vt,pKw){const A=AN[key],V=Va+Vt,f=Va/V,g=Vt/V;const m={C:A.pk.length?Ca*f:0,pk:A.pk,z0:A.z0,na:0,cl:0,kw:10**(-(pKw??13.995))};
+ if(A.strong){if(A.strong.cl)m.cl+=A.strong.cl*Ca*f;if(A.strong.na)m.na+=A.strong.na*Ca*f;}
+ if(A.tit==='baz')m.na+=Ct*g;else m.cl+=Ct*g;return m;}
+function pHat(key,Ca,Va,Ct,Vt,pKw){return solvePH(mix(key,Ca,Va,Ct,Vt,pKw));}
+// eşdeğerlik hacimleri: her proton (ya da baz için her alınan proton) için
+function eqVols(key,Ca,Va,Ct){const A=AN[key],o=[];for(let i=1;i<=A.np;i++)o.push(i*Ca*Va/Ct);return o;}
+// tampon kapasitesi β = dCb/dpH (sayısal türev, mol/L)
+function buffer(m,pH){const d=1e-4;const f=x=>{const h=10**(-x);let q=h-m.kw/h;if(m.C>0&&m.pk.length){const a=alphas(m.pk,h);for(let i=0;i<a.length;i++)q+=m.C*a[i]*(m.z0-i);}return -q;};return(f(pH+d)-f(pH-d))/(2*d);}
+// indikatörler: geçiş aralığı ve renkler (asit → baz)
+const IND={fenol:{n:'Fenolftalein',lo:8.2,hi:10.0,ca:[255,255,255,0],cb:[214,40,140,1]},metiloranj:{n:'Metil oranj',lo:3.1,hi:4.4,ca:[214,48,39,1],cb:[245,190,40,1]},
+ metilkirmizi:{n:'Metil kırmızısı',lo:4.4,hi:6.2,ca:[214,40,60,1],cb:[245,200,40,1]},bromkrezol:{n:'Bromkrezol yeşili',lo:3.8,hi:5.4,ca:[235,200,40,1],cb:[40,90,190,1]},
+ bromtimol:{n:'Bromtimol mavisi',lo:6.0,hi:7.6,ca:[230,200,40,1],cb:[30,90,200,1]},timol:{n:'Timol mavisi (baz aralığı)',lo:8.0,hi:9.6,ca:[235,200,40,1],cb:[40,80,200,1]},yok:{n:'İndikatör yok',lo:NaN,hi:NaN}};
+// baz biçiminin oranı: geçiş aralığı ≈ pKin ± 1 olacak biçimde lojistik (aralık uçlarında %10 ve %90)
+function indFrac(k,pH){const I=IND[k];if(!(I.lo<I.hi))return 0;const mid=(I.lo+I.hi)/2,s=(I.hi-I.lo)/(2*Math.log10(9));return 1/(1+10**((mid-pH)/s));}
+// kan: Henderson–Hasselbalch, CO2 çözünürlüğü 0,03 mmol/L/mmHg, pKa' 6,1
+const bloodPH=(hco3,pco2)=>6.1+Math.log10(hco3/(0.03*pco2));
+function hhPH(pKa,base,acid){return pKa+Math.log10(base/acid);}
+// tampon testi: kapalı sistem, toplam derişim Ct, oran r=[A⁻]/[HA], eklenen güçlü asit x (mol/L)
+function bufferMix(pKa,Ctot,r,xAcid,pKw){const fb=r/(1+r);return solvePH({C:Ctot,pk:[pKa],z0:0,na:Ctot*fb,cl:xAcid,kw:10**(-(pKw??13.995))});}
+function curve(key,Ca,Va,Ct,Vmax,n,pKw){const V=[],P=[];for(let i=0;i<=n;i++){const v=Vmax*i/n;V.push(v);P.push(pHat(key,Ca,Va,Ct,v,pKw));}return{V,P};}
+// ===== testler =====
+async function runTests(cb){const rows=[];const push=r=>{rows.push(r);cb&&cb(rows.slice());};const f=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
+ push(['Güçlü asit başlangıcı','25 mL 0,1 M HCl','pH',f(pHat('hcl',0.1,25,0.1,0),3),'1,000']);
+ push(['Güçlü–güçlü eşdeğerlik','25,00 mL 0,1 M NaOH','pH',f(pHat('hcl',0.1,25,0.1,25),3),'6,997 (pKw / 2)']);
+ push(['Aşırı baz','50 mL NaOH eklenince','pH',f(pHat('hcl',0.1,25,0.1,50),3),f(13.995+Math.log10(0.1*25/75),3)]);
+ const a0=pHat('asetik',0.1,25,0.1,0);push(['Zayıf asit','0,1 M asetik asit','pH',f(a0,3),'2,88 (½(pKa − log C))']);
+ push(['Yarı eşdeğerlik','12,5 mL NaOH','pH − pKa',f(pHat('asetik',0.1,25,0.1,12.5)-4.756,4),'≈ 0 (Henderson–Hasselbalch)']);
+ push(['Zayıf asit eşdeğerliği','0,05 M asetat','pH',f(pHat('asetik',0.1,25,0.1,25),3),'8,73 (pKw/2 + ½(pKa + log C))']);
+ {const c=curve('asetik',0.1,25,0.1,50,5000);let bi=0,bd=0;for(let i=1;i<c.V.length;i++){const d=(c.P[i]-c.P[i-1])/(c.V[i]-c.V[i-1]);if(d>bd){bd=d;bi=i;}}push(['Dönüm noktası','dpH/dV en büyük','V (mL)',f((c.V[bi]+c.V[bi-1])/2,3),'25,000']);}
+ {const c=curve('fosforik',0.1,25,0.1,80,4000);const pk=[];for(let i=2;i<c.V.length-1;i++){const d0=c.P[i-1]-c.P[i-2],d1=c.P[i]-c.P[i-1],d2=c.P[i+1]-c.P[i];if(d1>d0&&d1>=d2&&d1>0.004)pk.push(c.V[i]);}
+  push(['Fosforik asit','0,1 M, 80 mL NaOH','görülen dönüm noktaları',pk.map(v=>f(v,1)).join(' ve ')+' mL','25 ve 50 (üçüncüsü görünmez: pKa₃ = 12,32)']);
+  push(['Fosforik asit','37,5 mL (2. yarı eşdeğerlik)','pH',f(pHat('fosforik',0.1,25,0.1,37.5),3),'≈ 7,20 (pKa₂)']);}
+ push(['Zayıf baz eşdeğerliği','0,1 M NH₃ + 0,1 M HCl','pH',f(pHat('amonyak',0.1,25,0.1,25),3),'5,28 (½(pKa − log C))']);
+ {const m={C:0.1,pk:[4.756],z0:0,na:0,cl:0,kw:1e-14};const b=buffer(m,4.756);push(['Tampon kapasitesi','0,1 M, pH = pKa','β (mol/L)',f(b,4),'0,0576 (2,303 C / 4)']);}
+ {const m=mix('fosforik',0.1,25,0.1,31);const p=solvePH(m);push(['Yük denkliği artığı','fosforik, 31 mL','|Σ yük| (mol/L)',Math.abs(chargeF(p,m)).toExponential(1).replace('.',','),'< 10⁻¹²']);}
+ {const w=bufferMix(4.756,0.2,1,0.01)-bufferMix(4.756,0.2,1,0),p=solvePH({C:0,pk:[],z0:0,na:0,cl:0.01,kw:10**-13.995});push(['Tampon etkisi','0,01 M HCl ekle','ΔpH: tampon / saf su',f(w,3)+' / '+f(p-6.998,2),'≈ 0 / −5,00']);}
+ push(['Kan pH','HCO₃⁻ 24 mM, PCO₂ 40 mmHg','pH',f(bloodPH(24,40),3),'7,40 (normal: 7,35–7,45)']);
+ return rows;}
+if(typeof module!=='undefined')module.exports={AN,alphas,chargeF,solvePH,mix,pHat,eqVols,buffer,IND,indFrac,bloodPH,hhPH,bufferMix,curve,runTests};
+
+const $=id=>document.getElementById(id);
+const STATIC={"rows":[["Güçlü asit başlangıcı","25 mL 0,1 M HCl","pH","1,000","1,000"],["Güçlü–güçlü eşdeğerlik","25,00 mL 0,1 M NaOH","pH","6,997","6,997 (pKw / 2)"],["Aşırı baz","50 mL NaOH eklenince","pH","12,518","12,518"],["Zayıf asit","0,1 M asetik asit","pH","2,881","2,88 (½(pKa − log C))"],["Yarı eşdeğerlik","12,5 mL NaOH","pH − pKa","0,0005","≈ 0 (Henderson–Hasselbalch)"],["Zayıf asit eşdeğerliği","0,05 M asetat","pH","8,725","8,73 (pKw/2 + ½(pKa + log C))"],["Dönüm noktası","dpH/dV en büyük","V (mL)","24,995","25,000"],["Fosforik asit","0,1 M, 80 mL NaOH","görülen dönüm noktaları","25,0 ve 50,0 mL","25 ve 50 (üçüncüsü görünmez: pKa₃ = 12,32)"],["Fosforik asit","37,5 mL (2. yarı eşdeğerlik)","pH","7,200","≈ 7,20 (pKa₂)"],["Zayıf baz eşdeğerliği","0,1 M NH₃ + 0,1 M HCl","pH","5,275","5,28 (½(pKa − log C))"],["Tampon kapasitesi","0,1 M, pH = pKa","β (mol/L)","0,0576","0,0576 (2,303 C / 4)"],["Yük denkliği artığı","fosforik, 31 mL","|Σ yük| (mol/L)","1,2e-17","< 10⁻¹²"],["Tampon etkisi","0,01 M HCl ekle","ΔpH: tampon / saf su","−0,087 / −5,00","≈ 0 / −5,00"],["Kan pH","HCO₃⁻ 24 mM, PCO₂ 40 mmHg","pH","7,401","7,40 (normal: 7,35–7,45)"]]};
+const tr=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
+function sig(v,n){if(!v)return'0';const p=Math.floor(Math.log10(Math.abs(v)));return tr(v,Math.max(0,Math.min(6,n-1-p)));}
+const SP={hcl:[],asetik:['CH₃COOH','CH₃COO⁻'],formik:['HCOOH','HCOO⁻'],hf:['HF','F⁻'],fosforik:['H₃PO₄','H₂PO₄⁻','HPO₄²⁻','PO₄³⁻'],sitrik:['H₃Sit','H₂Sit⁻','HSit²⁻','Sit³⁻'],naoh:[],amonyak:['NH₄⁺','NH₃'],karbonat:['H₂CO₃','HCO₃⁻','CO₃²⁻']};
+let S={an:'asetik',lCa:-1,Va:25,lCt:-1,ind:'fenol',V:0,run:false,lr:-0.5,stop:true,thc:false,ep:null,bs:'asetat',lBc:Math.log10(0.2),lBr:0,Bx:-0.01,H:24,Pc:40};
+let col={},dl=null,PTS=[],TH=null;const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','panel','lA','lB','lC','lD'])col[k]=rs('--'+k);el.remove();}
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);g.font='12px Inter,sans-serif';return[g,r.width,r.height];}
+const rgbA=(c,a)=>c.replace(/^rgb\(([^)]+)\)$/,'rgba($1,'+a+')');
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='top';g.fillText(yl,l+4,t-12<0?0:t-12);}
+const Ca=()=>10**S.lCa,Ct=()=>10**S.lCt;
+const pH=v=>pHat(S.an,Ca(),S.Va,Ct(),v);
+const EQ=()=>eqVols(S.an,Ca(),S.Va,Ct());
+function vmax(){const e=EQ(),last=AN[S.an].np>=3&&AN[S.an].pk[2]>11?e[1]:e[e.length-1];return Math.min(200,Math.max(10,Math.ceil(last*1.6/5)*5));}
+function theory(){const vm=vmax(),n=800;TH=curve(S.an,Ca(),S.Va,Ct(),vm,n);TH.vm=vm;TH.D=TH.P.map((p,i)=>i?(p-TH.P[i-1])/(TH.V[i]-TH.V[i-1]):0);TH.D[0]=TH.D[1];
+ TH.B=TH.V.map((v,i)=>{const m=mix(S.an,Ca(),S.Va,Ct(),v);return buffer(m,TH.P[i]);});}
+function indColor(p){const I=IND[S.ind];if(!(I.lo<I.hi))return[220,235,245,0.35];const f=indFrac(S.ind,p);const c=I.ca.map((v,i)=>v+(I.cb[i]-v)*f);c[3]=Math.max(0.18,c[3]);return c;}
+function reset(){S.V=0;S.ep=null;S.run=false;PTS=[[0,pH(0)]];theory();}
+function add(dv){const vm=TH.vm;if(S.V>=vm){S.run=false;return;}const f0=indFrac(S.ind,pH(S.V));const n=Math.max(1,Math.ceil(dv/0.02));for(let i=0;i<n;i++){S.V=Math.min(vm,S.V+dv/n);const p=pH(S.V);PTS.push([S.V,p]);
+  if(!S.ep&&IND[S.ind].lo<IND[S.ind].hi){const f=indFrac(S.ind,p);if((f0<0.5)!==(f<0.5)){S.ep=S.V;if(S.stop)S.run=false;break;}}}}
+// ---------- ana çizim ----------
+let drops=[];
+function drawMain(){const[g,W,H]=fitc($('cv')),narrow=W<560,p=pH(S.V);
+ // düzenek
+ const aw=narrow?W:Math.min(230,W*0.28),ah=narrow?H*0.42:H;const bx=aw*0.5,bt=18,bh=ah*0.48,bw=16;
+ g.strokeStyle=col.mute;g.lineWidth=1.5;g.strokeRect(bx-bw/2,bt,bw,bh);const fillF=Math.max(0,1-S.V/Math.max(50,TH.vm));g.fillStyle=rgbA(col.lC,0.35);g.fillRect(bx-bw/2+1,bt+bh*(1-fillF),bw-2,bh*fillF);
+ g.fillStyle=col.mute;g.font='10px Inter,sans-serif';g.textAlign='right';g.textBaseline='middle';for(let k=0;k<=5;k++){const y=bt+bh*k/5;g.beginPath();g.moveTo(bx-bw/2,y);g.lineTo(bx-bw/2+5,y);g.stroke();}
+ g.textAlign='left';g.fillText('büret',bx+bw/2+6,bt+8);
+ g.fillStyle=S.run?col.acc:col.mute;g.fillRect(bx-12,bt+bh+2,24,6);g.strokeStyle=col.mute;g.beginPath();g.moveTo(bx,bt+bh+8);g.lineTo(bx,bt+bh+22);g.stroke();
+ // erlen
+ const fy=bt+bh+40,fb=ah-14,fw=Math.min(aw*0.8,(fb-fy)*1.1),nk=fw*0.18;const lvl=Math.min(0.85,0.3+0.5*(S.Va+S.V)/(S.Va+TH.vm));
+ const path=()=>{g.beginPath();g.moveTo(bx-nk/2,fy);g.lineTo(bx-nk/2,fy+(fb-fy)*0.25);g.lineTo(bx-fw/2,fb);g.lineTo(bx+fw/2,fb);g.lineTo(bx+nk/2,fy+(fb-fy)*0.25);g.lineTo(bx+nk/2,fy);};
+ g.save();path();g.clip();const c=indColor(p),wt=[200,222,238],mx=c.map((v,i)=>i<3?wt[i]+(v-wt[i])*Math.min(1,c[3]*1.15):0);g.fillStyle=`rgba(${mx[0]|0},${mx[1]|0},${mx[2]|0},0.85)`;const ly=fb-(fb-fy)*lvl;g.fillRect(bx-fw,ly,2*fw,fb-ly);g.restore();
+ path();g.strokeStyle=col.ink;g.lineWidth=2;g.stroke();
+ const now=performance.now();drops=drops.filter(d=>now-d<400);g.fillStyle=rgbA(col.lC,0.8);for(const d of drops){const u=(now-d)/400;g.beginPath();g.arc(bx,bt+bh+22+u*(ly-(bt+bh+22)),2.5,0,2*Math.PI);g.fill();}
+ g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';g.fillText(IND[S.ind].n,bx,fb+2);
+ // eğri
+ const l=narrow?40:aw+50,r=W-14,t=narrow?ah+26:26,b=H-28,vm=TH.vm,X=v=>l+(r-l)*v/vm,Y=v=>b-(b-t)*v/14;
+ const xt=[],st=vm>100?20:vm>40?10:5;for(let v=0;v<=vm;v+=st)xt.push([X(v),v+'']);const yt=[];for(let v=0;v<=14;v+=2)yt.push([Y(v),v+'']);
+ const I=IND[S.ind];if(I.lo<I.hi){const ca=I.ca,cb=I.cb,gr=g.createLinearGradient(0,Y(I.lo),0,Y(I.hi));gr.addColorStop(0,`rgba(${ca[0]},${ca[1]},${ca[2]},${ca[3]?0.25:0.06})`);gr.addColorStop(1,`rgba(${cb[0]},${cb[1]},${cb[2]},0.25)`);g.fillStyle=gr;g.fillRect(l,Y(I.hi),r-l,Y(I.lo)-Y(I.hi));
+  g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText('renk değişim aralığı',r-4,Y(I.hi)-2);}
+ axes(g,l,r,t,b,xt,yt,'eklenen '+(AN[S.an].tit==='baz'?'NaOH':'HCl')+' (mL) →','↑ pH');
+ const E=EQ();g.setLineDash([4,4]);g.strokeStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';
+ E.forEach((e,i)=>{if(e>vm)return;g.beginPath();g.moveTo(X(e),t);g.lineTo(X(e),b);g.stroke();g.fillStyle=col.mute;g.fillText(E.length>1?(i+1)+'. eşd.':'eşdeğerlik',X(e)+4,t+2);});g.setLineDash([]);
+ // yarı eşdeğerlik: pH = pKa
+ const A=AN[S.an];if(A.pk.length&&A.tit==='baz'){g.fillStyle=col.mute;A.pk.forEach((pk,i)=>{const vh=(i+0.5)*E[0];if(vh>vm||pk>12)return;g.beginPath();g.arc(X(vh),Y(pK(vh)),3.5,0,2*Math.PI);g.stroke();g.fillText('pKa'+(A.pk.length>1?'₁₂₃'[i]:'')+' = '+tr(pk,2),X(vh)+6,Y(pK(vh))+4);});}
+ if(A.pk.length&&A.tit==='asit'){A.pk.slice().reverse().forEach((pk,i)=>{const vh=(i+0.5)*E[0];if(vh>vm)return;g.fillStyle=col.mute;g.beginPath();g.arc(X(vh),Y(pK(vh)),3.5,0,2*Math.PI);g.stroke();g.fillText('pKa = '+tr(pk,2),X(vh)+6,Y(pK(vh))+4);});}
+ if(S.thc){g.strokeStyle=rgbA(col.mute,0.8);g.lineWidth=1.2;g.setLineDash([2,3]);g.beginPath();TH.V.forEach((v,i)=>i?g.lineTo(X(v),Y(TH.P[i])):g.moveTo(X(v),Y(TH.P[i])));g.stroke();g.setLineDash([]);}
+ g.strokeStyle=col.acc;g.lineWidth=2.5;g.beginPath();PTS.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1])));g.stroke();
+ g.fillStyle=col.ink;g.beginPath();g.arc(X(S.V),Y(p),5,0,2*Math.PI);g.fill();
+ if(S.ep!=null){g.strokeStyle=col.lA;g.lineWidth=2;g.beginPath();g.arc(X(S.ep),Y(pH(S.ep)),8,0,2*Math.PI);g.stroke();g.fillStyle=col.lA;g.textAlign='left';g.textBaseline='bottom';g.fillText('renk değişti',X(S.ep)+10,Y(pH(S.ep))-4);}}
+const pK=v=>pH(v);
+// ---------- grafikler ----------
+function drawS(){const[g,W,H]=fitc($('cS')),l=40,r=W-10,t=18,b=H-24,X=v=>l+(r-l)*v/14,Y=v=>b-(b-t)*(v+10)/10.4;const xt=[],yt=[];for(let v=0;v<=14;v+=2)xt.push([X(v),v+'']);for(let v=-10;v<=0;v+=2)yt.push([Y(v),v+'']);
+ axes(g,l,r,t,b,xt,yt,'pH →','↑ log derişim (mol/L)');const m=mix(S.an,Ca(),S.Va,Ct(),S.V),names=SP[S.an],cl=[col.lA,col.lB,col.lC,col.lD];
+ g.save();g.beginPath();g.rect(l,t,r-l,b-t);g.clip();
+ const line=(f,c,w,dash)=>{g.strokeStyle=c;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();for(let i=0;i<=280;i++){const x=14*i/280,y=f(x);i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y));}g.stroke();g.setLineDash([]);};
+ line(x=>-x,col.mute,1.2,[4,3]);line(x=>x-13.995,col.mute,1.2,[4,3]);
+ if(m.C>0)names.forEach((n,i)=>line(x=>Math.log10(Math.max(1e-30,m.C*alphas(m.pk,10**-x)[i])),cl[i%4],2.2));g.restore();
+ g.font='11px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';g.fillStyle=col.mute;g.fillText('H⁺',X(0.4),Y(-0.4)+2);g.textAlign='right';g.fillText('OH⁻',X(13.6),Y(-0.4)+2);
+ names.forEach((n,i)=>{g.fillStyle=cl[i%4];g.textAlign='left';g.fillText(n,l+6+i*Math.min(70,(r-l)/names.length),b-16);});
+ const p=pH(S.V);g.strokeStyle=col.ink;g.lineWidth=1.5;g.beginPath();g.moveTo(X(p),t);g.lineTo(X(p),b);g.stroke();}
+function drawD(){const[g,W,H]=fitc($('cD')),l=46,r=W-10,t=18,b=H-24,vm=TH.vm;let mx=Math.max(...TH.D.slice(5));const Ym=Math.log10(Math.max(mx,0.1))+0.2,X=v=>l+(r-l)*v/vm,Y=v=>b-(b-t)*(v+2)/(Ym+2);
+ const xt=[],st=vm>100?20:vm>40?10:5;for(let v=0;v<=vm;v+=st)xt.push([X(v),v+'']);const yt=[];for(let v=-2;v<=Ym;v++)yt.push([Y(v),v<0?tr(10**v,-v):String(10**v)]);
+ axes(g,l,r,t,b,xt,yt,'eklenen hacim (mL) →','↑ |dpH/dV| (1/mL, log)');g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();TH.V.forEach((v,i)=>{const y=Y(Math.max(-2,Math.log10(Math.abs(TH.D[i])+1e-9)));i?g.lineTo(X(v),y):g.moveTo(X(v),y);});g.stroke();
+ g.strokeStyle=col.ink;g.lineWidth=1.5;g.beginPath();g.moveTo(X(S.V),t);g.lineTo(X(S.V),b);g.stroke();}
+function drawQ(){const[g,W,H]=fitc($('cQ')),l=46,r=W-10,t=18,b=H-24,vm=TH.vm;const mx=Math.max(...TH.B)*1.15,X=v=>l+(r-l)*v/vm,Y=v=>b-(b-t)*v/mx;
+ const xt=[],st=vm>100?20:vm>40?10:5;for(let v=0;v<=vm;v+=st)xt.push([X(v),v+'']);const ys=mx/4,yt=[];for(let k=0;k<=4;k++)yt.push([Y(k*ys),sig(k*ys,2)]);
+ axes(g,l,r,t,b,xt,yt,'eklenen hacim (mL) →','↑ β (mol/L)');g.fillStyle=rgbA(col.acc,0.15);g.beginPath();g.moveTo(X(0),Y(0));TH.V.forEach((v,i)=>g.lineTo(X(v),Y(TH.B[i])));g.lineTo(X(vm),Y(0));g.fill();
+ g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();TH.V.forEach((v,i)=>i?g.lineTo(X(v),Y(TH.B[i])):g.moveTo(X(v),Y(TH.B[i])));g.stroke();g.strokeStyle=col.ink;g.lineWidth=1.5;g.beginPath();g.moveTo(X(S.V),t);g.lineTo(X(S.V),b);g.stroke();}
+// ---------- tampon ----------
+const BS={asetat:{n:'Asetat (pKa 4,76)',pk:4.756},fosfat:{n:'Fosfat (pKa₂ 7,20)',pk:7.20},amonyum:{n:'Amonyum (pKa 9,25)',pk:9.25}};
+function drawB(){const[g,W,H]=fitc($('cB')),l=40,r=W-12,t=20,b=H-28,X=v=>l+(r-l)*(v+0.1)/0.2,Y=v=>b-(b-t)*v/14,pk=BS[S.bs].pk,C=10**S.lBc,R=10**S.lBr;
+ const xt=[];for(let v=-0.1;v<=0.1001;v+=0.05)xt.push([X(v),tr(v,2)]);const yt=[];for(let v=0;v<=14;v+=2)yt.push([Y(v),v+'']);axes(g,l,r,t,b,xt,yt,'eklenen asit (−) / baz (+), mol/L →','↑ pH');
+ const water=x=>solvePH({C:0,pk:[],z0:0,na:Math.max(0,x),cl:Math.max(0,-x),kw:10**-13.995}),buf=x=>{const fb=R/(1+R);return solvePH({C,pk:[pk],z0:0,na:C*fb+Math.max(0,x),cl:Math.max(0,-x),kw:10**-13.995});};
+ const line=(f,c,w,d)=>{g.strokeStyle=c;g.lineWidth=w;g.setLineDash(d||[]);g.beginPath();for(let i=0;i<=300;i++){const x=-0.1+0.2*i/300;i?g.lineTo(X(x),Y(f(x))):g.moveTo(X(x),Y(f(x)));}g.stroke();g.setLineDash([]);};
+ line(water,col.mute,2,[5,4]);line(buf,col.acc,2.6);const pb=buf(S.Bx),pw=water(S.Bx);
+ g.strokeStyle=col.ink;g.lineWidth=1;g.beginPath();g.moveTo(X(S.Bx),t);g.lineTo(X(S.Bx),b);g.stroke();for(const[pp,c]of[[pb,col.acc],[pw,col.mute]]){g.fillStyle=c;g.beginPath();g.arc(X(S.Bx),Y(pp),5,0,2*Math.PI);g.fill();}
+ g.font='12px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillStyle=col.acc;g.fillText('tampon',l+8,t+4);g.fillStyle=col.mute;g.fillText('saf su (kesikli)',l+8,t+20);
+ $('b1').textContent=tr(pb,2);$('b2').textContent=tr(pw,2);const fb=R/(1+R),ab=C*fb+S.Bx,aa=C*(1-fb)-S.Bx;$('b3').textContent=ab>0&&aa>0?tr(hhPH(pk,ab,aa),2):'tükendi';
+ $('b4').textContent=sig(buffer({C,pk:[pk],z0:0,na:0,cl:0,kw:10**-13.995},pb),2)+' M';
+ $('sBc').value=S.lBc;$('oBc').textContent=sig(C,2)+' M';$('sBr').value=S.lBr;$('oBr').textContent=sig(R,2);$('sBx').value=S.Bx;$('oBx').textContent=(S.Bx>0?'+':'')+tr(S.Bx,3)+' M';
+ for(const bt of $('bsys').children)bt.setAttribute('aria-pressed',bt.dataset.k===S.bs);}
+function drawK(){const[g,W,H]=fitc($('cK')),l=10,r=W-10,y=40,X=v=>l+(r-l)*(v-6.8)/1.0,p=bloodPH(S.H,S.Pc);
+ g.fillStyle=rgbA(col.acc,0.2);g.fillRect(X(7.35),y-12,X(7.45)-X(7.35),24);g.strokeStyle=col.rule;g.lineWidth=1;g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();
+ g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';for(let v=6.8;v<=7.801;v+=0.1){g.beginPath();g.moveTo(X(v),y-4);g.lineTo(X(v),y+4);g.stroke();g.fillText(tr(v,1),X(v),y+16);}
+ g.fillText('normal',X(7.4),y-28);g.textAlign='left';g.fillText('asidoz ←',l,y-28);g.textAlign='right';g.fillText('→ alkaloz',r,y-28);
+ const pc=Math.max(6.8,Math.min(7.8,p));g.fillStyle=col.ink;g.beginPath();g.arc(X(pc),y,7,0,2*Math.PI);g.fill();
+ $('oH').textContent=tr(S.H,1)+' mM';$('oPc').textContent=S.Pc+' mmHg';$('sH').value=S.H;$('sPc').value=S.Pc;
+ const dP=S.Pc>45?'solunum asidozu eğilimi (CO₂ birikiyor)':S.Pc<35?'solunum alkalozu eğilimi (hızlı soluma)':'',dH=S.H<22?'metabolik asidoz eğilimi (bikarbonat düşük)':S.H>26?'metabolik alkaloz eğilimi (bikarbonat yüksek)':'';
+ $('kS').textContent='pH = '+tr(p,2)+(p<7.35?' · asidoz':p>7.45?' · alkaloz':' · normal aralıkta')+([dP,dH].filter(Boolean).length?' · '+[dP,dH].filter(Boolean).join('; '):'')+'.';}
+$('bsys').innerHTML=Object.entries(BS).map(([k,b])=>`<button data-k="${k}">${b.n}</button>`).join('');
+$('bsys').onclick=e=>{const b=e.target.closest('button');if(b){S.bs=b.dataset.k;drawB();}};
+$('sBc').oninput=e=>{S.lBc=+e.target.value;drawB();};$('sBr').oninput=e=>{S.lBr=+e.target.value;drawB();};$('sBx').oninput=e=>{S.Bx=+e.target.value;drawB();};
+$('sH').oninput=e=>{S.H=+e.target.value;drawK();};$('sPc').oninput=e=>{S.Pc=+e.target.value;drawK();};
+// ---------- indikatör tablosu ----------
+$('tbody').innerHTML=Object.entries(AN).map(([k,A])=>{const e=eqVols(k,0.1,25,0.1),rows=[];const nE=A.np>=3&&A.pk[2]>11?2:A.np;for(let i=0;i<nE;i++){const v=e[i],p=pHat(k,0.1,25,0.1,v),lo=pHat(k,0.1,25,0.1,v*0.995),hi=pHat(k,0.1,25,0.1,v*1.005),a=Math.min(lo,hi),b=Math.max(lo,hi);
+  const ok=Object.entries(IND).filter(([ik,I])=>I.lo<I.hi&&(I.lo+I.hi)/2>a&&(I.lo+I.hi)/2<b).map(([ik,I])=>I.n.replace(' (baz aralığı)',''));
+  rows.push(`<tr><td>${i?'':A.n}${nE>1?' <small>('+(i+1)+'. eşd.)</small>':''}</td><td>${i?'':(A.tit==='baz'?'NaOH':'HCl')}</td><td class="n">${i?'':(A.pk.length?A.pk.map(x=>tr(x,2)).join(' / '):'güçlü')}</td><td class="n">${tr(p,2)}</td><td class="n">${tr(a,1)} – ${tr(b,1)}</td><td>${ok.join(', ')||(b-a<1?'<i>belirgin sıçrama yok (pKa’lar yakın ya da ortam çok bazik); dönüm noktası indikatörle seçilemez</i>':'<i>bu listede uygun indikatör yok; pH metre gerekir</i>')}</td></tr>`);}return rows.join('');}).join('');
+// ---------- arayüz ----------
+$('an').innerHTML=Object.entries(AN).map(([k,a])=>`<button data-k="${k}">${a.n}</button>`).join('');
+$('ind').innerHTML=Object.entries(IND).map(([k,I])=>`<button data-k="${k}">${I.lo<I.hi?`<span class="sw" style="background:linear-gradient(90deg,rgba(${I.ca.join(',')}),rgb(${I.cb.slice(0,3).join(',')}))"></span>`:''}${I.n.replace(' (baz aralığı)','')}</button>`).join('');
+function ui(){$('sCa').value=S.lCa;$('oCa').textContent=sig(Ca(),2)+' M';$('sVa').value=S.Va;$('oVa').textContent=S.Va+' mL';$('sCt').value=S.lCt;$('oCt').textContent=sig(Ct(),2)+' M';
+ $('lCt').textContent='Titrant ('+(AN[S.an].tit==='baz'?'NaOH':'HCl')+') derişimi';$('sR').value=S.lr;$('oR').textContent=sig(10**S.lr,2)+' mL/s';$('stop').checked=S.stop;$('thc').checked=S.thc;
+ $('play').textContent=S.run?'Musluğu kapat':'Musluğu aç';$('play').setAttribute('aria-pressed',S.run);
+ for(const b of $('an').children)b.setAttribute('aria-pressed',b.dataset.k===S.an);for(const b of $('ind').children)b.setAttribute('aria-pressed',b.dataset.k===S.ind);}
+function readouts(){const p=pH(S.V),E=EQ();$('vP').textContent=tr(p,2);$('vV').textContent=tr(S.V,2)+' mL';$('r1').textContent=E.slice(0,AN[S.an].np>=3&&AN[S.an].pk[2]>11?2:E.length).map(v=>tr(v,2)).join(' / ')+' mL';
+ const m=mix(S.an,Ca(),S.Va,Ct(),S.V),n=SP[S.an];if(n.length){const a=alphas(m.pk,10**-p);let k=0;a.forEach((v,i)=>{if(v>a[k])k=i;});$('r2').textContent=n[k]+' ('+tr(a[k]*100,0)+' %)';}else $('r2').textContent=p<7?'H⁺':'OH⁻';
+ if(S.ep!=null){let near=E[0];for(const e of E)if(Math.abs(e-S.ep)<Math.abs(near-S.ep))near=e;$('r3').textContent=tr(S.ep,2)+' mL';const er=(S.ep-near)/near*100;$('r4').textContent=(er>0?'+':'')+tr(er,Math.abs(er)<1?2:1)+' %';}else{$('r3').textContent='–';$('r4').textContent='–';}
+ const I=IND[S.ind];let s;if(S.ep!=null){let near=E[0];for(const e of E)if(Math.abs(e-S.ep)<Math.abs(near-S.ep))near=e;const er=Math.abs(S.ep-near)/near*100;s=er<0.5?'İndikatör eşdeğerlik noktasında renk değiştirdi: iyi bir seçim (hata %'+tr(er,2)+').':er<3?'Renk değişimi eşdeğerliğe yakın ama tam değil (hata %'+tr(er,1)+'); daha uygun bir indikatör var mı?':'Renk, eşdeğerlikten çok uzakta değişti (hata %'+tr(er,0)+'): bu indikatör bu titrasyon için uygun değil.';}
+ else if(!(I.lo<I.hi))s='İndikatör yok: dönüm noktasını eğrinin dik kısmından ya da pH metreden bul.';
+ else if(S.V===0)s='Erlende '+S.Va+' mL '+AN[S.an].n.toLowerCase()+' ve birkaç damla '+I.n.toLowerCase()+' var. Musluğu aç ya da damla damla ekle.';
+ else s='Eklenen '+(AN[S.an].tit==='baz'?'baz':'asit')+' nötrleşiyor; pH yavaş değişiyor. Eşdeğerliğe yaklaşınca damla damla ekle.';$('status').textContent=s;}
+function full(){ui();readouts();drawMain();drawS();drawD();drawQ();}
+function setAn(k){S.an=k;const A=AN[k];if(A.tit==='baz'&&['metilkirmizi','metiloranj','bromkrezol'].includes(S.ind)&&A.pk.length&&A.pk[0]>3)S.ind=S.ind;reset();full();}
+$('an').onclick=e=>{const b=e.target.closest('button');if(b)setAn(b.dataset.k);};
+$('ind').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.ind=b.dataset.k;const v=S.V;reset();if(v>0)add(v);S.run=false;full();};
+$('sCa').oninput=e=>{S.lCa=+e.target.value;reset();full();};$('sVa').oninput=e=>{S.Va=+e.target.value;reset();full();};$('sCt').oninput=e=>{S.lCt=+e.target.value;reset();full();};
+$('sR').oninput=e=>{S.lr=+e.target.value;ui();};$('stop').onchange=e=>{S.stop=e.target.checked;};$('thc').onchange=e=>{S.thc=e.target.checked;drawMain();};
+$('play').onclick=()=>{S.run=!S.run;if(S.run&&S.ep!=null&&S.stop)S.stop=S.stop;ui();};
+$('drop').onclick=()=>{add(0.05);drops.push(performance.now());full();};$('ml').onclick=()=>{add(1);drops.push(performance.now());full();};$('reset').onclick=()=>{reset();full();};
+// ---------- dışa aktarım ----------
+function csv(){let o='# Bilim Lab 14 · Asit-baz titrasyonu · analit='+S.an+', Ca_M='+Ca().toPrecision(4)+', Va_mL='+S.Va+', titrant_M='+Ct().toPrecision(4)+', indikator='+S.ind+'\n# olculen noktalar\nV_mL,pH\n';
+ for(const q of PTS.filter((q,i)=>i%Math.max(1,Math.floor(PTS.length/2000))===0))o+=q[0].toFixed(3)+','+q[1].toFixed(4)+'\n';o+='\n# kuram egrisi\nV_mL,pH,dpH_dV,tampon_kapasitesi_M\n';TH.V.forEach((v,i)=>o+=v.toFixed(3)+','+TH.P[i].toFixed(4)+','+TH.D[i].toFixed(4)+','+TH.B[i].toExponential(4)+'\n');return o;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>save('titrasyon.csv',csv(),$('csvBtn'));$('pngBtn').onclick=()=>$('cv').toBlob(b=>b&&save('titrasyon.png',b,$('pngBtn')),'image/png');
+// ---------- doğrulama ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';};
+// ---------- döngü ----------
+let last=0,fr=0,dacc=0;
+function loop(ts){const dt=Math.min(0.1,last?(ts-last)/1000:0);last=ts;
+ if(S.run){const dv=10**S.lr*dt;add(dv);dacc+=dt;if(dacc>Math.max(0.08,0.4/(10**S.lr*4))){drops.push(performance.now());dacc=0;}fr++;readouts();drawMain();if(fr%5===0){drawS();drawD();drawQ();}if(!S.run)full();}
+ else if(drops.length)drawMain();
+ requestAnimationFrame(loop);}
+function redrawAll(){colors();full();drawB();drawK();}
+const ro=new ResizeObserver(()=>{if(TH){drawMain();drawS();drawD();drawQ();drawB();drawK();}});for(const id of['main','fS','fD','fQ','fB','fK'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){colors();const v=d&&d.S?d.S.V:12;if(d&&d.S)Object.assign(S,d.S);S.run=false;reset();if(v>0)add(v);full();drawB();drawK();requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S:{...S,run:false}}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
