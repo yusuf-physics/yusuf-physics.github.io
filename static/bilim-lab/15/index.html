@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>if(!window.claude)window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.csv')?'text/csv':'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}}:null};</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 15 · Astronomi · Güneş Sistemi'nin oluşumu</title>
+<meta name="claude:search" content="Etkileşimli Güneş Sistemi oluşumu simülasyonu: genç Güneş'in çevresindeki gaz ve toz diski (en küçük kütleli Güneş bulutsusu), kar çizgisi, gezegenimsilerin birikimi, oligarşik büyüme ve yalıtım kütlesi, çekirdek birikimiyle gaz devlerinin oluşumu, diskin dağılması, kütleçekimsel odaklanma; Hayashi 1981, Ida ve Lin 2004, Kokubo ve Ida modelleri; gerçek gezegenlerle karşılaştırma.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a quiet planetarium bench
+   IDEA a disk of gas and dust around the young Sun turns into planets: rock inside the snow line, ice and giant cores beyond it, all racing the disappearing gas
+   PICTURE an inclined disk seen in space with growing embryos on their orbits, the snow line dashed; mass–distance chart against the real planets
+   COLOUR Bilim Lab astronomy indigo for header and marks; rocky bodies sand, icy bodies pale blue, gas giants amber
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: disk two thirds with readouts and controls in a ruled side column; phone: title, disk, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#2b2f7a,#22265e);--acc:light-dark(#3b40a8,#9ea3f0);--red:light-dark(#c1121f,#ff6b6b);
+--rock:light-dark(#9a6a3a,#d9a874);--ice:light-dark(#2f7fb8,#9fd3f5);--gas:light-dark(#c06a10,#f2b45a);--lA:light-dark(#c8423b,#ff7b6e);
+--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:68ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:12px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#ov2{cursor:crosshair;touch-action:none!important}#cv,#ov2{position:absolute;inset:0;width:100%;height:100%}
+.ov{color:var(--ink)}
+#main{height:clamp(380px,60vh,560px);border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.ov{position:absolute;top:10px;left:14px;font:600 13px/1.2 Inter,sans-serif;pointer-events:none;background:color-mix(in srgb,var(--bg) 80%,transparent);padding:4px 8px;border-radius:4px}
+.ov b{display:block;font-size:clamp(20px,2.6vw,28px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 14px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+.side{display:grid;gap:18px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big strong{font-size:34px;letter-spacing:-.02em}
+#status{font:14px/1.45 Inter,sans-serif;color:var(--mute);margin:0;min-height:2.9em}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:250px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 "Literata",serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.real{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:start}
+.real .fig{height:300px}
+#fV{border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.real,.cols{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#main{height:300px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:26px}.ov{display:none}table{font-size:13px}th,td{padding:6px 4px}}
+#main{background:#06070d}
+.ph{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+#fF{height:360px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+@media(max-width:900px){.ph{grid-template-columns:minmax(0,1fr)}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="/bilim-lab/">Bilim Lab</a> · 15 · Astronomi</p>
+<h1>Güneş Sistemi'nin oluşumu</h1>
+<p class="lead">4,6 milyar yıl önce genç Güneş'in çevresinde gaz ve tozdan bir disk dönüyordu. Toz taneleri yapışıp gezegenimsilere, onlar çarpışıp gezegen embriyolarına dönüştü. Kar çizgisinin içinde kayalık küçük dünyalar, dışında buzlu dev çekirdekler büyüdü; yeterince hızlı büyüyen çekirdekler disk dağılmadan gaz toplayıp dev gezegen oldu. Bu sayfada bu yarışı zamanı ileri sararak izleyebilirsin.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="fig" id="main">
+   <canvas id="cv" aria-label="Eğik açıdan görülen gaz ve toz diski; yörüngelerinde büyüyen gezegen embriyoları ve kesikli kar çizgisi"></canvas>
+  </div>
+  <div class="ctl" style="margin-top:2px"><label>Zaman (Güneş'in doğuşundan beri, logaritmik)<output id="oT"></output><input type="range" id="sT" min="3" max="8" step="0.005"></label></div>
+  <div class="bar">
+   <button class="pri" id="play">Oynat</button>
+   <button id="reset">Baştan</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntüyü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <p class="sub" style="margin:4px 0 0">Hazır diskler</p>
+  <div class="chips" id="pre" role="group" aria-label="Hazır diskler"></div>
+  <div class="leg"><span><i style="background:var(--rock)"></i>kayalık</span><span><i style="background:var(--ice)"></i>buzlu</span><span><i style="background:var(--gas)"></i>gaz devi</span><span>nokta boyu ∝ kütle<sup>1/3</sup> · yarıçap logaritmik</span></div>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span>Zaman (My = milyon yıl)</span><strong id="vT">–</strong></div>
+   <div><span>Kalan gaz</span><strong id="vG">–</strong></div>
+  </div>
+  <p id="status">–</p>
+  <div class="read">
+   <div><span>En büyük gezegen (Dünya kütlesi · yeri)</span><strong id="r1">–</strong></div>
+   <div><span>Gaz devi sayısı</span><strong id="r2">–</strong></div>
+   <div><span>Kar çizgisi</span><strong id="r3">–</strong></div>
+   <div><span>Embriyo sayısı</span><strong id="r4">–</strong></div>
+  </div>
+  <div class="ctl">
+   <label>Disk gaz kütlesi (1 = Ida–Lin MMSN)<output id="oFg"></output><input type="range" id="sFg" min="-0.5" max="0.8" step="0.01"></label>
+   <label>Toz miktarı (metal bolluğu)<output id="oFd"></output><input type="range" id="sFd" min="-0.5" max="0.8" step="0.01"></label>
+   <label>Gazın dağılma süresi τ<output id="oTau"></output><input type="range" id="sTau" min="6" max="7" step="0.01"></label>
+   <label>Yıldızın parlaklığı<output id="oL"></output><input type="range" id="sL" min="-0.5" max="0.6" step="0.01"></label>
+   <label>Oynatma hızı<output id="oS"></output><input type="range" id="sS" min="1" max="8" step="1"></label>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub">Kütle ve uzaklık (log–log): embriyolar (dolu) ve bugünkü gezegenler (halka). Çizgi: yalıtım kütlesi</p><div class="fig" id="fM"><canvas id="cM"></canvas></div></div>
+ <div><p class="sub">Disk: sıcaklık ve yüzey yoğunlukları (log–log). Kesikli dikey: kar çizgisi</p><div class="fig" id="fD"><canvas id="cD"></canvas></div></div>
+ <div><p class="sub">Büyüme öyküleri: dört konumdaki embriyonun kütlesi ve diskte kalan gaz oranı</p><div class="fig" id="fG"><canvas id="cG"></canvas></div></div>
+</div></section>
+
+<section class="band alt" id="odak"><div class="wrap">
+ <h2>Birikim: kütleçekim yakalama alanını büyütür</h2>
+ <div class="ph">
+  <div class="fig" id="fF"><canvas id="cF" aria-label="Bir gezegenimsiye soldan yaklaşan parçacıkların kütleçekimiyle bükülen yörüngeleri"></canvas></div>
+  <div>
+   <p>Bir gezegenimsi yalnızca kendi kesitine denk gelen taneleri değil, kütleçekiminin içine çektiği taneleri de yakalar. Gelen tanelerin hızı kaçış hızına göre küçükse yakalama alanı çok büyür; büyük cisim daha hızlı büyür ve “zengin daha zengin olur”: kaçak büyüme. Sonra büyükler komşu gezegenimsileri karıştırıp yavaşlar ve her biri kendi bölgesini süpürür: oligarşik büyüme.</p>
+   <div class="eq">σ = π R² (1 + v<sub>kaç</sub>² / v²)</div>
+   <div class="ctl"><label>Yaklaşma hızı / kaçış hızı<output id="oV"></output><input type="range" id="sV" min="-1" max="0.5" step="0.01" value="-0.5"></label></div>
+   <div class="read" style="margin-top:12px">
+    <div><span>Odaklanma çarpanı</span><strong id="v1">–</strong></div>
+    <div><span>Yakalama yarıçapı</span><strong id="v2">–</strong></div>
+   </div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="zaman"><div class="wrap">
+ <h2>Gerçek zaman çizelgesi</h2>
+ <div class="scroll"><table><thead><tr><th>Ne zaman</th><th>Olay</th><th>Nasıl biliyoruz?</th></tr></thead><tbody>
+  <tr><td class="n">4567,30 ± 0,16 milyon yıl önce</td><td>İlk katılar: kalsiyum–alüminyumca zengin kapanımlar (CAI) yoğuşur. “Sıfır noktası”.</td><td>Göktaşlarındaki kurşun–kurşun yaşı (Connelly vd. 2012)</td></tr>
+  <tr><td class="n">ilk ~1 milyon yıl</td><td>Jüpiter'in çekirdeği ~20 Dünya kütlesine ulaşır; 3–4 milyon yılda ~50.</td><td>Göktaşlarındaki izotop farkları: Jüpiter iki göktaşı ailesini ayırmış (Kruijer vd. 2017)</td></tr>
+  <tr><td class="n">~3–6 milyon yıl</td><td>Gaz diski dağılır; gaz devleri büyümeyi bırakır.</td><td>Genç yıldız kümelerinde disklerin yarısı ~3 milyon yılda kaybolur (Haisch, Lada ve Lada 2001)</td></tr>
+  <tr><td class="n">onlarca milyon yıl</td><td>Karasal gezegenler dev çarpışmalarla son biçimini alır; Ay, Dünya'ya çarpan bir cisimden oluşur.</td><td>Hf–W izotop saatleri, bilgisayar benzetimleri (tarihler tartışmalı; bu sayfada kaynaktan kontrol edilmedi)</td></tr>
+  <tr><td class="n">sonrası</td><td>Dev gezegenlerin yörüngeleri değişir; Uranüs ve Neptün dışarı göç eder, Kuiper kuşağı dağılır.</td><td>Kuiper kuşağı ve Truva asteroitlerinin yörünge yapısı (Nice modeli gibi göç modelleri)</td></tr>
+ </tbody></table></div>
+</div></section>
+
+<section class="band alt" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: tozdan gezegene</h2>
+  <h3>Ön-gezegen diski</h3>
+  <p>Çöken bir gaz bulutu dönerek yassılaşır; ortada yıldız, çevresinde disk oluşur. Hayashi'nin (1981) “en küçük kütleli Güneş bulutsusu”, bugünkü gezegenlerin kütlesini Güneş bileşimine tamamlayıp yayarak elde edilir: yüzey yoğunluğu uzaklığın −3/2 kuvvetiyle, sıcaklık −1/2 kuvvetiyle azalır. Gazın kütlesi tozunkinin yaklaşık 240 katıdır.</p>
+  <div class="eq">Σ<sub>g</sub> = 2400 f<sub>g</sub> (r / 1 AU)<sup>−3/2</sup> g/cm²,   T = 280 (r / 1 AU)<sup>−1/2</sup> K</div>
+  <h3>Kar çizgisi</h3>
+  <p>Sıcaklığın yaklaşık 170 K'e düştüğü yerin ötesinde su buhar değil buz olur. Orada katı malzeme yaklaşık 4 kat artar; bu yüzden büyük çekirdekler kar çizgisinin hemen dışında daha kolay oluşur. Bugünkü asteroit kuşağı yaklaşık bu bölgededir.</p>
+  <h3>Oligarşik büyüme ve yalıtım kütlesi</h3>
+  <p>Her embriyo, yörüngesinin iki yanındaki yaklaşık 5 Hill yarıçaplık şeridi süpürür; şerit boşalınca büyüme durur. Bu “yalıtım kütlesi” 1 AU'da Mars'ın kütlesinin bir kısmı kadar, kar çizgisinin dışında birkaç Dünya kütlesidir.</p>
+  <div class="eq">M<sub>iso</sub> ≈ 0,16 (Σ<sub>d</sub>(1 AU) / 10 g cm⁻²)<sup>3/2</sup> (a / 1 AU)<sup>3/4</sup> M⊕</div>
+ </div>
+ <div>
+  <h3>Çekirdek birikimi ve gaz devleri</h3>
+  <p>Çekirdek büyürken etrafında gazdan bir atmosfer tutar. Çekirdek yaklaşık 10 Dünya kütlesini geçince atmosfer kendi ağırlığını taşıyamaz, büzülür ve gaz hızla akmaya başlar: dev gezegen birkaç yüz bin yılda yüzlerce Dünya kütlesine çıkabilir. Büyüme, gezegen diskte bir boşluk açınca ya da disk dağılınca durur. Bu yüzden zamanlama her şeydir: çekirdek gaz gitmeden yetişmelidir.</p>
+  <div class="eq">dM<sub>c</sub>/dt = M<sub>c</sub> / τ<sub>c</sub>,   τ<sub>c</sub> ∝ a<sup>27/10</sup> M<sub>c</sub><sup>1/3</sup> / (Σ<sub>d</sub> Σ<sub>g</sub><sup>2/5</sup>)</div>
+  <h3>Neden kayalık içte, devler dışta?</h3>
+  <p>İç bölge sıcaktır; yalnızca kaya ve metal yoğuşur, malzeme azdır ve embriyolar küçük kalır. Gaz dağıldıktan sonra bu Mars boyutlu embriyolar onlarca milyon yıl boyunca çarpışarak Merkür, Venüs, Dünya ve Mars'ı oluşturur. Dışta buzla birlikte malzeme boldur ama yörüngeler yavaştır; büyüme a<sup>2,7</sup> ile yavaşlar. En hızlı büyüyen yer kar çizgisinin hemen dışıdır.</p>
+  <h3>Açık sorular</h3>
+  <p>Klasik çekirdek birikimi Jüpiter'in çekirdeğini 1 milyon yılda yetiştirmekte zorlanır ve Uranüs ile Neptün'ü bugünkü yerlerinde hiç oluşturamaz. Önerilen çözümler: gaz sürüklemesiyle yavaşlayan çakıl taşı boyutundaki tanelerin çok daha hızlı birikmesi (çakıl birikimi) ve gezegenlerin oluştuktan sonra göç etmesi. Ötegezegen sistemlerinin çeşitliliği (sıcak Jüpiterler, süper Dünyalar) göçün yaygın olduğunu gösteriyor.</p>
+ </div>
+</div></section>
+
+<section class="band" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Model:</b> Ida ve Lin'in (2004) yarı analitik gezegen oluşumu modeli. Disk: denklem 11–15 (η<sub>buz</sub> = 4,2, kar çizgisi 2,7 L<sup>1/2</sup> AU), gaz e<sup>−t/τ</sup> ile azalır. Embriyolar 0,35–40 AU arasında, yalıtım kütlelerinin 10 karşılıklı Hill yarıçapı aralığıyla yerleştirilir ve yerlerinde kalır. Çekirdek büyümesi denklem 18 (1,2 × 10⁵ yıl katsayısı, 10¹⁸ g gezegenimsiler) ile yalıtım kütlesine kadar; gaz birikimi kritik çekirdek kütlesinden (denklem 33) sonra Kelvin–Helmholtz zaman ölçeğiyle (10⁹ (M/M⊕)⁻³ yıl), ısıl boşluk kütlesi (denklem 38) ve yerel gaz (denklem 47) ile sınırlı.</p>
+   <p><b>Bu sayfanın eklediği basitleştirmeler:</b> gaz akışı, diskin kalan gazı bölü τ ile sınırlanır; bir dev gezegenin 5 Hill yarıçapı içindeki küçük komşular gaz alamaz (besleme bölgesi). Embriyoların yörüngedeki açısal konumları yalnızca görseldir.</p>
+  </div>
+  <div>
+   <p><b>Sınırlar:</b> göç, çakıl birikimi, embriyoların birbirini itmesi ve dev çarpışmalar modelde yok; bu yüzden iç bölgede bugünkü dört gezegen yerine onlarca Mars boyutlu embriyo kalır ve dış devler bugünkü yerlerinde oluşamaz. Sonuçlar f<sub>g</sub>, f<sub>d</sub> ve τ'ya çok duyarlıdır: model gerçek sistemi değil, gezegen oluşumunun eğilimlerini gösterir.</p>
+   <p><b>Kaynaklar:</b> Hayashi C. (1981) Prog. Theor. Phys. Suppl. 70, 35; Ida S. ve Lin D.N.C. (2004) ApJ 604, 388; Kokubo E. ve Ida S. (1998) Icarus 131, 171 ve (2002) ApJ 581, 666; Safronov V.S. (1969); Connelly J.N. vd. (2012) Science 338, 651; Kruijer T.S. vd. (2017) PNAS 114, 6712; Haisch K.E., Lada E.A. ve Lada C.J. (2001) ApJ 553, L153; gezegen verileri: NASA Planetary Fact Sheet.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin (birkaç saniye sürer).</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+</div></section>
+
+<section class="band alt" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. Varsayılan diskte zamanı 10 milyon yıla kadar oynat. İlk gaz devi nerede ve ne zaman oluşuyor?</summary><p>İlk dev, kar çizgisinin hemen dışında (yaklaşık 2,8 AU) oluşur: orada katı malzeme fazla, yörüngeler henüz hızlıdır. Çekirdek yalıtım kütlesine ulaşıp gaz toplamaya başlar; gaz dağılmadan önce yüzlerce Dünya kütlesine çıkar. Daha dıştaki embriyolar çok yavaş büyür.</p></details>
+  <details><summary>2. Gazın dağılma süresini 1 milyon yıla indir. Kaç dev gezegen kalıyor?</summary><p>Varsayılan diskte yalnızca bir dev kalır ve o da yaklaşık 140 Dünya kütlesinde durur: diğer çekirdekler kritik kütleye ulaşmadan gaz biter. Genç yıldızların disk ömürleri birkaç milyon yıl olduğu için gaz devi oluşumu her zaman bir zaman yarışıdır.</p></details>
+  <details><summary>3. Toz miktarını (metal bolluğunu) artır. Sonuç ne oluyor?</summary><p>Daha çok katı malzeme, daha büyük yalıtım kütleleri ve daha hızlı büyüme demektir: devler daha erken ve daha dışta oluşur, sayıları artabilir. Metalce fakir yıldız hazır ayarında ise hiç dev oluşmaz. Gözlemler de metalce zengin yıldızların çevresinde dev gezegenlerin daha sık bulunduğunu gösterir.</p></details>
+  <details><summary>4. Yıldızın parlaklığını artır. Kar çizgisi ve dev gezegenler nereye kayıyor?</summary><p>Kar çizgisi √L ile dışarı kayar; buzlu malzemenin bölgesi uzaklaşır ve orada büyüme a<sup>2,7</sup> nedeniyle yavaşlar. Daha parlak yıldızlarda devler daha uzakta ve daha geç oluşur.</p></details>
+  <details><summary>5. Birikim bölümünde yaklaşma hızını kaçış hızının onda birine indir. Odaklanma çarpanı ne oluyor?</summary><p>1 + (v<sub>kaç</sub>/v)² = 101: cisim kendi kesitinin yüz katı alandan tane toplar. Gezegenimsiler arasındaki göreli hızlar küçük kaldıkça büyük cisimler kaçak biçimde büyür.</p></details>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="/bilim-lab/01/"><b>Bilim Lab 01 · Kuantum tünelleme</b><small>Genç Güneş'i parlatan füzyon, tünelleme sayesinde yürür.</small></a>
+  <a href="/bilim-lab/02/"><b>Bilim Lab 02 · Levha tektoniği</b><small>Kayalık bir gezegenin oluştuktan sonraki iç evrimi.</small></a>
+  <a href="/kutlecekim/"><b>Kütleçekim Laboratuvarı</b><small>Kepler yörüngeleri ve kütleçekimiyle çarpışan cisimler.</small></a>
+  <a href="/yildiz-haritasi/"><b>Yıldız Haritası</b><small>Gökyüzündeki yıldızların çoğunun çevresinde de gezegenler var.</small></a>
+  <span class="soon"><b>Yıldız evrimi ve HR diyagramı</b><small>Bilim Lab 25 · diskin ortasındaki yıldızın hayatı, yakında</small></span>
+  <span class="soon"><b>Ötegezegen keşfi</b><small>Bilim Lab 60 · başka yıldızların gezegen sistemleri, yakında</small></span>
+  <span class="soon"><b>Çarpma kraterleri</b><small>Bilim Lab 90 · oluşumdan kalan çarpışmaların izleri, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 15 / Astronomi. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="/bilim-lab/" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE-START*/
+// ---------- Bilim Lab 15 · Güneş Sistemi'nin oluşumu: çekirdek ----------
+// Disk: Hayashi (1981) en küçük kütleli Güneş bulutsusu (MMSN), çarpanlarla. Büyüme: Ida ve Lin (2004) tipi yarı analitik çekirdek birikimi.
+const AU=1.495978707e13,MSUN=1.98847e33,MEARTH=5.9722e27,YR=3.15576e7,G=6.674e-8;
+const ME_MS=MEARTH/MSUN;
+const PLAN=[['Merkür',0.387,0.0553],['Venüs',0.723,0.815],['Dünya',1,1],['Mars',1.524,0.1075],['Jüpiter',5.20,317.8],['Satürn',9.57,95.2],['Uranüs',19.17,14.5],['Neptün',30.18,17.1]];
+function disk(P){const L=P.L??1,rs=2.7*Math.sqrt(L);return{
+ T:r=>280*Math.pow(L,0.25)*Math.pow(r,-0.5),rsnow:rs,
+ sg:(r,t)=>2400*P.fg*Math.pow(r,-1.5)*Math.exp(-t/P.tau),          // Ida ve Lin (2004) denk. 12, 48
+ sd:r=>10*P.fd*(r<rs?1:4.2)*Math.pow(r,-1.5)};}                       // denk. 11 (η_ice = 4,2)
+// yalıtım kütlesi (Ida ve Lin 2004 denk. 20–21; Δa = 10 r_H): M = 0,16 η^1,5 fd^1,5 a^0,75 M⊕
+function Miso(sd1,a,b){b=b||10;return 0.16*Math.pow(b/10,1.5)*Math.pow(sd1/10,1.5)*Math.pow(a,0.75);}
+// tanımdan sayısal yalıtım kütlesi: M = 2π a Δa Σd, Δa = b r_H(M), r_H = a (M/3M*)^(1/3)·2^(1/3)
+function MisoDef(sd,a,b){b=b||10;let M=1;for(let i=0;i<200;i++){const rH=a*Math.cbrt(2*M*ME_MS/3),Mn=2*Math.PI*a*AU*b*rH*AU*sd/MEARTH;M=0.5*(M+Mn);}return M;}
+// çekirdek büyüme zaman ölçeği (denk. 18, gezegenimsi 10^18 g): τ = 1,2e5 yıl η^-1 fd^-1 fg^-2/5 a^27/10 M^1/3
+function tauAcc(a,M,eta,fd,fg){return 1.2e5/eta/fd*Math.pow(Math.max(fg,1e-4),-0.4)*Math.pow(a,2.7)*Math.cbrt(M);}
+const Mcrit=mdot=>10*Math.pow(Math.max(mdot,1e-12)/1e-6,0.25);// denk. 33 (M⊕; Ṁ M⊕/yıl)
+const tauKH=M=>1e9*Math.pow(M,-3);// denk. 34 (yıl)
+const Mth=(a,L)=>120*Math.pow(a,0.75);// denk. 38: ısıl boşluk kütlesi (M⊕, M* = 1 M☉)
+const Mnoiso=(a,fg)=>290*fg*Math.sqrt(a);// denk. 47: yerel olarak alınabilecek toplam gaz
+function makeEmbryos(P){const D=disk(P),E=[];let a=P.rin??0.35;const rout=P.rout??40;while(a<rout){const ice=a>=D.rsnow,eta=ice?4.2:1,mi=Miso(10*P.fd*eta,a);const rH=a*Math.cbrt(2*mi*ME_MS/3);
+  E.push({a,ice,eta,M:1e-4,Mc:1e-4,iso:mi,mdot:0,gas:false,tcrit:null,t10:null,done:false,cap:Math.min(Mth(a,P.L),Mnoiso(a,P.fg))});a+=Math.max(10*rH,0.01*a);}return E;}
+function diskGasMass(P,rin,rout){return 4*Math.PI*2400*P.fg*AU*AU*(Math.sqrt(rout)-Math.sqrt(rin))/MSUN;}
+// gaz akısı sınırı (bu sayfanın basitleştirmesi): diskin kalan gazı / τ
+function mdotDisk(P,t){return diskGasMass(P,0.35,40)*MSUN/MEARTH/P.tau*Math.exp(-t/P.tau);}// M⊕/yıl
+function stepAll(E,P,t,dt){const fgEff=P.fg*Math.exp(-t/P.tau),md=mdotDisk(P,t);
+ // komşu bir dev gezegenin 5 Hill yarıçapı içindeki embriyolar gaz alamaz (bu sayfanın basitleştirmesi: boşluk açan dev, besleme bölgesini boşaltır)
+ for(const e of E)e.starved=false;for(const g of E){if(g.M<30)continue;const rH=g.a*Math.cbrt(g.M*ME_MS/3);for(const e of E)if(e!==g&&e.M<g.M&&Math.abs(e.a-g.a)<5*rH)e.starved=true;}
+ for(const e of E){if(e.done)continue;
+  if(e.Mc<e.iso){const k=tauAcc(e.a,1,e.eta,P.fd,fgEff);const c1=Math.cbrt(e.Mc)+dt/(3*k);let Mn=c1*c1*c1;if(Mn>e.iso)Mn=e.iso;const dm=Mn-e.Mc;e.mdot=dm/dt;e.Mc=Mn;e.M+=dm;}else e.mdot=0;
+  const mc=e.Mc>=e.iso?0:Mcrit(e.mdot);// denk. 33; yalıtımdan sonra 0 (Ida ve Lin)
+  if(!e.gas&&e.Mc>=mc){e.gas=true;e.tcrit=t;}
+  if(e.gas&&!e.starved){const cap=Math.min(e.cap,e.Mc+Mnoiso(e.a,fgEff)),rate=Math.min(e.M/tauKH(e.M),md),dM=Math.min(rate*dt,cap-e.M);if(dM>0)e.M+=dM;if(e.M>=e.cap)e.done=true;}
+  if(e.t10==null&&e.Mc>=10)e.t10=t;}}
+function runModel(P,tEnd,nSteps,cb){const E=makeEmbryos(P);let t=1e3;const lt0=3,lt1=Math.log10(tEnd);nSteps=nSteps||1500;for(let i=1;i<=nSteps;i++){const tn=10**(lt0+(lt1-lt0)*i/nSteps);stepAll(E,P,t,tn-t);t=tn;cb&&cb(E,t);}return E;}
+// kütleçekimsel odaklanma: 2B yörünge integrasyonu ile yakalama parametresi
+function captureB(Mb,R,v){// birimler: G=1; Mb, R, v
+ const hit=b=>{let x=-60*R,y=b,vx=v,vy=0;const dt0=R/Math.max(v,Math.sqrt(2*Mb/R))*0.02;for(let i=0;i<400000;i++){const r=Math.hypot(x,y);if(r<=R)return true;if(x>60*R&&vx>0)return false;const dt=dt0*Math.max(1,r/R/4);
+  const ax=-Mb*x/r**3,ay=-Mb*y/r**3;vx+=ax*dt/2;vy+=ay*dt/2;x+=vx*dt;y+=vy*dt;const r2=Math.hypot(x,y);vx+=-Mb*x/r2**3*dt/2;vy+=-Mb*y/r2**3*dt/2;}return false;};
+ let lo=0,hi=R*Math.sqrt(1+2*Mb/R/(v*v))*2;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(hit(m))lo=m;else hi=m;}return lo;}
+// ===== testler =====
+async function runTests(cb){const rows=[];const push=r=>{rows.push(r);cb&&cb(rows.slice());};const f=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');const tick=()=>new Promise(r=>setTimeout(r,0));
+ const P0={fg:1,fd:1,tau:3e6,L:1};const D=disk(P0);
+ push(['Kar çizgisi','T = 280 r^−½ K = 170 K','yarıçap (AU)',f(Math.pow(280/170,2),3)+' (model: '+f(D.rsnow,2)+')','2,7 (Hayashi 1981; Ida ve Lin 2004)']);
+ {let m=0;const n=20000;for(let q=0;q<n;q++){const r=0.35*Math.pow(40/0.35,(q+0.5)/n),dr=r*Math.log(40/0.35)/n;m+=2*Math.PI*r*dr*AU*AU*D.sg(r,0);}push(['Diskin gaz kütlesi','0,35–40 AU, f = 1','M☉ (sayısal / analitik)',f(m/MSUN,4)+' / '+f(diskGasMass(P0,0.35,40),4),'≈ 0,019 (Hayashi MMSN’nin 1,4 katı)']);}
+ push(['Yalıtım kütlesi, 1 AU','Σd = 7,1 g/cm², b = 10','M⊕ (formül / tanım)',f(Miso(7.1,1),3)+' / '+f(MisoDef(7.1,1),3),'≈ 0,1 (Kokubo ve Ida 2002)']);
+ push(['Yalıtım kütlesi, 5,2 AU','Σd = 30·5,2^−1,5 g/cm²','M⊕ (formül / tanım)',f(Miso(30,5.2),2)+' / '+f(MisoDef(30*Math.pow(5.2,-1.5),5.2),2),'birkaç M⊕']);
+ {const a=1,k=tauAcc(a,1,1,0.71,1);let M=1e-4,t=0;const dt=50;while(t<1e6){M+=M/(k*Math.cbrt(M))*dt;t+=dt;}const ex=Math.pow(Math.cbrt(1e-4)+1e6/(3*k),3);push(['Büyüme integratörü','1 AU, 1 milyon yıl','kesin / küçük adım',f(ex/M,4),'≈ 1 (Euler adımı hatası < 0,001)']);}
+ await tick();
+ {const an_=v=>Math.sqrt(1+2/(v*v)-2/(60*v*v));const b=captureB(1,1,0.5),an=an_(0.5);push(['Kütleçekimsel odaklanma','v_kaçış / v = 2,83, 2B yörünge','yakalama yarıçapı / R',f(b,4),f(an,4)+' (√(1 + v²kaç/v²), 60 R’den başlatma düzeltmeli)']);
+  const b2=captureB(1,1,3),an2=an_(3);push(['Kütleçekimsel odaklanma','v_kaçış / v = 0,47','yakalama yarıçapı / R',f(b2,4),f(an2,4)]);}
+ await tick();
+ {const P={fg:2,fd:2,tau:3e6,L:1};const E=runModel(P,1e8,800);const g=E.filter(e=>e.M>50).sort((a,b)=>b.M-a.M);const inner=E.filter(e=>e.a<2);const mi=Math.max(...inner.map(e=>e.M));
+  push(['Varsayılan disk (f = 2, τ = 3 My)','dev gezegenler (> 50 M⊕), 100 My',g.map(e=>f(e.a,1)+' AU').join(', '),g.map(e=>f(e.M,0)).join(', ')+' M⊕','Jüpiter 318 M⊕ (5,2 AU), Satürn 95 M⊕ (9,6 AU)']);
+  push(['Varsayılan disk','2 AU içi embriyo sayısı / en büyüğü',String(inner.length),f(mi,2)+' M⊕','Dünya 1, Mars 0,107: son birleşme dev çarpışmalarla (modelde yok)']);
+  const P1={fg:1,fd:1,tau:3e6,L:1},E1=runModel(P1,1e8,800);push(['Hafif disk (f = 1)','100 My sonra en büyük gezegen','M⊕',f(Math.max(...E1.map(e=>e.M)),1),'gaz devi yok: çekirdekler gaz dağılmadan büyüyemiyor']);
+  const P3={fg:3,fd:3,tau:3e6,L:1},E3=runModel(P3,1e8,800),j=E3.filter(e=>e.t10!=null).sort((a,b)=>a.t10-b.t10)[0];
+  push(['Ağır disk (f = 3)','ilk 10 M⊕ çekirdek','zaman (My)',f(j.t10/1e6,2)+' ('+f(j.a,1)+' AU)','Jüpiter: 20 M⊕ < 1 My (Kruijer vd. 2017)']);}
+ push(['Kepler yasası','5,2 AU','dönem (yıl)',f(Math.pow(5.2,1.5),2),'11,86 (Jüpiter)']);
+ return rows;}
+if(typeof module!=='undefined')module.exports={AU,PLAN,disk,Miso,MisoDef,tauAcc,Mcrit,tauKH,Mth,makeEmbryos,diskGasMass,mdotDisk,stepAll,runModel,captureB,runTests};
+
+const $=id=>document.getElementById(id);
+const STATIC={"rows":[["Kar çizgisi","T = 280 r^−½ K = 170 K","yarıçap (AU)","2,713 (model: 2,70)","2,7 (Hayashi 1981; Ida ve Lin 2004)"],["Diskin gaz kütlesi","0,35–40 AU, f = 1","M☉ (sayısal / analitik)","0,0195 / 0,0195","≈ 0,019 (Hayashi MMSN’nin 1,4 katı)"],["Yalıtım kütlesi, 1 AU","Σd = 7,1 g/cm², b = 10","M⊕ (formül / tanım)","0,096 / 0,097","≈ 0,1 (Kokubo ve Ida 2002)"],["Yalıtım kütlesi, 5,2 AU","Σd = 30·5,2^−1,5 g/cm²","M⊕ (formül / tanım)","2,86 / 2,89","birkaç M⊕"],["Büyüme integratörü","1 AU, 1 milyon yıl","kesin / küçük adım","1,0006","≈ 1 (Euler adımı hatası < 0,001)"],["Kütleçekimsel odaklanma","v_kaçış / v = 2,83, 2B yörünge","yakalama yarıçapı / R","2,9776","2,9777 (√(1 + v²kaç/v²), 60 R’den başlatma düzeltmeli)"],["Kütleçekimsel odaklanma","v_kaçış / v = 0,47","yakalama yarıçapı / R","1,1039","1,1039"],["Varsayılan disk (f = 2, τ = 3 My)","dev gezegenler (> 50 M⊕), 100 My","2,8 AU, 4,4 AU","258, 161 M⊕","Jüpiter 318 M⊕ (5,2 AU), Satürn 95 M⊕ (9,6 AU)"],["Varsayılan disk","2 AU içi embriyo sayısı / en büyüğü","21","0,76 M⊕","Dünya 1, Mars 0,107: son birleşme dev çarpışmalarla (modelde yok)"],["Hafif disk (f = 1)","100 My sonra en büyük gezegen","M⊕","10,8","gaz devi yok: çekirdekler gaz dağılmadan büyüyemiyor"],["Ağır disk (f = 3)","ilk 10 M⊕ çekirdek","zaman (My)","0,64 (2,8 AU)","Jüpiter: 20 M⊕ < 1 My (Kruijer vd. 2017)"],["Kepler yasası","5,2 AU","dönem (yıl)","11,86","11,86 (Jüpiter)"]]};
+const tr=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
+function sig(v,n){if(!v)return'0';const p=Math.floor(Math.log10(Math.abs(v)));return tr(v,Math.max(0,Math.min(6,n-1-p)));}
+function yr(t){return t>=1e6?sig(t/1e6,3)+' milyon yıl':t>=1e3?sig(t/1e3,3)+' bin yıl':Math.round(t)+' yıl';}
+function mE(m){return(m>=10?tr(m,0):m>=0.1?tr(m,2):sig(m,2))+' Dünya';}
+function yrs(t){return t>=1e6?sig(t/1e6,3)+' My':t>=1e3?sig(t/1e3,3)+' bin yıl':Math.round(t)+' yıl';}
+const PRE={varsay:{n:'Varsayılan (f = 2)',fg:2,fd:2,tau:3e6,L:1},mmsn:{n:'Hafif disk (f = 1)',fg:1,fd:1,tau:3e6,L:1},agir:{n:'Ağır disk (f = 4)',fg:4,fd:4,tau:3e6,L:1},kisa:{n:'Kısa ömürlü disk (1 My)',fg:2,fd:2,tau:1e6,L:1},metal:{n:'Metalce fakir yıldız',fg:2,fd:0.6,tau:3e6,L:1},uzun:{n:'Uzun ömürlü disk (10 My)',fg:2,fd:2,tau:1e7,L:1}};
+let S={pre:'varsay',lfg:Math.log10(2),lfd:Math.log10(2),ltau:Math.log10(3e6),lL:0,lt:3,run:false,sp:3,lv:-0.5};
+let col={},dl=null,HIS=null,TK=[0.35,40];const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+const P=()=>({fg:10**S.lfg,fd:10**S.lfd,tau:10**S.ltau,L:10**S.lL});
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','panel','rock','ice','gas','lA'])col[k]=rs('--'+k);el.remove();}
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);g.font='12px Inter,sans-serif';return[g,r.width,r.height];}
+const rgbA=(c,a)=>c.replace(/^rgb\(([^)]+)\)$/,'rgba($1,'+a+')');
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='top';g.fillText(yl,l+4,t-12<0?0:t-12);}
+const lgl=v=>v>=1?String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g,'.'):tr(v,Math.max(0,-Math.floor(Math.log10(v)+1e-9)));
+// ---------- model geçmişi ----------
+const NS=500,LT0=3,LT1=8;
+function simulate(){const p=P(),E=makeEmbryos(p);const n=E.length,M=[],Mc=[],T=[];let t=1e3;M.push(Float32Array.from(E.map(e=>e.M)));T.push(t);
+ for(let i=1;i<=NS;i++){const tn=10**(LT0+(LT1-LT0)*i/NS);stepAll(E,p,t,tn-t);t=tn;T.push(t);M.push(Float32Array.from(E.map(e=>e.M)));Mc.push(Float32Array.from(E.map(e=>e.Mc)));}
+ const r=mulberry(7);HIS={E,M,Mc,T,P:p,D:disk(p),th:E.map(()=>r()*2*Math.PI)};}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function idx(){return Math.max(0,Math.min(NS,Math.round((S.lt-LT0)/(LT1-LT0)*NS)));}
+function kind(i,k){const e=HIS.E[i],m=HIS.M[k][i],mc=k>0?HIS.Mc[k-1][i]:m;return m-mc>Math.max(1,mc)?'gas':e.ice?'ice':'rock';}
+// ---------- disk çizimi ----------
+let anim=0;
+function drawMain(){const[g,W,H]=fitc($('cv')),k=idx(),t=HIS.T[k],p=HIS.P,D=HIS.D,fg=Math.exp(-t/p.tau);
+ const cx=W/2,cy=H/2+4,R=Math.min(W/2-14,(H/2-16)/0.42),inc=0.42,r0=R*0.07,lr=Math.log(TK[1]/TK[0]),RP=a=>r0+(R-r0)*Math.log(a/TK[0])/lr;
+ // gaz
+ for(let i=60;i>=0;i--){const a=TK[0]*Math.exp(lr*i/60),rr=RP(a),T=D.T(a),u=Math.min(1,Math.max(0,(T-20)/600));const al=0.55*fg*Math.pow(a,-0.35)+0.06;
+  g.fillStyle=`rgba(${Math.round(120+135*u)},${Math.round(110+60*u)},${Math.round(200-120*u)},${Math.min(0.5,al)})`;g.beginPath();g.ellipse(cx,cy,rr,rr*inc,0,0,2*Math.PI);g.fill();}
+ // toz halkası dokusu
+ g.strokeStyle='rgba(255,255,255,0.05)';g.lineWidth=1;for(const a of[0.5,1,2,5,10,20]){const rr=RP(a);g.beginPath();g.ellipse(cx,cy,rr,rr*inc,0,0,2*Math.PI);g.stroke();}
+ // kar çizgisi
+ const rs=RP(D.rsnow);g.setLineDash([5,5]);g.strokeStyle='rgba(170,215,255,0.9)';g.lineWidth=1.5;g.beginPath();g.ellipse(cx,cy,rs,rs*inc,0,0,2*Math.PI);g.stroke();g.setLineDash([]);
+ g.fillStyle='rgba(190,225,255,0.95)';g.font='12px Inter,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.fillText('kar çizgisi '+tr(D.rsnow,1)+' AU',cx+rs*0.72,cy-rs*inc*0.72-2);
+ // Güneş
+ const gr=g.createRadialGradient(cx,cy,0,cx,cy,r0*1.6);gr.addColorStop(0,'rgba(255,250,220,1)');gr.addColorStop(0.4,'rgba(255,210,120,0.9)');gr.addColorStop(1,'rgba(255,170,60,0)');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,r0*1.6,0,2*Math.PI);g.fill();
+ // embriyolar (arkadakiler önce)
+ const pts=HIS.E.map((e,i)=>{const w=2*Math.PI*0.25*Math.pow(e.a,-1.5),th=HIS.th[i]+anim*w,rr=RP(e.a);return{i,x:cx+rr*Math.cos(th),y:cy+rr*inc*Math.sin(th),z:Math.sin(th),m:HIS.M[k][i]};}).sort((a,b)=>a.z-b.z);
+ const C={rock:'rgb(217,168,116)',ice:'rgb(159,211,245)',gas:'rgb(242,180,90)'};
+ for(const q of pts){const s=Math.max(1.2,Math.min(16,1.2+4.2*Math.cbrt(q.m)));const kd=kind(q.i,k);if(kd==='gas'){g.fillStyle='rgba(242,180,90,0.25)';g.beginPath();g.arc(q.x,q.y,s*1.7,0,2*Math.PI);g.fill();}
+  g.fillStyle=C[kd];g.beginPath();g.arc(q.x,q.y,s,0,2*Math.PI);g.fill();}
+ // ölçek
+ g.fillStyle='rgba(220,225,240,0.75)';g.font='11px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';for(const a of[0.5,1,2,5,10,20,40]){const x=cx+RP(a);g.fillRect(x-0.5,cy-3,1,6);if(x<W-8)g.fillText(lgl(a),x,cy+5);}
+ g.textAlign='right';g.fillText('AU',Math.min(W-6,cx+R+4),cy+20);
+ g.fillStyle='rgba(220,225,240,0.85)';g.font='600 13px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(yr(t),10,10);}
+// ---------- grafikler ----------
+function drawM(){const[g,W,H]=fitc($('cM')),l=44,r=W-10,t=18,b=H-24,x0=Math.log10(0.3),x1=Math.log10(45),y0=-4,y1=3,X=v=>l+(r-l)*(Math.log10(v)-x0)/(x1-x0),Y=v=>b-(b-t)*(Math.log10(Math.max(v,1e-4))-y0)/(y1-y0);
+ const xt=[0.5,1,2,5,10,20].map(v=>[X(v),lgl(v)]),yt=[];for(let v=y0;v<=y1;v++)yt.push([Y(10**v),v<0?tr(10**v,-v):lgl(10**v)]);axes(g,l,r,t,b,xt,yt,'uzaklık (AU) →','↑ kütle (Dünya = 1)');
+ const D=HIS.D,p=HIS.P;g.strokeStyle=col.mute;g.lineWidth=1.5;g.beginPath();for(let i=0;i<=200;i++){const a=0.35*Math.pow(40/0.35,i/200),m=Miso(10*p.fd*(a<D.rsnow?1:4.2),a);i?g.lineTo(X(a),Y(m)):g.moveTo(X(a),Y(m));}g.stroke();
+ g.setLineDash([4,4]);g.beginPath();g.moveTo(X(D.rsnow),t);g.lineTo(X(D.rsnow),b);g.stroke();g.setLineDash([]);
+ const k=idx();HIS.E.forEach((e,i)=>{const kd=kind(i,k);g.fillStyle=col[kd];g.beginPath();g.arc(X(e.a),Y(HIS.M[k][i]),3.2,0,2*Math.PI);g.fill();});
+ g.strokeStyle=col.ink;g.lineWidth=1.4;g.font='10px Inter,sans-serif';g.fillStyle=col.ink;g.textAlign='center';g.textBaseline='bottom';for(const[n,a,m]of PLAN){g.beginPath();g.arc(X(a),Y(m),5.5,0,2*Math.PI);g.stroke();g.fillText(n,X(a),Y(m)-7);}}
+function drawD(){const[g,W,H]=fitc($('cD')),l=44,r=W-40,t=18,b=H-24,x0=Math.log10(0.3),x1=Math.log10(45),y0=-3,y1=4,X=v=>l+(r-l)*(Math.log10(v)-x0)/(x1-x0),Y=v=>b-(b-t)*(Math.log10(Math.max(v,1e-3))-y0)/(y1-y0);
+ const xt=[0.5,1,2,5,10,20].map(v=>[X(v),lgl(v)]),yt=[];for(let v=y0;v<=y1;v++)yt.push([Y(10**v),v<0?tr(10**v,-v):lgl(10**v)]);axes(g,l,r,t,b,xt,yt,'uzaklık (AU) →','↑ Σ (g/cm²)');
+ const D=HIS.D,k=idx(),tt=HIS.T[k];const line=(f,c,w,d)=>{g.strokeStyle=c;g.lineWidth=w;g.setLineDash(d||[]);g.beginPath();for(let i=0;i<=200;i++){const a=0.35*Math.pow(40/0.35,i/200);i?g.lineTo(X(a),f(a)):g.moveTo(X(a),f(a));}g.stroke();g.setLineDash([]);};
+ line(a=>Y(D.sg(a,0)),rgbA(col.acc,0.35),1.5,[3,3]);line(a=>Y(D.sg(a,tt)),col.acc,2.2);line(a=>Y(D.sd(a)),col.rock,2.2);
+ const TY=v=>b-(b-t)*(Math.log10(v)-1)/(3.3-1);line(a=>TY(D.T(a)),col.lA,1.8);
+ g.fillStyle=col.lA;g.textAlign='left';g.textBaseline='middle';for(const v of[30,100,300,1000]){g.fillText(v+' K',r+4,TY(v));}
+ g.setLineDash([4,4]);g.strokeStyle=col.mute;g.beginPath();g.moveTo(X(D.rsnow),t);g.lineTo(X(D.rsnow),b);g.stroke();g.setLineDash([]);
+ g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='top';g.fillStyle=col.acc;g.fillText('gaz (şimdi; kesikli: başta)',r-2,t+2);g.fillStyle=col.rock;g.fillText('toz / buz',r-2,t+16);g.fillStyle=col.lA;g.fillText('sıcaklık (sağ eksen)',r-2,t+30);}
+function drawG(){const[g,W,H]=fitc($('cG')),l=44,r=W-10,t=18,b=H-24,X=v=>l+(r-l)*(Math.log10(v)-LT0)/(LT1-LT0),y0=-4,y1=3,Y=v=>b-(b-t)*(Math.log10(Math.max(v,1e-4))-y0)/(y1-y0);
+ const xt=[];for(let v=3;v<=8;v++)xt.push([X(10**v),['1 bin','10 bin','100 bin','1 My','10 My','100 My'][v-3]]);const yt=[];for(let v=y0;v<=y1;v++)yt.push([Y(10**v),v<0?tr(10**v,-v):lgl(10**v)]);axes(g,l,r,t,b,xt,yt,'yıl →','↑ kütle (Dünya = 1)');
+ g.fillStyle=rgbA(col.acc,0.1);g.beginPath();g.moveTo(X(1e3),b);HIS.T.forEach(tt=>g.lineTo(X(tt),b-(b-t)*Math.exp(-tt/HIS.P.tau)));g.lineTo(X(1e8),b);g.fill();
+ const targ=[1,5.2,9.6,19.2],cl=[col.rock,col.gas,col.ice,col.acc];targ.forEach((a,j)=>{let bi=0;HIS.E.forEach((e,i)=>{if(Math.abs(Math.log(e.a/a))<Math.abs(Math.log(HIS.E[bi].a/a)))bi=i;});
+  g.strokeStyle=cl[j];g.lineWidth=2;g.beginPath();HIS.T.forEach((tt,k)=>{const y=Y(HIS.M[k][bi]);k?g.lineTo(X(tt),y):g.moveTo(X(tt),y);});g.stroke();g.fillStyle=cl[j];g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText(tr(HIS.E[bi].a,1)+' AU',r-2,Y(HIS.M[NS][bi])-2);});
+ g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='top';g.fillText('gölge: kalan gaz',l+6,t+2);const xx=X(HIS.T[idx()]);g.strokeStyle=col.ink;g.lineWidth=1.5;g.beginPath();g.moveTo(xx,t);g.lineTo(xx,b);g.stroke();}
+// ---------- odaklanma ----------
+function drawF(){const[g,W,H]=fitc($('cF')),v=10**S.lv,R=1,Mb=1;// G=1, v_kaç=√2
+ const vesc=Math.SQRT2,vv=v*vesc,sc=Math.min(W/26,H/12),cx=W*0.62,cy=H/2,X=x=>cx+x*sc,Y=y=>cy-y*sc;const bc=Math.sqrt(1+vesc*vesc/(vv*vv));
+ g.strokeStyle=rgbA(col.acc,0.25);g.setLineDash([4,4]);g.beginPath();g.moveTo(0,Y(bc));g.lineTo(W,Y(bc));g.moveTo(0,Y(-bc));g.lineTo(W,Y(-bc));g.stroke();g.setLineDash([]);
+ for(let j=-10;j<=10;j++){const b0=j*0.6;let x=-(cx/sc)-1,y=b0,vx=vv,vy=0,hit=false;g.beginPath();g.moveTo(X(x),Y(y));const dt=0.004/Math.max(vv,0.3);
+  for(let s=0;s<40000;s++){const r=Math.hypot(x,y);if(r<=R){hit=true;break;}if(x>(W-cx)/sc+1||Math.abs(y)>H/sc)break;const ax=-Mb*x/r**3,ay=-Mb*y/r**3;vx+=ax*dt;vy+=ay*dt;x+=vx*dt;y+=vy*dt;if(s%8===0)g.lineTo(X(x),Y(y));}
+  g.lineTo(X(x),Y(y));g.strokeStyle=hit?col.gas:rgbA(col.mute,0.7);g.lineWidth=hit?2:1.2;g.stroke();}
+ g.fillStyle=col.rock;g.beginPath();g.arc(X(0),Y(0),R*sc,0,2*Math.PI);g.fill();g.strokeStyle=col.acc;g.lineWidth=1.5;g.beginPath();g.arc(X(0),Y(0),bc*sc,0,2*Math.PI);g.stroke();
+ g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('turuncu: yakalanan yörüngeler · halka: etkin yakalama yarıçapı',8,8);
+ $('oV').textContent=tr(v,v<1?2:1);$('v1').textContent=tr(1+1/(v*v),1)+' ×';$('v2').textContent=tr(bc,2)+' R';}
+$('sV').oninput=e=>{S.lv=+e.target.value;drawF();};
+// ---------- arayüz ----------
+$('pre').innerHTML=Object.entries(PRE).map(([k,p])=>`<button data-k="${k}">${p.n}</button>`).join('');
+function ui(){const p=P();$('sFg').value=S.lfg;$('oFg').textContent=tr(p.fg,2);$('sFd').value=S.lfd;$('oFd').textContent=tr(p.fd,2);$('sTau').value=S.ltau;$('oTau').textContent=yr(p.tau);$('sL').value=S.lL;$('oL').textContent=tr(p.L,2)+' L☉';
+ $('sS').value=S.sp;$('oS').textContent=S.sp+'×';$('sT').value=S.lt;$('oT').textContent=yr(10**S.lt);$('play').textContent=S.run?'Durdur':'Oynat';$('play').setAttribute('aria-pressed',S.run);
+ for(const b of $('pre').children)b.setAttribute('aria-pressed',b.dataset.k===S.pre);}
+function readouts(){const k=idx(),t=HIS.T[k],fg=Math.exp(-t/HIS.P.tau);$('vT').textContent=yrs(t);$('vG').textContent=fg>0.01?'%'+tr(fg*100,fg<0.1?1:0):'yok';
+ let bi=0;HIS.E.forEach((e,i)=>{if(HIS.M[k][i]>HIS.M[k][bi])bi=i;});$('r1').textContent=mE(HIS.M[k][bi]).replace(' Dünya','')+' · '+tr(HIS.E[bi].a,1)+' AU';
+ const ng=HIS.E.filter((e,i)=>kind(i,k)==='gas').length;$('r2').textContent=ng;$('r3').textContent=tr(HIS.D.rsnow,1)+' AU';$('r4').textContent=HIS.E.length;
+ let s;if(t<3e4)s='Toz taneleri yapışıp kilometre boyutunda gezegenimsilere dönüşüyor; büyük cisimler kütleçekimiyle daha çok malzeme topluyor.';
+ else if(fg>0.05&&ng===0)s='Embriyolar yörüngelerindeki şeridi süpürüyor. Kar çizgisinin dışında katı malzeme daha bol; ama gaz dağılmadan önce çekirdeklerin kritik kütleye yetişmesi gerek.';
+ else if(fg>0.05)s='Kritik kütleyi geçen çekirdek(ler) gaz topluyor: dev gezegen doğuyor. Komşu embriyolar onun boşalttığı bölgede gaz bulamıyor.';
+ else s='Gaz diski dağıldı: dev gezegenler son kütlelerinde. İç bölgedeki Mars boyutlu embriyolar bundan sonra on milyonlarca yıl çarpışarak birkaç karasal gezegene dönüşecek (modelde yok).';$('status').textContent=s;}
+function full(){ui();readouts();drawMain();drawM();drawD();drawG();}
+function changed(){S.pre=null;simulate();full();}
+$('pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[b.dataset.k];S.pre=b.dataset.k;S.lfg=Math.log10(p.fg);S.lfd=Math.log10(p.fd);S.ltau=Math.log10(p.tau);S.lL=Math.log10(p.L);simulate();full();};
+$('sFg').oninput=e=>{S.lfg=+e.target.value;changed();};$('sFd').oninput=e=>{S.lfd=+e.target.value;changed();};$('sTau').oninput=e=>{S.ltau=+e.target.value;changed();};$('sL').oninput=e=>{S.lL=+e.target.value;changed();};
+$('sS').oninput=e=>{S.sp=+e.target.value;ui();};$('sT').oninput=e=>{S.lt=+e.target.value;S.run=false;full();};
+$('play').onclick=()=>{if(!S.run&&S.lt>=LT1-0.001)S.lt=LT0;S.run=!S.run;ui();};$('reset').onclick=()=>{S.lt=LT0;S.run=false;full();};
+// ---------- dışa aktarım ----------
+function csv(){const p=HIS.P,k=idx();let o='# Bilim Lab 15 · Gunes Sistemi olusumu (Ida ve Lin 2004 tipi model) · fg='+p.fg.toFixed(3)+', fd='+p.fd.toFixed(3)+', tau_yil='+p.tau.toExponential(3)+', L='+p.L.toFixed(3)+', t_yil='+HIS.T[k].toExponential(4)+'\nuzaklik_AU,buzlu,kutle_MDunya,cekirdek_MDunya,yalitim_kutlesi_MDunya\n';
+ HIS.E.forEach((e,i)=>{o+=e.a.toFixed(4)+','+(e.ice?1:0)+','+HIS.M[k][i].toExponential(4)+','+(k?HIS.Mc[k-1][i]:HIS.M[0][i]).toExponential(4)+','+e.iso.toExponential(4)+'\n';});return o;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>save('gunes-sistemi-olusumu.csv',csv(),$('csvBtn'));$('pngBtn').onclick=()=>$('cv').toBlob(b=>b&&save('gunes-sistemi-diski.png',b,$('pngBtn')),'image/png');
+// ---------- doğrulama ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';};
+// ---------- döngü ----------
+let vis=true,last=0,fr=0;new IntersectionObserver(es=>{for(const e of es)vis=e.isIntersecting;}).observe($('main'));
+function loop(ts){const dt=Math.min(0.1,last?(ts-last)/1000:0);last=ts;
+ if(vis){if(!red.matches)anim+=dt*(S.run?1:0.25);if(S.run){S.lt=Math.min(LT1,S.lt+dt*0.06*S.sp);if(S.lt>=LT1)S.run=false;fr++;readouts();if(fr%4===0){drawM();drawG();drawD();}ui();}drawMain();}
+ requestAnimationFrame(loop);}
+function redrawAll(){colors();full();drawF();}
+const ro=new ResizeObserver(()=>{if(HIS){drawMain();drawM();drawD();drawG();drawF();}});for(const id of['main','fM','fD','fG','fF'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){colors();if(d&&d.S)Object.assign(S,d.S);else S.lt=Math.log10(5e6);S.run=false;simulate();full();drawF();requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S:{...S,run:false}}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
