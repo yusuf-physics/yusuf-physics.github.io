@@ -45,6 +45,7 @@ category: "App"
 | 10 | Mathematics | [Fractals](/en/posts/bilim-lab-10-fraktallar/) |
 | 11 | Geology | [Earthquakes and seismic waves](/en/posts/bilim-lab-11-depremler/) |
 | 12 | Geography | [Rivers and erosion](/en/posts/bilim-lab-12-akarsular/) |
+| 13 | Physics | [Double-slit experiment](/en/posts/bilim-lab-13-cift-yarik/) |
 
 ### Before Bilim Lab
 

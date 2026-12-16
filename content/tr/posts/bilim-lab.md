@@ -45,6 +45,7 @@ category: "Uygulama"
 | 10 | Matematik | [Fraktallar](/posts/bilim-lab-10-fraktallar/) |
 | 11 | Jeoloji | [Depremler ve sismik dalgalar](/posts/bilim-lab-11-depremler/) |
 | 12 | Coğrafya | [Akarsular ve erozyon](/posts/bilim-lab-12-akarsular/) |
+| 13 | Fizik | [Çift yarık deneyi](/posts/bilim-lab-13-cift-yarik/) |
 
 ### Bilim Lab'den önce
 

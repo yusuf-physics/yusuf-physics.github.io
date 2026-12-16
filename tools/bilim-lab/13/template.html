@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 13 · Fizik · Çift yarık deneyi</title>
+<meta name="claude:search" content="Etkileşimli çift yarık deneyi simülasyonu: ışık, elektron, nötron ve C60 molekülleri tek tek ekrana düşerken girişim deseninin birikmesi; hangi yarık dedektörü ile dalga–parçacık ikiliği (Englert V² + D² ≤ 1), N yarık ve kırınım ağı, tek yarık zarfı, fazör toplamı, de Broglie dalga boyu, Young, Jönsson, Tonomura, Zeilinger ve Arndt deneyleri.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a quiet quantum-optics bench
+   IDEA each particle lands at a single random spot, yet thousands of them draw interference fringes; learning which slit was used erases them
+   PICTURE a wave passing two slits (schematic) beside a dark detector screen filling with dots; a histogram meeting the theory curve; phasors adding head to tail
+   COLOUR Bilim Lab physics blue for header and marks; photons drawn in their own spectral colour; which-path dots in two warm colours
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: bench two thirds with readouts and controls in a ruled side column; phone: title, bench, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#0b4f8a,#0a3a66);--acc:light-dark(#0b5fa8,#7cb8f2);--red:light-dark(#c1121f,#ff6b6b);
+--lA:light-dark(#c8423b,#ff7b6e);--lB:light-dark(#b07a00,#f2c14e);--lC:light-dark(#2f7f4f,#6fd39a);
+--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:68ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:12px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#ov2{cursor:crosshair;touch-action:none!important}#cv,#ov2{position:absolute;inset:0;width:100%;height:100%}
+.ov{color:var(--ink)}
+#main{height:clamp(380px,60vh,560px);border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.ov{position:absolute;top:10px;left:14px;font:600 13px/1.2 Inter,sans-serif;pointer-events:none;background:color-mix(in srgb,var(--bg) 80%,transparent);padding:4px 8px;border-radius:4px}
+.ov b{display:block;font-size:clamp(20px,2.6vw,28px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 14px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+.side{display:grid;gap:18px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big strong{font-size:34px;letter-spacing:-.02em}
+#status{font:14px/1.45 Inter,sans-serif;color:var(--mute);margin:0;min-height:2.9em}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:250px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 "Literata",serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.real{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:start}
+.real .fig{height:300px}
+#fV{border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.real,.cols{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#main{height:620px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:26px}.ov{display:none}table{font-size:13px}th,td{padding:6px 4px}}
+#main{cursor:default}
+.ph{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:start}
+#fF{height:clamp(280px,40vh,380px);border:1px solid var(--rule);border-radius:6px;background:var(--bg);cursor:crosshair}
+@media(max-width:900px){.ph{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#fF{height:440px}}
+td button{min-height:36px;padding:0 10px;font-size:13px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 13 · Fizik</p>
+<h1>Çift yarık deneyi</h1>
+<p class="lead">Işığı, elektronları, hatta 60 atomlu molekülleri iki ince yarığa tek tek gönder. Her biri ekranda tek bir noktaya düşer, ama binlercesi birikince açık ve koyu saçaklar belirir: her parçacık bir dalga gibi iki yarıktan birden geçmiş gibidir. Yarıklara “hangi yoldan geçti?” dedektörü koyduğunda ise saçaklar silinir.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="fig" id="main">
+   <canvas id="cv" aria-label="Solda yarıklardan geçen dalganın şematik görünümü, sağda parçacıkların tek tek düştüğü dedektör ekranı"></canvas>
+  </div>
+  <div class="bar">
+   <button class="pri" id="play">Başlat</button>
+   <button id="more">+10.000 parçacık</button>
+   <button id="clr">Ekranı temizle</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Ekranı kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <p class="sub" style="margin:4px 0 0">Hazır düzenekler</p>
+  <div class="chips" id="pre" role="group" aria-label="Hazır düzenekler"></div>
+  <p class="sub" style="margin:4px 0 0">Parçacık</p>
+  <div class="chips" id="pt" role="group" aria-label="Parçacık türü"></div>
+  <div class="tg"><label><input type="checkbox" id="det"> Yarıklara “hangi yol” dedektörü koy</label><label><input type="checkbox" id="thc" checked> Ekranda kuram eğrisini göster</label></div>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span>Ekrana düşen</span><strong id="vN">–</strong></div>
+   <div><span>Saçak aralığı</span><strong id="vDy">–</strong></div>
+  </div>
+  <p id="status">–</p>
+  <div class="read">
+   <div><span>Dalga boyu λ</span><strong id="r1">–</strong></div>
+   <div><span>Görünürlük V (kuram)</span><strong id="r2">–</strong></div>
+   <div><span>Görünürlük (ölçülen)</span><strong id="r3">–</strong></div>
+   <div><span>1. saçağın açısı</span><strong id="r4">–</strong></div>
+  </div>
+  <div class="ctl">
+   <label><span id="lLam">Dalga boyu λ</span><output id="oLam"></output><input type="range" id="sLam"></label>
+   <label>Yarık sayısı N<output id="oN"></output><input type="range" id="sN" min="1" max="10" step="1"></label>
+   <label>Yarık aralığı d (merkezden merkeze)<output id="oD"></output><input type="range" id="sD" min="-8" max="-3" step="0.01"></label>
+   <label>Yarık genişliği a<output id="oA"></output><input type="range" id="sA" min="0.05" max="0.9" step="0.01"></label>
+   <label>Ekrana uzaklık L<output id="oL"></output><input type="range" id="sL" min="-1.3" max="1" step="0.01"></label>
+   <label>Dedektörün ayırt ediciliği D<output id="oDD"></output><input type="range" id="sDD" min="0" max="1" step="0.01"></label>
+   <label>Gönderme hızı (parçacık/saniye)<output id="oR"></output><input type="range" id="sR" min="0" max="4" step="0.05"></label>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub">Ekrandaki sayım (çubuklar) ve kuramın beklediği dağılım (çizgi)</p><div class="fig" id="fH"><canvas id="cH"></canvas></div></div>
+ <div><p class="sub">Dalga–parçacık ikiliği: yol bilgisi D arttıkça saçak görünürlüğü V düşer (V² + D² = 1)</p><div class="fig" id="fV"><canvas id="cV"></canvas></div></div>
+ <div><p class="sub">Desen ne kadar hızlı belirginleşir? Sayımın kuramdan sapması, parçacık sayısıyla (log–log)</p><div class="fig" id="fG"><canvas id="cG"></canvas></div></div>
+</div></section>
+
+<section class="band alt" id="fazor"><div class="wrap">
+ <h2>Fazörler: karanlık saçak neden karanlık?</h2>
+ <div class="ph">
+  <div class="fig" id="fF"><canvas id="cF" aria-label="Soldaki fazör diyagramında her yarıktan gelen dalga katkıları uç uca eklenir; sağdaki eğride ekrandaki konum seçilir"></canvas></div>
+  <div>
+   <p>Ekrandaki bir noktaya her yarığın her parçasından bir dalgacık ulaşır. Her dalgacık bir okla gösterilir: uzunluğu genliği, yönü de yolculuk boyunca biriken fazı. Oklar uç uca eklenir; başlangıçtan sona çizilen siyah ok toplam genliktir, karesi de parçacığın oraya düşme olasılığı.</p>
+   <p>Merkezde iki yarıktan gelen yollar eşit uzunluktadır, oklar aynı yöne bakar. Yol farkı yarım dalga boyu olunca iki yarığın okları zıt yönlere döner ve toplam sıfırlanır. Sağdaki eğriye tıkla ya da kaydırıcıyı oynat.</p>
+   <div class="ctl"><label>Ekrandaki konum (saçak aralığı cinsinden)<output id="oF"></output><input type="range" id="sF" min="0" max="3" step="0.005" value="0.5"></label></div>
+   <div class="read" style="margin-top:12px">
+    <div><span>Yol farkı (iki komşu yarık)</span><strong id="f1">–</strong></div>
+    <div><span>Faz farkı</span><strong id="f2">–</strong></div>
+    <div><span>Göreli şiddet I / I₀</span><strong id="f3">–</strong></div>
+    <div><span>Ekranda konum</span><strong id="f4">–</strong></div>
+   </div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="deney"><div class="wrap">
+ <h2>Gerçek deneyler</h2>
+ <p>Aşağıdaki düzenekleri simülasyona yükleyebilirsin. Saçak aralığı sütunu bu sayfadaki hesaptır (λL/d). Molekül ve nötron deneylerinde parçacık hızları bir dağılımdır; burada tek bir hız alındı.</p>
+ <div class="scroll"><table><thead><tr><th>Deney</th><th>Parçacık</th><th style="text-align:right">λ</th><th style="text-align:right">d / a</th><th style="text-align:right">L</th><th style="text-align:right">Saçak aralığı</th><th></th></tr></thead><tbody id="ebody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px">Tonomura ve arkadaşlarının 1989 deneyi (50 kV elektronlar, saniyede yaklaşık 10 elektron) yarık yerine bir elektron çift prizması kullandığı için tabloda yok; ama birikme fikri aynıdır: son görüntüde yaklaşık 70.000 elektron vardı (Hitachi'nin sayfası ve figür açıklamasının ikincil aktarımı).</p>
+</div></section>
+
+<section class="band alt" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: dalga mı, parçacık mı?</h2>
+  <h3>İki dalganın girişimi</h3>
+  <p>Bir dalga iki yarıktan geçince iki yeni dalga gibi yayılır. Ekrandaki bir noktaya iki yarıktan gelen yolların farkı dalga boyunun tam katıysa dalgalar birbirini güçlendirir (aydınlık saçak); yarım katıysa birbirini söndürür (karanlık saçak).</p>
+  <div class="eq">d sin θ = m λ   (aydınlık),   Δy ≈ λ L / d</div>
+  <h3>Tek yarık zarfı ve kırınım ağı</h3>
+  <p>Her yarığın kendi genişliği de bir kırınım deseni yapar ve saçakların parlaklığını bir zarf gibi sınırlar. N yarıkta ana tepeler incelir, şiddetleri N² ile büyür ve aralarında N − 2 küçük tepe belirir.</p>
+  <div class="eq">I(θ) = I₀ [sin β / β]² [sin Nγ / sin γ]²,   β = π a sin θ / λ,   γ = π d sin θ / λ</div>
+  <h3>Madde dalgaları</h3>
+  <p>de Broglie'ye (1924) göre momentumu p olan her parçacığın bir dalga boyu vardır. 600 eV'luk bir elektronun dalga boyu 50 pm, 220 m/s hızla uçan bir C₆₀ molekülününki 2,5 pm'dir: molekülün kendi çapından (yaklaşık 1 nm) yüzlerce kat küçük.</p>
+  <div class="eq">λ = h / p</div>
+ </div>
+ <div>
+  <h3>Olasılık genliği</h3>
+  <p>Kuantum mekaniğinde parçacığın her yolunun bir genliği (ψ₁, ψ₂) vardır. Ekranda bir noktaya düşme olasılığı genliklerin toplamının karesidir; karelerin toplamı değil. Fark, girişim terimidir. Tek tek gönderilen her parçacık tek bir noktaya düşer; desen yalnızca çok sayıda parçacığın istatistiğinde görünür.</p>
+  <div class="eq">P(y) = |ψ₁ + ψ₂|² = |ψ₁|² + |ψ₂|² + 2 Re(ψ₁ ψ₂*)</div>
+  <h3>Hangi yol? Bilgi ve girişim</h3>
+  <p>Yarıklara parçacığın hangisinden geçtiğini kaydeden bir dedektör koyarsan, girişim terimi dedektörün iki durumunun örtüşmesiyle çarpılır. Yol bilgisi D ile saçak görünürlüğü V arasında bir takas vardır: ikisi birlikte en çok bir olabilir (Englert 1996). Tam bilgi (D = 1) saçakları tamamen siler; desen iki tek yarık deseninin toplamı olur.</p>
+  <div class="eq">V² + D² ≤ 1</div>
+  <h3>Gerçek dünyada</h3>
+  <p>Thomas Young ışıkla girişimi 1800'lerin başında gösterdi. Claus Jönsson 1961'de elektronları 1 ila 5 yarıktan geçirdi; 1974–76'da Bologna'da Merli, Missiroli ve Pozzi, 1989'da Tonomura ve arkadaşları desenin tek tek elektronlarla birikmesini görüntüledi. Physics World okurları 2002'de bunu fiziğin “en güzel deneyi” seçti. Nötronlar (1988) ve C₆₀ molekülleri (1999) ile de girişim görüldü. CD'nin yüzeyindeki renkler ve spektrometrelerdeki kırınım ağları aynı N yarık fiziğiyle çalışır.</p>
+ </div>
+</div></section>
+
+<section class="band" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Ekrandaki desen:</b> Huygens–Fresnel toplamı. Her yarık 24–64 noktasal kaynağa bölünür; her kaynaktan ekrandaki noktaya giden yolun tam uzunluğu r = √(L² + Δ²) ile faz hesaplanır (yakın alanda da geçerli). Eğiklik çarpanı ve yarık kenarlarının malzeme etkileri ihmal edildi. Yarıklara düz bir dalga dik gelir.</p>
+   <p><b>Parçacıklar:</b> her parçacık, ekran 1200 hücreye bölünerek hesaplanan olasılık dağılımından ters kümülatif yöntemle rastgele çekilir; dikey konum yarık boyunca düzgün dağılır. Dedektör kipinde dağılım (1 − γ)·Σ|ψⱼ|² + γ·|Σψⱼ|² karışımıdır (γ = √(1 − D²)); yolu kaydedilen parçacıklar ekranda yarığına göre renklenir.</p>
+   <p><b>Sol panel</b> şematiktir: dalga boyu ve yarık aralığı ölçeksizdir, saçakların yönünü nitel gösterir. Sağdaki ekran ve grafikler gerçek ölçektedir. Tabloda Jönsson ve Bach deneylerinin ekran uzaklıkları temsilidir (gerçek düzenekte elektron mercekleri deseni büyütür).</p>
+  </div>
+  <div>
+   <p><b>Sınırlar:</b> parçacıklar tek dalga boyludur (hız dağılımı yok), kaynak tamamen uyumludur, yarıklar sonsuz ince bir perdededir. C₆₀ deneyindeki binlerce yarıklı ağ 10 yarıkla temsil edilir. Molekül–yarık van der Waals etkileşimi modelde yok. Dedektör, iki iç durumu kısmen örtüşen ideal bir “yol işaretleyici” olarak modellendi.</p>
+   <p><b>Kaynaklar:</b> Jönsson C. (1961) Z. Phys. 161, 454 (İng. çevirisi Am. J. Phys. 42, 4, 1974); Tonomura A. vd. (1989) Am. J. Phys. 57, 117; Zeilinger A. vd. (1988) Rev. Mod. Phys. 60, 1067; Arndt M. vd. (1999) Nature 401, 680; Bach R. vd. (2013) New J. Phys. 15, 033018; Englert B.-G. (1996) Phys. Rev. Lett. 77, 2154; CODATA 2018 sabitleri. Young düzeneğinin değerleri tipik bir okul laboratuvarı düzeneğidir, bir yayından alınmadı.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin.</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+</div></section>
+
+<section class="band alt" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. Gönderme hızını en düşüğe al ve Başlat'a bas. İlk 20 parçacıkta bir desen görebiliyor musun? 2.000 parçacıkta?</summary><p>İlk parçacıklar rastgele dağılmış gibi görünür; her biri ekranda tek bir noktadır, dalga gibi yayılmış bir leke değil. Birkaç yüz parçacıktan sonra saçaklar seçilmeye başlar. Üçüncü grafik, sayımın kuramdan sapmasının 1/√N ile azaldığını gösterir: deseni iki kat net görmek için dört kat parçacık gerekir.</p></details>
+  <details><summary>2. Dedektörü aç. Desen neye dönüşüyor? Sonra D'yi 0,6'ya indir.</summary><p>Tam yol bilgisiyle (D = 1) saçaklar kaybolur ve iki tek yarık deseninin toplamı kalır: her nokta kırmızı ya da sarı, geçtiği yarığa göre. D = 0,6'da görünürlük √(1 − 0,36) = 0,8 olur: kısmi bilgi, kısmi girişim.</p></details>
+  <details><summary>3. Yarık aralığı d'yi iki katına çıkar. Saçaklar nasıl değişiyor? Ya yarık genişliği a'yı küçültürsen?</summary><p>Saçak aralığı λL/d olduğu için d iki katına çıkınca saçaklar yarı yarıya sıklaşır. a küçülünce tek yarık zarfı genişler: daha çok saçak görünür, ama ekrana düşen toplam parçacık (gerçek deneyde) azalır.</p></details>
+  <details><summary>4. Elektron düzeneğinde enerjiyi 600 eV'tan 2,4 keV'a çıkar. Saçak aralığı ne oluyor?</summary><p>Göreli olmayan bölgede λ ∝ 1/√E. Enerji dört katına çıkınca dalga boyu, dolayısıyla saçak aralığı yarıya iner. Elektron mikroskopları bu yüzden yüksek gerilim kullanır: daha kısa dalga boyu daha ince ayrıntı demektir.</p></details>
+  <details><summary>5. Yarık sayısını 2'den 6'ya çıkar. Ana tepeler ve aralarındaki küçük tepeler nasıl değişiyor?</summary><p>Ana tepelerin yeri değişmez (d sin θ = mλ), ama incelir ve parlaklaşır (N² ile). İki ana tepe arasında N − 2 = 4 küçük tepe belirir. Kırınım ağları, ana tepeler ince olduğu için yakın dalga boylarını ayırt edebilir.</p></details>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/XgV3ZX9iZfWiXX9u723nru"><b>Bilim Lab 01 · Kuantum tünelleme</b><small>Aynı Schrödinger dalgası bir engelin içinden sızar.</small></a>
+  <a href="https://claude.ai/artifact/XbFqhUBQ9TGmc8DA9PPK3W"><b>Bilim Lab 09 · Kristal yapılar</b><small>Kristaller X-ışınları için üç boyutlu bir kırınım ağıdır.</small></a>
+  <a href="https://claude.ai/artifact/8PhqyS1AKUjDywBJsjnPmE"><b>Atom ve Molekül Orbital Simülatörü</b><small>Elektronun dalga doğası atomda duran dalgalar, yani orbitaller olarak görünür.</small></a>
+  <span class="soon"><b>Optik</b><small>Bilim Lab 70 · kırılma, prizma ve mercekler, yakında</small></span>
+  <span class="soon"><b>Kuantum dolanıklık ve Bell eşitsizliği</b><small>Bilim Lab 56 · iki parçacığın ortak dalga fonksiyonu, yakında</small></span>
+  <span class="soon"><b>Gökkuşağı ve haleler</b><small>Bilim Lab 87 · damlalarda kırılan ışığın doğadaki renkleri, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 13 / Fizik. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const STATIC=__STATIC__;
+const tr=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
+const th=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g,'.');
+function sig(v,n){if(!v)return'0';const p=Math.floor(Math.log10(Math.abs(v)));return tr(v,Math.max(0,Math.min(6,n-1-p)));}
+function len(m){const a=Math.abs(m);if(a>=1)return sig(m,3)+' m';if(a>=1e-3)return sig(m*1e3,3)+' mm';if(a>=1e-6)return sig(m*1e6,3)+' µm';if(a>=1e-9)return sig(m*1e9,3)+' nm';return sig(m*1e12,3)+' pm';}
+function unitFor(W){if(W>=0.5)return[1,'m'];if(W>=5e-4)return[1e3,'mm'];if(W>=5e-7)return[1e6,'µm'];return[1e9,'nm'];}
+function niceStep(r,n){const s=r/n,p=10**Math.floor(Math.log10(s)),m=s/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
+const PT={foton:{n:'Foton (ışık)',k:'lamNm',min:380,max:780,step:1,lab:'Dalga boyu (ışığın rengi)'},elektron:{n:'Elektron',k:'lE',min:1,max:5,step:0.01,lab:'Elektron enerjisi'},notron:{n:'Nötron',k:'lvn',min:2,max:4,step:0.01,lab:'Nötron hızı'},c60:{n:'C₆₀ molekülü',k:'lvc',min:1.7,max:3,step:0.01,lab:'Molekül hızı'}};
+const EXP={young:{n:'Young (okul düzeneği, kırmızı lazer)',k:'Işık',pt:'foton',v:{lamNm:650},N:2,d:0.25e-3,a:0.06e-3,L:1.5,tbl:1},
+ jonsson:{n:'Jönsson 1961',k:'Elektron, 50 keV',pt:'elektron',v:{lE:Math.log10(5e4)},N:2,d:1e-6,a:0.3e-6,L:0.35,Lt:'temsili',tbl:1},
+ bach:{n:'Bach vd. 2013',k:'Elektron, 600 eV',pt:'elektron',v:{lE:Math.log10(600)},N:2,d:272e-9,a:62e-9,L:1,Lt:'temsili',tbl:1},
+ zeil:{n:'Zeilinger vd. 1988',k:'Nötron, λ = 1,845 nm',pt:'notron',v:{lvn:Math.log10(PH.h/(MASS.notron*1.845e-9))},N:2,d:126e-6,a:22e-6,L:5,tbl:1},
+ arndt:{n:'Arndt vd. 1999',k:'C₆₀, 220 m/s',pt:'c60',v:{lvc:Math.log10(220)},N:10,d:100e-9,a:50e-9,L:1.25,tbl:1,note:'10 yarıkla temsil'},
+ tek:{n:'Tek yarık',pt:'foton',v:{lamNm:532},N:1,d:0.25e-3,a:0.1e-3,L:1.5},
+ ag:{n:'Kırınım ağı (6 yarık)',pt:'foton',v:{lamNm:450},N:6,d:0.1e-3,a:0.03e-3,L:1}};
+let S={pt:'foton',lamNm:650,lE:Math.log10(600),lvn:Math.log10(2200),lvc:Math.log10(220),N:2,ld:Math.log10(0.25e-3),ad:0.24,lL:Math.log10(1.5),D:0,lr:1.7,run:false,pre:'young',thc:true,fy:0.5};
+let col={},dl=null;const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','panel','lA','lB','lC'])col[k]=rs('--'+k);el.remove();}
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);g.font='12px Inter,sans-serif';return[g,r.width,r.height,d];}
+const rgbA=(c,a)=>c.replace(/^rgb\(([^)]+)\)$/,'rgba($1,'+a+')');
+// dalga boyundan renk (yaklaşık, Bruton)
+function wlRGB(nm){let r=0,g=0,b=0;if(nm<440){r=-(nm-440)/60;b=1;}else if(nm<490){g=(nm-440)/50;b=1;}else if(nm<510){g=1;b=-(nm-510)/20;}else if(nm<580){r=(nm-510)/70;g=1;}else if(nm<645){r=1;g=-(nm-645)/65;}else r=1;
+ let f=nm<420?0.3+0.7*(nm-380)/40:nm>700?0.3+0.7*(780-nm)/80:1;return[r,g,b].map(v=>Math.round(255*Math.pow(v*f,0.8)));}
+function lam(){if(S.pt==='foton')return S.lamNm*1e-9;if(S.pt==='elektron')return lamElectron(10**S.lE);if(S.pt==='notron')return lamMass(MASS.notron,10**S.lvn);return lamMass(MASS.c60,10**S.lvc);}
+function P(){const d=10**S.ld;return{lam:lam(),N:S.N,d,a:S.ad*d,L:10**S.lL};}
+const gam=()=>Math.sqrt(Math.max(0,1-S.D*S.D));
+function dotRGB(){if(S.pt==='foton'){const c=wlRGB(S.lamNm);return c.map(v=>Math.min(255,v+60));}return[150,215,255];}
+// ---------- örnekleyici ve sayım ----------
+const NF=1200,NB=120,NG=40,CAP=300000;let SM=null,cnt=new Float64Array(NF),tot=0,HY=new Float32Array(CAP),HZ=new Float32Array(CAP),HS=new Int8Array(CAP),nh=0,drawn=0,flash=[],GH=[],acc=0,pG=null,nextG=0;
+const MIL=[];for(let e=1;e<=6;e++)for(const m of[1,2,5])MIL.push(m*10**e);
+const rng=mulberry(20261217);
+function rebuild(){const p=P();SM=makeSampler(p,gam(),NF,p.N>6?24:p.N>2?32:40);pG=new Float64Array(NG);let s=0;for(let q=0;q<NF;q++){pG[Math.floor(q*NG/NF)]+=SM.I[q];s+=SM.I[q];}for(let b=0;b<NG;b++)pG[b]/=s;clearHits();buildField();}
+function clearHits(){cnt.fill(0);tot=0;nh=0;drawn=0;flash=[];GH=[];nextG=0;scrDirty=true;}
+function emit(k){const now=performance.now();for(let i=0;i<k;i++){const h=SM.next(rng);const q=Math.min(NF-1,Math.max(0,Math.floor((h.y+SM.W)/(2*SM.W)*NF)));cnt[q]++;tot++;
+  if(nh<CAP){HY[nh]=h.y;HZ[nh]=rng();HS[nh]=h.slit;nh++;}if(k<=3)flash.push({y:h.y,z:HZ[nh-1],t:now});
+  if(nextG<MIL.length&&tot>=MIL[nextG]){const gb=new Float64Array(NG);for(let q2=0;q2<NF;q2++)gb[Math.floor(q2*NG/NF)]+=cnt[q2];let l1=0;for(let b=0;b<NG;b++)l1+=Math.abs(gb[b]/tot-pG[b]);GH.push([tot,l1]);nextG++;}}}
+function binSum(arr,y0,y1){const a=Math.max(0,Math.floor((y0+SM.W)/(2*SM.W)*NF)),b=Math.min(NF-1,Math.floor((y1+SM.W)/(2*SM.W)*NF));let s=0;for(let q=a;q<=b;q++)s+=arr[q];return s;}
+function measV(arr){const p=P();if(p.N!==2)return null;const y1=p.lam*p.L/(2*p.d),w=y1/4;const c0=binSum(arr,-w,w),cm=(binSum(arr,y1-w,y1+w)+binSum(arr,-y1-w,-y1+w))/2;return(c0+cm)>0?(c0-cm)/(c0+cm):null;}
+// ---------- şematik dalga alanı ----------
+const GX=210,GY=150;let FR=null,FI=null,FM=null,fd=null,imgC=null,wt=0;
+function buildField(){const p=P();let dd=p.N>1?Math.min(GY*0.16,GY*0.55/(p.N-1)):GY*0.16;const aa=Math.max(1.6,Math.min(dd*0.92,(p.N>1?dd:GY*0.16)*S.ad*(p.N>1?1:0.6)));
+ const rho=Math.min(0.7,Math.max(0.07,0.25*Math.pow((p.lam/p.d)/2.6e-3,0.3))),lD=Math.max(3.2,(p.N>1?dd:GY*0.16)*rho),k=2*Math.PI/lD,xb=Math.round(GX*0.27),M=6;
+ const cs=slitCenters(p.N,dd).map(c=>GY/2+c);FR=new Float32Array(GX*GY);FI=new Float32Array(GX*GY);FM=new Float32Array(GX*GY);const g=gam();let mx=1e-9;
+ for(let j=0;j<GY;j++)for(let i=xb+1;i<GX;i++){let tr_=0,ti=0,inc=0;for(const c of cs){let sr=0,si=0;for(let s=0;s<M;s++){const ys=c-aa/2+aa*(s+0.5)/M,r=Math.hypot(i-xb,j+0.5-ys),w=1/Math.sqrt(r+1)/M;sr+=w*Math.cos(k*r);si+=w*Math.sin(k*r);}tr_+=sr;ti+=si;inc+=sr*sr+si*si;}
+  const o=j*GX+i,I=g*(tr_*tr_+ti*ti)+(1-g)*inc;FR[o]=tr_;FI[o]=ti;FM[o]=I;if(i>xb+GX*0.25&&I>mx)mx=I;}
+ for(let o=0;o<FM.length;o++)FM[o]/=mx;fd={xb,k,cs,aa,dd,lD};}
+function renderField(){if(!imgC){imgC=document.createElement('canvas');imgC.width=GX;imgC.height=GY;}const g=imgC.getContext('2d'),im=g.createImageData(GX,GY),d=im.data;
+ const dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
+ const bg=dark?[15,18,23]:[255,255,255],wc=S.pt==='foton'?wlRGB(S.lamNm):(dark?[124,184,242]:[11,95,168]);const om=2*Math.PI*wt,co=Math.cos(om),sn=Math.sin(om);
+ for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const o=j*GX+i,q=o*4;let a;
+  if(i<=fd.xb){a=0.55*(0.25+0.75*(0.5+0.5*Math.cos(fd.k*i-om)));}
+  else{const A=Math.hypot(FR[o],FI[o]),w=A>0?(FR[o]*co+FI[o]*sn)/A:0;a=Math.min(1,Math.sqrt(FM[o])*1.05)*(0.3+0.7*(0.5+0.5*w));}
+  d[q]=bg[0]+(wc[0]-bg[0])*a;d[q+1]=bg[1]+(wc[1]-bg[1])*a;d[q+2]=bg[2]+(wc[2]-bg[2])*a;d[q+3]=255;}
+ g.putImageData(im,0,0);}
+// ---------- ana çizim ----------
+let scrC=null,scrDirty=true,LAY=null;
+function layout(W,H){if(W<560){const h1=Math.round(H*0.42);return{sx:0,sy:0,sw:W,sh:h1,ex:8,ey:h1+30,ew:W-60,eh:H-h1-40};}const sw=Math.round(W*0.55);return{sx:0,sy:0,sw,sh:H,ex:sw+26,ey:30,ew:W-sw-26-58,eh:H-44};}
+function dotXY(y,z){return[LAY.ex+z*LAY.ew,LAY.ey+LAY.eh*(0.5-y/(2*SM.W))];}
+function drawScreen(dpr){if(!scrC)scrC=document.createElement('canvas');const w=Math.round(LAY.ew*dpr),h=Math.round(LAY.eh*dpr);if(scrC.width!==w||scrC.height!==h){scrC.width=w;scrC.height=h;scrDirty=true;}
+ const g=scrC.getContext('2d');if(scrDirty){g.fillStyle='#0b0e13';g.fillRect(0,0,w,h);drawn=0;scrDirty=false;}
+ const base=dotRGB(),cA=[255,123,110],cB=[242,193,78],r=Math.max(1,1.15*dpr),al=tot>60000?0.35:0.7;
+ for(;drawn<nh;drawn++){const s=HS[drawn],c=s<0?base:(s%2?cB:cA);g.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${al})`;g.fillRect(HZ[drawn]*w-r/2,h*(0.5-HY[drawn]/(2*SM.W))-r/2,r,r);}}
+function drawMain(){const cv=$('cv'),[g,W,H,dpr]=fitc(cv);LAY=layout(W,H);renderField();
+ // şematik
+ const L=LAY,sc=Math.min(L.sw/GX,L.sh/GY),ox=L.sx+(L.sw-GX*sc)/2,oy=L.sy+(L.sh-GY*sc)/2;g.imageSmoothingEnabled=true;g.drawImage(imgC,ox,oy,GX*sc,GY*sc);
+ const bx=ox+(fd.xb+0.5)*sc;g.fillStyle=col.ink;let y0=oy;for(const c of fd.cs){const t=oy+(c-fd.aa/2)*sc;g.fillRect(bx-3,y0,6,Math.max(0,t-y0));y0=oy+(c+fd.aa/2)*sc;}g.fillRect(bx-3,y0,6,oy+GY*sc-y0);
+ if(S.D>0){g.globalAlpha=0.35+0.65*S.D;fd.cs.forEach((c,j)=>{const y=oy+c*sc;g.fillStyle=j%2?col.lB:col.lA;g.beginPath();g.arc(bx+12,y,5,0,2*Math.PI);g.fill();});g.globalAlpha=1;g.fillStyle=col.mute;g.font='12px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('dedektör',bx+20,Math.max(oy+4,oy+fd.cs[0]*sc-30));}
+ g.font='600 12px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';{const tw=g.measureText('Dalga (şematik, ölçeksiz)').width;g.fillStyle=rgbA(col.bg,0.85);g.fillRect(L.sx+4,L.sy+4,tw+8,20);}g.fillStyle=col.mute;g.fillText('Dalga (şematik, ölçeksiz)',L.sx+8,L.sy+8);
+ // ekran
+ drawScreen(dpr);g.drawImage(scrC,L.ex,L.ey,L.ew,L.eh);g.strokeStyle=col.rule;g.strokeRect(L.ex+0.5,L.ey+0.5,L.ew-1,L.eh-1);
+ g.fillStyle=col.mute;g.fillText('Dedektör ekranı (gerçek ölçek)',L.ex,L.ey-20);
+ const[u,un]=unitFor(SM.W),st=niceStep(2*SM.W*u,6);g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='middle';
+ for(let v=-Math.floor(SM.W*u/st)*st;v<=SM.W*u+1e-9;v+=st){const y=L.ey+L.eh*(0.5-v/u/(2*SM.W));g.strokeStyle=col.rule;g.beginPath();g.moveTo(L.ex+L.ew,y);g.lineTo(L.ex+L.ew+5,y);g.stroke();g.fillText(tr(v,st<1?(st<0.1?2:1):0),L.ex+L.ew+8,y);}
+ g.textBaseline='top';g.fillText(un,L.ex+L.ew+8,L.ey+L.eh+2);
+ if(S.thc){let mx=0;for(const v of SM.I)mx=Math.max(mx,v);g.strokeStyle='rgba(255,255,255,0.85)';g.lineWidth=1.5;g.beginPath();for(let q=0;q<NF;q++){const x=L.ex+4+SM.I[q]/mx*L.ew*0.3,y=L.ey+L.eh*(1-(q+0.5)/NF);q?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();}
+ const now=performance.now();flash=flash.filter(f=>now-f.t<600);for(const f of flash){const[x,y]=dotXY(f.y,f.z),a=1-(now-f.t)/600;g.strokeStyle=`rgba(255,255,255,${a})`;g.lineWidth=1.5;g.beginPath();g.arc(x,y,3+10*(1-a),0,2*Math.PI);g.stroke();}}
+// ---------- grafikler ----------
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='top';g.fillText(yl,l+4,t-12<0?0:t-12);}
+function drawH(){const[g,W,H]=fitc($('cH')),l=44,r=W-8,t=18,b=H-24;const per=NF/NB,cb=new Float64Array(NB),eb=new Float64Array(NB);let sI=0;for(const v of SM.I)sI+=v;
+ for(let q=0;q<NF;q++){cb[Math.floor(q/per)]+=cnt[q];eb[Math.floor(q/per)]+=SM.I[q]/sI*(tot||1);}const ym=Math.max(1,...cb,...eb)*1.1;
+ const[u,un]=unitFor(SM.W),st=niceStep(2*SM.W*u,5),X=v=>l+(r-l)*(v/u+SM.W)/(2*SM.W),Y=v=>b-(b-t)*v/ym;const xt=[];for(let v=-Math.floor(SM.W*u/st)*st;v<=SM.W*u;v+=st)xt.push([X(v),tr(v,st<1?1:0)]);
+ const ys=niceStep(ym,4),yt=[];for(let v=0;v<=ym;v+=ys)yt.push([Y(v),th(v)]);axes(g,l,r,t,b,xt,yt,'ekranda konum ('+un+') →',tot?'↑ parçacık / kutu':'↑ (henüz parçacık yok)');
+ const bw=(r-l)/NB;g.fillStyle=rgbA(col.acc,0.55);for(let i=0;i<NB;i++){const h=b-Y(cb[i]);g.fillRect(l+i*bw,Y(cb[i]),Math.max(1,bw-0.5),h);}
+ g.strokeStyle=col.ink;g.lineWidth=1.6;g.beginPath();for(let i=0;i<NB;i++){const x=l+(i+0.5)*bw;i?g.lineTo(x,Y(eb[i])):g.moveTo(x,Y(eb[i]));}g.stroke();}
+function drawV(){const[g,W,H]=fitc($('cV')),l=40,r=W-10,t=18,b=H-24,X=v=>l+(r-l)*v,Y=v=>b-(b-t)*v;const xt=[],yt=[];for(let v=0;v<=1.001;v+=0.25){xt.push([X(v),tr(v,2)]);yt.push([Y(v),tr(v,2)]);}
+ axes(g,l,r,t,b,xt,yt,'yol bilgisi D →','↑ görünürlük V');g.fillStyle=rgbA(col.acc,0.1);g.beginPath();g.moveTo(X(0),Y(0));for(let i=0;i<=100;i++){const D=i/100;g.lineTo(X(D),Y(Math.sqrt(1-D*D)));}g.lineTo(X(1),Y(0));g.fill();
+ g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();for(let i=0;i<=100;i++){const D=i/100;i?g.lineTo(X(D),Y(Math.sqrt(1-D*D))):g.moveTo(X(D),Y(1));}g.stroke();
+ g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='left';g.fillText('izinli bölge: V² + D² ≤ 1',X(0.04),Y(0.12));
+ const vt=measV(SM.I);if(vt!=null){g.fillStyle=col.ink;g.beginPath();g.arc(X(S.D),Y(Math.max(0,vt)),5,0,2*Math.PI);g.fill();}
+ const vm=tot>=2000?measV(cnt):null;if(vm!=null){g.strokeStyle=col.lA;g.lineWidth=2;g.beginPath();g.arc(X(S.D),Y(Math.max(0,Math.min(1.05,vm))),7,0,2*Math.PI);g.stroke();}
+ g.font='11px Inter,sans-serif';g.textAlign='right';g.fillStyle=col.ink;g.fillText('● kuram (bu düzenek)',r,t+2);g.fillStyle=col.lA;g.fillText('○ ölçülen (≥ 2.000 parçacık)',r,t+16);}
+function drawG(){const[g,W,H]=fitc($('cG')),l=40,r=W-10,t=18,b=H-24,x0=1,x1=6,y0=-3,y1=0.3,X=v=>l+(r-l)*(v-x0)/(x1-x0),Y=v=>b-(b-t)*(v-y0)/(y1-y0);const xt=[],yt=[];
+ for(let v=1;v<=6;v++)xt.push([X(v),'10'+['','¹','²','³','⁴','⁵','⁶'][v]]);for(let v=-3;v<=0;v++)yt.push([Y(v),v===0?'1':tr(10**v,-v)]);axes(g,l,r,t,b,xt,yt,'parçacık sayısı →','↑ sapma (L1)');
+ g.strokeStyle=col.mute;g.setLineDash([4,4]);g.lineWidth=1.5;g.beginPath();for(let i=0;i<=50;i++){const lx=x0+(x1-x0)*i/50,n=10**lx;let e=0;for(const p of pG)e+=Math.sqrt(2*p*(1-p)/(Math.PI*n));const y=Y(Math.max(y0,Math.min(y1,Math.log10(e))));i?g.lineTo(X(lx),y):g.moveTo(X(lx),y);}g.stroke();g.setLineDash([]);
+ g.fillStyle=col.acc;for(const[n,e]of GH){g.beginPath();g.arc(X(Math.log10(n)),Y(Math.max(y0,Math.log10(e))),4,0,2*Math.PI);g.fill();}
+ g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='top';g.font='11px Inter,sans-serif';g.fillText('kesikli: saf rastlantı beklentisi ∝ 1/√N',r,t+2);}
+// ---------- fazörler ----------
+function drawF(){const[g,W,H]=fitc($('cF')),p=P(),fr=p.lam*p.L/p.d,y=S.fy*fr,k=2*Math.PI/p.lam,M=12,cs=slitCenters(p.N,p.d);const narrow=W<520;
+ const pw=narrow?W:Math.min(H,W*0.5),cx=pw/2,cy=narrow?H*0.36:H/2,R=(narrow?Math.min(W,H*0.7):pw)*0.42/Math.max(1,p.N)*1.0;
+ const ph0=k*y*y/(Math.sqrt(p.L*p.L+y*y)+p.L);let x=cx-R*p.N/2*0,yy=cy;let px=0,py=0;const pts=[[0,0]],segs=[];
+ cs.forEach((c,j)=>{let sx=0,sy=0;for(let s=0;s<M;s++){const yp=c-p.a/2+p.a*(s+0.5)/M,D=y-yp,r=Math.sqrt(p.L*p.L+D*D),f=k*D*D/(r+p.L)-ph0;const dx=Math.cos(f)/M,dy=Math.sin(f)/M;segs.push([px,py,px+dx,py+dy,j]);px+=dx;py+=dy;sx+=dx;sy+=dy;}pts.push([px,py]);});
+ // ölçek: zincirin kutusu
+ let mnx=0,mxx=0,mny=0,mxy=0;for(const s of segs){mnx=Math.min(mnx,s[2]);mxx=Math.max(mxx,s[2]);mny=Math.min(mny,s[3]);mxy=Math.max(mxy,s[3]);}
+ const span=Math.max(mxx-mnx,mxy-mny,1),sc=Math.min(pw,narrow?H*0.66:H)*0.8/span,ox=cx-(mnx+mxx)/2*sc,oy=cy+(mny+mxy)/2*sc,TX=v=>ox+v*sc,TY=v=>oy-v*sc;
+ g.strokeStyle=col.grid;g.lineWidth=1;g.beginPath();g.moveTo(TX(0),cy-pw*0.45);g.lineTo(TX(0),cy+pw*0.45);g.moveTo(cx-pw*0.45,TY(0));g.lineTo(cx+pw*0.45,TY(0));g.stroke();
+ const cl=[col.lA,col.lB,col.lC];for(const s of segs){g.strokeStyle=cl[s[4]%3];g.lineWidth=2;g.beginPath();g.moveTo(TX(s[0]),TY(s[1]));g.lineTo(TX(s[2]),TY(s[3]));g.stroke();}
+ const arrow=(x0,y0,x1,y1,c,w)=>{g.strokeStyle=c;g.fillStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();const a=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0);if(L<4)return;const hl=Math.min(12,L*0.4);g.beginPath();g.moveTo(x1,y1);g.lineTo(x1-hl*Math.cos(a-0.4),y1-hl*Math.sin(a-0.4));g.lineTo(x1-hl*Math.cos(a+0.4),y1-hl*Math.sin(a+0.4));g.fill();};
+ arrow(TX(0),TY(0),TX(px),TY(py),col.ink,3);g.fillStyle=col.ink;g.beginPath();g.arc(TX(0),TY(0),4,0,2*Math.PI);g.fill();
+ g.font='600 12px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='top';g.fillText('Fazör toplamı',8,8);g.font='11px Inter,sans-serif';cs.slice(0,3).forEach((_,j)=>{g.fillStyle=cl[j];g.fillText('yarık '+(j+1)+(p.N>3&&j===2?' … (renkler tekrar eder)':''),8,26+j*15);});
+ // şiddet eğrisi
+ const l=narrow?40:pw+40,r2=W-10,t=narrow?H*0.72:24,b=H-26,I0=p.N*p.N;const n=300,X=v=>l+(r2-l)*v/3,Y=v=>b-(b-t)*v;const ys=new Float64Array(n);for(let i=0;i<n;i++)ys[i]=3*fr*i/(n-1);const{I}=pattern(p,ys,1,24),c0=pattern(p,[0],1,24).I[0];
+ const xt=[];for(let v=0;v<=3;v++)xt.push([X(v),v+'']);axes(g,l,r2,t,b,xt,[[Y(0),'0'],[Y(1),'1']],'konum / saçak aralığı →','↑ I / I₀');
+ g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();for(let i=0;i<n;i++){const xv=X(3*i/(n-1)),yv=Y(I[i]/c0);i?g.lineTo(xv,yv):g.moveTo(xv,yv);}g.stroke();
+ const Ic=(px*px+py*py)/(c0>0?c0:1)*1;// genlik normalize: merkezde Σ=N
+ const rel=(px*px+py*py)/(p.N*p.N);g.fillStyle=col.ink;g.beginPath();g.arc(X(S.fy),Y(I[Math.round(S.fy/3*(n-1))]/c0),6,0,2*Math.PI);g.fill();
+ LAYF={l,r2,t,b};
+ const sinT=y/Math.sqrt(p.L*p.L+y*y),dpath=p.d*sinT/p.lam;$('f1').textContent=tr(dpath,2)+' λ';const dph=(dpath*360)%360;$('f2').textContent=tr(dph,0)+'°';$('f3').textContent=tr(rel,3);$('f4').textContent=len(y);$('oF').textContent=tr(S.fy,2);}
+let LAYF=null;
+$('cF').addEventListener('click',e=>{if(!LAYF)return;const rc=$('cF').getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top;if(x<LAYF.l||x>LAYF.r2||y<LAYF.t-10||y>LAYF.b+10)return;S.fy=Math.round(3*(x-LAYF.l)/(LAYF.r2-LAYF.l)*200)/200;$('sF').value=S.fy;drawF();});
+$('sF').oninput=e=>{S.fy=+e.target.value;drawF();};
+// ---------- arayüz ----------
+function sliderLam(){const t=PT[S.pt],s=$('sLam');s.min=t.min;s.max=t.max;s.step=t.step;s.value=S[t.k];$('lLam').textContent=t.lab;
+ $('oLam').textContent=S.pt==='foton'?S.lamNm+' nm':S.pt==='elektron'?(10**S.lE>=1000?sig(10**S.lE/1000,3)+' keV':sig(10**S.lE,3)+' eV'):sig(10**S[t.k],3)+' m/s';}
+function ui(){sliderLam();$('sN').value=S.N;$('oN').textContent=S.N;$('sD').value=S.ld;const p=P();$('oD').textContent=len(p.d);$('sA').value=S.ad;$('oA').textContent=len(p.a)+' ('+tr(S.ad,2)+' d)';
+ $('sL').value=S.lL;$('oL').textContent=len(p.L);$('sDD').value=S.D;$('oDD').textContent=tr(S.D,2);$('sR').value=S.lr;$('oR').textContent=th(10**S.lr);$('det').checked=S.D>0;$('thc').checked=S.thc;
+ $('play').textContent=S.run?'Durdur':'Başlat';$('play').setAttribute('aria-pressed',S.run);
+ for(const b of $('pt').children)b.setAttribute('aria-pressed',b.dataset.k===S.pt);for(const b of $('pre').children)b.setAttribute('aria-pressed',b.dataset.k===S.pre);}
+function readouts(){const p=P();$('vN').textContent=th(tot);$('vDy').textContent=p.N>1?len(p.lam*p.L/p.d):len(p.lam*p.L/p.a)+' *';$('r1').textContent=len(p.lam);
+ const vt=measV(SM.I);$('r2').textContent=vt==null?'–':tr(vt,3);const vm=tot>=2000?measV(cnt):null;$('r3').textContent=vm==null?(p.N!==2?'yalnız N = 2':'2.000 sonra'):tr(vm,3);
+ const a=p.lam/(p.N>1?p.d:p.a),deg=Math.asin(Math.min(1,a))*180/Math.PI;$('r4').textContent=deg>=0.01?tr(deg,deg<1?3:1)+'°':sig(a*1e6,3)+' µrad';
+ let s;if(p.N===1)s='Tek yarık: saçaklar yarığın kendi genişliğinden gelen kırınım desenidir (* ilk karanlığın uzaklığı).';
+ else if(S.D>=0.999)s='Dedektör hangi yarıktan geçildiğini tam ölçüyor: girişim yok, desen tek yarık desenlerinin toplamı. Noktalar geçilen yarığa göre renkli.';
+ else if(S.D>0)s='Dedektör kısmi yol bilgisi veriyor (D = '+tr(S.D,2)+'): saçaklar soluyor, görünürlük en çok √(1 − D²) = '+tr(gam(),2)+'.';
+ else s=tot<30?'Her parçacık ekranda tek bir noktaya düşer. Birkaç tane bir desen göstermez; birikmesini bekle.':(p.N>2?'Dedektör yok: her parçacık bütün yarıklardan birden geçen bir dalga gibi davranır; N yarıkta ana saçaklar incelir ve parlaklaşır.':'Dedektör yok: her parçacık iki yarıktan birden geçen bir dalga gibi davranır ve saçaklar birikir.');
+ $('status').textContent=s;}
+$('pt').innerHTML=Object.entries(PT).map(([k,t])=>`<button data-k="${k}">${t.n}</button>`).join('');
+$('pre').innerHTML=Object.entries(EXP).map(([k,t])=>`<button data-k="${k}">${t.n.replace(' (okul düzeneği, kırmızı lazer)','')}</button>`).join('');
+function loadPre(k){const e=EXP[k];S.pre=k;S.pt=e.pt;Object.assign(S,e.v);S.N=e.N;S.ld=Math.log10(e.d);S.ad=e.a/e.d;S.lL=Math.log10(e.L);rebuild();emit(k==='young'?2500:1500);full();}
+function full(){ui();readouts();drawMain();drawH();drawV();drawG();drawF();}
+function changed(){S.pre=null;rebuild();full();}
+$('pre').onclick=e=>{const b=e.target.closest('button');if(b)loadPre(b.dataset.k);};
+$('pt').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pt=b.dataset.k;changed();};
+$('sLam').oninput=e=>{S[PT[S.pt].k]=+e.target.value;changed();};
+$('sN').oninput=e=>{S.N=+e.target.value;changed();};$('sD').oninput=e=>{S.ld=+e.target.value;changed();};$('sA').oninput=e=>{S.ad=+e.target.value;changed();};$('sL').oninput=e=>{S.lL=+e.target.value;changed();};
+$('sDD').oninput=e=>{S.D=+e.target.value;changed();};$('det').onchange=e=>{S.D=e.target.checked?1:0;changed();};$('thc').onchange=e=>{S.thc=e.target.checked;drawMain();};
+$('sR').oninput=e=>{S.lr=+e.target.value;ui();};
+$('play').onclick=()=>{S.run=!S.run;ui();};$('clr').onclick=()=>{clearHits();full();};$('more').onclick=()=>{emit(10000);full();};
+// ---------- tablo ----------
+$('ebody').innerHTML=Object.entries(EXP).filter(([k,e])=>e.tbl).map(([k,e])=>{const sv={...S};S.pt=e.pt;Object.assign(S,e.v);const l=lam();Object.assign(S,sv);
+ return`<tr><td>${e.n}${e.note?'<br><small>'+e.note+'</small>':''}</td><td>${e.k}</td><td class="n">${len(l)}</td><td class="n">${len(e.d)} / ${len(e.a)}</td><td class="n">${len(e.L)}${e.Lt?' ('+e.Lt+')':''}</td><td class="n">${len(l*e.L/e.d)}</td><td><button data-k="${k}">Yükle</button></td></tr>`;}).join('');
+$('ebody').onclick=e=>{const b=e.target.closest('button');if(!b)return;loadPre(b.dataset.k);$('main').scrollIntoView({behavior:red.matches?'auto':'smooth',block:'center'});};
+// ---------- dışa aktarım ----------
+function csv(){const p=P();let o='# Bilim Lab 13 · Cift yarik · parcacik='+S.pt+', lambda_m='+p.lam.toExponential(5)+', N='+p.N+', d_m='+p.d.toExponential(4)+', a_m='+p.a.toExponential(4)+', L_m='+p.L.toFixed(4)+', D='+S.D+', toplam='+tot+'\nekran_konumu_m,sayim,kuram_beklenen\n';
+ let sI=0;for(const v of SM.I)sI+=v;for(let q=0;q<NF;q++)o+=SM.ys[q].toExponential(5)+','+cnt[q]+','+(SM.I[q]/sI*tot).toFixed(3)+'\n';return o;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>save('cift-yarik.csv',csv(),$('csvBtn'));
+$('pngBtn').onclick=()=>$('cv').toBlob(b=>b&&save('cift-yarik-ekran.png',b,$('pngBtn')),'image/png');
+// ---------- doğrulama ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';};
+// ---------- döngü ----------
+let vis=true,last=0,fr=0;new IntersectionObserver(es=>{for(const e of es)vis=e.isIntersecting;}).observe($('main'));
+function loop(ts){const dt=Math.min(0.1,last?(ts-last)/1000:0);last=ts;
+ if(S.run&&vis){acc+=10**S.lr*dt;let k=Math.floor(acc);acc-=k;k=Math.min(k,20000);if(k)emit(k);if(!red.matches)wt+=dt*0.8;fr++;drawMain();readouts();if(fr%6===0){drawH();drawV();drawG();}}
+ else if(vis&&flash.length)drawMain();
+ requestAnimationFrame(loop);}
+function redrawAll(){colors();full();}
+const ro=new ResizeObserver(()=>{if(SM){scrDirty=true;drawMain();drawH();drawV();drawG();drawF();}});for(const id of['main','fH','fV','fG','fF'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){colors();if(d&&d.S){Object.assign(S,d.S);S.run=false;rebuild();emit(2500);full();}else loadPre('young');requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S:{...S,run:false}}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

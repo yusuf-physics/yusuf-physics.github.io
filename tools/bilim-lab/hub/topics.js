@@ -11,7 +11,7 @@ const T=[
 [10, "Matematik", "Fraktallar", "https://claude.ai/artifact/EQb5zSdFCcVCQczXsaNyGw"],
 [11, "Jeoloji", "Depremler ve sismik dalgalar", "https://claude.ai/artifact/AUnKGe1GuutUEqp8QQmNgd"],
 [12, "Coğrafya", "Akarsular ve erozyon", "https://claude.ai/artifact/H3HTLThdrh7JQX6eQN8JUJ"],
-[13, "Fizik", "Çift yarık deneyi", null],
+[13, "Fizik", "Çift yarık deneyi", "https://claude.ai/artifact/HS8SkbpTxgRjb4EL4P3kHa"],
 [14, "Kimya", "Asit–baz titrasyonu", null],
 [15, "Astronomi", "Güneş Sistemi'nin oluşumu", null],
 [16, "Matematik", "Olasılık ve merkezi limit teoremi", null],
