@@ -8,9 +8,9 @@ Derleme: `latexmk -xelatex kitap.tex`. Tek bölüm sınaması: `test-bolum.tex` 
 |---|---|
 | kapak, onsoz-metni | yazılacak |
 | b01-yuk | bitti (17 s. test) |
-| b02-coulomb | yazılacak |
-| b03-alan | yarım (11 s.), sürüyor |
-| b04-gauss | yazılacak |
+| b02-coulomb | bitti (18 s. test) |
+| b03-alan | bitti (20 s. test) |
+| b04-gauss | bitti (17 s. test) |
 | b05-potansiyel | yarım (6 s.), sürüyor |
 | b06-potansiyel-kurami | yazılacak |
 | b07-kondansator | yarım (6 s.), sürüyor |
