@@ -48,6 +48,7 @@ category: "Uygulama"
 | 13 | Fizik | [Çift yarık deneyi](/posts/bilim-lab-13-cift-yarik/) |
 | 14 | Kimya | [Asit–baz titrasyonu](/posts/bilim-lab-14-titrasyon/) |
 | 15 | Astronomi | [Güneş Sistemi'nin oluşumu](/posts/bilim-lab-15-gunes-sistemi/) |
+| 16 | Matematik | [Olasılık ve merkezi limit teoremi](/posts/bilim-lab-16-olasilik-mlt/) |
 
 ### Bilim Lab'den önce
 

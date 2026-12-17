@@ -31,6 +31,8 @@ def site(html):
 os.makedirs(OUT, exist_ok=True)
 for d in sorted(glob.glob(os.path.join(H, '[0-9][0-9]'))):
     n = os.path.basename(d)
+    if '/bilim-lab/' + n + '/' not in LINKS.values():
+        continue  # henüz yayımlanmamış (yapımı süren) klasörlere dokunma
     subprocess.run(['python3', 'build.py', '/bilim-lab/'], cwd=d, check=True, stdout=subprocess.DEVNULL)
     o = os.path.join(OUT, n); os.makedirs(o, exist_ok=True)
     src = os.path.join(d, 'index.html')
