@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 19 · Fizik · Kara delik ışın izleme</title>
+<meta name="claude:search" content="Etkileşimli kara delik ışın izleme simülasyonu: Schwarzschild uzay-zamanında ışık ışınlarının (sıfır jeodeziklerin) RK4 ile izlenmesi, ince birikim diski, Doppler ışınlaması ve kütleçekimsel kırmızıya kayma, Luminet 1979 görüntüsü, foton küresi 3M, kritik etki parametresi 3√3 M, gölge, Einstein halkası, ISCO 6M, birikim verimi, Merkür günberi kayması, M87* ve Sgr A* Olay Ufku Teleskobu gölge büyüklüğü.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a quiet relativity bench
+   IDEA light near a black hole does not travel straight: the disk behind the hole shows up above it, a thin ring hugs the shadow, the approaching side blazes
+   PICTURE a ray-traced black hole with a thin glowing disk over a star field; a 2-D panel where photons are fired past the hole
+   COLOUR Bilim Lab physics blue for header and marks; the disk drawn in its observed black-body colour; captured photons red
+   TYPE system serif for titles and prose, system sans for controls and figures
+   LAYOUT laptop: image two thirds with readouts and controls in a ruled side column; phone: title, image, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#0b4f8a,#0a3a66);--acc:light-dark(#0b5fa8,#7cb8f2);--red:light-dark(#c1121f,#ff6b6b);
+--lA:light-dark(#c8423b,#ff7b6e);--lB:light-dark(#b07a00,#f2c14e);--lC:light-dark(#2f7f4f,#6fd39a);
+--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,"Times New Roman",serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:68ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,Georgia,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:12px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:clamp(380px,62vh,580px);border:1px solid var(--rule);border-radius:6px;background:#05060b;overflow:hidden}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 14px/1.3 Inter,system-ui,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+button.pri[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.sub{font:500 14px/1.3 Inter,system-ui,sans-serif;color:var(--mute);margin:0 0 6px}
+.side{display:grid;gap:18px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,system-ui,sans-serif}
+.read div{display:grid;gap:2px}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big strong{font-size:30px;letter-spacing:-.02em}
+#status,#pstatus{font:14px/1.45 Inter,system-ui,sans-serif;color:var(--mute);margin:0;min-height:2.9em}
+.ctl{display:grid;gap:12px;font-family:Inter,system-ui,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:6px 16px;flex-wrap:wrap;font:14px Inter,system-ui,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:250px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,system-ui,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,system-ui,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,system-ui,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+.ph{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+#fF{height:440px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.prog{height:3px;background:var(--rule);border-radius:2px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--acc)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols,.ph{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#main{height:320px}#fF{height:340px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:24px}table{font-size:13px}th,td{padding:6px 4px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 19 · Fizik</p>
+<h1>Kara delik ışın izleme</h1>
+<p class="lead">Kara deliğin yanından geçen ışık düz gitmez. Diskin kara deliğin arkasında kalan kısmı üstünde ve altında görünür, gölgenin çevresinde ince bir ışık halkası oluşur, bize doğru dönen taraf daha parlak ve mavidir. Bu sayfa her pikselden geriye bir ışık ışını gönderip Einstein'ın denklemlerine göre büker: gördüğün görüntü hesaplanmış bir görüntüdür.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="fig" id="main">
+   <canvas id="cv" aria-label="Işın izlemeyle hesaplanmış kara delik görüntüsü: siyah gölge, çevresinde ince birikim diski ve bükülmüş yıldız alanı"></canvas>
+  </div>
+  <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+  <div class="bar">
+   <button class="pri" id="play">Oynat</button>
+   <button id="reset">Baştan</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntüyü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <p class="sub" style="margin:4px 0 0">Hazır senaryolar</p>
+  <div class="chips" id="pre" role="group" aria-label="Hazır senaryolar"></div>
+  <div class="leg"><span>disk rengi: gözlenen kara cisim sıcaklığı</span><span>parlaklık ∝ g⁴ F(r)</span><span>kesikli halka: gölge sınırı b<sub>c</sub> = 3√3 M</span><span>M = GM/c²</span></div>
+  <div>
+   <p class="sub" style="margin:4px 0 6px">Renk kayması</p>
+   <div class="chips" id="mode" role="group" aria-label="Renk kayması">
+    <button data-m="0">Doppler + kütleçekim</button><button data-m="1">Yalnız kütleçekim</button><button data-m="2">Kayma yok</button>
+   </div>
+  </div>
+  <div class="tg">
+   <label><input type="checkbox" id="cBend" checked>ışık bükülsün</label>
+   <label><input type="checkbox" id="cDisk" checked>disk</label>
+   <label><input type="checkbox" id="cStar" checked>yıldızlar</label>
+   <label><input type="checkbox" id="cGrid">gök ızgarası</label>
+   <label><input type="checkbox" id="cSrc">arkadaki parlak kaynak</label>
+   <label><input type="checkbox" id="cShad" checked>gölge sınırı</label>
+  </div>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span>Gölge çapı (görünen)</span><strong id="vSh">–</strong></div>
+   <div><span>Işınlama g⁴ oranı (en mavi / en kırmızı)</span><strong id="vRat">–</strong></div>
+  </div>
+  <p id="status">–</p>
+  <div class="read">
+   <div><span>Diskte g = ν<sub>göz</sub>/ν<sub>kay</sub> aralığı</span><strong id="r1">–</strong></div>
+   <div><span>Işın izleme</span><strong id="r2">–</strong></div>
+   <div><span>İç kenar yörünge süresi</span><strong id="r3">–</strong></div>
+   <div><span>Gölge, Dünya'dan</span><strong id="r4">–</strong></div>
+  </div>
+  <div>
+   <p class="sub">Ölçek için gerçek kara delik</p>
+   <div class="chips" id="obj" role="group" aria-label="Gerçek kara delik"></div>
+  </div>
+  <div class="ctl">
+   <label>Eğim (disk normali ile bakış açısı)<output id="oI"></output><input type="range" id="sI" min="0" max="90" step="0.5"></label>
+   <label>Gözlemci uzaklığı<output id="oR"></output><input type="range" id="sR" min="1.3" max="3.3" step="0.01"></label>
+   <label>Görüş alanı (yarı yükseklik)<output id="oZ"></output><input type="range" id="sZ" min="6" max="36" step="0.5"></label>
+   <label>Disk iç kenarı<output id="oIn"></output><input type="range" id="sIn" min="6" max="20" step="0.5"></label>
+   <label>Disk dış kenarı<output id="oOut"></output><input type="range" id="sOut" min="8" max="40" step="0.5"></label>
+   <label>İç diskin en yüksek sıcaklığı (renk)<output id="oT"></output><input type="range" id="sT" min="3.4" max="4.5" step="0.01"></label>
+   <label>Pozlama<output id="oE"></output><input type="range" id="sE" min="-1.5" max="1.5" step="0.05"></label>
+   <label>Dönme hızı<output id="oS"></output><input type="range" id="sS" min="0.25" max="4" step="0.25"></label>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub">Görüntünün yatay orta çizgisi: gözlenen g (çizgi) ve parlaklık (gölge)</p><div class="fig" id="fP"><canvas id="cP"></canvas></div></div>
+ <div><p class="sub">Işığın sapma açısı ve etki parametresi (log–log). Kesikli: zayıf alan 4M/b</p><div class="fig" id="fD"><canvas id="cD"></canvas></div></div>
+ <div><p class="sub" id="vTitle">Etkin potansiyel</p><div class="fig" id="fV"><canvas id="cV"></canvas></div></div>
+</div></section>
+
+<section class="band alt" id="foton"><div class="wrap">
+ <h2>Fotonları ve parçacıkları fırlat</h2>
+ <div class="ph">
+  <div class="fig" id="fF"><canvas id="cF" aria-label="Kara deliğin ekvator düzleminde ışık ışınlarının ya da parçacık yörüngesinin çizimi; olay ufku, foton küresi ve ISCO çemberleri"></canvas></div>
+  <div class="ctl" style="gap:14px">
+   <div class="chips" id="pm" role="group" aria-label="Ne fırlatılsın"><button data-p="0">Foton</button><button data-p="1">Kütleli parçacık</button></div>
+   <div id="phC" class="ctl">
+    <label>Etki parametresi b<output id="oB"></output><input type="range" id="sB" min="1" max="16" step="0.001"></label>
+    <div class="chips"><button id="bc1">b = b<sub>c</sub> + 0,001</button><button id="bc2">b = 5</button><button id="bc3">b = 10</button></div>
+    <div class="tg"><label><input type="checkbox" id="cFan" checked>ışın demeti</label></div>
+   </div>
+   <div id="paC" class="ctl" hidden>
+    <label>Başlangıç uzaklığı r₀ (dönüm noktası)<output id="oR0"></output><input type="range" id="sR0" min="7" max="60" step="0.1"></label>
+    <label>Açısal momentum L<output id="oL"></output><input type="range" id="sL" min="3" max="7" step="0.001"></label>
+    <div class="chips"><button id="lc1">L = √12 (ISCO)</button><button id="lc2">L = 3,9</button><button id="lc3">L = 3,4 (dalış)</button></div>
+   </div>
+   <div class="read">
+    <div><span id="l1">Sapma açısı</span><strong id="p1">–</strong></div>
+    <div><span id="l2">Zayıf alan 4M/b</span><strong id="p2">–</strong></div>
+    <div><span id="l3">En yakın geçiş</span><strong id="p3">–</strong></div>
+    <div><span id="l4">Dolanma</span><strong id="p4">–</strong></div>
+   </div>
+   <p id="pstatus">–</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="eht"><div class="wrap">
+ <h2>Gerçek gölgeler: Olay Ufku Teleskobu</h2>
+ <p>Uzaktaki bir gözlemci için gölgenin çapı 2√27 GM/c² ≈ 10,4 M'dir; kütle ve uzaklık biliniyorsa açısal büyüklük hesaplanabilir. Olay Ufku Teleskobu (EHT) Dünya boyutunda bir radyo interferometresiyle bu büyüklüğü ölçtü. Ölçülen parlak halka, gölge sınırının biraz dışındadır; EHT halka ile gölge arasındaki farkı benzetimlerle kalibre eder.</p>
+ <div class="scroll"><table><thead><tr><th>Kara delik</th><th>Kütle (M☉)</th><th>Uzaklık</th><th style="text-align:right">GM/c²D (µas)</th><th style="text-align:right">Öngörülen gölge (µas)</th><th style="text-align:right">EHT ölçümü</th></tr></thead><tbody id="ehtb"></tbody></table></div>
+ <p class="sub" style="margin-top:10px">Kaynaklar: EHT işbirliği (2019) ApJL 875, L1 ve L6; EHT işbirliği (2022) ApJL 930, L12 (Tablo 1); GRAVITY işbirliği (2022) A&amp;A 657, L12; Do vd. (2019) Science 365, 664; Miller-Jones vd. (2021) Science 371, 1046. µas: mikro yay saniyesi, bir derecenin 3,6 milyarda biri.</p>
+</div></section>
+
+<section class="band alt" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: ışık neden bükülür?</h2>
+  <p>Genel görelilikte kütle uzay-zamanı eğer; ışık bu eğri geometrideki en “düz” yolları (sıfır jeodezikleri) izler. Küresel, dönmeyen, yüksüz bir kara deliğin dışındaki uzay-zamanı Schwarzschild çözümü (1916) verir. Her şey kütleye orantılı tek bir uzunlukla ölçeklenir: M = GM/c². Güneş için M ≈ 1,48 km, olay ufku 2M ≈ 2,95 km'dir.</p>
+  <h3>Işının yörünge denklemi</h3>
+  <p>Işık, merkezden geçen bir düzlemde kalır. u = 1/r ve düzlemdeki açı φ ile:</p>
+  <div class="eq">d²u/dφ² + u = 3 M u²</div>
+  <p>Sağdaki terim olmasaydı çözüm düz bir doğru olurdu. Bu küçük terim, uzaktan geçen ışığı 4M/b kadar büker (b: etki parametresi, ışının merkeze en yakın “düz yol” uzaklığı). Güneş'in kenarından geçen yıldız ışığı için bu 1,75 yay saniyesidir; Eddington'ın ekibi 1919 tutulmasında ölçtü. Türkiye'den görülen 29 Mart 2006 tam Güneş tutulması da (Antalya, Side) bu tür gözlemler için örnek bir fırsattı.</p>
+  <h3>Foton küresi ve gölge</h3>
+  <p>r = 3M'de ışık kara deliğin çevresinde daire çizebilir, ama bu yörünge kararsızdır. Etki parametresi b<sub>c</sub> = 3√3 M ≈ 5,196 M'den küçük ışınlar olay ufkuna düşer, büyükler kaçar. Bu yüzden uzaktan bakınca yarıçapı 3√3 M olan karanlık bir daire görürüz: kara deliğin gölgesi. Olay ufkunun (2M) 2,6 katıdır; çünkü kütleçekim ışınları içe doğru büküp gölgeyi büyütür.</p>
+  <div class="eq">b<sub>c</sub> = 3√3 GM/c²,   θ<sub>gölge</sub> = 2√27 GM/(c² D)</div>
+ </div>
+ <div>
+  <h3>Birikim diski ve ISCO</h3>
+  <p>Gaz kara deliğe düz düşmez; dönerek yassı bir disk oluşturur ve sürtünmeyle ısınır. Kütleli parçacıklar için kararlı dairesel yörüngeler ancak r ≥ 6M'de vardır (en içteki kararlı yörünge, ISCO). Gaz buraya kadar spiral çizip enerji yayar, sonra hızla düşer. ISCO'daki bağlanma enerjisi, durgun kütle enerjisinin %5,7'sidir: hidrojen füzyonunun (%0,7) sekiz katı.</p>
+  <div class="eq">η = 1 − E<sub>ISCO</sub> = 1 − √(8/9) ≈ 0,057</div>
+  <p>Diskin yerel akısı Page ve Thorne (1974) formülüyle hesaplanır; en yüksek değer r ≈ 9,5M'dedir.</p>
+  <h3>Renk ve parlaklık</h3>
+  <p>Diskten çıkan ışığın frekansı iki nedenle değişir: kütleçekim çukurundan tırmanırken enerji kaybeder, gaz bize doğru ya da bizden uzağa hareket ettiği için Doppler kayması olur. Her ikisi g = ν<sub>gözlenen</sub>/ν<sub>yayılan</sub> çarpanında birleşir. I/ν³ ışın boyunca korunduğu için toplam parlaklık g⁴ ile değişir: g = 1,3 olan yaklaşan taraf, g = 0,7 olan uzaklaşan taraftan yaklaşık 12 kat parlaktır.</p>
+  <div class="eq">g = √(1 − 3M/r) / (1 − Ω λ),   Ω = √(M/r³),   I<sub>göz</sub> = g⁴ I<sub>yay</sub></div>
+  <h3>Gökyüzünde</h3>
+  <p>Samanyolu'nun merkezindeki Sgr A*, Yay takımyıldızındadır. Türkiye'nin enlemlerinden yaz akşamlarında güney ufkunun yaklaşık 20° yukarısına kadar yükselir; kara deliği görmek mümkün değil ama doğrultusu bellidir. 2019'da ilk kez görüntülenen M87*, Başak takımyıldızındaki dev eliptik gökadanın merkezindedir.</p>
+ </div>
+</div></section>
+
+<section class="band" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Işın izleme:</b> Her piksel, gözlemcinin konumunda (r<sub>o</sub>, durağan) bir doğrultuya karşılık gelir; doğrultudan etki parametresi b = r<sub>o</sub> sin θ / √(1 − 2M/r<sub>o</sub>) bulunur. Küresel simetri nedeniyle her ışın bir düzlemde kalır, bu yüzden ışınlar yalnızca b'ye bağlıdır: d²u/dφ² = 3u² − u denklemi, b<sub>c</sub> çevresinde sıklaşan 1200 b değeri için dördüncü mertebe Runge–Kutta (RK4) ile 0–3π aralığında bir kez çözülür ve tabloya yazılır. Pikselde ışının disk düzlemini kestiği açılar (φ₀, φ₀ + π, φ₀ + 2π) bulunur, tablodan r okunur; ilk kesişim diskin içindeyse o renk alınır. Bu, diskin doğrudan görüntüsünü ve iki üst mertebe görüntüsünü (foton halkaları) verir. Kaçan ışınların son doğrultusu gökyüzü dokusunda okunur.</p>
+   <p><b>Renk:</b> g, foton enerjisi ve açısal momentumu korunduğu için kesin hesaplanır. Disk akısı F(r) Page–Thorne; yayılan sıcaklık T ∝ F<sup>1/4</sup>, gözlenen sıcaklık gT. Renk, Planck eğrisinin CIE 1931 renk eşleme fonksiyonlarıyla (Wyman vd. 2013 yaklaşımı) çarpılıp sRGB'ye çevrilmesiyle bulunur.</p>
+   <p><b>Hız:</b> önce dörtte bir çözünürlükte görüntü, sonra tam çözünürlük kare kare tamamlanır. Disk dönerken ışınlar yeniden izlenmez; yalnızca doku kaydırılır.</p>
+  </div>
+  <div>
+   <p><b>Basitleştirmeler:</b> kara delik dönmüyor (Kerr değil, Schwarzschild). Disk geometrik olarak ince ve opak; üst mertebe görüntüler ilk kesişimde durur. Diskin dokusu (sarmal desenler) yalnızca görsel; gerçek disk türbülanslıdır. Disk ışığının kara cisim olduğu ve renklerin “insan gözüyle görülse” varsayımıyla çizildiği bir gösterimdir: gerçek M87* ve Sgr A* diskleri radyo dalgalarında görülen sıcak, seyrek plazmadır, ince disk değildir. Işık yolunun süresi (gözlenen zaman gecikmesi) hesaba katılmıyor. Gökyüzü sonsuzda kabul edilir.</p>
+   <p><b>Kaynaklar:</b> Schwarzschild K. (1916); Einstein A. (1915) Sitzungsber. Preuss. Akad.; Dyson F.W., Eddington A.S., Davidson C. (1920) Phil. Trans. R. Soc. A 220, 291; Darwin C. (1959) Proc. R. Soc. A 249, 180; Bardeen J.M., Press W.H., Teukolsky S.A. (1972) ApJ 178, 347; Page D.N. ve Thorne K.S. (1974) ApJ 191, 499; Luminet J.-P. (1979) A&amp;A 75, 228; Shapiro S.S. vd. (2004) PRL 92, 121101; Wyman C., Sloan P.-P., Shirley P. (2013) JCGT 2(2), 1; EHT ve GRAVITY kaynakları yukarıdaki tabloda.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin (bir saniyeden kısa sürer).</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+</div></section>
+
+<section class="band alt" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. “Tepeden (0°)” senaryosunu aç. Diskin iç kenarından gelen ışık ne kadar kırmızıya kayıyor?</summary><p>Tepeden bakınca Doppler kayması yok (gaz bakış doğrultusuna dik hareket ediyor); yalnızca kütleçekim ve dönmeden gelen zaman genişlemesi kalıyor: g = √(1 − 3M/r). İç kenarda (r = 6M) g ≈ 0,71: frekanslar ve gözlenen sıcaklık %29 düşük, parlaklık g⁴ ≈ 0,25, yani dörtte bir. Dış kenarda (20M) g ≈ 0,92. Panelde g aralığı 0,71 – 0,92 görünür.</p></details>
+  <details><summary>2. “Luminet 1979” senaryosunda yaklaşan taraf uzaklaşan taraftan kaç kat parlak? “Kayma yok” seçince ne değişiyor?</summary><p>Doğrudan görüntüde g, 0,48 ile 1,39 arasında değişir. Aynı akı için parlaklık g⁴ ile ölçeklendiğinden en mavi nokta en kırmızıdan yaklaşık 70 kat parlaktır (panelde “Işınlama g⁴ oranı”). “Kayma yok” seçilince disk iki yanda aynı parlaklıkta ve aynı renkte olur; geriye yalnızca bükülmenin yarattığı biçim kalır. Gerçek görüntülerde (M87*) halkanın bir tarafının daha parlak olması bu ışınlamadandır.</p></details>
+  <details><summary>3. Foton panelinde b'yi önce 5,2'ye, sonra b<sub>c</sub> + 0,001'e getir. Işın kaç kez dolanıyor?</summary><p>b = 5,2 M'de (b<sub>c</sub>'nin yalnızca %0,07 üstü) ışın 390° sapar; zayıf alan formülü 44° derdi. Işın kaçmadan önce düzleminde toplam 1,58 tur döner. b<sub>c</sub> + 0,001'de sapma 467°'ye çıkar (1,80 tur). Kritik değere yaklaştıkça sapma logaritmik büyür: b − b<sub>c</sub> her e<sup>2π</sup> ≈ 535 kat küçüldüğünde bir tur daha eklenir. Gölgenin çevresindeki ince halkalar bu ışınlardır.</p></details>
+  <details><summary>4. Kütleli parçacıkta r₀ = 20 M, L = 4,5 seç. Günberi her turda ne kadar kayıyor? Zayıf alan tahminiyle karşılaştır.</summary><p>Parçacık r = 20M ile 14,1M arasında gidip gelir (E = 0,9724). Günberi her turda 91° ileri kayar; zayıf alan formülü 6πM²/L² ise 53° verir. Kara deliğe yakın yörüngelerde fark büyür; zayıf alan formülü ancak Merkür gibi uzak yörüngelerde doğrudur (orada tur başına 0,1″, yüzyılda 43″).</p></details>
+  <details><summary>5. M87* gölgesinin açısal çapı Ay'ın üzerindeki hangi büyüklükteki bir cisme denk gelir?</summary><p>2√27 GM/c²D = 39,7 µas. Ay 384 400 km uzaklıkta; bu açı orada 7,4 cm'ye karşılık gelir: Ay'ın yüzeyine konmuş bir portakal. EHT'nin bu çözünürlüğe ulaşması için Dünya'nın iki ucundaki radyo teleskoplarını 1,3 mm dalga boyunda birlikte çalıştırması gerekti.</p></details>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/BMqWbUW4LV26jetUbywnYQ"><b>Kütleçekim Laboratuvarı</b><small>Newton kütleçekimiyle Kepler yörüngeleri; burada aynı yörüngelerin görelilikteki hâli.</small></a>
+  <a href="https://claude.ai/artifact/74vJ8GNXwa1wjj2DDKdoue"><b>Bilim Lab 15 · Güneş Sistemi'nin oluşumu</b><small>Başka bir dönen disk: genç Güneş'in gaz ve toz diski.</small></a>
+  <span class="soon"><b>Yıldız evrimi ve HR diyagramı</b><small>Bilim Lab 25 · büyük kütleli yıldızlar ömürlerinin sonunda kara delik olur, yakında</small></span>
+  <span class="soon"><b>Friedmann evreni</b><small>Bilim Lab 31 · uzay-zamanın tümünün eğriliği ve genişlemesi, yakında</small></span>
+  <span class="soon"><b>Kütleçekim dalgaları</b><small>Bilim Lab 43 · birleşen kara deliklerin uzay-zamanda yarattığı dalgalar, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 19 / Fizik. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const STATIC=__STATIC__;
+const tr=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
+function sig(v,n){if(!v)return'0';const p=Math.floor(Math.log10(Math.abs(v)));return tr(v,Math.max(0,Math.min(6,n-1-p)));}
+const DEG=Math.PI/180;
+const PRE={lum:{n:'Luminet 1979 (80°)',inc:80,lro:3,zoom:14,rin:6,rout:20,disk:1,bend:1,src:0,grid:0,mode:0},yan:{n:'Neredeyse yandan (88°)',inc:88,lro:2.3,zoom:13,rin:6,rout:26,disk:1,bend:1,src:0,grid:0,mode:0},
+ tep:{n:'Tepeden (0°)',inc:0,lro:3,zoom:13,rin:6,rout:20,disk:1,bend:1,src:0,grid:0,mode:0},m87:{n:'M87* yönelimi (17°)',inc:17,lro:3,zoom:12,rin:6,rout:16,disk:1,bend:1,src:0,grid:0,mode:0},
+ ein:{n:'Einstein halkası (disk yok)',inc:60,lro:1.48,zoom:13,rin:6,rout:20,disk:0,bend:1,src:1,grid:1,mode:0},duz:{n:'Düz uzay karşılaştırması',inc:80,lro:3,zoom:14,rin:6,rout:20,disk:1,bend:0,src:0,grid:0,mode:2}};
+const OBJ={m87:{n:'M87*',M:6.5e9,D:16.8e6,eht:'42 ± 3 µas (halka)',dist:'16,8 Mpc'},sgr:{n:'Sgr A*',M:4.297e6,D:8277,eht:'48,7 ± 7,0 µas (gölge)',dist:'8,28 kpc'},cyg:{n:'Cygnus X-1',M:21.2,D:2220,eht:'çözülemez',dist:'2,22 kpc'},sun:{n:'Güneş kütleli',M:1,D:null}};
+let S={pre:'lum',inc:80,lro:3,zoom:14,rin:6,rout:20,lT:Math.log10(5500),ex:0,sp:1,mode:0,bend:1,disk:1,star:1,grid:0,src:0,shad:1,obj:'m87',run:true,t:0,pm:0,b:5.6,fan:1,r0:20,L:4.5};
+let col={},dl=null;const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','panel','red','lA','lB','lC'])col[k]=rs('--'+k);el.remove();}
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);g.font='12px Inter,system-ui,sans-serif';return[g,r.width,r.height];}
+const rgbA=(c,a)=>c.replace(/^rgb\(([^)]+)\)$/,'rgba($1,'+a+')');
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,system-ui,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='top';g.fillText(yl,l+4,t-12<0?0:t-12);}
+// ---------- renk tabloları ----------
+const NT=256,LT0=Math.log10(700),LT1=Math.log10(1.2e5),BB=new Float32Array(NT*3);for(let i=0;i<NT;i++){const c=bbRGB(10**(LT0+(LT1-LT0)*i/(NT-1)));BB[3*i]=c[0];BB[3*i+1]=c[1];BB[3*i+2]=c[2];}
+const TONE=new Uint8Array(2048);for(let i=0;i<2048;i++){const x=i/256;TONE[i]=Math.round(255*Math.pow(1-Math.exp(-1.5*x),0.8));}// doğrusal 0..8 → ekran (yumuşak doyma)
+// ---------- gökyüzü dokusu ----------
+const SW=2048,SH=1024,SKY=new Float32Array(SW*SH);
+(function(){let a=12345;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+ for(let n=0;n<5200;n++){const z=2*rnd()-1,lon=2*Math.PI*rnd(),lat=Math.asin(z),m=Math.pow(rnd(),6)*1.2+0.05;const x=lon/(2*Math.PI)*SW,y=(0.5-lat/Math.PI)*SH,sx=1/Math.max(0.08,Math.cos(lat)),rad=m>0.7?2:1;
+  for(let dy=-rad;dy<=rad;dy++)for(let dx=-Math.ceil(rad*sx);dx<=Math.ceil(rad*sx);dx++){const yy=Math.round(y)+dy;if(yy<0||yy>=SH)continue;const xx=((Math.round(x)+dx)%SW+SW)%SW;const d2=(dx/sx)**2+dy*dy;SKY[yy*SW+xx]+=m*Math.exp(-d2/(rad>1?1.1:0.45));}}
+ for(let y=0;y<SH;y++){const lat=(0.5-(y+0.5)/SH)*Math.PI;for(let x=0;x<SW;x++){const lon=(x+0.5)/SW*2*Math.PI;const band=Math.exp(-Math.pow((lat-0.45*Math.sin(lon+0.6))/0.16,2));SKY[y*SW+x]+=0.012*band*(0.7+0.3*Math.sin(9*lon)*Math.sin(13*lat));}}})();
+// ---------- ışın izleme ----------
+let TAB=null,TABro=null,LV=[null,null],job=null,DF=null,PROF=null,gStat={min:NaN,max:NaN,rat:NaN};
+const cvs=$('cv'),off=document.createElement('canvas');
+function P(){return{inc:S.inc*DEG,ro:10**S.lro,rin:S.rin,rout:S.disk?S.rout:0,flat:!S.bend};}
+function ensureTable(){const ro=10**S.lro;if(!TAB||TABro!==ro){TAB=buildTable(ro);TABro=ro;}}
+function newLevel(w,h){const n=w*h;return{w,h,n,type:new Uint8Array(n),r:new Float32Array(n),az:new Float32Array(n),g:new Float32Array(n),gg:new Float32Array(n),k:new Uint8Array(n),sx:new Float32Array(n),sy:new Float32Array(n),sz:new Float32Array(n),row:0,
+ A:new Float32Array(n),ci:new Uint8Array(n),om:new Float32Array(n),lr:new Float32Array(n),base:new Uint32Array(n),img:null,disk:null};}
+function scl(W,H){return Math.min(H,W*0.66)/2/S.zoom;}
+function size(){const r=cvs.getBoundingClientRect();return[Math.max(80,Math.round(r.width)),Math.max(80,Math.round(r.height))];}
+function geomRows(L,P0,scale,y0,y1){const o={},cx=L.w/2,cy=L.h/2;for(let y=y0;y<y1;y++){const Y=(cy-(y+0.5))/scale;for(let x=0;x<L.w;x++){const X=((x+0.5)-cx)/scale,i=y*L.w+x;geo(TAB,X,Y,P0,o);L.type[i]=o.type;
+   if(o.type===1){L.r[i]=o.r;L.az[i]=o.az;L.g[i]=o.g;L.gg[i]=o.gg;L.k[i]=o.k;}else if(o.type===2){L.sx[i]=o.dx;L.sy[i]=o.dy;L.sz[i]=o.dz;}}}}
+function regen(){ensureTable();const[W,H]=size();const P0=P();const q=4;const lw=Math.ceil(W/q),lh=Math.ceil(H/q);
+ const L0=newLevel(lw,lh);L0.scale=scl(lw,lh);geomRows(L0,P0,L0.scale,0,lh);L0.row=lh;prep(L0);LV[0]=L0;
+ const L1=newLevel(W,H);L1.scale=scl(W,H);L1.P=P0;LV[1]=L1;job=L1;dirty=true;}
+// disk ve gökyüzü ön hesabı (renk kipi, sıcaklık, gökyüzü seçenekleri değişince)
+function prep(L){if(!DF||DF.rin!==S.rin||DF.rout!==Math.max(S.rout,S.rin+1))DF=ptFlux(S.rin,Math.max(S.rout,S.rin+1),600);
+ const Tm=10**S.lT,si=Math.sin(S.inc*DEG),ci=Math.cos(S.inc*DEG),bx=-si,bz=-ci,cs=Math.cos(1.1*DEG),cs2=Math.cos(2.6*DEG);
+ const ids=[];let gmin=1e9,gmax=-1e9;
+ for(let i=0;i<L.n;i++){const t=L.type[i];
+  if(t===1){ids.push(i);const r=L.r[i],F=Math.max(0,ptAt(DF,r))/DF.fmax,g=S.mode===0?L.g[i]:S.mode===1?L.gg[i]:1;
+   const Te=Tm*Math.pow(F,0.25),To=g*Te;let ti=Math.round((Math.log10(Math.max(1,To))-LT0)/(LT1-LT0)*(NT-1));ti=ti<0?0:ti>NT-1?NT-1:ti;
+   L.A[i]=g*g*g*g*F*(L.k[i]?1:1);L.ci[i]=ti;L.om[i]=Math.pow(r,-1.5);L.lr[i]=Math.log(r);if(L.k[i]===0){if(L.g[i]<gmin)gmin=L.g[i];if(L.g[i]>gmax)gmax=L.g[i];}L.base[i]=0xff000000;}
+  else if(t===2){const dx=L.sx[i],dy=L.sy[i],dz=L.sz[i];let v=0,rr=0,gg=0,bb=0;
+   if(S.star){const lon=Math.atan2(dy,dx),lat=Math.asin(Math.max(-1,Math.min(1,dz)));let xx=Math.floor((lon/(2*Math.PI)+1)%1*SW),yy=Math.floor((0.5-lat/Math.PI)*SH);if(yy>=SH)yy=SH-1;v=SKY[yy*SW+xx];rr=v*0.95;gg=v*0.97;bb=v*1.08;}
+   if(S.grid){const lon=Math.atan2(dy,dx)/DEG,lat=Math.asin(Math.max(-1,Math.min(1,dz)))/DEG,w=0.45;const dl1=Math.abs(((lat+7.5)%15+15)%15-7.5),dl2=Math.abs(((lon+7.5)%15+15)%15-7.5)*Math.cos(lat*DEG);
+    const a=Math.max(Math.max(0,1-dl1/w),Math.max(0,1-dl2/w))*(Math.abs(lat)<0.5?1:0.55);rr+=0.12*a;gg+=0.32*a;bb+=0.55*a;}
+   if(S.src){const c=dx*bx+dz*bz;if(c>cs2){const a=c>cs?1:(c-cs2)/(cs-cs2);rr+=3*a*a;gg+=2.6*a*a;bb+=1.8*a*a;}}
+   const R=TONE[Math.min(2047,rr*256|0)],G=TONE[Math.min(2047,gg*256|0)],B=TONE[Math.min(2047,bb*256|0)];L.base[i]=0xff000000|B<<16|G<<8|R;}
+  else L.base[i]=0xff000000;}
+ L.disk=Int32Array.from(ids);gStat.min=gmin;gStat.max=gmax;
+ if(!L.img||L.img.width!==L.w||L.img.height!==L.h)L.img=new ImageData(L.w,L.h);L.prepped=true;}
+function shade(L){const d=new Uint32Array(L.img.data.buffer);d.set(L.base);const ex=10**S.ex*0.6,t=S.t,ids=L.disk;
+ for(let n=0;n<ids.length;n++){const i=ids[n],ph=L.az[i]-L.om[i]*t,lr=L.lr[i];const tex=0.8+0.12*Math.sin(3*ph+9*lr)+0.08*Math.sin(8*ph-17*lr+1.7);
+  const I=L.A[i]*tex*ex*256,c=3*L.ci[i];const R=TONE[Math.min(2047,I*BB[c]|0)],G=TONE[Math.min(2047,I*BB[c+1]|0)],B=TONE[Math.min(2047,I*BB[c+2]|0)];d[i]=0xff000000|B<<16|G<<8|R;}}
+function compose(){const[g,W,H]=fitc(cvs);const L=LV[1]&&LV[1].row>=LV[1].h?LV[1]:LV[0];if(!L)return;shade(L);off.width=L.w;off.height=L.h;off.getContext('2d').putImageData(L.img,0,0);
+ g.imageSmoothingEnabled=true;g.drawImage(off,0,0,W,H);
+ const sc=scl(W,H),cx=W/2,cy=H/2,ro=10**S.lro;
+ if(S.shad&&S.bend){const th=Math.asin(Math.min(1,BC*Math.sqrt(1-2/ro)/ro)),R=ro*Math.tan(th)*sc;g.setLineDash([4,5]);g.strokeStyle='rgba(140,190,255,0.75)';g.lineWidth=1.2;g.beginPath();g.arc(cx,cy,R,0,2*Math.PI);g.stroke();g.setLineDash([]);}
+ // ölçek çubuğu
+ const bar=S.zoom>20?10:5;g.fillStyle='rgba(225,230,240,0.85)';g.fillRect(14,H-18,bar*sc,2);g.font='12px Inter,system-ui,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.fillText(bar+' M',14,H-22);
+ g.font='600 13px Inter,system-ui,sans-serif';g.textBaseline='top';g.fillText('i = '+tr(S.inc,S.inc%1?1:0)+'° · r₀ = '+sig(ro,3)+' M'+(S.bend?'':' · düz uzay'),12,10);}
+function stepJob(budget){if(!job)return;const t0=performance.now();while(job.row<job.h&&performance.now()-t0<budget){const y1=Math.min(job.h,job.row+8);geomRows(job,job.P,job.scale,job.row,y1);job.row=y1;}
+ $('progBar').style.width=(100*job.row/job.h).toFixed(1)+'%';if(job.row>=job.h){prep(job);job=null;PROF=profile();drawP();readouts();}dirty=true;}
+function profile(){const L=LV[1]&&LV[1].row>=LV[1].h?LV[1]:LV[0];const y=Math.floor(L.h/2),o=[];for(let x=0;x<L.w;x++){const i=y*L.w+x;const X=((x+0.5)-L.w/2)/L.scale;
+ if(L.type[i]===1){const g=S.mode===0?L.g[i]:S.mode===1?L.gg[i]:1;o.push([X,1,L.r[i],g,L.A[i],L.k[i]]);}else o.push([X,L.type[i],0,NaN,0,0]);}return o;}
+// ---------- grafikler ----------
+function drawP(){const[g,W,H]=fitc($('cP')),l=40,r=W-12,t=18,b=H-24;if(!PROF)return;const z=S.zoom*W/H*1.0,xr=PROF.length?Math.abs(PROF[0][0]):z;
+ const X=v=>l+(r-l)*(v+xr)/(2*xr),Y=v=>b-(b-t)*v/1.6;const xt=[];const st=xr>20?10:5;for(let v=-Math.floor(xr/st)*st;v<=xr;v+=st)xt.push([X(v),tr(v,0)]);
+ axes(g,l,r,t,b,xt,[0,0.4,0.8,1.2,1.6].map(v=>[Y(v),tr(v,1)]),'ekranda x (M) →','↑ g');
+ let am=0;for(const p of PROF)if(p[1]===1)am=Math.max(am,p[4]);
+ g.fillStyle=rgbA(col.lB,0.28);for(const p of PROF)if(p[1]===1&&am>0){const h=(b-t)*p[4]/am;g.fillRect(X(p[0])-0.6,b-h,1.6,h);}
+ g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();let on=false;for(const p of PROF){if(p[1]===1){on?g.lineTo(X(p[0]),Y(p[3])):g.moveTo(X(p[0]),Y(p[3]));on=true;}else on=false;}g.stroke();
+ g.setLineDash([3,4]);g.strokeStyle=col.mute;g.lineWidth=1;g.beginPath();g.moveTo(l,Y(1));g.lineTo(r,Y(1));g.stroke();g.setLineDash([]);
+ g.fillStyle=col.mute;g.font='11px Inter,system-ui,sans-serif';g.textAlign='right';g.textBaseline='top';g.fillText(S.disk?'g = 1: kayma yok':'disk kapalı',r-2,Y(1)+3);}
+let DEFL=null;function deflTable(){DEFL=[];for(let i=0;i<=140;i++){const b=BC*(1+Math.pow(10,-4+5.4*i/140));if(b>110)break;DEFL.push([b,deflection(b,b<8?1e-3:2e-3)]);}}
+function drawD(){const[g,W,H]=fitc($('cD')),l=44,r=W-10,t=18,b=H-24,x0=Math.log10(4.5),x1=Math.log10(100),y0=-1,y1=3.3,X=v=>l+(r-l)*(Math.log10(v)-x0)/(x1-x0),Y=v=>b-(b-t)*(Math.log10(Math.max(v,1e-3))-y0)/(y1-y0);
+ axes(g,l,r,t,b,[5,10,20,50,100].map(v=>[X(v),String(v)]),[0.1,1,10,100,1000].map(v=>[Y(v),tr(v,v<1?1:0).replace(/^1000$/,'1000')]),'b (M) →','↑ sapma (°)');
+ g.strokeStyle=col.mute;g.setLineDash([4,4]);g.lineWidth=1.5;g.beginPath();for(let i=0;i<=100;i++){const bb=4.5*Math.pow(100/4.5,i/100),d=4/bb/DEG;i?g.lineTo(X(bb),Y(d)):g.moveTo(X(bb),Y(d));}g.stroke();
+ g.beginPath();g.moveTo(X(BC),t);g.lineTo(X(BC),b);g.stroke();g.setLineDash([]);
+ g.strokeStyle=col.acc;g.lineWidth=2.2;g.beginPath();DEFL.forEach(([bb,d],i)=>{i?g.lineTo(X(bb),Y(d/DEG)):g.moveTo(X(bb),Y(d/DEG));});g.stroke();
+ g.fillStyle=col.mute;g.font='11px Inter,system-ui,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('b_c = 3√3 M',X(BC)+4,t+2);
+ if(S.pm===0){const d=PH.defl;if(isFinite(d)){g.fillStyle=col.lA;g.beginPath();g.arc(X(S.b),Y(d/DEG),5,0,2*Math.PI);g.fill();}}}
+function drawV(){const[g,W,H]=fitc($('cV')),l=44,r=W-10,t=18,b=H-24,x0=2,x1=22,X=v=>l+(r-l)*(v-x0)/(x1-x0);
+ if(S.pm===0){$('vTitle').textContent='Foton için etkin potansiyel 27M²(1 − 2M/r)/r²; yatay çizgi: 27M²/b²';const Y=v=>b-(b-t)*v/1.3;
+  axes(g,l,r,t,b,[2,3,6,10,15,20].map(v=>[X(v),String(v)]),[0,0.25,0.5,0.75,1,1.25].map(v=>[Y(v),tr(v,2)]),'r (M) →','↑ V');
+  g.strokeStyle=col.acc;g.lineWidth=2.2;g.beginPath();for(let i=0;i<=300;i++){const rr=x0+(x1-x0)*i/300,v=27*(1-2/rr)/(rr*rr);i?g.lineTo(X(rr),Y(v)):g.moveTo(X(rr),Y(v));}g.stroke();
+  const e=27/(S.b*S.b);g.strokeStyle=col.lA;g.lineWidth=1.5;g.beginPath();g.moveTo(l,Y(Math.min(1.3,e)));g.lineTo(r,Y(Math.min(1.3,e)));g.stroke();
+  g.setLineDash([3,4]);g.strokeStyle=col.mute;g.beginPath();g.moveTo(X(3),t);g.lineTo(X(3),b);g.stroke();g.setLineDash([]);g.fillStyle=col.mute;g.font='11px Inter,system-ui,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('foton küresi 3M',X(3)+4,t+2);}
+ else{$('vTitle').textContent='Kütleli parçacık için (1 − 2M/r)(1 + L²/r²); yatay çizgi: E²';const L=S.L,y0=0.85,y1=1.05,Y=v=>b-(b-t)*(v-y0)/(y1-y0);
+  axes(g,l,r,t,b,[2,4,6,10,15,20].map(v=>[X(v),String(v)]),[0.85,0.9,0.95,1,1.05].map(v=>[Y(v),tr(v,2)]),'r (M) →','↑ V');
+  g.save();g.beginPath();g.rect(l,t,r-l,b-t);g.clip();
+  g.strokeStyle=col.mute;g.setLineDash([4,4]);g.lineWidth=1.2;g.beginPath();const Li=Math.sqrt(12);for(let i=0;i<=300;i++){const rr=x0+(x1-x0)*i/300,v=(1-2/rr)*(1+Li*Li/(rr*rr));i?g.lineTo(X(rr),Y(v)):g.moveTo(X(rr),Y(v));}g.stroke();g.setLineDash([]);
+  g.strokeStyle=col.acc;g.lineWidth=2.2;g.beginPath();for(let i=0;i<=300;i++){const rr=x0+(x1-x0)*i/300,v=(1-2/rr)*(1+L*L/(rr*rr));i?g.lineTo(X(rr),Y(v)):g.moveTo(X(rr),Y(v));}g.stroke();
+  const E2=(1-2/S.r0)*(1+L*L/(S.r0*S.r0));g.strokeStyle=col.lA;g.lineWidth=1.5;g.beginPath();g.moveTo(l,Y(E2));g.lineTo(r,Y(E2));g.stroke();g.restore();
+  g.fillStyle=col.mute;g.font='11px Inter,system-ui,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText('kesikli: L = √12 (ISCO)',r-2,b-2);}}
+// ---------- foton / parçacık paneli ----------
+let PH={pts:[],tau:[],defl:NaN,fan:[]},pAnim=0;
+function photonPath(b){const pts=[],tau=[];let T=0,pr=null;const t=tracePhoton(b,Infinity,0.003,8*Math.PI,(p,u)=>{const r=1/u;if(r<60){const x=-r*Math.cos(p),y=r*Math.sin(p);if(pr)T+=Math.hypot(x-pr[0],y-pr[1]);pts.push([x,y]);tau.push(T);pr=[x,y];}});
+ if(t.fate===2){pts.push([-2*Math.cos(t.end),2*Math.sin(t.end)]);tau.push(T+0.5);}return{pts,tau,fate:t.fate,end:t.end};}
+function buildPhoton(){const R=photonPath(S.b);let rmin=1e9;for(const[x,y]of R.pts)rmin=Math.min(rmin,Math.hypot(x,y));PH={pts:R.pts,tau:R.tau,fate:R.fate,defl:R.fate===1?R.end-Math.PI:NaN,end:R.end,rmin,fan:PH.fan};
+ if(!PH.fan.length){for(let k=1;k<=16;k++){const b=k*0.75;const q=photonPath(b);PH.fan.push(q,{pts:q.pts.map(([x,y])=>[x,-y]),fate:q.fate});}}}
+function buildParticle(){const L=S.L,pts=[],tau=[];let T=0,pr=null,peri=[],turns=0;const res=traceMassive(L,1/S.r0,0,0.004,24*Math.PI,(p,u,v,uo,vo)=>{const r=1/u,x=r*Math.cos(p),y=r*Math.sin(p);if(pr)T+=Math.hypot(x-pr[0],y-pr[1])*r/6;pts.push([x,y]);tau.push(T);pr=[x,y];
+  if(vo>0&&v<=0)peri.push(p-0.004+vo/(vo-v)*0.004);if(r>200)return false;},true);
+ let rmin=1e9,rmax=0;for(const[x,y]of pts){const r=Math.hypot(x,y);rmin=Math.min(rmin,r);rmax=Math.max(rmax,r);}if(res.fate===2)rmin=2;
+ const E=Math.sqrt((1-2/S.r0)*(1+L*L/(S.r0*S.r0)));PH={pts,tau,fate:res.fate,peri,rmin,rmax,E,fan:PH.fan,defl:NaN,esc:res.fate===0||res.fate===1};}
+function drawF(){const[g,W,H]=fitc($('cF'));const sp=S.pm===0?24:Math.max(16,Math.min(64,(PH.rmax||20)*1.15)),sc=S.pm===0?W/(2*sp):Math.min(W/(2*sp),H/(2*sp)),cx=W/2,cy=H/2,X=x=>cx+x*sc,Y=y=>cy-y*sc;
+ // çemberler
+ const circ=(r,c,d,w)=>{g.strokeStyle=c;g.setLineDash(d);g.lineWidth=w;g.beginPath();g.arc(cx,cy,r*sc,0,2*Math.PI);g.stroke();g.setLineDash([]);};
+ if(S.pm===0&&S.fan){for(const q of PH.fan){g.strokeStyle=q.fate===2?rgbA(col.red,0.35):rgbA(col.mute,0.35);g.lineWidth=1;g.beginPath();q.pts.forEach(([x,y],i)=>i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.stroke();}}
+ circ(RISCO,rgbA(col.lC,0.9),[2,4],1.4);circ(RPH,rgbA(col.lB,0.95),[5,4],1.4);
+ g.fillStyle='#000';g.beginPath();g.arc(cx,cy,2*sc,0,2*Math.PI);g.fill();g.strokeStyle=col.mute;g.lineWidth=1;g.stroke();
+ // seçilen yol
+ const n=PH.pts.length;if(n){const T=PH.tau[n-1]||1,ta=pAnim%(T*1.15),c=S.pm===0?(PH.fate===2?col.red:col.acc):col.acc;
+  g.strokeStyle=rgbA(c,0.35);g.lineWidth=2;g.beginPath();PH.pts.forEach(([x,y],i)=>i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.stroke();
+  g.strokeStyle=c;g.lineWidth=2.4;g.beginPath();let j=0;for(;j<n&&PH.tau[j]<=ta;j++){const[x,y]=PH.pts[j];j?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y));}g.stroke();
+  if(j>0&&j<n){const[x,y]=PH.pts[j-1];g.fillStyle=c;g.beginPath();g.arc(X(x),Y(y),4.5,0,2*Math.PI);g.fill();}}
+ g.font='11px Inter,system-ui,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillStyle=col.mute;
+ const lg=[['olay ufku 2M',col.ink],['foton küresi 3M',col.lB],['ISCO 6M',col.lC]];lg.forEach(([s,c],i)=>{g.fillStyle=c;g.fillRect(10,12+i*16,10,3);g.fillStyle=col.mute;g.fillText(s,26,6+i*16);});
+ g.textAlign='right';g.fillText('ölçek: '+(sp>30?'10':'5')+' M',W-10,6);const bl=(sp>30?10:5)*sc;g.fillStyle=col.ink;g.fillRect(W-10-bl,22,bl,2);}
+function pReadouts(){if(S.pm===0){const d=PH.defl;$('l1').textContent='Sapma açısı';$('l2').textContent='Zayıf alan 4M/b';$('l3').textContent='En yakın geçiş';$('l4').textContent='Dolanma (tur)';
+  $('p1').textContent=isFinite(d)?tr(d/DEG,d/DEG<10?2:1)+'°':'yakalandı';$('p2').textContent=tr(4/S.b/DEG,1)+'°';$('p3').textContent=PH.fate===2?'ufka düştü':tr(PH.rmin,2)+' M';
+  $('p4').textContent=PH.fate===1?tr(PH.end/(2*Math.PI),2):PH.fate===2?'–':'> 4';
+  $('pstatus').textContent=S.b<BC?'b < 3√3 M: ışın foton küresinin içine girer ve olay ufkuna düşer. Gölgenin içindeki her piksel böyle bir ışındır.':S.b<BC*1.01?'b, kritik değere çok yakın: ışın foton küresinin yakınında defalarca dolanıp kaçar. Gölgenin hemen dışındaki ince foton halkası bu ışınlardır.':S.b<9?'Güçlü alan: sapma, zayıf alan formülünün çok üstünde. Işın kara deliğin arkasından dolanıp gelebilir; diskin arka tarafı bu yüzden üstte görünür.':'Zayıf alan: sapma yaklaşık 4M/b. Güneş kenarından geçen yıldız ışığı (b ≈ 4,7·10⁵ M) 1,75″ sapar.';}
+ else{$('l1').textContent='Günberi kayması / tur';$('l2').textContent='Zayıf alan 6πM²/L²';$('l3').textContent='Günberi · günöte';$('l4').textContent='Enerji E (mc²)';
+  const pr=PH.peri.length>1?PH.peri[1]-PH.peri[0]-2*Math.PI:NaN;$('p1').textContent=PH.fate===2?'dalış':PH.esc?'kaçış':isFinite(pr)?tr(pr/DEG,1)+'°':'–';$('p2').textContent=tr(6*Math.PI/(S.L*S.L)/DEG,1)+'°';
+  $('p3').textContent=PH.fate===2?'ufka düştü':tr(PH.rmin,1)+' · '+tr(PH.rmax,1)+' M';$('p4').textContent=tr(PH.E,4);
+  $('pstatus').textContent=PH.fate===2?(S.L<Math.sqrt(12)?'L < √12 M: hiçbir kararlı yörünge yok, potansiyelde engel kalmıyor; parçacık spiral çizerek ufka dalar. Diskin iç kenarı bu yüzden 6M\'de.':'Parçacığın enerjisi potansiyel engelinin üstünde: engeli aşıp ufka düşer.'):PH.esc?'Enerji E ≥ 1: parçacık bağlı değil, sonsuza kaçar.':'Bağlı yörünge: her turda günberi ileri kayar (Newton\'da kapalı elips olurdu). Kayma ISCO\'ya yaklaşırken çok büyür.';}}
+// ---------- arayüz ----------
+$('pre').innerHTML=Object.entries(PRE).map(([k,p])=>`<button data-k="${k}">${p.n}</button>`).join('');
+$('obj').innerHTML=Object.entries(OBJ).map(([k,p])=>`<button data-o="${k}">${p.n}</button>`).join('');
+const fmtT=s=>s<120?tr(s,s<10?2:0)+' sn':s<7200?tr(s/60,s<600?1:0)+' dk':s<172800?tr(s/3600,1)+' saat':tr(s/86400,s<864000?1:0)+' gün';
+function ui(){const ro=10**S.lro;$('sI').value=S.inc;$('oI').textContent=tr(S.inc,S.inc%1?1:0)+'°';$('sR').value=S.lro;$('oR').textContent=sig(ro,3)+' M';$('sZ').value=S.zoom;$('oZ').textContent=tr(S.zoom,S.zoom%1?1:0)+' M';
+ $('sIn').value=S.rin;$('oIn').textContent=tr(S.rin,1)+' M';$('sOut').value=S.rout;$('oOut').textContent=tr(S.rout,1)+' M';$('sT').value=S.lT;$('oT').textContent=sig(10**S.lT,3).replace(/(\d)(?=(\d{3})+(?!\d))/g,'$1.')+' K';
+ $('sE').value=S.ex;$('oE').textContent=(S.ex>=0?'+':'')+tr(S.ex,2);$('sS').value=S.sp;$('oS').textContent=tr(S.sp,2)+'×';
+ $('play').textContent=S.run?'Durdur':'Oynat';$('play').setAttribute('aria-pressed',S.run);
+ for(const b of $('pre').children)b.setAttribute('aria-pressed',b.dataset.k===S.pre);for(const b of $('obj').children)b.setAttribute('aria-pressed',b.dataset.o===S.obj);
+ for(const b of $('mode').children)b.setAttribute('aria-pressed',+b.dataset.m===S.mode);for(const b of $('pm').children)b.setAttribute('aria-pressed',+b.dataset.p===S.pm);
+ $('cBend').checked=!!S.bend;$('cDisk').checked=!!S.disk;$('cStar').checked=!!S.star;$('cGrid').checked=!!S.grid;$('cSrc').checked=!!S.src;$('cShad').checked=!!S.shad;$('cFan').checked=!!S.fan;
+ $('sB').value=S.b;$('oB').textContent=tr(S.b,3)+' M';$('sR0').value=S.r0;$('oR0').textContent=tr(S.r0,1)+' M';$('sL').value=S.L;$('oL').textContent=tr(S.L,3)+' M';$('phC').hidden=S.pm!==0;$('paC').hidden=S.pm!==1;}
+function readouts(){const ro=10**S.lro,O=OBJ[S.obj];const th=Math.asin(Math.min(1,BC*Math.sqrt(1-2/ro)/ro));$('vSh').textContent=S.bend?tr(2*ro*Math.tan(th),2)+' M':tr(4,2)+' M';
+ const L=LV[1]&&LV[1].row>=LV[1].h?LV[1]:LV[0];
+ if(S.disk&&isFinite(gStat.min)&&gStat.max>0){$('r1').textContent=tr(gStat.min,2)+' – '+tr(gStat.max,2);const gm=S.mode===0?gStat.max:1,gn=S.mode===0?gStat.min:1;$('vRat').textContent=S.mode===0?'≈ '+sig(Math.pow(gm/gn,4),2)+' ×':'1 ×';}else{$('r1').textContent='–';$('vRat').textContent='–';}
+ $('r2').textContent=job?'%'+Math.round(100*job.row/job.h):'tamam';
+ const tM=O.M*SI.GMsun/Math.pow(SI.c,3),Tisco=2*Math.PI*Math.pow(S.rin,1.5)*tM;$('r3').textContent=fmtT(Tisco);
+ $('r4').textContent=O.D?sig(shadowUas(O.M,O.D),3)+' µas':'–';
+ let s;if(!S.bend)s='Kütleçekim kapalı: ışık düz gidiyor. Disk düz bir elips, arka tarafı kara deliğin arkasında gizli; renk kayması da yok. Bükülmeyi açıp farkı karşılaştır.';
+ else if(!S.disk)s=S.src?'Kara deliğin tam arkasındaki parlak kaynak, bükülme nedeniyle bir halka (Einstein halkası) olarak görünüyor; gölgenin hemen dışında ikinci, ince bir halka daha var.':'Yıldızlar gölgenin çevresinde yer değiştiriyor: kara delik bir mercek gibi çalışıyor.';
+ else if(S.inc<25)s='Diske tepeden bakıyorsun: ışık yalnızca kütleçekimle kırmızıya kayıyor, Doppler etkisi çok küçük. Gölgenin hemen dışındaki ince halka, kara deliğin çevresinde bir kez dolanmış ışık.';
+ else if(S.inc<70)s='Diskin uzak tarafının görüntüsü yukarı doğru bükülüyor. Bize doğru dönen taraf (sol) daha parlak ve mavi: Doppler ışınlaması.';
+ else s='Neredeyse yandan: diskin kara deliğin arkasında kalan kısmı üstte ve altta bir yay olarak görünüyor. Sol taraf bize doğru döndüğü için çok daha parlak.';
+ $('status').textContent=s+' Ölçek: '+O.n+' için M = '+(O.M*MGEO_SUN/1e3>1e6?sig(O.M*MGEO_SUN/1.495978707e11,3)+' AU':sig(O.M*MGEO_SUN/1e3,3)+' km')+'.';}
+function full(){ui();readouts();drawD();drawV();drawF();pReadouts();}
+function geomChanged(){regen();readouts();}
+function setPre(k){const p=PRE[k];S.pre=k;Object.assign(S,{inc:p.inc,lro:p.lro,zoom:p.zoom,rin:p.rin,rout:p.rout,disk:p.disk,bend:p.bend,src:p.src,grid:p.grid,mode:p.mode});ui();geomChanged();}
+$('pre').onclick=e=>{const b=e.target.closest('button');if(b)setPre(b.dataset.k);};
+$('obj').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.obj=b.dataset.o;ui();readouts();};
+$('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.mode=+b.dataset.m;S.pre=null;ui();for(const L of LV)if(L&&L.row>=L.h)prep(L);PROF=profile();drawP();readouts();dirty=true;};
+let gT=0;const geomSoon=()=>{S.pre=null;ui();clearTimeout(gT);gT=setTimeout(geomChanged,0);};
+for(const[id,k]of[['sI','inc'],['sR','lro'],['sZ','zoom'],['sIn','rin'],['sOut','rout']])$(id).oninput=e=>{S[k]=+e.target.value;if(k==='rin'&&S.rout<S.rin+2)S.rout=S.rin+2;if(k==='rout'&&S.rin>S.rout-2)S.rin=Math.max(6,S.rout-2);geomSoon();};
+const reprep=()=>{for(const L of LV)if(L&&L.row>=L.h)prep(L);PROF=profile();drawP();readouts();dirty=true;};
+$('sT').oninput=e=>{S.lT=+e.target.value;ui();reprep();};$('sE').oninput=e=>{S.ex=+e.target.value;ui();dirty=true;};$('sS').oninput=e=>{S.sp=+e.target.value;ui();};
+$('cBend').onchange=e=>{S.bend=e.target.checked?1:0;geomSoon();};$('cDisk').onchange=e=>{S.disk=e.target.checked?1:0;geomSoon();};
+for(const[id,k]of[['cStar','star'],['cGrid','grid'],['cSrc','src']])$(id).onchange=e=>{S[k]=e.target.checked?1:0;S.pre=null;ui();reprep();};
+$('cShad').onchange=e=>{S.shad=e.target.checked?1:0;dirty=true;};
+$('play').onclick=()=>{S.run=!S.run;ui();};$('reset').onclick=()=>{S.t=0;pAnim=0;dirty=true;};
+$('pm').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pm=+b.dataset.p;S.pm?buildParticle():buildPhoton();pAnim=0;full();};
+const setB=v=>{S.b=v;buildPhoton();pAnim=0;ui();pReadouts();drawD();drawV();drawF();};
+$('sB').oninput=e=>setB(+e.target.value);$('bc1').onclick=()=>setB(BC+0.001);$('bc2').onclick=()=>setB(5);$('bc3').onclick=()=>setB(10);$('cFan').onchange=e=>{S.fan=e.target.checked?1:0;drawF();};
+const setPart=()=>{buildParticle();pAnim=0;ui();pReadouts();drawV();drawF();};
+$('sR0').oninput=e=>{S.r0=+e.target.value;setPart();};$('sL').oninput=e=>{S.L=+e.target.value;setPart();};
+$('lc1').onclick=()=>{S.L=Math.sqrt(12);S.r0=Math.max(S.r0,7);setPart();};$('lc2').onclick=()=>{S.L=3.9;setPart();};$('lc3').onclick=()=>{S.L=3.4;setPart();};
+// ---------- EHT tablosu ----------
+$('ehtb').innerHTML=[['M87*',6.5e9,16.8e6,'16,8 Mpc','42 ± 3 µas halka (2019)'],['Sgr A* (GRAVITY)',4.297e6,8277,'8,277 kpc','gölge 48,7 ± 7,0 µas; halka 51,8 ± 2,3 µas (2022)'],['Sgr A* (Keck)',3.951e6,7935,'7,935 kpc','aynı EHT ölçümü'],['Cygnus X-1',21.2,2220,'2,22 kpc','çözülemez (≈ 0,1 nano yay saniyesi)']]
+ .map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]>1e5?tr(r[1]/10**Math.floor(Math.log10(r[1])),r[1]===6.5e9?1:3)+'·10'+String(Math.floor(Math.log10(r[1]))).replace(/./g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]):tr(r[1],1)}</td><td>${r[3]}</td><td class="n">${sig(thetaG(r[1],r[2]),3)}</td><td class="n">${sig(shadowUas(r[1],r[2]),3)}</td><td class="n">${r[4]}</td></tr>`).join('');
+// ---------- dışa aktarım ----------
+function csv(){const p=P();let o='# Bilim Lab 19 · Kara delik isin izleme (Schwarzschild, G=c=M=1) · egim_derece='+S.inc+', gozlemci_r_M='+p.ro.toFixed(2)+', disk_ic_M='+S.rin+', disk_dis_M='+S.rout+', renk_kaymasi='+['doppler+kutlecekim','kutlecekim','yok'][S.mode]+', bukulme='+(S.bend?1:0)+'\n# goruntunun yatay orta cizgisi\nekran_x_M,tur(0=golge;1=disk;2=gokyuzu),disk_r_M,g,parlaklik_g4F,goruntu_mertebesi\n';
+ for(const q of PROF||[])o+=q[0].toFixed(4)+','+q[1]+','+(q[1]===1?q[2].toFixed(4)+','+q[3].toFixed(5)+','+q[4].toExponential(4)+','+q[5]:',,,')+'\n';return o;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>save('kara-delik-kesit.csv',csv(),$('csvBtn'));$('pngBtn').onclick=()=>cvs.toBlob(b=>b&&save('kara-delik.png',b,$('pngBtn')),'image/png');
+// ---------- doğrulama ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';};
+// ---------- döngü ----------
+let vis=true,visF=true,last=0,dirty=true;new IntersectionObserver(es=>{for(const e of es)vis=e.isIntersecting;}).observe($('main'));new IntersectionObserver(es=>{for(const e of es)visF=e.isIntersecting;}).observe($('fF'));
+let fr=0;
+function loop(ts){const dt=Math.min(0.1,last?(ts-last)/1000:0);last=ts;
+ if(vis){if(job){stepJob(9);if(++fr%6===0)readouts();}if(S.run&&!red.matches&&S.disk){S.t+=dt*S.sp*25;dirty=true;}if(dirty){compose();dirty=false;}}
+ if(visF&&S.run&&!red.matches){pAnim+=dt*(S.pm===0?14:9)*S.sp;drawF();}
+ requestAnimationFrame(loop);}
+function redrawAll(){colors();full();PROF=profile();drawP();dirty=true;}
+let rsT=0;const ro2=new ResizeObserver(()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(TAB){const[W,H]=size();if(!LV[1]||LV[1].w!==W||LV[1].h!==H)regen();drawP();drawD();drawV();drawF();dirty=true;}},60);});for(const id of['main','fP','fD','fV','fF'])ro2.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){colors();if(d&&d.S)Object.assign(S,d.S);deflTable();S.pm?buildParticle():buildPhoton();ui();regen();PROF=profile();full();drawP();requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S:{...S}}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

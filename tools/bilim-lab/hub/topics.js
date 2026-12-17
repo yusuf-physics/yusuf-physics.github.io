@@ -17,7 +17,7 @@ const T=[
 [16, "Matematik", "Olasılık ve merkezi limit teoremi", "https://claude.ai/artifact/LAwMmynEQajpciBUpWxBmg"],
 [17, "Biyoloji", "Salgın modelleri", "https://claude.ai/artifact/XDZTLdKjMJrLE6aVGbR3df"],
 [18, "Jeoloji", "Kayaç döngüsü ve mineraller", null],
-[19, "Fizik", "Kara delik ışın izleme", null],
+[19, "Fizik", "Kara delik ışın izleme", "https://claude.ai/artifact/431cevwTWfA6qTYPgFfVqH"],
 [20, "İklim", "Sera etkisi ve enerji dengesi", "https://claude.ai/artifact/4H1t5CmFafpLSoT9uwhGsi"],
 [21, "Kimya", "Gaz yasaları ve moleküler dinamik", "https://claude.ai/artifact/3DERu7otyD2yyVe1iAkGUw"],
 [22, "Matematik", "Graf teorisi", null],
