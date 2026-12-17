@@ -89,5 +89,9 @@ const T=[
 [88, "Kar bilimi", "Çığlar: kar örtüsü nasıl kopar?", null],
 [89, "Limnoloji", "Göllerde tabakalaşma ve devrilme", null],
 [90, "Gezegen bilimi", "Çarpma kraterleri", null],
-[91, "Paleontoloji", "Fosil kaydı ve kitlesel yok oluşlar", null]
+[91, "Paleontoloji", "Fosil kaydı ve kitlesel yok oluşlar", null],
+[92, "Jeotermal", "Gayzerler ve Pamukkale travertenleri", null],
+[93, "Bulut fiziği", "Yağmur damlası nasıl oluşur?", null],
+[94, "Jeomorfoloji", "Kıyıların şekillenmesi: dalgalar, kum okları ve tombololar", null],
+[95, "Astronomi", "Meteor yağmurları", null]
 ];
