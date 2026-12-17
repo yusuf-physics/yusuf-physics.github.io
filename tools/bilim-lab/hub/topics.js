@@ -19,7 +19,7 @@ const T=[
 [18, "Jeoloji", "Kayaç döngüsü ve mineraller", null],
 [19, "Fizik", "Kara delik ışın izleme", null],
 [20, "İklim", "Sera etkisi ve enerji dengesi", "https://claude.ai/artifact/4H1t5CmFafpLSoT9uwhGsi"],
-[21, "Kimya", "Gaz yasaları ve moleküler dinamik", null],
+[21, "Kimya", "Gaz yasaları ve moleküler dinamik", "https://claude.ai/artifact/3DERu7otyD2yyVe1iAkGUw"],
 [22, "Matematik", "Graf teorisi", null],
 [23, "Jeoloji", "Dağ oluşumu", null],
 [24, "Biyoloji", "DNA'dan proteine", null],

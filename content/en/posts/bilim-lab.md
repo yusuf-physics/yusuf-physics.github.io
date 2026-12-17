@@ -51,6 +51,7 @@ category: "App"
 | 16 | Mathematics | [Probability and the central limit theorem](/en/posts/bilim-lab-16-olasilik-mlt/) |
 | 17 | Biology | [Epidemic models](/en/posts/bilim-lab-17-salgin-modelleri/) |
 | 20 | Climate | [Greenhouse effect and energy balance](/en/posts/bilim-lab-20-sera-etkisi/) |
+| 21 | Chemistry | [Gas laws and molecular dynamics](/en/posts/bilim-lab-21-gaz-yasalari/) |
 
 ### Before Bilim Lab
 

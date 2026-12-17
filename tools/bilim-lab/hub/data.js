@@ -17,6 +17,7 @@ const D={
 ,16:{tarih:'18 Aralık 2026',baslik:'Olasılık: rastlantıdan çan eğrisine',ozet:'Galton tahtasında toplar kutulara dolar, binom ve normal eğri üst üste oturur; altı kaynaktan örnek ortalamalarıyla merkezi limit teoremi, Q-Q grafiği ve teoremin işlemediği Cauchy örneği. Monte Carlo ile π (hata eğimi −0,496, kuram −0,5), büyük sayılar yasası ve anket hata payı.'}
 ,17:{tarih:'18 Aralık 2026',baslik:'Salgın modelleri: bir hasta kaç kişiye bulaştırır?',ozet:'600 kişilik toplulukta rastlantısal yayılma ve SEIR denklemleri; R0, Rt, sürü bağışıklığı, aşı kapsamı, önlemler, rastgele, küçük dünya ve ölçeksiz temas ağları, kızamıktan Ebola’ya kaynaklı senaryolar. Tek vakadan sönme olasılığı kuramla örtüşüyor (R0 = 2’de 0,489 ± 0,013, kuram 0,5).'}
 ,20:{tarih:'18 Aralık 2026',baslik:'Sera etkisi: okyanus ısınmayı nasıl geciktirir?',ozet:'Fotonlu atmosfer sahnesi, iki kutulu okyanus modeliyle SSP senaryoları, gri katman modeli (Venüs–Dünya–Mars) ve kartopu Dünya histerezisi. Model 5000 yılda tam ΔF/λ = 3,000 °C’ye ulaşıyor; TCR 1,93 °C.'}
+,21:{tarih:'18 Aralık 2026',baslik:'Basınç bir çarpma ortalaması',ozet:'Pistonlu kapta yüzlerce molekül: Boyle, Charles, Gay-Lussac, Avogadro, adyabatik sıkıştırma, Maxwell–Boltzmann dağılımı, Lennard-Jones ile yoğuşma ve kristalleşme; van der Waals ve kritik nokta. CO₂ için vdW Tc = 304,1 K (NIST 304,18 K).'}
 };
 const PREV=[
 ["Atom ve Molekül Orbital Simülatörü","Kuantum · orbitaller","https://claude.ai/artifact/8PhqyS1AKUjDywBJsjnPmE"],
