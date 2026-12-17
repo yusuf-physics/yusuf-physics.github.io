@@ -18,7 +18,7 @@ const T=[
 [17, "Biyoloji", "Salgın modelleri", "https://claude.ai/artifact/XDZTLdKjMJrLE6aVGbR3df"],
 [18, "Jeoloji", "Kayaç döngüsü ve mineraller", null],
 [19, "Fizik", "Kara delik ışın izleme", null],
-[20, "İklim", "Sera etkisi ve enerji dengesi", null],
+[20, "İklim", "Sera etkisi ve enerji dengesi", "https://claude.ai/artifact/4H1t5CmFafpLSoT9uwhGsi"],
 [21, "Kimya", "Gaz yasaları ve moleküler dinamik", null],
 [22, "Matematik", "Graf teorisi", null],
 [23, "Jeoloji", "Dağ oluşumu", null],

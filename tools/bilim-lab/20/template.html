@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 20 · İklim · Sera etkisi ve Dünya'nın enerji dengesi</title>
+<meta name="claude:search" content="Etkileşimli sera etkisi ve Dünya'nın enerji dengesi simülasyonu: güneş ışığı ve kızılötesi fotonlar, gri atmosfer katman modeli, CO₂ ışınımsal zorlaması 5,35 ln(C/C₀), iklim duyarlılığı (ECS), karışık katman ve derin okyanuslu iki kutulu enerji dengesi modeli, geçici ve denge ısınması, SSP senaryoları, Mauna Loa CO₂ ölçümleri, buz–albedo geri beslemesi, Budyko–Sellers enlem modeli ve kartopu Dünya histerezisi; Venüs, Dünya ve Mars karşılaştırması.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a quiet climate bench
+   IDEA sunlight comes in short, heat leaves long; greenhouse gases make the long way out harder, so the surface must warm until the books balance again, slowly because the ocean is deep
+   PICTURE a slice of planet under its atmosphere with yellow sunlight photons and red infrared photons bouncing between layers; CO₂, temperature and energy imbalance charts below
+   COLOUR Bilim Lab climate blue for header and marks; sunlight amber, infrared red, ice pale blue; SSP scenarios in their customary colours
+   TYPE serif for titles and prose, system sans for controls and figures (no fetched fonts)
+   LAYOUT laptop: scene two thirds with readouts and controls in a ruled side column; phone: title, scene, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#0a7ea4,#075a75);--acc:light-dark(#0a7ea4,#5cc3e6);--red:light-dark(#c1121f,#ff6b6b);
+--sun:light-dark(#b07a00,#f2c14e);--ir:light-dark(#c8423b,#ff7b6e);--ice:light-dark(#2f7fb8,#9fd3f5);--deep:light-dark(#3a4fa0,#9aa8f0);
+--s1:light-dark(#0090b8,#3fd0f0);--s2:light-dark(#1d3f8a,#7ea6f5);--s3:light-dark(#d97a00,#f6a340);--s4:light-dark(#d11a1a,#ff6b6b);--s5:light-dark(#7a0f2a,#e07aa6);
+--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,"Times New Roman",serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:68ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,Georgia,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:12px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:clamp(380px,60vh,560px);border:1px solid var(--rule);border-radius:6px;background:#05070d}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 14px/1.3 Inter,system-ui,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.sub{font:500 14px/1.3 Inter,system-ui,sans-serif;color:var(--mute);margin:0 0 6px}
+.side{display:grid;gap:18px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,system-ui,sans-serif}
+.read div{display:grid;gap:2px}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big strong{font-size:34px;letter-spacing:-.02em}
+#status{font:14px/1.45 Inter,system-ui,sans-serif;color:var(--mute);margin:0;min-height:4.4em}
+.ctl{display:grid;gap:12px;font-family:Inter,system-ui,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:6px 16px;flex-wrap:wrap;font:14px Inter,system-ui,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:260px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.ph{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+.ph .fig{height:400px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.duo .fig{height:320px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,system-ui,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,system-ui,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,system-ui,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols,.ph{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:700px){.duo{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#main{height:320px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:26px}table{font-size:13px}th,td{padding:6px 4px}.ph .fig{height:360px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 20 · İklim</p>
+<h1>Sera etkisi ve Dünya'nın enerji dengesi</h1>
+<p class="lead">Güneş'ten gelen ışık Dünya'yı ısıtır; Dünya da bu enerjiyi kızılötesi ışınım olarak uzaya geri verir. Atmosferdeki CO₂ ve su buharı bu kızılötesi ışınımın bir kısmını tutup yeniden yayar, bu yüzden yüzey daha sıcaktır. CO₂ arttıkça uzaya giden ışınım azalır ve gezegen, gelen ile giden enerji yeniden eşitlenene kadar ısınır. Okyanus çok büyük bir ısı deposu olduğu için bu ısınma yıllarca hatta yüzyıllarca sürer. Bu sayfada bu süreci senaryolarla oynatabilir, buzun albedo etkisini ve kartopu Dünya'yı deneyebilirsin.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="fig" id="main">
+   <canvas id="cv" aria-label="Atmosferi ile birlikte gezegen yüzeyinin bir kesiti: sarı güneş ışığı fotonları gelir, bir kısmı yansır; yüzeyden çıkan kırmızı kızılötesi fotonlar atmosfer katmanlarında soğurulup yeniden yayılır"></canvas>
+  </div>
+  <div class="ctl" style="margin-top:2px"><label>Yıl<output id="oY"></output><input type="range" id="sY" min="1850" max="2300" step="0.1"></label></div>
+  <div class="bar">
+   <button class="pri" id="play">Oynat</button>
+   <button id="reset">Baştan</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntüyü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <p class="sub" style="margin:4px 0 0">Hazır senaryolar (CO₂ derişimi)</p>
+  <div class="chips" id="pre" role="group" aria-label="Hazır senaryolar"></div>
+  <div class="leg"><span><i style="background:#f2c14e"></i>güneş ışığı (kısa dalga)</span><span><i style="background:#e8eef7"></i>yansıyan ışık</span><span><i style="background:#ff6b5a"></i>kızılötesi (uzun dalga)</span><span>foton sayıları akıların oranını gösterir, nicel değildir</span></div>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span>Yıl</span><strong id="vY">–</strong></div>
+   <div><span>Isınma (1850'ye göre)</span><strong id="vT">–</strong></div>
+  </div>
+  <p id="status" aria-live="polite">–</p>
+  <div class="read">
+   <div><span>CO₂ derişimi</span><strong id="r1">–</strong></div>
+   <div><span>Işınımsal zorlama</span><strong id="r2">–</strong></div>
+   <div><span>Enerji dengesizliği</span><strong id="r3">–</strong></div>
+   <div><span>Derin okyanus ısınması</span><strong id="r4">–</strong></div>
+   <div><span>Bu zorlamanın denge ısınması</span><strong id="r5">–</strong></div>
+   <div><span>Depolanan ısı (1850'den beri)</span><strong id="r6">–</strong></div>
+  </div>
+  <div class="ctl">
+   <label>İklim duyarlılığı (ECS, 2 × CO₂ için denge ısınması)<output id="oE"></output><input type="range" id="sE" min="1.5" max="6" step="0.1"></label>
+   <label>Okyanus karışık katmanının derinliği<output id="oH"></output><input type="range" id="sH" min="20" max="200" step="5"></label>
+   <label>2026'dan sonra gezegen albedosu değişimi<output id="oA"></output><input type="range" id="sA" min="-0.02" max="0.02" step="0.001"></label>
+   <div class="tg"><label><input type="checkbox" id="kAll">CO₂ dışı etkenleri de kat (×2,72/2,16, kaba)</label></div>
+   <label>Oynatma hızı<output id="oS"></output><input type="range" id="sS" min="1" max="10" step="1"></label>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub">CO₂ derişimi (ppm, logaritmik). Noktalar: Mauna Loa ölçümleri; soluk çizgiler: diğer senaryolar</p><div class="fig" id="fC"><canvas id="cC"></canvas></div></div>
+ <div><p class="sub">Isınma (°C). Düz: yüzey, kesikli: derin okyanus, noktalı: bu anki zorlamanın denge değeri; gri noktalar: gözlem (NASA GISTEMP)</p><div class="fig" id="fT"><canvas id="cT"></canvas></div></div>
+ <div><p class="sub">Enerji bütçesi (W/m²): zorlama F, uzaya fazladan salınan λT ve aradaki fark N (okyanusa giren ısı)</p><div class="fig" id="fN"><canvas id="cN"></canvas></div></div>
+</div></section>
+
+<section class="band alt" id="gri"><div class="wrap">
+ <h2>Gri atmosfer: katman katman sera etkisi</h2>
+ <div class="ph">
+  <div class="fig" id="fG"><canvas id="cG" aria-label="Yüzey ve üst üste atmosfer katmanları; her katmanın sıcaklığı ile yukarı ve aşağı kızılötesi akılar"></canvas></div>
+  <div>
+   <p>Atmosferi güneş ışığına saydam, kızılötesine ise “gri” (her dalga boyunda aynı oranda soğuran) katmanlar olarak düşün. Her katman aldığı kızılötesini soğurur ve yarısını yukarı, yarısını aşağı yayar. Tam soğuran N katmanla yüzey sıcaklığı T<sub>s</sub> = T<sub>e</sub> (N + 1)<sup>1/4</sup> olur. Uzaya yalnızca en üst katman ışır ve o katman her zaman T<sub>e</sub> sıcaklığındadır.</p>
+   <div class="chips" id="gpre" role="group" aria-label="Gezegenler" style="margin-bottom:12px"></div>
+   <div class="ctl">
+    <label>Katman sayısı N<output id="oN"></output><input type="range" id="sN" min="0" max="8" step="1"></label>
+    <label>Katman başına kızılötesi soğurma ε<output id="oEp"></output><input type="range" id="sEp" min="0" max="1" step="0.01"></label>
+    <label>Albedo (yansıtılan güneş ışığı oranı)<output id="oAl"></output><input type="range" id="sAl" min="0" max="0.9" step="0.005"></label>
+    <label>Güneş ışınımı (W/m²)<output id="oSo"></output><input type="range" id="sSo" min="400" max="3000" step="1"></label>
+   </div>
+   <div class="read" style="margin-top:14px">
+    <div><span>Etkin sıcaklık T<sub>e</sub></span><strong id="g1">–</strong></div>
+    <div><span>Model yüzey sıcaklığı T<sub>s</sub></span><strong id="g2">–</strong></div>
+    <div><span>Sera ısınması T<sub>s</sub> − T<sub>e</sub></span><strong id="g3">–</strong></div>
+    <div><span>Gerçek ortalama yüzey (NASA)</span><strong id="g4">–</strong></div>
+   </div>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:22px"><table><thead><tr><th>Gezegen</th><th style="text-align:right">Güneş ışınımı (W/m²)</th><th style="text-align:right">Bond albedosu</th><th style="text-align:right">T<sub>e</sub> (hesap)</th><th style="text-align:right">Ortalama yüzey</th><th style="text-align:right">Sera ısınması</th><th style="text-align:right">Gereken tam soğuran katman</th></tr></thead><tbody id="ptab"></tbody></table></div>
+ <p class="sub" style="margin-top:8px">Veriler: NASA Planetary Fact Sheets (Venüs, Dünya, Mars). Venüs'ün 92 bar CO₂ atmosferi o kadar kalındır ki gri katman modeli yalnızca kaba bir ölçü verir: gerçekte ısı alt atmosferde büyük ölçüde konveksiyonla taşınır.</p>
+</div></section>
+
+<section class="band" id="buz"><div class="wrap">
+ <h2>Buz–albedo geri beslemesi ve kartopu Dünya</h2>
+ <div class="cols" style="margin-bottom:16px">
+  <div>
+   <p>Buz ve kar güneş ışığının çoğunu geri yansıtır. Dünya soğuyunca buz alanı büyür, daha az ışık soğurulur ve Dünya daha da soğur. Bu güçlendiren (pozitif) geri besleme, aynı güneş altında birden fazla kararlı iklim olmasına yol açar. Aşağıdaki enlem modelinde (Budyko–Sellers tipi, North vd. 1981 katsayıları) yıllık ortalama −10 °C'nin altındaki bölgeler buzla kaplıdır.</p>
+   <p>Güneşi yavaşça kıs: buz çizgisi ekvatora doğru iner ve bir eşikte tüm gezegen birden donar. Sonra güneşi bugünkü değerine geri getir: kartopu erimez. Erimesi için güneşin üçte birden fazla güçlenmesi ya da çok güçlü bir sera etkisi gerekir. Bu, <b>histerezis</b>tir: sonuç yalnızca bugünkü koşullara değil, geçmişe de bağlıdır.</p>
+  </div>
+  <div>
+   <div class="ctl">
+    <label>Güneş ışınımı (bugün = 1)<output id="oQ"></output><input type="range" id="sQ" min="0.8" max="1.45" step="0.005"></label>
+    <label>Ek sera zorlaması (W/m²; 2 × CO₂ ≈ 3,7)<output id="oF"></output><input type="range" id="sF" min="-10" max="50" step="0.1"></label>
+   </div>
+   <div class="bar" style="margin-top:10px"><button id="bNow">Bugünkü iklimden başla</button><button id="bSnow">Kartopundan başla</button><button id="bHot">Buzsuz başla</button><button id="bPlay" class="pri">Durdur</button></div>
+   <div class="read" style="margin-top:14px">
+    <div><span>Buz çizgisinin enlemi</span><strong id="b1">–</strong></div>
+    <div><span>Küresel ortalama sıcaklık</span><strong id="b2">–</strong></div>
+    <div><span>Model zamanı</span><strong id="b3">–</strong></div>
+    <div><span>Durum</span><strong id="b4">–</strong></div>
+   </div>
+  </div>
+ </div>
+ <div class="duo">
+  <div><p class="sub">Histerezis: buz çizgisinin enlemi ve güneş ışınımı. Mavi: güneşi kısarken, turuncu: artırırken bulunan dengeler; nokta: modelin şu anki durumu</p><div class="fig" id="fH"><canvas id="cH"></canvas></div></div>
+  <div><p class="sub">Enleme göre yıllık ortalama sıcaklık (°C). Üstteki şerit: buz örtüsü; kesikli: −10 °C buz eşiği</p><div class="fig" id="fP"><canvas id="cP"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="veri"><div class="wrap">
+ <h2>Gerçek sayılar</h2>
+ <div class="scroll"><table><thead><tr><th>Büyüklük</th><th style="text-align:right">Değer</th><th>Kaynak</th></tr></thead><tbody>
+  <tr><td>Atmosferdeki CO₂, Mauna Loa yıllık ortalaması</td><td class="n">315,98 ppm (1959) → 427,35 ppm (2025)</td><td>NOAA Küresel İzleme Laboratuvarı (GML)</td></tr>
+  <tr><td>Sanayi öncesi CO₂</td><td class="n">yaklaşık 278 ppm (1750), 286,8 ppm (1850)</td><td>IPCC AR6; Law Dome buz çekirdeği (MacFarling Meure vd. 2006)</td></tr>
+  <tr><td>Küresel yüzey ısınması, 2011–2020 (1850–1900'e göre)</td><td class="n">1,09 [0,95–1,20] °C</td><td>IPCC AR6 WG1, SPM A.1.2</td></tr>
+  <tr><td>2024 yılı küresel ortalaması</td><td class="n">1,55 ± 0,13 °C (ilk kez 1,5 °C'nin üzerinde bir takvim yılı)</td><td>WMO, State of the Global Climate 2024</td></tr>
+  <tr><td>Türkiye 2024 ortalaması</td><td class="n">15,6 °C, 1991–2020 normalinin 1,7 °C üzerinde; 1971'den beri en sıcak yıl</td><td>MGM, 2024 Yılı İklim Değerlendirmesi</td></tr>
+  <tr><td>İnsan kaynaklı toplam etkin zorlama, 2019 (1750'ye göre)</td><td class="n">2,72 [1,96–3,48] W/m²; bunun 2,16'sı CO₂</td><td>IPCC AR6 WG1, SPM A.4.1 ve TS</td></tr>
+  <tr><td>Dünya'nın enerji dengesizliği, 2006–2018</td><td class="n">0,79 [0,52–1,06] W/m²</td><td>IPCC AR6 WG1, SPM A.4.2</td></tr>
+  <tr><td>Denge iklim duyarlılığı (ECS)</td><td class="n">en iyi tahmin 3 °C, olası aralık 2,5–4 °C, çok olası 2–5 °C</td><td>IPCC AR6 WG1, SPM A.4.4</td></tr>
+  <tr><td>Geçici iklim tepkisi (TCR)</td><td class="n">1,8 [1,4–2,2] °C</td><td>IPCC AR6 WG1, TS.3.2</td></tr>
+  <tr><td>Net geri besleme parametresi · Planck tepkisi · yüzey albedosu</td><td class="n">−1,16 · −3,22 · +0,35 W m⁻² °C⁻¹</td><td>IPCC AR6 WG1, TS (Tablo 7.10'a dayanarak)</td></tr>
+  <tr><td>2081–2100 ısınması: SSP1-1.9 · 1-2.6 · 2-4.5 · 3-7.0 · 5-8.5</td><td class="n">1,4 · 1,8 · 2,7 · 3,6 · 4,4 °C</td><td>IPCC AR6 WG1, Tablo SPM.1 (çok olası aralıklar grafikte)</td></tr>
+ </tbody></table></div>
+</div></section>
+
+<section class="band" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: giren enerji, çıkan enerji</h2>
+  <h3>Etkin ışınım sıcaklığı</h3>
+  <p>Dünya'nın Güneş'e bakan kesiti πR², ışıyan yüzeyi 4πR²'dir. Gelen ışığın α kadarı (albedo, yaklaşık 0,3) bulutlar, buz ve yüzey tarafından yansıtılır. Dengede soğurulan güneş ışığı, uzaya giden kızılötesine eşittir:</p>
+  <div class="eq">S (1 − α) / 4 = σ T<sub>e</sub><sup>4</sup>  ⇒  T<sub>e</sub> ≈ 255 K (−18 °C)</div>
+  <p>Oysa yüzeyin ortalaması 288 K (15 °C) civarındadır. Aradaki yaklaşık 33 °C'lik fark sera etkisidir.</p>
+  <h3>Sera etkisi neden olur?</h3>
+  <p>Güneş ışığı çoğunlukla görünür ve yakın kızılötesidir (kısa dalga); atmosfer buna büyük ölçüde saydamdır. Isınan yüzey ise uzun dalga kızılötesi yayar. Su buharı, CO₂, metan ve diğer sera gazları bu dalga boylarında soğurur ve kendi sıcaklıklarında her yöne yeniden yayar. Uzaya giden ışınım daha yüksek ve soğuk katmanlardan çıkar; aynı enerjiyi uzaya vermek için yüzeyin daha sıcak olması gerekir.</p>
+  <h3>CO₂ zorlaması logaritmiktir</h3>
+  <p>CO₂'nin ana soğurma bantlarının merkezi zaten doymuştur; ek CO₂ etkisini bantların kenarlarında gösterir. Bu yüzden zorlama derişimin logaritmasıyla artar: her ikiye katlanma yaklaşık aynı ek zorlamayı getirir.</p>
+  <div class="eq">ΔF = 5,35 ln(C / C<sub>0</sub>) W/m²,   2 × CO₂ ⇒ ΔF ≈ 3,7 W/m²</div>
+ </div>
+ <div>
+  <h3>Duyarlılık ve geri beslemeler</h3>
+  <p>Zorlama dengeyi bozar: N = F − λΔT. Gezegen ısındıkça uzaya daha çok ışır ve λΔT terimi zorlamayı dengeler. Yalnız kara cisim ışınımı (Planck tepkisi) λ ≈ 3,2 W m⁻² °C⁻¹ verirdi; su buharı, buz–albedo ve bulut geri beslemeleri bunu yaklaşık 1,2'ye düşürür. Sonuç: 2 × CO₂ için denge ısınması ECS = ΔF<sub>2×</sub>/λ ≈ 3 °C.</p>
+  <h3>Okyanus: geçici ve denge ısınması</h3>
+  <p>Fazla enerjinin %90'dan fazlası okyanusa gider. Üst okyanus (karışık katman) birkaç yılda ısınır, derin okyanus yüzyıllar sürer. İki kutulu model bunu iki zaman ölçeğiyle anlatır:</p>
+  <div class="eq">C dT/dt = F − λT − γ(T − T<sub>D</sub>),   C<sub>D</sub> dT<sub>D</sub>/dt = γ(T − T<sub>D</sub>)</div>
+  <p>Bu yüzden bugünkü ısınma, bugünkü zorlamanın denge değerinin gerisindedir. CO₂ derişimi bugün sabitlense bile yüzey yavaşça ısınmaya devam eder.</p>
+  <h3>Türkiye ve senaryolar</h3>
+  <p>Karalar okyanuslardan hızlı ısınır; Türkiye'de 2024 ortalaması 1991–2020 normalinin 1,7 °C üzerindeydi. SSP senaryoları, toplumların gelecekte ne kadar sera gazı salacağına dair varsayımlardır: SSP1-1.9 ve 1-2.6 hızlı azaltımı, SSP5-8.5 ise fosil yakıt kullanımının artarak sürdüğü bir dünyayı anlatır. Sıcaklık farkı esas olarak bu seçimden gelir.</p>
+ </div>
+</div></section>
+
+<section class="band alt" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Senaryo modeli:</b> iki kutulu enerji dengesi modeli (Held vd. 2010; Geoffroy vd. 2013), dördüncü dereceden Runge–Kutta ile çeyrek yıllık adımlarla. Karışık katmanın ısı sığası C = ρc<sub>p</sub>h·0,7 (okyanus oranı), h = 80 m'de 7,6 W yıl m⁻² K⁻¹; derin okyanus C<sub>D</sub> = 106 W yıl m⁻² K⁻¹ ve ısı alışverişi γ = 0,7 W m⁻² K⁻¹ (Geoffroy vd. 2013'teki CMIP5 model ortalamalarına yakın). λ = 5,35 ln 2 / ECS. Zorlama yalnızca CO₂'den: 5,35 ln(C/286,8), model 1850'de dengededir.</p>
+   <p><b>CO₂ verisi:</b> 1850–1950 Law Dome buz çekirdeği eğrisi, 1959–2025 Mauna Loa yıllık ortalamaları, 2025 sonrası Meinshausen vd. (2020) SSP küresel ortalamaları (2050, 2075, 2100, 2150, 2200, 2250, 2300 değerleri arasında doğrusal ara değer). Gözlenen sıcaklık: NASA GISTEMP v4, 1880–1900 ortalamasına göre kaydırıldı.</p>
+   <p><b>Gri atmosfer:</b> N katman için ışınım dengesi doğrusal bir denklem takımıdır (σT⁴ cinsinden); Gauss eliminasyonuyla çözülür. <b>Enlem modeli:</b> North vd. (1981): uzun dalga A + BT (A = 203,3 W/m², B = 2,09 W m⁻² °C⁻¹), yayılmalı ısı taşınımı D = 0,649 W m⁻² °C⁻¹, Q = 335 W/m², S(x) = 1 − 0,477 P₂(x), buzsuz soğurma 0,681 − 0,202 P₂(x), buzda 0,38; x = sin(enlem) üzerinde 90 hücre, örtük zaman adımı.</p>
+  </div>
+  <div>
+   <p><b>Basitleştirmeler:</b> CO₂ dışındaki sera gazları ve aerosoller yok; “CO₂ dışı etkenler” kutusu yalnızca zorlamayı AR6'nın 2019 oranıyla ölçekler, gerçekte aerosol etkisinin zaman içindeki değişimi farklıdır. Karbon döngüsü yok: derişim senaryodan gelir, emisyondan hesaplanmaz. Geri beslemeler sabit (λ ısınmayla değişmez), volkanlar, Güneş döngüsü ve El Niño yok; bu yüzden model yıllık dalgalanmaları göstermez. 5,35 ln katsayısı yaklaşık 2000 ppm'e kadar geçerli kabul edilir; AR6, 2 × CO₂ için 3,93 W/m² etkin zorlama kullanır. Fotonlar yalnızca görseldir.</p>
+   <p><b>Enlem modelinin sınırları:</b> mevsim, okyanus–kara ayrımı, bulut değişimi yok; buz −10 °C'de birden oluşur. Eşik değerleri bu parametrelere çok duyarlıdır; gerçek kartopu Dünya dönemlerinin (yaklaşık 700 ve 650 milyon yıl önce; tarihler kaynaktan kontrol edilmedi) ayrıntıları modelin dışındadır. Sahnede gösterilen mutlak yüzey sıcaklığı için 1850 değeri 287 K (yaklaşık 14 °C) kabul edildi (kaynaktan kontrol edilmedi); modelin kendisi yalnızca farklarla çalışır.</p>
+   <p><b>Kaynaklar:</b> Myhre G. vd. (1998) GRL 25, 2715; IPCC TAR WG1 Bölüm 6; IPCC AR6 WG1 SPM, TS ve Bölüm 7 (2021); Meinshausen M. vd. (2020) GMD 13, 3571; Geoffroy O. vd. (2013) J. Climate 26, 1841; Held I.M. vd. (2010) J. Climate 23, 2418; North G.R., Cahalan R.F., Coakley J.A. (1981) Rev. Geophys. 19, 91; Budyko M.I. (1969) Tellus 21, 611; Sellers W.D. (1969) J. Appl. Meteor. 8, 392; MacFarling Meure C. vd. (2006) GRL 33, L14810; NOAA GML Mauna Loa CO₂; NASA GISTEMP v4; NASA Planetary Fact Sheets; WMO State of the Global Climate 2024; MGM 2024 İklim Değerlendirmesi.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin.</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+</div></section>
+
+<section class="band" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. SSP2-4.5 ve SSP5-8.5 senaryolarını 2100'e kadar oynat. Isınma farkı ne kadar?</summary><p>Yalnız CO₂ zorlaması ve ECS = 3 °C ile 2100’de SSP2-4.5 +2,35 °C (603 ppm), SSP5-8.5 +4,07 °C (1135 ppm): fark 1,7 °C. “CO₂ dışı etkenler” kutusu işaretliyken +2,95 ve +5,13 °C olur. IPCC AR6’nın tüm zorlamalarla 2081–2100 ortalamaları 2,7 ve 4,4 °C’dir; model bu aralığın içinde kalır ama kaba bir öykünücüdür.</p></details>
+  <details><summary>2. “Ani 2 × CO₂” senaryosunu seç. Isınmanın 3 °C'lik denge değerinin yarısına ve %90'ına ulaşması ne kadar sürüyor?</summary><p>Model ilk yıl 0,43 °C ısınır; 1,5 °C’ye (yarı yol) yalnızca 6 yılda ulaşır, çünkü karışık katman hızla dengelenir. 2,7 °C’ye (%90) ulaşmak ise 316 yıl sürer: geri kalan ısınmayı derin okyanusun yavaş ısınması belirler. İki zaman ölçeği, iki kutulu modelin özüdür.</p></details>
+  <details><summary>3. “2025'te sabit derişim” senaryosunda CO₂ hiç artmıyor. Isınma duruyor mu?</summary><p>Hayır. 2025’te ısınma +1,12 °C, enerji dengesizliği +0,74 W/m². Derişim sabit kalsa bile yüzey 2100’de +1,34 °C’ye, 2300’de +1,56 °C’ye çıkar ve yavaşça +1,73 °C’lik denge değerine yaklaşır (ECS = 3 °C, yalnız CO₂). Buna “taahhüt edilmiş ısınma” denir. Gerçekte emisyonlar durursa CO₂ derişimi de düşmeye başlar; bu ayrı bir senaryodur.</p></details>
+  <details><summary>4. Gri atmosfer bölümünde Venüs'ü seç. Gözlenen 737 K'e ulaşmak için kaç tam soğuran katman gerekir?</summary><p>T<sub>s</sub> = T<sub>e</sub> (N + 1)<sup>1/4</sup> ⇒ N = (737 / 226,6)<sup>4</sup> − 1 ≈ 111 katman. Dünya için 0,62, Mars için yalnızca 0,08 katman yeter. Venüs’ün atmosferi kızılötesine karşı son derece “kalındır”; ama bu kadar kalın bir atmosferde ısı artık çoğunlukla konveksiyonla taşınır, gri katman modeli yalnızca büyüklük fikri verir.</p></details>
+  <details><summary>5. Buz bölümünde güneşi 0,86'ya indir, gezegen donsun; sonra 1'e geri getir. Ne oluyor?</summary><p>Güneş 0,86’da gezegen donar ve ortalama −44,9 °C’ye iner. Güneşi 1’e getirince kartopu sürer: ortalama −36,4 °C, her yer buz. Çünkü beyaz gezegen güneş ışığının %62’sini yansıtır. Erimesi için güneşin 1,32 katına çıkması ya da bugünkü güneşte yaklaşık 44 W/m² ek sera zorlaması (12 kez ikiye katlanmış CO₂) gerekir. Gerçek kartopu dönemlerinin, volkanlardan biriken CO₂ ile milyonlarca yılda sona erdiği düşünülüyor.</p></details>
+ </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/AquMcJq95pwU4fSxrBy9ZX"><b>Bilim Lab 06 · Atmosfer dolaşımı</b><small>Ekvatorda fazla, kutuplarda eksik kalan enerjiyi rüzgârlar taşır.</small></a>
+  <a href="https://claude.ai/artifact/AsSUMP48und16oUAaB4igy"><b>Bilim Lab 05 · Volkanların oluşumu</b><small>Büyük patlamaların sülfat aerosolleri Dünya'yı birkaç yıl soğutur.</small></a>
+  <a href="https://claude.ai/artifact/1yj7GkfCfrDMGVgFumNtvg"><b>Bilim Lab 14 · Asit–baz titrasyonu</b><small>Okyanusa geçen CO₂ karbonik aside dönüşür; bikarbonat tamponu.</small></a>
+  <span class="soon"><b>Okyanus akıntıları ve gelgitler</b><small>Bilim Lab 26 · ısıyı taşıyan ve derine indiren akıntılar, yakında</small></span>
+  <span class="soon"><b>Buzul çağları</b><small>Bilim Lab 29 · yörünge döngüleri ve buz–albedo geri beslemesi, yakında</small></span>
+  <span class="soon"><b>Buzul akışı ve buzulların çekilmesi</b><small>Bilim Lab 79 · ısınan dünyada dağ buzulları, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 20 / İklim. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const STATIC=__STATIC__;
+const tr=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
+const sgn=(v,d)=>(v>=0?'+':'')+tr(v,d);
+// NASA GISTEMP v4 küresel yıllık ortalamaları (1951–1980'e göre), 1880–2025
+const GIS=[-.17,-.09,-.11,-.17,-.29,-.34,-.32,-.36,-.18,-.11,-.36,-.23,-.28,-.31,-.31,-.23,-.11,-.11,-.28,-.18,-.09,-.16,-.29,-.37,-.47,-.26,-.22,-.38,-.42,-.48,-.43,-.44,-.37,-.35,-.16,-.14,-.36,-.46,-.30,-.28,-.27,-.19,-.29,-.27,-.27,-.22,-.11,-.22,-.20,-.36,-.16,-.09,-.16,-.29,-.13,-.20,-.15,-.03,.00,-.02,.12,.18,.06,.09,.20,.09,-.07,-.03,-.11,-.11,-.17,-.07,.01,.08,-.13,-.14,-.19,.05,.06,.03,-.02,.06,.03,.05,-.20,-.11,-.06,-.02,-.08,.05,.03,-.08,.01,.16,-.07,-.01,-.10,.18,.07,.16,.26,.32,.14,.31,.16,.12,.18,.32,.39,.27,.45,.41,.22,.23,.31,.45,.33,.47,.61,.38,.39,.54,.63,.62,.54,.68,.64,.67,.55,.66,.73,.61,.65,.68,.75,.90,1.01,.92,.85,.98,1.01,.85,.89,1.17,1.28,1.19];
+const GOFF=GIS.slice(0,21).reduce((a,b)=>a+b,0)/21;
+const AR6={'SSP1-1.9':[1.4,1.0,1.8],'SSP1-2.6':[1.8,1.3,2.4],'SSP2-4.5':[2.7,2.1,3.5],'SSP3-7.0':[3.6,2.8,4.6],'SSP5-8.5':[4.4,3.3,5.7]};
+const SCN={'SSP1-1.9':{n:'SSP1-1.9',c:'s1'},'SSP1-2.6':{n:'SSP1-2.6',c:'s2'},'SSP2-4.5':{n:'SSP2-4.5',c:'s3'},'SSP3-7.0':{n:'SSP3-7.0',c:'s4'},'SSP5-8.5':{n:'SSP5-8.5',c:'s5'},'2x':{n:'Ani 2 × CO₂',c:'acc'},'1pct':{n:'%1/yıl artış',c:'acc'},'sabit':{n:'2025\'te sabit derişim',c:'acc'}};
+let S={sc:'SSP2-4.5',y:1850,run:false,sp:4,ecs:3,h:80,dA:0,kall:false,
+ gN:1,gE:0.77,gA:0.294,gS:1361,gp:'Dünya',q:1,dF:0,brun:true};
+let col={},dl=null,R=null,HY=null;const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','panel','sun','ir','ice','deep','red','s1','s2','s3','s4','s5'])col[k]=rs('--'+k);el.remove();}
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);g.font='12px Inter,system-ui,sans-serif';return[g,r.width,r.height];}
+const rgbA=(c,a)=>c.replace(/^rgb\(([^)]+)\)$/,'rgba($1,'+a+')');
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,system-ui,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='top';g.fillText(yl,l+4,t-14<0?0:t-14);}
+// ---------- senaryo modeli ----------
+const P=()=>({C:capFromDepth(S.h),CD:106,gamma:0.7,ecs:S.ecs});
+function simulate(){R=runClimate(S.sc,P(),1850,2300,S.dA,S.kall?KALL:1);}
+function at(y){const i=Math.max(0,Math.min(R.length-1,y-1850)),i0=Math.floor(i),i1=Math.min(R.length-1,i0+1),f=i-i0,a=R[i0],b=R[i1];const o={};for(const k in a)o[k]=a[k]+(b[k]-a[k])*f;return o;}
+const lam=()=>F2X/S.ecs;
+// ---------- foton sahnesi ----------
+let PH=[],anim=0,acc={sw:0,ir:0};
+const TB=287;// 1850 yüzey sıcaklığı (yaklaşık), K
+function geom(W,H){const surf=H*0.80,toa=H*0.22,nl=3,lay=[];for(let k=1;k<=nl;k++)lay.push(surf-(surf-toa)*k/(nl+0.35));const Rr=W*2.2,cy=surf+Rr;return{surf,toa,lay,cloud:surf-(surf-toa)*0.42,Rr,cy,ys:x=>cy-Math.sqrt(Math.max(0,Rr*Rr-(x-W/2)**2))};}
+function absP(C){return Math.min(0.62,0.30+0.075*Math.log(C/280)/Math.LN2);}// görsel: katman başına soğurma olasılığı
+function spawn(W,H,dt,st){const gm=geom(W,H),T=TB+st.T;const kk=W/16000;acc.sw+=dt*340*kk;acc.ir+=dt*SIG*T**4*kk;
+ while(acc.sw>=1){acc.sw--;if(PH.length>700)break;const x=Math.random()*W*1.1-W*0.05;PH.push({k:'sw',x:x-60,y:-8,vx:60*0.25,vy:150,st:0,life:0});}
+ while(acc.ir>=1){acc.ir--;if(PH.length>700)break;const xi=Math.random()*W;PH.push({k:'ir',x:xi,y:gm.ys(xi)-2,vx:(Math.random()-0.5)*20,vy:-95,st:0,ph:Math.random()*6,lev:0});}}
+function stepPh(W,H,dt,st){const gm=geom(W,H),p=absP(st.C),alb=0.30+S.dA*(S.y>=2026?1:0);
+ for(const q of PH){if(q.dead)continue;q.life+=dt;
+  if(q.k==='sw'||q.k==='ref'){q.x+=q.vx*dt;q.y+=q.vy*dt;
+   if(q.k==='sw'&&!q.chk&&q.y>gm.cloud){q.chk=1;if(Math.random()<alb*0.75){q.k='ref';q.vy=-q.vy;q.vx=q.vx*1.2;}}
+   if(q.k==='sw'&&q.y>=gm.ys(q.x)){if(Math.random()<alb*0.25/(1-alb*0.75)){q.k='ref';q.vy=-q.vy;}else{q.dead=1;q.flash=1;}}
+   if(q.y<-12)q.dead=1;}
+  else if(q.k==='ir'){if(q.wait>0){q.wait-=dt;continue;}const yo=q.y;q.y+=q.vy*dt;q.x+=q.vx*dt;q.ph+=dt*14;
+   for(const ly of gm.lay){if((yo-ly)*(q.y-ly)<0&&Math.random()<p){q.y=ly;q.wait=0.25+Math.random()*0.5;q.vy=(Math.random()<0.5?-1:1)*95;q.vx=(Math.random()-0.5)*30;q.abs=0.4;break;}}
+   if(q.abs>0)q.abs-=dt;
+   if(q.y>=gm.ys(q.x)){q.dead=1;}if(q.y<-12){q.dead=1;}}}
+ PH=PH.filter(q=>!q.dead);}
+function drawMain(){const[g,W,H]=fitc($('cv')),gm=geom(W,H),st=at(S.y),T=st.T;
+ // uzay
+ const sky=g.createLinearGradient(0,0,0,gm.surf);sky.addColorStop(0,'#05070d');sky.addColorStop(0.18,'#070b16');sky.addColorStop(1,'#152b4a');g.fillStyle=sky;g.fillRect(0,0,W,H);
+ // yıldızlar
+ g.fillStyle='rgba(255,255,255,0.5)';for(let i=0;i<50;i++){const x=(i*137.5)%W,y=(i*71.3)%(gm.toa*0.9);g.fillRect(x,y,1,1);}
+ // atmosfer: ısınmayla kızaran pus
+ const warm=Math.max(0,Math.min(1,T/6));const at_=g.createLinearGradient(0,gm.toa,0,gm.surf);at_.addColorStop(0,'rgba(80,140,220,0)');at_.addColorStop(1,`rgba(${Math.round(90+150*warm)},${Math.round(150-60*warm)},${Math.round(230-150*warm)},${0.30+0.25*warm})`);g.fillStyle=at_;g.fillRect(0,gm.toa,W,gm.surf-gm.toa);
+ // katman çizgileri
+ g.setLineDash([3,6]);g.strokeStyle='rgba(190,215,255,0.35)';g.lineWidth=1;for(const ly of gm.lay){g.beginPath();g.moveTo(0,ly);g.lineTo(W,ly);g.stroke();}g.setLineDash([]);
+ g.fillStyle='rgba(190,215,255,0.7)';g.font='11px Inter,system-ui,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText('atmosferin üstü',W-8,gm.toa-2);
+ g.strokeStyle='rgba(190,215,255,0.35)';g.beginPath();g.moveTo(0,gm.toa);g.lineTo(W,gm.toa);g.stroke();
+ // bulutlar
+ g.fillStyle='rgba(235,240,250,0.18)';for(let i=0;i<5;i++){const x=((i*0.23+anim*0.004)%1.2-0.1)*W,y=gm.cloud+((i%2)?6:-4);g.beginPath();g.ellipse(x,y,W*0.06,8,0,0,2*Math.PI);g.ellipse(x+W*0.04,y-5,W*0.04,7,0,0,2*Math.PI);g.fill();}
+ // yüzey (eğri)
+ const Rr=gm.Rr,cy=gm.cy;const sg=g.createLinearGradient(0,gm.surf-10,0,H);const tc=Math.max(0,Math.min(1,T/6));
+ sg.addColorStop(0,`rgb(${Math.round(40+120*tc)},${Math.round(110-30*tc)},${Math.round(120-70*tc)})`);sg.addColorStop(1,'#0b1a24');g.fillStyle=sg;g.beginPath();g.arc(W/2,cy,Rr,Math.PI*1.2,Math.PI*1.8);g.lineTo(W,H);g.lineTo(0,H);g.fill();
+ // Güneş
+ const sr=g.createRadialGradient(-10,-10,0,-10,-10,90);sr.addColorStop(0,'rgba(255,245,200,1)');sr.addColorStop(0.3,'rgba(255,210,110,0.8)');sr.addColorStop(1,'rgba(255,180,60,0)');g.fillStyle=sr;g.beginPath();g.arc(-10,-10,90,0,2*Math.PI);g.fill();
+ // fotonlar
+ g.lineCap='round';
+ for(const q of PH){if(q.k==='sw'||q.k==='ref'){g.strokeStyle=q.k==='sw'?'rgba(242,193,78,0.95)':'rgba(232,238,247,0.9)';g.lineWidth=2;const n=Math.hypot(q.vx,q.vy);g.beginPath();g.moveTo(q.x,q.y);g.lineTo(q.x-q.vx/n*9,q.y-q.vy/n*9);g.stroke();}
+  else{const a=q.wait>0?0.55:0.95;g.strokeStyle=`rgba(255,107,90,${a})`;g.lineWidth=1.8;g.beginPath();const dir=Math.sign(q.vy)||-1;for(let s=0;s<=10;s++){const yy=q.y-dir*s*1.3,xx=q.x+Math.sin(q.ph-s*0.9)*2.4;s?g.lineTo(xx,yy):g.moveTo(xx,yy);}g.stroke();
+   if(q.wait>0){g.fillStyle='rgba(255,140,110,0.35)';g.beginPath();g.arc(q.x,q.y,5,0,2*Math.PI);g.fill();}}}
+ // yazılar
+ g.fillStyle='rgba(230,235,245,0.95)';g.font='600 15px Inter,system-ui,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(Math.floor(S.y)+' · '+SCN[S.sc].n,96,10);
+ g.font='13px Inter,system-ui,sans-serif';g.fillStyle='rgba(210,220,235,0.85)';g.fillText('CO₂ '+tr(st.C,0)+' ppm · yüzey '+tr(TB+T-273.15,1)+' °C',96,30);
+ // termometre
+ const tx=W-30,ty0=gm.toa+18,ty1=gm.surf-16,TY=v=>ty1-(ty1-ty0)*Math.max(0,Math.min(1,(v+0.5)/8.5));g.fillStyle='rgba(255,255,255,0.12)';g.fillRect(tx-5,ty0,10,ty1-ty0);
+ g.fillStyle='rgb(255,107,90)';g.fillRect(tx-5,TY(T),10,ty1-TY(T));g.fillStyle='rgba(220,225,240,0.8)';g.font='10px Inter,system-ui,sans-serif';g.textAlign='right';g.textBaseline='middle';for(const v of[0,2,4,6,8])g.fillText(v+'°',tx-8,TY(v));
+ // yüzey etiketi
+ g.fillStyle='rgba(230,235,245,0.85)';g.font='11px Inter,system-ui,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('yüzey ve okyanus',8,gm.surf+8);}
+// ---------- grafikler ----------
+const YX=(l,r)=>v=>l+(r-l)*(v-1850)/450;
+function yrTicks(X){return[1900,1950,2000,2050,2100,2150,2200,2250].map(v=>[X(v),String(v)]);}
+function drawC(){const[g,W,H]=fitc($('cC')),l=46,r=W-10,t=20,b=H-24,X=YX(l,r),y0=Math.log(250),y1=Math.log(2400),Y=v=>b-(b-t)*(Math.log(v)-y0)/(y1-y0);
+ axes(g,l,r,t,b,yrTicks(X),[280,400,560,1000,2000].map(v=>[Y(v),String(v)]),'yıl →','↑ ppm');
+ for(const k of Object.keys(SSP)){const cur=k===S.sc;g.strokeStyle=cur?col[SCN[k].c]:rgbA(col[SCN[k].c],0.35);g.lineWidth=cur?2.6:1.3;g.beginPath();for(let y=2025;y<=2300;y+=5){const v=co2(y,k);y>2025?g.lineTo(X(y),Y(v)):g.moveTo(X(y),Y(v));}g.stroke();}
+ if(!SSP[S.sc]){g.strokeStyle=col.acc;g.lineWidth=2.6;g.beginPath();R.forEach((p,i)=>i?g.lineTo(X(p.y),Y(p.C)):g.moveTo(X(p.y),Y(p.C)));g.stroke();}
+ g.strokeStyle=col.ink;g.lineWidth=2;g.beginPath();for(let y=1850;y<=2025;y++){const v=co2(y,'SSP2-4.5');y>1850?g.lineTo(X(y),Y(v)):g.moveTo(X(y),Y(v));}if(SSP[S.sc]||S.sc==='sabit')g.stroke();
+ g.fillStyle=col.ink;MLO.forEach((v,i)=>{if(i%3===0){g.beginPath();g.arc(X(1959+i),Y(v),1.8,0,2*Math.PI);g.fill();}});
+ g.font='11px Inter,system-ui,sans-serif';g.textAlign='left';g.textBaseline='middle';for(const k of Object.keys(SSP)){const v=co2(2300,k);g.fillStyle=col[SCN[k].c];g.textAlign='right';g.fillText(k,r-2,Y(v)-7);}
+ const xx=X(S.y);g.strokeStyle=rgbA(col.ink,0.5);g.lineWidth=1;g.beginPath();g.moveTo(xx,t);g.lineTo(xx,b);g.stroke();}
+function drawT(){const[g,W,H]=fitc($('cT')),l=40,r=W-10,t=20,b=H-24,X=YX(l,r),mx=Math.max(4,Math.ceil(Math.max(...R.map(p=>Math.max(p.T,p.F/lam())))+0.3)),Y=v=>b-(b-t)*(v+0.5)/(mx+0.5);
+ const yt=[];const stp=mx>8?2:1;for(let v=0;v<=mx;v+=stp)yt.push([Y(v),v+' °C']);axes(g,l,r,t,b,yrTicks(X),yt,'yıl →','↑ ΔT');
+ g.strokeStyle=rgbA(col.ink,0.25);g.beginPath();g.moveTo(l,Y(0));g.lineTo(r,Y(0));g.stroke();
+ if(AR6[S.sc]){const[m,lo,hi]=AR6[S.sc];g.fillStyle=rgbA(col[SCN[S.sc].c],0.18);g.fillRect(X(2081),Y(hi),X(2100)-X(2081),Y(lo)-Y(hi));g.strokeStyle=col[SCN[S.sc].c];g.lineWidth=2;g.beginPath();g.moveTo(X(2081),Y(m));g.lineTo(X(2100),Y(m));g.stroke();
+  g.fillStyle=col.mute;g.font='10px Inter,system-ui,sans-serif';g.textAlign='center';g.textBaseline='bottom';g.fillText('AR6',X(2090.5),Y(hi)-2);}
+ g.fillStyle=rgbA(col.mute,0.8);GIS.forEach((v,i)=>{g.beginPath();g.arc(X(1880+i),Y(v-GOFF),1.7,0,2*Math.PI);g.fill();});
+ const line=(f,c,w,d)=>{g.strokeStyle=c;g.lineWidth=w;g.setLineDash(d||[]);g.beginPath();R.forEach((p,i)=>i?g.lineTo(X(p.y),Y(f(p))):g.moveTo(X(p.y),Y(f(p))));g.stroke();g.setLineDash([]);};
+ line(p=>p.F/lam(),rgbA(col.ink,0.45),1.2,[2,3]);line(p=>p.TD,col.deep,1.8,[5,4]);line(p=>p.T,col[SCN[S.sc].c],2.6);
+ const xx=X(S.y);g.strokeStyle=rgbA(col.ink,0.5);g.lineWidth=1;g.beginPath();g.moveTo(xx,t);g.lineTo(xx,b);g.stroke();const st=at(S.y);g.fillStyle=col[SCN[S.sc].c];g.beginPath();g.arc(xx,Y(st.T),4,0,2*Math.PI);g.fill();}
+function drawN(){const[g,W,H]=fitc($('cN')),l=40,r=W-10,t=20,b=H-24,X=YX(l,r);const mx=Math.max(3,Math.ceil(Math.max(...R.map(p=>p.F)))),mn=Math.min(-0.5,Math.floor(Math.min(...R.map(p=>p.N))*2)/2),Y=v=>b-(b-t)*(v-mn)/(mx-mn);
+ const yt=[];const stp=mx>8?2:1;for(let v=Math.ceil(mn);v<=mx;v+=stp)yt.push([Y(v),tr(v,0)]);axes(g,l,r,t,b,yrTicks(X),yt,'yıl →','↑ W/m²');
+ const L=lam();const line=(f,c,w,d)=>{g.strokeStyle=c;g.lineWidth=w;g.setLineDash(d||[]);g.beginPath();R.forEach((p,i)=>i?g.lineTo(X(p.y),Y(f(p))):g.moveTo(X(p.y),Y(f(p))));g.stroke();g.setLineDash([]);};
+ g.fillStyle=rgbA(col.ir,0.15);g.beginPath();g.moveTo(X(1850),Y(0));R.forEach(p=>g.lineTo(X(p.y),Y(p.N)));g.lineTo(X(2300),Y(0));g.fill();
+ line(p=>p.F,col.ink,2);line(p=>L*p.T,col.acc,1.8,[5,4]);line(p=>p.N,col.ir,2.2);
+ // AR6 gözlenen dengesizlik
+ g.strokeStyle=col.mute;g.lineWidth=2;g.beginPath();g.moveTo(X(2012),Y(0.52));g.lineTo(X(2012),Y(1.06));g.stroke();
+ g.font='11px Inter,system-ui,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillStyle=col.ink;g.fillText('F zorlama',l+6,t+2);g.fillStyle=col.acc;g.fillText('λT (fazladan ışınım)',l+6,t+16);g.fillStyle=col.ir;g.fillText('N = F − λT',l+6,t+30);g.fillStyle=col.mute;g.fillText('çubuk: gözlenen N (AR6)',l+6,t+44);
+ const xx=X(S.y);g.strokeStyle=rgbA(col.ink,0.5);g.lineWidth=1;g.beginPath();g.moveTo(xx,t);g.lineTo(xx,b);g.stroke();}
+// ---------- gri atmosfer ----------
+const GP={Venüs:{S:2601.3,a:0.77,T:737,N:8,e:1},Dünya:{S:1361,a:0.294,T:288,N:1,e:0.77},Mars:{S:586.2,a:0.25,T:214,N:1,e:0.15}};
+function grey(){return greyLayers(S.gN,S.gE,S.gS,S.gA);}
+function drawG(){const[g,W,H]=fitc($('cG')),G=grey(),N=S.gN,te=Te(S.gS,S.gA);const bot=H-46,top=40,hL=N?(bot-top)/(N+0.6):0;
+ const tcol=T=>{const u=Math.max(0,Math.min(1,(T-150)/600));return`rgb(${Math.round(60+195*u)},${Math.round(110+40*Math.sin(u*Math.PI))},${Math.round(220-180*u)})`;};
+ g.fillStyle=col.panel;g.fillRect(0,0,W,H);
+ // yüzey
+ g.fillStyle=tcol(G.Ts);g.fillRect(0,bot,W,H-bot);g.fillStyle='#fff';g.font='600 13px Inter,system-ui,sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText('yüzey  '+tr(G.Ts,1)+' K ('+tr(G.Ts-273.15,0)+' °C)',10,bot+(H-bot)/2);
+ // katmanlar
+ const ly=k=>bot-hL*(k-0.5);
+ for(let k=1;k<=N;k++){const y=ly(k),T=G.T[k-1];g.fillStyle=rgbA(tcol(T),0.25+0.55*S.gE);g.fillRect(0,y-hL*0.32,W,hL*0.64);g.fillStyle=col.ink;g.font='12px Inter,system-ui,sans-serif';g.textAlign='left';g.fillText('katman '+k+' · '+tr(T,0)+' K',10,y);}
+ // akı okları: her arayüzde
+ const xs=W*0.62,xd=W*0.80,sc=v=>Math.max(1,Math.min(26,v/40));
+ const arrow=(x,y0,y1,w,c,lab)=>{g.strokeStyle=c;g.fillStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x,y0);g.lineTo(x,y1+(y1<y0?8:-8));g.stroke();const d=y1<y0?-1:1;g.beginPath();g.moveTo(x-w/2-5,y1-d*9);g.lineTo(x+w/2+5,y1-d*9);g.lineTo(x,y1);g.fill();
+  if(lab){g.font='11px Inter,system-ui,sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillStyle=col.ink;g.fillText(lab,x+w/2+8,(y0+y1)/2);}};
+ for(let k=1;k<=N+1;k++){const yA=k===1?bot:ly(k-1),yB=k<=N?ly(k):top-12;const gap=Math.min(10,(yA-yB)*0.15);
+  arrow(xs,yA-gap,yB+gap,sc(G.up[k-1]),col.ir,tr(G.up[k-1],0));if(G.dn[k-1]>0.5)arrow(xd,yB+gap,yA-gap,sc(G.dn[k-1]),rgbA(col.ir,0.6),tr(G.dn[k-1],0));}
+ // güneş
+ const sw=S.gS/4;arrow(W*0.40,24,bot-4,sc(sw*(1-S.gA)),col.sun,tr(sw*(1-S.gA),0)+' soğurulan');
+ g.fillStyle=col.mute;g.font='11px Inter,system-ui,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('uzaya giden: '+tr(G.olr,1)+' W/m² · yansıyan: '+tr(sw*S.gA,0),10,6);
+ g.textAlign='right';g.fillStyle=col.ir;g.fillText('yukarı',xs+6,top-30>20?top-28:20);g.fillStyle=rgbA(col.ir,0.8);g.fillText('aşağı',xd+16,top-30>20?top-28:20);
+ $('g1').textContent=tr(te,1)+' K';$('g2').textContent=tr(G.Ts,1)+' K';$('g3').textContent=sgn(G.Ts-te,1)+' K';const gp=GP[S.gp];$('g4').textContent=gp&&S.gS===gp.S&&S.gA===gp.a?gp.T+' K':'–';}
+function ptab(){$('ptab').innerHTML=PLANETS.map(([n,Sx,a,bb,Ts])=>{const te=Te(Sx,a),Nn=Math.pow(Ts/te,4)-1;return`<tr><td>${n}</td><td class="n">${tr(Sx,1)}</td><td class="n">${tr(a,3)}</td><td class="n">${tr(te,1)} K</td><td class="n">${Ts} K</td><td class="n">${sgn(Ts-te,0)} K</td><td class="n">${tr(Nn,Nn<1?2:0)}</td></tr>`;}).join('');}
+// ---------- buz–albedo ----------
+const GB=bsGrid(90);let TBz=null,bt=0;
+function hyst(){const qs=[];for(let q=1.45;q>=0.799;q-=0.005)qs.push(q);HY=bsHysteresis(GB,S.dF,qs);}
+function drawH(){const[g,W,H]=fitc($('cH')),l=42,r=W-12,t=20,b=H-26,x0=0.8,x1=1.45,X=v=>l+(r-l)*(v-x0)/(x1-x0),Y=v=>b-(b-t)*v/90;
+ axes(g,l,r,t,b,[0.85,0.9,0.95,1,1.05,1.1,1.15,1.2,1.25,1.3,1.35,1.4].map(v=>[X(v),tr(v,2)]),[0,15,30,45,60,75,90].map(v=>[Y(v),v+'°']),'güneş →','↑ buz çizgisi');
+ g.strokeStyle=rgbA(col.ink,0.3);g.setLineDash([3,4]);g.beginPath();g.moveTo(X(1),t);g.lineTo(X(1),b);g.stroke();g.setLineDash([]);
+ const br=(arr,c,o)=>{g.strokeStyle=c;g.lineWidth=2.4;g.beginPath();arr.forEach((p,i)=>{const y=Y(Math.asin(Math.min(1,p[1]))*180/Math.PI)+o;i?g.lineTo(X(p[0]),y):g.moveTo(X(p[0]),y);});g.stroke();};
+ br(HY.down,col.ice,0);br(HY.up,col.sun,-3);
+ g.font='11px Inter,system-ui,sans-serif';g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='top';g.fillText('buzsuz',l+4,Y(90)+4);g.textBaseline='bottom';g.fillText('kartopu',l+4,Y(0)-6);g.textAlign='left';g.textBaseline='bottom';g.fillText('bugün',X(1)+4,b-4);
+ const xs=bsIceLine(GB,TBz);g.fillStyle=col.red;g.beginPath();g.arc(X(S.q),Y(Math.asin(Math.min(1,xs))*180/Math.PI),6,0,2*Math.PI);g.fill();g.strokeStyle=col.bg;g.lineWidth=2;g.stroke();}
+function drawP(){const[g,W,H]=fitc($('cP')),l=42,r=W-12,t=34,b=H-26,X=v=>l+(r-l)*v/90,Y=v=>b-(b-t)*(v+60)/100;
+ axes(g,l,r,t,b,[0,15,30,45,60,75,90].map(v=>[X(v),v+'°']),[-60,-40,-20,0,20,40].map(v=>[Y(v),String(v)]),'enlem →','↑ °C');
+ g.strokeStyle=col.ice;g.setLineDash([5,4]);g.beginPath();g.moveTo(l,Y(-10));g.lineTo(r,Y(-10));g.stroke();g.setLineDash([]);
+ for(let i=0;i<GB.n;i++){const la0=Math.asin(i*GB.dx)*180/Math.PI,la1=Math.asin((i+1)*GB.dx)*180/Math.PI;g.fillStyle=TBz[i]<BS.Tice?'rgb(225,240,252)':'rgb(64,140,120)';g.fillRect(X(la0),4,X(la1)-X(la0)+0.5,12);}
+ g.strokeStyle=col.rule;g.strokeRect(X(0),4,X(90)-X(0),12);
+ g.strokeStyle=col.red;g.lineWidth=2.4;g.beginPath();for(let i=0;i<GB.n;i++){const la=Math.asin(GB.x[i])*180/Math.PI;i?g.lineTo(X(la),Y(TBz[i])):g.moveTo(X(la),Y(TBz[i]));}g.stroke();}
+function bui(){const xs=bsIceLine(GB,TBz),la=Math.asin(Math.min(1,xs))*180/Math.PI,m=bsMean(GB,TBz);$('b1').textContent=xs>=1?'buz yok':xs<=0?'0° (her yer)':tr(la,1)+'°';$('b2').textContent=tr(m,1)+' °C';$('b3').textContent=Math.round(bt)+' yıl';
+ $('b4').textContent=xs<=0?'kartopu':xs>=1?'buzsuz':la>60?'kutup buzulları':'büyük buz';$('oQ').textContent=tr(S.q,3);$('oF').textContent=sgn(S.dF,1)+' W/m²';$('sQ').value=S.q;$('sF').value=S.dF;$('bPlay').textContent=S.brun?'Durdur':'Sürdür';}
+// ---------- arayüz ----------
+$('pre').innerHTML=Object.entries(SCN).map(([k,p])=>`<button data-k="${k}">${p.n}</button>`).join('');
+$('gpre').innerHTML=Object.keys(GP).map(k=>`<button data-k="${k}">${k}</button>`).join('');
+function ui(){$('sY').value=S.y;$('oY').textContent=Math.floor(S.y);$('sE').value=S.ecs;$('oE').textContent=tr(S.ecs,1)+' °C (λ = '+tr(lam(),2)+')';$('sH').value=S.h;$('oH').textContent=S.h+' m';$('sA').value=S.dA;$('oA').textContent=sgn(S.dA,3)+' (ΔF = '+sgn(-S0/4*S.dA,1)+' W/m²)';
+ $('kAll').checked=S.kall;$('sS').value=S.sp;$('oS').textContent=S.sp+' yıl/sn';$('play').textContent=S.run?'Durdur':'Oynat';$('play').setAttribute('aria-pressed',S.run);
+ for(const b of $('pre').children)b.setAttribute('aria-pressed',b.dataset.k===S.sc);
+ $('sN').value=S.gN;$('oN').textContent=S.gN;$('sEp').value=S.gE;$('oEp').textContent=tr(S.gE,2);$('sAl').value=S.gA;$('oAl').textContent=tr(S.gA,3);$('sSo').value=S.gS;$('oSo').textContent=tr(S.gS,0);
+ for(const b of $('gpre').children)b.setAttribute('aria-pressed',b.dataset.k===S.gp);}
+function readouts(){const st=at(S.y),L=lam();$('vY').textContent=Math.floor(S.y);$('vT').textContent=sgn(st.T,2)+' °C';$('r1').textContent=tr(st.C,0)+' ppm';$('r2').textContent=sgn(st.F,2)+' W/m²';$('r3').textContent=sgn(st.N,2)+' W/m²';
+ $('r4').textContent=sgn(st.TD,2)+' °C';$('r5').textContent=sgn(st.F/L,2)+' °C';const Pp=P(),Q=(Pp.C*st.T+Pp.CD*st.TD)*YRS*5.1e14/1e21;$('r6').textContent=tr(Q,0)+' ZJ';
+ const fr=st.F>0.05?st.T/(st.F/L):1;let s;
+ if(S.y<1960)s='Sanayi devrimiyle CO₂ yavaşça artıyor. Zorlama küçük; okyanus fazla ısıyı rahatça soğuruyor.';
+ else if(S.y<=2025.5)s='Ölçüm çağı: CO₂ Mauna Loa'+"'"+'da her yıl 2–3 ppm artıyor. Yüzeydeki ısınma, bu zorlamanın denge değerinin yalnızca '+tr(fr,2)+' katı: ısının bir kısmı okyanusa gidiyor.';
+ else if(st.N>0.3)s='Gezegen hâlâ aldığından az ışınım veriyor (N = '+tr(st.N,2)+' W/m²). Fazla enerji okyanusu ısıtıyor; yüzeydeki ısınma denge değerinin '+tr(fr,2)+' katı.';
+ else if(st.N<-0.2)s='Zorlama azalıyor: gezegen artık aldığından fazla ışınım veriyor ve yavaşça soğuyor. Derin okyanus ise depoladığı ısıyı uzun süre tutuyor.';
+ else s='Enerji dengesi neredeyse kuruldu: yüzey, zorlamanın denge değerine yaklaşıyor. Kalan yavaş ısınmayı derin okyanus belirliyor.';$('status').textContent=s;}
+function charts(){drawC();drawT();drawN();}
+function full(){ui();readouts();drawMain();charts();}
+function changed(){simulate();full();}
+$('pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.sc=b.dataset.k;if(S.y>2026&&!S.run)S.y=1850;changed();};
+$('sE').oninput=e=>{S.ecs=+e.target.value;changed();};$('sH').oninput=e=>{S.h=+e.target.value;changed();};$('sA').oninput=e=>{S.dA=+e.target.value;changed();};$('kAll').onchange=e=>{S.kall=e.target.checked;changed();};
+$('sS').oninput=e=>{S.sp=+e.target.value;ui();};$('sY').oninput=e=>{S.y=+e.target.value;S.run=false;full();};
+$('play').onclick=()=>{if(!S.run&&S.y>=2299.9)S.y=1850;S.run=!S.run;ui();};$('reset').onclick=()=>{S.y=1850;S.run=false;PH=[];full();};
+$('gpre').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=GP[b.dataset.k];S.gp=b.dataset.k;S.gS=p.S;S.gA=p.a;S.gN=p.N;S.gE=p.e;ui();drawG();};
+const gch=()=>{S.gp=null;ui();drawG();};$('sN').oninput=e=>{S.gN=+e.target.value;gch();};$('sEp').oninput=e=>{S.gE=+e.target.value;gch();};$('sAl').oninput=e=>{S.gA=+e.target.value;gch();};$('sSo').oninput=e=>{S.gS=+e.target.value;gch();};
+$('sQ').oninput=e=>{S.q=+e.target.value;S.brun=true;bui();drawH();};$('sF').oninput=e=>{S.dF=+e.target.value;S.brun=true;hyst();bui();drawH();};
+$('bNow').onclick=()=>{TBz=bsEquil(GB,new Float64Array(GB.n).fill(15),1,0);bt=0;S.brun=true;bui();drawH();drawP();};
+$('bSnow').onclick=()=>{TBz=new Float64Array(GB.n).fill(-45);bt=0;S.brun=true;bui();drawH();drawP();};
+$('bHot').onclick=()=>{TBz=new Float64Array(GB.n).fill(30);bt=0;S.brun=true;bui();drawH();drawP();};
+$('bPlay').onclick=()=>{S.brun=!S.brun;bui();};
+// ---------- dışa aktarım ----------
+function csv(){let o='# Bilim Lab 20 · Sera etkisi (iki kutulu enerji dengesi modeli) · senaryo='+S.sc+', ECS='+S.ecs+' C, karisik_katman_m='+S.h+', albedo_degisimi='+S.dA+', CO2_disi_carpan='+(S.kall?KALL.toFixed(4):'1')+'\nyil,CO2_ppm,zorlama_Wm2,yuzey_dT_C,derin_okyanus_dT_C,enerji_dengesizligi_Wm2\n';
+ for(const p of R)o+=p.y+','+p.C.toFixed(2)+','+p.F.toFixed(4)+','+p.T.toFixed(4)+','+p.TD.toFixed(4)+','+p.N.toFixed(4)+'\n';return o;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>save('sera-etkisi-'+S.sc+'.csv',csv(),$('csvBtn'));$('pngBtn').onclick=()=>$('cv').toBlob(b=>b&&save('sera-etkisi.png',b,$('pngBtn')),'image/png');
+// ---------- doğrulama ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';};
+// ---------- döngü ----------
+let vis=true,visB=true,last=0,fr=0;new IntersectionObserver(es=>{for(const e of es)vis=e.isIntersecting;}).observe($('main'));new IntersectionObserver(es=>{for(const e of es)visB=e.isIntersecting;}).observe($('fH'));
+function loop(ts){const dt=Math.min(0.1,last?(ts-last)/1000:0);last=ts;
+ if(vis){anim+=dt;if(S.run){S.y=Math.min(2300,S.y+dt*S.sp);if(S.y>=2300)S.run=false;fr++;readouts();if(fr%3===0)charts();ui();}
+  const W=$('cv').getBoundingClientRect().width,H=$('cv').getBoundingClientRect().height;if(!red.matches){spawn(W,H,dt,at(S.y));stepPh(W,H,dt,at(S.y));}drawMain();}
+ if(visB&&S.brun){let mx=0;for(let k=0;k<8;k++){const Tn=bsStep(GB,TBz,S.q,S.dF,0.25);for(let i=0;i<GB.n;i++)mx=Math.max(mx,Math.abs(Tn[i]-TBz[i]));TBz=Tn;bt+=0.25;}if(mx<1e-5)S.brun=false;bui();drawH();drawP();}
+ requestAnimationFrame(loop);}
+function redrawAll(){colors();full();drawG();drawH();drawP();}
+const ro=new ResizeObserver(()=>{if(R){drawMain();charts();drawG();drawH();drawP();}});for(const id of['main','fC','fT','fN','fG','fH','fP'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){colors();if(d&&d.S)Object.assign(S,d.S);S.run=false;simulate();ptab();hyst();TBz=bsEquil(GB,new Float64Array(GB.n).fill(15),1,0);if(S.q!==1||S.dF!==0)S.brun=true;bui();full();drawG();drawH();drawP();requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S:{...S,run:false}}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

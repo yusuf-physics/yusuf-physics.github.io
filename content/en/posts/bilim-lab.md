@@ -50,6 +50,7 @@ category: "App"
 | 15 | Astronomy | [Formation of the Solar System](/en/posts/bilim-lab-15-gunes-sistemi/) |
 | 16 | Mathematics | [Probability and the central limit theorem](/en/posts/bilim-lab-16-olasilik-mlt/) |
 | 17 | Biology | [Epidemic models](/en/posts/bilim-lab-17-salgin-modelleri/) |
+| 20 | Climate | [Greenhouse effect and energy balance](/en/posts/bilim-lab-20-sera-etkisi/) |
 
 ### Before Bilim Lab
 

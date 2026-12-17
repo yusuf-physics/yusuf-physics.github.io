@@ -50,6 +50,7 @@ category: "Uygulama"
 | 15 | Astronomi | [Güneş Sistemi'nin oluşumu](/posts/bilim-lab-15-gunes-sistemi/) |
 | 16 | Matematik | [Olasılık ve merkezi limit teoremi](/posts/bilim-lab-16-olasilik-mlt/) |
 | 17 | Biyoloji | [Salgın modelleri](/posts/bilim-lab-17-salgin-modelleri/) |
+| 20 | İklim | [Sera etkisi ve enerji dengesi](/posts/bilim-lab-20-sera-etkisi/) |
 
 ### Bilim Lab'den önce
 
