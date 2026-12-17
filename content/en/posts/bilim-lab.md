@@ -49,6 +49,7 @@ category: "App"
 | 14 | Chemistry | [Acid–base titration](/en/posts/bilim-lab-14-titrasyon/) |
 | 15 | Astronomy | [Formation of the Solar System](/en/posts/bilim-lab-15-gunes-sistemi/) |
 | 16 | Mathematics | [Probability and the central limit theorem](/en/posts/bilim-lab-16-olasilik-mlt/) |
+| 17 | Biology | [Epidemic models](/en/posts/bilim-lab-17-salgin-modelleri/) |
 
 ### Before Bilim Lab
 

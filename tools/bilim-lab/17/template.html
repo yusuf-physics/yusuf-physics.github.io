@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 17 · Biyoloji · Salgın modelleri</title>
+<meta name="claude:search" content="Etkileşimli salgın modeli simülasyonu: SIR ve SEIR diferansiyel denklemleri (RK4), temel üreme sayısı R0, etkin üreme sayısı Rt, sürü bağışıklığı eşiği 1 − 1/R0, aşı kapsamı ve etkinliği, temas azaltma önlemleri, salgının son büyüklüğü, ikiye katlanma süresi; noktalardan oluşan toplulukta rastlantısal yayılma, homojen karışım, rastgele, küçük dünya ve ölçeksiz temas ağları; tek vakadan sönme olasılığı; kızamık, grip, 1918 pandemisi, COVID-19, Omicron ve Ebola senaryoları kaynaklarıyla.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a calm public-health classroom bench
+   IDEA one number, R0, decides whether a chain of infections grows or dies out; immunity above 1 − 1/R0 stops it before it starts
+   PICTURE a community of dots catching and passing on a disease, over a contact network; SEIR curves, Rt and a vaccination curve below
+   COLOUR Bilim Lab biology green for header and marks; states: grey susceptible, amber latent ring, red infectious, blue recovered, aqua vaccinated square
+   TYPE Literata for titles and prose, Inter for controls and figures (system fallbacks, nothing fetched)
+   LAYOUT laptop: community two thirds with readouts and controls in a ruled side column; phone: title, community, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#2b2f7a,#22265e);--acc:light-dark(#3b40a8,#9ea3f0);--red:light-dark(#c1121f,#ff6b6b);
+--rock:light-dark(#9a6a3a,#d9a874);--ice:light-dark(#2f7fb8,#9fd3f5);--gas:light-dark(#c06a10,#f2b45a);--lA:light-dark(#c8423b,#ff7b6e);
+--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:68ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:12px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#ov2{cursor:crosshair;touch-action:none!important}#cv,#ov2{position:absolute;inset:0;width:100%;height:100%}
+.ov{color:var(--ink)}
+#main{height:clamp(380px,60vh,560px);border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.ov{position:absolute;top:10px;left:14px;font:600 13px/1.2 Inter,sans-serif;pointer-events:none;background:color-mix(in srgb,var(--bg) 80%,transparent);padding:4px 8px;border-radius:4px}
+.ov b{display:block;font-size:clamp(20px,2.6vw,28px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 14px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+.side{display:grid;gap:18px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big strong{font-size:34px;letter-spacing:-.02em}
+#status{font:14px/1.45 Inter,sans-serif;color:var(--mute);margin:0;min-height:2.9em}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:250px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 "Literata",serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.real{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:start}
+.real .fig{height:300px}
+#fV{border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.real,.cols{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#main{height:300px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:26px}.ov{display:none}table{font-size:13px}th,td{padding:6px 4px}}
+[hidden]{display:none!important}
+:root{--field:light-dark(#3d7a1f,#2c5a16);--acc:light-dark(#3d7a1f,#8fcf6a);
+--cS:light-dark(#9aa3ae,#5d6672);--cE:light-dark(#f2a600,#d28e05);--cI:light-dark(#ec4647,#e8475f);--cR:light-dark(#257de0,#338ced);--cV:light-dark(#00b894,#00a888);--cD:light-dark(#3a3f47,#c9ced6)}
+.leg i.ring{background:transparent!important;border:2.5px solid var(--cE);box-sizing:border-box}
+.leg i.sq{border-radius:2px}
+.ctl label.off{opacity:.45}
+.mc{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+#fX{height:300px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#fV2{height:300px}
+@media(max-width:900px){.mc{grid-template-columns:minmax(0,1fr)}}
+.tip{position:absolute;pointer-events:none;font:12px/1.45 Inter,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:6px 8px;box-shadow:0 2px 8px rgba(0,0,0,.12);white-space:nowrap;z-index:2}
+.note{font:13px/1.45 Inter,sans-serif;color:var(--mute)}
+button.pri[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+@media(max-width:600px){#main{height:400px}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 17 · Biyoloji</p>
+<h1>Salgın modelleri: bir hastalık nasıl yayılır, ne zaman durur?</h1>
+<p class="lead">Bir hasta ortalama kaç kişiye bulaştırıyorsa salgının kaderi o sayıya bağlıdır: R0. Birden büyükse vaka sayısı katlanarak artar, birden küçükse salgın söner. Bu sayfada aynı hastalığı iki yoldan izleyebilirsin: noktalardan oluşan bir toplulukta rastlantılarla yayılırken ve S, E, I, R bölmelerinin diferansiyel denklemleriyle. Aşı kapsamını, önlemleri ve kişiler arasındaki temas ağını değiştir; sürü bağışıklığının nerede başladığını gör.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="fig" id="main">
+   <canvas id="cv" aria-label="Topluluktaki kişiler noktalar olarak: gri duyarlı, sarı halka kuluçkada, kırmızı bulaştırıcı, mavi iyileşmiş, yeşil kare aşılı; ağ görünümünde temas bağları ve bulaşma çizgileri"></canvas>
+  </div>
+  <div class="bar">
+   <button class="pri" id="play">Oynat</button>
+   <button id="reset">Baştan</button>
+   <button id="reseed">Yeni rastlantı</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntüyü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <p class="sub" style="margin:4px 0 0">Hazır senaryolar (değerler aşağıdaki tabloda, kaynaklarıyla)</p>
+  <div class="chips" id="pre" role="group" aria-label="Hazır senaryolar"></div>
+  <p class="sub" style="margin:4px 0 0">Temas yapısı</p>
+  <div class="chips" id="nets" role="group" aria-label="Temas yapısı"></div>
+  <div class="leg"><span><i style="background:var(--cS)"></i>duyarlı (S)</span><span><i class="ring"></i>kuluçkada (E)</span><span><i style="background:var(--cI)"></i>bulaştırıcı (I)</span><span><i style="background:var(--cR)"></i>iyileşmiş (R)</span><span><i class="sq" style="background:var(--cV)"></i>aşıyla bağışık (V)</span><span><b style="color:var(--cD)">×</b> ölüm (D)</span></div>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span>Gün</span><strong id="vT">–</strong></div>
+   <div><span>Şu an bulaştırıcı</span><strong id="vI">–</strong></div>
+  </div>
+  <p id="status">–</p>
+  <div class="read">
+   <div><span>R0 (bu temas yapısında)</span><strong id="r1">–</strong></div>
+   <div><span>Etkin üreme sayısı Rt</span><strong id="r2">–</strong></div>
+   <div><span>Sürü bağışıklığı eşiği</span><strong id="r3">–</strong></div>
+   <div><span>Gereken aşı kapsamı</span><strong id="r4">–</strong></div>
+   <div><span>Son büyüklük (kuram, önlemsiz)</span><strong id="r5">–</strong></div>
+   <div><span>Toplam vaka (noktalar)</span><strong id="r6">–</strong></div>
+   <div><span>İkiye katlanma süresi</span><strong id="r7">–</strong></div>
+   <div><span>Tepe günü (denklem)</span><strong id="r8">–</strong></div>
+  </div>
+  <div class="ctl">
+   <label>Temel üreme sayısı R0<output id="oR0"></output><input type="range" id="sR0" min="0.5" max="20" step="0.1"></label>
+   <label>Gizlilik süresi 1/σ (bulaştırmadan)<output id="oL"></output><input type="range" id="sL" min="0" max="14" step="0.5"></label>
+   <label>Bulaştırıcılık süresi 1/γ<output id="oTi"></output><input type="range" id="sTi" min="1" max="14" step="0.5"></label>
+   <label>Aşı kapsamı<output id="oVc"></output><input type="range" id="sVc" min="0" max="1" step="0.01"></label>
+   <label>Aşı etkinliği<output id="oVe"></output><input type="range" id="sVe" min="0" max="1" step="0.01"></label>
+   <label>Önlem: temas azaltma<output id="oCut"></output><input type="range" id="sCut" min="0" max="0.9" step="0.05"></label>
+   <label id="lInt">Önlemin başladığı gün<output id="oInt"></output><input type="range" id="sInt" min="0" max="200" step="1"></label>
+   <label>Ölüm oranı (vakaların)<output id="oF"></output><input type="range" id="sF" min="0" max="0.8" step="0.01"></label>
+   <label id="lK">Kişi başına ortalama temas ⟨k⟩ (ağlarda)<output id="oK"></output><input type="range" id="sK" min="4" max="30" step="2"></label>
+   <label>Başlangıçtaki vaka sayısı<output id="oI0"></output><input type="range" id="sI0" min="1" max="20" step="1"></label>
+   <label>Oynatma hızı<output id="oS"></output><input type="range" id="sS" min="1" max="8" step="1"></label>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub">Bölmeler (nüfusun yüzdesi). Çizgi: SEIR denklemi (ağdaki R0 ile homojen); noktalar: yukarıdaki topluluk</p><div class="fig" id="fA"><canvas id="cA" aria-label="S, E, I, R, D ve V bölmelerinin zamanla değişimi"></canvas></div></div>
+ <div><p class="sub">Etkin üreme sayısı Rt = R0 (1 − önlem) S/N. 1'in altında salgın küçülür</p><div class="fig" id="fB"><canvas id="cB" aria-label="Etkin üreme sayısının zamanla değişimi"></canvas></div></div>
+ <div><p class="sub">Aşı kapsamı ve salgının son büyüklüğü (bu R0 ve etkinlikle, kuram)</p><div class="fig" id="fC"><canvas id="cC" aria-label="Aşı kapsamına göre hastalanacak nüfus oranı; sürü bağışıklığı eşiği işaretli"></canvas></div></div>
+</div></section>
+
+<section class="band alt" id="sonme"><div class="wrap">
+ <h2>Tek vaka: salgın mı, sönme mi?</h2>
+ <div class="mc">
+  <div class="fig" id="fX"><canvas id="cX" aria-label="Tek vakayla başlatılan çok sayıda denemede toplam vaka sayısının dağılımı"></canvas></div>
+  <div>
+   <p>Bir salgının ilk günleri şansa bağlıdır. R0 = 2 olsa bile ilk hasta kimseye bulaştırmadan iyileşebilir. Bulaştırıcılık süresi üstel dağılımlıysa ve herkes herkesle eşit olasılıkla karşılaşıyorsa, tek bir vakadan başlayan zincirin kendiliğinden sönme olasılığı tam olarak 1/R0'dır (dallanma süreci). Buradaki deney, seçili ayarlarla topluluğu tek vakayla yüzlerce kez başlatıp sayar.</p>
+   <div class="bar"><button class="pri" id="runX">300 kez dene</button></div>
+   <div class="read" style="margin-top:12px">
+    <div><span>Sönen denemeler</span><strong id="x1">–</strong></div>
+    <div><span>Kuram (homojen karışım): 1/R0</span><strong id="x2">–</strong></div>
+   </div>
+   <p class="note" style="margin-top:10px"><span style="color:var(--mute)">■</span> gri sütun: sönen zincirler · <span style="color:var(--cI)">■</span> kırmızı: salgına dönüşenler.</p>
+   <p class="note" id="xnote">Sönme: toplam vaka, nüfusun %5'ine (en az 20 kişi) ulaşmadan zincirin kopması. Ağlarda merkez düğümler ve kümelenme sonucu değiştirir; 1/R0 yalnızca homojen karışım için kesindir.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="gercek"><div class="wrap">
+ <h2>Gerçek hastalıklar: hazır senaryoların değerleri</h2>
+ <p>R0 bir virüsün sabit özelliği değildir: aynı virüs kalabalık bir şehirde ve seyrek bir köyde farklı yayılır; tahminler yönteme göre de değişir. Tablo, yayımlanmış derlemelerdeki merkezi değerleri kullanır. Gizlilik ve bulaştırıcılık süreleri, toplamları (SEIR'deki ortalama kuşak süresi) ölçülmüş seri aralığına yakın olacak biçimde bu sayfa tarafından seçildi.</p>
+ <div class="scroll"><table><thead><tr><th>Senaryo</th><th style="text-align:right">R0</th><th style="text-align:right">Gizlilik + bulaştırıcılık</th><th style="text-align:right">Sürü eşiği 1 − 1/R0</th><th>Kaynak ve not</th></tr></thead><tbody id="tbody"></tbody></table></div>
+</div></section>
+
+<section class="band alt" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: bölmeler ve eşikler</h2>
+  <h3>SEIR modeli</h3>
+  <p>Kermack ve McKendrick'in (1927) yaklaşımında nüfus bölmelere ayrılır: duyarlılar (S), virüsü almış ama henüz bulaştırmayanlar (E), bulaştırıcılar (I) ve iyileşip bağışık olanlar (R). Herkesin herkesle eşit olasılıkla karşılaştığı varsayılırsa yeni enfeksiyonların hızı S ile I'nın çarpımıyla orantılıdır; kimyadaki kütle etkisi yasasının aynısı.</p>
+  <div class="eq">dS/dt = −β S I / N,   dE/dt = β S I / N − σ E,   dI/dt = σ E − γ I,   dR/dt = γ I</div>
+  <p>1/σ ortalama gizlilik süresi, 1/γ ortalama bulaştırıcılık süresidir. Bir hasta, herkesin duyarlı olduğu bir toplulukta ortalama R0 = β/γ kişiye bulaştırır. Bu sayfada ölüm oranı f ile iyileşenlerin bir kısmı D bölmesine gider.</p>
+  <h3>Etkin üreme sayısı ve sürü bağışıklığı</h3>
+  <p>Salgın ilerledikçe duyarlılar azalır; bir hastanın gerçekte bulaştırdığı kişi sayısı Rt = R0 · S/N olur. Rt 1'in altına indiğinde vaka sayısı tepe yapar ve düşer. Nüfusun 1 − 1/R0 kadarı bağışıksa salgın baştan büyüyemez: buna sürü bağışıklığı eşiği denir. Aşı her aşılananı korumuyorsa gereken kapsam etkinliğe bölünür.</p>
+  <div class="eq">Rt = R0 (1 − c) S/N,   eşik = 1 − 1/R0,   gereken kapsam = (1 − 1/R0) / etkinlik</div>
+  <p>Kızamıkta R0 12–18 olduğu için eşik %92–94'tür; bu yüzden DSÖ iki doz için %95 kapsam hedefler. Türkiye'de kızamık–kızamıkçık–kabakulak (KKK) aşısı çocukluk takviminde 12. ayda ve 48. ayda yapılır.</p>
+ </div>
+ <div>
+  <h3>Salgın ne kadar büyür?</h3>
+  <p>Eşik aşıldıktan sonra da hastalık bir süre yayılmaya devam eder; bu yüzden salgın sona erdiğinde hastalananların oranı eşikten büyüktür. Homojen karışımda bu son büyüklük z, gizlilik süresinden ve hızdan bağımsız olarak şu denklemden çıkar:</p>
+  <div class="eq">z = 1 − e<sup>−R0 z</sup>   (R0 = 2,5 → z = %89)</div>
+  <h3>Büyüme hızı</h3>
+  <p>Başta S ≈ N iken vakalar e<sup>rt</sup> ile büyür. SEIR'de r, (r + σ)(r + γ) = R0 σ γ denkleminin pozitif köküdür; ikiye katlanma süresi ln 2 / r. Aynı R0 ile daha uzun kuşak süresi daha yavaş büyüme demektir: Ebola'da R0 grip kadar küçük ama kuşak süresi iki haftadır.</p>
+  <h3>Temas ağları</h3>
+  <p>Gerçekte herkes herkesle karşılaşmaz. Bir kişinin temasları ağdaki bağlarıdır. Bağ başına bulaşma olasılığı T ise ağdaki R0 = T (⟨k²⟩ − ⟨k⟩) / ⟨k⟩ olur: bir hastaya ulaşan yol, onu büyük olasılıkla çok bağlantılı biri yapar. Çok bağlantılı “merkezler” (ölçeksiz ağ) aynı ortalama temasla R0'ı büyütür; küçük dünya ağındaki yerel kümelenme ise hastalığın kendi çevresini tüketmesine yol açıp yayılmayı yavaşlatır.</p>
+  <h3>Önlemler</h3>
+  <p>Temasları azaltmak (maske, uzaklık, kapanma) β'yı küçültür. Önlem salgının tepesinden önce başlarsa tepe düşer ve sonraya kayar; önlem kalkınca duyarlılar hâlâ çoksa salgın yeniden büyüyebilir. Bu sayfada önlem başladıktan sonra hiç kalkmaz.</p>
+ </div>
+</div></section>
+
+<section class="band" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Denklemler:</b> SEIR + ölüm (D) + aşılı (V) bölmeleri, 0,05 günlük adımla dördüncü mertebe Runge–Kutta (RK4). Gizlilik süresi 0 seçilirse model SIR'e indirgenir. Aşı salgından önce bir kez yapılır: kapsam × etkinlik kadar kişi doğrudan V'ye geçer, aşıya yanıt vermeyenler duyarlı kalır. Önlem, başladığı günden sonra β'yı (1 − c) ile çarpar. Denklem, topluluktaki kişi sayısıyla (N = 600) ve aynı başlangıç vakasıyla çözülür. Ağ seçiliyse denkleme ağdaki R0 verilir; denklemle noktalar arasındaki fark, homojen karışım varsayımının o ağda ne kadar yanıldığını gösterir (örneğin küçük dünya ağında salgın denklemin söylediğinden çok daha yavaş ilerler). Sürü eşiği, gereken kapsam ve son büyüklük göstergeleri de ağlarda bu homojen yaklaşımla hesaplanır.</p>
+   <p><b>Noktalar (ajan modeli):</b> 600 kişi, 0,1 günlük adımlar. Homojen karışımda her bulaştırıcı kişi her adımda Poisson dağılımlı sayıda rastgele kişiyle karşılaşır. Ağlarda her bağ için bulaşma olasılığı, bir hastanın bütün bulaştırıcılık süresi boyunca bir komşusuna bulaştırma olasılığı tam T = R0/⟨k⟩ olacak biçimde seçilir. Kuluçka ve iyileşme geometrik (üstelin ayrık karşılığı) bekleme süreleriyle. Rastgele ağ: Erdős–Rényi; küçük dünya: her kişi en yakın komşularına bağlı, bağların %5'i rastgele yere; ölçeksiz: Barabási–Albert tercihli bağlanma.</p>
+  </div>
+  <div>
+   <p><b>Basitleştirmeler:</b> homojen nüfus (yaş grubu, hane, okul ya da iş yeri yapısı yok), herkes aynı derecede bulaştırır (süper yayıcılar yalnızca ağ merkezleri olarak var), bağışıklık ömür boyu, doğum, ölüm ve göç yok, mevsimsellik yok, aşı salgından önce bir kez. Belirti, test, hastane ve karantina ayrı bölmeler olarak yok. Ölüm oranı yalnızca Ebola senaryosunda kaynaklıdır; diğer senaryolarda 0 bırakıldı. Bu bir eğitim modelidir; gerçek salgınların tahmini için kullanılamaz.</p>
+   <p><b>Kaynaklar:</b> Kermack W.O. ve McKendrick A.G. (1927) Proc. R. Soc. A 115, 700; Anderson R.M. ve May R.M. (1991) Infectious Diseases of Humans; Keeling M.J. ve Rohani P. (2008) Modeling Infectious Diseases; Newman M.E.J. (2002) Phys. Rev. E 66, 016128; Wallinga J. ve Lipsitch M. (2007) Proc. R. Soc. B 274, 599; Guerra F.M. vd. (2017) Lancet Infect. Dis. 17, e420; Biggerstaff M. vd. (2014) BMC Infect. Dis. 14, 480; Liu Y. vd. (2020) J. Travel Med. 27, taaa021; Liu Y. ve Rocklöv J. (2022) J. Travel Med. 29, taac037; WHO Ebola Response Team (2014) N. Engl. J. Med. 371, 1481; Vink M.A., Bootsma M.C.J. ve Wallinga J. (2014) Am. J. Epidemiol. 180, 865; Lauer S.A. vd. (2020) Ann. Intern. Med. 172, 577; CDC kızamık ve grip klinik bilgi sayfaları; T.C. Sağlık Bakanlığı aşı takvimi.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin (birkaç saniye sürer).</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+</div></section>
+
+<section class="band alt" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. “Kızamık (aşısız)” senaryosunu seç. Salgın bittiğinde nüfusun ne kadarı hastalanmış oluyor, tepe kaçıncı günde?</summary><p>Denklem modeline göre nüfusun %99,99'undan fazlası hastalanır; neredeyse kimse kaçamaz. 3 başlangıç vakasıyla tepe 15. günde gelir ve o gün nüfusun %27'si aynı anda bulaştırıcıdır. Aşıdan önceki çağda kızamığın “her çocuğun geçirdiği hastalık” olmasının nedeni budur.</p></details>
+  <details><summary>2. “Kızamık + %95 aşı” senaryosunda aşı etkinliği %97. Salgın yine de çıkıyor mu?</summary><p>Bağışık olanlar %95 × %97 = %92,2; R0 = 15 için eşik ise %93,3. Duyarlı oranı (%7,85) 1/R0'ın (%6,7) biraz üstünde kaldığı için zincir hemen kopmaz: vakalar hiç patlama yapmaz ama aylarca yavaşça sürer. Kuram (çok büyük nüfus, tek vaka) nüfusun %2,2'sinin hastalanacağını söyler; 600 kişilik toplulukta 3 vakayla başlayan denklem %4,1 verir. Eşiği aşmak için (1 − 1/15)/0,97 = %96,2 kapsam gerekir. Kapsamdaki birkaç puanlık düşüş kızamıkta salgınları geri getirir.</p></details>
+  <details><summary>3. “COVID-19 (2020)” ile “COVID-19 + önlem” senaryolarını karşılaştır. Tepe ne kadar düşüyor?</summary><p>Önlemsiz tepe 25. günde, nüfusun %13,6'sı aynı anda bulaştırıcıyken gelir. 10. günden itibaren temasları %50 azaltmak Rt'yi 1,28'e indirir: tepe %4'e düşer (27. gün) ve son büyüklük %92,5'ten %57'ye iner. Önlem Rt'yi 1'in altına indirmediği için salgın sürer, yalnızca yavaşlar. Önlemin başladığı günü 30'a çek: tepe geçmiş olur ve önlem tepeyi hiç değiştirmez, yalnızca son büyüklüğü %88'e indirir.</p></details>
+  <details><summary>4. R0 = 2, başlangıç vakası 1, homojen karışım. “Tek vaka” bölümünde 300 kez dene. Kaç deneme söner?</summary><p>Yaklaşık yarısı (kuram 1/R0 = 0,5; 300 denemede istatistik belirsizlik yaklaşık ±0,03). R0 = 3'te üçte biri, R0 = 1,3'te (mevsimsel grip) dörtte üçünden fazlası söner. Yeni bir hastalığın bir ülkeye girişlerinin çoğu bu yüzden iz bırakmadan kaybolur; salgını başlatan, sönmeyen birkaç zincirdir.</p></details>
+  <details><summary>5. R0 = 2 ve ⟨k⟩ = 10 iken temas yapısını rastgele ağdan ölçeksiz ağa çevir. R0 göstergesi ne oluyor?</summary><p>Bağ başına bulaşma olasılığı aynı kalır (T = 0,2), ama ölçeksiz ağda ortalaması aynı olan dereceler çok farklıdır: birkaç kişinin 50'yi aşan bağı vardır. Hastalık bu merkezlere hızla ulaşır ve ağdaki R0 yaklaşık 3,8'e çıkar. Küçük dünya ağında ise R0 yaklaşık 1,9 görünür, ama salgın komşuluk kümeleri içinde yavaş bir dalga gibi ilerler.</p></details>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/7BZHmeyFPZ9xBD1q5ebh6w"><b>Bilim Lab 08 · Doğal seçilim</b><small>Patojenler de evrimleşir: daha bulaşıcı varyantlar seçilimle yayılır.</small></a>
+  <a href="https://claude.ai/artifact/VVX2m3TdxZoAtntavFJJbD"><b>Bilim Lab 03 · Tepkime kinetiği</b><small>β S I terimi, kimyadaki kütle etkisi yasasının aynısıdır.</small></a>
+  <span class="soon"><b>Graf teorisi</b><small>Bilim Lab 22 · derece dağılımı, küçük dünya ve ölçeksiz ağlar, yakında</small></span>
+  <span class="soon"><b>Diferansiyel denklemler ve faz uzayı</b><small>Bilim Lab 28 · S–I faz düzleminde salgın yörüngeleri, yakında</small></span>
+  <span class="soon"><b>Bağışıklık sistemi</b><small>Bilim Lab 62 · aşının vücutta nasıl koruma sağladığı, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 17 / Biyoloji. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const STATIC=__STATIC__;
+const tr=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
+const pct=(v,d)=>'%'+tr(100*v,d??0);
+const NA=600,DT=0.1,TMAX=730;
+// hazır senaryolar: R0, gizlilik L, bulaştırıcılık Ti (gün), aşı kapsamı vc, etkinlik ve, önlem cut / tInt, ölüm oranı f
+const PRE={
+ kiz:{n:'Kızamık (aşısız)',R0:15,L:7,Ti:5,vc:0,ve:0.97,cut:0,tInt:30,f:0,k:30,src:'R0 12–18 sık kullanılan aralık (Guerra vd. 2017 derlemesi daha geniş aralık buldu); kuluçka 11–12 gün, döküntüden 4 gün önce ile 4 gün sonra bulaştırıcı (CDC); seri aralığı 11,7 gün (Vink vd. 2014)'},
+ kizA:{n:'Kızamık + %95 aşı',R0:15,L:7,Ti:5,vc:0.95,ve:0.97,cut:0,tInt:30,f:0,k:30,src:'İki doz KKK %97 etkin (CDC); DSÖ hedefi iki dozda %95 kapsam'},
+ grip:{n:'Mevsimsel grip',R0:1.3,L:1,Ti:1.5,vc:0,ve:0.5,cut:0,tInt:30,f:0,k:10,src:'Mevsimsel salgınlarda R ortancası 1,28 (Biggerstaff vd. 2014); kuluçka yaklaşık 2 gün (CDC); H3N2 seri aralığı 2,2 gün (Vink vd. 2014)'},
+ g1918:{n:'1918 grip pandemisi',R0:1.8,L:1,Ti:2,vc:0,ve:0.5,cut:0,tInt:30,f:0,k:10,src:'1918 için R ortancası 1,80 (Biggerstaff vd. 2014); süreler 2009 pandemisinin 2,8 günlük seri aralığından (Vink vd. 2014)'},
+ cov:{n:'COVID-19 (2020)',R0:2.8,L:3,Ti:3,vc:0,ve:0.9,cut:0,tInt:30,f:0,k:10,src:'İlk dalga R0 ortancası 2,79 (Liu vd. 2020, 12 çalışma); kuluçka ortancası 5,1 gün (Lauer vd. 2020); 6 günlük kuşak süresi kaynaktan kontrol edilmedi'},
+ covO:{n:'COVID-19 + önlem',R0:2.8,L:3,Ti:3,vc:0,ve:0.9,cut:0.5,tInt:10,f:0,k:10,src:'Aynı değerler; 10. günden sonra temaslar %50 azaltılıyor (örnek senaryo, gerçek bir ülkenin verisi değil)'},
+ omi:{n:'Omicron',R0:8.2,L:2,Ti:2,vc:0,ve:0.9,cut:0,tInt:30,f:0,k:20,src:'Omicron için temel üreme sayısı ortalaması 8,2 (Liu ve Rocklöv 2022 derlemesi; aralık geniş); 4 günlük kuşak süresi kaynaktan kontrol edilmedi'},
+ ebo:{n:'Ebola (Batı Afrika 2014)',R0:1.8,L:10,Ti:5,vc:0,ve:0.9,cut:0,tInt:30,f:0.7,k:10,src:'R0: Gine 1,71, Liberya 1,83, Sierra Leone 2,02; kuluçka ortalaması 11,4 gün, seri aralığı 15,3 gün, vaka ölüm oranı yaklaşık %70 (WHO Ebola Response Team 2014)'}};
+const NETS={mix:'Homojen karışım',er:'Rastgele ağ',sw:'Küçük dünya',sf:'Ölçeksiz (merkezler)'};
+let S={pre:'cov',net:'mix',R0:2.8,L:3,Ti:3,vc:0,ve:0.9,cut:0,tInt:30,f:0,k:10,I0:3,sp:4,seed:1,run:false};
+let col={},dl=null,NET=null,AG=null,OD=null,XR=null,hover={A:null,B:null};const hot=window.claude?.hot;
+const P=()=>({N:NA,I0:S.I0,R0:S.R0,L:S.L,Ti:S.Ti,vc:S.vc,ve:S.ve,cut:S.cut,tInt:S.cut>0?S.tInt:1e9,f:S.f});
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','panel','cS','cE','cI','cR','cV','cD'])col[k]=rs('--'+k);el.remove();}
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);g.font='12px Inter,sans-serif';return[g,r.width,r.height];}
+const rgbA=(c,a)=>c.replace(/^rgb\(([^)]+)\)$/,'rgba($1,'+a+')');
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='top';g.fillText(yl,l+4,t-14<0?0:t-14);}
+function niceStep(span,n){const raw=span/n,p=10**Math.floor(Math.log10(raw)),m=raw/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
+// ---------- model ----------
+function buildNet(){NET=makeNet(S.net,NA,S.k,S.seed*31+7);}
+function solve(){const p={...P(),R0:netR0(P(),NET)};OD=ode(p,TMAX,0.05);let end=TMAX;let pk=0;for(let i=1;i<OD.length;i++){if(OD[i].y[2]>OD[pk].y[2])pk=i;}
+ for(let i=pk;i<OD.length;i++)if(OD[i].y[1]+OD[i].y[2]<0.3){end=i;break;}OD.peak=pk;OD.end=end;OD.xmax=Math.min(TMAX,Math.max(40,Math.ceil(end*1.15/10)*10));}
+function restart(){AG=agentInit(NET,P(),S.seed*977+13);AG.hist=[{t:0,c:counts(AG)}];AG.lastDay=0;AG.done=false;}
+function all(){buildNet();solve();restart();full();}
+function params(){solve();restart();full();}
+// ---------- ana tuval ----------
+let anim=0;
+function drawMain(){const[g,W,H]=fitc($('cv')),pad=14,sx=v=>pad+v*(W-2*pad),sy=v=>pad+22+v*(H-2*pad-22),A=AG,st=A.st,n=NET.n;
+ const mix=!NET.adj,jx=i=>mix?3*Math.sin(anim*0.9+i*1.7):0,jy=i=>mix?3*Math.cos(anim*0.8+i*2.3):0,X=i=>sx(NET.x[i])+jx(i),Y=i=>sy(NET.y[i])+jy(i);
+ if(NET.adj){g.strokeStyle=rgbA(col.mute,n*NET.kmean>8000?0.08:0.13);g.lineWidth=0.7;g.beginPath();for(let i=0;i<n;i++)for(const j of NET.adj[i])if(j>i){g.moveTo(X(i),Y(i));g.lineTo(X(j),Y(j));}g.stroke();}
+ // bulaşma çizgileri (şu an E ya da I olanların kaynağından)
+ g.strokeStyle=rgbA(col.cI,0.55);g.lineWidth=1.3;g.beginPath();for(let i=0;i<n;i++)if((st[i]===1||st[i]===2)&&A.src[i]>=0){g.moveTo(X(A.src[i]),Y(A.src[i]));g.lineTo(X(i),Y(i));}g.stroke();
+ const deg=i=>NET.adj?NET.adj[i].length:0,rad=i=>NET.type==='sf'?Math.min(9,2.6+0.45*Math.sqrt(deg(i))*1.4):3.2;
+ for(let i=0;i<n;i++){const s=st[i],x=X(i),y=Y(i),r=rad(i);
+  if(s===0){g.fillStyle=col.cS;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+  else if(s===1){g.strokeStyle=col.cE;g.lineWidth=2;g.beginPath();g.arc(x,y,r+0.5,0,7);g.stroke();}
+  else if(s===2){g.fillStyle=rgbA(col.cI,0.22);g.beginPath();g.arc(x,y,r+4,0,7);g.fill();g.fillStyle=col.cI;g.beginPath();g.arc(x,y,r+1,0,7);g.fill();}
+  else if(s===3){g.fillStyle=col.cR;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+  else if(s===5){g.fillStyle=col.cV;g.fillRect(x-r*0.85,y-r*0.85,r*1.7,r*1.7);}
+  else{g.strokeStyle=col.cD;g.lineWidth=1.6;g.beginPath();g.moveTo(x-r,y-r);g.lineTo(x+r,y+r);g.moveTo(x+r,y-r);g.lineTo(x-r,y+r);g.stroke();}}
+ g.fillStyle=rgbA(col.bg,0.85);g.fillRect(8,6,Math.min(W-16,520),22);g.fillStyle=col.ink;g.font='600 13px Inter,sans-serif';g.textAlign='left';g.textBaseline='middle';
+ const c=A.hist[A.hist.length-1].c;g.fillText('Gün '+Math.floor(A.t)+' · '+NETS[S.net]+(NET.adj?' · ⟨k⟩ = '+tr(NET.kmean,1):'')+' · '+NA+' kişi',14,17);}
+// ---------- grafikler ----------
+const KEYS=[[0,'cS','S'],[1,'cE','E'],[2,'cI','I'],[3,'cR','R'],[4,'cD','D'],[5,'cV','V']];
+function drawA(){const[g,W,H]=fitc($('cA')),l=40,r=W-22,t=20,b=H-24,xm=OD.xmax,X=v=>l+(r-l)*v/xm,Y=v=>b-(b-t)*v;
+ const st=niceStep(xm,6),xt=[];for(let v=0;v<=xm;v+=st)xt.push([X(v),String(v)]);axes(g,l,r,t,b,xt,[0,.25,.5,.75,1].map(v=>[Y(v),'%'+v*100]),'gün →','↑ nüfus');
+ if(S.cut>0&&S.tInt<xm){g.fillStyle=rgbA(col.acc,0.08);g.fillRect(X(S.tInt),t,r-X(S.tInt),b-t);g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='top';g.fillText('önlem',X(S.tInt)+4,t+2);}
+ const show=KEYS.filter(([k])=>k<4||OD[OD.length-1].y[k]>0.5||(k===5&&OD[0].y[5]>0.5));
+ for(const[k,c]of show){g.strokeStyle=col[c];g.lineWidth=2;g.beginPath();for(let i=0;i<OD.length&&i<=xm;i++){const y=Y(OD[i].y[k]/NA);i?g.lineTo(X(i),y):g.moveTo(X(i),y);}g.stroke();
+  g.fillStyle=col[c];for(const h of AG.hist){if(h.t>xm)break;g.beginPath();g.arc(X(h.t),Y(h.c[k]/NA),1.8,0,7);g.fill();}}
+ // uç etiketleri (metin rengi, yanında renk işareti)
+ g.font='11px Inter,sans-serif';g.textBaseline='middle';const last=OD[Math.min(OD.length-1,xm)].y,lab=[];for(const[k,c,nm]of show)lab.push({y:Y(last[k]/NA),c,nm});lab.sort((a,b)=>a.y-b.y);for(let i=1;i<lab.length;i++)if(lab[i].y-lab[i-1].y<12)lab[i].y=lab[i-1].y+12;
+ for(const q of lab){g.fillStyle=col[q.c];g.fillRect(r+3,q.y-3,6,6);g.fillStyle=col.ink;g.textAlign='left';g.fillText(q.nm,r+11,q.y);}
+ const xx=X(Math.min(AG.t,xm));g.strokeStyle=col.ink;g.lineWidth=1;g.setLineDash([3,3]);g.beginPath();g.moveTo(xx,t);g.lineTo(xx,b);g.stroke();g.setLineDash([]);
+ if(hover.A!=null){const d=Math.max(0,Math.min(Math.min(OD.length-1,xm),Math.round((hover.A-l)/(r-l)*xm)));g.strokeStyle=col.mute;g.beginPath();g.moveTo(X(d),t);g.lineTo(X(d),b);g.stroke();
+  tip('fA',X(d),t,'<b>Gün '+d+'</b><br>'+show.map(([k,c,nm])=>'<span style="color:'+col[c]+'">■</span> '+nm+' '+pct(OD[d].y[k]/NA,1)).join('<br>'));}else tip('fA');}
+function rt(i){const p=P();return netR0(p,NET)*(1-cutAt(p,i))*OD[i].y[0]/NA;}
+function drawB(){const[g,W,H]=fitc($('cB')),l=40,r=W-12,t=20,b=H-24,xm=OD.xmax;let ym=0;for(let i=0;i<=Math.min(xm,OD.length-1);i++)ym=Math.max(ym,rt(i));ym=Math.max(2,ym*1.1);
+ const X=v=>l+(r-l)*v/xm,Y=v=>b-(b-t)*v/ym,st=niceStep(xm,6),xt=[];for(let v=0;v<=xm;v+=st)xt.push([X(v),String(v)]);const ys=niceStep(ym,4),yt=[];for(let v=0;v<=ym+1e-9;v+=ys)yt.push([Y(v),tr(v,ys<1?1:0)]);
+ axes(g,l,r,t,b,xt,yt,'gün →','↑ Rt');
+ g.fillStyle=rgbA(col.cI,0.07);g.fillRect(l,t,r-l,Y(1)-t);g.strokeStyle=col.ink;g.setLineDash([5,4]);g.beginPath();g.moveTo(l,Y(1));g.lineTo(r,Y(1));g.stroke();g.setLineDash([]);
+ g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='bottom';g.fillText('Rt = 1',r-4,Y(1)-3);
+ g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();for(let i=0;i<=Math.min(xm,OD.length-1);i++){const y=Y(rt(i));i?g.lineTo(X(i),y):g.moveTo(X(i),y);}g.stroke();
+ const pk=OD.peak;if(pk>0&&pk<xm){g.fillStyle=col.cI;g.beginPath();g.arc(X(pk),Y(rt(pk)),4,0,7);g.fill();g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='top';g.fillText('I tepesi',X(pk)+6,Y(rt(pk))+4);}
+ const xx=X(Math.min(AG.t,xm));g.strokeStyle=col.ink;g.lineWidth=1;g.setLineDash([3,3]);g.beginPath();g.moveTo(xx,t);g.lineTo(xx,b);g.stroke();g.setLineDash([]);
+ if(hover.B!=null){const d=Math.max(0,Math.min(Math.min(OD.length-1,xm),Math.round((hover.B-l)/(r-l)*xm)));g.strokeStyle=col.mute;g.beginPath();g.moveTo(X(d),t);g.lineTo(X(d),b);g.stroke();tip('fB',X(d),t,'<b>Gün '+d+'</b><br>Rt = '+tr(rt(d),2)+'<br>S/N = '+pct(OD[d].y[0]/NA,1));}else tip('fB');}
+function drawC(){const[g,W,H]=fitc($('cC')),l=40,r=W-12,t=20,b=H-24,X=v=>l+(r-l)*v,Y=v=>b-(b-t)*v;
+ axes(g,l,r,t,b,[0,.2,.4,.6,.8,1].map(v=>[X(v),'%'+Math.round(v*100)]),[0,.25,.5,.75,1].map(v=>[Y(v),'%'+v*100]),'aşı kapsamı →','↑ hastalanan');
+ const R=netR0(P(),NET),e=S.ve,hc=e>0?hit(R)/e:Infinity;
+ if(hc<=1){g.fillStyle=rgbA(col.cV,0.12);g.fillRect(X(hc),t,r-X(hc),b-t);g.strokeStyle=col.cV;g.lineWidth=1.5;g.beginPath();g.moveTo(X(hc),t);g.lineTo(X(hc),b);g.stroke();
+  g.fillStyle=col.ink;g.textBaseline='top';const s='eşik '+pct(hc,1);g.textAlign=X(hc)>r-90?'right':'left';g.fillText(s,X(hc)+(X(hc)>r-90?-5:5),t+2);}
+ g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();for(let i=0;i<=200;i++){const v=i/200,z=finalSize(R,1-v*e);i?g.lineTo(X(v),Y(z)):g.moveTo(X(v),Y(z));}g.stroke();
+ const z0=finalSize(R,1-S.vc*e);g.fillStyle=col.ink;g.beginPath();g.arc(X(S.vc),Y(z0),5,0,7);g.fill();g.fillStyle=col.bg;g.beginPath();g.arc(X(S.vc),Y(z0),2.5,0,7);g.fill();
+ g.fillStyle=col.ink;g.textAlign=X(S.vc)>r-110?'right':'left';const up=Y(z0)>t+40;g.textBaseline=up?'bottom':'top';g.fillText('şimdi: '+pct(z0,1),X(S.vc)+(X(S.vc)>r-110?-8:8),Y(z0)+(up?-6:8));
+ g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='top';if(hc>1)g.fillText(e>0?'bu etkinlikle eşiğe ulaşılamaz':'aşı etkinliği 0',l+6,t+2);}
+function tip(id,x,y,html){const f=$(id);let d=f.querySelector('.tip');if(!html){if(d)d.remove();return;}if(!d){d=document.createElement('div');d.className='tip';f.appendChild(d);}d.innerHTML=html;const w=d.offsetWidth;d.style.left=Math.max(0,Math.min(f.clientWidth-w,x+10))+'px';d.style.top=(y+4)+'px';if(x+10+w>f.clientWidth)d.style.left=Math.max(0,x-w-10)+'px';}
+for(const[id,k,fn]of[['cA','A',()=>drawA()],['cB','B',()=>drawB()]]){const c=$(id);c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();hover[k]=e.clientX-r.left;fn();});c.addEventListener('pointerleave',()=>{hover[k]=null;fn();});}
+// ---------- tek vaka deneyi ----------
+function drawX(){const[g,W,H]=fitc($('cX')),l=44,r=W-12,t=22,b=H-28;const nb=30,bw=NA/nb,X=v=>l+(r-l)*v/NA;
+ if(!XR){g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='middle';g.font='14px Inter,sans-serif';g.fillText('“300 kez dene” düğmesine bas',(l+r)/2,(t+b)/2);return;}
+ const h=new Array(nb).fill(0);for(const v of XR.tot)h[Math.min(nb-1,Math.floor(v/bw))]++;const ym=Math.max(...h)*1.1,Y=v=>b-(b-t)*v/ym,ys=niceStep(ym,4),yt=[];for(let v=0;v<=ym;v+=ys)yt.push([Y(v),String(Math.round(v))]);
+ axes(g,l,r,t,b,[0,100,200,300,400,500,600].map(v=>[X(v),String(v)]),yt,'toplam vaka →','↑ deneme');
+ for(let i=0;i<nb;i++){if(!h[i])continue;const x0=X(i*bw)+1,x1=X((i+1)*bw)-1,small=(i+1)*bw<=XR.big;g.fillStyle=small?col.mute:col.cI;const y=Y(h[i]);g.beginPath();g.roundRect?g.roundRect(x0,y,x1-x0,b-y,[3,3,0,0]):g.rect(x0,y,x1-x0,b-y);g.fill();}
+}
+async function runX(){const b=$('runX');b.disabled=true;const p={...P(),I0:1},big=Math.max(20,Math.round(0.05*NA));XR={tot:[],big,done:0};let ext=0;
+ for(let k=0;k<300;k++){const A=agentInit(NET,p,S.seed*100003+k*7919+1);for(let s=0;s<20000;s++){agentStep(A,p,0.2);let act=false;for(const v of A.st)if(v===1||v===2){act=true;break;}if(!act)break;}
+  XR.tot.push(A.cum);if(A.cum<big)ext++;XR.done=k+1;if(k%10===9){b.textContent='Çalışıyor… '+(k+1)+'/300';$('x1').textContent=pct(ext/(k+1),1);drawX();await new Promise(r=>setTimeout(r,0));}}
+ $('x1').textContent=pct(ext/300,1)+' ± '+tr(100*Math.sqrt(ext/300*(1-ext/300)/300),1);drawX();b.disabled=false;b.textContent='300 kez dene';}
+$('runX').onclick=runX;
+// ---------- arayüz ----------
+$('pre').innerHTML=Object.entries(PRE).map(([k,p])=>`<button data-k="${k}">${p.n}</button>`).join('');
+$('nets').innerHTML=Object.entries(NETS).map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('');
+$('tbody').innerHTML=Object.values(PRE).map(p=>`<tr><td>${p.n}</td><td class="n">${tr(p.R0,p.R0<10?2:1)}</td><td class="n">${tr(p.L,0)} + ${tr(p.Ti,1).replace(',0','')} gün</td><td class="n">${pct(hit(p.R0),1)}</td><td>${p.src}</td></tr>`).join('');
+const SL={sR0:['R0',v=>tr(v,1)],sL:['L',v=>v>0?tr(v,1).replace(',0','')+' gün':'yok (SIR)'],sTi:['Ti',v=>tr(v,1).replace(',0','')+' gün'],sVc:['vc',v=>pct(v)],sVe:['ve',v=>pct(v)],sCut:['cut',v=>v>0?pct(v):'yok'],sInt:['tInt',v=>v+'. gün'],sF:['f',v=>pct(v)],sK:['k',v=>String(v)],sI0:['I0',v=>String(v)],sS:['sp',v=>[0.5,1,2,4,7,10,15,25][v-1]+' gün/sn']};
+function ui(){for(const[id,[k,fm]]of Object.entries(SL)){$(id).value=S[k];$('o'+id.slice(1)).textContent=fm(S[k]);}
+ $('lInt').classList.toggle('off',!(S.cut>0));$('lK').classList.toggle('off',S.net==='mix');$('sK').disabled=S.net==='mix';
+ $('play').textContent=S.run?'Durdur':'Oynat';$('play').setAttribute('aria-pressed',S.run);
+ for(const b of $('pre').children)b.setAttribute('aria-pressed',b.dataset.k===S.pre);for(const b of $('nets').children)b.setAttribute('aria-pressed',b.dataset.k===S.net);}
+function doubling(){const r=growth(netR0(P(),NET),S.L,S.Ti);return r>0?tr(Math.LN2/r,1)+' gün':'küçülüyor';}
+function readouts(){const p=P(),c=AG.hist[AG.hist.length-1].c,R=netR0(p,NET),i=Math.min(OD.length-1,Math.floor(AG.t)),Rt=R*(1-cutAt(p,AG.t))*c[0]/NA,cap=NET.adj&&p.R0/NET.kmean>=0.999;
+ $('vT').textContent=Math.floor(AG.t);$('vI').textContent=c[2]+' kişi';
+ $('r1').textContent=tr(R,2)+(cap?' (sınırda)':'');$('r2').textContent=tr(Rt,2);$('r3').textContent=pct(hit(R),1);
+ $('r4').textContent=S.ve>0&&hit(R)/S.ve<=1?pct(hit(R)/S.ve,1):'ulaşılamaz';$('r5').textContent=pct(finalSize(R,1-S.vc*S.ve),1);$('r6').textContent=(AG.cum)+' ('+pct(AG.cum/NA)+')';
+ $('r7').textContent=doubling();$('r8').textContent=OD.peak>0&&OD[OD.peak].y[2]>S.I0+0.5?OD.peak+'. gün':'tepe yok';
+ const act=c[1]+c[2];let s;
+ if(cap)s='Uyarı: bu ortalama temasla bağ başına bulaşma olasılığı 1\'e dayandı; seçilen R0 bu ağda elde edilemiyor. Ortalama teması artır.';
+ else if(AG.t<0.05)s='Başlangıç: '+S.I0+' bulaştırıcı kişi. '+(R*(1-S.vc*S.ve)<1?'Bağışık oranı eşiğin üstünde: salgın büyüyemez.':'Oynat düğmesiyle salgını başlat.');
+ else if(act===0)s='Salgın bitti. Toplam '+AG.cum+' kişi hastalandı (kuram: '+pct(finalSize(R,1-S.vc*S.ve),1)+'). '+(AG.cum<Math.max(20,0.05*NA)?'Zincir erken koptu; “Yeni rastlantı” ile yeniden dene.':'Duyarlıların bir kısmı hiç hastalanmadı: Rt 1\'in altına inince zincir kopar.');
+ else if(Rt>1)s='Rt = '+tr(Rt,2)+' > 1: her hasta birden fazla kişiye bulaştırıyor, vakalar artıyor.';
+ else s='Rt = '+tr(Rt,2)+' < 1: her hasta ortalama birden az kişiye bulaştırıyor'+(cutAt(p,AG.t)>0?' (önlem sürüyor)':'')+'; vakalar azalıyor ama zincir hemen kopmuyor.';
+ $('status').textContent=s;$('x2').textContent=pct(1/Math.max(1,R),1);}
+function full(){ui();readouts();drawMain();drawA();drawB();drawC();drawX();}
+$('pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[b.dataset.k];S.pre=b.dataset.k;for(const k of['R0','L','Ti','vc','ve','cut','tInt','f'])S[k]=p[k];if(S.net!=='mix'&&S.k!==p.k){S.k=p.k;}else S.k=p.k;S.run=false;XR=null;all();};
+$('nets').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.net=b.dataset.k;S.run=false;XR=null;all();};
+for(const id of Object.keys(SL)){$(id).oninput=e=>{const k=SL[id][0];S[k]=+e.target.value;if(id==='sS'){ui();return;}if(k!=='I0')S.pre=null;XR=null;if(id==='sK'){S.run=false;all();}else{S.run=false;params();}};}
+$('play').onclick=()=>{if(!S.run&&AG.done)restart();S.run=!S.run;ui();};
+$('reset').onclick=()=>{S.run=false;restart();full();};
+$('reseed').onclick=()=>{S.seed++;S.run=false;XR=null;all();};
+// ---------- dışa aktarım ----------
+function csv(){const p=P();let o='# Bilim Lab 17 · Salgin modelleri · R0='+p.R0+', gizlilik_gun='+p.L+', bulastiricilik_gun='+p.Ti+', asi_kapsami='+p.vc+', asi_etkinligi='+p.ve+', temas_azaltma='+p.cut+', onlem_gunu='+(p.cut>0?S.tInt:'-')+', olum_orani='+p.f+', ag='+S.net+', k='+(NET.adj?NET.kmean.toFixed(2):'-')+', N='+NA+'\ngun,S_ode,E_ode,I_ode,R_ode,D_ode,V_ode,Rt_ode,S_ajan,E_ajan,I_ajan,R_ajan,D_ajan,V_ajan\n';
+ for(let d=0;d<=OD.xmax&&d<OD.length;d++){const y=OD[d].y,h=AG.hist.find(q=>q.t===d);o+=d+','+y.map(v=>v.toFixed(3)).join(',')+','+rt(d).toFixed(4)+','+(h?h.c.join(','):',,,,,')+'\n';}return o;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>save('salgin-modeli.csv',csv(),$('csvBtn'));$('pngBtn').onclick=()=>$('cv').toBlob(b=>b&&save('salgin-toplulugu.png',b,$('pngBtn')),'image/png');
+// ---------- doğrulama ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';};
+// ---------- döngü ----------
+const red=matchMedia('(prefers-reduced-motion: reduce)');
+let vis=true,last=0,fr=0;new IntersectionObserver(es=>{for(const e of es)vis=e.isIntersecting;}).observe($('main'));
+function advance(days){const p=P();let n=Math.round(days/DT);while(n-->0&&!AG.done){agentStep(AG,p,DT);AG.t=Math.round(AG.t*1e6)/1e6;const d=Math.floor(AG.t+1e-9);if(d>AG.lastDay){AG.lastDay=d;const c=counts(AG);AG.hist.push({t:d,c});if(c[1]+c[2]===0||d>=TMAX){AG.done=true;S.run=false;}}}}
+function loop(ts){const dt=Math.min(0.1,last?(ts-last)/1000:0);last=ts;
+ if(S.run){AG.acc=(AG.acc||0)+dt*[0.5,1,2,4,7,10,15,25][S.sp-1];const k=Math.floor(AG.acc/DT)*DT;if(k>0){AG.acc-=k;advance(k);}fr++;readouts();if(fr%3===0||!S.run){drawA();drawB();}if(!S.run)ui();}
+ if(vis){if(!red.matches)anim+=dt;drawMain();}
+ requestAnimationFrame(loop);}
+function redrawAll(){colors();full();}
+const ro=new ResizeObserver(()=>{if(AG){drawMain();drawA();drawB();drawC();drawX();}});for(const id of['main','fA','fB','fC','fX'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){colors();if(d&&d.S)Object.assign(S,d.S);S.run=false;all();requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S:{...S,run:false}}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

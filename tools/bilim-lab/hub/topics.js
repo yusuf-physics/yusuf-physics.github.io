@@ -15,7 +15,7 @@ const T=[
 [14, "Kimya", "Asit–baz titrasyonu", "https://claude.ai/artifact/1yj7GkfCfrDMGVgFumNtvg"],
 [15, "Astronomi", "Güneş Sistemi'nin oluşumu", "https://claude.ai/artifact/74vJ8GNXwa1wjj2DDKdoue"],
 [16, "Matematik", "Olasılık ve merkezi limit teoremi", "https://claude.ai/artifact/LAwMmynEQajpciBUpWxBmg"],
-[17, "Biyoloji", "Salgın modelleri", null],
+[17, "Biyoloji", "Salgın modelleri", "https://claude.ai/artifact/XDZTLdKjMJrLE6aVGbR3df"],
 [18, "Jeoloji", "Kayaç döngüsü ve mineraller", null],
 [19, "Fizik", "Kara delik ışın izleme", null],
 [20, "İklim", "Sera etkisi ve enerji dengesi", null],
