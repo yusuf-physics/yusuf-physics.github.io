@@ -16,7 +16,7 @@ const T=[
 [15, "Astronomi", "Güneş Sistemi'nin oluşumu", "https://claude.ai/artifact/74vJ8GNXwa1wjj2DDKdoue"],
 [16, "Matematik", "Olasılık ve merkezi limit teoremi", "https://claude.ai/artifact/LAwMmynEQajpciBUpWxBmg"],
 [17, "Biyoloji", "Salgın modelleri", "https://claude.ai/artifact/XDZTLdKjMJrLE6aVGbR3df"],
-[18, "Jeoloji", "Kayaç döngüsü ve mineraller", null],
+[18, "Jeoloji", "Kayaç döngüsü ve mineraller", "https://claude.ai/artifact/9PAnDEBEmySBRzs8ubk9gW"],
 [19, "Fizik", "Kara delik ışın izleme", "https://claude.ai/artifact/431cevwTWfA6qTYPgFfVqH"],
 [20, "İklim", "Sera etkisi ve enerji dengesi", "https://claude.ai/artifact/4H1t5CmFafpLSoT9uwhGsi"],
 [21, "Kimya", "Gaz yasaları ve moleküler dinamik", "https://claude.ai/artifact/3DERu7otyD2yyVe1iAkGUw"],
