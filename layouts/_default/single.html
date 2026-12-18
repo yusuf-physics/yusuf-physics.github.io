@@ -42,8 +42,15 @@
 
   {{ if $isPost }}
   <nav class="post-nav">
-    {{ with .PrevInSection }}<a href="{{ .RelPermalink }}"><small>←</small> {{ .Title }}</a>{{ else }}<span></span>{{ end }}
-    {{ with .NextInSection }}<a class="next" href="{{ .RelPermalink }}">{{ .Title }} <small>→</small></a>{{ end }}
+    {{/* Önceki/sonraki: simülasyonlar kendi aralarında, yazılar kendi aralarında */}}
+    {{ $isSim := partial "is-sim.html" . }}
+    {{ $group := slice }}
+    {{ range where site.RegularPages "Section" "posts" }}{{ if eq (partial "is-sim.html" .) $isSim }}{{ $group = $group | append . }}{{ end }}{{ end }}
+    {{ $group = (sort $group "Date" "desc") }}
+    {{ $prev := false }}{{ $next := false }}{{ $found := false }}
+    {{ range $group }}{{ if $found }}{{ if not $prev }}{{ $prev = . }}{{ end }}{{ else if eq .RelPermalink $.RelPermalink }}{{ $found = true }}{{ else }}{{ $next = . }}{{ end }}{{ end }}
+    {{ with $prev }}<a href="{{ .RelPermalink }}"><small>←</small> {{ .Title }}</a>{{ else }}<span></span>{{ end }}
+    {{ with $next }}<a class="next" href="{{ .RelPermalink }}">{{ .Title }} <small>→</small></a>{{ end }}
   </nav>
   {{ end }}
 </article>

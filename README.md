@@ -74,4 +74,5 @@ PDF'ler `static/` içine kopyalanır; sitede: `/posts/formulun-hikayesi-dizisi/`
 `/simulasyonlar/` (İngilizce: `/en/simulations/`) — bütün simülasyonları kartlarla listeleyen sayfa; şablon `layouts/simulasyonlar/list.html`, kart `layouts/partials/sim-card.html`.
 Liste kendiliğinden oluşur: `Bilim Lab` etiketli her yazı Bilim Lab bölümüne girer (gece eklenenler dahil, ek işlem gerekmez).
 Diğer yazılar front matter'a `simulasyon: true` (simülasyon) ya da `simulasyon: "arac"` (etkileşimli araç) eklenerek listeye alınır.
+Bu yazılar "Yazılar" listesinde ve ana sayfadaki son yazılarda görünmez (`layouts/partials/is-sim.html`); önceki/sonraki bağlantıları da kendi aralarında dolaşır.
 Kartın "Simülasyonu aç" bağlantısı ve görseli yazıdaki ilk `pdf-card` bağlantısından ve ilk görselden alınır; gerekirse `simLink` / `simImage` ile elle verilir.
