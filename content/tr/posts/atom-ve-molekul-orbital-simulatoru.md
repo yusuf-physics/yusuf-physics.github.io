@@ -4,6 +4,7 @@ date: 2026-12-10T08:00:00+03:00
 summary: "Proton, nötron ve elektron ekleyip çıkararak elementin, izotopun ve iyonun nasıl değiştiğini 3B orbital bulutlarıyla gör. Molekül sekmesinde bağ açıları, bağ enerjileri, VSEPR ve molekül orbital diyagramları; ayrıca periyodik tablo trendleri ve çekirdek kararlılığı."
 tags: ["Kuantum Mekaniği", "Kimya", "Atom Fiziği", "Uygulama"]
 category: "Uygulama"
+simulasyon: true
 ---
 
 Bir atomu parçacık parçacık kur: her proton elementi, her nötron izotopu, her elektron iyonu değiştirir. Elektronların nerede bulunabileceği, hidrojen benzeri dalga fonksiyonlarından örneklenen üç boyutlu **orbital bulutları** olarak gösterilir.

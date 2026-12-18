@@ -4,6 +4,7 @@ date: 2026-12-10T08:00:00+03:00
 summary: "Çıplak gözle görülebilen 5000'den fazla yıldız ve 88 takımyıldızla Türkçe etkileşimli gökyüzü haritası. Seçilen şehirden o anki gökyüzü ya da tüm gökyüzü; yıldızların parlaklık, sıcaklık ve tayf özellikleri, galaksiler, yıldız kümeleri ve bilinen ötegezegenlerin yörüngeleri."
 tags: ["Astronomi", "Gökyüzü", "Takımyıldızlar", "Uygulama"]
 category: "Uygulama"
+simulasyon: true
 ---
 
 Bir şehir ve zaman seç: harita o anda başının üstündeki gökyüzünü gösterir. Takımyıldız adları Türkçedir; bir yıldıza tıklayınca uzaklığı, sıcaklığı, rengi ve varsa gezegenleri açılır.

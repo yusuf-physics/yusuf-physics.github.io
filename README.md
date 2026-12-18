@@ -68,3 +68,10 @@ Plan: [`kitap-dizisi/SERI-PLANI.md`](kitap-dizisi/SERI-PLANI.md), yazım kuralla
 Ortak önsöz ve her fizik kitabını açan "Fiziksel Model Nasıl Kurulur?" kısmı `kitap-dizisi/ortak/` içindedir.
 Derleme (TeX Live, Türkçe heceleme kalıplarıyla): `cd kitap-dizisi/fizik-1-mekanik && latexmk -xelatex kitap.tex`.
 PDF'ler `static/` içine kopyalanır; sitede: `/posts/formulun-hikayesi-dizisi/`.
+
+## Simülasyonlar sayfası
+
+`/simulasyonlar/` (İngilizce: `/en/simulations/`) — bütün simülasyonları kartlarla listeleyen sayfa; şablon `layouts/simulasyonlar/list.html`, kart `layouts/partials/sim-card.html`.
+Liste kendiliğinden oluşur: `Bilim Lab` etiketli her yazı Bilim Lab bölümüne girer (gece eklenenler dahil, ek işlem gerekmez).
+Diğer yazılar front matter'a `simulasyon: true` (simülasyon) ya da `simulasyon: "arac"` (etkileşimli araç) eklenerek listeye alınır.
+Kartın "Simülasyonu aç" bağlantısı ve görseli yazıdaki ilk `pdf-card` bağlantısından ve ilk görselden alınır; gerekirse `simLink` / `simImage` ile elle verilir.

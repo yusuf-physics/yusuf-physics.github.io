@@ -4,6 +4,8 @@ date: 2026-12-08
 summary: "D-100, TEM, sahil yolu ve bağlantı yollarını LWR akışkan modeliyle simüle eden açık kaynak bir Python uygulaması: boğum noktaları, şok dalgaları, hayalet sıkışıklıklar ve çözüm senaryoları."
 tags: ["Fizik", "Akışkanlar Mekaniği", "Simülasyon", "Trafik", "Yazılım"]
 category: "Proje"
+simulasyon: true
+simImage: "/trafik/uzay_zaman_hiz.webp"
 math: true
 ---
 

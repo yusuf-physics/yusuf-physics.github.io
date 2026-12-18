@@ -4,6 +4,7 @@ date: 2026-12-08T19:30:00+03:00
 summary: "A topographic and bathymetric world map showing mountains, ocean trenches and continental shelves. Spin it as a globe, zoom anywhere, view 3D terrain, draw elevation profiles and compare 27 map projections."
 tags: ["Geography", "Physical Geography", "Map", "App"]
 category: "App"
+simulasyon: "arac"
 ---
 
 An interactive map for exploring the physical face of the Earth. Land elevation and ocean depth are shown with hypsometric colour bands and hillshading. The map opens as a **globe**:

@@ -4,6 +4,7 @@ date: 2026-12-09T07:15:00+03:00
 summary: "Physical, atomic and electronic properties, isotopes and crystal structures of all 118 elements; links to the SSSP, PseudoDojo, pslibrary, SG15, GBRV and VASP pseudopotential tables, Hubbard U and POTCAR recommendations, and ready-made Quantum ESPRESSO and VASP input templates. Runs offline in the browser and on Android."
 tags: ["Chemistry", "DFT", "Quantum ESPRESSO", "App", "Android"]
 category: "App"
+simulasyon: "arac"
 ---
 
 When doing computational condensed matter work I keep looking up the same things: an element's electron configuration, crystal structure and lattice constant, which pseudopotential to use, which POTCAR VASP recommends, whether to start spin-polarized, which U value is used for oxides… So I built a periodic table that gathers all of this and shows detailed information when you click an element. The interface is in Turkish; element names are shown in both Turkish and English.

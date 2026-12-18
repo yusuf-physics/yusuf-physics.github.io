@@ -4,6 +4,7 @@ date: 2026-12-10T08:00:00+03:00
 summary: "Büyük Patlama'dan bugüne evrenin zaman çizelgesi. Planck çağından ilk yıldızlara, galaksilerden Güneş Sistemi'ne her kozmik çağ canlandırma, sıcaklık ve genişleme verileriyle anlatılır. Sonunda gözlemlenebilir evrenin logaritmik haritası ve bir süpernova laboratuvarı var."
 tags: ["Kozmoloji", "Astrofizik", "Evren", "Uygulama"]
 category: "Uygulama"
+simulasyon: true
 ---
 
 Zaman çizelgesinde 10⁻⁴³ saniyeden bugüne yolculuk. Otomatik oynatılabilir ya da istenen ana atlanabilir; önemli olaylarda simülasyon durup açıklama gösterir.

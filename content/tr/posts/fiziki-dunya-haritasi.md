@@ -4,6 +4,7 @@ date: 2026-12-08T19:30:00+03:00
 summary: "Dağları, okyanus çukurlarını ve kıta sahanlıklarını gösteren topoğrafik ve batimetrik dünya haritası. Küre olarak döndürülür, istenen yere yakınlaşılır, 3B arazi ve yükselti profili çıkarılır; 27 harita projeksiyonu karşılaştırılır."
 tags: ["Coğrafya", "Fiziki Coğrafya", "Harita", "Uygulama"]
 category: "Uygulama"
+simulasyon: "arac"
 ---
 
 Dünyanın fiziki yüzünü keşfetmek için hazırladığım etkileşimli bir harita. Kara yükseltisi ve deniz derinliği renk kuşaklarıyla (hipsometrik renkler) ve gölgelendirmeyle gösterilir. Harita bir **küre** olarak açılır: fareyle döndürülür, tekerlekle istenen yere yakınlaşılır, sağ tık ile eğilerek dağlar **üç boyutlu** izlenir. Yakınlaştıkça ayrıntı artar; Everest'in buzul vadileri ya da Kapadokya'nın vadileri metre çözünürlüğe yakın yükselti verisiyle görünür.

@@ -4,6 +4,8 @@ date: 2026-12-08
 summary: "An open-source Python application that simulates the D-100, TEM, the coastal road and their connectors in Istanbul with the LWR fluid model: bottlenecks, shock waves, phantom jams and remedies."
 tags: ["Physics", "Fluid Dynamics", "Simulation", "Traffic", "Software"]
 category: "Project"
+simulasyon: true
+simImage: "/trafik/uzay_zaman_hiz.webp"
 math: true
 ---
 

@@ -4,6 +4,7 @@ date: 2026-12-09T07:15:00+03:00
 summary: "118 elementin fiziksel, atomik ve elektronik özellikleri, izotopları ve kristal yapıları; DFT hesapları için SSSP, PseudoDojo, pslibrary, SG15, GBRV ve VASP pseudopotansiyel tablolarına bağlantılar, Hubbard U ve POTCAR önerileri, hazır Quantum ESPRESSO ve VASP girdi şablonları. Tarayıcıda ve Android'de internetsiz çalışır."
 tags: ["Kimya", "DFT", "Quantum ESPRESSO", "Uygulama", "Android"]
 category: "Uygulama"
+simulasyon: "arac"
 ---
 
 Hesaplamalı yoğun madde çalışırken sürekli aynı şeylere bakıyorum: bir elementin elektron dizilimi, kristal yapısı ve örgü sabiti, hangi pseudopotansiyeli kullanacağım, VASP'ta hangi POTCAR'ın önerildiği, manyetik başlatmam gerekip gerekmediği, oksitlerde hangi U değerinin kullanıldığı… Bunları tek yerde toplayan, her elemente tıklayınca ayrıntılı bilgi veren bir periyodik tablo hazırladım.

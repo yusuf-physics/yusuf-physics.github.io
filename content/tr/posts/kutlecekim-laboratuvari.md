@@ -4,6 +4,7 @@ date: 2026-12-10T08:00:00+03:00
 summary: "Yıldızlar, gezegenler, beyaz cüceler, nötron yıldızları ve kara delikler bükülen bir uzay-zaman ızgarası üzerinde birbirinin etrafında döner. Newton çekimi, Merkür'ün günberi kayması, ışığın bükülmesi, zaman genişlemesi ve kütleçekim dalgaları gerçek denklemlerle."
 tags: ["Genel Görelilik", "Kütleçekim", "Astrofizik", "Uygulama"]
 category: "Uygulama"
+simulasyon: true
 ---
 
 Cisimleri bırak, fırlat, kütlelerini değiştir: hepsi gerçek denklemlerle birbirini çeker, altlarındaki uzay-zaman ızgarası da buna göre çöker. Görelilik etkileri tek tek açılıp kapatılabilir.

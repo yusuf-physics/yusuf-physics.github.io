@@ -4,6 +4,7 @@ date: 2026-12-10T08:00:00+03:00
 summary: "A timeline of the universe from the Big Bang to today. Every cosmic era, from the Planck epoch to the first stars, galaxies and the Solar System, is shown with animation, temperature and expansion data. It ends with a logarithmic map of the observable universe and a supernova lab."
 tags: ["Cosmology", "Astrophysics", "Universe", "App"]
 category: "App"
+simulasyon: true
 ---
 
 A journey along the timeline from 10⁻⁴³ seconds to today. Play it automatically or jump to any moment; the simulation pauses with an explanation at key events. The interface is in Turkish.

@@ -1,0 +1,26 @@
+{{ $raw := .RawContent }}
+{{ $link := .Params.simLink }}
+{{ if not $link }}{{ with findRESubmatch `class="pdf-card" href="(/[^"]+/)"` $raw 1 }}{{ $link = index (index . 0) 1 }}{{ end }}{{ end }}
+{{ $img := .Params.simImage }}
+{{ if not $img }}{{ with findRESubmatch `src="(/[^"]+\.(?:jpg|jpeg|png|webp))"` $raw 1 }}{{ $img = index (index . 0) 1 }}{{ end }}{{ end }}
+{{ $isTr := eq site.Language.Lang "tr" }}
+{{ $skip := slice "Bilim Lab" "Simülasyon" "Simulation" "Uygulama" "App" "Application" }}
+{{ $topics := slice }}{{ range .Params.tags }}{{ if not (in $skip .) }}{{ $topics = $topics | append . }}{{ end }}{{ end }}
+{{ $title := .Title }}
+{{ $num := "" }}
+{{ with findRESubmatch `^Bilim Lab (\d+) · (.+)$` .Title 1 }}{{ $num = index (index . 0) 1 }}{{ $title = index (index . 0) 2 }}{{ end }}
+<li class="sim-card">
+  <a class="sim-thumb" href="{{ or $link .RelPermalink }}"{{ if $link }} target="_blank" rel="noopener"{{ end }} tabindex="-1" aria-hidden="true">
+    {{ with $img }}<img src="{{ . }}" alt="" loading="lazy">{{ end }}
+    {{ with $num }}<span class="sim-num">{{ . }}</span>{{ end }}
+  </a>
+  <div class="sim-body">
+    {{ with first 2 $topics }}<div class="sim-topics">{{ delimit . " · " }}</div>{{ end }}
+    <h3 class="sim-title"><a href="{{ .RelPermalink }}">{{ $title }}</a></h3>
+    {{ with .Summary }}<p class="sim-summary">{{ . | plainify | truncate 170 }}</p>{{ end }}
+    <div class="sim-actions">
+      {{ with $link }}<a class="btn-sim" href="{{ . }}" target="_blank" rel="noopener">{{ if $isTr }}Simülasyonu aç{{ else }}Open simulation{{ end }}</a>{{ end }}
+      <a class="btn-read" href="{{ .RelPermalink }}">{{ if $isTr }}Yazıyı oku{{ else }}Read the post{{ end }} {{ partial "icon.html" "arrow" }}</a>
+    </div>
+  </div>
+</li>

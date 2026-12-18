@@ -1,0 +1,74 @@
+{{ define "main" }}
+{{/*
+  Simülasyonlar sayfası. Liste kendiliğinden oluşur:
+  - "Bilim Lab" etiketli her yazı Bilim Lab bölümüne girer (gece eklenen yeniler dahil);
+  - front matter'da `simulasyon: true` olan yazılar "Diğer simülasyonlar"a,
+    `simulasyon: "arac"` olanlar "Etkileşimli araçlar"a girer.
+  Kartın bağlantısı ve görseli yazının içindeki ilk "pdf-card" bağlantısından ve ilk
+  görselden alınır; istenirse `simLink` ve `simImage` ile elle verilebilir.
+*/}}
+{{ $posts := where site.RegularPages "Section" "posts" }}
+{{ $lab := slice }}{{ $hub := false }}{{ $sims := slice }}{{ $tools := slice }}
+{{ range $posts }}
+  {{ if eq .File.ContentBaseName "bilim-lab" }}{{ $hub = . }}
+  {{ else if in .Params.tags "Bilim Lab" }}{{ $lab = $lab | append . }}
+  {{ else if eq .Params.simulasyon "arac" }}{{ $tools = $tools | append . }}
+  {{ else if .Params.simulasyon }}{{ $sims = $sims | append . }}
+  {{ end }}
+{{ end }}
+{{ $isTr := eq site.Language.Lang "tr" }}
+<div class="container">
+  <header class="page-head">
+    <h1 class="page-title">{{ .Title }}</h1>
+    {{ with .Description }}<p class="page-subtitle">{{ . }}</p>{{ end }}
+    <ul class="sim-stats">
+      <li><strong>{{ add (len $lab) (len $sims) }}</strong> {{ if $isTr }}simülasyon{{ else }}simulations{{ end }}</li>
+      <li><strong>{{ len $lab }}</strong> Bilim Lab</li>
+      <li><strong>{{ len $tools }}</strong> {{ if $isTr }}etkileşimli araç{{ else }}interactive tools{{ end }}</li>
+    </ul>
+  </header>
+  {{ with .Content }}<div class="prose">{{ . }}</div>{{ end }}
+
+  <nav class="sim-jump" aria-label="{{ if $isTr }}Bölümler{{ else }}Sections{{ end }}">
+    <a href="#bilim-lab">Bilim Lab</a>
+    <a href="#diger">{{ if $isTr }}Diğer simülasyonlar{{ else }}Other simulations{{ end }}</a>
+    {{ if $tools }}<a href="#araclar">{{ if $isTr }}Etkileşimli araçlar{{ else }}Interactive tools{{ end }}</a>{{ end }}
+  </nav>
+
+  <section class="sim-section" id="bilim-lab">
+    <div class="sim-section-head">
+      <h2>Bilim Lab</h2>
+      {{ with $hub }}
+      <p>{{ .Summary | plainify }}</p>
+      <p class="sim-section-links">
+        <a href="/bilim-lab/" target="_blank" rel="noopener">{{ if $isTr }}Bilim Lab ana sayfası{{ else }}Bilim Lab hub{{ end }} {{ partial "icon.html" "arrow" }}</a>
+        <a href="{{ .RelPermalink }}">{{ if $isTr }}Dizi hakkında{{ else }}About the series{{ end }} {{ partial "icon.html" "arrow" }}</a>
+      </p>
+      {{ end }}
+    </div>
+    <ul class="sim-grid">
+      {{ range sort $lab "File.ContentBaseName" }}{{ partial "sim-card.html" . }}{{ end }}
+    </ul>
+  </section>
+
+  <section class="sim-section" id="diger">
+    <div class="sim-section-head">
+      <h2>{{ if $isTr }}Diğer simülasyonlar{{ else }}Other simulations{{ end }}</h2>
+    </div>
+    <ul class="sim-grid">
+      {{ range sort $sims "Date" "desc" }}{{ partial "sim-card.html" . }}{{ end }}
+    </ul>
+  </section>
+
+  {{ if $tools }}
+  <section class="sim-section" id="araclar">
+    <div class="sim-section-head">
+      <h2>{{ if $isTr }}Etkileşimli araçlar{{ else }}Interactive tools{{ end }}</h2>
+    </div>
+    <ul class="sim-grid">
+      {{ range sort $tools "Date" "desc" }}{{ partial "sim-card.html" . }}{{ end }}
+    </ul>
+  </section>
+  {{ end }}
+</div>
+{{ end }}

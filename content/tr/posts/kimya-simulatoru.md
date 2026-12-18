@@ -4,6 +4,7 @@ date: 2026-12-08T19:00:00+03:00
 summary: "Çamaşır suyundan sülfürik aside 95 gündelik ve laboratuvar kimyasalının ayrıntılı kartları ve her maddeyi her maddeyle, istediğiniz oranda karıştırabilen bir tepkime simülatörü. pH, ısı, açığa çıkan gaz, çökelti ve oda havasındaki risk hesaplanır."
 tags: ["Kimya", "Uygulama", "Simülasyon", "Güvenlik"]
 category: "Uygulama"
+simulasyon: true
 ---
 
 Evde ve laboratuvarda karşılaşılan kimyasalların neyden oluştuğunu, ne kadar tehlikeli olduğunu ve birbirleriyle karıştırılınca ne olduğunu merak edenler için hazırladığım bir simülatör. Çamaşır suyu, tuz ruhu, sirke, amonyak, hidrojen peroksit, sülfürik asit, kostik, kireç çözücü, alkoller, çözücüler, metaller ve tuzlar dahil **95 madde** var. Herhangi iki ya da daha fazla madde (en çok 8) istenen miktar ve oranda karıştırılabilir.

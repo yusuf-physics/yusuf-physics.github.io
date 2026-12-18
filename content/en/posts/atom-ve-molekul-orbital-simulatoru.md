@@ -4,6 +4,7 @@ date: 2026-12-10T08:00:00+03:00
 summary: "Add and remove protons, neutrons and electrons and watch the element, isotope and ion change, with 3D orbital clouds. A molecule tab covers bond angles, bond energies, VSEPR and molecular-orbital diagrams, alongside periodic trends and nuclear stability."
 tags: ["Quantum Mechanics", "Chemistry", "Atomic Physics", "App"]
 category: "App"
+simulasyon: true
 ---
 
 Build an atom particle by particle: each proton changes the element, each neutron the isotope, each electron the ion. Where the electrons can be found is shown as 3D **orbital clouds** sampled from hydrogen-like wave functions. The interface is in Turkish.

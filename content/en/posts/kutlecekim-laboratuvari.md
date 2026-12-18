@@ -4,6 +4,7 @@ date: 2026-12-10T08:00:00+03:00
 summary: "Stars, planets, white dwarfs, neutron stars and black holes orbit each other on a bending spacetime grid. Newtonian gravity, Mercury's perihelion shift, light bending, time dilation and gravitational waves, all from the real equations."
 tags: ["General Relativity", "Gravity", "Astrophysics", "App"]
 category: "App"
+simulasyon: true
 ---
 
 Drop and launch bodies and change their masses: they attract one another through the real equations, and the spacetime grid beneath them sinks accordingly. Relativistic effects can be switched on and off one by one. The interface is in Turkish.

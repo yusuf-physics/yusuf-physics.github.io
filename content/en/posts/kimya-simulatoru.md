@@ -4,6 +4,7 @@ date: 2026-12-08T19:00:00+03:00
 summary: "Detailed cards for 95 household and laboratory chemicals, from bleach to sulfuric acid, plus a reaction simulator that mixes any substance with any other in any ratio. It computes pH, heat, released gases, precipitates and the hazard to room air."
 tags: ["Chemistry", "App", "Simulation", "Safety"]
 category: "App"
+simulasyon: true
 ---
 
 A simulator for anyone curious about what everyday and laboratory chemicals are made of, how hazardous they are, and what happens when they are mixed. It covers **95 substances**, including bleach, hydrochloric acid, vinegar, ammonia, hydrogen peroxide, sulfuric acid, lye, descalers, alcohols, solvents, metals and salts. Any two or more of them (up to 8) can be mixed in any amount and ratio. The interface is in Turkish.

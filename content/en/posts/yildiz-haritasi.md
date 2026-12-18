@@ -4,6 +4,7 @@ date: 2026-12-10T08:00:00+03:00
 summary: "An interactive sky map with more than 5,000 naked-eye stars and all 88 constellations. Show the sky from a chosen city at any moment, or the whole sky; with brightness, temperature and spectral data for stars, galaxies, clusters and the orbits of known exoplanets."
 tags: ["Astronomy", "Night Sky", "Constellations", "App"]
 category: "App"
+simulasyon: true
 ---
 
 Pick a city and a time and the map shows the sky overhead at that moment. Click a star to see its distance, temperature, colour and any known planets. The interface is in Turkish.
