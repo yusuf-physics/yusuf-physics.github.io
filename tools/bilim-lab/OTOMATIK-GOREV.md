@@ -1,6 +1,6 @@
 # Bilim Lab: gece görevi yöntemi
 
-Kullanıcının isteği (13 Aralık 2026): her gece **altı** Bilim Lab simülasyonu yapılır (17 Aralık 2026 itibarıyla; önceden üç); her biri bitince hem claude.ai artifact'i olarak
+Kullanıcının isteği (13 Aralık 2026): her gece **on beş** Bilim Lab simülasyonu yapılır (18 Aralık 2026 itibarıyla; önceden üç, sonra altı); her biri bitince hem claude.ai artifact'i olarak
 yayımlanır hem de bu sitede açıklamalı bir yazıyla yayımlanır. Konu sırası ve simülasyon gereklilikleri zamanlanmış görevin
 prompt'undadır; bu dosya yalnızca site tarafının yöntemidir.
 
@@ -27,3 +27,12 @@ prompt'undadır; bu dosya yalnızca site tarafının yöntemidir.
 6. `content/*/posts/bilim-lab.md` içindeki "Yayımlananlar" tablosuna satır ekle.
 7. İsteğe bağlı denetim: Hugo 0.147.0 extended ile `hugo --minify -d /tmp/...` hatasız derlenmeli.
 8. `main`'e commit ve push (GitHub Actions siteyi yayımlar).
+
+## Gece düzeni (paralel yapım)
+
+- Simülasyonlar alt ajanlarla paralel hazırlanır: her ajana `AJAN-YONERGESI.md` ve konuya özel kısa bir not verilir; ajan yalnızca
+  kendi `NN/` klasörüne, iki yazıya ve `static/bilim-lab/ekran/NN.jpg`'e dokunur, yayımlamaz ve commit etmez.
+- Koordinatör her biten simülasyonu inceler (ekran görüntüsü, rapor), `NN/index.html`'i ana sayfa URL'siyle derler, artifact olarak
+  yayımlar, downloads bildirir, sonra `python3 tools/bilim-lab/entegre.py ...` ile bağlar, `site.py` çalıştırır, commit + push eder.
+- `site.py` yalnızca `links.json`'da yolu olan klasörleri derler; yapımı süren klasörlere dokunmaz.
+- Aynı gece yapılan sayfalar birbirine "yakında" kartıyla atıf yaptıysa, hepsi bitince bu kartlar gerçek bağlantıya çevrilir.
