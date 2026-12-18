@@ -1,6 +1,6 @@
 # Bilim Lab: gece görevi yöntemi
 
-Kullanıcının isteği (13 Aralık 2026): her gece **on beş** Bilim Lab simülasyonu yapılır (18 Aralık 2026 itibarıyla; önceden üç, sonra altı); her biri bitince hem claude.ai artifact'i olarak
+Kullanıcının isteği (13 Aralık 2026): her gece **altı** Bilim Lab simülasyonu yapılır (18 Aralık 2026 itibarıyla; önceden üç, sonra altı, kısa süre on beş; kullanıcı kalite düşmesin diye altıya indirdi: geç bitsin ama iyi olsun — acele etme, her birini tam incele); her biri bitince hem claude.ai artifact'i olarak
 yayımlanır hem de bu sitede açıklamalı bir yazıyla yayımlanır. Konu sırası ve simülasyon gereklilikleri zamanlanmış görevin
 prompt'undadır; bu dosya yalnızca site tarafının yöntemidir.
 
