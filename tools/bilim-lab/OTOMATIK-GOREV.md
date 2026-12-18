@@ -25,6 +25,13 @@ prompt'undadır; bu dosya yalnızca site tarafının yöntemidir.
    "Simülasyonu aç" kartı, `app-shots single` görüntü, Neler var, Yöntem ve doğrulama (sayılarla), Basitleştirmeler,
    "Bu simülasyon yapay zekâ (Claude) yardımıyla hazırlanmıştır." ve dizi bağlantısı). Tarih, yayım anından **önce** olmalı (Hugo gelecek tarihli yazıyı derlemez).
 6. `content/*/posts/bilim-lab.md` içindeki "Yayımlananlar" tablosuna satır ekle.
+
+**Nerede görünür (18 Aralık 2026, kullanıcının isteği):** Bilim Lab yazıları "Yazılar" listesinde değil, yalnızca **Simülasyonlar** sayfasında
+(`/simulasyonlar/`, İngilizce `/en/simulations/`) kart olarak görünür. Bunu `tags` içindeki `"Bilim Lab"` etiketi sağlar
+(`layouts/partials/is-sim.html`); kartın "Simülasyonu aç" bağlantısı yazıdaki ilk `pdf-card` bağlantısından, görseli ilk
+`/bilim-lab/ekran/NN.jpg` görselinden alınır. Bu yüzden: etiketi, `pdf-card` kartını ve ekran görüntüsünü asla atlama.
+Yayımdan sonra hugo çıktısında `simulasyonlar/index.html` içinde yeni numaranın göründüğünü ve `posts/index.html` içinde görünmediğini kontrol et.
+Raporda yazı bağlantısı yerine Simülasyonlar sayfasını (https://yusuf-physics.github.io/simulasyonlar/) ve simülasyon adresini ver.
 7. İsteğe bağlı denetim: Hugo 0.147.0 extended ile `hugo --minify -d /tmp/...` hatasız derlenmeli.
 8. `main`'e commit ve push (GitHub Actions siteyi yayımlar).
 
