@@ -93,5 +93,9 @@ const T=[
 [92, "Jeotermal", "Gayzerler ve Pamukkale travertenleri", null],
 [93, "Bulut fiziği", "Yağmur damlası nasıl oluşur?", null],
 [94, "Jeomorfoloji", "Kıyıların şekillenmesi: dalgalar, kum okları ve tombololar", null],
-[95, "Astronomi", "Meteor yağmurları", null]
+[95, "Astronomi", "Meteor yağmurları", null],
+[96, "Atmosfer fiziği", "Sis, sıcaklık terselmesi ve kış dumanı", null],
+[97, "Jeomorfoloji", "Heyelanlar: yamaç ne zaman kayar?", null],
+[98, "Güneş fiziği", "Güneş lekeleri ve 11 yıllık döngü", null],
+[99, "Gezegen bilimi", "Gezegen halkaları ve Roche sınırı", null]
 ];
