@@ -30,7 +30,7 @@ const T=[
 [29, "İklim", "Buzul çağları", "https://claude.ai/artifact/2pH9vmatMYj1iddmczQdum"],
 [30, "Biyoloji", "Sinir hücresi", "https://claude.ai/artifact/V8duiRkEre35tZFDLMhN7M"],
 [31, "Fizik", "Friedmann evren simülatörü", "https://claude.ai/artifact/XY5GxQJ7F5oBoWasFAM1y7"],
-[32, "Coğrafya", "Harita projeksiyonları", null],
+[32, "Coğrafya", "Harita projeksiyonları", "https://claude.ai/artifact/YRy9xU5yvc6eqvQg29pFCW"],
 [33, "Kimya", "Etkileşimli periyodik tablo", null],
 [34, "Matematik", "Hücresel otomatlar", null],
 [35, "Meteoroloji", "Hava cepheleri ve kasırgalar", null],

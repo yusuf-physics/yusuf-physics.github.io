@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 32 · Coğrafya · Harita projeksiyonları</title>
+<meta name="claude:search" content="Etkileşimli harita projeksiyonları: Mercator, enine Mercator (UTM), eşdikdörtgen, Miller, Lambert silindirik eşalan, Gall–Peters, sinüzoidal, Mollweide, Robinson, Eşit Dünya (Equal Earth), Winkel üçlü, azimutal eşuzaklık, Lambert azimutal eşalan, stereografik, gnomonik ve ortografik projeksiyon; Tissot indikatrisi ve bozulma ısı haritası, Gauss'un Theorema Egregium'u, ülkelerin gerçek boyutu (Grönland ve Afrika), büyük çember ve loksodrom (sabit pusula rotası), İstanbul–New York uçuş rotası, Goldberg–Gott bozulma ölçütleri.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a cartographer's desk, a globe and a sheet of paper that will never quite fit
+   IDEA a sphere cannot be flattened without stretching; every world map chooses what to keep (angles, areas, distances) and pays elsewhere
+   PICTURE one live world map in fifteen projections with Tissot circles, a distortion heat map, a flight route and countries you can drag to their true size
+   COLOUR Bilim Lab geography teal for header and marks; sea pale blue, land sand, selected country amber, great circle teal, rhumb line rose
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: map two thirds with readouts and controls in a ruled side column; phone: title, map, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#0a7ea4,#075a75);--acc:light-dark(#0a7ea4,#5cc3e6);--red:light-dark(#c1121f,#ff6b6b);
+--sea:light-dark(#d6e9f2,#12303d);--land:light-dark(#efe6cf,#4a4636);--coast:light-dark(#8a7f63,#a39a7c);--gra:light-dark(rgba(16,60,90,.22),rgba(200,225,240,.2));
+--sel:light-dark(#e08a1e,#f0a43c);--mv:light-dark(#c2410c,#ff8a4c);--gc:light-dark(#0a7ea4,#5cc3e6);--rh:light-dark(#c2366e,#f27fae);--tis:light-dark(#c1121f,#ff6b6b);
+--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:10px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:480px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cv{cursor:grab}#cv.drag{cursor:grabbing}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.leg i.ln{width:16px;height:3px;border-radius:0;vertical-align:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--rule)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.row>.sub{margin:10px 0 0;min-width:72px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+#hint{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px;align-content:start}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:24px;letter-spacing:-.01em;white-space:normal;line-height:1.15}
+#status{font:14px/1.5 Inter,sans-serif;color:var(--ink);margin:0;min-height:4.5em;background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 4px 4px 0}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;align-items:center;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:280px;border-top:1px solid var(--rule)}
+.charts .chips{margin-bottom:6px}
+#tbl td:first-child{font-weight:600}
+.seg{display:flex;flex-wrap:wrap;gap:0}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:6px 0 0 6px;margin-left:0}.seg button:last-child{border-radius:0 6px 6px 0}
+.pgrp{display:grid;gap:8px}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,1fr)}.row>.sub{margin:4px 0 0}}
+[hidden]{display:none!important}
+#rg strong{white-space:normal;font-size:17px;line-height:1.25}
+</style>
+
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 32 · Coğrafya</p>
+<h1>Bilim Lab 32 · Coğrafya · Harita projeksiyonları</h1>
+<p class="lead">Bir portakal kabuğunu yırtmadan ya da germeden masaya düz yayamazsın; Dünya da öyle. Her dünya haritası bir şeyi korur, bir şeyi feda eder: açıları, alanları ya da uzaklıkları. On beş projeksiyon arasında geçiş yap, küreyi döndür, bozulmayı renklerle gör, ülkeleri sürükleyip gerçek boyutlarını karşılaştır ve bir uçağın neden "eğri" uçtuğunu keşfet.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="fig" id="main">
+   <canvas id="cv" tabindex="0" aria-label="Dünya haritası. Seçili projeksiyonla çizilir; sürükleyerek küre döndürülür, ülke taşınır ya da rota uçları değiştirilir; tıklanan ülke seçilir. Ok tuşları da küreyi döndürür."></canvas>
+  </div>
+  <div class="bar">
+   <span class="sub" style="margin:0">Sürükleyince:</span>
+   <div class="seg" id="tool" role="group" aria-label="Sürükleme aracı"><button data-k="rot">Küreyi döndür</button><button data-k="mov">Ülkeyi taşı</button><button data-k="rt">Rota uçları</button></div>
+   <span style="flex:1"></span>
+   <button id="pngBtn" hidden>Haritayı kaydet</button>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <div class="row"><p class="sub">Hazır</p><div class="chips" id="pre" role="group" aria-label="Hazır senaryolar"></div></div>
+  <div class="row"><p class="sub">Projeksiyon</p><div class="pgrp" id="proj"></div></div>
+  <p id="hint">Bir ülkeye tıkla, seç. "Ülkeyi taşı" ile sürükle: ülke küre üzerinde kayar, gerçek boyutu korunur; haritadaki boyutu projeksiyona göre değişir.</p>
+  <div class="leg" id="leg"></div>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span>Projeksiyon</span><strong id="b1">–</strong></div>
+   <div><span id="b2l">Seçili ülke haritada</span><strong id="b2">–</strong></div>
+  </div>
+  <p id="status" aria-live="polite">–</p>
+  <div class="read" id="rg"></div>
+  <div class="ctl" id="pars"></div>
+  <div class="tg">
+   <label><input type="checkbox" id="tGr" checked> Paralel ve meridyenler</label>
+   <label><input type="checkbox" id="tTi"> Tissot daireleri</label>
+   <label><input type="checkbox" id="tRt" checked> Rota</label>
+  </div>
+  <div class="row"><p class="sub">Bozulma rengi</p><div class="seg" id="heat" role="group" aria-label="Isı haritası"><button data-k="no">Harita</button><button data-k="s">Alan</button><button data-k="w">Açı</button></div></div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub">Enleme göre ölçek: merkez meridyen boyunca kuzey–güney ölçeği h, doğu–batı ölçeği k ve alan çarpanı s (merkezdeki değere göre, logaritmik eksen)</p><div class="fig" id="f1"><canvas id="c1"></canvas></div></div>
+ <div><p class="sub">Hiçbir harita kusursuz değil: her projeksiyonun bütün küre üzerinde ortalama açı ve alan bozulması (Goldberg ve Gott ölçütleri). Tıkla, o projeksiyonu seç</p><div class="fig" id="f2"><canvas id="c2" aria-label="Projeksiyonların açı bozulması ve alan bozulması dağılımı; bir noktaya tıklamak o projeksiyonu seçer"></canvas></div></div>
+ <div><p class="sub">Gerçek boyut: seçili ülke merkez meridyende kuzeye ya da güneye taşınsa haritada kaç kat büyük görünürdü? (seçili projeksiyon ve Mercator)</p><div class="fig" id="f3"><canvas id="c3"></canvas></div></div>
+</div></section>
+
+<section class="band alt" id="veri"><div class="wrap">
+ <h2>Gerçek boyutlar</h2>
+ <div class="cols">
+  <div>
+   <p>Ülkelerin alanı, 1:110 milyon ölçekli Natural Earth sınırlarından küre üzerinde hesaplanır. Sağdaki sütun, ülkenin seçili haritada, harita merkezindeki ölçeğe göre kaç kat büyük göründüğüdür. Mercator'da kutuplara yaklaştıkça bu sayı hızla büyür; eşalan projeksiyonlarda her yerde 1'dir.</p>
+   <p class="sub" id="tnote">–</p>
+  </div>
+  <div class="scroll"><table id="tbl"><thead><tr><th>Ülke</th><th style="text-align:right">Gerçek alan (km²)</th><th style="text-align:right">Türkiye'nin kaç katı</th><th style="text-align:right">Haritada görünen kat</th></tr></thead><tbody id="tbody"></tbody></table></div>
+ </div>
+</div></section>
+
+<section class="band" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: neden kusursuz harita yok?</h2>
+  <p>Bir küre ile bir düzlemin eğriliği farklıdır. Gauss 1827'de, bir yüzeyin eğriliğinin yüzeyi germeden değiştirilemeyeceğini kanıtladı (Theorema Egregium, "olağanüstü teorem"). Sonuç: küreyi düzleme hem açıları hem alanları koruyarak aktarmak imkânsızdır. Her harita bir seçimdir.</p>
+  <p>Bir projeksiyon, enlem φ ve boylam λ'yı düzlemde (x, y) noktasına götüren bir fonksiyondur. Kürenin bir noktasında, kuzey–güney yönündeki ölçek h, doğu–batı yönündeki ölçek k'dır:</p>
+  <div class="eq">h = |∂(x, y)/∂φ| / R,   k = |∂(x, y)/∂λ| / (R cos φ),   s = (alan çarpanı) = a b</div>
+  <p>Tissot (1859–1881), kürede çizilen küçük bir dairenin haritada bir elipse dönüştüğünü gösterdi. Elipsin büyük ve küçük yarı eksenleri a ve b'dir. a = b ise harita o noktada açıları korur (<b>konform</b>); a b = 1 ise alanları korur (<b>eşalan</b>). En büyük açı bozulması:</p>
+  <div class="eq">sin(ω/2) = (a − b) / (a + b)</div>
+  <h3>Üç büyük aile</h3>
+  <ul>
+   <li><b>Silindirik:</b> küre bir silindire sarılır; meridyenler paralel düz çizgilerdir. Mercator (konform), Lambert ve Gall–Peters (eşalan), eşdikdörtgen, Miller.</li>
+   <li><b>Yalancı silindirik:</b> paraleller düz, meridyenler eğridir. Sinüzoidal, Mollweide, Eşit Dünya (eşalan), Robinson ve Winkel üçlü (uzlaşma).</li>
+   <li><b>Azimutal:</b> küre bir noktada düzleme değer; o noktadan bütün yönler doğru gösterilir. Stereografik (konform), Lambert azimutal (eşalan), azimutal eşuzaklık, gnomonik, ortografik.</li>
+  </ul>
+ </div>
+ <div>
+  <h3>Mercator ve denizciler</h3>
+  <div class="eq">x = R λ,   y = R ln tan(π/4 + φ/2),   h = k = sec φ</div>
+  <p>Gerardus Mercator 1569'da, sabit pusula rotasının (loksodrom) haritada düz bir çizgi olacağı bir harita tasarladı: denizci cetvelle çizdiği açıyı tutarak gemisini yönetebilirdi. Bedeli alanlardır: 60° enleminde her şey dört kat, 80°'de 33 kat büyük görünür. Grönland Afrika'dan 14 kat küçüktür ama Mercator'da neredeyse onun kadar görünür.</p>
+  <h3>Büyük çember ve loksodrom</h3>
+  <p>Kürede iki nokta arasındaki en kısa yol, merkezi kürenin merkezinde olan bir büyük çemberin yayıdır. Mercator haritasında bu yol kutba doğru kavis yapar; İstanbul'dan New York'a giden uçak Grönland'ın güneyinden geçer. Gnomonik haritada ise bütün büyük çemberler düz çizgidir: rota orada cetvelle çizilir, Mercator'a aktarılıp parça parça sabit pusula açılarıyla uçulur.</p>
+  <h3>Bugün hangi harita?</h3>
+  <p>National Geographic 1988–1998 arasında Robinson'u, 1998'den beri Winkel üçlüyü kullanır. Web haritaları (Google, OpenStreetMap) Mercator'un bir türünü kullanır, çünkü konformdur: yakınlaştırınca sokaklar doğru açılarla görünür. 2018'de tasarlanan Eşit Dünya, Gall–Peters'in alan doğruluğunu daha az bozuk şekillerle sunmak için yapıldı.</p>
+ </div>
+</div></section>
+
+<section class="band alt" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Projeksiyonlar</b> birim küre için kapalı formüllerle yazıldı (Snyder 1987). Robinson'un tablosu (5° aralıklı) doğal kübik eğriyle ara değerlenir. Winkel üçlünün ters dönüşümü kapalı biçimde yoktur; Newton yöntemiyle bulunur. <b>Döndürme:</b> küre önce merkez boylam ve enlemi haritanın ortasına gelecek, sonra eksen açısı kadar dönecek biçimde döndürülür; böylece her projeksiyonun eğik ve enine konumları da elde edilir (örneğin enine Mercator).</p>
+   <p><b>Çizim:</b> Kara ve deniz, harita üzerindeki her piksel için ters dönüşüm yapılıp ülkelerin 0,2°'lik ızgara maskesine bakılarak boyanır; böylece kesik ve kenarlar her projeksiyonda doğru çıkar. Kıyılar, paraleller, rotalar ve Tissot daireleri vektör olarak çizilir. <b>Bozulma</b> h, k, s ve ω, projeksiyonun sayısal türevlerinden hesaplanır. Taşınan ülke, ağırlık merkezini hedefe getiren bir küre döndürmesiyle yer değiştirir; alanı ve biçimi küre üzerinde aynı kalır.</p>
+   <p><b>Küresel bozulma ölçütleri</b> Goldberg ve Gott'un (2007) tanımıdır: küreden eşit alanlı 115 200 noktada I = ln(a/b)'nin karekök ortalaması, A = ln(ab)'nin standart sapması. Hesap, haritanın gösterdiği bölge üzerinden yapılır (Mercator ±85°, stereografik 140°, gnomonik 70°, ortografik bir yarım küre).</p>
+  </div>
+  <div>
+   <p><b>Veri:</b> Natural Earth 1:110 milyon ölçekli ülke sınırları (kamu malı). Küre yarıçapı R = 6371,0088 km (ortalama Dünya yarıçapı).</p>
+   <p><b>Kaynaklar:</b> Mercator G. (1569) Nova et Aucta Orbis Terrae Descriptio; Lambert J.H. (1772) Anmerkungen und Zusätze zur Entwerfung der Land- und Himmelscharten; Gauss C.F. (1827) Disquisitiones generales circa superficies curvas; Tissot N.A. (1881) Mémoire sur la représentation des surfaces; Snyder J.P. (1987) Map Projections: A Working Manual, USGS PP 1395; Robinson A.H. (1974) Am. Cartogr. 1, 145; Šavrič B., Patterson T. ve Jenny B. (2019) Int. J. Geogr. Inf. Sci. 33, 454 (Equal Earth); Goldberg D.M. ve Gott J.R. (2007) Cartographica 42, 297 (arXiv:astro-ph/0608501); PROJ katkıcıları (2025) PROJ 9.8 koordinat dönüşüm kütüphanesi.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin.</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+ <h3>Basitleştirmeler</h3>
+ <ul>
+  <li>Dünya bir küre kabul edilir. Gerçekte kutuplarda basık bir elipsoittir (WGS84); uzaklıklar en çok %0,5 kadar değişir. Ulusal haritalar elipsoit formülleriyle çizilir.</li>
+  <li>Sınırlar kaba ölçeklidir (1:110 milyon): küçük adalar yoktur, alanlar resmi değerlerden %1–2 farklı olabilir (Türkiye: 795 bin km², resmi 783 562 km²).</li>
+  <li>Göller ve iç denizler kara sayılır, Hazar Denizi hariç. Haritadaki "görünen kat", ülkenin içindeki alan çarpanlarının ortalamasıdır.</li>
+  <li>Konik projeksiyonlar (Lambert konik, Albers) ve kesintili projeksiyonlar (Goode) yoktur.</li>
+ </ul>
+</div></section>
+
+<section class="band" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. Mercator'da Grönland'ı seç ve ekvatora sürükle. Ne kadar küçülüyor? Afrika'nın yanında nasıl duruyor?</summary><p>Kendi yerinde Grönland, Mercator’da ekvatordaki ölçeğe göre ortalama 16,5 kat büyük görünür; ekvatora taşınınca bu sayı 1,02’ye iner ve Grönland, Afrika’nın batısında küçük bir ada gibi kalır. Gerçek alanlar: Grönland 2,19, Afrika 30,0 milyon km² (13,7 kat). Mercator’da ise Afrika Grönland’ın ancak 0,93 katı görünür: ikisi neredeyse eşit.</p></details>
+  <details><summary>2. "İstanbul–New York" rotasını aç. Uçak neden kuzeye kavis yapıyor? Sabit pusula rotası ne kadar uzun?</summary><p>İki şehir hemen hemen aynı enlemde (41,0° ve 40,7° K), ama en kısa yol paralel boyunca değildir. Büyük çember İstanbul’dan 309°’lik bir yönle (kuzeybatı) çıkar, 22° B boylamında 54,3° K’ye kadar yükselir ve 8070 km sürer. Neredeyse tam batıya (270°) giden sabit pusula rotası 8661 km’dir: %7,3 daha uzun. Mercator’da büyük çember kuzeye kavis yapar çünkü kutuplara yakın bölgeler haritada şişirilmiştir.</p></details>
+  <details><summary>3. Gnomonik projeksiyona geç. Büyük çember nasıl görünüyor? Bu haritanın bedeli ne?</summary><p>Büyük çember tam bir doğru olur (sapma 10⁻¹⁵ düzeyinde), sabit pusula rotası ise güneye kavis yapar: Mercator’dakinin tersi. Bedeli büyük: harita merkezden 90°’ye ulaşamaz, burada 70°’de kesilir. Merkezden 60° uzakta kuzey–güney ölçeği 4, doğu–batı ölçeği 2, alan 8 kat büyük görünür.</p></details>
+  <details><summary>4. "Alan bozulması" rengini aç ve projeksiyonlar arasında gez. Hangileri tamamen tek renk? Hangisi en renkli?</summary><p>Lambert silindirik, Gall–Peters, sinüzoidal, Mollweide, Eşit Dünya ve Lambert azimutal tek renktir: alan her yerde doğrudur (testlerde |s − 1| < 10⁻⁶). Dünyanın tamamını gösteren haritalar arasında en renklisi Mercator’dur (A = 0,81; alan 60°’de 4, 80°’de 33 kat); stereografik daha da kötüdür (A = 1,11). Açı bozulmasına geçince tablo tersine döner: Mercator ve stereografik bembeyaz, eşalanlar renklenir.</p></details>
+  <details><summary>5. İstanbul merkezli azimutal eşuzaklık haritasında Mekke, Tokyo ve Sidney hangi yönde ve ne kadar uzakta?</summary><p>Azimutal eşuzaklık haritasında merkezden çizilen her doğru, gerçek yönü ve gerçek uzaklığı gösterir. İstanbul’dan Mekke 2406 km, 152° yönünde (güney-güneydoğu; bu aynı zamanda İstanbul’dan kıble yönüdür); Tokyo 8944 km, 50° (kuzeydoğu); Sidney 14 946 km, 100° (doğu-güneydoğu); New York 8070 km, 309°. Dış çember, İstanbul’un tam karşısındaki noktadır (Pasifik’te, Yeni Zelanda’nın doğusu).</p></details>
+ </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/UVVBZ1T3dFCvNCjmLvUSfs"><b>Bilim Lab 02 · Levha tektoniği</b><small>Kıtaların bugünkü haritası 200 milyon yıllık bir hareketin anlık görüntüsüdür.</small></a>
+  <a href="https://claude.ai/artifact/EQb5zSdFCcVCQczXsaNyGw"><b>Bilim Lab 10 · Fraktallar</b><small>Kıyı şeridinin uzunluğu haritanın ölçeğine bağlıdır.</small></a>
+  <a href="https://claude.ai/artifact/17ZLF8AHSdi9Gs7hX2Emcb"><b>Bilim Lab 26 · Okyanus akıntıları ve gelgitler</b><small>Dünya'nın dönmesi ve küre geometrisi akıntıları büker.</small></a>
+  <span class="soon"><b>Topoloji</b><small>Bilim Lab 55 · germe ve bükmeyle değişmeyen özellikler, yakında</small></span>
+  <span class="soon"><b>Nüfus ve demografi</b><small>Bilim Lab 41 · dünya nüfusunun haritası ve yaş piramitleri, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 32 / Coğrafya. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. Ülke sınırları: Natural Earth (kamu malı). <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const STATIC=__STATIC__;
+const tr=(v,d)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const sig=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const km=v=>Math.round(v).toLocaleString('tr-TR');
+const hot=window.claude?.hot;const tick=()=>new Promise(r=>setTimeout(r,0));
+let col={},rgb={},dl=null;
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','panel','red','sea','land','coast','gra','sel','mv','gc','rh','tis','field'])col[k]=rs('--'+k);el.remove();
+ for(const k of['bg','sea','land','sel','mv','panel'])rgb[k]=col[k].match(/[\d.]+/g).slice(0,3).map(Number);}
+const dark=()=>{const b=rgb.bg;return b[0]+b[1]+b[2]<300;};
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return{g,W:r.width,H:r.height};}
+const rgbA=(c,a)=>c.replace(/^rgba?\(([^,]+),([^,]+),([^,)]+).*$/,'rgba($1,$2,$3,'+a+')');
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9*s;v+=s)o.push(Math.abs(v)<1e-12*s?0:v);return o;}
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}
+ g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='bottom';g.fillText(yl,l+4,t-2);}
+// ---------- metinler ----------
+const SH={merc:'Mercator',eqc:'Eşdikdörtgen',mill:'Miller',cea:'Lambert silindirik',gall:'Gall–Peters',sinu:'Sinüzoidal',moll:'Mollweide',robin:'Robinson',eqearth:'Eşit Dünya',wintri:'Winkel üçlü',aeqd:'Azimutal eşuzaklık',laea:'Lambert azimutal',stere:'Stereografik',gnom:'Gnomonik',ortho:'Ortografik'};
+const DESC={merc:'Konform: küçük şekiller ve açılar doğru, sabit pusula rotaları düz çizgi. Bedeli: alan kutuplara doğru sec²φ ile büyür; kutuplar sonsuzdadır, bu yüzden harita 85°’de kesilir.',
+ eqc:'En basit harita: x = λ, y = φ. Meridyenler boyunca uzaklıklar doğru; paraleller kutuplara doğru gerilir. Bilgisayarda küresel veri saklamanın standart biçimi.',
+ mill:'Mercator’un enlemleri 0,8 ile sıkıştırılmış hâli: kutuplar haritaya sığar, alan bozulması azalır ama açılar artık tam korunmaz.',
+ cea:'Eşalan: her yerde alan doğru. Bedeli: kutuplara doğru şekiller doğu–batı yönünde gerilip kuzey–güney yönünde ezilir.',
+ gall:'Lambert silindirik eşalanın 45° enleminde şekilleri doğru olacak biçimde yeniden ölçeklenmiş hâli. 1970’lerde Arno Peters’in "adil harita" olarak savunmasıyla ünlendi.',
+ sinu:'Eşalan; orta meridyen ve bütün paraleller gerçek uzunlukta. Kenarlarda şekiller kuvvetle eğrilir.',
+ moll:'Eşalan; dünya bir elipse sığar. Paraleller düz, meridyenler elips yayları. Gökbilimde gökyüzü haritaları (örneğin kozmik mikrodalga arka plan) için standarttır.',
+ robin:'Uzlaşma: ne alanı ne açıları tam korur, ama ikisini de makul tutar. Formül değil, Arthur Robinson’un 5° aralıklı tablosu kullanılır. National Geographic 1988–1998.',
+ eqearth:'Eşalan; Robinson’a benzeyen ama alanları tam koruyan, 2018’de tasarlanmış bir projeksiyon. Kutuplar düz çizgidir.',
+ wintri:'Uzlaşma: eşdikdörtgen ile Aitoff projeksiyonunun ortalaması. Alan, açı ve uzaklık bozulmalarının toplamı en küçük olanlardan. National Geographic 1998’den beri.',
+ aeqd:'Merkezden her noktaya uzaklık ve yön doğru. Merkezin tam karşısındaki nokta (antipot) dış çemberin tamamına yayılır. BM bayrağındaki harita kuzey kutbu merkezlidir.',
+ laea:'Eşalan; bütün küre bir daireye sığar. Merkez çevresi iyi, karşı kenar çok bozuk. Avrupa’nın istatistik haritaları (ETRS89-LAEA) bu projeksiyonu kullanır.',
+ stere:'Konform: küredeki her daire haritada da dairedir. Kutup bölgelerinin haritalarında kullanılır. Merkezden uzaklaştıkça alan hızla büyür.',
+ gnom:'Bütün büyük çemberler düz çizgidir: iki nokta arasındaki en kısa yol cetvelle çizilir. Bedeli: yarım küreden azını gösterebilir, kenarlarda bozulma çok büyür.',
+ ortho:'Uzaydan bakılan küre: yalnızca bir yarım küre görünür. Kenarlara doğru her şey sıkışır. Bir projeksiyondan çok bir görünüş.'};
+const GROUPS=[['Silindirik',['merc','eqc','mill','cea','gall']],['Yalancı silindirik ve uzlaşma',['sinu','moll','robin','eqearth','wintri']],['Azimutal',['aeqd','laea','stere','gnom','ortho']]];
+// ---------- durum ----------
+const CI=iso=>COUNTRIES.findIndex(c=>c.iso===iso);
+const CITY={ist:['İstanbul',28.98,41.01],ny:['New York',-74.006,40.713],tok:['Tokyo',139.69,35.69],syd:['Sidney',151.21,-33.87],mek:['Mekke',39.83,21.42],lon:['Londra',-0.13,51.51]};
+const cit=k=>[CITY[k][1]*D2R,CITY[k][2]*D2R];
+let S={pre:'gro',pj:'merc',l0:0,p0:0,g0:0,gr:true,ti:false,rt:false,heat:'no',tool:'mov',sel:CI('GRL'),mv:null,A:cit('ist'),B:cit('ny'),An:'İstanbul',Bn:'New York'};
+const PRE={
+ gro:{n:'Grönland ve Afrika',s:{pj:'merc',l0:0,p0:0,g0:0,ti:false,rt:false,heat:'no',tool:'mov',sel:'GRL',mv:[-32,8]}},
+ rus:{n:'Rusya ekvatorda',s:{pj:'merc',l0:0,p0:0,g0:0,ti:false,rt:false,heat:'no',tool:'mov',sel:'RUS',mv:[-128,-4]}},
+ rota:{n:'İstanbul–New York uçuşu',s:{pj:'merc',l0:-25,p0:0,g0:0,ti:false,rt:true,heat:'no',tool:'rt',sel:'TUR',mv:null,A:'ist',B:'ny'}},
+ gnom:{n:'Gnomonik: en kısa yol düz',s:{pj:'gnom',l0:-25,p0:52,g0:0,ti:false,rt:true,heat:'no',tool:'rt',sel:'TUR',mv:null,A:'ist',B:'ny'}},
+ ist:{n:'İstanbul merkezli dünya',s:{pj:'aeqd',l0:28.98,p0:41.01,g0:0,ti:false,rt:true,heat:'no',tool:'rt',sel:'TUR',mv:null,A:'ist',B:'syd'}},
+ tis:{n:'Tissot daireleri: Mercator',s:{pj:'merc',l0:0,p0:0,g0:0,ti:true,rt:false,heat:'s',tool:'rot',sel:'TUR',mv:null}},
+ tm:{n:'Enine Mercator (UTM)',s:{pj:'merc',l0:27,p0:0,g0:90,ti:true,rt:false,heat:'no',tool:'rot',sel:'TUR',mv:null}},
+ ee:{n:'Eşit Dünya: alan doğru',s:{pj:'eqearth',l0:0,p0:0,g0:0,ti:true,rt:false,heat:'s',tool:'mov',sel:'GRL',mv:null}},
+ pol:{n:'Kutuptan bakış',s:{pj:'stere',l0:0,p0:90,g0:0,ti:false,rt:false,heat:'no',tool:'rot',sel:'TUR',mv:null}},
+ orth:{n:'Uzaydan Türkiye',s:{pj:'ortho',l0:35,p0:39,g0:0,ti:false,rt:false,heat:'no',tool:'rot',sel:'TUR',mv:null}}};
+let MASK=null,CEN=[],CELLS=new Map();
+const cen=i=>CEN[i]||(CEN[i]=centroid(COUNTRIES[i]));
+const cells=(i,n=1500)=>{const k=i+':'+n;if(!CELLS.has(k))CELLS.set(k,countryCells(MASK,i,n));return CELLS.get(k);};
+// ---------- görünüm ----------
+let V=null;
+function makeView(){const P=PJ[S.pj],R=makeRot(S.l0*D2R,S.p0*D2R,S.g0*D2R),g=S.g0*D2R,cg=Math.cos(g),sg=Math.sin(g);
+ const disp=(x,y)=>[x*cg+y*sg,-x*sg+y*cg],und=(X,Y)=>[X*cg-Y*sg,X*sg+Y*cg];
+ const OL=outline(P).map(q=>disp(q[0],q[1]));let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of OL){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);}
+ const el=$('main'),W=el.getBoundingClientRect().width;const m=14;let H=Math.round(Math.max(300,Math.min(680,innerHeight*0.82,(W-2*m)*(y1-y0)/(x1-x0)+2*m)));
+ if(Math.abs(el.getBoundingClientRect().height-H)>2)el.style.height=H+'px';
+ const sc=Math.min((W-2*m)/(x1-x0),(H-2*m)/(y1-y0)),cx=W/2-(x0+x1)/2*sc,cy=H/2+(y0+y1)/2*sc;
+ const s0=tissotF(P,0,0)?.s||1;
+ V={P,R,disp,und,sc,cx,cy,W,H,OL,s0,lm:P.latMax||Infinity,
+  fr(fl,fp){const q=P.f(fl,fp);if(!q)return null;const d=disp(q[0],q[1]);return[cx+d[0]*sc,cy-d[1]*sc];},
+  fwd(l,p){const f=R.f(l,p);const s=this.fr(f[0],f[1]);return s?[s[0],s[1],f[0],f[1]]:null;},
+  inv(sx,sy,gs){const u=und((sx-cx)/sc,(cy-sy)/sc);const f=P.inv(u[0],u[1],gs);if(!f||!isFinite(f[0])||Math.abs(f[1])>this.lm)return null;const q=R.inv(f[0],f[1]);return{l:q[0],p:q[1],fl:f[0],fp:f[1]};}};}
+// ---------- raster ----------
+const off=document.createElement('canvas');let rq=0,rKey='';
+function heatCol(v,kind){// v: log2 alan oranı ya da ω (derece)
+ const dk=dark();if(kind==='s'){const t=Math.max(-1,Math.min(1,v/3));const z=dk?[42,47,54]:[247,247,247],neg=dk?[90,160,230]:[33,102,172],pos=dk?[240,110,100]:[178,24,43];const e=t<0?neg:pos,a=Math.abs(t);return[z[0]+(e[0]-z[0])*a,z[1]+(e[1]-z[1])*a,z[2]+(e[2]-z[2])*a];}
+ const t=Math.max(0,Math.min(1,v/90)),z=dk?[30,33,40]:[252,246,238],e=dk?[190,150,255]:[84,39,143];return[z[0]+(e[0]-z[0])*t,z[1]+(e[1]-z[1])*t,z[2]+(e[2]-z[2])*t];}
+let mvF=null,mvI=null;
+function setMv(){if(S.mv){const c=cen(S.sel);mvF=rotBetween(c,S.mv);mvI=rotBetween(S.mv,c);}else mvF=mvI=null;}
+function raster(q){const w=Math.ceil(V.W/q),h=Math.ceil(V.H/q);off.width=w;off.height=h;const g=off.getContext('2d');const im=g.createImageData(w,h),D=im.data;
+ const sea=rgb.sea,land=rgb.land,sel=rgb.sel,mv=rgb.mv,ht=S.heat,sel1=S.sel+1,s0=V.s0;
+ for(let j=0;j<h;j++){let gs=null;const sy=(j+0.5)*q;for(let i=0;i<w;i++){const sx=(i+0.5)*q;const r=V.inv(sx,sy,gs);const o=4*(j*w+i);if(!r){gs=null;continue;}gs=[r.fl,r.fp];
+   const m=maskAt(MASK,r.l,r.p);let c=m?land:sea;let a=255;
+   if(ht!=='no'){const T=tissotF(V.P,r.fl,r.fp);if(T){const hc=heatCol(ht==='s'?Math.log2(T.s/s0):T.w/D2R,ht);c=m?[hc[0]*(0.35+0.65*land[0]/255),hc[1]*(0.35+0.65*land[1]/255),hc[2]*(0.35+0.65*land[2]/255)]:hc;}}
+   if(m===sel1&&sel1>0){c=mvI?[c[0]*0.55+sel[0]*0.45,c[1]*0.55+sel[1]*0.45,c[2]*0.55+sel[2]*0.45]:sel;}
+   if(mvI){const v=ll(mvI(vec(r.l,r.p)));if(maskAt(MASK,v[0],v[1])===sel1)c=mv;}
+   D[o]=c[0];D[o+1]=c[1];D[o+2]=c[2];D[o+3]=a;}}
+ g.putImageData(im,0,0);rq=q;}
+// ---------- vektör çizim ----------
+function path(g,pts,close){// pts: [λ,φ] coğrafi; kesiklerde kalem kaldırılır
+ let prev=null,first=true;const lim=0.35*Math.min(V.W,V.H);for(const p of pts){const s=V.fwd(p[0],p[1]);if(!s){prev=null;continue;}
+  if(prev&&(Math.abs(s[2]-prev[2])>1||Math.abs(s[3]-prev[3])>1||Math.hypot(s[0]-prev[0],s[1]-prev[1])>lim)){prev=null;}
+  if(prev)g.lineTo(s[0],s[1]);else g.moveTo(s[0],s[1]);prev=s;}}
+function ringPts(R,tf){const o=[];for(let i=0;i<R.length;i+=2)o.push(tf?ll(tf(vec(R[i],R[i+1]))):[R[i],R[i+1]]);if(o.length)o.push(o[0]);return o;}
+// Uzun kenarları küre üzerinde böl (projeksiyonda düzgün eğri)
+function dens(pts,maxd=0.04){const o=[];for(let i=0;i<pts.length;i++){if(i){const a=pts[i-1],b=pts[i],d=gcDist(a,b);if(d>maxd){const n=Math.ceil(d/maxd);const A=vec(...a),B=vec(...b);for(let k=1;k<n;k++){const t=k/n,sa=Math.sin((1-t)*d)/Math.sin(d),sb=Math.sin(t*d)/Math.sin(d);o.push(ll([sa*A[0]+sb*B[0],sa*A[1]+sb*B[1],sa*A[2]+sb*B[2]]));}}}o.push(pts[i]);}return o;}
+let COAST=null;
+function drawMain(){const c=$('cv'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);if(!V)return;
+ g.imageSmoothingEnabled=true;g.drawImage(off,0,0,off.width*rq,off.height*rq);
+ // graticule
+ if(S.gr){g.strokeStyle=col.gra;g.lineWidth=0.8;g.beginPath();for(let lo=-180;lo<180;lo+=15){const pts=[];for(let la=-90;la<=90;la+=2)pts.push([lo*D2R,la*D2R]);path(g,pts);}for(let la=-75;la<=75;la+=15){const pts=[];for(let lo=-180;lo<=180;lo+=2)pts.push([lo*D2R,la*D2R]);path(g,pts);}g.stroke();
+  g.strokeStyle=rgbA(col.gra,0.6);g.lineWidth=1.4;g.beginPath();const eq=[];for(let lo=-180;lo<=180;lo+=2)eq.push([lo*D2R,0]);path(g,eq);g.stroke();}
+ // kıyılar
+ g.strokeStyle=col.coast;g.lineWidth=0.6;g.beginPath();for(const C of COAST)path(g,C);g.stroke();
+ // seçili ülke
+ if(S.sel>=0){const C=COUNTRIES[S.sel];g.strokeStyle=col.sel;g.lineWidth=1.6;g.beginPath();for(const R of C.rings)path(g,dens(ringPts(R)));g.stroke();
+  if(mvF){g.strokeStyle=col.mv;g.lineWidth=2;g.beginPath();for(const R of C.rings)path(g,dens(ringPts(R,mvF)));g.stroke();}}
+ // Tissot
+ if(S.ti){const r=6*D2R;g.fillStyle=rgbA(col.tis,0.28);g.strokeStyle=col.tis;g.lineWidth=1;for(let la=-75;la<=75;la+=25)for(let lo=-180;lo<180;lo+=30){const c0=[lo*D2R,la*D2R],A=vec(...c0);const e=[-Math.sin(c0[0]),Math.cos(c0[0]),0],n=[-Math.sin(c0[1])*Math.cos(c0[0]),-Math.sin(c0[1])*Math.sin(c0[0]),Math.cos(c0[1])];
+   const pts=[];for(let k=0;k<=48;k++){const t=k/48*2*Math.PI,cs=Math.cos(r),sn=Math.sin(r);pts.push(ll([A[0]*cs+sn*(Math.cos(t)*e[0]+Math.sin(t)*n[0]),A[1]*cs+sn*(Math.cos(t)*e[1]+Math.sin(t)*n[1]),A[2]*cs+sn*(Math.cos(t)*e[2]+Math.sin(t)*n[2])]));}
+   const s=pts.map(p=>V.fwd(p[0],p[1]));if(s.some(v=>!v))continue;let bad=false;for(let k=1;k<s.length;k++)if(Math.abs(s[k][2]-s[k-1][2])>1)bad=true;if(bad)continue;g.beginPath();s.forEach((v,k)=>k?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]));g.closePath();g.fill();g.stroke();}}
+ // rota
+ if(S.rt){g.lineWidth=2.6;g.strokeStyle=col.rh;g.setLineDash([7,5]);g.beginPath();path(g,rhumbPath(S.A,S.B,400));g.stroke();g.setLineDash([]);g.strokeStyle=col.gc;g.beginPath();path(g,gcPath(S.A,S.B,400));g.stroke();
+  g.font='600 12px Inter,sans-serif';for(const[p,n]of[[S.A,S.An],[S.B,S.Bn]]){const s=V.fwd(p[0],p[1]);if(!s)continue;g.fillStyle=col.ink;g.beginPath();g.arc(s[0],s[1],6,0,7);g.fill();g.strokeStyle=col.bg;g.lineWidth=2;g.stroke();if(n){g.textAlign=s[0]>V.W-90?'right':'left';g.textBaseline='bottom';g.lineWidth=3;g.strokeStyle=rgbA(col.bg,0.85);const x=s[0]+(s[0]>V.W-90?-9:9);g.strokeText(n,x,s[1]-6);g.fillText(n,x,s[1]-6);}}}
+ // dış sınır
+ g.strokeStyle=col.mute;g.lineWidth=1.2;g.beginPath();V.OL.forEach((q,i)=>{const x=V.cx+q[0]*V.sc,y=V.cy-q[1]*V.sc;i?g.lineTo(x,y):g.moveTo(x,y);});g.closePath();g.stroke();
+ // fare
+ if(HOV){const s=V.fwd(HOV.l,HOV.p);if(s){g.strokeStyle=col.ink;g.lineWidth=1.2;g.beginPath();g.arc(s[0],s[1],4,0,7);g.stroke();}}}
+// ---------- okumalar ----------
+let HOV=null,B2=NaN;
+const dms=(v,p,n)=>{const d=v/D2R;return tr(Math.abs(d),1)+'° '+(d>=0?p:n);};
+function readouts(){const P=V.P,s0=V.s0,r=[];
+ $('b1').textContent=SH[S.pj];
+ if(S.sel>=0){const C=COUNTRIES[S.sel];const f=apparent(P,V.R,cells(S.sel),mvF)/s0;$('b2l').textContent=C.tr+(mvF?' (taşınan kopya)':'')+' haritada';$('b2').textContent='× '+sig(f,3);B2=mvF?apparent(P,V.R,cells(S.sel),null)/s0:NaN;}
+ else{$('b2l').textContent='Seçili ülke';$('b2').textContent='–';}
+ if(HOV){const T=tissotF(P,HOV.fl,HOV.fp);r.push(['İmleç',dms(HOV.p,'K','G')+' · '+dms(HOV.l,'D','B')]);const m=maskAt(MASK,HOV.l,HOV.p);r.push(['Ülke',m?COUNTRIES[m-1].tr:'deniz']);
+  if(T){const k0=Math.sqrt(s0);r.push(['Ölçek h · k (merkeze göre)',sig(T.h/k0,3)+' · '+sig(T.k/k0,3)]);r.push(['Alan çarpanı',sig(T.s/s0,3)]);r.push(['En büyük açı bozulması ω',tr(T.w/D2R,1)+'°']);}}
+ else r.push(['İmleç (haritada gezdir)','–'],['Alan çarpanı','–']);
+ if(S.sel>=0){const C=COUNTRIES[S.sel];const A=countryArea(C)*RE*RE;r.push(['Seçili: '+C.tr,km(A)+' km²']);if(isFinite(B2))r.push(['Kendi yerinde haritada','× '+sig(B2,3)]);}
+ if(S.rt){const d=gcDist(S.A,S.B)*RE,rh=rhumb(S.A,S.B);r.push(['Büyük çember (en kısa yol)',km(d)+' km'],['Sabit pusula rotası',km(rh.d*RE)+' km · '+tr(((rh.course/D2R)+360)%360,0)+'°'],['Kalkış yönü (büyük çember)',tr(((gcCourse(S.A,S.B)/D2R)+360)%360,0)+'° · fark %'+tr((rh.d*RE/d-1)*100,1)]);}
+ $('rg').innerHTML=r.map(q=>`<div><span>${q[0]}</span><strong>${q[1]}</strong></div>`).join('');
+ $('status').textContent=DESC[S.pj];}
+// ---------- grafikler ----------
+function drawC1(){const c=$('c1'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const l=40,r=W-10,t=36,b=H-26;const P=V.P,s0=V.s0,k0=Math.sqrt(s0);const pm=P.cmax!==undefined?Math.min(89,P.cmax/D2R-1):(P.latMax?85:89);
+ const X=v=>l+(v+90)/180*(r-l),Y=v=>b-(Math.log2(Math.max(1/16,Math.min(16,v)))+3)/6*(b-t);
+ axes(g,l,r,t,b,[-90,-60,-30,0,30,60,90].map(v=>[X(v),v+'°']),[1/8,1/4,1/2,1,2,4,8].map(v=>[Y(v),v<1?'1/'+(1/v):String(v)]),'merkezden kuzey–güney','ölçek (log)');
+ g.save();g.beginPath();g.rect(l,t,r-l,b-t);g.clip();g.strokeStyle=col.ink;g.setLineDash([3,4]);g.beginPath();g.moveTo(l,Y(1));g.lineTo(r,Y(1));g.stroke();g.setLineDash([]);
+ const S3=[['h',col.acc,[]],['k',col.rh,[6,4]],['s',col.sel,[]]];for(const[k,cc,da]of S3){g.strokeStyle=cc;g.lineWidth=2.2;g.setLineDash(da);g.beginPath();let st=0;for(let i=0;i<=360;i++){const la=-pm+2*pm*i/360;const T=tissotF(P,0,la*D2R);if(!T){st=0;continue;}const v=k==='s'?T.s/s0:T[k]/k0;if(st++)g.lineTo(X(la),Y(v));else g.moveTo(X(la),Y(v));}g.stroke();}g.setLineDash([]);g.restore();
+ g.font='600 11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';let lx=l-30;for(const[s,cc]of[['h: kuzey–güney',col.acc],['k: doğu–batı',col.rh],['s: alan',col.sel]]){g.fillStyle=cc;g.fillText(s,lx,2);lx+=g.measureText(s).width+12;}}
+let GG=null,C2=null;
+async function makeGG(){const o={};for(const P of PROJ){o[P.id]=ggIndex(P,90);await tick();}GG=o;drawC2();}
+function drawC2(){const c=$('c2'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const l=40,r=W-10,t=36,b=H-26;if(!GG){g.fillStyle=col.mute;g.font='12px Inter,sans-serif';g.fillText('hesaplanıyor…',l,t+20);return;}
+ const xm=1.2,ym=1.5,X=v=>l+v/xm*(r-l),Y=v=>b-v/ym*(b-t);axes(g,l,r,t,b,ticks(0,xm,4).map(v=>[X(v),tr(v,1)]),ticks(0,ym,3).map(v=>[Y(v),tr(v,1)]),'alan bozulması A','açı bozulması I');
+ const pts=PROJ.map(P=>({id:P.id,x:X(Math.min(xm,GG[P.id].A)),y:Y(Math.min(ym,GG[P.id].I)),part:GG[P.id].kap<0.98}));C2=pts;
+ const lab=pts.slice().sort((a,b)=>a.y-b.y);g.font='11px Inter,sans-serif';const used=[];
+ for(const p of lab){const cur=p.id===S.pj;g.beginPath();g.arc(p.x,p.y,cur?6:4,0,7);if(p.part){g.strokeStyle=cur?col.acc:col.mute;g.lineWidth=1.5;g.stroke();}else{g.fillStyle=cur?col.acc:col.mute;g.fill();}
+  let ly=p.y,lx=p.x+8,al='left';const w=g.measureText(SH[p.id]).width;if(lx+w>r||p.id==='stere'){lx=p.x-8;al='right';}
+  const free=y=>y>t-6&&y<b+2&&!used.find(u=>Math.abs(u.y-y)<12&&!(lx+(al==='left'?w:0)<u.x0||lx-(al==='right'?w:0)>u.x1));for(const dy of[0,-12,12,-24,24,-36,36]){if(free(p.y+dy)){ly=p.y+dy;break;}}
+  used.push({y:ly,x0:lx-(al==='right'?w:0),x1:lx+(al==='left'?w:0)});if(Math.abs(ly-p.y)>1){g.strokeStyle=col.rule;g.lineWidth=1;g.beginPath();g.moveTo(p.x+(al==='left'?4:-4),p.y);g.lineTo(lx-(al==='left'?2:-2),ly);g.stroke();}g.fillStyle=cur?col.ink:col.mute;g.font=(cur?'600 ':'')+'11px Inter,sans-serif';g.textAlign=al;g.textBaseline='middle';g.fillText(SH[p.id],lx,ly);}
+ g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='top';g.font='11px Inter,sans-serif';g.fillText('● bütün küre   ○ yalnız gösterilen bölge',r,2);}
+let C3=null;
+function drawC3(){const c=$('c3'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const l=40,r=W-10,t=36,b=H-26;
+ if(S.sel<0){g.fillStyle=col.mute;g.font='12px Inter,sans-serif';g.fillText('Haritada bir ülke seç.',l,t+20);return;}
+ if(!C3||C3.key!==key3()){const cs=cells(S.sel,400),c0=cen(S.sel),lon=(S.mv||c0)[0];const P=V.P,mer=PJ.merc,R0=makeRot(0,0,0);const o=[];
+  for(let la=-80;la<=80;la+=4){const mv=rotBetween(c0,[lon,la*D2R]);o.push([la,apparent(P,V.R,cs,mv)/V.s0,apparent(mer,R0,cs,mv)]);}C3={key:key3(),o};}
+ const ym=64,X=v=>l+(v+90)/180*(r-l),Y=v=>b-(Math.log2(Math.max(1/4,Math.min(ym,v)))+2)/(Math.log2(ym)+2)*(b-t);
+ axes(g,l,r,t,b,[-90,-60,-30,0,30,60,90].map(v=>[X(v),v+'°']),[0.25,1,4,16,64].map(v=>[Y(v),v<1?'1/4':String(v)]),'ülkenin merkezinin enlemi','haritada görünen kat');
+ g.save();g.beginPath();g.rect(l,t,r-l,b-t);g.clip();for(const[k,cc,da]of[[2,col.mute,[6,4]],[1,col.acc,[]]]){g.strokeStyle=cc;g.lineWidth=2.2;g.setLineDash(da);g.beginPath();let st=0;for(const q of C3.o){if(!isFinite(q[k])){st=0;continue;}if(st++)g.lineTo(X(q[0]),Y(q[k]));else g.moveTo(X(q[0]),Y(q[k]));}g.stroke();}g.setLineDash([]);
+ const la=(S.mv||cen(S.sel))[1]/D2R;const q=C3.o.reduce((a,b)=>Math.abs(b[0]-la)<Math.abs(a[0]-la)?b:a);if(isFinite(q[1])){g.fillStyle=col.mv;g.beginPath();g.arc(X(la),Y(q[1]),5,0,7);g.fill();}g.restore();
+ g.font='600 11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillStyle=col.acc;g.fillText('— '+SH[S.pj],l-30,2);g.fillStyle=col.mute;g.fillText('- - Mercator',l-30+g.measureText('— '+SH[S.pj]).width+12,2);
+ g.fillStyle=col.ink;g.textAlign='right';g.fillText(COUNTRIES[S.sel].tr,r,2);}
+const key3=()=>[S.sel,S.pj,S.l0,S.p0,S.g0,S.mv?S.mv[0].toFixed(3):'-'].join('|');
+// tablo
+const TB=['RUS','CAN','USA','CHN','BRA','AUS','IND','GRL','COD','TUR','ATA'];let TBL=null;
+function table(){const P=V.P,s0=V.s0,tA=countryArea(COUNTRIES[CI('TUR')]);const rows=[];
+ for(const iso of TB){const i=CI(iso),C=COUNTRIES[i],A=countryArea(C);rows.push([C.tr,A,A/tA,apparent(P,V.R,cells(i,600))/s0]);}
+ let aA=0,aS=0;COUNTRIES.forEach((C,i)=>{if(C.kit!==0)return;const A=countryArea(C);aA+=A;aS+=A*apparent(P,V.R,cells(i,200))/s0;});rows.splice(1,0,['Afrika (kıta)',aA,aA/tA,aS/aA]);
+ TBL=rows;$('tbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td class="n">${km(r[1]*RE*RE)}</td><td class="n">${sig(r[2],3)}</td><td class="n">${sig(r[3],3)}</td></tr>`).join('');
+ $('tnote').textContent=`${SH[S.pj]} haritası, merkez ${dms(S.p0*D2R,'K','G')}, ${dms(S.l0*D2R,'D','B')}. Görünen kat = ülkenin içindeki alan çarpanlarının alan ağırlıklı ortalaması.`;}
+// ---------- çizim döngüsü ----------
+let need={r:0,v:0,c:0},quick=false,qT=null;
+function req(r){if(r)need.r=1;need.v=1;if(!rafOn){rafOn=true;requestAnimationFrame(frame);}}
+let rafOn=false;
+function frame(){rafOn=false;if(need.r){makeView();raster(quick?3:1);need.r=0;need.c=1;}if(need.v){drawMain();readouts();need.v=0;}
+ if(need.c&&!quick){need.c=0;clearTimeout(cT);cT=setTimeout(()=>{drawC1();drawC2();drawC3();table();},60);}}
+let cT=null;
+function interacting(){quick=true;clearTimeout(qT);qT=setTimeout(()=>{quick=false;req(true);},180);}
+function full(){need.c=1;req(true);}
+// ---------- kontroller ----------
+const SPEC=[['l0','Merkez boylamı λ₀',-180,180,0.5,v=>tr(v,1)+'°'],['p0','Merkez enlemi φ₀',-90,90,0.5,v=>tr(v,1)+'°'],['g0','Eksen açısı γ',-180,180,1,v=>tr(v,0)+'°']];
+function buildPars(){$('pars').innerHTML=SPEC.map(q=>`<label>${q[1]}<output id="o_${q[0]}"></output><input type="range" id="s_${q[0]}" min="${q[2]}" max="${q[3]}" step="${q[4]}"></label>`).join('');
+ for(const q of SPEC){const el=$('s_'+q[0]);el.oninput=()=>{S[q[0]]=+el.value;S.pre='';syncPars();interacting();req(true);};}syncPars();}
+function syncPars(){for(const q of SPEC){const el=$('s_'+q[0]);if(document.activeElement!==el)el.value=S[q[0]];$('o_'+q[0]).textContent=q[5](S[q[0]]);}
+ $('tGr').checked=S.gr;$('tTi').checked=S.ti;$('tRt').checked=S.rt;
+ for(const b of $('pre').children)b.setAttribute('aria-pressed',b.dataset.k===S.pre);for(const b of $('proj').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.k===S.pj);
+ for(const b of $('tool').children)b.setAttribute('aria-pressed',b.dataset.k===S.tool);for(const b of $('heat').children)b.setAttribute('aria-pressed',b.dataset.k===S.heat);
+ leg();}
+function leg(){const it=[[col.sea,'deniz'],[col.land,'kara'],[col.sel,'seçili ülke']];if(S.mv)it.push([col.mv,'taşınan kopya']);
+ let h=it.map(q=>`<span><i style="background:${q[0]};border:1px solid ${col.rule}"></i>${q[1]}</span>`).join('');
+ if(S.rt)h+=`<span><i class="ln" style="background:${col.gc}"></i>büyük çember</span><span><i class="ln" style="background:repeating-linear-gradient(90deg,${col.rh} 0 6px,transparent 6px 10px)"></i>sabit pusula rotası</span>`;
+ if(S.ti)h+=`<span><i style="background:${rgbA(col.tis,0.35)};border:1px solid ${col.tis}"></i>Tissot dairesi (6° yarıçap)</span>`;
+ if(S.heat==='s'){const a=heatCol(-3,'s'),z=heatCol(0,'s'),b=heatCol(3,'s');h+=`<span><i class="ln" style="width:60px;height:8px;background:linear-gradient(90deg,rgb(${a}),rgb(${z}),rgb(${b}))"></i>alan: 1/8 · 1 · 8 kat</span>`;}
+ if(S.heat==='w'){const a=heatCol(0,'w'),b=heatCol(90,'w');h+=`<span><i class="ln" style="width:60px;height:8px;background:linear-gradient(90deg,rgb(${a}),rgb(${b}))"></i>açı bozulması: 0° · 90°</span>`;}
+ $('leg').innerHTML=h;}
+function loadPreset(k){const q=PRE[k].s;Object.assign(S,{pre:k,pj:q.pj,l0:q.l0,p0:q.p0,g0:q.g0,ti:q.ti,rt:q.rt,heat:q.heat,tool:q.tool,sel:CI(q.sel)});S.mv=q.mv?[q.mv[0]*D2R,q.mv[1]*D2R]:null;
+ if(q.A){S.A=cit(q.A);S.B=cit(q.B);S.An=CITY[q.A][0];S.Bn=CITY[q.B][0];}setMv();C3=null;syncPars();full();}
+$('pre').innerHTML=Object.keys(PRE).map(k=>`<button data-k="${k}">${PRE[k].n}</button>`).join('');
+$('pre').onclick=e=>{const b=e.target.closest('button');if(b)loadPreset(b.dataset.k);};
+$('proj').innerHTML=GROUPS.map(([n,ids])=>`<div><p class="sub" style="margin:0 0 4px">${n}</p><div class="chips">${ids.map(id=>`<button data-k="${id}">${SH[id]}</button>`).join('')}</div></div>`).join('');
+function setProj(id){if(PJ[S.pj].cmax!==undefined&&PJ[id].cmax===undefined){S.p0=0;S.g0=0;}S.pj=id;S.pre='';C3=null;syncPars();full();}
+$('proj').onclick=e=>{const b=e.target.closest('button');if(b)setProj(b.dataset.k);};
+$('tool').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.tool=b.dataset.k;if(S.tool==='rt'&&!S.rt){S.rt=true;}syncPars();req(false);};
+$('heat').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.heat=b.dataset.k;syncPars();req(true);};
+$('tGr').onchange=()=>{S.gr=$('tGr').checked;req(false);};$('tTi').onchange=()=>{S.ti=$('tTi').checked;syncPars();req(false);};$('tRt').onchange=()=>{S.rt=$('tRt').checked;syncPars();req(false);};
+// ---------- fare ----------
+const cv=$('cv');let drag=null;
+const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];};
+cv.addEventListener('pointerdown',e=>{const[x,y]=pos(e);const g=V.inv(x,y);drag={x,y,moved:false,l0:S.l0,p0:S.p0,kind:'rot'};
+ if(S.tool==='rt'&&S.rt){let best=null,bd=22;for(const k of['A','B']){const s=V.fwd(...S[k]);if(s){const d=Math.hypot(s[0]-x,s[1]-y);if(d<bd){bd=d;best=k;}}}if(best)drag.kind='rt'+best;else if(g){/* en yakın uç tıklanan yere */const k=gcDist(S.A,[g.l,g.p])<gcDist(S.B,[g.l,g.p])?'A':'B';drag.kind='rt'+k;S[k]=[g.l,g.p];S[k+'n']='';req(false);}}
+ else if(S.tool==='mov'&&g){let ci=-1;if(mvI){const v=ll(mvI(vec(g.l,g.p)));if(maskAt(MASK,v[0],v[1])===S.sel+1)ci=S.sel;}if(ci<0){const m=maskAt(MASK,g.l,g.p);if(m){ci=m-1;if(ci!==S.sel){S.sel=ci;S.mv=null;}}}
+  if(ci>=0){drag.kind='mov';drag.g0=[g.l,g.p];drag.to0=S.mv||cen(ci);}}
+ cv.setPointerCapture(e.pointerId);cv.classList.add('drag');});
+cv.addEventListener('pointermove',e=>{const[x,y]=pos(e);
+ if(!drag){const g=V&&V.inv(x,y);HOV=g;req(false);return;}
+ if(Math.hypot(x-drag.x,y-drag.y)>3)drag.moved=true;if(!drag.moved)return;e.preventDefault();
+ if(drag.kind==='rot'){const k=1/V.sc/D2R;S.l0=((drag.l0-(x-drag.x)*k+540)%360)-180;S.p0=Math.max(-90,Math.min(90,drag.p0+(y-drag.y)*k));S.pre='';syncPars();interacting();req(true);}
+ else if(drag.kind==='mov'){const g=V.inv(x,y);if(!g)return;S.mv=ll(rotBetween(drag.g0,[g.l,g.p])(vec(...drag.to0)));setMv();S.pre='';interacting();req(true);}
+ else{const g=V.inv(x,y);if(!g)return;const k=drag.kind[2];S[k]=[g.l,g.p];S[k+'n']='';S.pre='';req(false);}});
+const up=e=>{if(!drag)return;const d=drag;drag=null;cv.classList.remove('drag');
+ if(!d.moved&&d.kind!=='rtA'&&d.kind!=='rtB'){const g=V.inv(d.x,d.y);if(g){let m=maskAt(MASK,g.l,g.p);if(mvI){const v=ll(mvI(vec(g.l,g.p)));if(maskAt(MASK,v[0],v[1])===S.sel+1)m=S.sel+1;}if(m&&m-1!==S.sel){S.sel=m-1;S.mv=null;setMv();}C3=null;full();}}
+ else if(d.moved){need.c=1;quick=false;req(true);}else req(false);};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerleave',()=>{if(!drag){HOV=null;req(false);}});
+cv.addEventListener('keydown',e=>{const st=e.shiftKey?10:2;if(e.key==='ArrowLeft')S.l0-=st;else if(e.key==='ArrowRight')S.l0+=st;else if(e.key==='ArrowUp')S.p0=Math.min(90,S.p0+st);else if(e.key==='ArrowDown')S.p0=Math.max(-90,S.p0-st);else return;e.preventDefault();S.l0=((S.l0+540)%360)-180;S.pre='';syncPars();full();});
+$('c2').addEventListener('pointerdown',e=>{if(!C2)return;const r=$('c2').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=null,bd=20;for(const p of C2){const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;b=p;}}if(b)setProj(b.id);});
+// ---------- dışa aktarma ----------
+function csv(){let s=`# Bilim Lab 32 · Harita projeksiyonları; ${SH[S.pj]}, merkez ${tr(S.p0,2)}° ${tr(S.l0,2)}°, eksen ${S.g0}°\n# Goldberg–Gott ölçütleri (I: açı, A: alan; küre üzerinde)\nprojeksiyon,I,A,ortalama_omega_derece,kapsama\n`;
+ if(GG)for(const P of PROJ){const q=GG[P.id];s+=`${SH[P.id]},${q.I.toFixed(4)},${q.A.toFixed(4)},${q.w.toFixed(2)},${q.kap.toFixed(3)}\n`;}
+ s+='\n# Gerçek boyutlar (seçili harita)\nulke,alan_km2,haritada_gorunen_kat\n';if(TBL)for(const r of TBL)s+=`${r[0]},${Math.round(r[1]*RE*RE)},${r[3].toFixed(4)}\n`;
+ if(S.rt){const rh=rhumb(S.A,S.B);s+=`\n# Rota\nbuyuk_cember_km,${(gcDist(S.A,S.B)*RE).toFixed(2)}\nloksodrom_km,${(rh.d*RE).toFixed(2)}\n`;}return s;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>save('harita-projeksiyonlari.csv',csv(),$('csvBtn'));$('pngBtn').onclick=()=>cv.toBlob(b=>b&&save('harita-'+S.pj+'.png',b,$('pngBtn')),'image/png');
+// ---------- doğrulama ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';};
+// ---------- başlangıç ----------
+function redrawAll(){colors();syncPars();full();}
+let lastW=0;const ro=new ResizeObserver(()=>{const w=$('main').getBoundingClientRect().width;if(Math.abs(w-lastW)>1){lastW=w;full();}else{drawC1();drawC2();drawC3();}});for(const id of['main','f1','f2','f3'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){colors();MASK=buildMask();COAST=COUNTRIES.flatMap(C=>C.rings.map(R=>ringPts(R)));buildPars();
+ const s0=d&&d.S;if(s0&&PJ[s0.pj]){Object.assign(S,s0);setMv();syncPars();full();}else loadPreset('gro');
+ setTimeout(makeGG,200);}
+hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

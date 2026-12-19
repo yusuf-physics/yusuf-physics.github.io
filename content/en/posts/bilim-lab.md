@@ -64,6 +64,7 @@ category: "App"
 | 29 | Climate | [Ice ages](/en/posts/bilim-lab-29-buzul-caglari/) |
 | 30 | Biology | [The neuron](/en/posts/bilim-lab-30-sinir-hucresi/) |
 | 31 | Physics | [Friedmann universe simulator](/en/posts/bilim-lab-31-friedmann-evren/) |
+| 32 | Geography | [Map projections](/en/posts/bilim-lab-32-harita-projeksiyonlari/) |
 
 ### Before Bilim Lab
 
