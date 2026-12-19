@@ -27,7 +27,7 @@ const T=[
 [26, "Oşinografi", "Okyanus akıntıları ve gelgitler", "https://claude.ai/artifact/17ZLF8AHSdi9Gs7hX2Emcb"],
 [27, "Kimya", "Elektrokimya", "https://claude.ai/artifact/LtNZYhJPy4zLKbTJRFxcXX"],
 [28, "Matematik", "Diferansiyel denklemler ve faz uzayı", "https://claude.ai/artifact/7mBwQqUPBZk8LRcXwz3H8Q"],
-[29, "Jeoloji", "Buzul çağları", null],
+[29, "Jeoloji", "Buzul çağları", "https://claude.ai/artifact/2pH9vmatMYj1iddmczQdum"],
 [30, "Biyoloji", "Sinir hücresi", null],
 [31, "Fizik", "Friedmann evren simülatörü", null],
 [32, "Coğrafya", "Harita projeksiyonları", null],

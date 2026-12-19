@@ -61,6 +61,7 @@ category: "App"
 | 26 | Oceanography | [Ocean currents and tides](/en/posts/bilim-lab-26-okyanus-akintilari/) |
 | 27 | Chemistry | [Electrochemistry](/en/posts/bilim-lab-27-elektrokimya/) |
 | 28 | Mathematics | [Differential equations and phase space](/en/posts/bilim-lab-28-faz-uzayi/) |
+| 29 | Climate | [Ice ages](/en/posts/bilim-lab-29-buzul-caglari/) |
 
 ### Before Bilim Lab
 

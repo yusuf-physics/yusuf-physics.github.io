@@ -61,6 +61,7 @@ category: "Uygulama"
 | 26 | Oşinografi | [Okyanus akıntıları ve gelgitler](/posts/bilim-lab-26-okyanus-akintilari/) |
 | 27 | Kimya | [Elektrokimya](/posts/bilim-lab-27-elektrokimya/) |
 | 28 | Matematik | [Diferansiyel denklemler ve faz uzayı](/posts/bilim-lab-28-faz-uzayi/) |
+| 29 | İklim | [Buzul çağları](/posts/bilim-lab-29-buzul-caglari/) |
 
 ### Bilim Lab'den önce
 

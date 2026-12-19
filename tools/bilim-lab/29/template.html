@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 29 · İklim · Buzul çağları</title>
+<meta name="claude:search" content="Etkileşimli buzul çağları ve Milankovitch döngüleri simülasyonu: La2004 yörünge çözümüyle eksantrisite (405 ve 100 bin yıl), eğiklik (41 bin yıl) ve presesyon (19–23 bin yıl); enlem ve mevsime göre günlük güneşlenme, 65°K yaz güneşi, kalorik yaz ve yaz enerjisi; Imbrie buz hacmi modeli; LR04 deniz tabanı δ18O kaydı, EPICA Dome C buz çekirdeği sıcaklığı ve CO2, son buzul maksimumu, orta Pleistosen geçişi ve 100 bin yıl sorunu, periyodogram; Kuzey Amerika buz örtüsü kesiti ve deniz seviyesi; gelecekteki güneşlenme.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a climate desk with an orrery and a drill core
+   IDEA tiny wobbles of the orbit move sunlight between seasons and latitudes; ice sheets answer slowly and amplify, and the ice cores remember
+   PICTURE an orbit seen from above beside a cross-section of a growing ice sheet, a stacked timeline you scrub with a finger
+   COLOUR Bilim Lab climate blue for header and marks; sun gold, ice pale blue, warm red / cool blue for anomalies
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: plane two thirds with readouts and controls in a ruled side column; phone: title, plane, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#0a7ea4,#075a75);--acc:light-dark(#0a7ea4,#5cc3e6);--red:light-dark(#c1121f,#ff6b6b);
+--cA:light-dark(#c8661a,#f0a85a);--cC:light-dark(#0e7c66,#4fc7a8);--cD:light-dark(#2b5fa8,#7fb3ea);
+--t1:light-dark(#9a6b00,#e3bf4f);--t2:light-dark(#b02f86,#f08ad0);--ice:light-dark(#dbeaf5,#c9dcea);--iceE:light-dark(#7ea8c8,#9cc2de);--land:light-dark(#c9b48a,#6f6248);--sea:light-dark(#9cc6e4,#2c4d6b);--sun:light-dark(#e0a100,#f2c14e);
+--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:10px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:clamp(400px,66vh,620px);border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cv{touch-action:none!important;cursor:crosshair}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.leg i.ln{width:16px;height:3px;border-radius:0;vertical-align:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--rule)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.row>.sub{margin:10px 0 0;min-width:72px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+#hint{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px;align-content:start}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:24px;letter-spacing:-.01em;white-space:normal;line-height:1.15}
+#status{font:14px/1.5 Inter,sans-serif;color:var(--ink);margin:0;min-height:4.5em;background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 4px 4px 0}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:280px;border-top:1px solid var(--rule)}
+#tl{cursor:ew-resize;touch-action:pan-y}#fTL{height:470px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}#main{height:clamp(320px,46vh,430px)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.data{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+#fY{height:300px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#fP{height:300px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols,.data{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#main{height:560px}#fTL{height:520px}#fY,#fP{height:260px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,1fr)}.row>.sub{margin:4px 0 0}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 29 · İklim</p>
+<h1>Bilim Lab 29 · İklim · Buzul çağları</h1>
+<p class="lead">Dünya'nın yörüngesi on binlerce yılda yavaşça biçim değiştirir, ekseni salınır ve döner. Toplam güneş ışığı neredeyse aynı kalır ama mevsimlere ve enlemlere dağılımı değişir. Kuzeyde yazlar serinleyince kar erimez, buz örtüleri büyür. Milankovitch döngülerini gerçek yörünge çözümüyle hesapla, 2 milyon yıllık deniz tabanı ve buz çekirdeği kayıtlarıyla karşılaştır.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="fig" id="main">
+   <canvas id="cv" aria-label="Solda Dünya'nın Güneş çevresindeki yörüngesi yukarıdan, gündönümü ve ekinoks konumları, günberi; sağda Kuzey Amerika boyunca güneyden kuzeye kesit: buz örtüsü ve deniz seviyesi"></canvas>
+  </div>
+  <div class="bar">
+   <button class="pri" id="play">Oynat</button>
+   <button id="now">Bugüne git</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntüyü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <div class="fig" id="fTL"><canvas id="tl" tabindex="0" aria-label="Zaman çizgisi: eksantrisite, eğiklik, presesyon, güneşlenme, buz hacmi ve buz çekirdeği kayıtları; sürükleyerek ya da ok tuşlarıyla zamanı seç"></canvas></div>
+  <div class="row"><p class="sub">Aralık</p><div class="chips" id="win" role="group" aria-label="Zaman aralığı"></div></div>
+  <div class="row"><p class="sub">Zorlama</p><div class="chips" id="frc" role="group" aria-label="Buz modelini süren güneşlenme ölçüsü"></div></div>
+  <div class="row"><p class="sub">Hazır</p><div class="chips" id="pre" role="group" aria-label="Hazır anlar"></div></div>
+  <p id="hint">Zaman çizgisini sürükle ya da üzerine tıkla; ok tuşlarıyla bin yıl ilerle. Gelecek 100 bin yıl yalnızca yörünge hesabıdır.</p>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span>Zaman</span><strong id="v1">–</strong></div>
+   <div><span id="l2">65°K yaz güneşi</span><strong id="v2">–</strong></div>
+  </div>
+  <p id="status" aria-live="polite">–</p>
+  <div class="read">
+   <div><span>Eksantrisite e</span><strong id="v3">–</strong></div>
+   <div><span>Eğiklik ε</span><strong id="v4">–</strong></div>
+   <div><span>Günberi tarihi</span><strong id="v5">–</strong></div>
+   <div><span>Kuzey yazının uzunluğu</span><strong id="v6">–</strong></div>
+   <div><span>Deniz tabanı δ¹⁸O (LR04)</span><strong id="v7">–</strong></div>
+   <div><span>Kaba deniz seviyesi</span><strong id="v8">–</strong></div>
+   <div><span>Antarktika ΔT (EPICA)</span><strong id="v9">–</strong></div>
+   <div><span>CO₂</span><strong id="v10">–</strong></div>
+  </div>
+  <div class="ctl">
+   <label>Hız (saniyede bin yıl)<output id="oSp"></output><input type="range" id="sSp" min="0" max="2.3" step="0.01"></label>
+   <label>Imbrie modeli: Tm (bin yıl)<output id="oTm"></output><input type="range" id="sTm" min="5" max="40" step="0.5"></label>
+   <label>b: büyüme ile erime farkı<output id="oB"></output><input type="range" id="sB" min="0" max="0.9" step="0.01"></label>
+  </div>
+  <div class="tg">
+   <label><input type="checkbox" id="tE" checked> Yörüngede e'yi ×10 abart</label>
+   <label><input type="checkbox" id="tM"> Buz örtüsünü modelden çiz</label>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub" id="hTitle">Güneşlenme farkı: seçili zaman eksi bugün (W/m²), enlem × mevsim</p><div class="fig" id="fH"><canvas id="cH"></canvas></div></div>
+ <div><p class="sub">65°K'de yıl boyunca günlük güneşlenme: seçili zaman ve bugün</p><div class="fig" id="fQ"><canvas id="cQ"></canvas></div></div>
+ <div><p class="sub">Hangi döngü ne kadar güçlü? Periyodogram <span id="spName"></span></p><div class="fig" id="fS"><canvas id="cS"></canvas></div><div class="chips" id="spc" role="group" aria-label="Spektrumu çizilecek seri" style="margin-top:8px"></div></div>
+</div></section>
+
+<section class="band" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: gökyüzündeki saat</h2>
+  <p>Son 2,6 milyon yılda (Kuvaterner) Kuzey Amerika ve Avrupa'yı kilometrelerce kalınlıkta buz örtüleri defalarca kapladı ve geri çekildi. Son buzul maksimumunda, yaklaşık 21 bin yıl önce, deniz seviyesi bugünkünden 120 m'den fazla aşağıdaydı; Antarktika bugünden 9–10 °C soğuktu, atmosferde 180–190 ppm CO₂ vardı (sanayi öncesi 280 ppm).</p>
+  <h3>Üç yörünge döngüsü</h3>
+  <ul>
+   <li><b>Eksantrisite</b> (e ≈ 0–0,06): yörüngenin ne kadar basık olduğu; başlıca 405 bin ve yaklaşık 100 bin yıllık döngüler. Bugün 0,0167 ve azalıyor.</li>
+   <li><b>Eğiklik</b> (ε ≈ 22,1°–24,5°): eksenin yörünge düzlemine eğimi; 41 bin yıllık döngü. Eğiklik büyüdükçe mevsimler sertleşir, kutuplar yıllık olarak daha çok ışık alır. Bugün 23,44° ve azalıyor.</li>
+   <li><b>Presesyon</b>: eksenin bir topaç gibi dönmesi ve yörüngenin kendi düzleminde dönmesiyle günberinin mevsimler arasında kayması; 19 ve 23 bin yıllık döngüler. Etkisi e·sin ϖ ile ölçeklenir: yörünge daireselken presesyonun önemi yoktur.</li>
+  </ul>
+  <h3>Güneşlenme</h3>
+  <p>Bir enlemde günlük ortalama güneşlenme, Güneş'in gök boylamı λ, Güneş'e uzaklık ve gün uzunluğundan hesaplanır:</p>
+  <div class="eq">Q = (S₀/π)(a/r)² [h₀ sin φ sin δ + cos φ cos δ sin h₀]<br>sin δ = sin ε sin λ,   cos h₀ = −tan φ tan δ</div>
+  <div class="eq">a/r = (1 + e cos(λ − ϖ − 180°)) / (1 − e²)</div>
+  <p>Yıllık küresel ortalama yalnızca S₀/(4√(1−e²))'dir: eğiklik ve presesyon toplamı değiştirmez, ışığı yeniden dağıtır. Eksantrisitenin toplama etkisi ise binde birden azdır. Buz çağlarını anlamanın anahtarı bu yeniden dağılımdır.</p>
+  <h3>Milankovitch'in fikri</h3>
+  <p>Sırp mühendis Milutin Milanković 1920–1941 arasında elle yaptığı hesaplarla şunu önerdi: buz örtüleri kışın soğuğuyla değil, yazın sıcağıyla yönetilir. Kuzeyde, kıtaların bulunduğu 65°K civarında yazlar serin geçerse kışın yağan kar erimeden kalır, yıldan yıla birikir ve beyaz yüzey daha çok ışık yansıtarak soğumayı güçlendirir. Hays, Imbrie ve Shackleton 1976'da deniz tabanı çekirdeklerinde 100, 41 ve 23 bin yıllık döngüleri bularak fikri doğruladı ("Variations in the Earth's Orbit: Pacemaker of the Ice Ages").</p>
+ </div>
+ <div>
+  <h3>Buz örtüsü yavaş büyür, hızlı erir</h3>
+  <p>Imbrie ve Imbrie (1980) bu asimetriyi tek bir denklemle yazdı: buz hacmi y, zorlama x'e (ters çevrilmiş yaz güneşlenmesi) bir zaman sabitiyle yaklaşır, ama büyürken yavaş, erirken hızlıdır:</p>
+  <div class="eq">dy/dt = (x − y)/τ<br>τ = Tm/(1 − b) büyürken,   τ = Tm/(1 + b) erirken</div>
+  <p>Tm = 17 bin yıl, b = 0,6 ile büyüme 42,5, erime 10,6 bin yıllık zaman sabitiyle olur. Model son birkaç yüz bin yılın presesyon ve eğiklik ritimlerini yakalar, ama gerçek kayıtta en güçlü olan 100 bin yıllık testere dişini üretemez.</p>
+  <h3>100 bin yıl sorunu</h3>
+  <p>Yaklaşık 1,2 milyon ile 0,8 milyon yıl önce arasında (orta Pleistosen geçişi) buzul döngüleri 41 bin yıldan yaklaşık 100 bin yıla uzadı ve büyüdü. Oysa eksantrisitenin güneşlenmeye doğrudan etkisi çok küçüktür ve yörüngede bu dönemde bir değişiklik yoktur. Bugün en çok kabul gören açıklamalara göre çok büyümüş buz örtüleri kararsızlaşır ve bir sonraki güçlü yaz güneşlenmesinde çöker; bu çöküşler iki ya da üç eğiklik döngüsünde bir gelir (Huybers ve Wunsch 2005). CO₂, okyanus dolaşımı, buzun altındaki kayaların aşınması gibi geri beslemeler hâlâ araştırılıyor.</p>
+  <h3>Kayıtlar</h3>
+  <p><b>Deniz tabanı δ¹⁸O:</b> okyanus suyu buharlaşırken hafif ¹⁶O daha kolay gider ve buz örtülerine kilitlenir; geriye kalan okyanus ve onun içinde kabuk yapan foraminiferler ağır ¹⁸O'ca zenginleşir. Yüksek δ¹⁸O, çok buz ve soğuk derin su demektir. <b>Buz çekirdekleri:</b> Antarktika'daki EPICA Dome C sondajı 800 bin yıl geriye uzanır; buzdaki döteryum oranı sıcaklığı, hava kabarcıkları geçmişin CO₂'ini verir.</p>
+  <h3>Türkiye'de buzul çağı izleri</h3>
+  <p>Son buzul döneminde Kaçkar, Aladağlar, Uludağ ve Erciyes gibi dağlarda vadi buzulları bugünkünden çok aşağılara indi; bıraktıkları morenler kozmojenik ³⁶Cl yöntemiyle tarihlendi (Akçar ve ark. 2007, Sarıkaya ve ark. 2009). Deniz seviyesi düşünce Karadeniz Akdeniz'den koptu ve bir göle dönüştü; Boğazlar kuru vadilerdi.</p>
+ </div>
+</div></section>
+
+<section class="band alt" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Yörünge:</b> Laskar ve ark. (2004) La2004 çözümünden eksantrisite, eğiklik ve günberi boylamı (hareketli ilkbahar noktasından); −2 milyon ile +100 bin yıl arası, bin yılda bir değer; aradaki zamanlar doğrusal ara değerlemeyle. Güneşlenme yukarıdaki formülle S₀ = 1361 W/m² (Kopp ve Lean 2011) alınarak hesaplanır. Mevsimler Güneş'in gerçek boylamıyla tanımlanır (λ = 0° ilkbahar ekinoksu, 90° yaz gündönümü); zaman ağırlıkları Kepler'in ikinci yasasından gelir.</p>
+   <p><b>Zorlamalar:</b> 65°K'de 21 Haziran günlük ortalaması; kalorik yaz yarısı (λ = 0–180° arası zaman ağırlıklı ortalama); yaz enerjisi (günlük ortalaması 275 W/m²'yi aşan günlerin toplam enerjisi, Huybers 2006). Imbrie modeli seçilen zorlamanın 0–800 bin yıl ortalaması ve standart sapmasıyla boyutsuzlaştırılmış tersine 0,1 bin yıl adımla Euler yöntemiyle çözülür ve −2 milyon yıldan başlatılır.</p>
+   <p><b>Buz örtüsü çizimi şematiktir:</b> deniz seviyesi LR04 δ¹⁸O değerinden doğrusal ölçekle (bugün 3,23 ‰ → 0 m, son buzul maksimumunun 5,0 ‰'i → −120 m) kabaca tahmin edilir; δ¹⁸O'nun bir kısmı derin su sıcaklığından geldiği için bu yalnızca bir göstergedir. Buz kesiti, taban kayma direnci 50 kPa olan plastik bir buz örtüsünün (Nye profili) yüksekliğidir.</p>
+  </div>
+  <div>
+   <p><b>Veri:</b> La2004 (IMCCE, vo.imcce.fr/insola); LR04 bentik δ¹⁸O yığını (Lisiecki ve Raymo 2005, Paleoceanography 20, PA1003); EPICA Dome C döteryum sıcaklığı (Jouzel ve ark. 2007, Science 317, 793), 1 bin yıllık ortalamalar, son 1000 yıla göre; Antarktika birleşik CO₂ (Bereiter ve ark. 2015, GRL 42, 542), 1 bin yıllık ortalamalar; Berger ve Loutre (1991) güneşlenme tablosu (NOAA Paleoclimatology, insol91.jun) yalnızca karşılaştırma için. Periyodogram, 1 bin yıl aralıklı seriye Hann penceresi uygulanarak hesaplanır.</p>
+   <p><b>Kaynaklar:</b> Milanković M. (1941) Kanon der Erdbestrahlung; Hays J.D., Imbrie J., Shackleton N.J. (1976) Science 194, 1121; Imbrie J. ve Imbrie J.Z. (1980) Science 207, 943; Berger A. (1978) J. Atmos. Sci. 35, 2362; Huybers P. ve Wunsch C. (2005) Nature 434, 491; Huybers P. (2006) Science 313, 508; Berger A. ve Loutre M.F. (2002) Science 297, 1287; Akçar N. ve ark. (2007) Quat. Res. 68, 445; Sarıkaya M.A. ve ark. (2009) Quat. Sci. Rev. 28, 2326.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin.</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+ <h3>Basitleştirmeler</h3>
+ <ul>
+  <li>Atmosfer, okyanus ve buz örtüsü fiziği yok: Imbrie modeli tek bir denklemdir ve CO₂ geri beslemesini içermez. Sayfa, iklimin yörüngeye verdiği yanıtı değil, yörüngenin güneşlenmeyi nasıl değiştirdiğini kesin olarak hesaplar.</li>
+  <li>Kayıtların yaş ölçekleri birbirinden bağımsız olarak kurulmuştur (LR04 kendi ölçeğini kısmen yörünge ayarıyla kurar); birkaç bin yıllık kaymalar olabilir.</li>
+  <li>Buz örtüsü ve deniz seviyesi çizimi şematiktir; gerçek Laurentide buz örtüsü birkaç kubbeden oluşan, tabanı yer yer kayan karmaşık bir yapıydı.</li>
+ </ul>
+</div></section>
+
+<section class="band" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. Bugün, 11 bin yıl önce ve 116 bin yıl önce 65°K'de 21 Haziran güneşi ne kadardı?</summary><p>Bugün 478 W/m². 11 bin yıl önce 527 W/m² ile son 30 bin yılın en yükseği: günberi o zaman Haziran sonuna (yılın 177. günü) denk geliyordu ve eğiklik 24,2°'ydi. Son buzul döneminin başladığı 116 bin yıl önce 439 W/m²'ye inmişti. Aradaki fark, bugünkü yaz güneşinin beşte biri kadar.</p></details>
+  <details><summary>2. Son buzul maksimumu (21 bin yıl önce) en düşük güneşlenme anında mı?</summary><p>Hayır. 21 bin yıl önce 65°K yaz güneşi 470 W/m² ile bugünküne yakındı. Buz örtüleri onlarca bin yıl boyunca büyüyerek en büyük hâllerine geç ulaşır: buz hacmi zorlamayı gecikmeyle izler. Bunu zaman çizgisinde güneşlenme ile LR04 eğrisini karşılaştırarak görebilirsin.</p></details>
+  <details><summary>3. Eğiklik son 2 milyon yılda hangi aralıkta değişti? Kutup bundan nasıl etkilenir?</summary><p>22,08° ile 24,45° arasında. Kutupta yıllık ortalama güneşlenme bu aralıkta 163'ten 179 W/m²'ye çıkar: %10 artış. Eğiklik en son 9 bin yıl önce 24,2° ile en büyüktü, 10–11 bin yıl sonra 22,6° ile en küçük olacak.</p></details>
+  <details><summary>4. Periyodogramda LR04'ün son 800 bin yılını, sonra 1,25–2 milyon yıl önceki bölümünü seç. Ne değişti?</summary><p>Baskın periyot 96 bin yıldan 41 bin yıla iner. Yörünge döngüleri bu iki dönemde aynıdır; değişen, iklim sisteminin yanıtıdır. Bu orta Pleistosen geçişidir ve nedeni hâlâ tartışılıyor.</p></details>
+  <details><summary>5. Önümüzdeki 100 bin yılda 65°K yaz güneşi ne kadar düşecek?</summary><p>Eksantrisite 0,0167'den 50 bin yıl sonra 0,0105'e iner, bu yüzden presesyonun etkisi zayıflar. En düşük değer 54 bin yıl sonra 469 W/m²'dir; son buzul dönemini başlatan 439 W/m²'den çok yüksektir. Bu yüzden Berger ve Loutre (2002), insan kaynaklı CO₂ olmasa bile bu buzullar arası dönemin olağanüstü uzun süreceğini hesapladı.</p></details>
+ </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/4H1t5CmFafpLSoT9uwhGsi"><b>Bilim Lab 20 · Sera etkisi ve Dünya'nın enerji dengesi</b><small>Buz-albedo geri beslemesi ve CO₂: yörüngenin küçük itişini büyüten mekanizmalar.</small></a>
+  <a href="https://claude.ai/artifact/AquMcJq95pwU4fSxrBy9ZX"><b>Bilim Lab 06 · Atmosfer dolaşımı</b><small>Enlemler arasındaki güneşlenme farkı rüzgâr kuşaklarını sürer.</small></a>
+  <a href="https://claude.ai/artifact/V6q3KqTPFaACUXasR54z7G"><b>Bilim Lab 04 · Fourier serileri</b><small>Periyodogram: bir kaydı döngülerine ayırmak.</small></a>
+  <a href="https://claude.ai/artifact/17ZLF8AHSdi9Gs7hX2Emcb"><b>Bilim Lab 26 · Okyanus akıntıları ve gelgitler</b><small>Termohalin dolaşım ve buzul çağlarındaki değişimleri.</small></a>
+  <span class="soon"><b>Buzul akışı ve buzulların çekilmesi</b><small>Bilim Lab 79 · bir vadi buzulunun kendi ağırlığıyla akması, yakında</small></span>
+  <span class="soon"><b>Ay evreleri, tutulmalar ve mevsimler</b><small>Bilim Lab 42 · eksen eğikliği ve mevsimlerin geometrisi, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 29 / İklim. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const STATIC=__STATIC__;
+const tr=(v,d)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const sig=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const nf=v=>(v<0?'−':'')+String(Math.round(Math.abs(v))).replace(/\B(?=(\d{3})+$)/g,'.');
+const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+let col={},dl=null;
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','panel','cA','cC','cD','red','t1','t2','ice','iceE','land','sea','sun'])col[k]=rs('--'+k);el.remove();}
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return{g,W:r.width,H:r.height};}
+const rgbA=(c,a)=>c.replace(/^rgb\(([^)]+)\)$/,'rgba($1,'+a+')');
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9*s;v+=s)o.push(Math.abs(v)<1e-12*s?0:v);return o;}
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}
+ g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='bottom';g.fillText(yl,l+4,t-2);}
+const ageStr=t=>{const a=Math.round(-t*10)/10;if(Math.abs(a)<0.05)return'bugün';if(a>0)return a>=1000?tr(a/1000,a%10?3:2)+' milyon yıl önce':tr(a,a%1?1:0)+' bin yıl önce';return tr(-a,(-a)%1?1:0)+' bin yıl sonra';};
+// ---------- durum ----------
+const WIN={w150:{n:'Son 150 bin yıl',a:-150,b:0},w800:{n:'Son 800 bin yıl',a:-800,b:0},w2m:{n:'Son 2 milyon yıl',a:-2000,b:0},fut:{n:'Geçmiş 100 + gelecek 100 bin yıl',a:-100,b:100}};
+const PRE={lgm:{n:'Son buzul maksimumu',t:-21,w:'w150'},inc:{n:'Son buzul çağının başlangıcı',t:-116,w:'w150'},eem:{n:'Eemiyen sıcak dönemi',t:-127,w:'w150'},holo:{n:'Holosen yaz güneşi zirvesi',t:-11,w:'w150'},m11:{n:'MIS 11: uzun buzullar arası',t:-410,w:'w800'},w41:{n:'41 bin yıllık dünya',t:-1500,w:'w2m'},fut:{n:'50 bin yıl sonra',t:50,w:'fut'}};
+const SPC={l8:{n:'LR04 son 800 bin',f:()=>series(t=>recAt('lr04',t),-800,0)},l2:{n:'LR04 1,25–2 milyon',f:()=>series(t=>recAt('lr04',t),-2000,-1250)},edc:{n:'EPICA ΔT',f:()=>series(t=>recAt('edc',t+0.5),-800,-1)},mdl:{n:'Imbrie modeli',f:()=>series(t=>mAt(t),-800,0)},frc:{n:'Zorlama',f:()=>series(t=>at(forcing(S.f),t),-800,0)}};
+let S={t:-21,win:'w150',f:'jun',Tm:17,b:0.6,sp:1,ex:true,mIce:false,run:false,spc:'l8'};
+let MODEL=null,MIDX=null,MAPF=null;
+function runModel(){MODEL=imbrie({f:S.f,Tm:S.Tm,b:S.b,t0:-2000,t1:TMAX});MIDX=new Float64Array(TMAX-TMIN+1);for(const[t,y]of MODEL)MIDX[t-TMIN]=y;
+ // model → deniz seviyesi kesri için 0–800 bin yıl regresyonu
+ const xs=series(t=>mAt(t),-800,0),ys=series(t=>slFrac(recAt('lr04',t)),-800,0);const A=stats(xs),B=stats(ys);let c=0;for(let i=0;i<xs.length;i++)c+=(xs[i]-A.m)*(ys[i]-B.m);const k=c/xs.length/(A.sd*A.sd);MAPF=y=>Math.max(0,Math.min(1.15,B.m+k*(y-A.m)));}
+function mAt(t){if(!MIDX)return NaN;return at(MIDX,t);}
+const D0=3.23,DL=5.0;const slFrac=d=>isFinite(d)?(d-D0)/(DL-D0):NaN;
+// ---------- ana çizim: yörünge + buz kesiti ----------
+function drawMain(){const c=$('cv'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const nar=W<640;const o=orb(S.t);
+ const A=nar?{x:0,y:0,w:W,h:H*0.48}:{x:0,y:0,w:W*0.42,h:H},B=nar?{x:0,y:H*0.5,w:W,h:H*0.5}:{x:W*0.44,y:0,w:W*0.56,h:H};
+ drawOrbit(g,A,o);drawIce(g,B);}
+function drawOrbit(g,R,o){const cx=R.x+R.w/2,cy=R.y+R.h/2+6,a=Math.min(R.w*0.36,R.h*0.36);const ex=S.ex?Math.min(0.6,o.e*10):o.e,b=a*Math.sqrt(1-ex*ex),cf=a*ex;
+ const lp=o.w+Math.PI;// Güneş merkezli bakışta günberi yönü: Dünya'nın günberideki boylamı (güneş merkezli) = ϖ; ekranda ilkbahar noktası sağda (x+)
+ const ang=o.w;// elips büyük ekseni günberi yönünde, Güneş odakta
+ g.font='600 13px Inter,sans-serif';g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='top';g.fillText('Yörünge (yukarıdan, kuzeyden)',R.x+8,R.y+6);
+ g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.fillText(S.ex?'basıklık 10 kat abartılı':'gerçek basıklık',R.x+8,R.y+24);
+ const P=th=>{// güneş merkezli gerçek anomali th (günberiden) için konum
+  const r=a*(1-ex*ex)/(1+ex*Math.cos(th));const L=th+ang;return[cx+r*Math.cos(L),cy-r*Math.sin(L)];};
+ g.strokeStyle=col.mute;g.lineWidth=1.4;g.beginPath();for(let i=0;i<=180;i++){const p=P(i/180*2*Math.PI);if(i)g.lineTo(...p);else g.moveTo(...p);}g.stroke();
+ // Güneş
+ const gr=g.createRadialGradient(cx,cy,0,cx,cy,16);gr.addColorStop(0,col.sun);gr.addColorStop(1,rgbA(col.sun,0));g.fillStyle=gr;g.beginPath();g.arc(cx,cy,16,0,7);g.fill();g.fillStyle=col.sun;g.beginPath();g.arc(cx,cy,7,0,7);g.fill();
+ // mevsim konumları: Dünya'nın güneş merkezli boylamı = λ + 180°
+ const seas=[[0,'21 Mart'],[90,'21 Haziran'],[180,'23 Eylül'],[270,'21 Aralık']];
+ for(const[lam,lb]of seas){const L=(lam+180)*Math.PI/180,th=L-ang;const p=P(th);g.fillStyle=col.cD;g.beginPath();g.arc(p[0],p[1],6,0,7);g.fill();
+  // eksen: kuzey yarıküre yaz gündönümünde Güneş'e doğru eğik (ekranda yön göstergesi olarak)
+  g.strokeStyle=col.ink;g.lineWidth=1.6;const tilt=o.ob*(lam===90?-1:lam===270?1:0);const dx=Math.sin(tilt)*12*(p[0]<cx?1:-1),dy=-Math.cos(tilt)*12;g.beginPath();g.moveTo(p[0]-dx,p[1]-dy);g.lineTo(p[0]+dx,p[1]+dy);g.stroke();
+  const off=18;const ux=(p[0]-cx),uy=(p[1]-cy),ul=Math.hypot(ux,uy)||1;g.fillStyle=col.ink;g.font='11px Inter,sans-serif';g.textAlign=ux>8?'left':ux<-8?'right':'center';g.textBaseline=uy>8?'top':uy<-8?'bottom':'middle';g.fillText(lb,p[0]+ux/ul*off,p[1]+uy/ul*off);}
+ // günberi ve günöte
+ const pp=P(0),pa=P(Math.PI);g.strokeStyle=rgbA(col.red,0.6);g.setLineDash([3,3]);g.lineWidth=1;g.beginPath();g.moveTo(...pp);g.lineTo(...pa);g.stroke();g.setLineDash([]);
+ g.fillStyle=col.red;g.beginPath();g.arc(pp[0],pp[1],4.5,0,7);g.fill();const ux=pp[0]-cx,uy=pp[1]-cy,ul=Math.hypot(ux,uy)||1;g.font='600 11px Inter,sans-serif';g.textAlign=ux>0?'left':'right';g.textBaseline='middle';
+ const pd=perihelionDay(o);g.fillText('günberi · '+dayStr(pd),pp[0]+ux/ul*10+(ux>0?2:-2),pp[1]+uy/ul*10+(uy>0?10:-10));
+ g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.fillText('e = '+tr(o.e,4)+'  ·  ε = '+tr(o.ob*180/Math.PI,2)+'°',R.x+8,R.y+R.h-6);}
+const MON=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'],ML=[31,28,31,30,31,30,31,31,30,31,30,31];
+function dayStr(d){d=((d%365.2422)+365.2422)%365.2422;let m=0,s=0;while(m<11&&s+ML[m]<=d){s+=ML[m];m++;}return Math.floor(d-s)+1+' '+MON[m];}
+function iceFrac(t){if(S.mIce||t>0)return MAPF?MAPF(mAt(t)):0;const v=slFrac(recAt('lr04',t));return isFinite(v)?Math.max(0,Math.min(1.15,v)):0;}
+function drawIce(g,R){const fr=iceFrac(S.t),sl=-120*fr;const l=R.x+44,r=R.x+R.w-12,tp=R.y+58,b=R.y+R.h-30;
+ g.font='600 13px Inter,sans-serif';g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='top';g.fillText('Kuzey Amerika kesiti (35°K → 80°K)',R.x+8,R.y+6);
+ g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.fillText((S.mIce||S.t>0?'buz miktarı Imbrie modelinden':'buz miktarı LR04 kaydından')+' · şematik',R.x+8,R.y+24);
+ const la0=35,la1=80,X=la=>l+(la-la0)/(la1-la0)*(r-l);const zmax=4.4,zmin=-0.5,Y=z=>b-(z-zmin)/(zmax-zmin)*(b-tp);
+ axes(g,l,r,tp,b,[40,50,60,70,80].map(v=>[X(v),v+'°K']),[0,1,2,3,4].map(v=>[Y(v),v+' km']),'enlem','yükseklik');
+ // kara profili (basit): güneyde ova, Hudson Körfezi çukuru, kuzeyde kıyı
+ const sm=(a,b2,x)=>{const u=Math.max(0,Math.min(1,(x-a)/(b2-a)));return u*u*(3-2*u);};const land=la=>0.38-0.3*sm(40,57,la)-0.18*sm(55,60,la)+0.18*sm(63,68,la)+0.12*sm(66,72,la)-0.25*sm(74,79,la);
+ // deniz (deniz seviyesi sl metre)
+ const seaZ=sl/1000;g.fillStyle=rgbA(col.sea,0.8);g.fillRect(l,Y(seaZ),r-l,b-Y(seaZ));
+ // buz
+ const cen=60,half=Math.pow(fr,0.6)*17;const south=cen-half*1.05,north=Math.min(79,cen+half*0.85);const k=2*5e4/(917*9.81);
+ const Lh=(north-south)/2*111e3,xc=(south+north)/2,H0=Math.sqrt(k*Lh)/1000;const hz=la=>{if(half<0.3||la<=south||la>=north)return 0;const u=Math.abs(la-xc)/((north-south)/2);return H0*Math.pow(Math.max(0,1-Math.pow(u,4/3)),3/8);};
+ g.beginPath();g.moveTo(l,b);for(let i=0;i<=300;i++){const la=la0+(la1-la0)*i/300;g.lineTo(X(la),Y(land(la)));}g.lineTo(r,b);g.closePath();g.fillStyle=col.land;g.fill();
+ if(half>=0.3){g.beginPath();for(let i=0;i<=300;i++){const la=south+(north-south)*i/300;const z=land(la)+hz(la);if(i)g.lineTo(X(la),Y(z));else g.moveTo(X(la),Y(land(la)));}for(let i=300;i>=0;i--){const la=south+(north-south)*i/300;g.lineTo(X(la),Y(land(la)));}g.closePath();g.fillStyle=col.ice;g.fill();g.strokeStyle=col.iceE;g.lineWidth=1.5;g.stroke();
+  g.fillStyle=col.ink;g.font='600 11px Inter,sans-serif';g.textAlign='center';g.textBaseline='bottom';const zt=land(xc)+hz(xc);g.fillText('buz ≈ '+tr(hz(xc),1)+' km',X(xc),Y(zt)-4);
+  g.textBaseline='bottom';g.textAlign=X(south)<l+60?'left':'center';g.fillText('buz kenarı ≈ '+Math.round(south)+'°K',Math.max(l+4,X(south)),b-3);}
+ // deniz seviyesi çizgisi
+ g.strokeStyle=col.cD;g.lineWidth=1.5;g.setLineDash([5,4]);g.beginPath();g.moveTo(l,Y(0));g.lineTo(r,Y(0));g.stroke();g.setLineDash([]);
+ g.fillStyle=col.cD;g.font='600 11px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText('deniz seviyesi '+(fr<0.01?'≈ bugünkü':'≈ '+Math.round(sl)+' m'),r,Y(0)-3);}
+// ---------- zaman çizgisi ----------
+let TLG=null;
+function drawTL(){const c=$('tl'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const w=WIN[S.win];const l=58,r=W-12,tp=8,b=H-24;const X=t=>l+(t-w.a)/(w.b-w.a)*(r-l);TLG={X,l,r,w};
+ const pan=[{n:'eksantrisite e',f:t=>orb(t).e,c:col.cD},{n:'eğiklik ε (°)',f:t=>orb(t).ob*180/Math.PI,c:col.cC},{n:'presesyon e·sin ϖ (ters eksen: yukarı = sıcak kuzey yazı)',f:t=>{const o=orb(t);return o.e*Math.sin(o.w);},c:col.t2,inv:1},{n:FORC[S.f].n.replace('65°K, ','65°K ')+' ('+FORC[S.f].u+')',f:t=>at(forcing(S.f),t),c:col.sun},
+  {n:'buz hacmi: LR04 δ¹⁸O (‰, aşağı = çok buz) ve Imbrie modeli',f:t=>recAt('lr04',t),c:col.acc,inv:1,g2:t=>mAt(t),c2:col.red},{n:'EPICA ΔT (°C) ve CO₂ (ppm)',f:t=>recAt('edc',t),c:col.cA,g2:t=>recAt('co2',t),c2:col.ink}];
+ const ph=(b-tp)/pan.length;const step=Math.max(0.25,(w.b-w.a)/Math.max(200,(r-l)*1.2));
+ g.font='11px Inter,sans-serif';
+ pan.forEach((p,k)=>{const y0=tp+k*ph,y1=y0+ph-6;const vals=[],v2=[];for(let t=w.a;t<=w.b+1e-9;t+=step){vals.push([t,p.f(t)]);if(p.g2)v2.push([t,p.g2(t)]);}
+  const rng=A=>{let lo=Infinity,hi=-Infinity;for(const[,v]of A)if(isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v);}if(!isFinite(lo)){lo=0;hi=1;}if(hi-lo<1e-12){hi+=1e-3;lo-=1e-3;}const m=(hi-lo)*0.08;return[lo-m,hi+m];};
+  const[lo,hi]=rng(vals);const Y=v=>p.inv?y0+16+(v-lo)/(hi-lo)*(y1-y0-16):y1-(v-lo)/(hi-lo)*(y1-y0-16);
+  g.strokeStyle=col.rule;g.lineWidth=1;g.beginPath();g.moveTo(l,y1+3);g.lineTo(r,y1+3);g.stroke();
+  g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='top';g.fillText(p.n,l+4,y0);
+  g.textAlign='right';g.textBaseline='middle';const fm=v=>Math.abs(hi-lo)<0.2?tr(v,3):Math.abs(hi-lo)<5?tr(v,1):nf(v);g.fillText(fm(p.inv?lo:hi),l-5,y0+18);g.fillText(fm(p.inv?hi:lo),l-5,y1-2);
+  const line=(A,cc,Yf,wd)=>{g.strokeStyle=cc;g.lineWidth=wd;g.beginPath();let pen=false;for(const[t,v]of A){if(!isFinite(v)){pen=false;continue;}const x=X(t),y=Yf(v);if(pen)g.lineTo(x,y);else g.moveTo(x,y);pen=true;}g.stroke();};
+  if(p.g2){const[l2,h2]=rng(v2);const Y2=v=>p.inv?y0+16+(1-(v-l2)/(h2-l2))*(y1-y0-16):y1-(v-l2)/(h2-l2)*(y1-y0-16);
+   // Imbrie modeli: y büyük = çok buz → aşağı (LR04 ters ekseniyle aynı yön)
+   if(p.inv)line(v2,rgbA(p.c2,0.85),v=>y0+16+(v-l2)/(h2-l2)*(y1-y0-16),1.3);else line(v2,rgbA(p.c2,0.75),Y2,1.2);}
+  line(vals,p.c,Y,1.6);
+  if(p.g2){g.font='600 10px Inter,sans-serif';g.textAlign='right';g.textBaseline='top';g.fillStyle=p.c2;g.fillText(k===4?'model':'CO₂',r-2,y0);g.fillStyle=p.c;g.fillText(k===4?'LR04':'ΔT',r-44,y0);g.font='11px Inter,sans-serif';}});
+ // zaman ekseni
+ const tt=ticks(w.a,w.b,Math.max(4,Math.round((r-l)/90)));g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';for(const t of tt){const x=X(t);g.strokeStyle=col.grid;g.beginPath();g.moveTo(x,tp);g.lineTo(x,b);g.stroke();g.fillText(t===0?'bugün':(t<0?nf(-t):'+'+nf(t)),x,b+5);}
+ g.textAlign='right';g.fillText('bin yıl önce',r,b+5-0);
+ if(w.b>0){const x=X(0);g.fillStyle=rgbA(col.acc,0.06);g.fillRect(x,tp,r-x,b-tp);}
+ // imleç
+ const x=X(S.t);g.strokeStyle=col.red;g.lineWidth=1.5;g.beginPath();g.moveTo(x,tp);g.lineTo(x,b);g.stroke();g.fillStyle=col.red;g.beginPath();g.moveTo(x-5,b);g.lineTo(x+5,b);g.lineTo(x,b-7);g.fill();}
+// ---------- grafik: güneşlenme farkı ısı haritası ----------
+let hmKey='';const HC=document.createElement('canvas');
+function drawH(){const c=$('cH'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const l=40,r=W-46,tp=10,b=H-24;const nx=73,ny=61;const o=orb(S.t),o0=orb(0);
+ const key=S.t.toFixed(2);if(key!==hmKey){hmKey=key;HC.width=nx;HC.height=ny;const hg=HC.getContext('2d'),im=hg.createImageData(nx,ny);
+  for(let j=0;j<ny;j++){const ph=(90-180*j/(ny-1))*Math.PI/180;for(let i=0;i<nx;i++){const lam=i/(nx-1)*2*Math.PI;const d=insol(ph,lam,o)-insol(ph,lam,o0);const c2=cmap(d/60);const p=(j*nx+i)*4;im.data[p]=c2[0];im.data[p+1]=c2[1];im.data[p+2]=c2[2];im.data[p+3]=255;}}hg.putImageData(im,0,0);}
+ g.imageSmoothingEnabled=true;g.drawImage(HC,l,tp,r-l,b-tp);
+ const X=lam=>l+lam/360*(r-l),Y=ph=>tp+(90-ph)/180*(b-tp);
+ g.strokeStyle=rgbA(col.ink,0.35);g.lineWidth=1;for(const lam of[90,180,270]){g.beginPath();g.moveTo(X(lam),tp);g.lineTo(X(lam),b);g.stroke();}g.beginPath();g.moveTo(l,Y(65));g.lineTo(r,Y(65));g.setLineDash([3,3]);g.stroke();g.setLineDash([]);
+ axes(g,l,r,tp,b,[[X(0),'Mar'],[X(90),'Haz'],[X(180),'Eyl'],[X(270),'Ara']],[[Y(90),'90K'],[Y(65),'65K'],[Y(0),'0'],[Y(-60),'60G']],'mevsim','');
+ // renk ölçeği
+ for(let k=0;k<=40;k++){const v=(1-k/40)*2-1;const c2=cmap(v);g.fillStyle=`rgb(${c2[0]},${c2[1]},${c2[2]})`;g.fillRect(r+12,tp+(b-tp)*k/40,10,(b-tp)/40+1);}
+ g.fillStyle=col.mute;g.font='10px Inter,sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText('+60',r+24,tp+4);g.fillText('0',r+24,(tp+b)/2);g.fillText('−60',r+24,b-4);
+ if(Math.abs(S.t)<0.05){g.fillStyle=col.ink;g.textAlign='center';g.font='12px Inter,sans-serif';g.fillText('Bugün seçili: fark sıfır',(l+r)/2,(tp+b)/2);}}
+function cmap(v){v=Math.max(-1,Math.min(1,v));const dk=document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);
+ const mid=dk?[28,32,40]:[247,247,247];const hi=[202,64,52],lo=[42,110,186];const t=Math.abs(v),e=v>=0?hi:lo;return mid.map((m,i)=>Math.round(m+(e[i]-m)*Math.pow(t,0.8)));}
+// ---------- grafik: 65K yıllık eğri ----------
+function drawQ(){const c=$('cQ'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const l=44,r=W-10,tp=18,b=H-24;const o=orb(S.t),o0=orb(0);
+ // takvim günü ekseni: λ → gün (Kepler), 20 Mart = 79. gün
+ const curve=oo=>{const P=[];let d=0;const n=360;for(let k=0;k<n;k++){const lam=(k+0.5)/n*2*Math.PI;P.push([(79+d)%365.2422,insol(65*Math.PI/180,lam,oo)]);d+=dtdl(lam,oo)*2*Math.PI/n;}return P.sort((a,b2)=>a[0]-b2[0]);};
+ const A=curve(o),B=curve(o0);const X=d=>l+d/365.2422*(r-l),Y=v=>b-v/600*(b-tp);
+ axes(g,l,r,tp,b,[[X(0),'Oca'],[X(90),'Nis'],[X(181),'Tem'],[X(273),'Eki']],[0,200,400,600].map(v=>[Y(v),String(v)]),'','W/m²');
+ g.fillStyle=rgbA(col.sun,0.12);g.beginPath();g.moveTo(X(A[0][0]),Y(0));for(const[d,v]of A)g.lineTo(X(d),Y(Math.max(275,v)));g.lineTo(X(A[A.length-1][0]),Y(0));g.closePath();
+ g.strokeStyle=rgbA(col.mute,0.8);g.setLineDash([3,3]);g.beginPath();g.moveTo(l,Y(275));g.lineTo(r,Y(275));g.stroke();g.setLineDash([]);g.fillStyle=col.mute;g.font='10px Inter,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.fillText('275 W/m² (yaz enerjisi eşiği)',l+4,Y(275)-2);
+ for(const[P,cc,wd,dash]of[[B,col.mute,1.6,[5,4]],[A,col.sun,2.4,[]]]){g.strokeStyle=cc;g.lineWidth=wd;g.setLineDash(dash);g.beginPath();P.forEach(([d,v],i)=>{if(i)g.lineTo(X(d),Y(v));else g.moveTo(X(d),Y(v));});g.stroke();}g.setLineDash([]);
+ const mx=A.reduce((m,q)=>q[1]>m[1]?q:m,[0,0]),m0=B.reduce((m,q)=>q[1]>m[1]?q:m,[0,0]);g.font='600 11px Inter,sans-serif';g.fillStyle=col.sun;g.textAlign='left';g.textBaseline='bottom';g.fillText(ageStr(S.t)+': en çok '+Math.round(mx[1]),l+6,tp+12);g.fillStyle=col.mute;g.fillText('bugün: en çok '+Math.round(m0[1]),l+6,tp+26);}
+// ---------- grafik: periyodogram ----------
+let SPK='',SPD=null;const PS=logPeriods(12,600,360);
+function drawS(){const c=$('cS'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const key=S.spc+'|'+S.f+'|'+S.Tm+'|'+S.b;if(key!==SPK){SPK=key;const a=SPC[S.spc].f();const P=periodogram(a,PS);const m=Math.max(...P);SPD=P.map(v=>v/m);}
+ $('spName').textContent='· '+SPC[S.spc].n+(S.spc==='l2'?'':S.spc==='l8'?' yıl':', son 800 bin yıl');const l=40,r=W-10,tp=16,b=H-26;const X=p=>l+(Math.log(p)-Math.log(12))/(Math.log(600)-Math.log(12))*(r-l),Y=v=>b-v*(b-tp);
+ for(const[p0,p1,lb]of[[18,24.5,'19–23'],[38,44,'41'],[85,125,'~100'],[380,430,'405']]){g.fillStyle=rgbA(col.acc,0.10);g.fillRect(X(p0),tp,X(p1)-X(p0),b-tp);g.fillStyle=col.acc;g.font='600 10px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';g.fillText(lb,(X(p0)+X(p1))/2,tp);}
+ axes(g,l,r,tp,b,[20,50,100,200,500].map(p=>[X(p),String(p)]),[0,0.5,1].map(v=>[Y(v),tr(v,1)]),'periyot (bin yıl)','göreli güç');
+ g.strokeStyle=col.ink;g.lineWidth=1.8;g.beginPath();SPD.forEach((v,i)=>{const x=X(PS[i]),y=Y(v);if(i)g.lineTo(x,y);else g.moveTo(x,y);});g.stroke();
+ const pk=peaks(PS,SPD,1)[0];if(pk){g.fillStyle=col.red;g.beginPath();g.arc(X(pk[0]),Y(pk[1]),4,0,7);g.fill();g.font='600 11px Inter,sans-serif';g.textAlign=X(pk[0])>(l+r)/2?'right':'left';g.textBaseline='middle';g.fillText(' en güçlü: '+Math.round(pk[0])+' bin yıl ',X(pk[0]),Y(pk[1])+26);}}
+// ---------- okumalar ----------
+function readouts(){const o=orb(S.t);$('v1').textContent=ageStr(S.t);const F=at(forcing(S.f),S.t);$('l2').textContent=S.f==='sum'?'65°K yaz enerjisi':S.f==='cal'?'65°K kalorik yaz':'65°K, 21 Haziran güneşi';$('v2').textContent=(S.f==='sum'?tr(F,2):tr(F,1))+' '+FORC[S.f].u;
+ $('v3').textContent=tr(o.e,4);$('v4').textContent=tr(o.ob*180/Math.PI,2)+'°';$('v5').textContent=dayStr(perihelionDay(o));$('v6').textContent=tr(halfYear(o,0,Math.PI),1)+' gün';
+ const d=recAt('lr04',S.t);$('v7').textContent=isFinite(d)?tr(d,2)+' ‰':'kayıt yok';const fr=iceFrac(S.t);$('v8').textContent=(S.t>0||S.mIce?'model: ':'')+(fr<0.01?'≈ 0 m':'≈ −'+Math.round(120*fr)+' m');
+ const te=recAt('edc',S.t+0.5),cc=recAt('co2',S.t+0.5);$('v9').textContent=isFinite(te)?tr(te,1)+' °C':'kayıt yok';$('v10').textContent=isFinite(cc)?Math.round(cc)+' ppm':'kayıt yok';
+ const F0=at(forcing(S.f),0),dF=F-F0,st=stats(series(t=>at(forcing(S.f),t),-800,0));const z=(F-st.m)/st.sd;
+ let s=`65°K yaz güneşi bugünkünden ${dF>=0?'fazla':'az'} (${dF>=0?'+':'−'}${S.f==='sum'?tr(Math.abs(dF),2):tr(Math.abs(dF),1)} ${FORC[S.f].u}); son 800 bin yılın ortalamasına göre ${z>0.8?'yüksek':z<-0.8?'düşük':'ortalama civarında'}. `;
+ s+=o.e<0.01?'Yörünge neredeyse dairesel: presesyonun etkisi zayıf. ':o.e>0.035?'Yörünge basık: presesyonun etkisi güçlü. ':'';
+ if(S.t<=0&&isFinite(d))s+=fr>0.75?'Buz örtüleri çok büyük: tam buzul koşulları.':fr>0.35?'Büyük buz örtüleri var: buzul dönemi.':fr>0.12?'Buz örtüleri orta büyüklükte.':'Buzullar arası dönem: buz örtüleri bugünkü gibi küçük.';else if(S.t>0)s+='Gelecek: yalnızca yörünge hesabı kesindir, buz yanıtı modeldir.';
+ $('status').textContent=s;}
+function ui(){document.querySelectorAll('#win button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.win));document.querySelectorAll('#frc button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.f));document.querySelectorAll('#spc button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.spc));
+ $('play').textContent=S.run?'Duraklat':'Oynat';$('sSp').value=Math.log10(S.sp);$('oSp').textContent=sig(S.sp,2);$('sTm').value=S.Tm;$('oTm').textContent=tr(S.Tm,1);$('sB').value=S.b;$('oB').textContent=tr(S.b,2);$('tE').checked=S.ex;$('tM').checked=S.mIce;}
+function full(){drawMain();drawTL();readouts();drawH();drawQ();drawS();}
+// ---------- etkileşim ----------
+$('win').innerHTML=Object.keys(WIN).map(k=>`<button data-k="${k}">${WIN[k].n}</button>`).join('');
+$('frc').innerHTML=Object.keys(FORC).map(k=>`<button data-k="${k}">${FORC[k].n.replace('65°K, ','')}</button>`).join('');
+$('pre').innerHTML=Object.keys(PRE).map(k=>`<button data-k="${k}">${PRE[k].n}</button>`).join('');
+$('spc').innerHTML=Object.keys(SPC).map(k=>`<button data-k="${k}">${SPC[k].n}</button>`).join('');
+const clampT=t=>{const w=WIN[S.win];return Math.max(w.a,Math.min(w.b,t));};
+$('win').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.win=b.dataset.k;S.t=clampT(S.t);ui();full();};
+$('frc').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.f=b.dataset.k;runModel();ui();full();};
+$('pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[b.dataset.k];S.win=p.w;S.t=p.t;S.run=false;ui();full();};
+$('spc').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.spc=b.dataset.k;ui();drawS();};
+$('sSp').oninput=()=>{S.sp=+(10**+$('sSp').value).toPrecision(2);ui();};
+let mT=0;const remodel=()=>{clearTimeout(mT);mT=setTimeout(()=>{runModel();full();},60);};
+$('sTm').oninput=()=>{S.Tm=+$('sTm').value;ui();remodel();};$('sB').oninput=()=>{S.b=+$('sB').value;ui();remodel();};
+$('tE').onchange=()=>{S.ex=$('tE').checked;drawMain();};$('tM').onchange=()=>{S.mIce=$('tM').checked;drawMain();readouts();};
+$('play').onclick=()=>{S.run=!S.run;if(S.run&&S.t>=WIN[S.win].b-0.01)S.t=WIN[S.win].a;ui();};
+$('now').onclick=()=>{S.t=0;if(WIN[S.win].b<0)S.win='w150';S.run=false;ui();full();};
+let drag=false;const tlSet=e=>{if(!TLG)return;const r=$('tl').getBoundingClientRect(),x=e.clientX-r.left;const w=TLG.w;let t=w.a+(x-TLG.l)/(TLG.r-TLG.l)*(w.b-w.a);t=Math.round(Math.max(w.a,Math.min(w.b,t))*2)/2;S.t=t;full();};
+$('tl').addEventListener('pointerdown',e=>{drag=true;$('tl').setPointerCapture(e.pointerId);tlSet(e);});$('tl').addEventListener('pointermove',e=>{if(drag)tlSet(e);});$('tl').addEventListener('pointerup',()=>{drag=false;});
+$('tl').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();S.t=clampT(S.t+(e.key==='ArrowRight'?1:-1)*(e.shiftKey?10:1));full();}});
+// ---------- dışa aktarma ----------
+function csv(){const w=WIN[S.win];let s=`# Bilim Lab 29 · Buzul çağları; zorlama: ${FORC[S.f].n}; Imbrie Tm = ${S.Tm}, b = ${S.b}\nt_bin_yil,e,egiklik_derece,presesyon_esinw,zorlama,imbrie_buz,lr04_d18O,epica_dT,co2_ppm\n`;
+ for(let t=Math.ceil(w.a);t<=w.b;t++){const o=orb(t);s+=[t,o.e.toFixed(6),(o.ob*180/Math.PI).toFixed(4),(o.e*Math.sin(o.w)).toFixed(6),at(forcing(S.f),t).toFixed(3),mAt(t).toFixed(4),fmt(recAt('lr04',t),2),fmt(recAt('edc',t+0.5),2),fmt(recAt('co2',t+0.5),1)].join(',')+'\n';}return s;}
+const fmt=(v,d)=>isFinite(v)?v.toFixed(d):'';
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>save('buzul-caglari.csv',csv(),$('csvBtn'));$('pngBtn').onclick=()=>$('tl').toBlob(b=>b&&save('buzul-caglari-zaman-cizgisi.png',b,$('pngBtn')),'image/png');
+// ---------- doğrulama ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';};
+// ---------- döngü ----------
+let vis=true,last=0,fr=0;new IntersectionObserver(es=>{for(const e of es)vis=e.isIntersecting;}).observe($('main'));
+function loop(ts){const dt=Math.min(0.05,last?(ts-last)/1000:0);last=ts;
+ if(S.run&&dt>0){const w=WIN[S.win];S.t=Math.min(w.b,S.t+dt*S.sp*(w.b-w.a)/150);if(S.t>=w.b){S.run=false;ui();}fr++;if(vis){drawMain();drawTL();readouts();if(fr%6===0){drawH();drawQ();}}}
+ requestAnimationFrame(loop);}
+function redrawAll(){colors();hmKey='';full();}
+const ro=new ResizeObserver(()=>{hmKey='';full();});for(const id of['main','fTL','fH','fQ','fS'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){colors();const s0=d&&d.S;if(s0)Object.assign(S,s0,{run:false});runModel();ui();full();requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S:{t:S.t,win:S.win,f:S.f,Tm:S.Tm,b:S.b,sp:S.sp,ex:S.ex,mIce:S.mIce,spc:S.spc}}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
