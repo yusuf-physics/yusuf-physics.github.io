@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 28 · Matematik · Diferansiyel denklemler ve faz uzayı</title>
+<meta name="claude:search" content="Etkileşimli diferansiyel denklemler ve faz uzayı simülasyonu: yön alanı, sıfır eğrileri (nullcline), tıklayarak yörünge başlatma, parçacık bulutu; denge noktaları, Jacobi matrisi, özdeğerler ve iz–determinant diyagramı (eyer, düğüm, sarmal, merkez). Sistemler: Lotka–Volterra av–avcı modeli ve korunan büyüklüğü, taşıma kapasitesi, Rosenzweig–MacArthur ve zenginleşme paradoksu (Hopf çatallanması), sarkaç (ayırıcı eğri, salınım ve dönme), Van der Pol limit çevrimi, doğrusal sistemler. Euler, Heun ve Runge–Kutta 4 yöntemlerinin hata mertebesi. Gerçek veri: Hudson's Bay Company kar tavşanı ve Kanada vaşağı kürk kayıtları 1845–1935 ve Lotka–Volterra uydurması.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a quiet mathematics bench, arrows on paper
+   IDEA a differential equation is a rule that says, at every state, where to go next; draw the arrows and the whole future is visible at once
+   PICTURE a plane covered in soft arrows and drifting particles, where a click drops a pebble and its path unrolls; equilibria as marked stones
+   COLOUR Bilim Lab mathematics violet for header and marks; x / prey orange, y / predator blue, nullclines orange and green
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: plane two thirds with readouts and controls in a ruled side column; phone: title, plane, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#5b3a99,#3e2870);--acc:light-dark(#5b3a99,#b39ae6);--red:light-dark(#c1121f,#ff6b6b);
+--cA:light-dark(#c8661a,#f0a85a);--cC:light-dark(#0e7c66,#4fc7a8);--cD:light-dark(#2b5fa8,#7fb3ea);
+--t1:light-dark(#9a6b00,#e3bf4f);--t2:light-dark(#b02f86,#f08ad0);
+--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:10px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:clamp(400px,66vh,620px);border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cv{touch-action:none!important;cursor:crosshair}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.leg i.ln{width:16px;height:3px;border-radius:0;vertical-align:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--rule)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.row>.sub{margin:10px 0 0;min-width:72px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+#hint{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px;align-content:start}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:24px;letter-spacing:-.01em;white-space:normal;line-height:1.15}
+#status{font:14px/1.5 Inter,sans-serif;color:var(--ink);margin:0;min-height:4.5em;background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 4px 4px 0}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:280px;border-top:1px solid var(--rule)}
+#cDf{cursor:default}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.data{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+#fY{height:300px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#fP{height:300px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols,.data{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#main{height:420px}#fY,#fP{height:260px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,1fr)}.row>.sub{margin:4px 0 0}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 28 · Matematik</p>
+<h1>Bilim Lab 28 · Matematik · Diferansiyel denklemler ve faz uzayı</h1>
+<p class="lead">Bir diferansiyel denklem, her durumda bir sonraki anda nereye gidileceğini söyleyen bir kuraldır. Bu kuralı düzlemin her noktasına bir ok olarak çizersen bütün gelecek aynı anda görünür: dengeler, döngüler, kaçışlar. Tavşanlar ve vaşaklar, bir sarkaç, kendi kendine salınan bir devre ve gerçek kürk kayıtlarıyla faz uzayında dolaş.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="fig" id="main">
+   <canvas id="cv" tabindex="0" aria-label="Faz düzlemi: yön alanı okları, sıfır eğrileri, denge noktaları ve tıklanan noktalardan başlayan yörüngeler. Tıklayarak yeni yörünge başlatılır, bir denge noktasına tıklayınca o nokta seçilir."></canvas>
+  </div>
+  <div class="bar">
+   <button class="pri" id="play">Duraklat</button>
+   <button id="clr">Yörüngeleri sil</button>
+   <button id="rnd">Rastgele 6 başlangıç</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntüyü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <div class="row"><p class="sub">Sistem</p><div class="chips" id="sys" role="group" aria-label="Sistem"></div></div>
+  <div class="row"><p class="sub">Yöntem</p><div class="chips" id="met" role="group" aria-label="Sayısal yöntem"></div></div>
+  <div class="row"><p class="sub">Hazır</p><div class="chips" id="pre" role="group" aria-label="Hazır senaryolar"></div></div>
+  <p id="hint">Düzleme tıkla: o noktadan bir yörünge başlar. Bir denge noktasına tıklarsan özdeğerleri sağda görünür.</p>
+  <div class="leg" id="leg"></div>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span id="l1">Seçili denge noktası</span><strong id="v1">–</strong></div>
+   <div><span>Özdeğerler λ</span><strong id="v2">–</strong></div>
+  </div>
+  <p id="status" aria-live="polite">–</p>
+  <div class="read">
+   <div><span>İz (λ₁ + λ₂)</span><strong id="v3">–</strong></div>
+   <div><span>Determinant (λ₁λ₂)</span><strong id="v4">–</strong></div>
+   <div><span>Seçili yörüngenin periyodu</span><strong id="v5">–</strong></div>
+   <div><span id="l6">Korunan büyüklük sapması</span><strong id="v6">–</strong></div>
+   <div><span>Seçili yörüngede zaman t</span><strong id="v7">–</strong></div>
+   <div><span>Seçili yörüngenin konumu</span><strong id="v8">–</strong></div>
+  </div>
+  <div class="ctl" id="pars"></div>
+  <div class="ctl">
+   <label>Adım boyu h<output id="oH"></output><input type="range" id="sH" min="-3" max="-0.3" step="0.01"></label>
+   <label>Hız (saniyede geçen model zamanı)<output id="oSp"></output><input type="range" id="sSp" min="-0.7" max="1.6" step="0.01"></label>
+  </div>
+  <div class="tg">
+   <label><input type="checkbox" id="tF" checked> Yön alanı</label>
+   <label><input type="checkbox" id="tN" checked> Sıfır eğrileri</label>
+   <label><input type="checkbox" id="tP" checked> Parçacık bulutu</label>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub" id="tTitle">Seçili yörünge: zamanla x ve y</p><div class="fig" id="fT"><canvas id="cT"></canvas></div></div>
+ <div><p class="sub">İz–determinant düzlemi: her denge noktası nereye düşüyor? (Doğrusal sistemde tıkla)</p><div class="fig" id="fD"><canvas id="cDf" aria-label="İz–determinant diyagramı; doğrusal sistem seçiliyken tıklanan noktaya göre matris ayarlanır"></canvas></div></div>
+ <div><p class="sub">Yöntemlerin hatası: adım boyu yarıya inince hata ne kadar küçülüyor? (log–log)</p><div class="fig" id="fC"><canvas id="cC"></canvas></div></div>
+</div></section>
+
+<section class="band alt" id="veri"><div class="wrap">
+ <h2>Gerçek veri: kar tavşanı ve Kanada vaşağı</h2>
+ <p>Hudson's Bay Company 1845–1935 yılları arasında satın aldığı kürkleri kaydetti. Kar tavşanı ve onu avlayan vaşağın kürk sayıları yaklaşık on yılda bir yükselip düşer; bu kayıtlar Lotka–Volterra modelinin en ünlü sınavıdır. 20 yıllık bir pencere seç, modelin dört parametresini ve başlangıç değerlerini veriye uydur, sonucu faz uzayında incele.</p>
+ <div class="data">
+  <div style="display:grid;gap:12px">
+   <div class="fig" id="fY"><canvas id="cY" aria-label="1845–1935 tavşan ve vaşak kürk sayıları; seçili pencere vurgulu, uydurulan model kesikli çizgiyle"></canvas></div>
+   <div class="leg"><span><i class="ln" style="background:var(--cA)"></i>Tavşan kürkü (bin)</span><span><i class="ln" style="background:var(--cD)"></i>Vaşak kürkü (bin)</span><span>kesikli: Lotka–Volterra uydurması</span></div>
+   <div class="ctl"><label>Pencere: 20 yıl, başlangıç yılı<output id="oW"></output><input type="range" id="sW" min="1845" max="1915" step="1"></label></div>
+   <div class="bar"><button class="pri" id="fitB">Modeli uydur</button><button id="toLab">Bu parametrelerle faz düzlemine aktar</button></div>
+  </div>
+  <div style="display:grid;gap:12px">
+   <div class="fig" id="fP"><canvas id="cP" aria-label="Seçili pencerede tavşan–vaşak faz düzlemi; veri noktaları yıllarla, uydurulan modelin kapalı yörüngesi"></canvas></div>
+   <div class="read">
+    <div><span>α · γ (1/yıl)</span><strong id="d1">–</strong></div>
+    <div><span>β · δ</span><strong id="d2">–</strong></div>
+    <div><span>Log hata (RMS)</span><strong id="d3">–</strong></div>
+    <div><span>Model periyodu 2π/√(αγ)</span><strong id="d4">–</strong></div>
+    <div><span>Pencerede dönüş yönü</span><strong id="d5">–</strong></div>
+    <div><span>Vaşağın gecikmesi</span><strong id="d6">–</strong></div>
+   </div>
+   <p id="dst" class="sub" style="color:var(--ink);font-size:15px;line-height:1.5" aria-live="polite">–</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: oklarla çizilmiş gelecek</h2>
+  <p>Bir <b>diferansiyel denklem</b> bir büyüklüğün kendisini değil, değişim hızını verir. İki büyüklük birbirini etkiliyorsa iki denklem yazılır:</p>
+  <div class="eq">dx/dt = f(x, y),   dy/dt = g(x, y)</div>
+  <p>(x, y) düzleminin her noktası sistemin olası bir durumudur: bu düzleme <b>faz uzayı</b> denir. Her noktaya (f, g) okunu çizince <b>yön alanı</b> çıkar; bir başlangıç noktasından okları izleyerek ilerleyen eğri <b>yörüngedir</b>. f ve g düzgün fonksiyonlarsa her noktadan tek bir yörünge geçer (Picard–Lindelöf), bu yüzden yörüngeler birbirini kesmez.</p>
+  <h3>Denge noktaları ve doğrusallaştırma</h3>
+  <p>f = 0 olan noktalar x'in değişmediği <b>sıfır eğrisini</b>, g = 0 olanlar y'ninkini oluşturur; ikisinin kesiştiği yerler <b>denge noktalarıdır</b>. Dengenin hemen yakınında sistem, Jacobi matrisiyle verilen doğrusal sisteme benzer:</p>
+  <div class="eq">J = [ ∂f/∂x  ∂f/∂y ; ∂g/∂x  ∂g/∂y ],   λ² − (iz J) λ + det J = 0</div>
+  <p>Özdeğerlerin işareti dengenin türünü verir. Determinant negatifse <b>eyer noktası</b>: bir yönde çekilip diğerinde itilirsin. Determinant pozitif ve iz negatifse denge <b>kararlıdır</b>: iz² &lt; 4·det ise sarmal çizerek, değilse doğrudan (düğüm) yaklaşılır. İz pozitifse aynı şekiller kararsızdır. İz sıfırsa doğrusal sistem bir <b>merkezdir</b>. Hartman–Grobman teoremi, özdeğerlerin gerçel kısmı sıfır olmadığı sürece doğrusal resmin doğru olduğunu söyler; merkez durumunda ise karar doğrusal olmayan terimlerindir.</p>
+  <h3>Lotka–Volterra (1925–1926)</h3>
+  <p>Alfred Lotka ve Vito Volterra birbirinden habersiz aynı modele ulaştı. Volterra'yı harekete geçiren, damadı biyolog Umberto D'Ancona'nın gözlemiydi: Birinci Dünya Savaşı'nda Adriyatik'te balıkçılık azalınca Fiume (Rijeka) balık halinde yırtıcı balıkların oranı artmıştı.</p>
+  <div class="eq">dx/dt = αx − βxy,   dy/dt = δxy − γy</div>
+  <p>Av (x) yalnızken üssel büyür, avcıyla karşılaştıkça azalır; avcı (y) av yedikçe çoğalır, yalnızken ölür. İçteki denge (γ/δ, α/β)'dır ve doğrusallaştırması bir merkezdir. Bu kez merkez gerçektir, çünkü yörünge boyunca değişmeyen bir büyüklük vardır:</p>
+  <div class="eq">V(x, y) = δx − γ ln x + βy − α ln y = sabit</div>
+  <p>Her yörünge V'nin bir eş yükselti eğrisidir: sonsuza kadar aynı kapalı döngüyü çizer. Küçük salınımların periyodu 2π/√(αγ)'dir; büyük salınımlar daha uzun sürer. Volterra ilkesi şaşırtıcıdır: ortalama av γ/δ, ortalama avcı α/β'dır. İki türü birden avlamak (α'yı azaltıp γ'yı artırmak) ortalamada avı artırır, avcıyı azaltır.</p>
+ </div>
+ <div>
+  <h3>Taşıma kapasitesi ve zenginleşme paradoksu</h3>
+  <p>Avın sınırsız büyüyemeyeceğini eklemek (αx(1 − x/K)) merkezi kararlı bir sarmala çevirir: döngüler söner. Avcının doyması da eklenince (Holling II, xy/(1 + x)) Rosenzweig–MacArthur modeli çıkar. Michael Rosenzweig 1971'de şunu gösterdi: K yükseldikçe (çevreyi "zenginleştirdikçe") denge kararlılığını yitirir ve sistem büyüyen bir <b>limit çevrime</b> geçer (Hopf çatallanması). Bu modelde eşik K = 1 + 2x*'tır. Çevrimin dibinde av çok azalır; gerçek bir toplulukta bu, yok olma riskidir.</p>
+  <h3>Limit çevrim: Van der Pol</h3>
+  <div class="eq">x″ − μ (1 − x²) x′ + x = 0</div>
+  <p>Balthasar van der Pol 1926'da vakum tüplü bir devreyi inceledi. Küçük salınımlar enerji kazanır (|x| &lt; 1'de sönüm negatif), büyükler enerji kaybeder: içeriden ve dışarıdan başlayan her yörünge aynı kapalı eğriye yapışır. μ küçükken genlik 2'ye, periyot 2π'ye yakındır; μ büyükken salınım yavaş birikme ve ani boşalmalardan oluşan bir <b>gevşeme salınımına</b> döner. Düzlemde Poincaré–Bendixson teoremi geçerlidir: sınırlı bir bölgede dengeye gitmeyen yörünge bir çevrime gider. Bu yüzden iki boyutta kaos olmaz; kaos için en az üç boyut gerekir.</p>
+  <h3>Sarkaç</h3>
+  <div class="eq">θ″ = −ω₀² sin θ − b θ′,   E = ½ θ′² − ω₀² cos θ</div>
+  <p>Sönüm yoksa enerji korunur ve faz düzlemi iki tür yörüngeye ayrılır: kapalı eğriler (ileri geri salınım) ve dalgalı çizgiler (sarkacın tepe noktasından geçip dönmesi). İkisini <b>ayırıcı eğri</b> (separatrix) böler; bu eğri tepedeki eyer noktalarında birleşir. Genlik büyüdükçe periyot uzar ve ayırıcıya yaklaşırken sonsuza gider. Küçük açıda periyot 2π/ω₀'dır (1 m'lik sarkaç için 2,006 s).</p>
+  <h3>Sayısal çözüm</h3>
+  <p>Euler yöntemi bir adım boyunca eğimi sabit sayar: x<sub>n+1</sub> = x<sub>n</sub> + h·f(x<sub>n</sub>). Basittir ama kapalı yörüngelerde her turda biraz dışarı kayar. Heun yöntemi adımın başındaki ve sonundaki eğimlerin ortalamasını alır. Runge–Kutta 4 (Runge 1895, Kutta 1901) dört eğimi tartarak birleştirir. Bir yöntemin <b>mertebesi</b> p ise sabit bir süre sonundaki hata hᵖ ile küçülür: adım yarıya inince Euler'de hata 2, RK4'te 16 kat azalır.</p>
+  <h3>Türkiye'den bir av–avcı hikâyesi</h3>
+  <p>1980'lerde gemilerin balast suyuyla Karadeniz'e taşınan tarak denizanası <i>Mnemiopsis leidyi</i>, hamsi yumurtası ve larvalarıyla beslenip patlama yaptı. 1989–1991'de Türkiye'nin hamsi avı çöktü. 1997'de yine balast suyuyla gelen başka bir tarak denizanası <i>Beroe ovata</i> yalnızca Mnemiopsis'i yiyerek onu bastırdı ve hamsi toparlandı (Kideys 2002, Science 297, 1482). Gerçek ekosistemler iki denklemden çok daha karmaşıktır ama av, avcı ve gecikme dili burada da işe yarar.</p>
+ </div>
+</div></section>
+
+<section class="band alt" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Benzetim:</b> Her yörünge seçilen yöntemle (Euler, Heun ya da RK4) ve seçilen sabit adım boyuyla ilerler; ekranda saniyede geçen model zamanı "hız" kaydırıcısıyla ayarlanır. Parçacık bulutu da aynı yöntemle ilerler; parçacıklar belirli bir ömürden sonra rastgele bir yerde yeniden doğar. Sarkaçta açı 6π'lik bir pencereye sarılır (sistem 2π ile periyodik olduğundan dinamik değişmez).</p>
+   <p><b>Sıfır eğrileri</b> 160 × 110'luk bir ızgarada f ve g'nin işaret değişiminden (yürüyen kareler) çizilir. Denge noktaları formülle bulunur, Jacobi matrisi analitik olarak yazılmıştır ve testte sayısal türevle karşılaştırılır. Periyot, seçili yörüngenin dengeden geçen dikey doğruyu (sarkaçta ω = 0 doğrusunu) aşağıdan yukarı kestiği anlar arasındaki süredir; kesişim anı doğrusal ara değerlemeyle bulunur.</p>
+   <p><b>Hata grafiği:</b> Seçili yörüngenin başlangıcından T süre sonraki konum, çok küçük adımlı (h = T/20000) RK4 çözümüyle karşılaştırılır.</p>
+  </div>
+  <div>
+   <p><b>Veri:</b> Hudson's Bay Company'nin kar tavşanı ve Kanada vaşağı kürk ticaret kayıtları, 1845–1935, R paketi tsibbledata'daki <i>pelt</i> veri kümesinden (CRAN, sürüm 0.4.1). Sayılar ticareti yapılan kürklerdir, hayvan sayısı değil: avcı sayısı, kürk fiyatları ve kayıt bölgeleri yıllar içinde değişti. Uydurma, modelin yıllık değerleriyle verinin logaritmaları arasındaki farkların karelerini toplar ve altı bilinmeyeni (α, β, γ, δ, x₀, y₀) Nelder–Mead yöntemiyle, logaritmik parametrelerle ve altı farklı başlangıçtan arar. Çözüm her seferinde en iyi bulunan yerel en küçük noktadır.</p>
+   <p><b>Kaynaklar:</b> Lotka A.J. (1925) Elements of Physical Biology; Volterra V. (1926) Nature 118, 558; van der Pol B. (1926) Phil. Mag. 2, 978; Rosenzweig M.L. ve MacArthur R.H. (1963) Am. Nat. 97, 209; Rosenzweig M.L. (1971) Science 171, 385; Gilpin M.E. (1973) Am. Nat. 107, 727; Kutta W. (1901) Z. Math. Phys. 46, 435; Van der Pol periyodu için arXiv:1602.00113; Kideys A.E. (2002) Science 297, 1482; veri: tsibbledata::pelt (Hudson Bay Company).</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin.</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+ <h3>Basitleştirmeler</h3>
+ <ul>
+  <li>Bütün modeller iki boyutlu ve belirlenimcidir: rastgele olaylar, mevsimler, yaş yapısı ve mekân yoktur.</li>
+  <li>Lotka–Volterra gerçek tavşan–vaşak döngüsünü açıklamaya yetmez. Tavşan döngüsünde besin kıtlığı ve başka avcılar da rol oynar; vaşak kürk sayısı da avcıların çabasına bağlıdır. Uydurmanın amacı modelin ne kadarını yakalayıp ne kadarını kaçırdığını göstermektir.</li>
+  <li>Uydurulan parametreler pencereye göre çok değişir: veri periyodu iyi belirler, dört parametreyi tek tek belirleyemez.</li>
+ </ul>
+</div></section>
+
+<section class="band" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. Av–avcı sisteminde Euler yöntemini seç (h = 0,1) ve (55, 18)'den başla. Kapalı döngü kapanıyor mu?</summary><p>Kapanmaz: her turda biraz dışarı kayar. 50 yılda korunması gereken V büyüklüğü %37 değişir; RK4 ile aynı adımda değişim yalnızca 7,5·10⁻⁹'dur. Euler ile yaklaşık 70 yıl sonra tavşan sayısı 500'ün altına iner: bu, gerçek bir çöküş değil, yöntemin hatasıdır.</p></details>
+  <details><summary>2. "Zenginleşme paradoksu" hazırında K'yı 2'den 5'e yavaşça artır. Ne değişiyor?</summary><p>K = 2'de (x*, y*) = (0,667; 1,111) kararlı bir sarmal odağıdır. K = 2,333'te iz sıfırlanır (Hopf). K = 3'te bir çevrim belirir ve av en dipte 0,092'ye iner; K = 3,5'te 0,031'e, K = 5'te 0,001'e. Daha çok besin daha kararsız ve daha riskli bir topluluk demek.</p></details>
+  <details><summary>3. Sönümsüz sarkaçta θ = 0'dan ω = 1,9, 1,99 ve 2,0 ile başla (ω₀ = 1). Periyotlar ne oluyor?</summary><p>Küçük salınımda periyot 6,283'tür. ω = 1,9'da 10,36, ω = 1,99'da 14,79, ω = 1,999'da 19,37 olur. ω = 2 tam ayırıcı eğridir: sarkaç tepeye sonsuz sürede yaklaşır. ω biraz daha büyükse sarkaç tepeyi aşar ve döner.</p></details>
+  <details><summary>4. Doğrusal sistemde a = d = −0,3, b = 1, c = −1 ile başla, sonra c'yi +1 yap. Denge türü ne olur?</summary><p>İlki kararlı sarmaldır: λ = −0,3 ± 1i. c = +1'de determinant 0,09 − 1 = −0,91 negatif olur ve denge bir eyer noktasına dönüşür (λ = 0,7 ve −1,3). İz–determinant grafiğinde nokta parabolün üstünden eksenin altına iner.</p></details>
+  <details><summary>5. Veride pencereyi 1870, 1900 ve 1910'a getirip modeli uydur. Parametreler ve periyot ne kadar değişiyor?</summary><p>α sırasıyla yaklaşık 2,3, 0,19 ve 0,98 çıkar; γ ise 0,17, 2,5 ve 0,40. Parametreler birkaç kat değişse de küçük salınım periyodu 2π/√(αγ) üçünde de 9–10 yıl arasında kalır (9,9, 9,1 ve 10,0 yıl). Veri döngünün süresini iyi belirler, onu oluşturan hızları tek tek belirleyemez.</p></details>
+ </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/XDZTLdKjMJrLE6aVGbR3df"><b>Bilim Lab 17 · Salgın modelleri</b><small>SIR modeli de bir diferansiyel denklem sistemidir; S–I düzlemi bir faz uzayıdır.</small></a>
+  <a href="https://claude.ai/artifact/VVX2m3TdxZoAtntavFJJbD"><b>Bilim Lab 03 · Reaksiyon kinetiği ve kimyasal denge</b><small>Hız denklemleri, dengeye yaklaşma ve kararlı durumlar.</small></a>
+  <span class="soon"><b>Sinir hücresi</b><small>Bilim Lab 30 · aksiyon potansiyeli: uyarılabilir bir sistemin faz düzlemi, yakında</small></span>
+  <span class="soon"><b>Ekosistem ve besin ağı</b><small>Bilim Lab 36 · ikiden fazla türün av–avcı ilişkileri, yakında</small></span>
+  <span class="soon"><b>Kaotik sistemler</b><small>Bilim Lab 67 · üç boyutta Lorenz çekeri ve çift sarkaç, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 28 / Matematik. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const STATIC=__STATIC__;
+const tr=(v,d)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const sig=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const sci=v=>{if(!isFinite(v))return'–';if(v===0)return'0';const k=Math.floor(Math.log10(Math.abs(v)));if(k>=-2&&k<=3)return sig(v,2);return tr(v/10**k,1)+'·10'+String(k).replace('-','⁻').replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);};
+const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+let col={},dl=null;
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','panel','cA','cC','cD','red','t1','t2'])col[k]=rs('--'+k);el.remove();}
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return{g,W:r.width,H:r.height};}
+const rgbA=(c,a)=>c.replace(/^rgb\(([^)]+)\)$/,'rgba($1,'+a+')');
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9*s;v+=s)o.push(Math.abs(v)<1e-12*s?0:v);return o;}
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}
+ g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='bottom';g.fillText(yl,l+4,t-2);}
+const COLS=()=>[col.acc,col.cD,col.red,col.t1,col.t2,col.ink];
+// ---------- durum ----------
+const MET={euler:'Euler',heun:'Heun (RK2)',rk4:'Runge–Kutta 4'};
+const PRE={
+ lv:{n:'Av–avcı döngüleri',sys:'lv',p:{al:0.55,be:0.028,ga:0.84,de:0.026},m:'rk4',h:0.05,sp:4,st:[[55,18],[45,12],[70,25],[33,6]]},
+ lvE:{n:'Euler kayması',sys:'lv',p:{al:0.55,be:0.028,ga:0.84,de:0.026},m:'euler',h:0.1,sp:6,st:[[55,18]],noCloud:1},
+ lvk:{n:'Taşıma kapasitesi',sys:'lvk',p:{al:0.55,K:110,be:0.028,ga:0.84,de:0.026},m:'rk4',h:0.05,sp:6,st:[[90,8],[20,40]]},
+ rm:{n:'Zenginleşme paradoksu',sys:'rm',p:{K:3.5,m:0.2,b:0.5},m:'rk4',h:0.05,sp:6,st:[[0.8,0.9],[3,2.4]]},
+ rmS:{n:'Fakir çevre: kararlı',sys:'rm',p:{K:2,m:0.2,b:0.5},m:'rk4',h:0.05,sp:6,st:[[1.6,0.3]]},
+ pend:{n:'Sarkaç: salınım ve dönme',sys:'pend',p:{w0:1,b:0},m:'rk4',h:0.02,sp:2,st:[[0,1],[0,1.9],[-3*Math.PI,2.3],[3*Math.PI-0.01,-2.6]]},
+ pendD:{n:'Sönümlü sarkaç',sys:'pend',p:{w0:1,b:0.25},m:'rk4',h:0.02,sp:2,st:[[-3*Math.PI,3]]},
+ vdp:{n:'Van der Pol',sys:'vdp',p:{mu:1.5},m:'rk4',h:0.01,sp:2,st:[[0.1,0],[3,3]]},
+ vdpR:{n:'Gevşeme salınımı',sys:'vdp',p:{mu:5},m:'rk4',h:0.005,sp:3,st:[[0.5,0]]},
+ linS:{n:'Doğrusal: sarmal',sys:'lin',p:{a:-0.3,b:1,c:-1,d:-0.3},m:'rk4',h:0.02,sp:2,st:[[3.5,0],[-3.5,1]]},
+ linE:{n:'Doğrusal: eyer',sys:'lin',p:{a:-0.3,b:1,c:1,d:-0.3},m:'rk4',h:0.02,sp:1.5,st:[[-3.8,3.6],[3.8,-3.4],[-3.8,3.2],[3.8,-3.9]]}};
+let S={pre:'lv',sys:'lv',p:defP('lv'),m:'rk4',h:0.05,sp:4,run:true,field:true,nul:true,cloud:true,eqSel:-1};
+let TR=[],sel=-1,PT=[],bgC=null,bgKey='';
+function curSys(){return SYS[S.sys];}
+// ---------- kurulum ----------
+function loadPreset(k){const q=PRE[k];S.pre=k;S.sys=q.sys;S.p={...defP(q.sys),...q.p};S.m=q.m;S.h=q.h;S.sp=q.sp;S.cloud=!q.noCloud;$('tP').checked=S.cloud;S.eqSel=-1;
+ TR=[];sel=-1;buildPars();ui();for(const[x,y]of q.st)addTr(x,y,false);sel=0;initCloud();invalidate();}
+function setSys(id){S.pre='';S.sys=id;S.p=defP(id);S.eqSel=-1;TR=[];sel=-1;buildPars();ui();const v=curSys().view(S.p);
+ const e=mainEq();addTr(e?e[0]+(v[1]-v[0])*0.18:(v[0]+v[1])/2+(v[1]-v[0])*0.2,e?e[1]+(v[3]-v[2])*0.05:(v[2]+v[3])/2,false);sel=0;initCloud();invalidate();}
+function addTr(x,y,select=true){const v=curSys().view(S.p);const H=curSys().H?curSys().H(x,y,S.p):NaN;
+ TR.push({x0:x,y0:y,x,y,t:0,pts:[[0,x,y]],H0:H,cr:[],dead:false,c:TR.length%6});if(TR.length>12){TR.shift();sel=Math.max(-1,sel-1);}if(select)sel=TR.length-1;full();}
+function buildPars(){const P=curSys().P;$('pars').innerHTML=P.map(q=>`<label>${q[1]}<output id="o_${q[0]}"></output><input type="range" id="s_${q[0]}" min="${q[2]}" max="${q[3]}" step="${q[4]}"></label>`).join('');
+ for(const q of P){const s=$('s_'+q[0]);s.value=S.p[q[0]];s.oninput=()=>{S.p[q[0]]=+s.value;S.pre='';paramChanged();};}}
+function paramChanged(){for(const t of TR){t.x=t.x0;t.y=t.y0;t.t=0;t.pts=[[0,t.x,t.y]];t.cr=[];t.dead=false;t.H0=curSys().H?curSys().H(t.x0,t.y0,S.p):NaN;}invalidate();ui();}
+function invalidate(){bgKey='';convDirty=true;full();}
+// ---------- dönüşüm ----------
+const PAD={l:46,r:12,t:14,b:30};
+function view(){return curSys().view(S.p);}
+function tf(W,H){const v=view();const sx=(W-PAD.l-PAD.r)/(v[1]-v[0]),sy=(H-PAD.t-PAD.b)/(v[3]-v[2]);return{v,X:x=>PAD.l+(x-v[0])*sx,Y:y=>H-PAD.b-(y-v[2])*sy,iX:X=>v[0]+(X-PAD.l)/sx,iY:Y=>v[2]+(H-PAD.b-Y)/sy};}
+function wrapX(x){const w=curSys().wrap;if(!w)return x;while(x<w[0])x+=w[1];while(x>=w[0]+w[1])x-=w[1];return x;}
+// ---------- denge noktaları ----------
+function eqs(){const S0=curSys(),v=view();return S0.eq(S.p).filter(([x,y])=>x>=v[0]-1e-9&&x<=v[1]+1e-9&&y>=v[2]-1e-9&&y<=v[3]+1e-9).map(([x,y])=>{const J=S0.J(x,y,S.p),E=eig2(...J),c=classify(E.tr,E.det);return{x,y,J,E,c};});}
+function mainEq(){const e=eqs();if(!e.length)return null;if(S.eqSel>=0&&S.eqSel<e.length)return[e[S.eqSel].x,e[S.eqSel].y];const i=(S.sys==='lv'||S.sys==='lvk'||S.sys==='rm')?e.length-1:S.sys==='pend'?e.findIndex(q=>Math.abs(q.x)<1e-9):0;return[e[i].x,e[i].y];}
+function mainEqObj(){const e=eqs();if(!e.length)return null;if(S.eqSel>=0&&S.eqSel<e.length)return e[S.eqSel];const i=(S.sys==='lv'||S.sys==='lvk'||S.sys==='rm')?e.length-1:S.sys==='pend'?e.findIndex(q=>Math.abs(q.x)<1e-9):0;return e[Math.max(0,i)];}
+function lamStr(E){const f=v=>sig(v,3);if(E.im[0]!==0)return f(E.re[0])+' ± '+f(Math.abs(E.im[0]))+'i';return f(E.re[0])+' ; '+f(E.re[1]);}
+// ---------- arka plan: yön alanı ve sıfır eğrileri ----------
+function drawBg(W,H){const key=[W,H,S.sys,JSON.stringify(S.p),S.field,S.nul,col.bg].join('|');if(key===bgKey&&bgC)return;bgKey=key;
+ const d=Math.min(2,window.devicePixelRatio||1);bgC=bgC||document.createElement('canvas');bgC.width=Math.round(W*d);bgC.height=Math.round(H*d);const g=bgC.getContext('2d');g.setTransform(d,0,0,d,0,0);
+ const T=tf(W,H),v=T.v,S0=curSys();g.clearRect(0,0,W,H);
+ // eksenler
+ const xt=ticks(v[0],v[1],Math.max(3,Math.round(W/90))),yt=ticks(v[2],v[3],Math.max(3,Math.round(H/70)));
+ const fx=S.sys==='pend'?(x=>Math.abs(x/Math.PI-Math.round(x/Math.PI))<1e-6?(Math.round(x/Math.PI)===0?'0':Math.round(x/Math.PI)===1?'π':Math.round(x/Math.PI)===-1?'−π':tr(Math.round(x/Math.PI),0)+'π'):''):(x=>sig(x,3));
+ const xts=S.sys==='pend'?[-3,-2,-1,0,1,2,3].map(k=>k*Math.PI):xt;
+ g.strokeStyle=col.grid;g.lineWidth=1;for(const x of xts){g.beginPath();g.moveTo(T.X(x),PAD.t);g.lineTo(T.X(x),H-PAD.b);g.stroke();}
+ axes(g,PAD.l,W-PAD.r,PAD.t,H-PAD.b,xts.map(x=>[T.X(x),fx(x)]),yt.map(y=>[T.Y(y),sig(y,3)]),S0.xl,S0.yl);
+ // yön alanı
+ if(S.field){const nx=Math.max(14,Math.round((W-PAD.l-PAD.r)/30)),ny=Math.max(10,Math.round((H-PAD.t-PAD.b)/30));const dx=(W-PAD.l-PAD.r)/nx,dy=(H-PAD.t-PAD.b)/ny;
+  const sx=(W-PAD.l-PAD.r)/(v[1]-v[0]),sy=(H-PAD.t-PAD.b)/(v[3]-v[2]);const sp=[];let mx=0;
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const X=PAD.l+(i+.5)*dx,Y=PAD.t+(j+.5)*dy,x=T.iX(X),y=T.iY(Y);const f=S0.f(x,y,S.p);const u=f[0]*sx,w=-f[1]*sy,m=Math.hypot(u,w);sp.push([X,Y,u,w,m]);if(m>mx)mx=m;}
+  const L=Math.min(dx,dy)*0.42;g.lineWidth=1.1;
+  for(const[X,Y,u,w,m]of sp){if(!(m>0))continue;const a=0.25+0.75*Math.log1p(9*m/mx)/Math.log(10);g.strokeStyle=rgbA(col.ink,0.16+0.4*a);
+   const ux=u/m,uy=w/m,x1=X-ux*L,y1=Y-uy*L,x2=X+ux*L,y2=Y+uy*L;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.lineTo(x2-ux*4-uy*2.6,y2-uy*4+ux*2.6);g.moveTo(x2,y2);g.lineTo(x2-ux*4+uy*2.6,y2-uy*4-ux*2.6);g.stroke();}}
+ // sıfır eğrileri (yürüyen kareler)
+ if(S.nul){const nx=160,ny=110,F=new Float64Array((nx+1)*(ny+1)),G=new Float64Array((nx+1)*(ny+1));
+  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const x=v[0]+(v[1]-v[0])*i/nx,y=v[2]+(v[3]-v[2])*j/ny,f=S0.f(x,y,S.p);F[j*(nx+1)+i]=f[0];G[j*(nx+1)+i]=f[1];}
+  const ms=(A,c)=>{g.strokeStyle=c;g.lineWidth=2;g.beginPath();const P=(i,j)=>[T.X(v[0]+(v[1]-v[0])*i/nx),T.Y(v[2]+(v[3]-v[2])*j/ny)];
+   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=A[j*(nx+1)+i],b=A[j*(nx+1)+i+1],c2=A[(j+1)*(nx+1)+i+1],d2=A[(j+1)*(nx+1)+i];const pts=[];
+    const ed=(p,q,pi,pj,qi,qj)=>{if((p>0)!==(q>0)&&p!==q){const t=p/(p-q);const A1=P(pi,pj),B1=P(qi,qj);pts.push([A1[0]+(B1[0]-A1[0])*t,A1[1]+(B1[1]-A1[1])*t]);}else if(p===0&&q===0){}};
+    ed(a,b,i,j,i+1,j);ed(b,c2,i+1,j,i+1,j+1);ed(d2,c2,i,j+1,i+1,j+1);ed(a,d2,i,j,i,j+1);
+    if(pts.length>=2){g.moveTo(...pts[0]);g.lineTo(...pts[1]);}if(pts.length===4){g.moveTo(...pts[2]);g.lineTo(...pts[3]);}}
+   g.stroke();};
+  // eksen üzerinde tam sıfır olan çizgiler (x = 0, y = 0) yürüyen karede kaybolabilir: ızgarayı yarım hücre kaydırmak yerine eksenleri ayrıca çiz
+  ms(F,rgbA(col.cA,0.85));ms(G,rgbA(col.cC,0.85));
+  const ax=(c,x1,y1,x2,y2)=>{g.strokeStyle=rgbA(c,0.85);g.lineWidth=2;g.beginPath();g.moveTo(T.X(x1),T.Y(y1));g.lineTo(T.X(x2),T.Y(y2));g.stroke();};
+  if(S0.pos){ax(col.cA,0,v[2],0,v[3]);ax(col.cC,v[0],0,v[1],0);}
+  if(S.sys==='pend'||S.sys==='vdp')ax(col.cA,v[0],0,v[1],0);}}
+// ---------- ana çizim ----------
+let lastW=0,lastH=0;
+function drawMain(){const c=$('cv'),{g,W,H}=fitc(c);lastW=W;lastH=H;drawBg(W,H);g.clearRect(0,0,W,H);g.drawImage(bgC,0,0,W,H);const T=tf(W,H);
+ g.save();g.beginPath();g.rect(PAD.l,PAD.t,W-PAD.l-PAD.r,H-PAD.t-PAD.b);g.clip();
+ // bulut
+ if(S.cloud&&PT.length){g.lineWidth=1.2;g.strokeStyle=rgbA(col.acc,0.55);g.beginPath();for(const p of PT){if(p.ox===undefined||p.brk)continue;g.moveTo(T.X(p.ox),T.Y(p.oy));g.lineTo(T.X(p.x),T.Y(p.y));}g.stroke();
+  g.fillStyle=rgbA(col.acc,0.7);for(const p of PT){const a=Math.min(1,p.age/0.4,(p.life-p.age)/0.4);if(a<=0)continue;g.globalAlpha=a;g.fillRect(T.X(p.x)-1,T.Y(p.y)-1,2.2,2.2);}g.globalAlpha=1;}
+ // yörüngeler
+ const C=COLS();TR.forEach((t,k)=>{const isS=k===sel;g.strokeStyle=C[t.c];g.lineWidth=isS?2.6:1.6;g.globalAlpha=isS?1:0.8;g.beginPath();let pen=false,px=null;
+  for(const q of t.pts){if(q[1]===null){pen=false;continue;}const X=T.X(q[1]),Y=T.Y(q[2]);if(!isFinite(X)||!isFinite(Y)||Math.abs(X)>1e5||Math.abs(Y)>1e5){pen=false;continue;}if(pen)g.lineTo(X,Y);else g.moveTo(X,Y);pen=true;}g.stroke();g.globalAlpha=1;
+  const X=T.X(t.x),Y=T.Y(t.y);if(isFinite(X)&&isFinite(Y)){g.fillStyle=C[t.c];g.beginPath();g.arc(X,Y,isS?5.5:4,0,7);g.fill();g.strokeStyle=col.bg;g.lineWidth=1.5;g.stroke();}
+  const X0=T.X(t.x0),Y0=T.Y(t.y0);g.strokeStyle=C[t.c];g.lineWidth=1.5;g.beginPath();g.moveTo(X0-4,Y0-4);g.lineTo(X0+4,Y0+4);g.moveTo(X0-4,Y0+4);g.lineTo(X0+4,Y0-4);g.stroke();});
+ g.restore();
+ // denge noktaları
+ const me=mainEqObj();eqs().forEach((e,i)=>{const X=T.X(e.x),Y=T.Y(e.y);const r=7;g.lineWidth=2;g.strokeStyle=col.ink;g.fillStyle=col.bg;
+  g.beginPath();g.arc(X,Y,r,0,7);g.fill();
+  if(e.c.st===1){g.fillStyle=col.ink;g.beginPath();g.arc(X,Y,r,0,7);g.fill();}
+  else if(e.c.k==='eyer'){g.fillStyle=col.ink;g.beginPath();g.moveTo(X,Y);g.arc(X,Y,r,Math.PI/2,Math.PI*1.5);g.closePath();g.fill();}
+  else if(e.c.k==='merkez'){g.fillStyle=col.ink;g.beginPath();g.arc(X,Y,2.5,0,7);g.fill();}
+  g.beginPath();g.arc(X,Y,r,0,7);g.stroke();
+  if(me&&e.x===me.x&&e.y===me.y){g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();g.arc(X,Y,r+5,0,7);g.stroke();}});
+}
+// ---------- zaman adımı ----------
+function advance(t,simdt){const S0=curSys();if(t.dead)return;const n=Math.min(6000,Math.max(1,Math.ceil(simdt/S.h-1e-9)));const hh=simdt/n<S.h?simdt/n:S.h;const rec=Math.max(1,Math.ceil(n/10));
+ const xref=refX();for(let i=0;i<n;i++){const ox=t.x,oy=t.y;let[x,y]=step(S.m,S0,S.p,t.x,t.y,hh);if(!isFinite(x)||!isFinite(y)||Math.abs(x)>1e7||Math.abs(y)>1e7){t.dead=true;break;}
+  if(S0.pos){if(x<0)x=0;if(y<0)y=0;}
+  t.t+=hh;// periyot kesişimi
+  const a=xref.y?oy-xref.v:ox-xref.v,b=xref.y?y-xref.v:x-xref.v;if(a<0&&b>=0)t.cr.push(t.t-hh+hh*a/(a-b));
+  const wx=wrapX(x);if(wx!==x){t.pts.push([t.t,null,null]);x=wx;}t.x=x;t.y=y;if((i+1)%rec===0||i===n-1)t.pts.push([t.t,x,y]);}
+ if(t.pts.length>7000)t.pts.splice(0,t.pts.length-6000);if(t.cr.length>40)t.cr.splice(0,t.cr.length-40);}
+function refX(){if(S.sys==='pend')return{y:1,v:0};const e=mainEq();return{y:0,v:e?e[0]:0};}
+// ---------- parçacık bulutu ----------
+function rndPt(p){const v=view();p.x=v[0]+Math.random()*(v[1]-v[0]);p.y=v[2]+Math.random()*(v[3]-v[2]);p.ox=undefined;p.age=0;p.life=2+Math.random()*4;p.brk=false;}
+function initCloud(){PT=[];const n=innerWidth<600?260:480;for(let i=0;i<n;i++){const p={};rndPt(p);p.age=Math.random()*p.life;PT.push(p);}}
+function moveCloud(simdt,dtr){const S0=curSys(),v=view();const n=Math.min(60,Math.max(1,Math.ceil(simdt/S.h-1e-9))),hh=simdt/n;for(const p of PT){p.age+=dtr;if(p.age>p.life){rndPt(p);continue;}p.ox=p.x;p.oy=p.y;p.brk=false;let x=p.x,y=p.y;
+  for(let i=0;i<n;i++){[x,y]=step(S.m,S0,S.p,x,y,hh);if(!isFinite(x)||!isFinite(y))break;}
+  if(!isFinite(x)||!isFinite(y)){rndPt(p);continue;}const wx=wrapX(x);if(wx!==x){p.brk=true;x=wx;}p.x=x;p.y=y;
+  if(x<v[0]-(v[1]-v[0])*0.05||x>v[1]+(v[1]-v[0])*0.05||y<v[2]-(v[3]-v[2])*0.05||y>v[3]+(v[3]-v[2])*0.05)p.age=p.life+1;}}
+// ---------- okumalar ----------
+function trPeriod(t){if(t.cr.length<2)return NaN;const c=t.cr.slice(-4);return(c[c.length-1]-c[0])/(c.length-1);}
+function readouts(){const S0=curSys(),me=mainEqObj();
+ if(me){$('v1').textContent=me.c.t[0].toUpperCase()+me.c.t.slice(1);$('v2').textContent=lamStr(me.E);$('v3').textContent=sig(me.E.tr,3);$('v4').textContent=sig(me.E.det,3);}
+ else{$('v1').textContent='görünür denge yok';$('v2').textContent='–';$('v3').textContent='–';$('v4').textContent='–';}
+ const t=TR[sel];const tu=S0.tu?' '+S0.tu:'';
+ if(t){const T=trPeriod(t);$('v5').textContent=isFinite(T)?sig(T,4)+tu:'–';$('v7').textContent=sig(t.t,4)+tu;$('v8').textContent='('+sig(t.x,3)+'; '+sig(t.y,3)+')';
+  const H=S0.H?S0.H(t.x,t.y,S.p):NaN;$('v6').textContent=isFinite(H)&&isFinite(t.H0)?sci(Math.abs(H-t.H0)/Math.max(1e-12,Math.abs(t.H0))):'yok';}
+ else{for(const k of['v5','v6','v7','v8'])$(k).textContent='–';}}
+function statusText(){const S0=curSys(),p=S.p,me=mainEqObj();let s='';
+ if(S.sys==='lv'){s=`İç denge (γ/δ, α/β) = (${sig(p.ga/p.de,3)}; ${sig(p.al/p.be,3)}). Doğrusallaştırma merkez veriyor ve V korunduğu için her yörünge kapalı bir döngü. Küçük salınım periyodu 2π/√(αγ) = ${sig(2*Math.PI/Math.sqrt(p.al*p.ga),3)} yıl.`;if(S.m==='euler')s+=' Euler her turda biraz dışarı kayıyor: V artıyor.';}
+ else if(S.sys==='lvk'){const xe=p.ga/p.de;s=xe<p.K?`Taşıma kapasitesi döngüleri söndürüyor: iç denge (${sig(xe,3)}; ${sig(p.al/p.be*(1-xe/p.K),3)}) ${me?me.c.t:''}.`:`K = ${sig(p.K,3)} < γ/δ = ${sig(xe,3)}: av, avcıyı beslemeye yetmiyor; avcı yok oluyor ve sistem (K, 0) noktasına gidiyor.`;}
+ else if(S.sys==='rm'){if(p.b<=p.m)s='b ≤ m: avcı hiçbir av yoğunluğunda büyüyemez, yok olur.';else{const xe=p.m/(p.b-p.m),KH=1+2*xe;s=xe>=p.K?`x* = ${sig(xe,3)} ≥ K: avcı tutunamıyor.`:p.K<KH?`K = ${sig(p.K,3)} < K_H = ${sig(KH,3)}: denge kararlı, döngüler sönüyor.`:`K = ${sig(p.K,3)} > K_H = ${sig(KH,3)}: denge kararsız, yörüngeler bir limit çevrime gidiyor (zenginleşme paradoksu).`;}}
+ else if(S.sys==='pend'){s=p.b>0?`Sönüm b = ${sig(p.b,2)}: enerji azalıyor, yörüngeler aşağıdaki dengelerden birine (θ = 2kπ) sarmal çizerek iniyor. Hangisine ineceği başlangıca bağlı.`:`Sönüm yok: enerji korunuyor. ω₀ = ${sig(p.w0,3)} için ayırıcı eğri tepede ω = ±${sig(2*p.w0,3)}'ten geçiyor; altında salınım, üstünde dönme.`;}
+ else if(S.sys==='vdp'){s=p.mu===0?'μ = 0: basit harmonik salınıcı, her yörünge bir çember (merkez).':`μ = ${sig(p.mu,3)}: orijin kararsız; içeriden ve dışarıdan başlayan yörüngeler aynı limit çevrime yapışıyor.`+(p.mu>3?' Büyük μ: yavaş birikme ve ani boşalma (gevşeme salınımı).':'');}
+ else{const E=me&&me.E;s=E?`Matris [${sig(p.a,2)}  ${sig(p.b,2)} ; ${sig(p.c,2)}  ${sig(p.d,2)}]: ${me.c.t}. ${me.c.k==='eyer'?'Bir doğrultuda yaklaşıp diğerinde uzaklaşıyorsun.':me.c.k==='merkez'?'Yörüngeler kapalı elipsler.':''}`:'';}
+ $('status').textContent=s;}
+function ui(){document.querySelectorAll('#sys button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.sys));document.querySelectorAll('#met button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.m));
+ document.querySelectorAll('#pre button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.pre));
+ for(const q of curSys().P){const o=$('o_'+q[0]),s=$('s_'+q[0]);if(o){o.textContent=sig(S.p[q[0]],3)+(q[6]?' '+q[6]:'');if(+s.value!==S.p[q[0]])s.value=S.p[q[0]];}}
+ $('sH').value=Math.log10(S.h);$('oH').textContent=sig(S.h,2)+(curSys().tu?' '+curSys().tu:'');$('sSp').value=Math.log10(S.sp);$('oSp').textContent=sig(S.sp,2)+(curSys().tu?' '+curSys().tu:'');
+ $('play').textContent=S.run?'Duraklat':'Oynat';$('tF').checked=S.field;$('tN').checked=S.nul;$('tP').checked=S.cloud;
+ const S0=curSys();$('tTitle').textContent='Seçili yörünge: zamanla '+S0.xs+' ve '+S0.ys;
+ $('leg').innerHTML=`<span><i class="ln" style="background:var(--cA)"></i>${S0.xs}′ = 0 (sıfır eğrisi)</span><span><i class="ln" style="background:var(--cC)"></i>${S0.ys}′ = 0</span><span><i style="background:var(--ink)"></i>kararlı denge</span><span><i style="border:2px solid var(--ink);background:var(--bg)"></i>kararsız</span><span><i style="background:linear-gradient(90deg,var(--ink) 50%,var(--bg) 50%);border:2px solid var(--ink)"></i>eyer</span><span>× başlangıç</span>`;
+ statusText();}
+function full(){drawMain();readouts();drawT();drawD();if(convDirty)scheduleConv();else drawC();}
+// ---------- grafik 1: zaman serisi ----------
+function drawT(){const c=$('cT'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const t=TR[sel];const S0=curSys();if(!t||t.pts.length<2){g.fillStyle=col.mute;g.font='13px Inter,sans-serif';g.fillText('Düzleme tıklayarak bir yörünge başlat.',10,40);return;}
+ const P=t.pts.filter(q=>q[1]!==null);const tmax=t.t,tmin=Math.max(0,tmax-Math.max(60*S.h*10,(S.sys==='lv'||S.sys==='lvk')?60:S.sys==='rm'?150:40));const Q=P.filter(q=>q[0]>=tmin);
+ let lo=Infinity,hi=-Infinity;for(const q of Q){lo=Math.min(lo,q[1],q[2]);hi=Math.max(hi,q[1],q[2]);}if(S0.pos)lo=0;if(hi-lo<1e-9){hi+=1;lo-=1;}const pad=(hi-lo)*0.06;hi+=pad;if(!S0.pos)lo-=pad;
+ const l=44,r=W-10,tp=18,b=H-26,X=v=>l+(v-tmin)/Math.max(1e-9,tmax-tmin)*(r-l),Y=v=>b-(v-lo)/(hi-lo)*(b-tp);
+ axes(g,l,r,tp,b,ticks(tmin,tmax,5).map(v=>[X(v),sig(v,3)]),ticks(lo,hi,4).map(v=>[Y(v),sig(v,3)]),'t'+(S0.tu?' ('+S0.tu+')':''),'');
+ for(const[k,cc]of[[1,col.cA],[2,col.cD]]){g.strokeStyle=cc;g.lineWidth=1.8;g.beginPath();let pen=false;for(const q of t.pts){if(q[0]<tmin)continue;if(q[1]===null){pen=false;continue;}const x=X(q[0]),y=Y(q[k]);if(pen)g.lineTo(x,y);else g.moveTo(x,y);pen=true;}g.stroke();}
+ g.font='600 12px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';g.fillStyle=col.cA;g.fillText(S0.xs,l+8,2);g.fillStyle=col.cD;g.fillText(S0.ys,l+28,2);}
+// ---------- grafik 2: iz–determinant ----------
+let dT=null;
+function drawD(){const c=$('cDf'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const E=eqs();let R=2;for(const e of E){R=Math.max(R,Math.abs(e.E.tr)*1.25,Math.sqrt(Math.abs(e.E.det))*1.6);}R=nice(R);if(S.sys==='lin')R=Math.max(R,4);
+ const l=40,r=W-10,tp=16,b=H-26,dmin=-R*R/4*0.6,dmax=R*R/4*1.4;const X=v=>l+(v+R)/(2*R)*(r-l),Y=v=>b-(v-dmin)/(dmax-dmin)*(b-tp);dT={X,Y,l,r,tp,b,R,dmin,dmax};
+ axes(g,l,r,tp,b,ticks(-R,R,4).map(v=>[X(v),sig(v,2)]),ticks(dmin,dmax,4).map(v=>[Y(v),sig(v,2)]),'iz','det');
+ g.fillStyle=rgbA(col.red,0.07);g.fillRect(l,Y(0),r-l,b-Y(0));
+ g.strokeStyle=col.ink;g.lineWidth=1.4;g.beginPath();for(let i=0;i<=80;i++){const t=-R+2*R*i/80,d=t*t/4;const y=Y(d);if(i)g.lineTo(X(t),Math.max(tp,y));else g.moveTo(X(t),Math.max(tp,y));}g.stroke();
+ g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(0),tp);g.lineWidth=2;g.strokeStyle=col.acc;g.stroke();g.beginPath();g.moveTo(l,Y(0));g.lineTo(r,Y(0));g.lineWidth=1;g.strokeStyle=col.mute;g.stroke();
+ g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='middle';const yd=(dmax*0.75);
+ g.fillText('kararlı sarmal',X(-R*0.38),Y(yd));g.fillText('kararsız sarmal',X(R*0.38),Y(yd));g.fillText('eyer',X(0),Y(dmin*0.55));
+ const yn=R*R/16*0.55;if(Y(yn)-Y(R*R/4)>14){g.fillText('kararlı düğüm',X(-R*0.8),Y(yn));g.fillText('kararsız düğüm',X(R*0.8),Y(yn));}
+ g.fillStyle=col.acc;g.textAlign='left';g.textBaseline='bottom';g.fillText('merkez',X(0)+5,Y(0)-3);
+ const me=mainEqObj();for(const e of E){const x=X(Math.max(-R,Math.min(R,e.E.tr))),y=Y(Math.max(dmin,Math.min(dmax,e.E.det)));const isM=me&&e.x===me.x&&e.y===me.y;g.fillStyle=isM?col.acc:col.ink;g.beginPath();g.arc(x,y,isM?6:4,0,7);g.fill();g.strokeStyle=col.bg;g.lineWidth=1.5;g.stroke();
+  g.font='11px Inter,sans-serif';if(isM||E.length<=3){const s2='('+sig(e.x,2)+'; '+sig(e.y,2)+')',tw=g.measureText(s2).width;const lx=x+7+tw>r?x-7-tw:x+7;g.fillStyle=rgbA(col.bg,0.85);g.fillRect(lx-2,y+4,tw+4,14);g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='top';g.fillText(s2,lx,y+5);}}}
+// ---------- grafik 3: yakınsama ----------
+let convDirty=true,convT=0,CONV=null;
+function scheduleConv(){clearTimeout(convT);convT=setTimeout(()=>{CONV=computeConv();convDirty=false;drawC();},120);drawC();}
+function computeConv(){const S0=curSys(),t=TR[sel]||TR[0];if(!t)return null;const Tc={lv:20,lvk:20,rm:30,pend:10,vdp:10,lin:6}[S.sys];
+ const ref=integrate('rk4',S0,S.p,t.x0,t.y0,Tc,Tc/20000);const hs=[];for(let h=0.4;h>=0.0062;h/=2)hs.push(h);const out={};
+ for(const m of['euler','heun','rk4']){out[m]=hs.map(h=>{const r=integrate(m,S0,S.p,t.x0,t.y0,Tc,h);const e=Math.hypot(r[0]-ref[0],r[1]-ref[1]);return[h,isFinite(e)?Math.max(e,1e-14):NaN];});}
+ return{hs,out,Tc,sc:Math.hypot(ref[0],ref[1])};}
+function drawC(){const c=$('cC'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);if(!CONV){g.fillStyle=col.mute;g.font='13px Inter,sans-serif';g.fillText('Hesaplanıyor…',10,40);return;}
+ const l=48,r=W-12,tp=18,b=H-26;const h0=Math.log10(0.005),h1=Math.log10(0.5);let e0=-14,e1=2;const all=[];for(const m in CONV.out)for(const[,e]of CONV.out[m])if(isFinite(e))all.push(Math.log10(e));if(all.length){e0=Math.max(-14,Math.floor(Math.min(...all)));e1=Math.ceil(Math.max(...all))+0.3;}
+ const X=v=>l+(Math.log10(v)-h0)/(h1-h0)*(r-l),Y=v=>b-(Math.log10(v)-e0)/(e1-e0)*(b-tp);
+ const yt=[];for(let k=Math.ceil(e0);k<=e1;k+=Math.max(1,Math.ceil((e1-e0)/5)))yt.push([Y(10**k),sci(10**k)]);
+ axes(g,l,r,tp,b,[0.01,0.1].map(v=>[X(v),sig(v,2)]).concat([[X(0.5),'0,5']]).sort((a,c2)=>a[0]-c2[0]),yt,'h','hata');
+ const cm={euler:col.red,heun:col.cA,rk4:col.acc};g.font='600 11px Inter,sans-serif';
+ for(const m of['euler','heun','rk4']){const P=CONV.out[m].filter(q=>isFinite(q[1]));g.strokeStyle=cm[m];g.fillStyle=cm[m];g.lineWidth=2;g.beginPath();P.forEach(([h,e],i)=>{const x=X(h),y=Math.max(tp,Y(e));if(i)g.lineTo(x,y);else g.moveTo(x,y);});g.stroke();
+  for(const[h,e]of P){g.beginPath();g.arc(X(h),Math.max(tp,Y(e)),2.6,0,7);g.fill();}
+  // eğim: en küçük iki h
+  const Q=P.filter(q=>q[1]>1e-12);if(Q.length>=2){const a=Q[Q.length-2],z=Q[Q.length-1];const sl=Math.log10(a[1]/z[1])/Math.log10(a[0]/z[0]);const lb=(m==='euler'?'Euler':m==='heun'?'Heun':'RK4')+' eğim '+tr(sl,1);g.textAlign='left';g.textBaseline='middle';
+   const yy=Math.max(tp+6,Math.min(b-6,Y(z[1])));g.fillText(lb,Math.min(X(z[0])+6,r-g.measureText(lb).width),yy+(m==='rk4'?10:m==='heun'?0:-10));}}
+ const xh=X(S.h);if(xh>=l&&xh<=r){g.strokeStyle=col.mute;g.setLineDash([4,4]);g.lineWidth=1;g.beginPath();g.moveTo(xh,tp);g.lineTo(xh,b);g.stroke();g.setLineDash([]);g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.fillText('seçili h',xh+4,b-4);}
+ g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText('T = '+CONV.Tc+(curSys().tu?' '+curSys().tu:''),r,b-4);}
+// ---------- veri bölümü ----------
+let DW={y0:1900,fit:null};
+function winData(){const i=DW.y0-PELT_Y0;return{H:PELT_H.slice(i,i+21),L:PELT_L.slice(i,i+21)};}
+function doFit(){const b=$('fitB');b.disabled=true;b.textContent='Uyduruluyor…';setTimeout(()=>{DW.fit=lvFit(DW.y0,21);DW.fit.y0=DW.y0;b.disabled=false;b.textContent='Modeli uydur';drawData();},20);}
+function drawData(){const{H:Hd,L:Ld}=winData();const F=DW.fit&&DW.fit.y0===DW.y0?DW.fit:null;
+ // zaman serisi
+ {const c=$('cY'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const l=44,r=W-10,tp=18,b=H-26,X=v=>l+(v-1845)/90*(r-l),Y=v=>b-v/160*(b-tp);
+  g.fillStyle=rgbA(col.acc,0.10);g.fillRect(X(DW.y0),tp,X(DW.y0+20)-X(DW.y0),b-tp);
+  axes(g,l,r,tp,b,ticks(1850,1930,8).map(v=>[X(v),String(v)]),ticks(0,160,4).map(v=>[Y(v),sig(v,3)]),'yıl','bin kürk');
+  for(const[A,cc]of[[PELT_H,col.cA],[PELT_L,col.cD]]){g.strokeStyle=cc;g.lineWidth=1.6;g.beginPath();A.forEach((v,i)=>{const x=X(1845+i),y=Y(Math.min(160,v));if(i)g.lineTo(x,y);else g.moveTo(x,y);});g.stroke();}
+  if(F){g.setLineDash([5,4]);for(const[k,cc]of[[0,col.cA],[1,col.cD]]){g.strokeStyle=cc;g.lineWidth=2.2;g.beginPath();F.sim.forEach((q,i)=>{const x=X(DW.y0+i),y=Y(Math.min(160,q[k]));if(i)g.lineTo(x,y);else g.moveTo(x,y);});g.stroke();}g.setLineDash([]);}}
+ // faz düzlemi
+ {const c=$('cP'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);let mx=10,my=10;for(let i=0;i<21;i++){mx=Math.max(mx,Hd[i]);my=Math.max(my,Ld[i]);}let orb=null;
+  if(F){const p={al:F.th[0],be:F.th[1],ga:F.th[2],de:F.th[3]};let x=F.th[4],y=F.th[5];orb=[[x,y]];const T=2*Math.PI/Math.sqrt(p.al*p.ga)*2.2;const n=Math.round(T/0.02);for(let i=0;i<n;i++){[x,y]=step('rk4',SYS.lv,p,x,y,0.02);orb.push([x,y]);}for(const q of orb){mx=Math.max(mx,Math.min(q[0],mx*1.6));my=Math.max(my,Math.min(q[1],my*1.6));}}
+  mx=nice(mx*1.05)*1.0;my=nice(my*1.05);const l=44,r=W-12,tp=18,b=H-28,X=v=>l+v/mx*(r-l),Y=v=>b-v/my*(b-tp);
+  axes(g,l,r,tp,b,ticks(0,mx,4).map(v=>[X(v),sig(v,3)]),ticks(0,my,4).map(v=>[Y(v),sig(v,3)]),'tavşan (bin)','vaşak (bin)');
+  g.save();g.beginPath();g.rect(l,tp,r-l,b-tp);g.clip();
+  if(orb){g.setLineDash([5,4]);g.strokeStyle=col.acc;g.lineWidth=1.8;g.beginPath();orb.forEach((q,i)=>{if(i)g.lineTo(X(q[0]),Y(q[1]));else g.moveTo(X(q[0]),Y(q[1]));});g.stroke();g.setLineDash([]);
+   const xe=F.th[2]/F.th[3],ye=F.th[0]/F.th[1];g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();g.moveTo(X(xe)-5,Y(ye)-5);g.lineTo(X(xe)+5,Y(ye)+5);g.moveTo(X(xe)-5,Y(ye)+5);g.lineTo(X(xe)+5,Y(ye)-5);g.stroke();}
+  g.strokeStyle=col.ink;g.lineWidth=1.4;for(let i=1;i<21;i++){const x1=X(Hd[i-1]),y1=Y(Ld[i-1]),x2=X(Hd[i]),y2=Y(Ld[i]);g.globalAlpha=0.35+0.65*i/20;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+   const mxp=(x1+x2)/2,myp=(y1+y2)/2,ang=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1);if(L>22){g.fillStyle=col.ink;g.beginPath();g.moveTo(mxp+6*Math.cos(ang),myp+6*Math.sin(ang));g.lineTo(mxp-4*Math.cos(ang)-4*Math.sin(ang),myp-4*Math.sin(ang)+4*Math.cos(ang));g.lineTo(mxp-4*Math.cos(ang)+4*Math.sin(ang),myp-4*Math.sin(ang)-4*Math.cos(ang));g.fill();}}
+  g.globalAlpha=1;g.fillStyle=col.ink;for(let i=0;i<21;i++){g.beginPath();g.arc(X(Hd[i]),Y(Ld[i]),2.6,0,7);g.fill();}
+  g.restore();g.font='600 11px Inter,sans-serif';g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='bottom';g.fillText(String(DW.y0),Math.min(r-30,X(Hd[0])+6),Y(Ld[0])-3);g.fillText(String(DW.y0+20),Math.min(r-30,X(Hd[20])+6),Y(Ld[20])-3);}
+ // okumalar
+ const tw=turning(Hd,Ld),lg=xcorrLag(Hd,Ld,4);$('d5').textContent=tw>0?'saat yönünün tersi':'saat yönü';$('d6').textContent=(lg.lag>=0?lg.lag:'−'+(-lg.lag))+' yıl';
+ if(F){$('d1').textContent=sig(F.th[0],2)+' · '+sig(F.th[2],2);$('d2').textContent=sig(F.th[1],2)+' · '+sig(F.th[3],2);$('d3').textContent=tr(F.rms,2);$('d4').textContent=tr(2*Math.PI/Math.sqrt(F.th[0]*F.th[2]),1)+' yıl';}
+ else{for(const k of['d1','d2','d3','d4'])$(k).textContent='–';}
+ $('oW').textContent=DW.y0+'–'+(DW.y0+20);$('toLab').disabled=!F;
+ const turns=Math.abs(tw)/(2*Math.PI);
+ $('dst').textContent=(F?`Uydurmanın log hatası ${tr(F.rms,2)}: model yılların çoğunda veriden ortalama ${tr(Math.exp(F.rms),1)} kat sapıyor. `:'Modeli uydurmak için düğmeye bas. ')+`Bu pencerede veri yaklaşık ${tr(turns,1)} tur ${tw>0?'saat yönünün tersine dönüyor; Lotka–Volterra’nın beklediği yön bu':'saat yönünde dönüyor; Lotka–Volterra’nın beklediğinin tersi'}. Vaşak kürkü tavşanınkini ${lg.lag>0?lg.lag+' yıl geriden izliyor':lg.lag<0?(-lg.lag)+' yıl önden gidiyor':'aynı yılda izliyor'} (r = ${tr(lg.r,2)}).`;}
+$('sW').oninput=()=>{DW.y0=+$('sW').value;drawData();};$('sW').onchange=doFit;$('fitB').onclick=doFit;
+$('toLab').onclick=()=>{const F=DW.fit;if(!F)return;S.pre='';S.sys='lv';S.p={al:F.th[0],be:F.th[1],ga:F.th[2],de:F.th[3]};for(const q of SYS.lv.P){q[2]=Math.min(q[2],S.p[q[0]]);q[3]=Math.max(q[3],S.p[q[0]]);}
+ S.eqSel=-1;TR=[];sel=-1;buildPars();ui();addTr(F.th[4],F.th[5]);initCloud();invalidate();document.querySelector('.lab').scrollIntoView({behavior:red.matches?'auto':'smooth'});};
+// ---------- etkileşim ----------
+$('sys').innerHTML=Object.keys(SYS).map(k=>`<button data-k="${k}">${SYS[k].n}</button>`).join('');
+$('met').innerHTML=Object.keys(MET).map(k=>`<button data-k="${k}">${MET[k]}</button>`).join('');
+$('pre').innerHTML=Object.keys(PRE).map(k=>`<button data-k="${k}">${PRE[k].n}</button>`).join('');
+$('sys').onclick=e=>{const b=e.target.closest('button');if(b)setSys(b.dataset.k);};
+$('met').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.m=b.dataset.k;S.pre='';paramChanged();};
+$('pre').onclick=e=>{const b=e.target.closest('button');if(b)loadPreset(b.dataset.k);};
+$('sH').oninput=()=>{S.h=+(10**+$('sH').value).toPrecision(2);S.pre='';paramChanged();};
+$('sSp').oninput=()=>{S.sp=+(10**+$('sSp').value).toPrecision(2);ui();};
+$('tF').onchange=()=>{S.field=$('tF').checked;bgKey='';drawMain();};$('tN').onchange=()=>{S.nul=$('tN').checked;bgKey='';drawMain();};$('tP').onchange=()=>{S.cloud=$('tP').checked;if(S.cloud)initCloud();drawMain();};
+$('play').onclick=()=>{S.run=!S.run;ui();};
+$('clr').onclick=()=>{TR=[];sel=-1;full();};
+$('rnd').onclick=()=>{const v=view();for(let i=0;i<6;i++)addTr(v[0]+(v[1]-v[0])*(0.06+0.88*Math.random()),v[2]+(v[3]-v[2])*(0.06+0.88*Math.random()));convDirty=true;full();};
+$('cv').addEventListener('pointerdown',e=>{const r=$('cv').getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top,T=tf(r.width,r.height);
+ const E=eqs();let bi=-1,bd=14;E.forEach((q,i)=>{const d=Math.hypot(T.X(q.x)-X,T.Y(q.y)-Y);if(d<bd){bd=d;bi=i;}});if(bi>=0){S.eqSel=bi;ui();full();return;}
+ if(X<PAD.l||X>r.width-PAD.r||Y<PAD.t||Y>r.height-PAD.b)return;addTr(T.iX(X),T.iY(Y));convDirty=true;full();});
+$('cv').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('rnd').click();}});
+$('cDf').addEventListener('pointerdown',e=>{if(S.sys!=='lin'||!dT)return;const r=$('cDf').getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;
+ const trv=dT.R*(2*(X-dT.l)/(dT.r-dT.l)-1),det=dT.dmin+(dT.b-Y)/(dT.b-dT.tp)*(dT.dmax-dT.dmin);const s=Math.max(-3,Math.min(3,trv/2)),q=s*s-det;let b=1;if(Math.abs(q)>3)b=Math.min(3,Math.abs(q)/3);
+ S.p={a:+s.toFixed(2),d:+s.toFixed(2),b:+b.toFixed(2),c:+Math.max(-3,Math.min(3,q/b)).toFixed(2)};S.pre='';S.eqSel=-1;paramChanged();});
+// ---------- dışa aktarma ----------
+function csv(){const t=TR[sel],S0=curSys();if(!t)return'yörünge yok\n';let s=`# Bilim Lab 28 · ${S0.n}; yöntem ${MET[S.m]}, h = ${S.h}; parametreler ${JSON.stringify(S.p)}\nt,${S0.xs},${S0.ys}\n`;for(const q of t.pts)if(q[1]!==null)s+=q[0].toFixed(5)+','+q[1].toPrecision(8)+','+q[2].toPrecision(8)+'\n';return s;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>save('faz-uzayi-yorunge.csv',csv(),$('csvBtn'));$('pngBtn').onclick=()=>$('cv').toBlob(b=>b&&save('faz-uzayi.png',b,$('pngBtn')),'image/png');
+// ---------- doğrulama ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';};
+// ---------- döngü ----------
+let vis=true,last=0,fr=0;new IntersectionObserver(es=>{for(const e of es)vis=e.isIntersecting;}).observe($('main'));
+function loop(ts){const dt=Math.min(0.05,last?(ts-last)/1000:0);last=ts;
+ if(vis&&S.run&&dt>0){const simdt=dt*S.sp;for(const t of TR)advance(t,simdt);if(S.cloud&&!red.matches)moveCloud(simdt,dt);fr++;drawMain();if(fr%4===0){readouts();drawT();}}
+ requestAnimationFrame(loop);}
+function redrawAll(){colors();bgKey='';full();drawData();}
+const ro=new ResizeObserver(()=>{bgKey='';drawMain();drawT();drawD();drawC();drawData();});for(const id of['main','fT','fD','fC','fY','fP'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){colors();const s0=d&&d.S;loadPreset(s0&&PRE[s0.pre]?s0.pre:'lv');if(s0&&!PRE[s0.pre]&&SYS[s0.sys]){S.sys=s0.sys;S.p={...defP(s0.sys),...s0.p};S.m=s0.m||'rk4';S.h=s0.h||0.05;S.sp=s0.sp||2;S.pre='';TR=[];buildPars();ui();addTr(...(s0.st||[1,1]));initCloud();invalidate();}
+ if(s0&&s0.w)DW.y0=s0.w;$('sW').value=DW.y0;drawData();doFit();requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S:{pre:S.pre,sys:S.sys,p:S.p,m:S.m,h:S.h,sp:S.sp,st:TR[sel]?[TR[sel].x0,TR[sel].y0]:null,w:DW.y0}}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

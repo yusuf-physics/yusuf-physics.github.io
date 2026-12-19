@@ -26,6 +26,7 @@ const D={
 ,25:{tarih:'19 Aralık 2026',baslik:'Bir yıldızın bütün hayatı tek çizgide',ozet:'0,1–40 Güneş kütleli yıldızları MESA/MIST modelleriyle HR diyagramında doğumdan beyaz cüce, nötron yıldızı ya da kara deliğe kadar izle; iç yapı, merkez yoğunluk–sıcaklık düzlemi, yıldız kümeleri ve gizemli kümenin yaşını tahmin etme oyunu. Güneş modeli 4,57 milyar yaşında 5848 K, ana kol ömrü 9,9 milyar yıl.'}
 ,26:{tarih:'19 Aralık 2026',baslik:'Okyanus akıntıları ve gelgitler',ozet:'Gerçek limanlar için gelgit tahmini ve Fundy rezonansı, Stommel’in rüzgârlı havzası ve batı sınır akıntısı, termohalin dolaşımın devrilme eşiği, El Niño salınıcısı ve gerçek ONI verisi.'}
 ,27:{tarih:'19 Aralık 2026',baslik:'Elektrokimya: pil, elektroliz ve korozyon',ozet:'İki yarı hücreden pil kur, Nernst denklemiyle boşalmasını izle; suyu ayrıştır, bakır kapla, tuzlu sudan klor elde et, gerçek pilleri ve kurban anodu karşılaştır. Daniell hücresi E° = 1,1037 V; 1 A · 1 saat = 1,1855 g bakır.'}
+,28:{tarih:'20 Aralık 2026',baslik:'Faz uzayı: geleceği oklarla çizmek',ozet:'Yön alanı, sıfır eğrileri ve denge noktaları; tavşan–vaşak döngüleri, zenginleşme paradoksu, sarkacın ayırıcı eğrisi, Van der Pol limit çevrimi; Euler ile RK4 farkı ve 1845–1935 kürk kayıtlarına model uydurma. Van der Pol periyodu (μ = 1) 6,66329.'}
 };
 const PREV=[
 ["Atom ve Molekül Orbital Simülatörü","Kuantum · orbitaller","https://claude.ai/artifact/8PhqyS1AKUjDywBJsjnPmE"],

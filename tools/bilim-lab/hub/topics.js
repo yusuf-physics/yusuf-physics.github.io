@@ -26,7 +26,7 @@ const T=[
 [25, "Fizik", "Yıldız evrimi ve HR diyagramı", "https://claude.ai/artifact/SWsv3Hupe2XkGBF6pQMx1j"],
 [26, "Oşinografi", "Okyanus akıntıları ve gelgitler", "https://claude.ai/artifact/17ZLF8AHSdi9Gs7hX2Emcb"],
 [27, "Kimya", "Elektrokimya", "https://claude.ai/artifact/LtNZYhJPy4zLKbTJRFxcXX"],
-[28, "Matematik", "Diferansiyel denklemler ve faz uzayı", null],
+[28, "Matematik", "Diferansiyel denklemler ve faz uzayı", "https://claude.ai/artifact/7mBwQqUPBZk8LRcXwz3H8Q"],
 [29, "Jeoloji", "Buzul çağları", null],
 [30, "Biyoloji", "Sinir hücresi", null],
 [31, "Fizik", "Friedmann evren simülatörü", null],

@@ -60,6 +60,7 @@ category: "Uygulama"
 | 25 | Fizik | [Yıldız evrimi ve HR diyagramı](/posts/bilim-lab-25-yildiz-evrimi/) |
 | 26 | Oşinografi | [Okyanus akıntıları ve gelgitler](/posts/bilim-lab-26-okyanus-akintilari/) |
 | 27 | Kimya | [Elektrokimya](/posts/bilim-lab-27-elektrokimya/) |
+| 28 | Matematik | [Diferansiyel denklemler ve faz uzayı](/posts/bilim-lab-28-faz-uzayi/) |
 
 ### Bilim Lab'den önce
 
