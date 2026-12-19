@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 25 · Fizik · Yıldız evrimi ve HR diyagramı</title>
+<meta name="claude:search" content="Etkileşimli yıldız evrimi simülasyonu ve Hertzsprung–Russell (HR) diyagramı: 0,1–40 Güneş kütleli bir yıldızın ana kol öncesi Hayashi ve Henyey izleri, ana kol, alt dev, kırmızı dev kolu, helyum parlaması, kırmızı kümelenme, mavi döngü, AGB, termal atımlar, gezegenimsi bulutsu, beyaz cüce soğuması, üstdev, Wolf–Rayet, süpernova, nötron yıldızı ve kara delik; MIST v1.2 evrim izleri (MESA), yıldız kümesi izokronları, ana koldan ayrılma noktasıyla küme yaşı (Ülker, Hyadlar, M67, küresel küme), Kroupa ve Salpeter başlangıç kütle fonksiyonu, Stefan–Boltzmann yasası, kütle–ışıtma bağıntısı, pp zinciri ve CNO döngüsü, Kelvin–Helmholtz zaman ölçeği, Chandrasekhar sınırı, Mestel soğuma yasası, kara cisim rengi, Betelgeuse, Rigel, Sirius B, Proxima Centauri.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a quiet observatory bench
+   IDEA a star is a long negotiation between gravity and fusion; its whole life is a path on one diagram, and a cluster of stars is a clock
+   PICTURE a dark HR diagram where a star in its own black-body colour walks its MIST track; beside it the star itself (size, colour) and its insides in mass coordinate
+   COLOUR Bilim Lab physics blue for header and marks; stars in their black-body colour; hydrogen blue, helium amber, carbon–oxygen violet
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: diagram two thirds with readouts and controls in a ruled side column; phone: title, diagram, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#0b4f8a,#0a3a66);--acc:light-dark(#0b5fa8,#7cb8f2);--red:light-dark(#c1121f,#ff6b6b);
+--lA:light-dark(#c8423b,#ff7b6e);--lB:light-dark(#b07a00,#f2c14e);--lC:light-dark(#2f7f4f,#6fd39a);
+--cH:light-dark(#3d8fd1,#79b9ee);--cHe:light-dark(#c99312,#f0c35a);--cC:light-dark(#6b7480,#9aa5b2);--cO:light-dark(#7d5bc4,#b89cf0);
+--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:12px}
+.fig{position:relative;min-height:200px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:clamp(420px,66vh,620px);border:1px solid var(--rule);border-radius:6px;background:#05070c}
+#fS{height:210px;min-height:0;border-radius:6px;background:#05070c}
+#fB{height:58px;min-height:0}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 14px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.tabs{display:flex;gap:0;border:1px solid var(--rule);border-radius:7px;padding:3px;width:max-content;max-width:100%}
+.tabs button{border:0;min-height:40px;font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:28px;letter-spacing:-.02em}
+.read .wr strong{white-space:normal;font-size:16px;line-height:1.25}
+.big .ph strong{font-size:17px;white-space:normal;line-height:1.25;letter-spacing:0}
+#status,#cstatus{font:14px/1.5 Inter,sans-serif;color:var(--mute);margin:0;min-height:4.5em}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:34px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 28px}
+.charts .fig{height:270px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 "Literata",serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+.guess{border:1px solid var(--rule);border-radius:6px;padding:12px 14px;display:grid;gap:10px}
+.guess p{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
+#gres{color:var(--ink)!important;font-weight:500}
+@media(max-width:900px){.lab,.cols{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:700px){.charts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#main{height:420px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:22px}table{font-size:13px}th,td{padding:6px 4px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 25 · Fizik</p>
+<h1>Bilim Lab 25 · Fizik · Yıldız evrimi ve HR diyagramı</h1>
+<p class="lead">Bir yıldızın bütün hayatı tek bir diyagrama sığar: yüzey sıcaklığı ve ışıtma gücü. Bir kütle seç ve yıldızın gaz bulutundan doğuşunu, milyarlarca yıllık hidrojen yanmasını, kırmızı deve dönüşmesini ve beyaz cüce, nötron yıldızı ya da kara delik olarak sona ermesini izle. İzler, MESA yıldız evrim koduyla hesaplanmış gerçek modellerden (MIST) geliyor. Küme kipinde ise yüzlerce yıldızı birlikte yaşlandırıp bir kümenin yaşını kendin ölç.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="tabs" role="group" aria-label="Kip"><button id="mS" aria-pressed="true">Tek yıldız</button><button id="mC" aria-pressed="false">Yıldız kümesi</button></div>
+  <div class="fig" id="main">
+   <canvas id="cv" aria-label="Hertzsprung–Russell diyagramı: yatayda yüzey sıcaklığı (sola doğru artar), düşeyde ışıtma gücü; seçilen yıldızın evrim izi ve bugünkü konumu"></canvas>
+  </div>
+  <div class="ctl" id="sRow"><label><span id="sLab">Evrim (evre adımları; yaş yanda)</span><output id="oPos"></output><input type="range" id="sPos" min="0" max="1" step="0.0005" value="0"></label></div>
+  <div class="bar">
+   <button class="pri" id="play">Oynat</button>
+   <button id="reset">Baştan</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntüyü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <div id="budget"><p class="sub" style="margin:2px 0 4px">Ömrün evrelere dağılımı (gerçek süre, doğrusal)</p><div class="fig" id="fB"><canvas id="cB" aria-label="Yıldızın ömrünün evrelere göre dağılımını gösteren yatay çubuk"></canvas></div></div>
+  <p class="sub" style="margin:4px 0 0" id="preLab">Hazır yıldızlar</p>
+  <div class="chips" id="pre" role="group" aria-label="Hazır senaryolar"></div>
+  <div class="leg" id="legS"><span>Renk: yüzeyin kara cisim rengi</span><span>Çizgi: geçilen yol (dolu), gelecek (kesikli)</span><span>Kesikli çapraz çizgiler: aynı yarıçap</span></div>
+  <div class="leg" id="legC" hidden><span>Her nokta bir yıldız, kendi kara cisim renginde</span><span>Kesikli eğri: izokron (aynı yaştaki yıldızlar)</span><span>Halka: ana koldan ayrılma noktası</span></div>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span>Yaş</span><strong id="vA">–</strong></div>
+   <div class="ph"><span id="vPl">Evre</span><strong id="vP">–</strong></div>
+  </div>
+  <div class="fig" id="fS"><canvas id="cS" aria-label="Solda yıldızın görünümü (logaritmik boyut ve renk), sağda iç yapısı (kütle koordinatında çekirdek katmanları)"></canvas></div>
+  <div id="sideS">
+   <p id="status">–</p>
+   <div class="read" style="margin-top:14px">
+    <div><span>Işıtma gücü</span><strong id="r1">–</strong></div>
+    <div><span>Yarıçap</span><strong id="r2">–</strong></div>
+    <div><span>Yüzey sıcaklığı · sınıf</span><strong id="r3">–</strong></div>
+    <div><span>Kütle (şimdi)</span><strong id="r4">–</strong></div>
+    <div><span>Merkez sıcaklığı</span><strong id="r5">–</strong></div>
+    <div class="wr"><span>Enerji kaynağı</span><strong id="r6">–</strong></div>
+    <div><span>Mutlak bolometrik kadir</span><strong id="r7">–</strong></div>
+    <div class="wr"><span>Son durumu</span><strong id="r8">–</strong></div>
+   </div>
+   <div class="ctl" style="margin-top:16px">
+    <label>Başlangıç kütlesi (M☉ = Güneş kütlesi)<output id="oM"></output><input type="range" id="sM" min="-1" max="1.602" step="0.002"></label>
+    <label>Oynatma hızı<output id="oSp"></output><input type="range" id="sSp" min="1" max="8" step="1"></label>
+   </div>
+   <div class="tg" style="margin-top:8px" role="group" aria-label="Oynatma kipi">
+    <label><input type="radio" name="tm" value="evre" checked> Evre adımlarıyla</label>
+    <label><input type="radio" name="tm" value="gercek"> Gerçek zamanla</label>
+   </div>
+   <div class="tg">
+    <label><input type="checkbox" id="tStars" checked> Bilinen yıldızlar</label>
+    <label><input type="checkbox" id="tOther"> Diğer kütlelerin izleri</label>
+   </div>
+  </div>
+  <div id="sideC" hidden>
+   <p id="cstatus">–</p>
+   <div class="read" style="margin-top:14px">
+    <div><span>Ana koldan ayrılan kütle</span><strong id="c1">–</strong></div>
+    <div><span>Ayrılma noktası sıcaklığı</span><strong id="c2">–</strong></div>
+    <div><span>Ana kolda · dev</span><strong id="c3">–</strong></div>
+    <div><span>Beyaz cüce · NY / KD</span><strong id="c4">–</strong></div>
+   </div>
+   <div class="ctl" style="margin-top:16px">
+    <label>Yıldız sayısı<output id="oN"></output><input type="range" id="sN" min="300" max="3000" step="100"></label>
+    <label>Oynatma hızı<output id="oSp2"></output><input type="range" id="sSp2" min="1" max="8" step="1"></label>
+   </div>
+   <div class="tg" style="margin-top:8px" role="group" aria-label="Başlangıç kütle fonksiyonu">
+    <label><input type="radio" name="imf" value="kroupa" checked> Kroupa (2001)</label>
+    <label><input type="radio" name="imf" value="salpeter"> Salpeter (1955)</label>
+   </div>
+   <div class="tg"><label><input type="checkbox" id="tIso" checked> İzokron</label><button id="reseed" style="min-height:36px;font-size:14px">Yeni küme</button></div>
+   <div class="guess" style="margin-top:12px">
+    <p><b style="color:var(--ink)">Kümenin yaşını tahmin et.</b> Gizemli bir küme oluştur; yaşını bilmeden izokronu kaydırıp ana koldan ayrılma noktasına oturt.</p>
+    <button id="myst">Gizemli küme oluştur</button>
+    <div class="ctl" id="gRow" hidden><label>Tahminin (izokron yaşı)<output id="oG"></output><input type="range" id="sG" min="7" max="10.15" step="0.005"></label></div>
+    <button id="check" hidden>Tahmini kontrol et</button>
+    <p id="gres" aria-live="polite"></p>
+   </div>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub" id="t1">–</p><div class="fig" id="f1"><canvas id="c1v"></canvas></div></div>
+ <div><p class="sub" id="t2">–</p><div class="fig" id="f2"><canvas id="c2v"></canvas></div></div>
+ <div><p class="sub" id="t3">–</p><div class="fig" id="f3"><canvas id="c3v"></canvas></div></div>
+ <div><p class="sub" id="t4">–</p><div class="fig" id="f4"><canvas id="c4v"></canvas></div></div>
+</div></section>
+
+<section class="band alt" id="yildizlar"><div class="wrap">
+ <h2>Diyagramdaki gerçek yıldızlar</h2>
+ <p>“Bilinen yıldızlar” açıkken bu yıldızlar diyagramda halka olarak görünür; ışıtma gücü çok belirsiz olanlarda düşey çizgi aralığı gösterir. Değerler aşağıdaki ölçümlerden; uzaklıkları iyi bilinmeyen üstdevlerde ışıtma gücü kaynaktan kaynağa çok değişir.</p>
+ <div class="scroll"><table><thead><tr><th>Yıldız</th><th>Tür</th><th style="text-align:right">Sıcaklık (K)</th><th style="text-align:right">Işıtma (L☉)</th><th style="text-align:right">Yarıçap (R☉)</th><th style="text-align:right">Kütle (M☉)</th><th>Kaynak</th></tr></thead><tbody id="stbody"></tbody></table></div>
+</div></section>
+
+<section class="band" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: kütleçekim ile füzyonun pazarlığı</h2>
+  <h3>Hertzsprung–Russell diyagramı</h3>
+  <p>Ejnar Hertzsprung ve Henry Norris Russell 1910'larda yıldızları parlaklık ve renge (tayf sınıfına) göre dizince rastgele bir bulut değil, belirgin şeritler gördüler. Yıldızların %90'ı ana kol denen çapraz şeritte durur; üstte devler, altta beyaz cüceler vardır. Sıcaklık ekseni geleneksel olarak sağdan sola artar. Bir yıldızın konumu yarıçapını da verir:</p>
+  <div class="eq">L = 4π R² σ T<sub>e</sub>⁴   ⇒   log L = 2 log R + 4 log T<sub>e</sub> + sabit</div>
+  <p>Bu yüzden aynı yarıçaplı yıldızlar diyagramda eğimli düz çizgiler üzerinde durur (kesikli çizgiler). Rengi yüzey sıcaklığı belirler: tayfın tepesi Wien yasasına göre λ<sub>maks</sub> = 2,898 mm·K / T'dir. Güneş'in 5772 K yüzeyi 502 nm'de, yani yeşilde en çok ışır; ama bütün renklerin toplamı gözümüze beyaz gelir. Tayf sınıfları O B A F G K M, sıcaktan soğuğa doğru dizilir.</p>
+  <h3>Hidrostatik denge ve kütle–ışıtma bağıntısı</h3>
+  <p>Yıldızın her katmanında içeri çeken kütleçekimini dışarı iten basınç farkı dengeler:</p>
+  <div class="eq">dP/dr = −G m(r) ρ / r²</div>
+  <p>Bu dengeden kabaca merkez sıcaklığı T<sub>c</sub> ∝ M/R bulunur. Işınımla taşınan enerji, kütle arttıkça çok hızlı artar; ana kolda yaklaşık L ∝ M<sup>3,5</sup> (bu modelde 1–10 M☉ arasında üs 3,9). Yakıt M ile, harcama L ile orantılı olduğu için ömür t ∝ M/L ∝ M<sup>−2,5</sup>: 10 kat ağır bir yıldız yaklaşık 400 kat kısa yaşar.</p>
+  <h3>pp zinciri ve CNO döngüsü</h3>
+  <p>Dört protonun bir helyum çekirdeğine dönüşmesi kütlenin %0,7'sini enerjiye çevirir (E = mc²). Güneş gibi yıldızlarda bu, proton–proton zinciriyle olur; protonlar elektrik itmesini kuantum tünellemesiyle aşar. Merkez sıcaklığı yaklaşık 17 milyon K'i geçen ağır yıldızlarda (yaklaşık 1,3 M☉ üstü) karbon, azot ve oksijenin katalizör olduğu CNO döngüsü baskındır. CNO'nun sıcaklığa duyarlılığı (≈ T<sup>17</sup>) pp'ninkinden (≈ T<sup>4</sup>) çok yüksektir; enerji küçük bir bölgede üretilir ve çekirdek konvektif olur. Okuma panelindeki “enerji kaynağı” bu payı modelden gösterir.</p>
+  <h3>Üç zaman ölçeği</h3>
+  <p>Güneş için: <b>dinamik</b> süre (dengesi bozulsa ne kadar sürede çöker) √(R³/GM) ≈ 27 dakika; <b>Kelvin–Helmholtz</b> süresi (yalnızca büzülerek ne kadar parlayabilir) GM²/(RL) ≈ 31 milyon yıl; <b>nükleer</b> süre (hidrojeninin onda birini yakarak) ≈ 10 milyar yıl. 19. yüzyılda Kelvin Güneş'in yaşını büzülmeyle hesaplayıp 30 milyon yıl bulmuş, jeologlarla tartışmıştı; çözüm füzyondu. Yeni doğmuş yıldızın ana kola varma süresi ise gerçekten Kelvin–Helmholtz düzeyindedir (modelde 1 M☉ için 42 milyon yıl).</p>
+ </div>
+ <div>
+  <h3>Ana koldan sonra</h3>
+  <p>Çekirdekteki hidrojen bitince helyum çekirdek büzülür ve ısınır, hidrojen çevresindeki kabukta yanmaya devam eder. Kabuktan gelen enerji zarfı şişirir: yıldız soğuyup büyür ve kırmızı dev olur. Güneş kütlesindeki yıldızlarda helyum çekirdek dejenere hâle gelir: elektronlar Pauli dışarlama ilkesi yüzünden sıkışmaya direnir ve basınç sıcaklığa bağlı olmaz. Çekirdek 100 milyon K'e ulaşınca helyum kaçak biçimde tutuşur (helyum parlaması). Yaklaşık 2,1 M☉'den ağır yıldızlarda çekirdek dejenere olmadan tutuşur.</p>
+  <p>Helyum yanarken çekirdekte karbon ve oksijen birikir; sonra yıldız asimptotik dev kolunda (AGB) ikinci kez şişer. İki ince kabuk sırayla yanar, helyum kabuğu düzenli aralıklarla parlar (termal atımlar). Bu sırada yavaş nötron yakalamayla baryum, stronsiyum, kurşun gibi elementler üretilir ve güçlü rüzgârlarla uzaya taşınır. Zarf tamamen atılınca açığa çıkan sıcak çekirdek atılan gazı aydınlatır: gezegenimsi bulutsu.</p>
+  <h3>Son durumlar ve Chandrasekhar sınırı</h3>
+  <p>Yaklaşık 8 M☉'den hafif yıldızlar beyaz cüce olarak sona erer: Dünya büyüklüğünde, dejenere elektron basıncıyla ayakta duran bir karbon–oksijen küresi. Elektronlar ışık hızına yaklaştıkça bu basınç zayıflar ve bir üst kütle sınırı çıkar:</p>
+  <div class="eq">M<sub>Ch</sub> = (√(3π)/2) ω₃ (ħc/G)<sup>3/2</sup> / (μ<sub>e</sub> m<sub>u</sub>)² ≈ 5,83 / μ<sub>e</sub>² M☉ ≈ 1,46 M☉</div>
+  <p>Ağır yıldızlarda karbondan sonra neon, oksijen ve silisyum yanar; her aşama öncekinden çok daha kısa sürer ve sonunda demir çekirdek oluşur. Demirden enerji çıkmaz. Çekirdek bu sınırı aşınca saniyenin onda birinde çöker: çekirdek çöküşü süpernovası. Geriye nötron yıldızı ya da kara delik kalır. Beyaz cüce yalnızca soğur; Mestel yasasına göre t<sub>soğuma</sub> ∝ (M/L)<sup>5/7</sup>, yani en sönük beyaz cüceler evrendeki en eski yıldızlardır.</p>
+  <h3>Kümeler yıldız saatidir</h3>
+  <p>Bir kümedeki yıldızlar aynı gaz bulutundan, hemen hemen aynı anda ve aynı bileşimle doğar; tek farkları kütleleridir. Ağır olanlar ana kolu önce terk eder. Bu yüzden ana kolun “kıvrıldığı” nokta (ana koldan ayrılma noktası) kümenin yaşını verir. Ülker'de (yaklaşık 115 milyon yıl) 5 M☉ civarı yıldızlar ayrılırken M67'de (yaklaşık 4 milyar yıl) Güneş'ten biraz ağır yıldızlar ayrılıyor. En yaşlı küresel kümeler 12–13 milyar yaşındadır ve evrenin yaşına alt sınır koyar.</p>
+  <h3>Güneş'in geleceği ve Türkiye'den gözlem</h3>
+  <p>Modelde Güneş yaklaşık 11,3 milyar yaşında kırmızı dev kolunun ucunda 170 R☉'ye (0,8 AU) kadar şişiyor; o sırada kütlesinin bir kısmını kaybettiği için gezegen yörüngeleri genişler, Dünya'nın yutulup yutulmayacağı hâlâ tartışılıyor. Sonunda 0,54 M☉'lik bir beyaz cüce kalıyor. Türkiye'de TÜBİTAK Ulusal Gözlemevi (Antalya, Bakırlıtepe) ve 4 metrelik aynasıyla Doğu Anadolu Gözlemevi (Erzurum, Karakaya Tepeleri) yıldız kümelerinin ve değişen yıldızların bu tür gözlemleri için kullanılıyor.</p>
+ </div>
+</div></section>
+
+<section class="band alt" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Evrim izleri:</b> MIST v1.2 (MESA Isochrones and Stellar Tracks; Choi vd. 2016, Dotter 2016), Güneş metal bolluğu [Fe/H] = 0 (başlangıç Z = 0,0142, Y = 0,2703), dönme v/v<sub>kritik</sub> = 0,4. MESA koduyla hesaplanmış bu izler ana kol öncesinden beyaz cüce dizisine (ya da ağır yıldızlarda karbon yanmasının sonuna) kadar gider. 0,1–45 M☉ arasında 35 iz sayfaya gömüldü. Her iz “eşdeğer evre noktalarına” (EEP) bölünmüştür: ana kol öncesi, sıfır yaş ana kolu, ana kol sonu, helyum tutuşması, helyum yanmasının başı ve sonu, AGB başı, AGB sonrası ve beyaz cüce. Bu noktalar arasındaki 1710 satır 217 satıra seyreltildi (Güneş modelinde L farkı %0,01).</p>
+   <p><b>Ara kütleler:</b> aynı EEP'teki değerler komşu iki izin arasında log M ile doğrusal aradeğerlenir (yaş log yaş olarak). Küme modunda her yıldızın yaşa karşılık gelen noktası, aradeğerlenmiş yaş dizisinde ikili aramayla bulunur; bu bir izokron demektir.</p>
+   <p><b>Sondan sonrası (bu sayfanın eklemesi):</b> beyaz cüceler, izin bittiği yerden Mestel yasasıyla (Althaus vd. 2010, denk. 22; A = 14) soğutulur, yarıçap Nauenberg (1972) kütle–yarıçap bağıntısına yaklaşır. MIST izi AGB'den önce biten 7,4–8 M☉ yıldızlarda beyaz cüce kütlesi Cummings vd. (2018) bağıntısından alınır. 8 M☉ üstü yıldızlar karbon yanmasının sonunda süpernova olur; 8–20 M☉ nötron yıldızı, 20–25 M☉ belirsiz, 25 M☉ üstü kara delik bırakır. Bu sınırlar kaba bir kuraldır: gerçekte patlayıp patlamamak çekirdeğin yapısına bağlıdır ve sınırlar iç içe geçer.</p>
+  </div>
+  <div>
+   <p><b>Karşılaştırma için bağımsız formüller:</b> Tout vd. (1996) sıfır yaş ana kol L ve R, Hurley, Pols ve Tout (2000) ana kol ömrü (denk. 4–7). Katsayılar makalenin ekinden ve SSE kodundan (zdata.h), Z = 0,0142 için. Kara cisim rengi: Planck yasası, CIE 1931 renk eşleme fonksiyonlarının Wyman vd. (2013) yaklaşımı ve sRGB dönüşümü.</p>
+   <p><b>Basitleştirmeler:</b> tek yıldızlar (çift yıldız etkileşimi, birleşme, kütle aktarımı yok); tek bir metal bolluğu (küresel kümeler gerçekte 10–100 kat metal fakiridir, bu sayfada Güneş bileşimiyle çizilir; ayrılma noktası biraz farklı olur); yıldızların gözlemdeki saçılması, uzaklık ve toz sönümlemesi yok. İç yapı paneli kütle koordinatındadır (yarıçap değil). Konvektif zarf MIST verisinde olmadığı için yüzey sıcaklığından yaklaşık çizilir. Süpernovadan sonraki kalıntı türü kaba bir kurala göre seçilir. Termal atımlar seyreltme yüzünden düzensiz görünür.</p>
+   <p><b>Kaynaklar:</b> Choi J. vd. (2016) ApJ 823, 102; Dotter A. (2016) ApJS 222, 8; Paxton B. vd. (2011) ApJS 192, 3 (MESA); Tout C.A. vd. (1996) MNRAS 281, 257; Hurley J.R., Pols O.R., Tout C.A. (2000) MNRAS 315, 543; Ekström S. vd. (2012) A&amp;A 537, A146; Cummings J.D. vd. (2018) ApJ 866, 21; Kroupa P. (2001) MNRAS 322, 231; Salpeter E.E. (1955) ApJ 121, 161; Nauenberg M. (1972) ApJ 175, 417; Althaus L.G. vd. (2010) A&amp;ARv 18, 471; Pecaut M.J. ve Mamajek E.E. (2013) ApJS 208, 9; Wyman C., Sloan P.-P., Shirley P. (2013) JCGT 2(2); Kim Y.-S. vd. (2002, Planck eğrisi yaklaşımı); IAU 2015 B2 ve B3 kararları; Planck 2018 (evren yaşı 13,787 milyar yıl).</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin (birkaç saniye sürer).</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+</div></section>
+
+<section class="band" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try" id="tryBox"></div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/74vJ8GNXwa1wjj2DDKdoue"><b>Bilim Lab 15 · Güneş Sistemi'nin oluşumu</b><small>Yıldızın doğduğu gaz ve toz diski; gezegenler bu evrenin ilk milyon yıllarında oluşur.</small></a>
+  <a href="https://claude.ai/artifact/431cevwTWfA6qTYPgFfVqH"><b>Bilim Lab 19 · Kara delik ışın izleme</b><small>25 M☉'den ağır yıldızların bıraktığı kara deliğin çevresinde ışık nasıl bükülür.</small></a>
+  <a href="https://claude.ai/artifact/XgV3ZX9iZfWiXX9u723nru"><b>Bilim Lab 01 · Kuantum tünelleme</b><small>Güneş'teki protonlar birbirinin elektrik engelini tünelleyerek aşar; pp zinciri böyle yürür.</small></a>
+  <a href="https://claude.ai/artifact/Mcr6bySkuGp1BPW4iZD7A4"><b>Yıldız Haritası</b><small>Betelgeuse, Rigel, Vega ve diğerleri gökyüzünde nerede?</small></a>
+  <a href="https://claude.ai/artifact/DvAyY9RNAAHn68bXJMxPXT"><b>Kozmos</b><small>Büyük Patlama'dan bugüne: yıldızlar evrenin hikâyesinde nereye oturuyor?</small></a>
+  <span class="soon"><b>Atomik spektrumlar</b><small>Bilim Lab 46 · yıldızların sıcaklığını ve bileşimini tayf çizgilerinden okumak, yakında</small></span>
+  <span class="soon"><b>Güneş lekeleri ve 11 yıllık döngü</b><small>Bilim Lab 98 · ana koldaki bir yıldızın manyetik etkinliği, yakında</small></span>
+  <span class="soon"><b>Kütleçekim dalgaları</b><small>Bilim Lab 43 · nötron yıldızı ve kara delik çiftlerinin birleşmesi, yakında</small></span>
+  <span class="soon"><b>Friedmann evreni</b><small>Bilim Lab 31 · en yaşlı yıldızlar evrenin yaşına alt sınır koyar, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 25 / Fizik. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. Evrim izleri: MIST v1.2 (açık veri). <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const STATIC=__STATIC__;
+const tr=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
+function sig(v,n){if(!v)return'0';const p=Math.floor(Math.log10(Math.abs(v)));return tr(v,Math.max(0,Math.min(6,n-1-p)));}
+const thou=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g,'.');
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const p10=e=>e===0?'1':e===1?'10':'10'+String(e).split('').map(c=>SUP[c]).join('');
+function num(v,n){n=n||3;if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v);if(a>=1e5||a<1e-3){const e=Math.floor(Math.log10(a)),m=v/10**e;return(Math.abs(m-1)<0.005?'':tr(m,m>=9.95?0:1)+'·')+p10(e);}if(a>=1000)return thou(v);return sig(v,n);}
+function yrs(t){if(t<1)return'<1 yıl';if(t<1e3)return Math.round(t)+' yıl';if(t<1e6)return sig(t/1e3,3)+' bin yıl';if(t<1e9)return sig(t/1e6,3)+' milyon yıl';return sig(t/1e9,3)+' milyar yıl';}
+function yrsS(t){if(t<1e3)return Math.round(t)+' yıl';if(t<1e6)return sig(t/1e3,3)+' bin yıl';if(t<1e9)return sig(t/1e6,3)+' My';return sig(t/1e9,3)+' mr yıl';}
+const mS=m=>sig(m,m<1?2:m<10?2:3);
+// ---------- durum ----------
+const SPRE=[['gunes','Güneş',1],['kc','Kırmızı cüce',0.3],['sirius','Sirius A',2.06],['m5','5 M☉: mavi döngü',5],['bet','Betelgeuse benzeri',17],['dev','40 M☉',40]];
+const CPRE=[['ulker','Ülker (~115 My)',1.15e8,'Ülker (Pleiades) M45: Boğa takımyıldızında çıplak gözle görülen genç açık küme. Yaşı 100–125 milyon yıl (lityum tükenme sınırı ve izokronlar).'],['hyad','Hyadlar (~625 My)',6.25e8,'Hyadlar: Güneş’e en yakın açık küme (47 pc). Yaşı 625 ± 50 milyon yıl (Perryman vd. 1998); dönmeli modeller 650–750 milyon yıl verir.'],['m67','M67 (~4 milyar yıl)',4e9,'M67: Yengeç takımyıldızında yaşlı bir açık küme, bileşimi Güneş’e çok benzer. Yaşı yaklaşık 3,5–4,5 milyar yıl.'],['kuresel','Küresel küme (~12 milyar yıl)',1.2e10,'Küresel kümeler 12–13 milyar yaşındadır; ama metalce çok fakirdirler. Burada Güneş bileşimiyle çizildiği için ayrılma noktası gerçekte daha sıcak ve parlaktır.'],['genc','Çok genç (5 My)',5e6,'5 milyon yaşında bir küme: en ağır yıldızlar şimdiden üstdev oldu, hafif olanlar henüz ana kola varmadı (sağda, ana kolun üstünde).']];
+let S={mode:'s',lM:0,s:0,run:false,sp:4,tm:'evre',stars:true,other:false,pre:'gunes',
+ lt:Math.log10(1.15e8),N:1500,imf:'kroupa',seed:3,cpre:'ulker',iso:true,myst:false,trueLt:9,g:8.5,checked:false};
+let TK=null,CL=null,col={},dl=null;const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','panel','lA','lB','lC','cH','cHe','cC','cO','red'])col[k]=rs('--'+k);el.remove();}
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);g.font='12px Inter,sans-serif';return[g,r.width,r.height,d];}
+const rgbA=(c,a)=>c.replace(/^rgb\(([^)]+)\)$/,'rgba($1,'+a+')');
+const BBC=new Map();function bbc(T){const k=Math.round(Math.log10(Math.max(1000,T))*200);if(!BBC.has(k))BBC.set(k,bbRGB(10**(k/200)));return BBC.get(k);}
+const bbs=(T,a)=>{const c=bbc(T);return a==null?`rgb(${c})`:`rgba(${c},${a})`;};
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='top';g.fillText(yl,l+4,Math.max(0,t-14));}
+// ---------- gerçek yıldızlar ----------
+// [ad, tür, T (K), L (L☉), L alt, L üst, R (R☉), M (M☉), kaynak, etiket konumu]
+const STARS=[
+ ['Güneş','G2 V',5772,1,0,0,'1','1','IAU 2015 B2/B3 nominal değerleri','r'],
+ ['Proxima Centauri','M5,5 V',2833,0.001567,0,0,'0,162','0,122','T, R: Anugu vd. 2026; L: Pineda vd. 2021; M: Kervella vd. 2017','l'],
+ ['Sirius A','A1 V',9845,24.74,0,0,'1,714','2,063','L, R, M: Bond vd. 2017; T: Davis vd. 2011','r'],
+ ['Sirius B','DA2 beyaz cüce',25369,0.02448,0,0,'0,0081','1,018','Bond vd. 2017','r'],
+ ['Vega','A0 V (hızlı döner)',9500,47.2,0,0,'2,4–2,7','2,15','Monnier vd. 2012: kutupta 10.070 K, ekvatorda 8.910 K; çizimde 9500 K','l'],
+ ['Arktürüs','K1,5 III',4286,170,0,0,'25,4','1,08','T, R, M: Ramírez ve Allende Prieto 2011; L: Schröder ve Cuntz 2007','r'],
+ ['Aldebaran','K5 III',3900,439,0,0,'45,1','1,03','T: Strassmeier vd. 2018; L: Heiter vd. 2015; R: Hatzes vd. 2015','r'],
+ ['Kutup Yıldızı','F7 Ib (Sefeid)',6015,1260,0,0,'46','5,1','T: Usenko ve Klochkova 2008; L: Fadeyev 2015; R, M: Evans vd. 2024 (L ve R tutarsız: uzaklık tartışmalı)','r'],
+ ['Spika','B1 III–IV',25300,20500,16500,25500,'7,5','10,0','Tkachenko vd. 2016; M: Harrington vd. 2016','r'],
+ ['Rigel','B8 Ia',12100,120000,99000,145000,'74','21','T: Przybilla 2010; L: Moravveji vd. 2012; R: Baines vd. 2017; M: Shultz vd. 2014','r'],
+ ['Antares','M1,5 Iab',3660,75900,44700,128900,'680','13–16','T, R: Ohnaka vd. 2013; L: Pecaut vd. 2012; M: Neuhäuser vd. 2022','l'],
+ ['Betelgeuse','M1–M2 Ia–ab',3779,76000,65000,87100,'640–764','14–19','T: Borisov vd. 2023; L aralığı ve R: Joyce vd. 2020 ve diğerleri','r']];
+$('stbody').innerHTML=STARS.map(s=>`<tr><td>${s[0]}</td><td>${s[1]}</td><td class="n">${thou(s[2])}</td><td class="n">${s[4]?thou(s[4])+'–'+thou(s[5]):num(s[3],3)}</td><td class="n">${s[6]}</td><td class="n">${s[7]}</td><td>${s[8]}</td></tr>`).join('');
+// ---------- HR eşlemesi ----------
+const XL=5.35,XR=3.32,YB=-5,YT=6.6;
+function hrMap(W,H){const l=W<520?40:50,r=W-12,t=30,b=H-40;return{l,r,t,b,X:lT=>l+(r-l)*(XL-lT)/(XL-XR),Y:lL=>b-(b-t)*(lL-YB)/(YT-YB)};}
+let BG=null,BGkey='';
+function drawBG(W,H,d){const key=[W,H,d,S.mode,S.stars,S.other,S.mode==='s'?0:1].join('|');if(BG&&BGkey===key)return;BGkey=key;
+ BG=document.createElement('canvas');BG.width=Math.round(W*d);BG.height=Math.round(H*d);const g=BG.getContext('2d');g.setTransform(d,0,0,d,0,0);
+ const m=hrMap(W,H),{l,r,t,b,X,Y}=m,sm=W<520;
+ const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#070a12');gr.addColorStop(1,'#04050a');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ // tayf sınıfı şeridi
+ const bounds=[[XL,Math.log10(31400),'O'],[Math.log10(31400),Math.log10(9700),'B'],[Math.log10(9700),Math.log10(7220),'A'],[Math.log10(7220),Math.log10(5930),'F'],[Math.log10(5930),Math.log10(5270),'G'],[Math.log10(5270),Math.log10(3850),'K'],[Math.log10(3850),XR,'M']];
+ g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';
+ for(const[a,c,n]of bounds){const x0=X(a),x1=X(c),tm=10**((a+c)/2);g.fillStyle=bbs(tm,0.22);g.fillRect(x0,t-20,x1-x0,16);g.fillStyle=bbs(tm,0.95);if(x1-x0>9)g.fillText(n,(x0+x1)/2,t-12);
+  g.strokeStyle='rgba(255,255,255,0.05)';g.beginPath();g.moveTo(x1,t-20);g.lineTo(x1,b);g.stroke();}
+ // eksenler
+ g.strokeStyle='rgba(255,255,255,0.08)';g.fillStyle='rgba(200,210,230,0.8)';g.font='11px Inter,sans-serif';g.lineWidth=1;
+ g.textAlign='right';g.textBaseline='middle';for(let e=-4;e<=6;e+=sm?2:1){const y=Y(e);g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();if(sm||e%2===0||true)g.fillText(p10(e),l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const xt=sm?[50000,20000,10000,5000,3000]:[100000,50000,30000,20000,10000,7000,5000,4000,3000];
+ for(const T of xt){const x=X(Math.log10(T));g.beginPath();g.moveTo(x,t);g.lineTo(x,b);g.stroke();g.fillText(thou(T),x,b+5);}
+ g.fillStyle='rgba(200,210,230,0.7)';g.save();g.translate(11,(t+b)/2);g.rotate(-Math.PI/2);g.textAlign='center';g.textBaseline='middle';g.fillText('ışıtma gücü (Güneş = 1) →',0,0);g.restore();g.textAlign='center';g.textBaseline='top';g.fillText('← yüzey sıcaklığı (K)',(l+r)/2,b+21);
+ // sabit yarıçap çizgileri
+ g.save();g.beginPath();g.rect(l,t,r-l,b-t);g.clip();g.setLineDash([3,5]);g.strokeStyle='rgba(160,180,220,0.22)';g.fillStyle='rgba(170,190,225,0.55)';g.font='10px Inter,sans-serif';
+ for(const lr of[-3,-2,-1,0,1,2,3]){const Lf=lT=>2*lr+4*(lT-LTS);g.beginPath();g.moveTo(X(XL),Y(Lf(XL)));g.lineTo(X(XR),Y(Lf(XR)));g.stroke();
+  // etiket: çizginin üst kenara ya da sağa yakın kısmı
+  let lT=(YT-0.45-2*lr)/4+LTS;if(lT>XL-0.14)lT=XL-0.14;const yy=Y(Lf(lT));if(yy>t+10&&yy<b-6&&lT>XR+0.05){g.save();g.translate(X(lT),yy);g.rotate(-Math.atan2(4*(b-t)/(YT-YB),(r-l)/(XL-XR)));g.textAlign='center';g.textBaseline='bottom';g.fillText((lr<0?p10(lr):lr===0?'1':lr===1?'10':lr===2?'100':'1000')+' R☉',0,-2);g.restore();}}
+ g.setLineDash([]);
+ // bölge adları
+ g.fillStyle='rgba(200,210,235,0.25)';g.font='italic 600 13px Literata,serif';g.textAlign='center';g.textBaseline='middle';
+ g.fillText('ana kol',X(4.05),Y(1.15)+(sm?0:18));g.fillText('kırmızı devler',X(3.46),Y(1.75));g.fillText('üstdevler',X(3.95),Y(5.75));g.fillText('beyaz cüceler',X(4.35),Y(-3.6));
+ // sıfır yaş ana kolu
+ g.strokeStyle='rgba(255,255,255,0.18)';g.lineWidth=5;g.lineCap='round';g.beginPath();TR.forEach((T,i)=>{const k=SEG[1]*NC;const x=X(T.V[k+2]),y=Y(T.V[k+1]);i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();g.lineCap='butt';
+ // diğer izler
+ if(S.mode==='s'&&S.other){for(const m of[0.5,1,2,5,15,40]){const T=track(m);g.strokeStyle='rgba(200,210,235,0.28)';g.lineWidth=1;g.beginPath();for(let k=0;k<T.n;k++){const x=X(T.V[k*NC+2]),y=Y(T.V[k*NC+1]);k?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();
+  const k=SEG[1]*NC;g.fillStyle='rgba(200,210,235,0.6)';g.font='10px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(sig(m,2)+' M☉',X(T.V[k+2])+4,Y(T.V[k+1])+3);}}
+ // gerçek yıldızlar
+ if(S.stars&&S.mode==='s'){g.font='11px Inter,sans-serif';for(const s of STARS){const x=X(Math.log10(s[2])),y=Y(Math.log10(s[3]));if(s[4]){g.strokeStyle='rgba(235,240,255,0.45)';g.lineWidth=1.2;g.beginPath();g.moveTo(x,Y(Math.log10(s[4])));g.lineTo(x,Y(Math.log10(s[5])));g.stroke();}
+  g.strokeStyle=bbs(s[2]);g.lineWidth=1.6;g.beginPath();g.arc(x,y,4.5,0,2*Math.PI);g.stroke();g.fillStyle='rgba(225,232,248,0.85)';g.textBaseline='middle';
+  const tw=g.measureText(s[0]).width;if(s[9]==='l'||x+8+tw>r-2){g.textAlign='right';g.fillText(s[0],x-8,y);}else{g.textAlign='left';g.fillText(s[0],x+8,y);}}}
+ g.restore();}
+let trailPts=null;
+function buildTrail(){const T=TK,pts=[];for(let k=0;k<T.n;k++)pts.push([T.V[k*NC+2],T.V[k*NC+1],k]);
+ if(T.fate.k==='bc')for(let i=1;i<=40;i++){const s=T.n-1+T.NX*i/40,st=state(T,s);pts.push([st.lT,st.lL,s]);}trailPts=pts;}
+function drawMain(){const c=$('cv'),[g,W,H,d]=fitc(c);drawBG(W,H,d);g.drawImage(BG,0,0,W,H);const m=hrMap(W,H),{l,r,t,b,X,Y}=m;
+ g.save();g.beginPath();g.rect(l,t,r-l,b-t);g.clip();
+ if(S.mode==='s')drawSingle(g,m);else drawCluster(g,m);
+ g.restore();
+ // bilgi kutusu (sağ alt)
+ const txt=S.mode==='s'?[sig(TK.M,TK.M<1?2:3)+' M☉ · '+yrs(CUR.age),CUR.ad]:[S.myst&&!S.checked?'Gizemli küme · yaş: ?':'Küme yaşı: '+yrs(10**S.lt),CL?CL.m.length+' yıldız · '+(S.imf==='kroupa'?'Kroupa':'Salpeter')+' IMF':''];
+ g.font='600 13px Inter,sans-serif';const w=Math.max(...txt.map(s=>g.measureText(s).width))+16;g.fillStyle='rgba(5,7,12,0.72)';g.fillRect(r-w-4,b-48,w,42);g.fillStyle='#e8ecf5';g.textAlign='left';g.textBaseline='top';g.fillText(txt[0],r-w+4,b-44);g.font='12px Inter,sans-serif';g.fillStyle='#b9c3d6';g.fillText(txt[1],r-w+4,b-25);}
+let CUR=null;
+function drawSingle(g,m){const{X,Y,l,r,t,b}=m,T=TK,s=S.s,pts=trailPts;
+ // gelecek (kesikli), geçmiş (dolu)
+ g.lineJoin='round';g.setLineDash([4,4]);g.strokeStyle='rgba(220,228,245,0.32)';g.lineWidth=1.3;g.beginPath();let st=false;for(const p of pts){if(p[2]<s-1)continue;const x=X(p[0]),y=Y(p[1]);st?g.lineTo(x,y):(g.moveTo(x,y),st=true);}g.stroke();g.setLineDash([]);
+ g.strokeStyle='rgba(240,244,255,0.9)';g.lineWidth=1.8;g.beginPath();st=false;for(const p of pts){if(p[2]>s)break;const x=X(p[0]),y=Y(p[1]);st?g.lineTo(x,y):(g.moveTo(x,y),st=true);}if(CUR&&isFinite(CUR.lT))g.lineTo(X(CUR.lT),Y(CUR.lL));g.stroke();
+ // önemli noktalar
+ const marks=[[SEG[1],'SYAK'],[SEG[3],'H bitti']];if(T.M<8)marks.push([SEG[4],T.M<MHEF?'He parlaması':'He tutuşur']);if(T.n>SEG[7]&&T.M<8)marks.push([SEG[7],'AGB']);
+ g.font='10px Inter,sans-serif';for(const[k,n]of marks){if(k>=T.n)continue;const x=X(T.V[k*NC+2]),y=Y(T.V[k*NC+1]);g.fillStyle='rgba(240,244,255,0.85)';g.beginPath();g.arc(x,y,2.6,0,2*Math.PI);g.fill();g.fillStyle='rgba(200,212,235,0.75)';const tw=g.measureText(n).width;if(x+5+tw>r-4){g.textAlign='right';g.textBaseline='bottom';g.fillText(n,x-5,y-3);}else{g.textAlign='left';g.textBaseline=n==='SYAK'?'top':'bottom';g.fillText(n,x+5,n==='SYAK'?y+3:y-3);}}
+ const C=CUR;if(!C)return;
+ if(C.rem==='sn'){const x=X(C.lT),y=Y(C.lL),q=C.snx,R=10+60*q;const gr=g.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,`rgba(255,255,255,${1-0.6*q})`);gr.addColorStop(0.3,`rgba(255,220,160,${0.8-0.6*q})`);gr.addColorStop(1,'rgba(255,120,60,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,R,0,2*Math.PI);g.fill();
+  g.fillStyle='#ffe2b8';g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='bottom';g.fillText('süpernova: birkaç hafta ~10⁹ L☉ (diyagramın üstünde)',Math.min(r-150,Math.max(l+150,x)),Math.max(t+16,y-R*0.4));return;}
+ if(C.rem==='nt'||C.rem==='kd'){const x=X(T.V[(T.n-1)*NC+2]),y=Y(T.V[(T.n-1)*NC+1]);g.strokeStyle='rgba(255,190,140,0.35)';g.lineWidth=1;g.beginPath();g.arc(x,y,14,0,2*Math.PI);g.stroke();
+  g.fillStyle='#e8ecf5';g.font='600 12px Inter,sans-serif';g.textBaseline='middle';
+  if(C.rem==='nt'){const yy=Y(-1.4);g.strokeStyle='#cfe0ff';g.lineWidth=1.5;g.beginPath();g.moveTo(l+110,yy);g.lineTo(l+8,yy);g.lineTo(l+16,yy-5);g.moveTo(l+8,yy);g.lineTo(l+16,yy+5);g.stroke();g.textAlign='left';g.fillText('nötron yıldızı: ~10⁶ K, R ≈ 12 km',l+14,yy-14);g.font='11px Inter,sans-serif';g.fillStyle='#b9c3d6';g.fillText('(diyagramın çok solunda)',l+14,yy+14);}
+  else{g.textAlign='center';g.fillText('kara delik: ışık yaymaz',x,y-26);}return;}
+ const x=X(C.lT),y=Y(C.lL),rr=Math.max(3,Math.min(14,5+2.4*C.lR));const Tm=10**C.lT;
+ const gr=g.createRadialGradient(x,y,0,x,y,rr*3);gr.addColorStop(0,bbs(Tm,0.9));gr.addColorStop(1,bbs(Tm,0));g.fillStyle=gr;g.beginPath();g.arc(x,y,rr*3,0,2*Math.PI);g.fill();
+ g.fillStyle=bbs(Tm);g.beginPath();g.arc(x,y,rr,0,2*Math.PI);g.fill();g.strokeStyle='rgba(255,255,255,0.85)';g.lineWidth=1.2;g.stroke();}
+// ---------- küme ----------
+function makeCluster(){const ms=imfSample(S.N,S.imf,S.seed,0.1,40);CL={m:ms,pt:new Array(ms.length),lt:null};}
+function evalCluster(){const lt=S.myst&&!S.checked?S.trueLt:S.lt;if(CL.lt===lt)return;CL.lt=lt;const t=10**lt;for(let i=0;i<CL.m.length;i++)CL.pt[i]=pointAt(CL.m[i],t);}
+function isoLine(lt){const t=10**lt,out=[];let seg=[];for(let i=0;i<=700;i++){const M=0.1*Math.pow(450,i/700),p=pointAt(M,t);if(!p||p.st!==0){if(seg.length>1)out.push(seg);seg=[];continue;}const q=[p.lT,p.lL];if(seg.length){const z=seg[seg.length-1];if(Math.abs(z[0]-q[0])>0.12||Math.abs(z[1]-q[1])>0.5){if(seg.length>1)out.push(seg);seg=[];}}seg.push(q);}if(seg.length>1)out.push(seg);return out;}
+let ISO=null,ISOk=null;
+function drawCluster(g,m){const{X,Y}=m;evalCluster();
+ const ilt=S.myst&&!S.checked?S.g:S.lt;if(S.iso||S.myst){if(ISOk!==ilt){ISO=isoLine(ilt);ISOk=ilt;}g.setLineDash([5,4]);g.strokeStyle=S.myst&&!S.checked?'rgba(124,184,242,0.95)':'rgba(220,228,245,0.45)';g.lineWidth=1.6;for(const sgm of ISO){g.beginPath();sgm.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1])));g.stroke();}g.setLineDash([]);}
+ for(let i=0;i<CL.m.length;i++){const p=CL.pt[i];if(!p||p.st>1)continue;const Tm=10**p.lT,lr=logR(p.lL,p.lT),rr=p.st===1?1.3:Math.max(1.2,Math.min(4.5,1.8+0.7*lr));g.fillStyle=bbs(Tm,p.st===1?0.9:0.85);g.beginPath();g.arc(X(p.lT),Y(p.lL),rr,0,2*Math.PI);g.fill();}
+ // ayrılma noktası
+ const t=10**(S.myst&&!S.checked?S.trueLt:S.lt),Mto=turnoffMass(t);if(Mto>0.1&&Mto<40&&!(S.myst&&!S.checked)){const p=pointAt(Mto*0.999,t);if(p&&p.st===0){g.strokeStyle='#ffffff';g.lineWidth=1.5;g.beginPath();g.arc(X(p.lT),Y(p.lL),9,0,2*Math.PI);g.stroke();g.fillStyle='#e8ecf5';g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText('ayrılma noktası · '+sig(Mto,2)+' M☉',X(p.lT)+13,Y(p.lL));}}}
+// ---------- yıldızın görünümü ve iç yapısı ----------
+function drawStar(){const[g,W,H]=fitc($('cS'));g.fillStyle='#05070c';g.fillRect(0,0,W,H);const C=CUR;if(!C)return;
+ const cw=W/2,cy=H/2-6,Rmax=Math.min(cw/2-12,H/2-26);
+ g.font='11px Inter,sans-serif';g.fillStyle='#9aa6bb';g.textAlign='center';g.textBaseline='top';
+ if(S.mode==='c'&&!C.ad){g.fillText(S.myst&&!S.checked?'Ayrılma noktasındaki yıldız: yaş gizli':'Ayrılma noktası çizelge dışında',W/2,H/2-8);return;}
+ g.fillText(S.mode==='c'?'Ayrılma noktası: '+sig(C.cl,3)+' M☉':'Görünüm (logaritmik boyut)',cw/2,6);g.fillText('İç yapı (kütle koordinatı)',cw+cw/2,6);
+ // sol: logaritmik yarıçap ölçeği: 10⁻⁵ … 10³,³ R☉
+ const lr2px=lr=>Math.max(1.2,Rmax*(lr+5)/8.4),x0=cw/2;
+ g.setLineDash([2,3]);g.strokeStyle='rgba(200,210,235,0.35)';g.lineWidth=1;g.textBaseline='middle';
+ for(const[lr,n]of[[0,'Güneş'],[Math.log10(215),'1 AU'],[Math.log10(0.0092),'Dünya']]){const rr=lr2px(lr);g.beginPath();g.arc(x0,cy,rr,0,2*Math.PI);g.stroke();}
+ g.font='9px Inter,sans-serif';g.fillStyle='rgba(200,210,235,0.6)';g.textAlign='left';g.textBaseline='middle';const rS=isFinite(C.lR)&&!C.rem?lr2px(C.lR):0;for(const[lr,n]of[[0,'Güneş'],[Math.log10(215),'1 AU'],[Math.log10(0.0092),'Dünya']]){const rr=lr2px(lr),a=-0.85;if(rr<rS+3)continue;g.fillText(n,x0+rr*Math.cos(a)+2,cy+rr*Math.sin(a)-4);}
+ g.setLineDash([]);
+ if(C.rem==='kd'){g.fillStyle='#000';g.strokeStyle='rgba(255,200,140,0.6)';const rr=lr2px(C.lR);g.beginPath();g.arc(x0,cy,rr+1,0,2*Math.PI);g.fill();g.stroke();}
+ else if(C.rem==='nt'){g.fillStyle='#cfe0ff';g.beginPath();g.arc(x0,cy,2,0,2*Math.PI);g.fill();}
+ else{const Tm=10**C.lT,rr=lr2px(C.lR);if(C.rem==='sn'){const q=C.snx,R2=rr+(Rmax-rr)*q;const gr=g.createRadialGradient(x0,cy,0,x0,cy,R2);gr.addColorStop(0,'rgba(255,255,255,0.95)');gr.addColorStop(0.5,`rgba(255,200,130,${0.8*(1-q)+0.1})`);gr.addColorStop(1,'rgba(255,100,50,0)');g.fillStyle=gr;g.beginPath();g.arc(x0,cy,R2,0,2*Math.PI);g.fill();}
+  else{const gr=g.createRadialGradient(x0-rr*0.3,cy-rr*0.3,rr*0.1,x0,cy,rr);gr.addColorStop(0,bbs(Tm*1.15));gr.addColorStop(0.85,bbs(Tm));gr.addColorStop(1,bbs(Tm*0.8,0.9));g.fillStyle=gr;g.beginPath();g.arc(x0,cy,rr,0,2*Math.PI);g.fill();
+   const halo=g.createRadialGradient(x0,cy,rr,x0,cy,rr*1.35+3);halo.addColorStop(0,bbs(Tm,0.35));halo.addColorStop(1,bbs(Tm,0));g.fillStyle=halo;g.beginPath();g.arc(x0,cy,rr*1.35+3,0,2*Math.PI);g.fill();
+   if(C.ph==='pagb'||(C.rem==='bc'&&C.age-10**(S.mode==='s'?TK:CT).la[(S.mode==='s'?TK:CT).n-1]<5e4)){const R3=Math.min(Rmax,lr2px(C.lR)+Rmax*0.6);g.strokeStyle='rgba(120,230,200,0.55)';g.lineWidth=5;g.beginPath();g.arc(x0,cy,R3,0,2*Math.PI);g.stroke();g.strokeStyle='rgba(255,120,150,0.35)';g.lineWidth=2;g.beginPath();g.arc(x0,cy,R3+5,0,2*Math.PI);g.stroke();}}}
+ g.fillStyle='#e8ecf5';g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='bottom';
+ const Rs=10**C.lR;g.fillText(C.rem==='nt'?'R ≈ 12 km':C.rem==='kd'?'olay ufku '+sig(Rs*RSUN/1e3,2)+' km':C.rem==='sn'?'patlama':Rs>=1000?thou(Rs)+' R☉':'R = '+num(Rs,3)+' R☉',x0,H-6);
+ // sağ: iç yapı
+ const x1=cw+cw/2,RR=Rmax;
+ if(C.rem){g.fillStyle='#9aa6bb';g.font='12px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';const t2=C.rem==='bc'?['karbon–oksijen','dejenere elektron gazı']:C.rem==='nt'?['nötronlar','çekirdek yoğunluğu']:C.rem==='kd'?['olay ufku','iç yapı görülemez']:['çöken demir çekirdek','dışa sıçrayan şok'];
+  g.fillStyle=C.rem==='bc'?col.cO:C.rem==='nt'?'#8aa8d8':'#222';g.beginPath();g.arc(x1,cy,RR*0.75,0,2*Math.PI);g.fill();g.fillStyle='#e8ecf5';g.fillText(t2[0],x1,cy-8);g.font='11px Inter,sans-serif';g.fillText(t2[1],x1,cy+9);return;}
+ const fHe=C.he,fCO=C.co,fcv=C.conv,rad=f=>RR*Math.sqrt(Math.max(0,Math.min(1,f)));// alan ∝ kütle
+ const ring=(f,c)=>{g.fillStyle=c;g.beginPath();g.arc(x1,cy,rad(f),0,2*Math.PI);g.fill();};
+ ring(1,rgbA(col.cH,0.85));if(fHe>0.001)ring(fHe,rgbA(col.cHe,0.95));if(fCO>0.001)ring(fCO,rgbA(col.cO,0.95));
+ // çekirdek bileşimi merkez dairesinde (yalnızca kabuk yoksa): merkez renk = baskın element
+ if(fHe<0.001){const cc=C.X>0.5?col.cH:C.Y>0.5?col.cHe:col.cO;g.fillStyle=rgbA(cc,0.95);g.beginPath();g.arc(x1,cy,Math.max(4,rad(0.04)),0,2*Math.PI);g.fill();}
+ // konvektif bölgeler (taralı)
+ const hatch=(r0,r1)=>{g.save();g.beginPath();g.arc(x1,cy,r1,0,2*Math.PI);if(r0>0)g.arc(x1,cy,r0,0,2*Math.PI,true);g.clip();g.strokeStyle='rgba(255,255,255,0.35)';g.lineWidth=1;for(let k=-RR*2;k<RR*2;k+=6){g.beginPath();g.moveTo(x1+k-RR,cy-RR);g.lineTo(x1+k+RR,cy+RR);g.stroke();}g.restore();};
+ if(fcv>0.005)hatch(0,rad(fcv));
+ const envConv=C.lT<3.75||(C.seg===0&&C.conv>0.9);if(envConv&&fcv<0.95){const fin=C.seg<=2?Math.max(0.6,1-Math.min(0.4,0.02*10**(3.0*(3.76-C.lT)))):Math.max(fHe+0.02,0.15);hatch(rad(fin),RR);}
+ // yanan kabuklar
+ const glow=(f,a)=>{g.strokeStyle=`rgba(255,170,70,${a})`;g.lineWidth=3;g.beginPath();g.arc(x1,cy,rad(f),0,2*Math.PI);g.stroke();};
+ if(C.lLH>-1&&fHe>0.005&&C.X<0.01)glow(fHe,0.95);if(C.lLHe>-1&&fCO>0.005&&C.Y<0.01)glow(fCO,0.95);
+ if(C.lLH>-2&&C.X>0.001){g.fillStyle='rgba(255,190,90,0.9)';g.beginPath();g.arc(x1,cy,3.5,0,2*Math.PI);g.fill();}
+ if(C.lLHe>-1&&C.Y>0.01&&C.X<0.001){g.fillStyle='rgba(255,150,60,0.95)';g.beginPath();g.arc(x1,cy,4.5,0,2*Math.PI);g.fill();}
+ g.strokeStyle='rgba(255,255,255,0.5)';g.lineWidth=1;g.beginPath();g.arc(x1,cy,RR,0,2*Math.PI);g.stroke();
+ g.font='11px Inter,sans-serif';g.textAlign='center';g.textBaseline='bottom';g.fillStyle='#c8d2e6';const pc=v=>'%'+Math.round(100*v);g.fillText('H '+pc(C.X)+' · He '+pc(C.Y)+' · CO '+pc(C.C+C.O),x1,H-6);}
+// ---------- ömür bütçesi ----------
+function drawBudget(){const[g,W,H]=fitc($('cB'));if(S.mode!=='s')return;const T=TK,ag=k=>10**T.la[k],end=T.n-1;
+ const grp=[['Doğum (ÖAK)',0,SEG[1],col.mute],['Ana kol',SEG[1],SEG[3],col.cH],['Dev',SEG[3],Math.min(end,SEG[5]),col.lA],['He yanması',SEG[5],Math.min(end,SEG[6]),col.cHe],['Son evreler',SEG[6],end,col.cO]].filter(q=>q[1]<q[2]&&q[1]<=end);
+ const tot=ag(end),l=2,r=W-2,y=4,h=20;let x=l;g.font='11px Inter,sans-serif';g.textBaseline='top';
+ grp.forEach(q=>{const w=(r-l)*(ag(q[2])-ag(q[1]))/tot;g.fillStyle=q[3];g.fillRect(x,y,Math.max(w,1.5),h);q.x=x;q.w=w;x+=w;});
+ const xc=l+(r-l)*Math.min(1,CUR.age/tot);g.strokeStyle=col.ink;g.lineWidth=2;g.beginPath();g.moveTo(xc,y-3);g.lineTo(xc,y+h+3);g.stroke();
+ // etiketler: yer varsa çubuk altında
+ let px=-1e9;g.fillStyle=col.mute;grp.forEach(q=>{const pct=100*(ag(q[2])-ag(q[1]))/tot,s=q[0]+' %'+(pct>=10?tr(pct,0):pct>=0.1?tr(pct,1):tr(pct,2));const w=g.measureText(s).width,cx=Math.max(l,Math.min(r-w,q.x+q.w/2-w/2));if(cx>px+8){g.fillStyle=q[3]===col.mute?col.mute:q[3];g.textAlign='left';g.fillText(s,cx,y+h+6);px=cx+w;}});}
+// ---------- grafikler (tek yıldız) ----------
+const SEGN=['ÖAK','ana kol','','dev','He','He','','AGB','','BC'];
+function xAxisS(g,X,b,T){g.fillStyle=col.mute;g.font='10px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';const lab=[['doğum',0,SEG[1]],['ana kol',SEG[1],SEG[3]],['dev',SEG[3],SEG[4]],['He',SEG[4],SEG[6]],[T.M<8?'AGB':'C',SEG[6],SEG[8]],['bulutsu',SEG[8],SEG[9]]];
+ for(const[n,a,c]of lab){if(a>=T.n-1)continue;const cc=Math.min(c,T.n-1);g.strokeStyle=col.rule;g.beginPath();g.moveTo(X(cc),b);g.lineTo(X(cc),b+4);g.stroke();if(X(cc)-X(a)>18)g.fillText(n,(X(a)+X(cc))/2,b+4);}
+ if(T.NX){g.fillText(T.fate.k==='bc'?'beyaz cüce':'kalıntı',(X(T.n-1)+X(T.S))/2,b+4);}}
+function drawE(){const[g,W,H]=fitc($('c1v')),l=40,r=W-48,t=18,b=H-22,T=TK,X=s=>l+(r-l)*s/T.S,y0=-5,y1=6.5,Y=v=>b-(b-t)*(v-y0)/(y1-y0);
+ const yt=[];for(let e=-4;e<=6;e+=2)yt.push([Y(e),p10(e)]);axes(g,l,r,t,b,[],yt,'','↑ L (L☉), R (R☉)');xAxisS(g,X,b,T);
+ const ty0=3.3,ty1=5.4,TY=v=>b-(b-t)*(v-ty0)/(ty1-ty0);g.fillStyle=col.lB;g.textAlign='left';g.textBaseline='middle';for(const v of[3000,10000,30000,100000])g.fillText(thou(v),r+3,TY(Math.log10(v)));g.fillText('K',r+3,t-8);
+ const N=Math.max(200,Math.round(W));const line=(fn,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();let st=false;for(let i=0;i<=N;i++){const s=T.S*i/N,q=state(T,s),v=fn(q);if(!isFinite(v)){st=false;continue;}const y=v;st?g.lineTo(X(s),y):(g.moveTo(X(s),y),st=true);}g.stroke();};
+ line(q=>Y(q.lL),col.acc,2);line(q=>Y(q.lR),col.lA,2);line(q=>TY(q.lT),col.lB,1.6);
+ const xx=X(S.s);g.strokeStyle=col.ink;g.lineWidth=1.3;g.beginPath();g.moveTo(xx,t);g.lineTo(xx,b);g.stroke();
+ g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='top';g.fillStyle=col.acc;g.fillText('ışıtma gücü',r-2,t+2);g.fillStyle=col.lA;g.fillText('yarıçap',r-2,t+16);g.fillStyle=col.lB;g.fillText('sıcaklık (sağ eksen)',r-2,t+30);}
+function drawK(){const[g,W,H]=fitc($('c2v')),l=40,r=W-10,t=18,b=H-22,T=TK,X=s=>l+(r-l)*s/T.S,Y=v=>b-(b-t)*v;
+ axes(g,l,r,t,b,[],[0,0.25,0.5,0.75,1].map(v=>[Y(v),tr(v,2)]),'','↑ kütle koordinatı m / M');xAxisS(g,X,b,T);
+ const N=Math.max(160,Math.round(W/1.5)),Q=[];for(let i=0;i<=N;i++){const s=T.S*i/N;Q.push([X(s),state(T,s)]);}
+ const area=(lo,hi,c)=>{g.fillStyle=c;g.beginPath();Q.forEach(([x,q],i)=>{const y=Y(hi(q));i?g.lineTo(x,y):g.moveTo(x,y);});for(let i=Q.length-1;i>=0;i--)g.lineTo(Q[i][0],Y(lo(Q[i][1])));g.closePath();g.fill();};
+ area(q=>q.rem?1:q.he,q=>1,rgbA(col.cH,0.55));area(q=>q.rem?1:q.co,q=>q.rem?1:q.he,rgbA(col.cHe,0.75));area(q=>0,q=>q.rem?1:q.co,rgbA(col.cO,0.75));
+ // konvektif çekirdek: taralı
+ g.save();g.beginPath();Q.forEach(([x,q],i)=>{const y=Y(q.rem?0:q.conv);i?g.lineTo(x,y):g.moveTo(x,y);});g.lineTo(Q[Q.length-1][0],b);g.lineTo(Q[0][0],b);g.closePath();g.clip();g.strokeStyle=rgbA(col.ink,0.45);g.lineWidth=1;for(let k=-H;k<W;k+=6){g.beginPath();g.moveTo(k,b);g.lineTo(k+H,t-H+b);g.stroke();}g.restore();
+ // kalıntı bölgesi
+ if(T.NX&&T.fate.k!=='bc'){g.fillStyle=rgbA(col.mute,0.35);g.fillRect(X(T.n-1),t,r-X(T.n-1),b-t);}
+ const xx=X(S.s);g.strokeStyle=col.ink;g.lineWidth=1.3;g.beginPath();g.moveTo(xx,t);g.lineTo(xx,b);g.stroke();
+}
+function drawC(){const[g,W,H]=fitc($('c3v')),l=44,r=W-10,t=18,b=H-22,x0=-3,x1=8,y0=5.8,y1=9.3,X=v=>l+(r-l)*(v-x0)/(x1-x0),Y=v=>b-(b-t)*(v-y0)/(y1-y0),T=TK;
+ const xt=[];for(let v=-2;v<=8;v+=2)xt.push([X(v),p10(v)]);const yt=[];for(const v of[6,7,8,9])yt.push([Y(v),p10(v)]);axes(g,l,r,t,b,xt,yt,'merkez yoğunluğu (g/cm³) →','↑ merkez sıcaklığı (K)');
+ g.save();g.beginPath();g.rect(l,t,r-l,b-t);g.clip();
+ // dejenerelik sınırı ve ışınım basıncı
+ g.fillStyle=rgbA(col.acc,0.07);g.beginPath();g.moveTo(X(x1),Y(y0));for(let i=0;i<=40;i++){const lT=y0+(y1-y0)*i/40;g.lineTo(X(Math.log10(rhoDeg(10**lT))),Y(lT));}g.lineTo(X(x1),Y(y1));g.closePath();g.fill();
+ g.strokeStyle=col.acc;g.setLineDash([5,4]);g.lineWidth=1.3;g.beginPath();for(let i=0;i<=40;i++){const lT=y0+(y1-y0)*i/40,x=X(Math.log10(rhoDeg(10**lT)));i?g.lineTo(x,Y(lT)):g.moveTo(x,Y(lT));}g.stroke();
+ g.strokeStyle=col.lA;g.beginPath();for(let i=0;i<=40;i++){const lT=y0+(y1-y0)*i/40,x=X(3*lT-22.74);i?g.lineTo(x,Y(lT)):g.moveTo(x,Y(lT));}g.stroke();g.setLineDash([]);
+ g.strokeStyle=rgbA(col.mute,0.6);g.setLineDash([2,4]);g.font='10px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='bottom';
+ for(const[v,n]of[[7,'H yanar (~10⁷ K)'],[8,'He yanar (~10⁸ K)'],[Math.log10(6e8),'C yanar (~6·10⁸ K)']]){g.beginPath();g.moveTo(l,Y(v));g.lineTo(r,Y(v));g.stroke();g.fillText(n,l+4,Y(v)-1);}g.setLineDash([]);
+ g.fillStyle=col.acc;g.textAlign='right';g.textBaseline='top';g.fillText('dejenere elektronlar →',r-4,Y(6.15));g.fillStyle=col.lA;g.textAlign='left';g.fillText('← ışınım basıncı baskın',X(-2.8),Y(9.2));
+ // iz
+ const n=T.n,cur=Math.min(S.s,n-1);g.strokeStyle=rgbA(col.ink,0.35);g.lineWidth=1.2;g.setLineDash([3,3]);g.beginPath();for(let k=Math.floor(cur);k<n;k++){const x=X(T.V[k*NC+11]),y=Y(T.V[k*NC+10]);k>Math.floor(cur)?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();g.setLineDash([]);
+ g.strokeStyle=col.ink;g.lineWidth=1.8;g.beginPath();for(let k=0;k<=Math.floor(cur);k++){const x=X(T.V[k*NC+11]),y=Y(T.V[k*NC+10]);k?g.lineTo(x,y):g.moveTo(x,y);}if(isFinite(CUR.lRc))g.lineTo(X(CUR.lRc),Y(CUR.lTc));g.stroke();
+ if(isFinite(CUR.lRc)){g.fillStyle=col.lA;g.beginPath();g.arc(X(CUR.lRc),Y(CUR.lTc),4.5,0,2*Math.PI);g.fill();}
+ g.restore();}
+function drawT(){const[g,W,H]=fitc($('c4v')),l=44,r=W-10,t=18,b=H-22,x0=-1.05,x1=1.7,y0=6,y1=13,X=v=>l+(r-l)*(v-x0)/(x1-x0),Y=v=>b-(b-t)*(v-y0)/(y1-y0);
+ const xt=[0.1,0.3,1,3,10,30].map(v=>[X(Math.log10(v)),tr(v,v<1?1:0)]),yt=[];for(let v=6;v<=13;v++)yt.push([Y(v),p10(v)]);axes(g,l,r,t,b,xt,yt,'başlangıç kütlesi (M☉) →','↑ ana kol ömrü (yıl)');
+ g.save();g.beginPath();g.rect(l,t,r-l,b-t);g.clip();
+ g.strokeStyle=col.mute;g.setLineDash([2,4]);g.beginPath();g.moveTo(l,Y(Math.log10(TUNI)));g.lineTo(r,Y(Math.log10(TUNI)));g.stroke();g.setLineDash([]);g.fillStyle=col.mute;g.font='10px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText('evrenin yaşı 13,8 milyar yıl',r-4,Y(Math.log10(TUNI))-2);
+ // eğim −2,5 kılavuzu
+ g.strokeStyle=rgbA(col.lC,0.8);g.setLineDash([6,4]);g.beginPath();g.moveTo(X(-0.3),Y(10.25+0.75));g.lineTo(X(1.5),Y(10.25-2.5*1.5));g.stroke();g.setLineDash([]);g.fillStyle=col.lC;g.textAlign='left';g.textBaseline='bottom';g.fillText('eğim −2,5',X(0.6)+6,Y(10.25-2.5*0.6)-2);
+ g.strokeStyle=col.lB;g.lineWidth=2;g.beginPath();for(let i=0;i<=120;i++){const lm=x0+0.05+(x1-x0-0.05)*i/120,v=Math.log10(tmsH(10**lm));i?g.lineTo(X(lm),Y(v)):g.moveTo(X(lm),Y(v));}g.stroke();
+ g.fillStyle=col.acc;for(const T of TR){const v=Math.log10(10**T.la[SEG[3]]-10**T.la[SEG[1]]);g.beginPath();g.arc(X(T.lm),Y(v),3.2,0,2*Math.PI);g.fill();}
+ if(S.mode==='s'){const v=Math.log10(tTAMS(TK.M)-tZAMS(TK.M));g.strokeStyle=col.lA;g.lineWidth=2;g.beginPath();g.arc(X(Math.log10(TK.M)),Y(v),7,0,2*Math.PI);g.stroke();}
+ else{const lt=S.myst&&!S.checked?null:S.lt;if(lt){g.strokeStyle=col.lA;g.lineWidth=1.5;g.beginPath();g.moveTo(l,Y(lt));g.lineTo(r,Y(lt));g.stroke();const mt=turnoffMass(10**lt);g.beginPath();g.moveTo(X(Math.log10(mt)),Y(lt));g.lineTo(X(Math.log10(mt)),b);g.stroke();g.fillStyle=col.lA;g.textAlign='left';g.textBaseline='bottom';g.fillText('küme yaşı → '+sig(mt,2)+' M☉',X(Math.log10(mt))+4,Y(lt)-2);}}
+ g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='top';g.fillStyle=col.acc;g.fillText('● MIST izleri',r-4,t+2);g.fillStyle=col.lB;g.fillText('— Hurley vd. (2000) formülü',r-4,t+16);
+ g.restore();}
+// ---------- grafikler (küme) ----------
+function clusterCounts(){const n={ak:0,dev:0,bc:0,nt:0,kd:0,oak:0};for(let i=0;i<CL.m.length;i++){const p=CL.pt[i];if(!p){n.oak++;continue;}if(p.st===1)n.bc++;else if(p.st===2)n.nt++;else if(p.st===3)n.kd++;else if(p.seg===0)n.oak++;else if(p.seg<=2)n.ak++;else n.dev++;}return n;}
+function drawIMF(){const[g,W,H]=fitc($('c1v')),l=44,r=W-10,t=18,b=H-22,x0=-1,x1=1.62,X=v=>l+(r-l)*(v-x0)/(x1-x0),nb=26;
+ const bins=[];for(let i=0;i<nb;i++)bins.push([0,0,0,0]);for(let i=0;i<CL.m.length;i++){const k=Math.min(nb-1,Math.floor((Math.log10(CL.m[i])-x0)/(x1-x0)*nb)),p=CL.pt[i];const c=!p||p.st===0?(p&&p.seg>2?1:0):p.st===1?2:3;bins[k][c]++;}
+ const mx=Math.max(...bins.map(q=>q[0]+q[1]+q[2]+q[3])),y0=0,y1=Math.log10(mx*1.5),Y=v=>b-(b-t)*Math.log10(1+v)/y1;
+ const yt=[1,10,100,1000].filter(v=>v<mx*1.5).map(v=>[Y(v),thou(v)]);axes(g,l,r,t,b,[0.1,0.3,1,3,10,30].map(v=>[X(Math.log10(v)),tr(v,v<1?1:0)]),yt,'başlangıç kütlesi (M☉) →','↑ yıldız sayısı (log)');
+ const cs=[col.cH,col.lA,col.cO,col.ink];for(let i=0;i<nb;i++){let acc=0;const xa=X(x0+(x1-x0)*i/nb)+1,xb=X(x0+(x1-x0)*(i+1)/nb)-1;for(let c=0;c<4;c++){const v=bins[i][c];if(!v)continue;g.fillStyle=cs[c];g.fillRect(xa,Y(acc+v),xb-xa,Y(acc)-Y(acc+v));acc+=v;}}
+ g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='top';[['ana kol (ve doğmakta)',0],['dev / üstdev',1],['beyaz cüce',2],['nötron yıldızı / kara delik',3]].forEach(([n,c],i)=>{g.fillStyle=cs[c];g.fillText('■ '+n,r-2,t+2+14*i);});}
+function drawClock(){const[g,W,H]=fitc($('c2v')),l=44,r=W-10,t=18,b=H-22,x0=6.5,x1=10.2,y0=-0.5,y1=6.2,X=v=>l+(r-l)*(v-x0)/(x1-x0),Y=v=>b-(b-t)*(v-y0)/(y1-y0);
+ const xt=[];for(let v=7;v<=10;v++)xt.push([X(v),['10 My','100 My','1 mr','10 mr'][v-7]]);const yt=[];for(let v=0;v<=5;v++)yt.push([Y(v),p10(v)]);axes(g,l,r,t,b,xt,yt,'küme yaşı (yıl) →','↑ ayrılma noktasının ışıtması (L☉)');
+ g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();for(let i=0;i<=150;i++){const lt=x0+(x1-x0)*i/150,M=turnoffMass(10**lt),[A,B,w]=bracket(M),k=SEG[3],v=A.V[k*NC+1]+(B.V[k*NC+1]-A.V[k*NC+1])*w;i?g.lineTo(X(lt),Y(v)):g.moveTo(X(lt),Y(v));}g.stroke();
+ g.font='10px Inter,sans-serif';for(const p of CPRE.slice(0,4)){const lt=Math.log10(p[2]),M=turnoffMass(p[2]),[A,B,w]=bracket(M),k=SEG[3],v=A.V[k*NC+1]+(B.V[k*NC+1]-A.V[k*NC+1])*w;g.fillStyle=col.lB;g.beginPath();g.arc(X(lt),Y(v),3.5,0,2*Math.PI);g.fill();g.fillStyle=col.mute;const nm=p[1].split(' (')[0];g.textAlign=X(lt)+g.measureText(nm).width>r-4?'right':'left';g.textBaseline='bottom';g.fillText(nm,X(lt)+(g.textAlign==='right'?-5:5),Y(v)-2);}
+ if(!(S.myst&&!S.checked)){const xx=X(S.lt);g.strokeStyle=col.lA;g.lineWidth=1.5;g.beginPath();g.moveTo(xx,t);g.lineTo(xx,b);g.stroke();}}
+function drawCounts(){const[g,W,H]=fitc($('c3v')),l=118,r=W-40,t=10,b=H-10,n=clusterCounts(),rows=[['doğmakta (ÖAK)',n.oak,col.mute],['ana kol',n.ak,col.cH],['dev / üstdev',n.dev,col.lA],['beyaz cüce',n.bc,col.cO],['nötron yıldızı',n.nt,col.acc],['kara delik',n.kd,col.ink]],mx=Math.max(1,...rows.map(q=>q[1])),hh=(b-t)/rows.length;
+ g.font='12px Inter,sans-serif';rows.forEach(([nm,v,c],i)=>{const y=t+i*hh+hh*0.2,h=hh*0.6,w=v?Math.max(2,(r-l)*Math.log10(1+v)/Math.log10(1+mx)):0;g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='middle';g.fillText(nm,l-8,y+h/2);g.fillStyle=c;g.fillRect(l,y,w,h);g.fillStyle=col.ink;g.textAlign='left';g.fillText(thou(v),l+w+6,y+h/2);});}
+function charts(){if(S.mode==='s'){drawE();drawK();drawC();drawT();}else{drawIMF();drawClock();drawCounts();drawT();}}
+function captions(){const s=S.mode==='s';$('t1').textContent=s?'Işıtma gücü, yarıçap ve yüzey sıcaklığı: evreler boyunca (yatay eksen evre adımı, gerçek süre değil)':'Kümedeki yıldızların başlangıç kütlesi dağılımı ve bugünkü durumları';
+ $('t2').textContent=s?'İç yapı zamanla (Kippenhahn benzeri): mavi hidrojen zarf, sarı helyum, mor karbon–oksijen; taralı alan konvektif çekirdek':'Küme saati: ayrılma noktasının ışıtma gücü yaşla nasıl düşüyor';
+ $('t3').textContent=s?'Merkez yoğunluğu ve sıcaklığı: dejenerelik ve tutuşma sınırları':'Küme üyelerinin evrelere göre sayısı (logaritmik çubuk)';
+ $('t4').textContent='Ana kol ömrü ve kütle (log–log): MIST izleri, Hurley formülü ve evrenin yaşı';}
+// ---------- okumalar ----------
+const PHT={hay:'Çöken gaz bulutundan yeni doğmuş yıldız baştan sona konvektif. Henüz füzyon yok: ışığını kütleçekimsel büzülmeden alıyor. Yüzey sıcaklığı neredeyse sabitken yarıçapı ve parlaklığı düşüyor.',
+ hen:'Merkezde enerjiyi ışınımla taşıyan bir çekirdek oluştu. Yıldız büzülmeye devam ederken ısınıyor ve diyagramda sola kayıyor. Merkez yaklaşık 10 milyon K’e ulaşınca hidrojen yanmaya başlayacak.',
+ altdev:'Çekirdekte hidrojen bitti. Helyum çekirdek büzülüp ısınıyor, hidrojen onu saran kabukta yanıyor; zarf genişleyip soğuyor.',
+ hg:'Çekirdekte hidrojen bitti; yıldız kısa sürede kırmızı dev bölgesine geçiyor. Bu geçiş çok hızlı olduğu için diyagramın bu bölgesinde az yıldız görülür: Hertzsprung boşluğu.',
+ kdk:'Dejenere helyum çekirdek büyüyor, hidrojen ince bir kabukta yanıyor. Konvektif zarf yüzlerce kat şişti; yıldız rüzgârla kütle kaybediyor.',
+ heTut:'Çekirdek 100 milyon K’e ulaştı: helyum üçlü alfa tepkimesiyle (3 ⁴He → ¹²C) karbona dönüşmeye başlıyor. Çekirdek dejenere olmadığı için tutuşma sakin.',
+ kk:'Çekirdekte helyum karbon ve oksijene, kabukta hidrojen helyuma dönüşüyor. Güneş bileşimindeki yıldızlar bu evrede diyagramda küçük bir yığın oluşturur: kırmızı kümelenme.',
+ mdong:'Çekirdekte helyum yanarken yıldız bir süre daha sıcak ve mavi bir yapıya geçip geri döner: mavi döngü. Sefeid değişenleri bu döngünün kararsızlık şeridini kestiği yerde titreşir.',
+ heYan:'Çekirdekte helyum, kabukta hidrojen yanıyor. Bu evre ana kol süresinin yaklaşık onda biri kadar sürer.',
+ wr:'Güçlü yıldız rüzgârları hidrojen zarfını süpürdü; sıcak, helyumca zengin iç katmanlar açığa çıktı: Wolf–Rayet yıldızı.',
+ eagb:'Çekirdekte helyum bitti. Karbon–oksijen çekirdeğin çevresinde önce helyum, sonra hidrojen kabukta yanıyor; yıldız ikinci kez, daha da yükseğe tırmanıyor: asimptotik dev kolu.',
+ cyan:'Çekirdek karbon yakıyor (~6·10⁸ K). Bundan sonra neon, oksijen ve silisyum yanması yıllar, aylar ve günler sürer; sonunda demir çekirdek oluşur. MIST izi karbon yanmasının sonunda bitiyor.',
+ tpagb:'İki ince kabuk sırayla yanıyor; helyum kabuğu her birkaç on bin yılda bir parlıyor (termal atım). Yavaş nötron yakalamayla baryum, kurşun gibi ağır elementler üretiliyor; zarf güçlü bir rüzgârla uzaya üfleniyor.',
+ pagb:'Zarf neredeyse tamamen atıldı. Açığa çıkan sıcak çekirdek, atılan gazı morötesi ışığıyla iyonlaştırıyor: birkaç on bin yıl boyunca parlayan bir gezegenimsi bulutsu.',
+ sn:'Demir çekirdek Chandrasekhar sınırını aştı ve saniyenin onda birinde çöktü. Dışa sıçrayan şok ve nötrinolar yıldızı parçalıyor: süpernova birkaç hafta boyunca bütün bir gökada kadar parlar.'};
+function statusText(C){const T=TK,p=C.ph;
+ if(p==='ak'){let s='Çekirdekte hidrojen helyuma dönüşüyor; '+(C.pp>0.5?'proton–proton zinciri':'CNO döngüsü')+' baskın (pp payı %'+Math.round(100*C.pp)+'). Basınç kütleçekimini dengeliyor; yıldız ömrünün büyük kısmını burada geçirir. Merkezde kalan hidrojen: %'+Math.round(100*C.X)+'.';
+  if(T.M<0.35)s+=' Yıldız baştan sona konvektif: hidrojenin neredeyse tümünü kullanabilir.';else if(C.conv>0.01)s+=' Çekirdek konvektif (taralı).';return s;}
+ if(p==='flas'){const mc=C.he*C.Mnow;return'Dejenere helyum çekirdek '+tr(mc,2)+' M☉’e ve yaklaşık 100 milyon K’e ulaştı. Dejenere gazda ısınma basıncı artırmadığı için helyum kaçak biçimde tutuşuyor (helyum parlaması): birkaç saniyede büyük enerji çıkar ama zarf bunu soğurur, dışarıdan görülmez.';}
+ if(p==='mud'||p==='sarid'||p==='kud'){const ad=p==='mud'?'Mavi':p==='sarid'?'Sarı':'Kırmızı';const core=C.X>0.01?'çekirdekte hidrojen':C.Y>0.01?'çekirdekte helyum':'çekirdekte karbon';return ad+' üstdev: '+core+' yanıyor. Bu kadar ağır bir yıldızın ömrü yalnızca birkaç milyon yıl; güçlü rüzgârlarla şimdiye kadar '+tr(T.M-C.Mnow,1)+' M☉ kaybetti.';}
+ if(p==='bc'){const F=T.fate;return'Füzyon bitti. Yaklaşık Dünya boyutunda, '+tr(F.Mr,2)+' M☉ kütleli bir karbon–oksijen beyaz cüce: dejenere elektron basıncıyla ayakta duruyor ve milyarlarca yılda soğuyor (Mestel yasası).'+(F.ifmr?' MIST izi AGB’nin başında bittiği için beyaz cüce kütlesi Cummings vd. (2018) bağıntısından alındı.':'');}
+ if(p==='nt')return'Geriye yaklaşık 1,4 M☉ kütleli, 12 km yarıçaplı bir nötron yıldızı kaldı: bir çay kaşığı kadarı milyarlarca ton. Yüzeyi başta milyon K sıcaklıkta.'+(T.fate.k==='nt?'?' (20–25 M☉ arasında kalıntı türü belirsiz; kara delik de olabilir.)':'');
+ if(p==='kd')return'Çekirdek o kadar ağır ki nötron basıncı da çöküşü durduramadı: kara delik. Kütlesi kabaca helyum çekirdek kadar (~'+tr(T.fate.Mr,0)+' M☉), olay ufku yarıçapı 2GM/c² ≈ '+tr(2*GMSUN*T.fate.Mr/CLIGHT/CLIGHT/1e3,0)+' km.';
+ if(p==='son'){return T.M<0.5?'Bu kütledeki yıldızın ömrü evrenin yaşından (13,8 milyar yıl) yüzlerce kat uzun; MIST modeli ana kolun sonunda bitiyor. Kuramsal olarak trilyonlarca yıl sonra helyum beyaz cüceye dönüşecek. Bugüne kadar hiçbir kırmızı cüce ana koldan ayrılmadı.':'Bu yıldızın ömrü evrenin yaşından uzun; MIST modeli burada bitiyor. Sonunda bir beyaz cüce olacak.';}
+ return PHT[p]||'';}
+function fateText(T){const F=T.fate;return F.k==='bc'?'beyaz cüce '+tr(F.Mr,2)+' M☉':F.k==='nt'?'nötron yıldızı':F.k==='nt?'?'NY ya da kara delik':F.k==='kd'?'kara delik':'evrenden uzun yaşar';}
+function readouts(){const C=CUR;
+ if(S.mode==='s'){$('vA').textContent=yrsS(C.age);$('vP').textContent=C.ad;$('vPl').textContent='Evre';
+  const fin=isFinite(C.lL);$('r1').textContent=fin?num(10**C.lL,3)+' L☉':'–';$('r2').textContent=C.rem==='nt'?'12 km':C.rem==='kd'?sig(10**C.lR*RSUN/1e3,2)+' km':num(10**C.lR,3)+' R☉';
+  $('r3').textContent=fin?thou(10**C.lT)+' K · '+(C.rem==='bc'?'BC':spClass(10**C.lT)):C.rem==='nt'?'~10⁶ K':'–';$('r4').textContent=mS(C.Mnow)+' M☉';
+  $('r5').textContent=isFinite(C.lTc)?num(10**C.lTc,2)+' K':'–';
+  let e='büzülme';if(C.rem)e=C.rem==='bc'?'yok (soğuma)':C.rem==='sn'?'çekirdek çöküşü':'yok';else if(C.lLH<-2&&C.lLHe<-2)e='büzülme';else{const fh=10**C.lLH,fhe=10**C.lLHe,tot=fh+fhe;if(fhe/tot>0.5)e='He '+(C.Y>0.01&&C.X<0.001?'çekirdek':'kabuk')+' %'+Math.round(100*fhe/tot);else e=(C.X>0.001?(C.pp>0.5?'pp zinciri':'CNO döngüsü'):'H kabuk')+' %'+Math.round(100*fh/tot);}
+  $('r6').textContent=e;$('r7').textContent=fin?tr(MBOL0-2.5*C.lL,1):'–';$('r8').textContent=fateText(TK);$('status').textContent=statusText(C);
+  $('oPos').textContent=yrs(C.age);}
+ else{evalCluster();const lt=S.myst&&!S.checked?S.trueLt:S.lt,t=10**lt,n=clusterCounts(),Mto=turnoffMass(t);$('vA').textContent=S.myst&&!S.checked?'?':yrsS(t);$('vPl').textContent='Küme';$('vP').textContent=S.myst?'Gizemli küme':(CPRE.find(p=>p[0]===S.cpre)||[0,'Kendi kümen'])[1];
+  if(S.myst&&!S.checked){$('c1').textContent='?';$('c2').textContent='?';}else{$('c1').textContent=sig(Mto,3)+' M☉';const p=pointAt(Mto*0.999,t);$('c2').textContent=p?thou(10**p.lT)+' K':'–';}
+  $('c3').textContent=thou(n.ak)+' · '+thou(n.dev);$('c4').textContent=thou(n.bc)+' · '+thou(n.nt+n.kd);
+  const pr=CPRE.find(p=>p[0]===S.cpre);$('cstatus').textContent=S.myst?'Bu kümenin yaşı gizli. Yaş tahminini kaydırıp mavi kesikli izokronu ana kolun kıvrıldığı noktaya ve devlerin yerine oturt.':pr?pr[3]:'Yaş kaydırıcısıyla kümeyi yaşlandır: ağır yıldızlar ana koldan önce ayrılıyor, ayrılma noktası aşağı ve sağa kayıyor.';
+  $('oPos').textContent=S.myst&&!S.checked?'gizli':yrs(t);}}
+// ---------- arayüz ----------
+function setTrack(){TK=track(10**S.lM);buildTrail();S.s=Math.min(S.s,TK.S);}
+function chips(){$('pre').innerHTML=(S.mode==='s'?SPRE.map(p=>`<button data-k="${p[0]}">${p[1]}</button>`):CPRE.map(p=>`<button data-k="${p[0]}">${p[1]}</button>`)).join('');$('preLab').textContent=S.mode==='s'?'Hazır yıldızlar':'Hazır kümeler';}
+function ui(){const s=S.mode==='s';$('mS').setAttribute('aria-pressed',s);$('mC').setAttribute('aria-pressed',!s);$('sideS').hidden=!s;$('sideC').hidden=s;$('budget').hidden=!s;$('legS').hidden=!s;$('legC').hidden=s;
+ $('sM').value=S.lM;$('oM').textContent=mS(10**S.lM)+' M☉';$('sSp').value=S.sp;$('sSp2').value=S.sp;$('oSp').textContent=$('oSp2').textContent=(2**(S.sp-4)).toString().replace('.',',')+'×';
+ $('sN').value=S.N;$('oN').textContent=thou(S.N);$('tStars').checked=S.stars;$('tOther').checked=S.other;$('tIso').checked=S.iso;
+ for(const r of document.querySelectorAll('input[name=tm]'))r.checked=r.value===S.tm;for(const r of document.querySelectorAll('input[name=imf]'))r.checked=r.value===S.imf;
+ if(s){$('sLab').textContent=S.tm==='evre'?'Evrim (evre adımları)':'Evrim (gerçek zaman, doğrusal)';$('sPos').min=0;$('sPos').max=1;$('sPos').step=0.0005;$('sPos').value=S.tm==='evre'?S.s/TK.S:Math.min(1,CUR.age/ageAtS(TK,TK.S));$('sPos').disabled=false;}
+ else{$('sLab').textContent='Küme yaşı (logaritmik)';$('sPos').min=6;$('sPos').max=10.15;$('sPos').step=0.002;$('sPos').value=S.myst&&!S.checked?8:S.lt;$('sPos').disabled=S.myst&&!S.checked;}
+ $('gRow').hidden=!S.myst;$('check').hidden=!S.myst||S.checked;$('sG').value=S.g;$('oG').textContent=yrs(10**S.g);
+ $('play').textContent=S.run?'Durdur':'Oynat';$('play').setAttribute('aria-pressed',S.run);
+ for(const b of $('pre').children)b.setAttribute('aria-pressed',b.dataset.k===(s?S.pre:S.cpre));}
+function cur(){if(S.mode==='s'){CUR=state(TK,S.s);return;}CUR={};if(S.myst&&!S.checked)return;const t=10**S.lt,M=turnoffMass(t);if(M<=0.1||M>=40)return;if(!CT||Math.abs(CT.M-M)>1e-4*M)CT=track(M);CUR=state(CT,sAtAge(CT,t));CUR.cl=M;}
+let CT=null;
+function full(){cur();ui();readouts();drawMain();drawStar();drawBudget();charts();}
+$('mS').onclick=()=>{if(S.mode==='s')return;S.mode='s';S.run=false;BGkey='';chips();captions();full();};
+$('mC').onclick=()=>{if(S.mode==='c')return;S.mode='c';S.run=false;BGkey='';if(!CL)makeCluster();CL.lt=null;chips();captions();full();};
+$('pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.run=false;
+ if(S.mode==='s'){const p=SPRE.find(q=>q[0]===b.dataset.k);S.pre=p[0];S.lM=Math.log10(p[2]);setTrack();S.s=sAtAge(TK,Math.min(4.57e9,Math.sqrt(tZAMS(TK.M)*tTAMS(TK.M))));}
+ else{const p=CPRE.find(q=>q[0]===b.dataset.k);S.cpre=p[0];S.myst=false;S.checked=false;$('gres').textContent='';S.lt=Math.log10(p[2]);CL.lt=null;}full();};
+$('sM').oninput=e=>{S.lM=+e.target.value;S.pre=null;const age=CUR.age;setTrack();S.s=Math.min(TK.S,sAtAge(TK,age));full();};
+$('sSp').oninput=e=>{S.sp=+e.target.value;ui();};$('sSp2').oninput=e=>{S.sp=+e.target.value;ui();};
+for(const r of document.querySelectorAll('input[name=tm]'))r.onchange=e=>{S.tm=e.target.value;ui();};
+for(const r of document.querySelectorAll('input[name=imf]'))r.onchange=e=>{S.imf=e.target.value;makeCluster();full();};
+$('tStars').onchange=e=>{S.stars=e.target.checked;drawMain();};$('tOther').onchange=e=>{S.other=e.target.checked;drawMain();};$('tIso').onchange=e=>{S.iso=e.target.checked;drawMain();};
+$('sN').oninput=e=>{S.N=+e.target.value;makeCluster();full();};$('reseed').onclick=()=>{S.seed=(S.seed*7919+13)%100000;makeCluster();full();};
+$('sPos').oninput=e=>{const v=+e.target.value;S.run=false;if(S.mode==='s'){S.s=S.tm==='evre'?v*TK.S:sAtAge(TK,Math.max(1,v*ageAtS(TK,TK.S)));S.pre=S.pre;}else{S.lt=v;S.cpre=null;}full();};
+$('myst').onclick=()=>{S.run=false;S.myst=true;S.checked=false;S.cpre=null;S.seed=Math.floor(Math.random()*1e5);const r=Math.random();S.trueLt=7.3+r*2.75;S.g=8.5;makeCluster();CL.lt=null;$('gres').textContent='';full();};
+$('sG').oninput=e=>{S.g=+e.target.value;$('oG').textContent=yrs(10**S.g);drawMain();};
+$('check').onclick=()=>{S.checked=true;S.lt=S.trueLt;const err=100*(10**(S.g-S.trueLt)-1);$('gres').textContent='Gerçek yaş: '+yrs(10**S.trueLt)+'. Tahminin: '+yrs(10**S.g)+' ('+(err>=0?'+':'−')+tr(Math.abs(err),0)+' %). '+(Math.abs(err)<15?'Çok iyi: gözlemcilerin izokron uydurmasındaki tipik belirsizlik de %10–20 düzeyinde.':Math.abs(err)<40?'Fena değil. Ayrılma noktasının tam kıvrımına ve devlerin yerine bak.':'Uzak kaldı; izokronun ana koldan koptuğu yere odaklan.');CL.lt=null;full();};
+$('play').onclick=()=>{if(!S.run){if(S.mode==='s'&&S.s>=TK.S-1e-6)S.s=0;if(S.mode==='c'){if(S.myst&&!S.checked)return;if(S.lt>=10.149)S.lt=6;}}S.run=!S.run;ui();};
+$('reset').onclick=()=>{S.run=false;if(S.mode==='s')S.s=0;else{if(!(S.myst&&!S.checked))S.lt=6;CL.lt=null;}full();};
+// ---------- dışa aktarım ----------
+function csv(){if(S.mode==='s'){const T=TK;let o='# Bilim Lab 25 · Yildiz evrimi · MIST v1.2 [Fe/H]=0 izi (aradegerlenmis) · baslangic kutlesi_Msun='+T.M.toFixed(4)+' · son durum: '+T.fate.k+'\nyas_yil,EEP_sira,kutle_Msun,logL_Lsun,logTeff_K,logR_Rsun,Xc,Yc,Cc,Oc,MHe_bolu_M,MCO_bolu_M,Mkonv_bolu_M,logTc_K,logRhoc_gcm3,logLH,logLHe,pp_payi\n';
+  for(let k=0;k<T.n;k++){const v=T.V.subarray(k*NC,k*NC+NC);o+=[(10**T.la[k]).toExponential(6),k,(10**v[0]).toFixed(4),v[1].toFixed(4),v[2].toFixed(4),logR(v[1],v[2]).toFixed(4),v[3].toFixed(4),v[4].toFixed(4),v[5].toFixed(4),v[6].toFixed(4),v[7].toFixed(4),v[8].toFixed(4),v[9].toFixed(4),v[10].toFixed(3),v[11].toFixed(3),v[12].toFixed(3),v[13].toFixed(3),v[14].toFixed(4)].join(',')+'\n';}return o;}
+ const t=10**(S.myst&&!S.checked?S.trueLt:S.lt);let o='# Bilim Lab 25 · Yildiz kumesi · IMF='+S.imf+' · N='+CL.m.length+(S.myst&&!S.checked?' · yas gizli':' · yas_yil='+t.toExponential(4))+'\nbaslangic_kutlesi_Msun,durum,logL_Lsun,logTeff_K\n';
+ const ds=['yasiyor','beyaz_cuce','notron_yildizi','kara_delik'];for(let i=0;i<CL.m.length;i++){const p=CL.pt[i];o+=CL.m[i].toFixed(4)+','+(p?ds[p.st]:'dogmamis')+','+(p&&isFinite(p.lL)?p.lL.toFixed(4)+','+p.lT.toFixed(4):',')+'\n';}return o;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>save(S.mode==='s'?'yildiz-evrimi.csv':'yildiz-kumesi.csv',csv(),$('csvBtn'));$('pngBtn').onclick=()=>$('cv').toBlob(b=>b&&save(S.mode==='s'?'hr-diyagrami.png':'kume-hr-diyagrami.png',b,$('pngBtn')),'image/png');
+// ---------- doğrulama ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';};
+// ---------- kendin dene (sayılar modelden) ----------
+(function(){const T1=track(1),tm=M=>tTAMS(M)-tZAMS(M),r=(a,b)=>tm(a)/tm(b);
+ let rgbR=0,rgbAg=0;for(let k=SEG[3];k<=SEG[4];k++){const v=T1.V.subarray(k*NC,k*NC+NC),x=logR(v[1],v[2]);if(x>rgbR){rgbR=x;rgbAg=10**T1.la[k];}}
+ const T15=track(15),t15=10**T15.la[T15.n-1],T3=track(3),tot3=10**T3.la[T3.n-1],ms3=tm(3),t1end=10**T1.la[T1.n-1];
+ const Q=[
+ ['1. Güneş’i (1 M☉) seç ve “Gerçek zamanla” oynat. Ömrünün ne kadarını ana kolda geçiriyor?','Modelde ana kol (sıfır yaş ana kolundan hidrojen bitişine) '+tr(tm(1)/1e9,2)+' milyar yıl sürüyor; tüm ömür beyaz cüce olana kadar '+tr(t1end/1e9,2)+' milyar yıl. Ana kolun ömürdeki payı yaklaşık %'+Math.round(100*tm(1)/t1end)+'. Dev evreleri bu yüzden gökte nadir görülür.'],
+ ['2. Kütleyi 1’den 10 M☉’e çıkar. Ana kol ömrü kaç kat kısalıyor? t ∝ M<sup>−2,5</sup> beklentisiyle karşılaştır.','Modelde 1 M☉: '+tr(tm(1)/1e9,2)+' milyar yıl, 10 M☉: '+tr(tm(10)/1e6,1)+' milyon yıl; oran '+thou(r(1,10))+'. Kaba kural 10<sup>2,5</sup> ≈ 316 der; gerçek eğim bu aralıkta biraz daha diktir (testte −2,59).'],
+ ['3. Güneş kırmızı dev kolunun ucunda ne kadar büyüyor? Dünya’nın yörüngesiyle karşılaştır.','Yaklaşık '+tr(rgbAg/1e9,2)+' milyar yaşında yarıçap '+thou(10**rgbR)+' R☉ = '+tr(10**rgbR*RSUN/AU,2)+' AU oluyor; yıldız görünümündeki “1 AU” halkasına (Dünya’nın yörüngesi) çok yaklaşıyor. O sırada Güneş kütle kaybettiği için Dünya’nın yörüngesi de genişler.'],
+ ['4. 15 M☉ bir yıldızın tüm hayatı ne kadar sürüyor? Neden süpernova olarak bitiyor?','Karbon yanmasının sonuna kadar '+tr(t15/1e6,1)+' milyon yıl. Çekirdek 1,4 M☉’i aşan bir demir çekirdeğe dönüşüyor; demirden füzyonla enerji çıkmadığı ve dejenere elektronlar Chandrasekhar sınırının üstünü taşıyamadığı için çekirdek çöküyor. Bu sırada rüzgârla '+tr(15-10**T15.V[(T15.n-1)*NC],1)+' M☉ kaybetmiş oluyor.'],
+ ['5. Küme kipinde gizemli küme oluştur ve yaşını tahmin et. Hangi ipucu en çok işe yarıyor?','Ana kolun kıvrıldığı ayrılma noktası ve devlerin konumu. Örneğin ayrılma noktası kütlesi Ülker’de '+tr(turnoffMass(1.15e8),1)+' M☉, Hyadlar’da '+tr(turnoffMass(6.25e8),1)+' M☉, M67’de '+tr(turnoffMass(4e9),2)+' M☉. Yaş on kat artınca ayrılma kütlesi yaklaşık 10<sup>1/2,5</sup> ≈ 2,5 kat küçülür.']];
+ $('tryBox').innerHTML=Q.map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('');})();
+// ---------- döngü ----------
+let vis=true,last=0,fr=0;new IntersectionObserver(es=>{for(const e of es)vis=e.isIntersecting;}).observe($('main'));
+function loop(ts){const dt=Math.min(0.1,last?(ts-last)/1000:0);last=ts;
+ if(S.run&&vis){const k=2**(S.sp-4);
+  if(S.mode==='s'){if(S.tm==='evre')S.s+=dt*7*k;else{const tot=ageAtS(TK,TK.S),a=CUR.age+dt*k*tot/40;S.s=a>=tot?TK.S:sAtAge(TK,a);}if(S.s>=TK.S){S.s=TK.S;S.run=false;}
+   cur();readouts();drawMain();drawStar();drawBudget();fr++;if(fr%3===0)charts();ui();}
+  else{S.lt+=dt*0.08*k;S.cpre=null;if(S.lt>=10.15){S.lt=10.15;S.run=false;}cur();readouts();drawMain();drawStar();fr++;if(fr%3===0)charts();ui();}}
+ requestAnimationFrame(loop);}
+function redrawAll(){colors();BGkey='';full();}
+const ro=new ResizeObserver(()=>{if(TK){BGkey='';drawMain();drawStar();drawBudget();charts();}});for(const id of['main','fS','fB','f1','f2','f3','f4'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){colors();if(d&&d.S)Object.assign(S,d.S);S.run=false;setTrack();if(!(d&&d.S))S.s=sAtAge(TK,4.57e9);if(S.mode==='c'){makeCluster();}chips();captions();full();requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S:{...S,run:false}}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

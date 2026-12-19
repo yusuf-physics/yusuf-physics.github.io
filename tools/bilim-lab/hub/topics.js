@@ -23,7 +23,7 @@ const T=[
 [22, "Matematik", "Graf teorisi", "https://claude.ai/artifact/Erp7y5SCSjCtcVE2D37c4R"],
 [23, "Jeoloji", "Dağ oluşumu", "https://claude.ai/artifact/Tn5wwSQm4cg2SAphqLayuz"],
 [24, "Biyoloji", "DNA'dan proteine", "https://claude.ai/artifact/BG6maN2V9KMxrx3xvAvagZ"],
-[25, "Fizik", "Yıldız evrimi ve HR diyagramı", null],
+[25, "Fizik", "Yıldız evrimi ve HR diyagramı", "https://claude.ai/artifact/SWsv3Hupe2XkGBF6pQMx1j"],
 [26, "Oşinografi", "Okyanus akıntıları ve gelgitler", null],
 [27, "Kimya", "Elektrokimya", null],
 [28, "Matematik", "Diferansiyel denklemler ve faz uzayı", null],

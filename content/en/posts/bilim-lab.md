@@ -57,6 +57,7 @@ category: "App"
 | 22 | Mathematics | [Graph theory](/en/posts/bilim-lab-22-graf-teorisi/) |
 | 23 | Geology | [Mountain building](/en/posts/bilim-lab-23-dag-olusumu/) |
 | 24 | Biology | [From DNA to protein](/en/posts/bilim-lab-24-dnadan-proteine/) |
+| 25 | Physics | [Stellar evolution and the HR diagram](/en/posts/bilim-lab-25-yildiz-evrimi/) |
 
 ### Before Bilim Lab
 

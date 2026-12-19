@@ -57,6 +57,7 @@ category: "Uygulama"
 | 22 | Matematik | [Graf teorisi](/posts/bilim-lab-22-graf-teorisi/) |
 | 23 | Jeoloji | [Dağ oluşumu](/posts/bilim-lab-23-dag-olusumu/) |
 | 24 | Biyoloji | [DNA'dan proteine](/posts/bilim-lab-24-dnadan-proteine/) |
+| 25 | Fizik | [Yıldız evrimi ve HR diyagramı](/posts/bilim-lab-25-yildiz-evrimi/) |
 
 ### Bilim Lab'den önce
 
