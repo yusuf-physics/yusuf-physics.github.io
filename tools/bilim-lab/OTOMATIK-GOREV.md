@@ -35,14 +35,13 @@ Raporda yazı bağlantısı yerine Simülasyonlar sayfasını (https://yusuf-phy
 7. İsteğe bağlı denetim: Hugo 0.147.0 extended ile `hugo --minify -d /tmp/...` hatasız derlenmeli.
 8. `main`'e commit ve push (GitHub Actions siteyi yayımlar).
 
-## Gece düzeni (paralel yapım)
+## Gece düzeni (tek tek yapım — 19 Aralık 2026, kullanıcının isteği)
 
-- Simülasyonlar alt ajanlarla paralel hazırlanır: her ajana `AJAN-YONERGESI.md` ve konuya özel kısa bir not verilir; ajan yalnızca
-  kendi `NN/` klasörüne, iki yazıya ve `static/bilim-lab/ekran/NN.jpg`'e dokunur, yayımlamaz ve commit etmez.
-- Koordinatör her biten simülasyonu inceler (ekran görüntüsü, rapor), `NN/index.html`'i ana sayfa URL'siyle derler, artifact olarak
-  yayımlar, downloads bildirir, sonra `python3 tools/bilim-lab/entegre.py ...` ile bağlar, `site.py` çalıştırır, commit + push eder.
-- `site.py` yalnızca `links.json`'da yolu olan klasörleri derler; yapımı süren klasörlere dokunmaz.
-- Aynı gece yapılan sayfalar birbirine "yakında" kartıyla atıf yaptıysa, hepsi bitince bu kartlar gerçek bağlantıya çevrilir.
+- Simülasyonlar **tek tek, sırayla** yapılır: biri tamamen bitmeden (yapım, inceleme, artifact, entegrasyon, site, commit + push)
+  sıradakine başlanmaz. Paralel alt ajan çalıştırılmaz; koordinatör (gece görevi) simülasyonu kendisi yapar.
+  `AJAN-YONERGESI.md` artık her simülasyon için kendi kontrol listesi olarak kullanılır.
+- `site.py` yalnızca `links.json`'da yolu olan klasörleri derler; yapımı süren klasöre dokunmaz.
+- Aynı gece yapılan sayfalar birbirine "yakında" kartıyla atıf yaptıysa, gece sonunda bu kartlar gerçek bağlantıya çevrilir.
 
 ## Konu listesinin devamı: 100–123 (18 Aralık 2026, kullanıcının onayıyla)
 
@@ -78,8 +77,6 @@ prompt'taki "listedeki her şey yapıldıysa görevi kapat" adımı ancak 123 de
 ## Kullanım sınırı (19 Aralık 2026'da eklendi)
 
 18/19 Aralık gecesi altı ajan aynı anda çalışırken hesabın 5 saatlik kullanım sınırı doldu ve hepsi yarıda durdu; sınır sıfırlandığında
-kimse onları sürdürmediği için simülasyonlar sabaha bitmedi. Bundan sonra:
-- Aynı anda en fazla **3** ajan çalıştır (biri bitince sıradakini başlat).
-- Bir ajan "usage limit / rate limit" hatasıyla durursa hata mesajındaki sıfırlanma saatini oku ve `send_later` ile o saatten
-  birkaç dakika sonrasına kendine bir hatırlatma kur; hatırlatma gelince duran ajanları `SendMessage` ile kaldıkları yerden sürdür
-  (yeni ajan başlatma; yaptıkları kayıtlı). Sabah raporunda durmayı ve gecikmeyi açıkça yaz.
+kimse onları sürdürmediği için simülasyonlar sabaha bitmedi. Kullanıcı bunun üzerine tek tek yapımı istedi (yukarıya bak). Ayrıca:
+- Sınır yine dolarsa hata mesajındaki sıfırlanma saatini oku ve `send_later` ile o saatten birkaç dakika sonrasına kendine bir hatırlatma kur;
+  hatırlatma gelince kaldığın yerden sürdür. Sabah raporunda durmayı ve gecikmeyi açıkça yaz.
