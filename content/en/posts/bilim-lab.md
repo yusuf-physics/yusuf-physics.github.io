@@ -65,6 +65,7 @@ category: "App"
 | 30 | Biology | [The neuron](/en/posts/bilim-lab-30-sinir-hucresi/) |
 | 31 | Physics | [Friedmann universe simulator](/en/posts/bilim-lab-31-friedmann-evren/) |
 | 32 | Geography | [Map projections](/en/posts/bilim-lab-32-harita-projeksiyonlari/) |
+| 33 | Chemistry | [Interactive periodic table](/en/posts/bilim-lab-33-periyodik-tablo/) |
 
 ### Before Bilim Lab
 

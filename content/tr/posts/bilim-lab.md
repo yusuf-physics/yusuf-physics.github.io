@@ -65,6 +65,7 @@ category: "Uygulama"
 | 30 | Biyoloji | [Sinir hücresi](/posts/bilim-lab-30-sinir-hucresi/) |
 | 31 | Fizik | [Friedmann evren simülatörü](/posts/bilim-lab-31-friedmann-evren/) |
 | 32 | Coğrafya | [Harita projeksiyonları](/posts/bilim-lab-32-harita-projeksiyonlari/) |
+| 33 | Kimya | [Etkileşimli periyodik tablo](/posts/bilim-lab-33-periyodik-tablo/) |
 
 ### Bilim Lab'den önce
 

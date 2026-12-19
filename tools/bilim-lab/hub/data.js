@@ -31,6 +31,7 @@ const D={
 ,30:{tarih:'20 Aralık 2026',baslik:'Sinir hücresi: Hodgkin–Huxley’in dört denklemi',ozet:'Aksiyon potansiyeli, kanal kapıları, voltaj kıskacı, kalamar aksonunda yayılma ve sinaps. Hesaplanan hız 18,66 m/s (HH 1952: 18,8; ölçüm 21,2); ateşleme 6,26–9,78 µA/cm² arasında çift kararlı.'}
 ,31:{tarih:'20 Aralık 2026',baslik:'Friedmann evren simülatörü',ozet:'Madde, ışınım, karanlık enerji ve eğrilikle evrenin yaşı ve kaderi; Büyük Çöküş, Büyük Yırtılma, 580 gerçek süpernovayla sınama.'}
 ,32:{tarih:'20 Aralık 2026',baslik:'Harita projeksiyonları',ozet:'On beş projeksiyon, Tissot daireleri ve bozulma haritaları; ülkeleri sürükleyip gerçek boyutlarını gör, büyük çember ve loksodrom.'}
+,33:{tarih:'20 Aralık 2026',baslik:'Etkileşimli periyodik tablo',ozet:'118 elementi 13 özelliğe göre renklendir; elektron kabukları ve orbital kutuları, sıcaklık ve keşif yılı sürgüleri, Mendeleev 1869, Slater tahminleri ve mol kütlesi hesaplayıcı.'}
 };
 const PREV=[
 ["Atom ve Molekül Orbital Simülatörü","Kuantum · orbitaller","https://claude.ai/artifact/8PhqyS1AKUjDywBJsjnPmE"],
