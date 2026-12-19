@@ -55,6 +55,7 @@ category: "Uygulama"
 | 20 | İklim | [Sera etkisi ve enerji dengesi](/posts/bilim-lab-20-sera-etkisi/) |
 | 21 | Kimya | [Gaz yasaları ve moleküler dinamik](/posts/bilim-lab-21-gaz-yasalari/) |
 | 22 | Matematik | [Graf teorisi](/posts/bilim-lab-22-graf-teorisi/) |
+| 23 | Jeoloji | [Dağ oluşumu](/posts/bilim-lab-23-dag-olusumu/) |
 
 ### Bilim Lab'den önce
 

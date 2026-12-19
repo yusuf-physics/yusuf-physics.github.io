@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 23 · Jeoloji · Dağ oluşumu (orojenez)</title>
+<meta name="claude:search" content="Etkileşimli dağ oluşumu (orojenez) simülasyonu: kıta–kıta çarpışması, kabuğun kalınlaşması, Himalaya ve Tibet platosu, Alpler, Doğu Anadolu ve Bitlis–Zagros kenet kuşağı, Toroslar, And Dağları; kıvrımlar (antiklinal, senklinal) ve bindirme fayları; Airy ve Pratt izostazisi, dağ kökleri, esnek levha bükülmesi ve önülke havzası, Bouguer gravite anomalisi; aşınma, izostatik geri sıçrama, kayaç yükselmesi ve yüzey yükselmesi, kararlı durum yüksekliği; ince viskoz levha modeli.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a quiet geology bench
+   IDEA two continents collide; the crust between them thickens, folds and thrusts, a mountain belt rises and a deep root grows beneath it; erosion strips the top while the root pushes the rock back up
+   PICTURE a true cross-section from foreland to plateau, sediment layers folding at the active front, the Moho bowing down into a root; a magnifier on the fold-and-thrust belt
+   COLOUR Bilim Lab geology brown for header and marks; sediments sand and ochre, upper crust granite rose, lower crust slate violet, mantle olive; snow white
+   TYPE Literata (system serif fallback) for titles and prose, Inter (system sans fallback) for controls and figures
+   LAYOUT laptop: section two thirds with readouts and controls in a ruled side column; phone: title, section, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#a8551b,#7a3c12);--acc:light-dark(#a8551b,#e39a63);--red:light-dark(#c1121f,#ff6b6b);
+--lA:light-dark(#2f6fb8,#7cb8f2);--lB:light-dark(#c8423b,#ff7b6e);--lC:light-dark(#2f8a4c,#7fd69a);
+--sky1:light-dark(#bcd6ec,#0c1524);--sky2:light-dark(#eef4f9,#1b2638);
+--s1:light-dark(#e6cf98,#cdb37a);--s2:light-dark(#c99a5c,#ad8250);--s3:light-dark(#dcc28a,#bfa46e);--s4:light-dark(#b88553,#9c7047);
+--uc:light-dark(#cdb1a6,#a88d83);--lc:light-dark(#9d8fa8,#7b6f86);--man:light-dark(#8f9b72,#5e684a);--man2:light-dark(#6f7a55,#454e36);
+--moho:light-dark(#7a1d1d,#ff8f8f);--water:light-dark(rgba(60,120,190,.55),rgba(80,140,210,.5));
+--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:68ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:12px}
+.fig{position:relative;min-height:200px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:clamp(440px,66vh,600px);border:1px solid var(--rule);border-radius:6px;background:var(--bg);overflow:hidden}
+#cv{cursor:crosshair}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 14px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+button:disabled{opacity:.5;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px;align-content:start}
+.read span{font-size:13px;color:var(--mute);line-height:1.3}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big strong{font-size:32px;letter-spacing:-.02em}
+#status{font:14px/1.45 Inter,sans-serif;color:var(--mute);margin:0;min-height:4.4em}
+.ctl{display:grid;gap:10px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl h4{font:600 13px/1.2 Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:8px 0 0;border-top:1px solid var(--rule);padding-top:10px}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:36px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:250px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.iso{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+#fI{height:380px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#fP{height:330px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols,.iso{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#main{height:420px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:24px}table{font-size:13px}th,td{padding:6px 4px}#fI{height:340px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 23 · Jeoloji</p>
+<h1>Bilim Lab 23 · Jeoloji · Dağ oluşumu (orojenez)</h1>
+<p class="lead">Hindistan 50 milyon yıldır Asya'ya doğru ilerliyor. Aradaki kabuk sıkışıp kalınlaşıyor, tabakalar kıvrılıyor, kayaç dilimleri birbirinin üstüne bindiriyor. Yükselen her kilometre dağın altında yaklaşık beş kilometrelik bir kök büyüyor; aşınma tepeleri alırken kök kayacı yeniden yukarı itiyor. Bu sayfada bir dağ kuşağını kesitten izleyebilir, levha hızını, yoğunlukları ve aşınmayı değiştirerek Himalaya'yı, Alpleri ya da Doğu Anadolu'yu yeniden kurabilirsin.</p>
+</div></header>
+
+<main>
+<section class="band" id="lab"><div class="wrap lab">
+ <div class="stage">
+  <div class="fig" id="main">
+   <canvas id="cv" aria-label="Çarpışan iki kıtanın kesiti: kalınlaşan kabuk, kıvrımlı tortul tabakalar, dağ kuşağı ve altında büyüyen kabuk kökü; sağ altta kıvrım ve bindirme faylarını gösteren yakın görünüm"></canvas>
+  </div>
+  <div class="ctl"><label>Zaman (çarpışmadan beri)<output id="oT"></output><input type="range" id="sT" min="0" max="100" step="0.25"></label></div>
+  <div class="bar">
+   <button class="pri" id="play">Oynat</button>
+   <button id="reset">Baştan</button>
+   <button id="stopC">Yakınlaşmayı şimdi durdur</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntüyü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <p class="sub" style="margin:4px 0 0">Hazır senaryolar</p>
+  <div class="chips" id="pre" role="group" aria-label="Hazır senaryolar"></div>
+  <div class="leg"><span><i style="background:var(--s2)"></i>tortul tabakalar</span><span><i style="background:var(--uc)"></i>üst kabuk (granitik)</span><span><i style="background:var(--lc)"></i>alt kabuk</span><span><i style="background:var(--man)"></i>manto</span><span><i style="background:var(--moho);height:3px;vertical-align:3px"></i>Moho</span><span>tıkla: yakın görünümü taşı</span></div>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span>Zaman (My = milyon yıl)</span><strong id="vT">–</strong></div>
+   <div><span>En yüksek nokta</span><strong id="vH">–</strong></div>
+  </div>
+  <p id="status">–</p>
+  <div class="read">
+   <div><span>En kalın kabuk</span><strong id="r1">–</strong></div>
+   <div><span>Kök (Moho'nun çökmesi)</span><strong id="r2">–</strong></div>
+   <div><span>Kök / yükselti</span><strong id="r8">–</strong></div>
+   <div><span>2 km'den yüksek kuşak</span><strong id="r3">–</strong></div>
+   <div><span>Toplam kısalma</span><strong id="r4">–</strong></div>
+   <div><span>Gerçekleşen kısalma hızı</span><strong id="r5">–</strong></div>
+   <div><span>En hızlı aşınma</span><strong id="r6">–</strong></div>
+   <div><span>Yüzeye çıkan en derin kayaç</span><strong id="r7">–</strong></div>
+  </div>
+  <div class="tg"><label><input type="checkbox" id="tF" checked>Kıvrım ve faylar</label><label><input type="checkbox" id="tL" checked>Yakın görünüm</label><label><input type="checkbox" id="tE">Yükseltiyi 3 kat abart</label></div>
+  <div class="ctl">
+   <h4>Levhalar</h4>
+   <label>Yakınlaşma hızı<output id="oV"></output><input type="range" id="sV" min="0" max="10" step="0.1"></label>
+   <label>Kabuğu kalınlaştıran pay<output id="oPay"></output><input type="range" id="sPay" min="0.1" max="1" step="0.01"></label>
+   <label>Levhaların en büyük itme kuvveti<output id="oF"></output><input type="range" id="sF" min="3" max="20" step="0.5"></label>
+   <label>Litosferin dayanımı<output id="oLam"></output><input type="range" id="sLam" min="-0.5" max="0.5" step="0.01"></label>
+   <h4>Kabuk ve manto</h4>
+   <label>Başlangıç kabuk kalınlığı<output id="oS0"></output><input type="range" id="sS0" min="25" max="45" step="0.5"></label>
+   <label>Kabuk yoğunluğu ρc<output id="oRc"></output><input type="range" id="sRc" min="2600" max="3000" step="10"></label>
+   <label>Manto yoğunluğu ρm<output id="oRm"></output><input type="range" id="sRm" min="3200" max="3450" step="10"></label>
+   <label>Esnek levha kalınlığı Te (0 = Airy)<output id="oTe"></output><input type="range" id="sTe" min="0" max="80" step="1"></label>
+   <h4>Aşınma</h4>
+   <label>Aşınma katsayısı k<output id="oK"></output><input type="range" id="sK" min="0" max="1" step="0.01"></label>
+   <label>Eğimin etkisi w<output id="oW"></output><input type="range" id="sW" min="0" max="1" step="0.05"></label>
+   <h4>Oynatma</h4>
+   <label>Hız<output id="oS"></output><input type="range" id="sS" min="1" max="8" step="1"></label>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub">Yükselti ve zaman: en yüksek nokta (kalın) ve 1 km'den yüksek alanın ortalaması. Kesikli: Everest</p><div class="fig" id="fA"><canvas id="cA" aria-label="En yüksek ve ortalama yükseltinin zamanla değişimi"></canvas></div></div>
+ <div><p class="sub">Kabuk kalınlığı ve Moho derinliği (en fazla). Kesikli: Tibet'in altındaki ≈ 70 km</p><div class="fig" id="fB"><canvas id="cB" aria-label="En kalın kabuk ve en derin Moho'nun zamanla değişimi"></canvas></div></div>
+ <div><p class="sub">Hızlar (mm/yıl, 1 km'den yüksek alan ortalaması): kayaç yükselmesi = yüzey yükselmesi + aşınma</p><div class="fig" id="fC"><canvas id="cC" aria-label="Kayaç yükselmesi, yüzey yükselmesi ve aşınma hızlarının zamanla değişimi"></canvas></div></div>
+</div></section>
+
+<section class="band alt" id="izostazi"><div class="wrap">
+ <h2>İzostazi: dağlar neden kök salar?</h2>
+ <div class="iso">
+  <div>
+   <div class="fig" id="fI"><canvas id="cI" aria-label="Mantoda yüzen kabuk sütunları: ortadaki dağ sütununun kökü ya da yoğunluğu, yanlarda normal kabuk"></canvas></div>
+   <div class="bar" style="margin-top:10px">
+    <div class="chips" id="isoMode" role="group" aria-label="İzostazi modeli"><button data-m="airy">Airy</button><button data-m="pratt">Pratt</button></div>
+    <span style="flex:1"></span>
+    <button id="isoEro">Tepeden 1 km aşındır</button><button id="isoReset">Sıfırla</button>
+   </div>
+  </div>
+  <div>
+   <p>Kabuk, altındaki daha yoğun mantonun üstünde buzdağı gibi yüzer. Belli bir derinlikte (dengeleme düzeyi) her sütunun ağırlığı aynı olmalıdır. <b>Airy</b> modelinde dağın yoğunluğu aynıdır ama altında kalın bir kökü vardır. <b>Pratt</b> modelinde sütunların tabanı aynı derinliktedir; yüksek sütun daha hafif kayaçtan yapılmıştır. Büyük dağ kuşaklarında sismik ölçümler Airy'deki gibi derin kökler görür.</p>
+   <div class="eq">Airy: r = h ρc / (ρm − ρc)   ·   Pratt: ρ (D + h) = ρ₀ D</div>
+   <div class="ctl"><label>Dağın yükseltisi h (normal kabuğa göre)<output id="oIh"></output><input type="range" id="sIh" min="0" max="9" step="0.05" value="5"></label></div>
+   <div class="read" style="margin-top:12px">
+    <div><span id="iL1">Kök derinliği</span><strong id="i1">–</strong></div>
+    <div><span>Bouguer anomalisi (geniş levha)</span><strong id="i2">–</strong></div>
+    <div><span>Aşınan kayaç (toplam)</span><strong id="i3">–</strong></div>
+    <div><span>Yüzeyin alçalması (toplam)</span><strong id="i4">–</strong></div>
+   </div>
+   <p class="sub" style="margin-top:10px" id="isoNote">Yoğunluklar yukarıdaki simülasyonun ayarlarından alınır.</p>
+  </div>
+ </div>
+ <h3 style="margin-top:28px">Köklerin kanıtı: Bouguer anomalisi</h3>
+ <div class="iso">
+  <div class="fig" id="fP"><canvas id="cP" aria-label="Simülasyondaki kesit boyunca yükselti ve Bouguer gravite anomalisi"></canvas></div>
+  <div>
+   <p>Gravite ölçümlerinden topoğrafyanın etkisi çıkarıldığında (Bouguer düzeltmesi) dağların altında büyük bir eksi anomali kalır: orada yoğun manto yerine daha hafif kabuk vardır. Tibet'te bu değer yaklaşık −500 mGal'e iner. Grafik, yukarıdaki simülasyonun şu anki kesitinden hesaplanır: kök iki boyutlu düşey şeritlere bölünüp her şeridin çekimi deniz düzeyinde toplanır.</p>
+   <div class="eq">Δg ≈ −2π G (ρm − ρc) r   (geniş kök, r: kök kalınlığı)</div>
+   <div class="read"><div><span>En düşük Bouguer anomalisi</span><strong id="b1">–</strong></div><div><span>Geniş levha yaklaşımı</span><strong id="b2">–</strong></div></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="kusaklar"><div class="wrap">
+ <h2>Gerçek dağ kuşakları</h2>
+ <div class="scroll"><table><thead><tr><th>Kuşak</th><th>Nasıl oluştu?</th><th>Yakınlaşma / kısalma</th><th>Kabuk kalınlığı</th><th>Yükselti</th></tr></thead><tbody>
+  <tr><td>Himalaya ve Tibet</td><td>Hindistan–Asya kıta çarpışması; 40–50 milyon yıl önce başladı (USGS)</td><td>Hindistan–Avrasya 40–50 mm/yıl; Nepal Himalayası boyunca 19 ± 2,5 mm/yıl kısalma (Bettinelli vd. 2006)</td><td>Tibet'in çoğunda ≈ 65–70 km, batıda 80–90 km'ye kadar (Yue vd. 2012)</td><td>Plato ortalaması ≈ 5 km; Everest 8848,86 m (Çin–Nepal ölçümü, 2020)</td></tr>
+  <tr><td>Alpler</td><td>Avrupa ile Adria (Afrika'nın parçası) arasında Tetis okyanusunun kapanması</td><td>Bugün kuşak boyunca &lt; 3 mm/yıl kısalma; ≈ 1,8 mm/yıl yükselme (Sternai vd. 2019; Sánchez vd. 2018)</td><td>kaynaktan kontrol edilmedi</td><td>Mont Blanc ≈ 4806 m (kaynaktan kontrol edilmedi)</td></tr>
+  <tr><td>Doğu Anadolu ve Bitlis–Zagros</td><td>Arabistan–Avrasya çarpışması; son okyanus kabuğu ≈ 20 milyon yıl önce tükendi (Okay vd. 2010)</td><td>Arabistan–Avrasya ≈ 20–30 mm/yıl, eğik (Reilinger vd. 2006, ikincil kaynaklardan)</td><td>≈ 45–46 km (Zor vd. 2003)</td><td>Plato ortalaması ≈ 2 km; Ağrı Dağı 5137 m (yanardağ)</td></tr>
+  <tr><td>Toroslar</td><td>Tetis'in kolları kapanırken üst üste yığılan napların oluşturduğu kuşak; Alp–Himalaya kuşağının parçası</td><td>Bitlis bindirme kuşağında yükselme ve aşınma 18–13 milyon yıl önce başladı, ≈ 0,2–0,3 km/My (Okay vd. 2010)</td><td>kaynaktan kontrol edilmedi</td><td>Aladağlar: Kızılkaya 3767 m, Demirkazık 3756 m</td></tr>
+  <tr><td>Kuzey Anadolu Dağları (Pontidler)</td><td>Karadeniz kıyısında, Tetis'in kuzey kenarındaki eski yay ve çarpışma kuşağı</td><td>kaynaktan kontrol edilmedi</td><td>kaynaktan kontrol edilmedi</td><td>Kaçkar Dağı 3932–3937 m</td></tr>
+  <tr><td>And Dağları</td><td>Okyanus–kıta: Nazca levhası Güney Amerika'nın altına dalar; kıtanın kabuğu kısalır ve magmayla kalınlaşır</td><td>Kıtanın içinde 10–15 mm/yıl kısalma; yakınlaşmanın çoğu dalma-batmayla tüketilir</td><td>≈ 70 km (25° G; Ernst 2004)</td><td>Altiplano ≈ 4 km</td></tr>
+  <tr><td>İskandinavya (karşılaştırma)</td><td>Dağ değil, izostazi örneği: son buzul çağının buz örtüsü kalkınca kabuk hâlâ yükseliyor</td><td>–</td><td>–</td><td>Botni Körfezi'nde ≈ 10 mm/yıl yükselme (GNSS)</td></tr>
+ </tbody></table></div>
+</div></section>
+
+<section class="band alt" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: kabuk nasıl dağ olur?</h2>
+  <h3>Levhalar yaklaşınca</h3>
+  <p>İki levha birbirine yaklaştığında okyanus kabuğu yoğun olduğu için mantoya dalar (dalma-batma). Kıta kabuğu ise hafiftir; batmak istemez. Aradaki okyanus tükenince iki kıta çarpışır ve aralarındaki dikiş izine <b>kenet kuşağı</b> (sütur) denir: Himalaya'da İndus–Yarlung, Türkiye'de Bitlis–Zagros ve İzmir–Ankara–Erzincan kenet kuşakları. Okyanus–kıta yakınlaşmasında (And Dağları) dağ, yine kıta kabuğunun kısalmasından ve altından gelen magmadan büyür.</p>
+  <h3>Kıvrımlar ve bindirme fayları</h3>
+  <p>Yanlardan sıkışan tortul tabakalar halı gibi kıvrılır: yukarı kavisli kıvrım <b>antiklinal</b>, aşağı kavisli olan <b>senklinal</b>dir. Sıkışma artınca kayaç kırılır ve bir dilim, düşük açılı <b>bindirme faylarıyla</b> diğerinin üstüne çıkar. Bu dilimler tabanda zayıf bir tabakada (dekolman) kayar; kuşak önüne doğru yeni faylar ekleyerek büyür. Kenarlardaki önülke havzaları dağdan aşınan tortuyla dolar.</p>
+  <h3>Kalınlaşma ve kök</h3>
+  <p>Kayaç sıkıştırılamaz; kısalan kabuk kalınlaşmak zorundadır. Kesit alanı korunur: L genişliğinde, S₀ kalınlığındaki bir kabuk ΔL kısalırsa yaklaşık ΔL·S₀ alan kalınlaşmaya gider. Kalınlaşan kabuğun yalnızca yaklaşık altıda biri yukarı, beşte dördünden fazlası aşağı, mantoya doğru büyür.</p>
+  <div class="eq">Δh = ΔS (1 − ρc/ρm)   ·   r = ΔS ρc/ρm   ·   r / Δh = ρc / (ρm − ρc) ≈ 5,6</div>
+  <h3>Esnek levha</h3>
+  <p>Litosfer tamamen yumuşak değildir; dar bir yükü esnek bir tahta gibi kısmen kendisi taşır. Yükün altında daha az kök oluşur, yanlarda ise levha bükülerek bir çukur (önülke havzası) ve daha uzakta hafif bir kabarma açar. Hindistan'ın Himalaya önündeki Ganj havzası böyle bir çukurdur. Bükülmenin yatay ölçeği α = (4D / ρm g)<sup>1/4</sup>, D = E Te³ / 12(1 − ν²).</p>
+ </div>
+ <div>
+  <h3>Aşınma dağı yükseltir mi?</h3>
+  <p>Tepeden 1 km kayaç aşınınca yük azalır ve kök kabuğu geri iter: yüzey yalnızca yaklaşık 150 m alçalır, kayaçlar ise 850 m yükselir. Bu yüzden derinde oluşmuş metamorfik kayaçlar dağların çekirdeğinde yüzeye çıkar. Jeologlar üç hızı ayırır: <b>kayaç yükselmesi</b> = <b>yüzey yükselmesi</b> + <b>aşınma</b> (England ve Molnar 1990). Vadiler derinleşirken zirveler izostazi sayesinde daha da yükselebilir.</p>
+  <h3>Kararlı durum</h3>
+  <p>Yükseldikçe aşınma hızlanır. Kalınlaşmanın getirdiği kabuk aşınmanın götürdüğüne eşitlenince yükselti artık değişmez. Tek bir sütun için:</p>
+  <div class="eq">dh/dt = (1 − ρc/ρm)(Ṡ − k h)   →   h<sub>kararlı</sub> = Ṡ / k</div>
+  <p>Kalınlaşma durunca dağ ancak çok yavaş alçalır: yanıt süresi 1 / ((1 − ρc/ρm) k), yani izostazi aşınmanın etkisini yaklaşık 6,6 kat yavaşlatır. Eski dağ kuşakları (Urallar, Apalaşlar) yüz milyonlarca yıl sonra bile ayaktadır.</p>
+  <h3>Dağlar neden sonsuz yükselmez?</h3>
+  <p>Kalın kabuğun yerçekimi potansiyel enerjisi yüksektir; kabuk kendi ağırlığıyla yanlara yayılmak ister. Levhaların aktarabildiği kuvvet sınırlıdır: yükselti, bu kuvvetin taşıyabileceği değere ulaşınca kabuk yukarı değil yana büyür ve geniş, düz bir plato oluşur (Tibet). Simülasyonda bu dengeyi ½ g ρc (1 − ρc/ρm)(S² − S₀²) = F kuralı belirler. Tek tek zirveler plato ortalamasının birkaç km üstüne çıkabilir, ama kayacın dayanımı, buzulların ve heyelanların aşındırması onları da sınırlar; Dünya'da 9 km'yi aşan zirve yoktur.</p>
+  <h3>Türkiye'den örnekler</h3>
+  <p>Türkiye, Alp–Himalaya kuşağının ortasındadır. Toroslar, Tetis okyanusunun kollarının kapanmasıyla üst üste yığılmış napların kuşağıdır. Güneydoğuda Arabistan levhası Bitlis–Zagros kenet kuşağı boyunca Anadolu'ya çarptı; Doğu Anadolu ortalama 2 km yükseltide bir platodur. İlginç biçimde kabuğu yalnızca ≈ 45 km kalınlığındadır: Şengör vd. (2003), platonun bir kısmının ince ya da hiç olmayan manto litosferinin yerine gelen sıcak, hafif manto tarafından taşındığını öne sürer. Ağrı Dağı (5137 m) ise bu platonun üstünde yükselen bir yanardağdır.</p>
+ </div>
+</div></section>
+
+<section class="band" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Kesit modeli:</b> 2200 km uzunluğunda kesit 8 km'lik 275 hücreye bölünür. Her hücrede kabuk kalınlığı S tutulur ve korunum denklemiyle değişir: ∂S/∂t + ∂(uS)/∂x = −E. Yatay hız u, bir boyutlu <b>ince viskoz levha</b> denge koşulundan bulunur (England ve McKenzie 1982; Houseman ve England 1986): levhalardan aktarılan yatay kuvvet F her yerde aynıdır ve 4ηL ε̇ = ½ g ρc (1 − ρc/ρm)(S² − S₀²) − F. F, iki uç arasındaki kısalma hızını sağlayacak biçimde her adımda çözülür; gereken kuvvet F<sub>max</sub>'ı aşarsa F sınırda tutulur ve yakınlaşma yavaşlar. Alt levha sütura uzaklaştıkça hızla sertleşir; üst levha sütur yakınında zayıftır ve (x / 400 km)² ile sertleşir (2B çarpışmada gerilmenin sütur önünde yoğunlaşmasının 1B karşılığı); kalınlaşan kabuk (S₀/S)³ ile yumuşar. Kabuk sağ uçtan S₀ kalınlığında girer; çerçeve alt levhaya sabittir.</p>
+   <p><b>İzostazi:</b> Te = 0 ise Airy, değilse sürekli esnek levha (Turcotte ve Schubert, Geodynamics): D w'''' + ρm g w = ρc g ΔS, hücre üzerinden integrali alınmış yanıt fonksiyonuyla. <b>Aşınma:</b> E = k h [(1 − w) + w · min(4, eğim / 0,02)]; w = 0 iken ortalama yükseltiyle orantılıdır (Ahnert 1970 tipi). Kıvrımlar ve faylar görseldir: tabakalar Lagrange işaretçileriyle taşınır, kıvrım genliği çizgi boyunun korunmasından (A = λ′/π · √(1/s − 1)) hesaplanır, bindirme fayları kısalmanın %25'i aştığı yerlerde 30° eğimle çizilir.</p>
+  </div>
+  <div>
+   <p><b>Basitleştirmeler:</b> model ~100 km ölçeğinde ortalama yükselti verir; vadiler ve tek tek zirveler yok (Everest platonun 3,5 km üstündedir). Yükselti, deniz düzeyinde 33 km kalınlığında bir kabuğa göre ölçülür; manto litosferinin kalınlığı ve sıcaklığı (ısıl izostazi) hesapta yok. “Kabuğu kalınlaştıran pay”, dalan ya da yana kaçan kabuğu temsil eder (Hindistan–Asya'da kabuğun önemli bir kısmının mantoya döndüğü düşünülür; Ingalls vd. 2016). Magmatik eklenme, kabuk kalınlaştıkça eriyen alt kabuğun akması ve yana kaçış (Anadolu'nun batıya kaçışı gibi) yok. Viskozite profili ve F<sub>max</sub> ayarlanmış parametrelerdir; hazır ayarlar gerçek değerlere yakın sonuç verecek biçimde seçildi, yani modelin “öngörüsü” değil, tutarlılık sınamasıdır.</p>
+   <p><b>Kaynaklar:</b> England P. ve McKenzie D. (1982) GJRAS 70, 295; Houseman G. ve England P. (1986) JGR 91, 3651; England P. ve Molnar P. (1990) Geology 18, 1173; Molnar P. ve Lyon-Caen H. (1988) GSA Spec. Pap. 218; Turcotte D.L. ve Schubert G., Geodynamics; Ahnert F. (1970) Am. J. Sci. 268, 243; Willett S.D. ve Brandon M.T. (2002) Geology 30, 175; Bettinelli P. vd. (2006) J. Geodesy 80, 567; Yue H. vd. (2012) JGR 117; Karplus M.S. vd. (2011) JGR 116; Vance D. vd. (2003) EPSL 206, 273; Okay A.I., Zattin M. ve Cavazza W. (2010) Geology 38, 35; Zor E. vd. (2003) GRL 30; Şengör A.M.C. vd. (2003) GRL 30; Reilinger R. vd. (2006) JGR 111; Ernst W.G. (2004) PNAS 101; Yakovlev P. ve Clark M. (2014) Tectonics 33; Ingalls M. vd. (2016) Nat. Geosci. 9; USGS “This Dynamic Earth”; Everest: Çin–Nepal ortak açıklaması (8 Aralık 2020); İskandinavya: BIFROST ve NKG GNSS çözümleri.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin (bir saniye kadar sürer).</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+</div></section>
+
+<section class="band alt" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. “Aşınma yok” senaryosunu 100 My'ye kadar oynat. Dağ sonsuza dek yükseliyor mu?</summary><p>Hayır. Yaklaşık 40 My'de en yüksek nokta 5,53 km'de, kabuk 69,5 km'de durur; sonra kuşak yalnızca genişler (2 km'den yüksek bölüm 20 My'de 408 km, 100 My'de 1200 km). Levhaların kuvveti (7,5 × 10¹² N/m) daha kalın bir kabuğu taşıyamaz; bu yüzden kısalma hızı da 2,0 cm/yıldan 0,5 cm/yıla düşer.</p></details>
+  <details><summary>2. “Yakınlaşma 40 My'de durur” senaryosunda dağın yarı yüksekliğine inmesi ne kadar sürüyor?</summary><p>40 My'de 5,52 km olan en yüksek nokta 60 My'de 3,1 km'ye, yaklaşık 69 My'de yarısına (2,76 km) iner; 100 My'de hâlâ 2,1 km'dir ve kabuk 47 km kalınlığındadır. İlk düşüş hızlıdır çünkü kalın kabuk kendi ağırlığıyla yayılır (yerçekimi çöküşü). Sonra yalnızca aşınma kalır ve izostazi onu yavaşlatır.</p></details>
+  <details><summary>3. Himalaya senaryosunda aşınma katsayısını iki katına (0,36) çıkar. 50 My'de ne değişiyor?</summary><p>En yüksek nokta 5,52 km'den 5,09 km'ye, en kalın kabuk 69,5 km'den 66,6 km'ye iner. Ön cephedeki aşınma 2,7'den 5,1 mm/yıla çıkar ve yüzeye daha derinden gelen kayaçlar çıkar (27,9 yerine 29,7 km). Aşınma yalnızca dağı alçaltmaz, kökü de inceltir.</p></details>
+  <details><summary>4. İzostazi bölümünde 5 km'lik dağı Airy modelinde birkaç kez 1 km aşındır. Yüzey ne kadar alçalıyor?</summary><p>Her 1 km kayaç için yüzey yalnızca 152 m alçalır (ρc = 2800, ρm = 3300). Yüzeyi 1 km alçaltmak için yaklaşık 6,6 km kayaç aşınmalıdır. Kök de her seferinde 848 m incelir.</p></details>
+  <details><summary>5. Kabuk yoğunluğunu 2900 kg/m³'e çıkar (Himalaya, 50 My). Kök/yükselti oranı ve plato ne oluyor?</summary><p>Oran 2900 / 400 = 7,25'e çıkar. Plato 5,52 km'den 5,05 km'ye iner, ama kabuk 69,5 km'den 74,6 km'ye kalınlaşır: yoğunluk farkı azalınca aynı kabuk daha az yükselir ve daha derin kök salar.</p></details>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/UVVBZ1T3dFCvNCjmLvUSfs"><b>Bilim Lab 02 · Levha tektoniği</b><small>Kıtaları çarpıştıran levha hareketleri ve hızları.</small></a>
+  <a href="https://claude.ai/artifact/AUnKGe1GuutUEqp8QQmNgd"><b>Bilim Lab 11 · Depremler</b><small>Bindirme faylarında biriken gerilme büyük depremlerle boşalır.</small></a>
+  <a href="https://claude.ai/artifact/9PAnDEBEmySBRzs8ubk9gW"><b>Bilim Lab 18 · Kayaç döngüsü</b><small>Dağların kökünde ısınan kayaçlar metamorfik olur, aşınınca tortuya döner.</small></a>
+  <a href="https://claude.ai/artifact/H3HTLThdrh7JQX6eQN8JUJ"><b>Bilim Lab 12 · Akarsular ve erozyon</b><small>Dağları aşındıran akarsuların işi ayrıntılı olarak.</small></a>
+  <a href="https://claude.ai/artifact/AsSUMP48und16oUAaB4igy"><b>Bilim Lab 05 · Volkanlar</b><small>Dalma-batma kuşaklarında ve Doğu Anadolu'da yükselen magma.</small></a>
+  <span class="soon"><b>Dünya'nın iç yapısı</b><small>Bilim Lab 53 · kabuk, manto ve Moho, yakında</small></span>
+  <span class="soon"><b>Buzul çağları</b><small>Bilim Lab 29 · buz yükü kalkınca yükselen kıtalar, yakında</small></span>
+  <span class="soon"><b>Heyelanlar</b><small>Bilim Lab 97 · dik dağ yamaçlarının çöküşü, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 23 / Jeoloji. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const STATIC=__STATIC__;
+const tr=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
+const TMAX=100,SNAP=0.25,NS=Math.round(TMAX/SNAP);
+const LAY=[0,2,4,6,8];// tortul tabaka sınırlarının özgün derinlikleri (km)
+const LAMB=16;// kıvrımların özgün dalga boyu (km)
+const NAMES={himalaya:['Hindistan levhası','Asya levhası'],bukulme:['Hindistan levhası','Asya levhası'],asinmasiz:['Hindistan levhası','Asya levhası'],dur:['Hindistan levhası','Asya levhası'],alpler:['Avrupa levhası','Adria levhası'],anadolu:['Arabistan levhası','Anadolu (Avrasya)'],and:['kıyı (Nazca altına dalar)','Güney Amerika levhası']};
+let S={pre:'himalaya',P:{...PRESETS.himalaya},ti:200,run:false,sp:3,fold:true,lens:true,ex:false,lensX:null,iso:{m:'airy',h:5,er:0,anim:0}};
+let col={},dl=null,HIS=null,BG=null;const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','panel','lA','lB','lC','sky1','sky2','s1','s2','s3','s4','uc','lc','man','man2','moho','water','red'])col[k]=rs('--'+k);el.remove();}
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);g.font='12px Inter,sans-serif';return[g,r.width,r.height];}
+const rgbA=(c,a)=>c.replace(/^rgba?\(([^,]+),([^,]+),([^,)]+)(?:,[^)]+)?\)$/,'rgba($1,$2,$3,'+a+')');
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='top';g.fillText(yl,l+4,t-14<0?0:t-14);}
+function pill(g,txt,x,y,al,fg,font){g.font=font||'600 12px Inter,sans-serif';const w=g.measureText(txt).width+10;let x0=al==='right'?x-w:al==='center'?x-w/2:x;g.fillStyle=rgbA(col.bg,0.82);g.beginPath();g.roundRect?g.roundRect(x0,y-9,w,18,4):g.rect(x0,y-9,w,18);g.fill();g.fillStyle=fg||col.ink;g.textAlign='left';g.textBaseline='middle';g.fillText(txt,x0+5,y+0.5);}
+const at=(A,x)=>{const q=(x-X0)/DX-0.5;const j=Math.max(0,Math.min(NX-2,Math.floor(q))),w=Math.max(0,Math.min(1,q-j));return A[j]*(1-w)+A[j+1]*w;};
+const K=()=>Math.max(0,Math.min(NS,Math.round(S.ti)));
+// ---------- hesap ----------
+function recompute(){HIS=simulate(S.P,TMAX,SNAP);BG=null;}
+let rt=0;function schedule(){S.pre=null;clearTimeout(rt);rt=setTimeout(()=>{recompute();full();},30);ui();}
+// ---------- kesit sütunları (Lagrange işaretçilerinden ince örnekleme) ----------
+function columns(k,xa,xb,dx0){const m=HIS.mk[k],n=m.length/3,P=HIS.P,S0=P.S0,h=HIS.h[k],Sa=HIS.S[k],out=[];
+ const sl=new Float32Array(n);for(let j=0;j<n-1;j++)sl[j]=(m[3*j+3]-m[3*j])/Math.max(1e-6,m[3*j+4]-m[3*j+1]);sl[n-1]=sl[n-2];
+ const sm=new Float32Array(n);for(let j=0;j<n;j++){let a=0,c=0;for(let q=-3;q<=3;q++){const i=j+q;if(i>=0&&i<n){a+=sl[i];c++;}}sm[j]=a/c;}
+ for(let j=0;j<n-1;j++){const xA=m[3*j],xB=m[3*j+3];if(xB<xa||xA>xb)continue;const a0=m[3*j+1],b0=m[3*j+4],ns=Math.max(1,Math.ceil((b0-a0)/dx0));
+  for(let q=0;q<ns;q++){const w=q/ns,x=xA+(xB-xA)*w,x0=a0+(b0-a0)*w,z=m[3*j+2]*(1-w)+m[3*j+5]*w,s=sm[j]*(1-w)+sm[j+1]*w;
+   const hx=at(h,x),Sx=at(Sa,x),phi=Sx/Math.max(1e-3,S0-z);let A=0;if(S.fold&&s<0.9){const lp=LAMB*s;A=Math.min(0.42*lp,lp/Math.PI*Math.sqrt(1/s-1/0.9));}
+   const ph=Math.sin(2*Math.PI*x0/LAMB),y=[hx];
+   for(let i=1;i<LAY.length;i++){const d=LAY[i];let v=d<=z?hx:hx-phi*(d-z)+A*ph*(1-d/11);v=Math.min(v,y[i-1]);y.push(v);}
+   const ucb=0.55*S0;y.push(Math.min(y[y.length-1],ucb<=z?hx:hx-phi*(ucb-z)));y.push(Math.min(y[y.length-1],hx-Sx));
+   out.push({x,x0,z,s,A,phi,h:hx,y});}}
+ return out;}
+// ---------- ana kesit ----------
+const VX0=-450,VX1=1250;
+function frame(W,H){const ex=S.ex?3:1,l=40,r=W-8,t=10,b=H-24,zt=9.5,zb=-86,sz=(b-t)/(zt*ex-zb),y0=t+zt*ex*sz;
+ return{l,r,t,b,ex,X:x=>l+(x-VX0)/(VX1-VX0)*(r-l),Y:z=>z>=0?y0-z*sz*ex:y0-z*sz,y0,sz};}
+function layerFill(g,C,X,Y,i,c){g.fillStyle=c;g.beginPath();C.forEach((p,j)=>{const xx=X(p.x),yy=Y(p.y[i]);j?g.lineTo(xx,yy):g.moveTo(xx,yy);});for(let j=C.length-1;j>=0;j--)g.lineTo(X(C[j].x),Y(C[j].y[i+1]));g.closePath();g.fill();}
+function drawMain(){const c=$('cv'),[g,W,H]=fitc(c),k=K(),P=HIS.P,F=frame(W,H),{X,Y}=F,h=HIS.h[k],Sa=HIS.S[k],st=HIS.s[k];
+ // gökyüzü ve manto
+ let gr=g.createLinearGradient(0,0,0,F.y0);gr.addColorStop(0,col.sky1);gr.addColorStop(1,col.sky2);g.fillStyle=gr;g.fillRect(0,0,W,F.y0);
+ gr=g.createLinearGradient(0,F.y0,0,H);gr.addColorStop(0,col.man);gr.addColorStop(1,col.man2);g.fillStyle=gr;g.fillRect(0,F.y0,W,H-F.y0);
+ const C=columns(k,VX0-30,VX1+30,2.5);const cols=[col.s1,col.s2,col.s3,col.s4,col.uc,col.lc];
+ for(let i=0;i<6;i++)layerFill(g,C,X,Y,i,cols[i]);
+ // tabaka çizgileri
+ g.strokeStyle='rgba(60,40,20,.35)';g.lineWidth=0.7;for(let i=1;i<5;i++){g.beginPath();let on=false;for(const p of C){const yy=Y(p.y[i]);if(p.y[i]<p.h-0.05){on?g.lineTo(X(p.x),yy):g.moveTo(X(p.x),yy);on=true;}else on=false;}g.stroke();}
+ // su (deniz düzeyinin altındaki yüzey)
+ g.fillStyle=col.water;for(let i=0;i<NX;i++){if(h[i]<0){const x=X(XC[i]-DX/2),w=X(XC[i]+DX/2)-x;g.fillRect(x,Y(0),w+0.5,Y(h[i])-Y(0));}}
+ // yüzey ve kar
+ g.strokeStyle='rgba(40,30,20,.75)';g.lineWidth=1.2;g.beginPath();C.forEach((p,j)=>j?g.lineTo(X(p.x),Y(p.h)):g.moveTo(X(p.x),Y(p.h)));g.stroke();
+ g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=3;g.beginPath();let on=false;for(const p of C){if(p.h>4.6){on?g.lineTo(X(p.x),Y(p.h)):g.moveTo(X(p.x),Y(p.h));on=true;}else on=false;}g.stroke();
+ // Moho ve kök
+ const z0=-(P.S0-(P.S0-SREF)*(1-P.rc/P.rm));g.setLineDash([5,5]);g.strokeStyle=rgbA(col.moho,0.6);g.lineWidth=1.2;g.beginPath();g.moveTo(F.l,Y(z0));g.lineTo(F.r,Y(z0));g.stroke();g.setLineDash([]);
+ g.strokeStyle=col.moho;g.lineWidth=2.2;g.beginPath();C.forEach((p,j)=>j?g.lineTo(X(p.x),Y(p.y[6])):g.moveTo(X(p.x),Y(p.y[6])));g.stroke();
+ let im=0;for(let i=0;i<NX;i++)if(h[i]-Sa[i]<h[im]-Sa[im])im=i;const rootK=-(h[im]-Sa[im])+z0;
+ if(rootK>3){const x=X(XC[im]);g.strokeStyle=col.moho;g.lineWidth=1.5;g.beginPath();g.moveTo(x,Y(z0));g.lineTo(x,Y(h[im]-Sa[im])-3);g.stroke();g.beginPath();g.moveTo(x-4,Y(h[im]-Sa[im])-8);g.lineTo(x,Y(h[im]-Sa[im])-2);g.lineTo(x+4,Y(h[im]-Sa[im])-8);g.stroke();
+  pill(g,'kök '+tr(rootK,0)+' km',x+8,(Y(z0)+Y(h[im]-Sa[im]))/2,'left',col.moho);}
+ pill(g,'Moho',F.r-4,Y(z0)+12,'right',col.moho,'500 11px Inter,sans-serif');
+ // kenet kuşağı ve levha adları
+ const nm=NAMES[S.pre]||['alt levha','üst levha'],nar=W<560;const sx=X(0),hs=at(h,0),ms=hs-at(Sa,0);g.setLineDash([2,3]);g.strokeStyle=rgbA(col.ink,0.7);g.lineWidth=1.2;g.beginPath();g.moveTo(sx,Y(hs));g.lineTo(sx,Y(ms));g.stroke();g.setLineDash([]);
+ g.fillStyle=col.ink;g.beginPath();g.moveTo(sx,Y(hs)-2);g.lineTo(sx-5,Y(hs)-11);g.lineTo(sx+5,Y(hs)-11);g.closePath();g.fill();
+ pill(g,'kenet kuşağı',sx-5,Y(Math.max(ms+6,(hs+ms)/2)),'right',col.ink,'500 11px Inter,sans-serif');
+ const ya=Y(-13),fnt=nar?'600 11px Inter,sans-serif':undefined;pill(g,nm[0],X(-440),ya,'left',col.ink,fnt);
+ const V=(st.Va||0)/10;pill(g,'← '+(nar?'':nm[1]+' · ')+tr(V,1)+' cm/yıl',X(1240),ya,'right',col.ink,fnt);
+ // derinden gelen kayaç ve önülke havzası
+ if(st.exhum>12){let best=null;for(const p of C)if(p.x>VX0+30&&p.x<VX1-30&&(!best||p.z>best.z))best=p;if(best)pill(g,nar?'derin kayaç':'yüzeye çıkmış derin kayaç',X(best.x)+8,Y(best.h-10),'left',col.ink,'500 11px Inter,sans-serif');}
+ {let mn=0,xm=null;for(let i=0;i<NX;i++)if(XC[i]<0&&XC[i]>VX0&&h[i]<mn){mn=h[i];xm=XC[i];}if(xm!=null&&mn<-0.2)pill(g,'önülke havzası',X(xm),Y(mn)+12,'center',col.lA,'500 11px Inter,sans-serif');}
+ // eksenler
+ g.fillStyle=col.ink;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='middle';
+ for(const z of[-80,-60,-40,-20,0,5]){if(z>0&&Y(z)<F.t+4)continue;const yy=Y(z);g.fillStyle=rgbA(col.bg,0.75);g.fillRect(2,yy-7,F.l-6,14);g.fillStyle=col.ink;g.fillText((z>0?'+':'')+String(z).replace('-','−'),F.l-6,yy);g.fillRect(F.l-3,yy,3,1);}
+ g.save();g.translate(11,Y(-40));g.rotate(-Math.PI/2);g.textAlign='center';g.fillStyle=col.ink;g.fillText('derinlik / yükselti (km)',0,0);g.restore();
+ g.fillStyle=rgbA(col.bg,0.9);g.fillRect(0,F.b,W,H-F.b);g.fillStyle=col.mute;g.textBaseline='top';const xl=(W<560?'km · ×':'km, sütura uzaklık · dikey abartı ×')+tr(F.sz/((F.r-F.l)/(VX1-VX0)),0)+(S.ex?' (yükselti ×'+tr(3*F.sz/((F.r-F.l)/(VX1-VX0)),0)+')':''),xlw=g.measureText(xl).width;
+ g.textAlign='right';g.fillText(xl,F.r,F.b+5);g.textAlign='center';for(let x=-400;x<=1200;x+=200){const s=String(x).replace('-','−'),w=g.measureText(s).width;if(X(x)+w/2<F.r-xlw-10)g.fillText(s,X(x),F.b+5);}g.textAlign='left';
+ const tt=HIS.T[k];pill(g,tr(tt,tt<10?2:1)+' My',F.l+6,F.t+12,'left',col.ink,'600 13px Inter,sans-serif');
+ if(S.lens)drawLens(g,W,H,F,k);}
+function lensCenter(k){if(S.lensX!=null)return S.lensX;const h=HIS.h[k],P=HIS.P,h0=(P.S0-SREF)*(1-P.rc/P.rm);let mx=-1e9;for(let i=0;i<NX;i++)mx=Math.max(mx,h[i]);
+ if(mx-h0<0.6)return 60;const th=h0+0.45*(mx-h0);let xr=60;for(let i=0;i<NX;i++)if(XC[i]>0&&h[i]>th)xr=XC[i];return Math.min(1100,xr+25);}
+function drawLens(g,W,H,F,k){const xc=lensCenter(k),hw=60,nar=W<560,lw=nar?W*0.52:Math.min(W*0.44,400),lh=Math.round(lw*0.58),lx=W-lw-12,ly=F.b-lh-10;
+ const C=columns(k,xc-hw-10,xc+hw+10,0.4);if(!C.length)return;let top=-1e9;for(const p of C)if(p.x>xc-hw&&p.x<xc+hw)top=Math.max(top,p.h);const zt=top+1.2,zb=-20;const sx=lw/(2*hw),sy=(lh-18)/(zt-zb);
+ const X=x=>lx+(x-xc+hw)*sx,Y=z=>ly+18+(zt-z)*sy;
+ // ana kesitte çerçeve
+ g.strokeStyle=col.ink;g.lineWidth=1;g.setLineDash([3,3]);g.strokeRect(F.X(xc-hw),F.Y(zt),F.X(xc+hw)-F.X(xc-hw),F.Y(zb)-F.Y(zt));g.setLineDash([]);
+ g.save();g.fillStyle=col.bg;g.fillRect(lx-1,ly-1,lw+2,lh+2);g.beginPath();g.rect(lx,ly+18,lw,lh-18);g.clip();
+ let gr=g.createLinearGradient(0,ly,0,Y(0));gr.addColorStop(0,col.sky1);gr.addColorStop(1,col.sky2);g.fillStyle=gr;g.fillRect(lx,ly,lw,lh);
+ const cols=[col.s1,col.s2,col.s3,col.s4,col.uc,col.lc];for(let i=0;i<6;i++)layerFill(g,C,X,Y,i,cols[i]);
+ g.strokeStyle='rgba(60,40,20,.5)';g.lineWidth=0.8;for(let i=1;i<6;i++){g.beginPath();let on=false;for(const p of C){if(p.y[i]<p.h-0.02){on?g.lineTo(X(p.x),Y(p.y[i])):g.moveTo(X(p.x),Y(p.y[i]));on=true;}else on=false;}g.stroke();}
+ g.strokeStyle='rgba(40,30,20,.85)';g.lineWidth=1.3;g.beginPath();C.forEach((p,j)=>j?g.lineTo(X(p.x),Y(p.h)):g.moveTo(X(p.x),Y(p.h)));g.stroke();
+ if(S.fold){// bindirme fayları: kısalma > %25, her 20 km'lik özgün aralıkta bir
+  const dip=Math.tan(30*Math.PI/180);let last=-1e9;const fx=[];for(const p of C){const q=Math.round(p.x0/20);if(Math.abs(p.x0-q*20)<0.21&&1/p.s>1.25&&p.z<6&&q!==last&&(!fx.length||Math.abs(p.x-fx[fx.length-1].x)>6)){last=q;fx.push(p);}}
+  g.strokeStyle=col.red;g.lineWidth=1.8;for(const p of fx){const dir=p.x>0?-1:1,dd=Math.max(1,p.phi*(8-p.z)),x2=p.x+dir*dd/dip;g.beginPath();g.moveTo(X(p.x),Y(p.h));g.lineTo(X(x2),Y(p.h-dd));g.stroke();
+   const mx=p.x+dir*0.35*dd/dip,my=p.h-0.35*dd;// kısa ok: üst blok yukarı
+   const ax=X(mx),ay=Y(my),bx=ax+(-dir)*9,by=ay-9*sy/sx*dip;g.beginPath();g.moveTo(ax-dir*2,ay-6);g.lineTo(bx-dir*2,by-6);g.stroke();}
+  // kıvrım adları
+  let best=null,bestT=null;for(let j=2;j<C.length-2;j++){const p=C[j];if(p.x<xc-hw*0.8||p.x>xc+hw*0.8||p.A<0.25)continue;const y=p.y[2];if(y>=p.h-0.05)continue;
+   if(y>C[j-1].y[2]&&y>=C[j+1].y[2]&&(!best||Math.abs(p.x-xc)<Math.abs(best.x-xc)))best=p;if(y<C[j-1].y[2]&&y<=C[j+1].y[2]&&(!bestT||Math.abs(p.x-xc)<Math.abs(bestT.x-xc)))bestT=p;}
+  g.restore();g.save();g.beginPath();g.rect(lx,ly,lw,lh);g.clip();
+  if(best)pill(g,'antiklinal',X(best.x),Math.max(ly+30,Y(best.h)-12),'center',col.ink,'500 11px Inter,sans-serif');
+  if(bestT&&(!best||Math.abs(X(bestT.x)-X(best.x))>70))pill(g,'senklinal',X(bestT.x),Math.min(ly+lh-12,Y(bestT.y[3])+14),'center',col.ink,'500 11px Inter,sans-serif');
+  if(fx.length)pill(g,'bindirme fayı',lx+lw-6,ly+lh-12,'right',col.red,'500 11px Inter,sans-serif');}
+ g.restore();g.strokeStyle=col.ink;g.lineWidth=1;g.strokeRect(lx+0.5,ly+0.5,lw-1,lh-1);
+ g.fillStyle=col.ink;g.font='600 11px Inter,sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText(nar?'Yakın görünüm · dikey ×'+tr(sy/sx,1):'Yakın görünüm · '+tr(xc-hw,0)+' … '+tr(xc+hw,0)+' km · dikey ×'+tr(sy/sx,1),lx+6,ly+9);}
+// ---------- grafikler ----------
+const TX=(l,r)=>v=>l+(r-l)*v/TMAX;
+function tAxis(g,l,r,t,b,X,yt,yl){const xt=[];for(let v=0;v<=TMAX;v+=20)xt.push([X(v),String(v)]);axes(g,l,r,t,b,xt,yt,'My →',yl);}
+function cursor(g,X,t,b){const x=X(HIS.T[K()]);g.strokeStyle=col.ink;g.lineWidth=1.2;g.beginPath();g.moveTo(x,t);g.lineTo(x,b);g.stroke();}
+function series(g,X,Y,f,c,w,d){g.strokeStyle=c;g.lineWidth=w;g.setLineDash(d||[]);g.beginPath();HIS.s.forEach((s,i)=>{const x=X(HIS.T[i]),y=Y(f(s));i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();g.setLineDash([]);}
+function drawA(){const[g,W,H]=fitc($('cA')),l=36,r=W-10,t=20,b=H-24,X=TX(l,r),Y=v=>b-(b-t)*v/10;
+ const yt=[0,2,4,6,8,10].map(v=>[Y(v),String(v)]);tAxis(g,l,r,t,b,X,yt,'↑ km');
+ g.setLineDash([4,4]);g.strokeStyle=col.mute;g.beginPath();g.moveTo(l,Y(8.849));g.lineTo(r,Y(8.849));g.stroke();g.setLineDash([]);g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='bottom';g.fillText('Everest 8849 m',r-2,Y(8.849)-2);
+ series(g,X,Y,s=>Math.max(0,s.meanH),col.lA,1.6);series(g,X,Y,s=>Math.max(0,s.maxH),col.acc,2.4);cursor(g,X,t,b);
+ g.textAlign='left';g.textBaseline='top';g.fillStyle=col.acc;g.fillText('en yüksek',l+6,t+2);g.fillStyle=col.lA;g.fillText('ortalama (> 1 km)',l+70,t+2);}
+function drawB(){const[g,W,H]=fitc($('cB')),l=36,r=W-10,t=20,b=H-24,X=TX(l,r),Y=v=>b-(b-t)*v/100;
+ const yt=[0,20,40,60,80,100].map(v=>[Y(v),String(v)]);tAxis(g,l,r,t,b,X,yt,'↑ km');
+ g.setLineDash([4,4]);g.strokeStyle=col.mute;g.beginPath();g.moveTo(l,Y(70));g.lineTo(r,Y(70));g.stroke();g.setLineDash([]);
+ series(g,X,Y,s=>s.moho,col.lB,1.6);series(g,X,Y,s=>s.Smax,col.acc,2.4);cursor(g,X,t,b);
+ g.textAlign='left';g.textBaseline='top';g.fillStyle=col.acc;g.fillText('kabuk kalınlığı',l+6,t+2);g.fillStyle=col.lB;g.fillText('Moho derinliği',l+100,t+2);}
+function drawC(){const[g,W,H]=fitc($('cC')),l=36,r=W-10,t=20,b=H-24,X=TX(l,r);let mx=0.5,mn=0;for(const s of HIS.s){mx=Math.max(mx,s.rock,s.ero,s.surf);mn=Math.min(mn,s.surf,s.rock);}mx=Math.ceil(mx*2)/2;mn=Math.floor(mn*2)/2;
+ const Y=v=>b-(b-t)*(v-mn)/(mx-mn),stp=(mx-mn)>3?1:0.5,yt=[];for(let v=mn;v<=mx+1e-9;v+=stp)yt.push([Y(v),tr(v,stp<1?1:0)]);tAxis(g,l,r,t,b,X,yt,'↑ mm/yıl');
+ g.strokeStyle=col.mute;g.beginPath();g.moveTo(l,Y(0));g.lineTo(r,Y(0));g.stroke();
+ series(g,X,Y,s=>s.ero,col.lB,1.6);series(g,X,Y,s=>s.surf,col.lA,1.6);series(g,X,Y,s=>s.rock,col.acc,2.4);cursor(g,X,t,b);
+ g.textAlign='left';g.textBaseline='top';g.fillStyle=col.acc;g.fillText('kayaç',l+6,t+2);g.fillStyle=col.lA;g.fillText('yüzey',l+50,t+2);g.fillStyle=col.lB;g.fillText('aşınma',l+92,t+2);}
+function drawP(){const[g,W,H]=fitc($('cP')),k=K(),l=46,r=W-10,X=x=>l+(x-VX0)/(VX1-VX0)*(r-l),h=HIS.h[k];
+ if(!BG||BG.k!==k)BG={k,g:bouguer(HIS.S[k],h,HIS.P)};const B=BG.g;
+ const t1=22,b1=Math.round(H*0.38),t2=b1+38,b2=H-24;const Y1=v=>b1-(b1-t1)*v/8,mnB=Math.min(-100,Math.floor(Math.min(...B)/100)*100),Y2=v=>t2+(b2-t2)*(v/mnB);
+ const xt=[];for(let x=-400;x<=1200;x+=200)xt.push([X(x),String(x).replace('-','−')]);
+ axes(g,l,r,t1,b1,[],[0,4,8].map(v=>[Y1(v),String(v)]),'','↑ yükselti (km)');
+ const yt2=[];for(let v=0;v>=mnB;v-=100)yt2.push([Y2(v),String(v).replace('-','−')]);axes(g,l,r,t2,b2,xt,yt2,'km →','↓ Bouguer anomalisi (mGal)');
+ g.fillStyle=rgbA(col.acc,0.25);g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();g.moveTo(X(VX0),Y1(0));for(let i=0;i<NX;i++)if(XC[i]>=VX0&&XC[i]<=VX1)g.lineTo(X(XC[i]),Y1(Math.max(0,h[i])));g.lineTo(X(VX1),Y1(0));g.closePath();g.fill();
+ g.strokeStyle=col.lA;g.lineWidth=2.2;g.beginPath();let f=true;for(let i=0;i<NX;i++)if(XC[i]>=VX0&&XC[i]<=VX1){f?g.moveTo(X(XC[i]),Y2(B[i])):g.lineTo(X(XC[i]),Y2(B[i]));f=false;}g.stroke();
+ const mn=Math.min(...B);let im=0;for(let i=0;i<NX;i++)if(B[i]===mn)im=i;const P=HIS.P,z0=P.S0-(P.S0-SREF)*(1-P.rc/P.rm),rr=(HIS.S[k][im]-h[im])-z0;
+ $('b1').textContent=tr(mn,0)+' mGal';$('b2').textContent=tr(-2*Math.PI*6.674e-11*(P.rm-P.rc)*rr*1e3*1e5,0)+' mGal';}
+// ---------- izostazi laboratuvarı ----------
+function isoVals(){const P=S.P,rc=P.rc,rm=P.rm,f=1-rc/rm,he=S.iso.h-S.iso.er*f;// her 1 km aşınma yüzeyi f km alçaltır
+ const D=P.S0-(P.S0-SREF)*f,h0=(P.S0-SREF)*f;return{rc,rm,f,he,root:he*rc/(rm-rc),D,h0,rhoP:rc*(D+h0)/(D+h0+he)};}
+function drawIso(){const[g,W,H]=fitc($('cI')),v=isoVals(),air=S.iso.m==='airy';const t=14,b=H-12,zt=10,zb=-95,sy=(b-t)/(zt-zb),Y=z=>t+(zt-z)*sy;const xs=[W*0.06,W*0.32,W*0.62,W*0.94];
+ let gr=g.createLinearGradient(0,0,0,Y(0));gr.addColorStop(0,col.sky1);gr.addColorStop(1,col.sky2);g.fillStyle=gr;g.fillRect(0,0,W,Y(0));gr=g.createLinearGradient(0,Y(0),0,H);gr.addColorStop(0,col.man);gr.addColorStop(1,col.man2);g.fillStyle=gr;g.fillRect(0,Y(0),W,H);
+ const an=S.iso.anim>0?S.iso.anim:0,he=v.he+an*(v.f);// animasyon: önce aşınma, sonra yükselme
+ const col3=(x1,x2,top,bot,c)=>{g.fillStyle=c;g.fillRect(x1,Y(top),x2-x1,Y(bot)-Y(top));};
+ // yan sütunlar
+ for(const[x1,x2]of[[xs[0],xs[1]],[xs[2],xs[3]]]){col3(x1,x2,v.h0,v.h0-P0(),col.uc);}
+ function P0(){return S.P.S0;}
+ const hT=v.h0+he;let bot;if(air){bot=v.h0-P0()-v.root;col3(xs[1],xs[2],hT,bot,col.uc);}else{bot=v.h0-P0();const fr=Math.max(0,Math.min(1,(v.rc-v.rhoP)/600));g.fillStyle=`rgba(${Math.round(205+40*fr)},${Math.round(177+50*fr)},${Math.round(166+60*fr)},1)`;g.fillRect(xs[1],Y(hT),xs[2]-xs[1],Y(bot)-Y(hT));}
+ g.strokeStyle='rgba(40,30,20,.7)';g.lineWidth=1;for(const[x1,x2,tp,bt]of[[xs[0],xs[1],v.h0,v.h0-P0()],[xs[1],xs[2],hT,bot],[xs[2],xs[3],v.h0,v.h0-P0()]])g.strokeRect(x1,Y(tp),x2-x1,Y(bt)-Y(tp));
+ // deniz düzeyi ve dengeleme düzeyi
+ g.setLineDash([4,4]);g.strokeStyle=col.lA;g.beginPath();g.moveTo(0,Y(0));g.lineTo(W,Y(0));g.stroke();g.strokeStyle=col.mute;const zc=Math.min(bot,v.h0-P0())-4;g.beginPath();g.moveTo(0,Y(zc));g.lineTo(W,Y(zc));g.stroke();g.setLineDash([]);
+ pill(g,'deniz düzeyi',6,Y(0)-11,'left',col.lA,'500 11px Inter,sans-serif');pill(g,'dengeleme düzeyi: her sütunun ağırlığı eşit',6,Y(zc)+12,'left',col.ink,'500 11px Inter,sans-serif');
+ // ölçüler
+ const xm=(xs[1]+xs[2])/2;pill(g,'h = '+tr(he,2)+' km',xm,Y(hT)-12,'center',col.ink);
+ if(air){pill(g,'kök r = '+tr(v.root,1)+' km',xm,Y(v.h0-P0()-v.root/2),'center',col.moho);pill(g,'ρc = '+v.rc,xm,Y(v.h0-P0()/2),'center',col.ink,'500 12px Inter,sans-serif');}
+ else pill(g,'ρ = '+tr(v.rhoP,0)+' kg/m³',xm,Y((hT+bot)/2),'center',col.ink);
+ pill(g,'normal kabuk, ρc = '+v.rc,(xs[2]+xs[3])/2,Y(v.h0-P0()/2),'center',col.ink,'500 11px Inter,sans-serif');pill(g,'manto ρm = '+v.rm,(xs[2]+xs[3])/2,Y(-75),'center',col.ink,'500 11px Inter,sans-serif');
+ // aşınan kayaç (gölge)
+ if(S.iso.er>0&&air){const hOld=v.h0+S.iso.h;g.setLineDash([3,3]);g.strokeStyle=col.red;g.strokeRect(xs[1],Y(hOld),xs[2]-xs[1],Y(hT)-Y(hOld));g.setLineDash([]);}
+ $('iL1').textContent=air?'Kök derinliği (r = '+tr(v.rc/(v.rm-v.rc),2)+' h)':'Dağ sütununun yoğunluğu';$('i1').textContent=air?tr(v.root,2)+' km':tr(v.rhoP,0)+' kg/m³';
+ $('i2').textContent=tr(-2*Math.PI*6.674e-11*v.rc*v.he*1e3*1e5,0)+' mGal';$('isoNote').textContent=air?'Yoğunluklar yukarıdaki simülasyonun ayarlarından alınır.':'Geniş bir dağ için Pratt da Airy ile aynı Bouguer anomalisini verir (eksik kütle aynı, −2πG ρc h); iki modeli kökün derinliğini gösteren sismik ölçümler ayırır.';$('i3').textContent=tr(S.iso.er,0)+' km';$('i4').textContent=air?tr(S.iso.er*v.f*1000,0)+' m':'–';
+ $('oIh').textContent=tr(S.iso.h,2)+' km';$('isoEro').disabled=!air||v.he<v.f;for(const bb of $('isoMode').children)bb.setAttribute('aria-pressed',bb.dataset.m===S.iso.m);}
+$('sIh').oninput=e=>{S.iso.h=+e.target.value;S.iso.er=0;drawIso();};
+$('isoMode').onclick=e=>{const bb=e.target.closest('button');if(!bb)return;S.iso.m=bb.dataset.m;S.iso.er=0;drawIso();};
+$('isoEro').onclick=()=>{S.iso.er++;if(!red.matches){S.iso.anim=1;const t0=performance.now();const an=ts=>{S.iso.anim=Math.max(0,1-(ts-t0)/700);drawIso();if(S.iso.anim>0)requestAnimationFrame(an);};requestAnimationFrame(an);}else drawIso();};
+$('isoReset').onclick=()=>{S.iso.er=0;drawIso();};
+// ---------- arayüz ----------
+$('pre').innerHTML=Object.entries(PRESETS).map(([k,p])=>`<button data-k="${k}">${p.n}</button>`).join('');
+const SL=[['sV','V',v=>tr(v,1)+' cm/yıl'],['sPay','pay',v=>'%'+tr(v*100,0)],['sF','Fmax',v=>tr(v,1)+'×10¹² N/m',1e12],['sLam','lam',v=>'×'+tr(10**v,2)],['sS0','S0',v=>tr(v,1)+' km'],['sRc','rc',v=>v+' kg/m³'],['sRm','rm',v=>v+' kg/m³'],['sTe','Te',v=>v<0.5?'0 (Airy)':v+' km'],['sK','k',v=>tr(v,2)+' /My'],['sW','w',v=>tr(v,2)]];
+function ui(){for(const[id,key,fm,sc]of SL){const v=S.P[key]/(sc||1);$(id).value=v;$('o'+id.slice(1)).textContent=fm(v);}
+ $('sS').value=S.sp;$('oS').textContent=tr(S.sp*1.5,1)+' My/sn';$('sT').value=S.ti*SNAP;$('oT').textContent=tr(S.ti*SNAP,2)+' My';
+ $('play').textContent=S.run?'Durdur':'Oynat';$('play').setAttribute('aria-pressed',S.run);$('stopC').textContent=S.P.tstop!=null&&S.P.tstop<1e8?'Yakınlaşmayı sürdür':'Yakınlaşmayı şimdi durdur';
+ $('tF').checked=S.fold;$('tL').checked=S.lens;$('tE').checked=S.ex;for(const bb of $('pre').children)bb.setAttribute('aria-pressed',bb.dataset.k===S.pre);}
+for(const[id,key,fm,sc]of SL)$(id).oninput=e=>{let v=+e.target.value*(sc||1);if(key==='rm')v=Math.max(v,S.P.rc+100);if(key==='rc')v=Math.min(v,S.P.rm-100);S.P[key]=v;schedule();};
+function readouts(){const k=K(),s=HIS.s[k],P=HIS.P,f=1-P.rc/P.rm,h0=(P.S0-SREF)*f,z0=P.S0-h0,h=HIS.h[k],Sa=HIS.S[k],t=HIS.T[k];
+ $('vT').textContent=tr(t,t<10?2:1)+' My';$('vH').textContent=tr(s.maxH,2)+' km';
+ let im=0;for(let i=0;i<NX;i++)if(h[i]>h[im])im=i;const root=(Sa[im]-h[im])-z0,dh=h[im]-h0;
+ $('r1').textContent=tr(s.Smax,1)+' km';$('r2').textContent=tr(s.moho-z0,1)+' km';$('r8').textContent=dh>0.3?tr(root/dh,2)+(P.Te<0.5?' (Airy '+tr(P.rc/(P.rm-P.rc),2)+')':''):'–';
+ $('r3').textContent=s.width?tr(s.width,0)+' km':'yok';$('r4').textContent=tr(s.short,0)+' km';$('r5').textContent=tr((s.Va||0)/10,2)+' cm/yıl';
+ let mE=0;for(const e of HIS.E[k])mE=Math.max(mE,e);$('r6').textContent=tr(mE,2)+' mm/yıl';$('r7').textContent=s.exhum>0.05?tr(s.exhum,1)+' km':'–';
+ const stop=P.tstop!=null&&t>=P.tstop,slow=(s.Va||0)<0.85*P.V*P.pay*10&&!stop&&P.V>0;let m;
+ if(t<0.01)m='Çarpışma anı: iki kıta kenet kuşağı boyunca karşılaştı. Oynat ya da zamanı ilerlet.';
+ else if(stop)m='Yakınlaşma durdu. Kalın kabuk kendi ağırlığıyla yayılıyor ve aşınıyor; her aşınan kilometrede kök kayacı yeniden yukarı itiyor, bu yüzden dağ çok yavaş alçalıyor.';
+ else if(slow)m='Plato, levhaların kuvvetinin taşıyabileceği yükseltiye ulaştı: kabuk artık yukarı değil yana büyüyor ve yakınlaşma yavaşlıyor.';
+ else if(s.surf>0.04)m='Kuşak büyüyor: kalınlaşan kabuğun yaklaşık altıda biri yükselti, gerisi kök oluyor. Önde tabakalar kıvrılıyor, bindirme fayları ilerliyor.';
+ else if(s.ero>0.05)m='Yaklaşık kararlı durum: aşınmanın götürdüğü kabuk, kalınlaşmanın getirdiğine yakın. Yüzey çok az değişse de kayaçlar yükselmeye devam ediyor.';
+ else m='Yükselti az değişiyor; kuşak genişleyerek büyüyor.';$('status').textContent=m;}
+function full(){ui();readouts();drawMain();drawA();drawB();drawC();drawP();drawIso();}
+$('pre').onclick=e=>{const bb=e.target.closest('button');if(!bb)return;S.pre=bb.dataset.k;S.P={...PRESETS[S.pre]};S.ti=Math.round(S.P.T/SNAP);S.run=false;S.lensX=null;recompute();full();};
+$('sS').oninput=e=>{S.sp=+e.target.value;ui();};$('sT').oninput=e=>{S.ti=+e.target.value/SNAP;S.run=false;full();};
+$('play').onclick=()=>{if(!S.run&&S.ti>=NS-0.01)S.ti=0;S.run=!S.run;ui();};$('reset').onclick=()=>{S.ti=0;S.run=false;full();};
+$('stopC').onclick=()=>{const p=S.P;if(p.tstop!=null&&p.tstop<1e8)delete p.tstop;else p.tstop=HIS.T[K()];S.pre=null;recompute();full();};
+$('tF').onchange=e=>{S.fold=e.target.checked;drawMain();};$('tL').onchange=e=>{S.lens=e.target.checked;drawMain();};$('tE').onchange=e=>{S.ex=e.target.checked;drawMain();};
+$('cv').addEventListener('click',e=>{const r=$('cv').getBoundingClientRect(),F=frame(r.width,r.height),x=VX0+(e.clientX-r.left-F.l)/(F.r-F.l)*(VX1-VX0);S.lens=true;S.lensX=Math.max(VX0+60,Math.min(VX1-60,x));ui();drawMain();});
+// ---------- dışa aktarım ----------
+function csv(){const k=K(),P=HIS.P,b=bouguer(HIS.S[k],HIS.h[k],P);let o='# Bilim Lab 23 · Dag olusumu · t_My='+HIS.T[k].toFixed(2)+', V_cm_yil='+P.V+', pay='+P.pay+', S0_km='+P.S0+', rho_c='+P.rc+', rho_m='+P.rm+', k_1_My='+P.k+', w='+P.w+', Te_km='+P.Te+', Fmax_N_m='+P.Fmax+', dayanim_carpani='+(10**P.lam).toFixed(3)+'\n';
+ o+='# kesit\nx_km,yukselti_km,kabuk_kalinligi_km,moho_derinligi_km,kok_km,asinma_mm_yil,bouguer_mGal\n';
+ for(let i=0;i<NX;i++)o+=XC[i].toFixed(1)+','+HIS.h[k][i].toFixed(4)+','+HIS.S[k][i].toFixed(4)+','+(HIS.S[k][i]-HIS.h[k][i]).toFixed(4)+','+HIS.root[k][i].toFixed(4)+','+HIS.E[k][i].toFixed(4)+','+b[i].toFixed(2)+'\n';
+ o+='# zaman serisi\nt_My,en_yuksek_km,ortalama_yukselti_km,en_kalin_kabuk_km,en_derin_moho_km,kisalma_hizi_cm_yil,yuzey_yukselmesi_mm_yil,asinma_mm_yil,kayac_yukselmesi_mm_yil\n';
+ HIS.s.forEach((s,i)=>{o+=HIS.T[i].toFixed(2)+','+s.maxH.toFixed(4)+','+s.meanH.toFixed(4)+','+s.Smax.toFixed(3)+','+s.moho.toFixed(3)+','+((s.Va||0)/10).toFixed(4)+','+s.surf.toFixed(4)+','+s.ero.toFixed(4)+','+s.rock.toFixed(4)+'\n';});return o;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>save('dag-olusumu.csv',csv(),$('csvBtn'));$('pngBtn').onclick=()=>$('cv').toBlob(b=>b&&save('dag-olusumu-kesit.png',b,$('pngBtn')),'image/png');
+// ---------- doğrulama ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const bb=$('runT');bb.disabled=true;bb.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));bb.disabled=false;bb.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';};
+// ---------- döngü ----------
+let vis=true,last=0,fr=0;new IntersectionObserver(es=>{for(const e of es)vis=e.isIntersecting;}).observe($('main'));
+function loop(ts){const dt=Math.min(0.1,last?(ts-last)/1000:0);last=ts;
+ if(S.run){S.ti=Math.min(NS,S.ti+dt*S.sp*1.5/SNAP);if(S.ti>=NS)S.run=false;fr++;readouts();ui();if(vis)drawMain();if(fr%3===0){drawA();drawB();drawC();}if(fr%10===0)drawP();}
+ requestAnimationFrame(loop);}
+function redrawAll(){colors();full();}
+const ro=new ResizeObserver(()=>{if(HIS){drawMain();drawA();drawB();drawC();drawP();drawIso();}});for(const id of['main','fA','fB','fC','fP','fI'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){colors();if(d&&d.S)Object.assign(S,d.S);S.run=false;recompute();full();requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S:{...S,run:false}}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

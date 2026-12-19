@@ -21,7 +21,7 @@ const T=[
 [20, "İklim", "Sera etkisi ve enerji dengesi", "https://claude.ai/artifact/4H1t5CmFafpLSoT9uwhGsi"],
 [21, "Kimya", "Gaz yasaları ve moleküler dinamik", "https://claude.ai/artifact/3DERu7otyD2yyVe1iAkGUw"],
 [22, "Matematik", "Graf teorisi", "https://claude.ai/artifact/Erp7y5SCSjCtcVE2D37c4R"],
-[23, "Jeoloji", "Dağ oluşumu", null],
+[23, "Jeoloji", "Dağ oluşumu", "https://claude.ai/artifact/Tn5wwSQm4cg2SAphqLayuz"],
 [24, "Biyoloji", "DNA'dan proteine", null],
 [25, "Fizik", "Yıldız evrimi ve HR diyagramı", null],
 [26, "Oşinografi", "Okyanus akıntıları ve gelgitler", null],

@@ -55,6 +55,7 @@ category: "App"
 | 20 | Climate | [Greenhouse effect and energy balance](/en/posts/bilim-lab-20-sera-etkisi/) |
 | 21 | Chemistry | [Gas laws and molecular dynamics](/en/posts/bilim-lab-21-gaz-yasalari/) |
 | 22 | Mathematics | [Graph theory](/en/posts/bilim-lab-22-graf-teorisi/) |
+| 23 | Geology | [Mountain building](/en/posts/bilim-lab-23-dag-olusumu/) |
 
 ### Before Bilim Lab
 

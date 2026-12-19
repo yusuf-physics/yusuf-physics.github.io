@@ -21,6 +21,7 @@ const D={
 ,20:{tarih:'18 Aralık 2026',baslik:'Sera etkisi: okyanus ısınmayı nasıl geciktirir?',ozet:'Fotonlu atmosfer sahnesi, iki kutulu okyanus modeliyle SSP senaryoları, gri katman modeli (Venüs–Dünya–Mars) ve kartopu Dünya histerezisi. Model 5000 yılda tam ΔF/λ = 3,000 °C’ye ulaşıyor; TCR 1,93 °C.'}
 ,21:{tarih:'18 Aralık 2026',baslik:'Basınç bir çarpma ortalaması',ozet:'Pistonlu kapta yüzlerce molekül: Boyle, Charles, Gay-Lussac, Avogadro, adyabatik sıkıştırma, Maxwell–Boltzmann dağılımı, Lennard-Jones ile yoğuşma ve kristalleşme; van der Waals ve kritik nokta. CO₂ için vdW Tc = 304,1 K (NIST 304,18 K).'}
 ,22:{tarih:'19 Aralık 2026',baslik:'Graf teorisi: dört soru, biri patlıyor',ozet:'Graf çiz ya da labirente duvar boya; BFS, Dijkstra, A*, Prim, Kruskal, Euler ve Hamilton adım adım. Königsberg köprüleri ve 17 il arası Türkiye karayolları; A* İzmir–Erzurum’da Dijkstra’nın 17 iline karşı 11 il açarak aynı 1.464 km’lik yolu buluyor.'}
+,23:{tarih:'19 Aralık 2026',baslik:'Dağlar neden kök salar?',ozet:'Kıta çarpışmasında kalınlaşan kabuk, kıvrımlar, bindirme fayları ve dağın altındaki kök; Himalaya, Alpler, Doğu Anadolu ve And senaryoları, Airy–Pratt izostazisi, esnek levha, aşınma ve Bouguer anomalisi. Himalaya senaryosunda kabuk 69,5 km (Tibet ≈ 70 km).'}
 };
 const PREV=[
 ["Atom ve Molekül Orbital Simülatörü","Kuantum · orbitaller","https://claude.ai/artifact/8PhqyS1AKUjDywBJsjnPmE"],
