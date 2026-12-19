@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 22 · Matematik · Graf teorisi</title>
+<meta name="claude:search" content="Etkileşimli graf teorisi simülasyonu: düğüm ve kenar çizerek graf kur, labirent ızgarasına duvar ve çamur boya; genişlik öncelikli arama (BFS), Dijkstra, A* (Manhattan, Öklid, kuş uçuşu sezgiseli, ağırlıklı A*), açgözlü arama adım adım; Prim ve Kruskal ile minimum kapsayan ağaç (birleşim–bul), Euler yolu ve devresi (derece paritesi, Hierholzer), Hamilton yolu için geri izleme ve adım patlaması; Königsberg'in yedi köprüsü (Euler 1736), Petersen grafı, dodekahedron (Hamilton'ın İkosian oyunu), Türkiye'de 17 il arası karayolu ağı.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a quiet mathematics bench with a map on it
+   IDEA a graph is just dots and lines, yet "shortest route", "cheapest network", "walk every bridge once" and "visit every city once" are four very different questions: three are easy, one explodes
+   PICTURE a canvas where you draw nodes and roads or paint maze walls, and algorithms visibly spread over it step by step; Königsberg as a little river map
+   COLOUR Bilim Lab mathematics violet for header and marks; explored = violet tint, frontier = blue, path = orange, tree = green, start green, goal red
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: canvas two thirds with readouts and controls in a ruled side column; phone: title, canvas, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#5b3a99,#3e2870);--acc:light-dark(#5b3a99,#b39ae6);--red:light-dark(#c1121f,#ff6b6b);
+--cA:light-dark(#c8661a,#f0a85a);--cC:light-dark(#0e7c66,#4fc7a8);--cD:light-dark(#2b5fa8,#7fb3ea);
+--wall:light-dark(#3a3f4a,#58606e);--mud:light-dark(#b8925f,#8a6a42);
+--land:light-dark(#eceee4,#1b2119);--water:light-dark(#a9cbe8,#27425c);--wood:light-dark(#7a5230,#c79a6a);
+--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:10px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:clamp(380px,64vh,600px);border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cv{touch-action:none!important;cursor:crosshair}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.leg i.sq{border-radius:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--rule)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+button.pri[aria-pressed]{background:var(--acc);color:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.row>.sub{margin:10px 0 0;min-width:84px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+#hint{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px;align-content:start}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:32px;letter-spacing:-.02em}
+#status{font:14px/1.5 Inter,sans-serif;color:var(--ink);margin:0;min-height:4.5em;background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 4px 4px 0}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+#selBox{font:14px Inter,sans-serif;border:1px solid var(--rule);border-radius:6px;padding:10px 12px;display:grid;gap:8px}
+#selBox .bar{gap:8px}
+#selBox input[type=number]{font:600 16px Inter,sans-serif;width:110px;min-height:40px;padding:0 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:270px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.ph{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;align-items:start}
+#fK{height:380px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cK{cursor:pointer}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols,.ph{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#main{height:440px}#fK{height:280px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:24px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,1fr)}.row>.sub{margin:4px 0 0}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 22 · Matematik</p>
+<h1>Bilim Lab 22 · Matematik · Graf teorisi</h1>
+<p class="lead">Noktalar ve onları birleştiren çizgiler: graf. En kısa yol, en ucuz ağ, her köprüden bir kez geçmek, her şehre bir kez uğramak… Hepsi aynı resim üzerinde sorulur ama zorlukları çok farklıdır. Bu sayfada grafı kendin çiz ya da labirente duvar boya; Dijkstra, A*, Prim, Kruskal, Euler ve Hamilton algoritmalarının adım adım nasıl ilerlediğini izle.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="fig" id="main">
+   <canvas id="cv" tabindex="0" aria-label="Düzenlenebilir graf ya da ızgara; seçilen algoritmanın keşfettiği düğümler, sınır ve bulunan yol renklerle gösteriliyor"></canvas>
+  </div>
+  <div class="bar">
+   <button class="pri" id="play">Başlat</button>
+   <button id="stepB">Bir adım</button>
+   <button id="endB">Sona atla</button>
+   <button id="reset">Baştan</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntüyü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <div class="row"><p class="sub">Algoritma</p><div class="chips" id="algs" role="group" aria-label="Algoritma"></div></div>
+  <div class="row"><p class="sub">Araç</p><div class="chips" id="tools" role="group" aria-label="Düzenleme aracı"></div></div>
+  <p id="hint">–</p>
+  <div class="row"><p class="sub">Hazır</p><div class="chips" id="pre" role="group" aria-label="Hazır senaryolar"></div></div>
+  <div class="leg" id="leg"></div>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span id="l1">–</span><strong id="v1">–</strong></div>
+   <div><span id="l2">–</span><strong id="v2">–</strong></div>
+  </div>
+  <p id="status" aria-live="polite">–</p>
+  <div class="read">
+   <div><span id="l3">–</span><strong id="v3">–</strong></div>
+   <div><span id="l4">–</span><strong id="v4">–</strong></div>
+   <div><span id="l5">–</span><strong id="v5">–</strong></div>
+   <div><span id="l6">–</span><strong id="v6">–</strong></div>
+  </div>
+  <div id="selBox" hidden></div>
+  <div class="ctl">
+   <label>Oynatma hızı<output id="oSp"></output><input type="range" id="sSp" min="0" max="3.5" step="0.05"></label>
+   <label id="wRow">A* ağırlığı w (f = g + w·h)<output id="oW"></output><input type="range" id="sW" min="1" max="3" step="0.1"></label>
+   <label id="nRow">Rastgele graf: düğüm sayısı<output id="oN"></output><input type="range" id="sN" min="8" max="60" step="1"></label>
+  </div>
+  <div class="tg">
+   <label><input type="checkbox" id="tW" checked> Kenar ağırlıkları</label>
+   <label><input type="checkbox" id="tG"> Düğüm değerleri</label>
+   <label id="cycRow"><input type="checkbox" id="tC" checked> Hamilton: başlangıca dön (döngü)</label>
+  </div>
+  <div class="bar"><button id="newB">Yeni rastgele</button><button id="clrB">Temizle</button><button id="lenB">Ağırlık = uzunluk</button></div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub">Arama yarışı: hedefe varana kadar genişletilen düğüm sayısı ve bulunan yolun uzunluğu</p><div class="fig" id="fR"><canvas id="cR"></canvas></div></div>
+ <div><p class="sub" id="lTitle">–</p><div class="fig" id="fL"><canvas id="cL"></canvas></div></div>
+ <div><p class="sub">Hamilton patlaması: geri izlemenin çağrı sayısı (log ölçek) ve düğüm sayısı</p><div class="fig" id="fH"><canvas id="cH"></canvas></div></div>
+</div></section>
+
+<section class="band alt" id="kopru"><div class="wrap">
+ <h2>Königsberg'in yedi köprüsü</h2>
+ <div class="ph">
+  <div>
+   <div class="fig" id="fK"><canvas id="cK" tabindex="0" aria-label="Pregel nehri, iki ada, iki kıyı ve köprülerin şematik haritası; köprülere tıklayarak yürüyüş yapılır"></canvas></div>
+   <p class="sub" style="margin:10px 0 6px">Köprüler (tıkla ya da buradan seç)</p>
+   <div class="chips" id="kbr" role="group" aria-label="Köprüler"></div>
+  </div>
+  <div>
+   <p>Königsberg'de (bugün Kaliningrad) Pregel nehri kenti dört kara parçasına ayırıyordu: iki kıyı ve iki ada. Kentliler, yedi köprünün her birinden <i>tam bir kez</i> geçen bir yürüyüş arıyordu. Önce bir kara parçasına, sonra köprülere tıklayarak sen de dene.</p>
+   <p>Euler 1736'da yürüyüşün yolunu değil, <b>köprü uçlarını</b> saydı: ortada geçtiğin her kara parçasına bir köprüyle girip başka bir köprüyle çıkarsın, yani başlangıç ve bitiş dışındaki her yerin köprü sayısı çift olmalı. Königsberg'de dört kara parçasının dördünde de köprü sayısı tek (5, 3, 3, 3).</p>
+   <div class="read" style="margin:14px 0">
+    <div><span>Geçilen köprü</span><strong id="k1">–</strong></div>
+    <div><span>Tek dereceli kara parçası</span><strong id="k2">–</strong></div>
+   </div>
+   <p id="kst" class="sub" style="color:var(--ink);font-size:15px;line-height:1.5" aria-live="polite">–</p>
+   <div class="bar"><button id="kAlt" aria-pressed="false">Bugünkü 5 köprü</button><button id="kRes">Yürüyüşü sıfırla</button><button id="kGraf">Graf olarak aç</button></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: noktalar ve çizgiler</h2>
+  <p>Bir <b>graf</b> G = (V, E), düğümlerden (V) ve iki düğümü birleştiren kenarlardan (E) oluşur. Kenarların bir <b>ağırlığı</b> (uzunluk, süre, maliyet) olabilir. Bir düğümün <b>derecesi</b>, ona değen kenar uçlarının sayısıdır. Her kenarın iki ucu olduğu için derecelerin toplamı her zaman kenar sayısının iki katıdır; bu yüzden tek dereceli düğümlerin sayısı hep çifttir (el sıkışma önermesi).</p>
+  <div class="eq">Σ<sub>v</sub> derece(v) = 2 |E|</div>
+  <h3>Euler (1736): her kenardan bir kez</h3>
+  <p>Bağlı bir grafta her kenardan tam bir kez geçen bir <b>yol</b> ancak ve ancak tek dereceli düğüm sayısı 0 ya da 2 ise vardır; 0 ise yol başladığı yerde biten bir <b>devre</b> olur. Euler bunu Königsberg köprüleri için gösterdi; koşulun yeterli olduğunu ve yolun nasıl kurulacağını Hierholzer kanıtladı (1873'te yayımlandı). Hierholzer'in yöntemi: kullanılmamış kenarlardan yürü; çıkmaza girince geri dönüp yol üzerindeki alt döngüleri ekle. Süre O(|E|).</p>
+  <h3>Dijkstra (1959): en kısa yol</h3>
+  <p>Başlangıçtan uzaklığı kesin bilinen düğümler kümesini adım adım büyüt: sınırdaki en küçük geçici uzaklıklı düğümü al, kesinleştir, komşularının uzaklığını güncelle. Ağırlıklar negatif değilse alınan düğümün uzaklığı bir daha küçülemez: ondan daha kısa bir yol, sınırdan geçmek zorunda ve sınırdaki her düğüm zaten daha uzak. İkili yığınla süre:</p>
+  <div class="eq">d(v) ← min( d(v), d(u) + w(u, v) ),   O((|V| + |E|) log |V|)</div>
+  <p>Ağırlıklar hep 1 ise kuyruk sıradan bir kuyruk olur: <b>genişlik öncelikli arama</b> (BFS). BFS ağırlıklara bakmaz; en az kenarlı yolu bulur, en kısayı değil.</p>
+  <h3>A* (1968): hedefi bilerek ara</h3>
+  <p>Hart, Nilsson ve Raphael, Dijkstra'nın sıralamasına hedefe kalan uzaklığın bir tahminini ekledi. Tahmin gerçek uzaklığı hiç aşmıyorsa (<b>kabul edilebilir</b>) A* yine en kısa yolu bulur, ama hedeften uzaklaşan düğümleri çok daha az açar. Haritada kuş uçuşu uzaklık iyi bir tahmindir: hiçbir yol düz çizgiden kısa olamaz. Tahmini w &gt; 1 ile büyütmek (ağırlıklı A*) aramayı hızlandırır ama yol en fazla w kat uzun çıkabilir.</p>
+  <div class="eq">f(v) = g(v) + w · h(v),   h(v) ≤ h*(v) ise (w = 1) yol en kısa</div>
+ </div>
+ <div>
+  <h3>Minimum kapsayan ağaç: en ucuz ağ</h3>
+  <p>Bütün düğümleri birbirine bağlayan, döngüsüz ve toplam ağırlığı en küçük kenar kümesi. Elektrik, su, fiber ağı kurarken sorulan sorudur: Borůvka 1926'da Moravya'nın elektrik ağı için çözdü. İki klasik yöntem de aynı <b>kesit özelliğine</b> dayanır: düğümleri iki gruba ayıran her kesitte, kesiti geçen en hafif kenar bir minimum ağaçta yer alır.</p>
+  <ul><li><b>Prim</b> (Jarník 1930, Prim 1957, Dijkstra 1959): tek bir ağacı büyüt; her adımda ağaçtan dışarı çıkan en hafif kenarı ekle.</li><li><b>Kruskal</b> (1956): bütün kenarları hafiften ağıra sırala; döngü yaratmayanı ekle. Döngü sınaması <b>birleşim–bul</b> (union–find) veri yapısıyla neredeyse sabit sürede yapılır.</li></ul>
+  <p>Ağırlıklar farklıysa minimum ağaç tektir; eşit ağırlıklar varsa ağaç değişebilir ama toplam ağırlık hep aynıdır. Rastgele Kruskal, bu sayfadaki labirentleri de üretiyor: duvarları rastgele sırayla yıkıp döngü yaratanları bırakmak, ızgaranın bir kapsayan ağacını verir.</p>
+  <h3>Hamilton: her düğüme bir kez</h3>
+  <p>Soru Euler'inkine çok benzer, ama kenarlar yerine düğümler. Hamilton 1857'de dodekahedronun 20 köşesini dolaşan "İkosian oyunu"nu tasarladı. Ne var ki bu kez basit bir derece koşulu yok: Hamilton döngüsü problemi <b>NP-tam</b>dır (Karp 1972). Bilinen her kesin yöntem en kötü durumda üstel zaman ister; en iyi dinamik programlama bile O(n² 2ⁿ) adım atar (Held–Karp). Budamasız geri izleme ise (n − 1)! düzeyinde patlayabilir. Petersen grafı 10 düğümlü, her düğümü 3 dereceli ve çok simetrik olduğu hâlde Hamilton döngüsü yoktur.</p>
+  <h3>Gerçek dünyada</h3>
+  <p>Navigasyon uygulamaları A* ve Dijkstra'nın hızlandırılmış türleriyle rota bulur. İnternette yönlendiriciler OSPF protokolünde ağ haritası üzerinde Dijkstra çalıştırır. Elektrik iletim ağları, boru hatları ve fiber hatları kapsayan ağaç fikriyle tasarlanır. Kargo dağıtımı ve gezgin satıcı problemi Hamilton döngüsünün ağırlıklı hâlidir; kar küreme ve çöp toplama rotaları ise her sokaktan geçmeyi isteyen Euler türü (Çinli postacı) problemlerdir. Türkiye'de il merkezleri arası resmî uzaklıklar Karayolları Genel Müdürlüğü'nün (KGM) uzaklık cetvelinde tutulur.</p>
+ </div>
+</div></section>
+
+<section class="band alt" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Algoritmalar:</b> BFS kuyrukla; Dijkstra, A* ve açgözlü arama ikili yığınla (tembel silme: eskimiş kayıtlar atlanır). A*'da eşit f değerlerinde hedefe daha yakın olan (g'si büyük) düğüm önce alınır. Graf sezgiseli h(v) = κ · d(v, hedef): Türkiye'de d büyük çember (kuş uçuşu) uzaklığı, diğer graflarda düzlem uzaklığı; κ = min(1, en küçük w/d) seçildiği için kenar ağırlıklarını değiştirsen de h kabul edilebilir ve tutarlı kalır. Izgarada 4 komşuluk; iki hücre arası kenarın ağırlığı hücre maliyetlerinin ortalaması (boş 1, çamur 5), sezgisel Manhattan ya da Öklid uzaklığıdır.</p>
+   <p>Prim tembel yığınla, Kruskal yol sıkıştırmalı ve rütbeli birleşim–bul ile; kopuk graflarda ikisi de orman üretir. Euler: derece paritesi ve bağlılık sınaması, sonra yığınlı Hierholzer. Hamilton: budamasız, sıradan geri izleme (en çok 500 000 çağrı; aşılırsa belirtilir).</p>
+  </div>
+  <div>
+   <p><b>Türkiye grafı:</b> 17 il merkezi, 31 ana karayolu. Uzaklıklar malatyam.com'un "… arası kaç km" sayfalarından (sayfa, değerlerin Karayolları Genel Müdürlüğü verisi olduğunu belirtiyor) Aralık 2026'da okundu; sekiz çift, turkiyeharitasi.gen.tr'deki KGM 03.03.2026 cetveli alıntısıyla en çok 2 km farklı. KGM'nin kendi sayfasına erişilemedi: değerler <i>kaynaktan (KGM) doğrudan kontrol edilmedi</i>. İl merkezi koordinatları yaklaşık (±0,05°) ve kaynaktan kontrol edilmedi; yalnızca çizim ve kuş uçuşu sezgiseli için kullanılıyor. Grafta yalnızca seçilmiş ana yollar var; gerçek en kısa rota başka illerden geçebilir.</p>
+   <p><b>Kaynaklar:</b> Euler L. (1741) Solutio problematis ad geometriam situs pertinentis, Comment. Acad. Sci. Petropol. 8, 128 (1735'te sunuldu); Hierholzer C. (1873) Math. Ann. 6, 30; Dijkstra E.W. (1959) Numer. Math. 1, 269; Hart P., Nilsson N., Raphael B. (1968) IEEE Trans. SSC 4, 100; Kruskal J.B. (1956) Proc. AMS 7, 48; Prim R.C. (1957) Bell Syst. Tech. J. 36, 1389; Karp R.M. (1972) Reducibility among combinatorial problems; Held M., Karp R.M. (1962) J. SIAM 10, 196; bugünkü köprüler: Wikipedia "Seven Bridges of Königsberg".</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin (birkaç saniye sürer).</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+</div></section>
+
+<section class="band" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. Türkiye haritasında İzmir'den Erzurum'a önce Dijkstra'yı, sonra A*'ı çalıştır. Kaç il açılıyor?</summary><p>İkisi de aynı yolu bulur: İzmir–Afyonkarahisar–Ankara–Sivas–Erzurum, 1.464 km (KGM verisine dayanan doğrudan karayolu uzaklığı 1.469 km). Dijkstra hedefe varmadan 17 ilin hepsini açar, çünkü Erzurum'dan daha yakın her ili önce kesinleştirmek zorundadır. Kuş uçuşu tahminiyle A* yalnızca 11 il açar: batıdaki ve güneydeki iller, hedefe kalan uzaklık eklenince sıranın sonuna düşer. Açgözlü arama 5 ille yetinir ve bu kez şanslıdır, yine 1.464 km bulur.</p></details>
+  <details><summary>2. Königsberg'de bir köprüyü yıkarsan Euler yürüyüşü mümkün olur mu? Hangisini?</summary><p>Evet, hangisini yıkarsan yık. Bir köprü iki kara parçasının derecesini birer azaltır; o ikisi çift olur, tek dereceli iki yer kalır. Örneğin B–D köprüsünü (f) yıkarsan tek dereceliler A (5) ve C (3) kalır: yürüyüş A'da başlar, C'de biter. Bugünkü Kaliningrad'da da aynı yerlerde 5 köprü var ve tek dereceli olanlar iki ada; yürüyüş artık mümkün.</p></details>
+  <details><summary>3. "Çamurlu arazi" hazırında BFS ile Dijkstra'yı karşılaştır. Hangisi çamura giriyor?</summary><p>BFS çamura girer: ağırlıklara bakmadığı için en az adımlı yolu seçer, 17 çamur hücresinden geçer ve yolun maliyeti 100 olur. Dijkstra çamurun kenarından dolaşan 69 hücrelik daha uzun ama ucuz yolu bulur: maliyet 68. Bunun bedeli daha çok hücre açmaktır (908'e karşı BFS 695). A* (Manhattan) aynı 68'lik yolu 406 hücreyle bulur.</p></details>
+  <details><summary>4. "Duvar arkası"nda dört aramayı yarıştır. Hangisi en az hücre açıyor, hangisine güvenebilirsin?</summary><p>Bu hazırda dördü de 41 adımlık yolu buluyor ama açtıkları hücre çok farklı: Dijkstra 941, A* (Öklid) 619, A* (Manhattan) 299, açgözlü 224. Manhattan uzaklığı 4 komşulu ızgarada gerçeğe en yakın alt sınır olduğu için A*'ı en iyi yönlendirir. Açgözlü arama g'yi hiç hesaba katmaz; burada şanslı, ama “Çamurlu arazi”de doğrudan çamura dalıp 68 yerine 100 maliyetli yol bulur. A*'ın ağırlığını w = 2 yaparsan aynı şey olur: yol en fazla 2 kat uzun olabilir (100 ≤ 2 × 68).</p></details>
+  <details><summary>5. Türkiye grafında Kruskal'ı çalıştır. 17 ili bağlamak için en az kaç km yol gerekir?</summary><p>Kruskal 16 kenarla toplam 4.018 km bulur; 31 yolun tamamı 9.399 km. Ağaca giren ilk kenar en kısa yol olan Eskişehir–Afyonkarahisar'dır (141 km), sonuncusu Bursa–İzmir (325 km). İstanbul–Ankara (453 km) ağaçta yoktur: İstanbul ile Ankara, Bursa ve Eskişehir üzerinden zaten daha ucuz bağlanmıştır. Prim de aynı toplamı verir; bu yüzden en ucuz ağ sorusu, en kısa yol sorusundan farklı bir cevap verir.</p></details>
+ </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/LAwMmynEQajpciBUpWxBmg"><b>Bilim Lab 16 · Olasılık ve merkezi limit teoremi</b><small>Rastgele graflar ve rastgele labirentler aynı olasılık araçlarıyla incelenir.</small></a>
+  <span class="soon"><b>Hücresel otomatlar</b><small>Bilim Lab 34 · ızgara üzerinde yerel kurallar, yakında</small></span>
+  <span class="soon"><b>Trafik akışı</b><small>Bilim Lab 57 · yol ağlarında sıkışma ve dalgalar, yakında</small></span>
+  <span class="soon"><b>Physarum ağ zekâsı</b><small>Bilim Lab 74 · bir balçık küfünün kurduğu verimli ağlar, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 22 / Matematik. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const STATIC=__STATIC__;
+const tr=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
+const nf=v=>(v<0?'−':'')+String(Math.round(Math.abs(v))).replace(/\B(?=(\d{3})+$)/g,'.');
+const fw=v=>!isFinite(v)?'∞':Math.abs(v-Math.round(v))<1e-9?nf(v):tr(v,1);
+const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+let col={},dl=null;
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','panel','cA','cC','cD','red','wall','mud','land','water','wood'])col[k]=rs('--'+k);el.remove();}
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);g.font='12px Inter,sans-serif';return[g,r.width,r.height];}
+const rgbA=(c,a)=>c.replace(/^rgb\(([^)]+)\)$/,'rgba($1,'+a+')');
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='top';g.fillText(yl,l+4,t-14<0?0:t-14);}
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+// ---------- hazırlar ----------
+const GW=41,GH=25;
+function gWall(){const gr=gridNew(GW,GH);for(let j=5;j<=19;j++)gr.c[j*GW+25]=1;for(let i=16;i<=25;i++){gr.c[5*GW+i]=1;gr.c[19*GW+i]=1;}return gr;}
+function gMud(){const gr=gridNew(GW,GH);for(let j=3;j<GH;j++)for(let i=12;i<=28;i++)gr.c[j*GW+i]=2;for(let j=3;j<=8;j++){gr.c[j*GW+11]=1;gr.c[j*GW+29]=1;}return gr;}
+const PRE={
+ tr:{n:'Türkiye karayolları',g:()=>turkiye(),s:'İzmir',t:'Erzurum',alg:'astar',sp:0.8},
+ k1736:{n:'Königsberg 1736',g:()=>konigsberg(false),s:0,t:3,alg:'euler',sp:0.5},
+ kbugun:{n:'Königsberg bugün',g:()=>konigsberg(true),s:0,t:3,alg:'euler',sp:0.5},
+ nik:{n:'Nikolaus’un evi',g:nikolaus,s:0,t:4,alg:'euler',sp:0.5},
+ pet:{n:'Petersen grafı',g:petersen,s:0,t:7,alg:'ham',sp:1.3},
+ dod:{n:'Dodekahedron',g:dodeca,s:0,t:17,alg:'ham',sp:0.9},
+ geo:{n:'Rastgele graf',g:()=>geoGraph(S.nGeo,17,S.seed),s:'far',alg:'kruskal',sp:1,rnd:1},
+ maze:{n:'Labirent',grid:()=>mazeKruskal(GW,GH,S.seed,0.06),s:[1,1],t:[39,23],alg:'astar',sp:2.2,rnd:1},
+ wall:{n:'Duvar arkası',grid:gWall,s:[9,12],t:[34,12],alg:'astar',sp:1.9},
+ mud:{n:'Çamurlu arazi',grid:gMud,s:[4,20],t:[36,20],alg:'dij',sp:2.2},
+ open:{n:'Boş ızgara',grid:()=>gridNew(GW,GH),s:[6,19],t:[34,5],alg:'dij',sp:2.2}};
+const ALG={bfs:{n:'BFS',t:'s'},dij:{n:'Dijkstra',t:'s'},astar:{n:'A*',t:'s'},astarE:{n:'A* (Öklid)',t:'s',grid:1},greedy:{n:'Açgözlü',t:'s'},prim:{n:'Prim',t:'m',gr:1},kruskal:{n:'Kruskal',t:'m',gr:1},euler:{n:'Euler (Hierholzer)',t:'e',gr:1},ham:{n:'Hamilton',t:'h',gr:1}};
+const algName=a=>a==='astar'&&S.G&&S.G.grid?'A* (Manhattan)':ALG[a].n;
+const RCOL=()=>({bfs:col.cD,dij:col.acc,astar:col.cA,astarE:col.cC,greedy:col.red});
+const TOOLS={g:[['move','Taşı / seç'],['add','Düğüm ve kenar ekle'],['del','Sil'],['s','Başlangıç'],['t','Hedef']],r:[['wall','Duvar'],['mud','Çamur'],['erase','Sil'],['s','Başlangıç'],['t','Hedef']]};
+let S={pre:'tr',alg:'astar',tool:'move',sp:0.8,wA:1,nGeo:28,seed:22,showW:true,showG:false,cyc:true,run:false,k:0,acc:0};
+let st=null;// oynatma durumu
+// ---------- kurulum ----------
+function loadPreset(key,keepAlg){const p=PRE[key];S.pre=key;S.sel=null;if(p.grid){S.gr=p.grid();S.G=gridGraph(S.gr);S.s=p.s[1]*GW+p.s[0];S.t=p.t[1]*GW+p.t[0];if(!['wall','mud','erase','s','t'].includes(S.tool))S.tool='wall';}
+ else{S.gr=null;S.G=p.g();const id=v=>typeof v==='string'?S.G.ad.indexOf(v):v;if(p.s==='far'){S.s=0;let b=0;for(let i=0;i<S.G.n;i++)if(S.G.x[i]+S.G.y[i]<S.G.x[S.s]+S.G.y[S.s])S.s=i;for(let i=0;i<S.G.n;i++)if(Math.hypot(S.G.x[i]-S.G.x[S.s],S.G.y[i]-S.G.y[S.s])>b){b=Math.hypot(S.G.x[i]-S.G.x[S.s],S.G.y[i]-S.G.y[S.s]);S.t=i;}}else{S.s=id(p.s);S.t=id(p.t);}
+  if(!['move','add','del','s','t'].includes(S.tool))S.tool='move';}
+ if(!keepAlg)S.alg=p.alg;if(S.G.grid&&ALG[S.alg].gr)S.alg='astar';if(!S.G.grid&&S.alg==='astarE')S.alg='astar';S.sp=p.sp;sizeMain();recompute(true);}
+function setGrid(){S.G=gridGraph(S.gr);}
+function sizeMain(){const m=$('main');if(innerWidth<=600&&S.G){const v=S.G.view,asp=(v[2]-v[0])/(v[3]-v[1]);m.style.height=Math.round(Math.min(520,Math.max(300,m.clientWidth/asp+(S.G.grid?12:90))))+'px';}else m.style.height='';}
+// ---------- hesap ----------
+function searchAlgs(){return S.G.grid?['bfs','dij','astar','astarE','greedy']:['bfs','dij','astar','greedy'];}
+function runSearch(a){const G=S.G,ht=G.grid?(a==='astarE'?'euc':'man'):'k';const kind=a==='astarE'?'astar':a;return search(G,S.A,S.s,S.t,kind,heur(G,S.t,ht),(a==='astar'||a==='astarE')?S.wA:1);}
+function recompute(restart){const G=S.G;S.A=adjOf(G);const a=S.alg,t=ALG[a].t,R={t,ev:[]};
+ if(S.s>=G.n||S.s<0||(G.grid&&S.gr.c[S.s]===1))S.s=-1;if(S.t>=G.n||(G.grid&&S.t>=0&&S.gr.c[S.t]===1))S.t=-1;
+ if(G.n&&S.s>=0){R.runs={};if(S.t>=0)for(const k of searchAlgs())R.runs[k]=runSearch(k);
+  if(t==='s'){R.main=R.runs[a]||runSearch(a);R.ev=R.main.ev;}
+  else if(t==='m'){R.p=prim(G,S.A,S.s);R.k=kruskal(G);R.main=a==='prim'?R.p:R.k;R.ev=R.main.ev;}
+  else if(t==='e'){R.info=eulerInfo(G,S.A);const I=R.info;if(I.type==='devre'||I.type==='yol'){let s0=S.s;if(I.type==='yol'&&!I.odd.includes(s0))s0=I.odd[0];if(I.d[s0]===0)s0=I.d.findIndex(x=>x>0);R.s0=s0;R.main=hierholzer(G,S.A,s0);R.ev=R.main.ev;R.pos=new Int32Array(G.E.length).fill(-1);R.main.ce.forEach((e,i)=>R.pos[e]=i+1);}}
+  else{R.main=hamilton(G,S.A,S.s,S.cyc,{max:5e5,evCap:60000});R.ev=R.main.ev;}}
+ S.R=R;if(restart){S.k=0;S.run=false;}else S.k=R.ev.length;S.acc=0;st=null;full();}
+// ---------- oynatma durumu ----------
+function fresh(){const G=S.G;return{k:0,ns:new Uint8Array(G.n),g:new Float64Array(G.n).fill(Infinity),pe:new Int32Array(G.n).fill(-1),es:new Uint8Array(G.E.length),eo:new Int32Array(G.E.length).fill(-1),W:0,cnt:0,rej:0,cons:-1,cur:-1,pops:0,maxg:0,inT:new Uint8Array(G.n),depth:S.R.s0!=null?1:0,go:0,circ:0,path:S.R.t==='h'&&S.s>=0?[S.s]:[],calls:1,back:0,last:null,lastPush:-1};}
+function apply(s,e){switch(e[0]){
+ case'push':s.ns[e[1]]=1;s.g[e[1]]=e[3];s.pe[e[1]]=e[4];s.lastPush=e[1];break;
+ case'pop':s.ns[e[1]]=2;s.cur=e[1];s.pops++;if(e[2]>s.maxg)s.maxg=e[2];break;
+ case'root':s.inT[e[1]]=1;s.cur=e[1];break;
+ case'cons':s.cons=e[1];break;
+ case'add':{s.es[e[1]]=2;s.W=e[2];s.cnt++;const[u,v]=S.G.E[e[1]];s.inT[u]=1;s.inT[v]=1;break;}
+ case'rej':s.es[e[1]]=3;s.rej++;break;
+ case'go':s.es[e[1]]=1;s.eo[e[1]]=++s.go;s.cur=e[3];s.depth=e[4];break;
+ case'back':if(e[2]>=0){s.es[e[2]]=2;s.circ++;}s.cur=e[1];s.depth=e[3];break;
+ case'in':s.path.push(e[1]);s.calls++;s.cur=e[1];break;
+ case'out':s.path.pop();s.back++;s.cur=s.path[s.path.length-1];break;}s.last=e;s.k++;}
+function sync(){if(!st||st.k>S.k)st=fresh();const ev=S.R.ev;while(st.k<S.k&&st.k<ev.length)apply(st,ev[st.k]);}
+const done=()=>S.k>=S.R.ev.length;
+// ---------- görünüm ----------
+let VW=null;
+function view(W,H){const v=S.G.view,p=S.G.grid?6:34;const s=Math.min((W-2*p)/(v[2]-v[0]),(H-2*p-(S.G.grid?0:6))/(v[3]-v[1]));const ox=(W-s*(v[2]-v[0]))/2-s*v[0],oy=(H-s*(v[3]-v[1]))/2-s*v[1]+(S.G.grid?0:4);
+ return{s,ox,oy,X:x=>ox+s*x,Y:y=>oy+s*y,ix:px=>(px-ox)/s,iy:py=>(py-oy)/s};}
+function edgeGeoms(){const G=S.G,V=VW,grp=new Map(),out=[];G.E.forEach(([u,v],i)=>{const k=u<v?u+','+v:v+','+u;if(!grp.has(k))grp.set(k,[]);grp.get(k).push(i);});
+ for(const[,L]of grp){L.forEach((ei,j)=>{const[u,v]=G.E[ei];const a=Math.min(u,v),b=Math.max(u,v);const x1=V.X(G.x[a]),y1=V.Y(G.y[a]),x2=V.X(G.x[b]),y2=V.Y(G.y[b]);const L2=Math.hypot(x2-x1,y2-y1)||1,nx=-(y2-y1)/L2,ny=(x2-x1)/L2;
+  const off=(j-(L.length-1)/2)*Math.min(46,L2*0.28);out[ei]={x1,y1,x2,y2,cx:(x1+x2)/2+nx*off*2,cy:(y1+y2)/2+ny*off*2,mx:(x1+x2)/2+nx*off,my:(y1+y2)/2+ny*off};});}return out;}
+function strokeEdge(g,q){g.beginPath();g.moveTo(q.x1,q.y1);g.quadraticCurveTo(q.cx,q.cy,q.x2,q.y2);g.stroke();}
+const LAB={'İstanbul':'n','Bursa':'w','İzmir':'w','Eskişehir':'n','Ankara':'n','Afyonkarahisar':'sw','Konya':'s','Antalya':'s','Adana':'s','Kayseri':'se','Sivas':'n','Samsun':'n','Trabzon':'n','Erzurum':'e','Malatya':'e','Gaziantep':'s','Diyarbakır':'e'};
+let EG=[];
+function drawMain(){const[g,W,H]=fitc($('cv'));VW=view(W,H);sync();if(S.G.grid)drawGrid(g,W,H);else drawGraph(g,W,H);
+ // köşe etiketi
+ const txt=algName(S.alg)+' · adım '+nf(Math.min(S.k,S.R.ev.length))+' / '+nf(S.R.ev.length);g.font='600 12px Inter,sans-serif';const tw=g.measureText(txt).width;
+ g.fillStyle=rgbA(col.bg,0.85);g.fillRect(8,8,tw+16,24);g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='middle';g.fillText(txt,16,20);
+ if(drag&&drag.kind==='edge'){g.strokeStyle=col.acc;g.lineWidth=2;g.setLineDash([5,4]);g.beginPath();g.moveTo(VW.X(S.G.x[drag.u]),VW.Y(S.G.y[drag.u]));g.lineTo(drag.px,drag.py);g.stroke();g.setLineDash([]);}}
+function drawGrid(g,W,H){const G=S.G,V=VW,cs=V.s,{c}=S.gr,R=S.R,t=R.t;const mg=Math.max(1,st.maxg);
+ g.fillStyle=col.bg;g.fillRect(V.X(-0.5),V.Y(-0.5),cs*GW,cs*GH);
+ for(let k=0;k<G.n;k++){const x=V.X(G.x[k]-0.5),y=V.Y(G.y[k]-0.5);
+  if(c[k]===1){g.fillStyle=col.wall;g.fillRect(x,y,cs+0.5,cs+0.5);continue;}
+  if(c[k]===2){g.fillStyle=rgbA(col.mud,0.55);g.fillRect(x,y,cs+0.5,cs+0.5);}
+  const ns=st.ns[k];if(ns===2){g.fillStyle=rgbA(col.acc,0.14+0.42*(st.g[k]/mg));g.fillRect(x,y,cs+0.5,cs+0.5);}else if(ns===1){g.fillStyle=rgbA(col.cD,0.45);g.fillRect(x,y,cs+0.5,cs+0.5);}}
+ if(cs>=9){g.strokeStyle=col.grid;g.lineWidth=1;g.beginPath();for(let i=0;i<=GW;i++){const x=Math.round(V.X(i-0.5))+0.5;g.moveTo(x,V.Y(-0.5));g.lineTo(x,V.Y(GH-0.5));}for(let j=0;j<=GH;j++){const y=Math.round(V.Y(j-0.5))+0.5;g.moveTo(V.X(-0.5),y);g.lineTo(V.X(GW-0.5),y);}g.stroke();}
+ if(st.cur>=0&&!done()){g.strokeStyle=col.cA;g.lineWidth=2;g.strokeRect(V.X(G.x[st.cur]-0.5)+1,V.Y(G.y[st.cur]-0.5)+1,cs-2,cs-2);}
+ // yol: hedefe ulaşınca
+ if(t==='s'&&R.main&&R.main.found&&st.ns[S.t]===2){g.strokeStyle=col.cA;g.lineWidth=Math.max(2.5,cs*0.36);g.lineCap='round';g.lineJoin='round';g.beginPath();R.main.path.forEach((v,i)=>{const x=V.X(G.x[v]),y=V.Y(G.y[v]);i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();g.lineCap='butt';}
+ else if(st.cur>=0&&S.showG!==false&&!done()){// geçerli düğüme kadar ağaç yolu
+  g.strokeStyle=rgbA(col.cA,0.7);g.lineWidth=Math.max(1.5,cs*0.16);g.beginPath();let v=st.cur,i=0;while(v>=0&&i<5000){const x=V.X(G.x[v]),y=V.Y(G.y[v]);i?g.lineTo(x,y):g.moveTo(x,y);const e=st.pe[v];if(e<0)break;const[a,b]=G.E[e];v=a===v?b:a;i++;}g.stroke();}
+ marker(g,S.s,'B',col.cC,cs*0.42);marker(g,S.t,'H',col.red,cs*0.42);}
+function marker(g,v,l,c,r){if(v<0)return;const x=VW.X(S.G.x[v]),y=VW.Y(S.G.y[v]);r=Math.max(7,r);g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fill();g.strokeStyle=col.bg;g.lineWidth=2;g.stroke();g.fillStyle='#fff';g.font='700 '+Math.round(r*1.2)+'px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(l,x,y+0.5);}
+function drawGraph(g,W,H){const G=S.G,V=VW,R=S.R,t=R.t,fin=done();EG=edgeGeoms();
+ // coğrafi ızgara
+ if(G.ll){g.strokeStyle=col.grid;g.lineWidth=1;g.fillStyle=col.mute;g.font='10px Inter,sans-serif';const c=Math.cos(39*Math.PI/180),k=111.2;
+  for(let la=30;la<=48;la+=(W<520?2:1)){const y=V.Y(-(la-39)*k);if(y<14||y>H-14)continue;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();g.textAlign='left';g.textBaseline='bottom';g.fillText(la+'°K',4,y-1);}
+  for(let lo=20;lo<=50;lo+=2){const x=V.X((lo-34.5)*c*k);if(x<30||x>W)continue;g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();g.textAlign='center';g.textBaseline='bottom';g.fillText(lo+'°D',x,H-3);}
+  g.font='italic '+(W<520?'12':'15')+'px Literata,serif';g.fillStyle=rgbA(col.cD,0.55);g.textAlign='center';g.textBaseline='middle';
+  for(const[nm,la,lo]of[['Karadeniz',42.3,34.8],['Akdeniz',35.6,32.2],['Ege Denizi',37.2,26.0],['Marmara',40.75,27.9]]){if(nm==='Marmara'&&W<520)continue;g.textAlign=nm==='Ege Denizi'?'left':'center';g.fillText(nm,Math.max(4,V.X((lo-34.5)*c*k)),V.Y(-(la-39)*k));}}
+ const odd=t==='e'&&R.info?new Set(R.info.odd):null;
+ // kenarlar
+ G.E.forEach((e,i)=>{const q=EG[i];let c=rgbA(col.mute,0.55),w=1.6,dash=null;
+  if(t==='s'&&st.pe&&((st.pe[e[0]]===i&&st.ns[e[0]])||(st.pe[e[1]]===i&&st.ns[e[1]]))){c=rgbA(col.acc,0.75);w=2.6;}
+  if(t==='m'){if(st.es[i]===2){c=col.cC;w=5;}else if(st.es[i]===3){c=rgbA(col.red,0.6);w=1.4;dash=[4,4];}if(st.cons===i&&!fin){c=col.cA;w=st.es[i]===2?5:3.5;}}
+  if(t==='e'){if(st.es[i]===1){c=col.cA;w=4;}else if(st.es[i]===2){c=col.cC;w=4;}}
+  if(S.sel&&S.sel.e===i){g.strokeStyle=rgbA(col.acc,0.35);g.lineWidth=w+8;strokeEdge(g,q);}
+  g.strokeStyle=c;g.lineWidth=w;g.setLineDash(dash||[]);strokeEdge(g,q);g.setLineDash([]);});
+ if(t==='s'&&R.main&&R.main.found&&st.ns[S.t]===2){g.strokeStyle=col.cA;g.lineWidth=6;g.lineCap='round';for(const ei of R.main.pedges)strokeEdge(g,EG[ei]);g.lineCap='butt';}
+ if(t==='h'){g.strokeStyle=col.cA;g.lineWidth=5;g.lineCap='round';g.lineJoin='round';const P=fin&&R.main.found?R.main.found:st.path;g.beginPath();P.forEach((v,i)=>{const x=V.X(G.x[v]),y=V.Y(G.y[v]);i?g.lineTo(x,y):g.moveTo(x,y);});if(fin&&R.main.found&&S.cyc)g.lineTo(V.X(G.x[P[0]]),V.Y(G.y[P[0]]));g.stroke();g.lineCap='butt';}
+ // ağırlık etiketleri
+ const small=W<520,r=G.ll?(small?5:7):Math.max(11,Math.min(17,Math.min(W,H)/(2*Math.sqrt(G.n)+10)));
+ if(S.showW&&!G.multi&&G.E.every(e=>e[2]===1)===false){g.font=(small?'10px':'11px')+' Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';G.E.forEach((e,i)=>{const q=EG[i],s=fw(e[2]),w=g.measureText(s).width+6;if(Math.hypot(q.x2-q.x1,q.y2-q.y1)<w+2*r+8)return;g.fillStyle=rgbA(col.bg,0.85);g.fillRect(q.mx-w/2,q.my-7,w,14);g.fillStyle=col.mute;g.fillText(s,q.mx,q.my);});}
+ if(t==='e'){g.font='600 11px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';G.E.forEach((e,i)=>{const n=fin&&R.pos?R.pos[i]:st.eo[i];if(n<=0||st.es[i]===0)return;const q=EG[i];g.fillStyle=st.es[i]===2?col.cC:col.cA;g.beginPath();g.arc(q.mx,q.my,9,0,2*Math.PI);g.fill();g.fillStyle='#fff';g.fillText(n,q.mx,q.my+0.5);});}
+ // düğümler
+ const hamIdx=new Map();if(t==='h'){(fin&&R.main.found?R.main.found:st.path).forEach((v,i)=>hamIdx.set(v,i+1));}
+ for(let v=0;v<G.n;v++){const x=V.X(G.x[v]),y=V.Y(G.y[v]);let fill=col.bg,stroke=col.ink,lw=1.5;
+  if(t==='s'){if(st.ns[v]===2)fill=rgbA(col.acc,0.25+0.45*(st.g[v]/Math.max(1,st.maxg)));if(st.ns[v]===1){stroke=col.cD;lw=3;}}
+  if(t==='m'&&st.inT[v])fill=rgbA(col.cC,0.35);
+  if(t==='h'&&hamIdx.has(v))fill=rgbA(col.cA,0.35);
+  if(S.sel&&S.sel.v===v){g.fillStyle=rgbA(col.acc,0.3);g.beginPath();g.arc(x,y,r+7,0,2*Math.PI);g.fill();}
+  g.fillStyle=fill;g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fill();g.strokeStyle=stroke;g.lineWidth=lw;g.stroke();
+  if(odd&&odd.has(v)){g.strokeStyle=col.red;g.lineWidth=3;g.beginPath();g.arc(x,y,r+4,0,2*Math.PI);g.stroke();}
+  if(v===st.cur&&!fin&&t!=='m'){g.strokeStyle=col.cA;g.lineWidth=3;g.beginPath();g.arc(x,y,r+4,0,2*Math.PI);g.stroke();}
+  const nm=G.ad?G.ad[v]:String(v+1),sp=nm.split(' · ');
+  if(!G.ll){g.fillStyle=col.ink;g.font='600 '+Math.round(r*0.95)+'px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(sp[0],x,y+0.5);
+   if(sp[1]){g.font='12px Inter,sans-serif';g.fillStyle=col.mute;const up=G.y[v]<40;g.textBaseline=up?'bottom':'top';g.fillText(sp[1],x,up?y-r-6:y+r+6);}}
+  else{const a=LAB[nm]||'e';g.font=(small?'500 10px':'500 12px')+' Inter,sans-serif';g.fillStyle=col.ink;const d=r+4;let lx=x,ly=y;
+   g.textAlign=a.includes('w')?'right':a.includes('e')?'left':'center';g.textBaseline=a.includes('n')?'bottom':a.includes('s')?'top':'middle';if(a.includes('w'))lx-=d;if(a.includes('e'))lx+=d;if(a.includes('n'))ly-=d;if(a.includes('s'))ly+=d;
+   const tw=g.measureText(nm).width;g.fillStyle=rgbA(col.bg,0.7);const bx=g.textAlign==='right'?lx-tw:g.textAlign==='left'?lx:lx-tw/2,by=g.textBaseline==='bottom'?ly-13:g.textBaseline==='top'?ly:ly-7;g.fillRect(bx-2,by,tw+4,14);g.fillStyle=col.ink;g.fillText(nm,lx,ly);}
+  // değer rozetleri
+  let badge=null;if(t==='s'&&S.showG&&st.g[v]<Infinity&&st.ns[v])badge=fw(st.g[v]);if(t==='e'&&R.info)badge='d='+R.info.d[v];if(t==='h'&&hamIdx.has(v))badge='#'+hamIdx.get(v);
+  if(badge&&!(G.ll&&t==='e')){g.font='600 10px Inter,sans-serif';const bw=g.measureText(badge).width+8;const bx=x+r+4,by=y-7;g.fillStyle=t==='e'&&odd&&odd.has(v)?col.red:t==='h'?col.cA:col.acc;g.fillRect(bx,by,bw,14);g.fillStyle=col.bg;g.textAlign='left';g.textBaseline='middle';g.fillText(badge,bx+4,by+7.5);}}
+ if(t!=='e'||true){if(S.s>=0&&S.s<G.n)ring(g,S.s,'B',col.cC,r);if(S.t>=0&&S.t<G.n&&t==='s')ring(g,S.t,'H',col.red,r);}}
+function ring(g,v,l,c,r){const x=VW.X(S.G.x[v]),y=VW.Y(S.G.y[v]);g.strokeStyle=c;g.lineWidth=3;g.beginPath();g.arc(x,y,r+2,0,2*Math.PI);g.stroke();g.fillStyle=c;g.beginPath();g.arc(x-r-2,y-r-2,7,0,2*Math.PI);g.fill();g.fillStyle='#fff';g.font='700 9px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(l,x-r-2,y-r-1.5);}
+// ---------- okumalar ----------
+function setR(i,l,v){$('l'+i).textContent=l;$('v'+i).textContent=v;}
+function readouts(){sync();const R=S.R,t=R.t,G=S.G,un=G.birim?' '+G.birim:'',fin=done(),N=R.ev.length;let s='';const nm=v=>v<0?'–':G.ad?G.ad[v].split(' · ')[0]:G.grid?'('+(v%GW)+', '+Math.floor(v/GW)+')':String(v+1);
+ if(S.s<0){['Yol','Genişletilen','Adım','Sınır','Yoldaki kenar','En kısa mı?'].forEach((l,i)=>setR(i+1,l,'–'));$('status').textContent='Önce “Başlangıç” aracıyla bir başlangıç düğümü seç.';return;}
+ if(t==='s'){const m=R.main,front=st.ns.reduce((a,x)=>a+(x===1),0),reached=st.ns[S.t]===2;
+  setR(1,'Yol uzunluğu',S.t<0?'hedef yok':reached?fw(m.cost)+un:fin?'ulaşılamaz':'aranıyor');setR(2,'Genişletilen düğüm',nf(st.pops));
+  setR(3,'Adım',nf(S.k)+' / '+nf(N));setR(4,'Sınırdaki düğüm',nf(front));setR(5,'Yoldaki kenar',reached?nf(m.pedges.length):'–');
+  const opt=R.runs.dij?R.runs.dij.cost:NaN;setR(6,'En kısa mı?',!reached?'–':Math.abs(m.cost-opt)<1e-9?'evet':'hayır (+%'+tr(100*(m.cost/opt-1),1)+')');
+  const e=st.last;if(S.k===0)s=algName(S.alg)+' hazır. Başlangıç ('+nm(S.s)+') sınıra konacak. “Başlat” ya da “Bir adım”.';
+  else if(reached)s='Hedefe ulaşıldı: '+fw(m.cost)+un+', '+nf(st.pops)+' düğüm genişletildi. '+(S.alg==='bfs'?'BFS en az kenarlı yolu bulur; ağırlıklara bakmaz.':S.alg==='greedy'?'Açgözlü arama yalnızca hedefe yakınlığa bakar; yol en kısa olmayabilir.':S.alg==='dij'?'Dijkstra, hedeften daha yakın tüm düğümleri açtıktan sonra hedefe vardı.':'A* tahmini kullanarak hedefin tersine kalan düğümlerin çoğunu hiç açmadı.');
+  else if(fin)s='Arama bitti: hedefe giden yol yok.';
+  else if(e&&e[0]==='pop')s=nm(e[1])+' genişletildi (g = '+fw(e[2])+un+'). '+(S.alg==='bfs'?'Kuyruğun başındaki düğüm alınır.':S.alg==='dij'?'Sınırdaki en küçük g, artık kesin.':S.alg==='greedy'?'Hedefe tahminen en yakın sınır düğümü seçildi.':'Sınırdaki en küçük f = g + w·h seçildi.');
+  else if(e)s=nm(e[1])+' sınıra eklendi ya da kısaldı: g = '+fw(e[3])+un+', '+nm(e[2])+' üzerinden.';}
+ else if(t==='m'){const tot=G.E.reduce((a,e)=>a+e[2],0),fin2=fin;setR(1,'Ağaç ağırlığı',fw(st.W)+un);setR(2,'Seçilen kenar',nf(st.cnt)+' / '+nf(Math.max(0,G.n-1)));
+  setR(3,'Adım',nf(S.k)+' / '+nf(N));setR(4,'Reddedilen (döngü)',nf(st.rej));setR(5,'Tüm kenarlar',fw(tot)+un);setR(6,'Prim / Kruskal',fw(R.p.W)+' / '+fw(R.k.W));
+  const e=st.last,en=i=>nm(G.E[i][0])+'–'+nm(G.E[i][1])+' ('+fw(G.E[i][2])+')';
+  if(S.k===0)s=(S.alg==='prim'?'Prim: '+nm(S.s)+' düğümünden tek bir ağaç büyütülecek; her adımda ağaçtan dışarı çıkan en hafif kenar eklenir.':'Kruskal: kenarlar hafiften ağıra sıralandı; döngü yaratmayan her kenar eklenecek (birleşim–bul).');
+  else if(fin2)s='Bitti: '+nf(st.cnt)+' kenarlı '+(st.cnt<G.n-1?'orman (graf bağlı değil)':'kapsayan ağaç')+', toplam '+fw(st.W)+un+'. Prim ve Kruskal aynı toplamı verir.';
+  else if(e[0]==='add')s=en(e[1])+' eklendi: '+(S.alg==='prim'?'ağaçtan çıkan en hafif kenar.':'iki ayrı parçayı birleştiriyor.');
+  else if(e[0]==='rej')s=en(e[1])+' atlandı: iki ucu zaten aynı ağaçta, eklenirse döngü olur.';
+  else if(e[0]==='cons')s=en(e[1])+' inceleniyor.';else s='Yeni bir parça '+nm(e[1])+' düğümünden başlıyor.';}
+ else if(t==='e'){const I=R.info;setR(1,'Tek dereceli düğüm',I?nf(I.odd.length):'–');setR(2,'Geçilen kenar',nf(R.main?st.go:0)+' / '+nf(G.E.length));
+  setR(3,'Adım',nf(S.k)+' / '+nf(N));setR(4,'Sonuç',!I?'–':{devre:'Euler devresi',yol:'Euler yolu',yok:'yok',kopuk:'yok (kopuk)',bos:'kenar yok'}[I.type]);setR(5,'Yığın derinliği',nf(st.depth));setR(6,'Devreye yazılan',nf(st.circ));
+  if(!I)s='';else if(I.type==='yok')s='Euler yolu yok: '+nf(I.odd.length)+' düğümün derecesi tek ('+I.odd.map(nm).join(', ')+'). Ortadan geçilen her düğüme girip çıkmak iki kenar ister; tek dereceli yalnızca başlangıç ve bitiş olabilir.';
+  else if(I.type==='kopuk')s='Kenarlar birbirine bağlı değil; tek bir yürüyüşle hepsinden geçilemez.';else if(I.type==='bos')s='Grafta kenar yok.';
+  else if(S.k===0)s=(I.type==='devre'?'Bütün dereceler çift: başladığı yerde biten bir Euler devresi var.':'Tam iki tek dereceli düğüm var: yol birinde ('+nm(R.s0)+') başlar, diğerinde biter.')+' Hierholzer yürümeye başlıyor.';
+  else if(fin)s='Bitti: her kenardan tam bir kez geçen '+(I.type==='devre'?'devre':'yol')+' bulundu. Numaralar geçiş sırası.';
+  else if(st.last[0]==='go')s='Kullanılmamış kenarla '+nm(st.last[3])+' düğümüne yürüdü (turuncu).';else s=nm(st.last[1])+' düğümünde çıkmaz: geri dönülüyor, kenar son devreye yazıldı (yeşil). Kalan kenarlar alt döngü olarak eklenecek.';}
+ else{const m=R.main;setR(1,'Özyinelemeli çağrı',nf(fin?m.calls:st.calls));setR(2,'Yoldaki düğüm',nf(fin&&m.found?G.n:st.path.length)+' / '+nf(G.n));
+  setR(3,'Adım',nf(S.k)+' / '+nf(N)+(m.evCut?'+':''));setR(4,'Geri dönüş',nf(fin?m.back:st.back));setR(5,'Sonuç',fin?(m.found?(S.cyc?'döngü var':'yol var'):m.cut?'sınır aşıldı':'yok'):'aranıyor');setR(6,'En derin',nf(m.depthMax));
+  if(S.k===0)s='Geri izleme: '+nm(S.s)+' düğümünden başla, ziyaret edilmemiş bir komşuya git; çıkmaza girince son adımı geri al ve sıradaki komşuyu dene.';
+  else if(fin)s=m.found?'Hamilton '+(S.cyc?'döngüsü':'yolu')+' bulundu: '+nf(m.calls)+' çağrı, '+nf(m.back)+' geri dönüş.':m.cut?'500.000 çağrı sınırı aşıldı; sonuç belirsiz. Düğüm sayısı arttıkça arama patlar.':'Hamilton '+(S.cyc?'döngüsü':'yolu')+' yok: '+nf(m.calls)+' çağrıda bütün olasılıklar denendi.';
+  else if(m.evCut&&S.k>=N)s='Gösterim için kaydedilen adımlar bitti; arama arka planda tamamlandı.';
+  else s=(st.last[0]==='in'?nm(st.last[1])+' yola eklendi':'Çıkmaz: '+nm(st.last[1])+' geri alındı')+' (yol '+st.path.length+' düğüm).';}
+ $('status').textContent=s;}
+// ---------- grafikler ----------
+function drawRace(){const[g,W,H]=fitc($('cR')),R=S.R;g.font='12px Inter,sans-serif';
+ if(!R.runs||S.t<0){g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='middle';g.fillText('Başlangıç ve hedef seçilince dolar.',W/2,H/2);return;}
+ const algs=searchAlgs(),runs=algs.map(a=>R.runs[a]),mx=Math.max(...runs.map(r=>r.exp)),opt=R.runs.dij.cost,C=RCOL();const cur=R.t==='s'?st.pops:Infinity;
+ const l=Math.min(100,W*0.26),rr=W-6,top=24,rh=Math.min(46,(H-top-6)/algs.length);const nm=v=>S.G.ad?S.G.ad[v].split(' · ')[0]:'';
+ g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='top';g.font='11px Inter,sans-serif';g.fillText(S.G.ad?nm(S.s)+' → '+nm(S.t):'B → H',0,4);
+ algs.forEach((a,i)=>{const r=runs[i],y=top+i*rh,bw=rr-l,p=Math.min(r.exp,cur),x1=l+bw*r.exp/mx,x2=l+bw*p/mx;const me=a===S.alg;
+  g.font=(me?'600 ':'')+'12px Inter,sans-serif';g.fillStyle=me?col.ink:col.mute;g.textAlign='right';g.textBaseline='middle';g.fillText(algName(a),l-8,y+rh*0.33);
+  g.fillStyle=rgbA(C[a],0.16);g.fillRect(l,y+rh*0.12,x1-l,rh*0.42);g.fillStyle=C[a];g.fillRect(l,y+rh*0.12,Math.max(1,x2-l),rh*0.42);
+  const okk=r.found&&Math.abs(r.cost-opt)<1e-9;const fin=p>=r.exp;const lab=fin?nf(r.exp)+' düğüm'+(r.found?' · '+fw(r.cost)+(S.G.birim?' '+S.G.birim:'')+(okk?' ✓':' (+%'+tr(100*(r.cost/opt-1),0)+')'):' · yol yok'):nf(p)+' …';
+  g.font=(fin?'600 ':'')+'11px Inter,sans-serif';g.textAlign='left';g.textBaseline='middle';const lw=g.measureText(lab).width;let lx=x2+5;if(lx+lw>rr){lx=x2-lw-5;g.fillStyle='#fff';}else g.fillStyle=fin?col.ink:col.mute;g.fillText(lab,lx,y+rh*0.12+rh*0.21);});
+ g.font='10px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='top';g.fillText('✓ = en kısa yol',rr,4);}
+function drawLine(){const[g,W,H]=fitc($('cL')),R=S.R,t=R.t,l=44,r=W-12,tp=22,b=H-24;let title='';
+ const plot=(series,xmax,ymax,xl,yl,cursor,hl,legL)=>{const X=v=>l+(r-l)*v/xmax,Y=v=>b-(b-tp)*v/ymax;const ys=nice(ymax/4),xs=nice(xmax/5);const yt=[],xt=[];for(let v=0;v<=ymax+1e-9;v+=ys)yt.push([Y(v),fw(v)]);for(let v=0;v<=xmax+1e-9;v+=xs)xt.push([X(v),nf(v)]);axes(g,l,r,tp,b,xt,yt,xl,yl);
+  if(hl!=null){g.strokeStyle=col.mute;g.setLineDash([4,4]);g.beginPath();g.moveTo(l,Y(hl));g.lineTo(r,Y(hl));g.stroke();g.setLineDash([]);}
+  for(const s of series){g.strokeStyle=s.c;g.lineWidth=s.w||2;g.beginPath();s.d.forEach(([x,y],i)=>i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.stroke();}
+  let ly=tp+2;g.font='11px Inter,sans-serif';g.textAlign=legL?'left':'right';g.textBaseline='top';for(const s of series){if(!s.n)continue;g.fillStyle=s.c;g.fillText(s.n,legL?l+8:r-2,ly);ly+=14;}
+  if(cursor!=null){g.strokeStyle=col.ink;g.lineWidth=1.2;g.beginPath();g.moveTo(X(cursor),tp);g.lineTo(X(cursor),b);g.stroke();}};
+ if(S.s<0){title='–';}
+ else if(t==='s'&&R.runs&&S.t>=0){title='Sınırın (öncelik kuyruğunun) büyüklüğü: algoritmanın bellekte tuttuğu düğümler';const C=RCOL(),algs=searchAlgs();let xm=1,ym=1;const se=algs.map(a=>{const fr=R.runs[a].fr;xm=Math.max(xm,fr.length);ym=Math.max(ym,...fr);return{c:C[a],w:a===S.alg?2.6:1.4,n:algName(a),d:fr.map((v,i)=>[i+1,v])};});
+  plot(se,xm,ym*1.1,'genişletilen düğüm →','↑ sınırdaki düğüm',st.pops);}
+ else if(t==='m'){title='Kapsayan ağacın toplam ağırlığı: Prim ve Kruskal aynı yere varır';const mk2=(res,c,n)=>{const d=[[0,0]];let k=0;for(const e of res.ev)if(e[0]==='add')d.push([++k,e[2]]);return{c,n,d,w:(S.alg===(n==='Prim'?'prim':'kruskal'))?2.6:1.4};};
+  const a=mk2(R.p,col.acc,'Prim'),bq=mk2(R.k,col.cC,'Kruskal');plot([a,bq],Math.max(1,a.d.length-1,bq.d.length-1),Math.max(1,R.p.W,R.k.W)*1.08,'eklenen kenar →','↑ toplam ağırlık',st.cnt,R.k.W,true);}
+ else if(t==='e'&&R.main){title='Hierholzer yığınının derinliği: alt döngüler eklenirken iner ve çıkar';const d=[];let x=0;for(const e of R.ev)d.push([++x,e[0]==='go'?e[4]:e[3]]);plot([{c:col.cA,d,n:'yığın'}],Math.max(1,x),Math.max(2,...d.map(p=>p[1]))*1.1,'adım →','↑ yığındaki düğüm',S.k);}
+ else if(t==='h'&&R.main){title='Geri izleme: yolun uzunluğu her adımda (testere dişi = deneme ve geri alma)';const d=[[0,1]];let x=0;for(const e of R.ev)d.push([++x,e[2]]);plot([{c:col.cA,d,n:'yoldaki düğüm',w:1.3}],Math.max(1,x),S.G.n*1.1,'adım →','↑ yoldaki düğüm',S.k,S.G.n);}
+ else{title='Euler yolu yok: dereceler';const I=R.info;if(I){const d=Array.from(I.d);const bw=(r-l)/Math.max(1,d.length);const ym=Math.max(1,...d);axes(g,l,r,tp,b,[],[[b,'0'],[b-(b-tp)*ym/ym/1.1,String(ym)]],'düğüm →','↑ derece');d.forEach((v,i)=>{g.fillStyle=v%2?col.red:col.cC;const h=(b-tp)*v/ym/1.1;g.fillRect(l+i*bw+bw*0.15,b-h,bw*0.7,h);});}}
+ $('lTitle').textContent=title;}
+let HX=null;
+function hamData(){if(HX)return;const K=[];for(let n=3;n<=10;n++){const r=hamilton(complete(n),adjOf(complete(n)),0,true,{all:true,max:1e8,evCap:0});K.push([n,r.calls]);}
+ const P=hamilton(petersen(),adjOf(petersen()),0,true,{all:true,evCap:0}),D=hamilton(dodeca(),adjOf(dodeca()),0,true,{all:true,evCap:0});HX={K,P:[10,P.calls],D:[20,D.calls]};}
+function drawHam(){hamData();const[g,W,H]=fitc($('cH')),l=40,r=W-10,t=32,b=H-24,x0=3,x1=20,y0=0,y1=18,X=v=>l+(r-l)*(v-x0)/(x1-x0),Y=v=>b-(b-t)*(Math.log10(Math.max(v,1))-y0)/(y1-y0);
+ const sup=['⁰','¹','²','³','⁴','⁵','⁶','⁷','⁸','⁹'],pw=k=>'10'+String(k).split('').map(c=>sup[+c]).join('');
+ const yt=[];for(let k=0;k<=18;k+=3)yt.push([Y(10**k),k===0?'1':pw(k)]);const xt=[];for(let n=4;n<=20;n+=2)xt.push([X(n),String(n)]);axes(g,l,r,t,b,xt,yt,'düğüm sayısı n →','↑ adım (log)');
+ // 1 saniye çizgisi
+ g.strokeStyle=rgbA(col.red,0.5);g.setLineDash([2,4]);g.beginPath();g.moveTo(l,Y(1e9));g.lineTo(r,Y(1e9));g.stroke();g.setLineDash([]);g.fillStyle=col.red;g.font='10px Inter,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.fillText('~10⁹ adım ≈ 1 saniye (kabaca)',l+4,Y(1e9)-2);
+ const fac=n=>{let f=1;for(let i=2;i<n;i++)f*=i;return f;};
+ const line=(f,c,dash,w)=>{g.strokeStyle=c;g.lineWidth=w||1.8;g.setLineDash(dash||[]);g.beginPath();for(let n=3;n<=20;n+=0.25){const y=Y(f(n));n>3?g.lineTo(X(n),y):g.moveTo(X(n),y);}g.stroke();g.setLineDash([]);};
+ {g.strokeStyle=rgbA(col.cA,0.6);g.lineWidth=1.8;g.setLineDash([5,4]);g.beginPath();for(let n=10;n<=20;n++){const y=Y(Math.E*fac(n));n>10?g.lineTo(X(n),y):g.moveTo(X(n),y);}g.stroke();g.setLineDash([]);}line(n=>n*n*2**n,col.cD,[2,3]);line(n=>n**3,col.cC,[2,3]);
+ g.fillStyle=col.cA;g.strokeStyle=col.cA;g.lineWidth=2;g.beginPath();HX.K.forEach(([n,c],i)=>i?g.lineTo(X(n),Y(c)):g.moveTo(X(n),Y(c)));g.stroke();for(const[n,c]of HX.K){g.beginPath();g.arc(X(n),Y(c),3,0,2*Math.PI);g.fill();}
+ const pt=(p,c,lab,al)=>{g.fillStyle=c;g.beginPath();g.arc(X(p[0]),Y(p[1]),5,0,2*Math.PI);g.fill();g.font='11px Inter,sans-serif';g.textAlign=al||'left';g.textBaseline='middle';g.fillText(lab,X(p[0])+(al==='right'?-8:8),Y(p[1]));};
+ pt(HX.P,col.acc,'Petersen (tüm arama)');pt(HX.D,col.acc,'Dodekahedron','right');
+ if(S.R.t==='h'&&S.R.main&&!S.G.grid&&S.G.n>=3&&S.G.n<=20){const q=[S.G.n,S.R.main.calls];g.fillStyle=col.red;g.beginPath();g.arc(X(q[0]),Y(q[1]),5,0,2*Math.PI);g.fill();g.font='600 11px Inter,sans-serif';g.textAlign=S.G.n>14?'right':'left';g.textBaseline='top';g.fillText('şimdiki graf: '+nf(q[1])+' çağrı',X(q[0])+(S.G.n>14?-6:6),Y(q[1])+8);}
+ g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';let ly=t+4;for(const[c,s]of[[col.cA,'Kₙ: tüm döngüleri say (ölçülen; kesikli e·(n−1)!)'],[col.cD,'Held–Karp n²·2ⁿ'],[col.cC,'n³ (polinom, karşılaştırma)']]){g.fillStyle=c;g.fillText(s,l+6,ly);ly+=14;}}
+// ---------- arayüz ----------
+function buildChips(){const grid=!!S.G.grid;$('algs').innerHTML=Object.keys(ALG).filter(a=>grid?!ALG[a].gr:!ALG[a].grid).map(a=>`<button data-a="${a}">${algName(a)}</button>`).join('');
+ $('tools').innerHTML=TOOLS[grid?'r':'g'].map(([k,n])=>`<button data-t="${k}">${n}</button>`).join('');}
+$('pre').innerHTML=Object.entries(PRE).map(([k,p])=>`<button data-k="${k}">${p.n}</button>`).join('');
+const HINT={move:'Düğümleri sürükle. Bir kenara ya da düğüme tıklayıp seç; ağırlığını yan panelden değiştir, Delete ile sil.',add:'Boş yere tıkla: yeni düğüm. Bir düğümden ötekine sürükle: yeni kenar (ağırlık = uzunluk; bütün ağırlıklar 1 ise 1).',del:'Silmek için bir düğüme ya da kenara tıkla.',s:'Başlangıç yapmak için bir düğüme tıkla.',t:'Hedef yapmak için bir düğüme tıkla.',wall:'Fareyle ya da parmakla sürükleyerek duvar çiz. Sonuç anında güncellenir.',mud:'Çamur boya: çamurlu hücreye girmek 5 kat pahalı. BFS çamuru fark etmez.',erase:'Duvar ve çamuru silmek için sürükle.'};
+function ui(){const grid=!!S.G.grid,tt=ALG[S.alg].t;buildChips();for(const b of $('algs').children)b.setAttribute('aria-pressed',b.dataset.a===S.alg);for(const b of $('tools').children)b.setAttribute('aria-pressed',b.dataset.t===S.tool);for(const b of $('pre').children)b.setAttribute('aria-pressed',b.dataset.k===S.pre);
+ $('hint').textContent=(grid&&(S.tool==='s'||S.tool==='t')?(S.tool==='s'?'Başlangıç':'Hedef')+' için bir hücreye tıkla.':HINT[S.tool])+(grid?'':S.G.ll?' Türkiye’de yeni kenarın ağırlığı kuş uçuşu km’dir.':'');
+ $('sSp').value=S.sp;$('oSp').textContent=nf(10**S.sp)+' adım/sn';$('sW').value=S.wA;$('oW').textContent=tr(S.wA,1);$('wRow').hidden=!(S.alg==='astar'||S.alg==='astarE');
+ $('sN').value=S.nGeo;$('oN').textContent=S.nGeo;$('nRow').hidden=S.pre!=='geo';$('cycRow').hidden=tt!=='h';$('tG').parentElement.hidden=grid||tt!=='s';$('tW').parentElement.hidden=grid;$('newB').hidden=!PRE[S.pre]?.rnd;$('lenB').hidden=grid;
+ $('play').textContent=S.run?'Durdur':done()&&S.k>0?'Yeniden başlat':'Başlat';$('play').setAttribute('aria-pressed',S.run);$('stepB').disabled=done();$('endB').disabled=done();$('play').disabled=!S.R.ev.length;$('reset').disabled=!S.R.ev.length;
+ const L=grid?[['sq',col.wall,'duvar'],['sq',rgbA(col.mud,0.55),'çamur (×5)'],['sq',rgbA(col.acc,0.45),'genişletildi'],['sq',rgbA(col.cD,0.45),'sınırda'],['',col.cA,'yol'],['',col.cC,'B başlangıç'],['',col.red,'H hedef']]:
+  tt==='s'?[['',rgbA(col.acc,0.5),'genişletildi'],['',col.cD,'sınırda (halka)'],['',col.cA,'yol'],['',col.cC,'B başlangıç'],['',col.red,'H hedef']]:tt==='m'?[['',col.cC,'ağaçta'],['',col.cA,'inceleniyor'],['',col.red,'reddedildi (döngü)']]:tt==='e'?[['',col.red,'tek dereceli düğüm'],['',col.cA,'yürünen kenar'],['',col.cC,'devreye yazılan kenar']]:[['',col.cA,'şimdiki yol'],['',col.cC,'B başlangıç']];
+ $('leg').innerHTML=L.map(([c,b,n])=>`<span><i class="${c}" style="background:${b}"></i>${n}</span>`).join('');selBox();}
+function selBox(){const b=$('selBox'),G=S.G;if(!S.sel||G.grid){b.hidden=true;return;}b.hidden=false;const nm=v=>G.ad?G.ad[v].split(' · ')[0]:String(v+1);
+ if(S.sel.e!=null){const e=G.E[S.sel.e];if(!e){S.sel=null;b.hidden=true;return;}b.innerHTML=`<span>Seçili kenar: <b>${nm(e[0])} – ${nm(e[1])}</b></span><div class="bar"><input type="number" id="wIn" min="0" step="1" value="${e[2]}" aria-label="Kenar ağırlığı"><button id="delSel">Kenarı sil</button></div>`;
+  $('wIn').oninput=ev=>{const v=parseFloat(ev.target.value);if(isFinite(v)&&v>=0){G.E[S.sel.e][2]=v;recompute(false);}};}
+ else{const v=S.sel.v,d=S.A[v]?S.A[v].length:0;b.innerHTML=`<span>Seçili düğüm: <b>${nm(v)}</b> · derece ${d}</span><div class="bar"><button id="asS">Başlangıç yap</button><button id="asT">Hedef yap</button><button id="delSel">Düğümü sil</button></div>`;
+  $('asS').onclick=()=>{S.s=v;recompute(false);};$('asT').onclick=()=>{S.t=v;recompute(false);};}
+ $('delSel').onclick=delSel;}
+function delSel(){if(!S.sel)return;if(S.sel.e!=null)S.G.E.splice(S.sel.e,1);else delNode(S.sel.v);S.sel=null;recompute(false);}
+function delNode(v){const G=S.G;const keep=i=>i!==v;const map=i=>i<v?i:i-1;G.E=G.E.filter(e=>e[0]!==v&&e[1]!==v).map(e=>[map(e[0]),map(e[1]),e[2]]);
+ G.x=Float64Array.from(Array.from(G.x).filter((_,i)=>keep(i)));G.y=Float64Array.from(Array.from(G.y).filter((_,i)=>keep(i)));if(G.ad)G.ad=G.ad.filter((_,i)=>keep(i));if(G.ll)G.ll=G.ll.filter((_,i)=>keep(i));G.n--;
+ S.s=S.s===v?-1:S.s>v?S.s-1:S.s;S.t=S.t===v?-1:S.t>v?S.t-1:S.t;}
+function full(){sync();ui();readouts();drawMain();drawRace();drawLine();drawHam();}
+$('algs').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.alg=b.dataset.a;recompute(true);};
+$('tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.tool=b.dataset.t;ui();};
+$('pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;loadPreset(b.dataset.k);};
+$('sSp').oninput=e=>{S.sp=+e.target.value;ui();};$('sW').oninput=e=>{S.wA=+e.target.value;recompute(false);};
+$('sN').oninput=e=>{S.nGeo=+e.target.value;loadPreset('geo',true);};
+$('tW').onchange=e=>{S.showW=e.target.checked;drawMain();};$('tG').onchange=e=>{S.showG=e.target.checked;drawMain();};$('tC').onchange=e=>{S.cyc=e.target.checked;recompute(false);};
+$('newB').onclick=()=>{S.seed=(S.seed*48271+11)%2147483647;loadPreset(S.pre,true);};
+$('clrB').onclick=()=>{if(S.G.grid){S.gr.c.fill(0);setGrid();}else{S.G.E=[];if(S.pre!=='tr'){S.G.n=0;S.G.x=new Float64Array(0);S.G.y=new Float64Array(0);S.G.ad=null;S.G.ll=null;S.s=-1;S.t=-1;S.tool='add';}}S.pre=null;recompute(false);};
+$('lenB').onclick=()=>{const G=S.G;G.E.forEach(e=>e[2]=Math.max(1,Math.round(dist0(G,e[0],e[1]))));recompute(false);};
+$('play').onclick=()=>{if(!S.run&&done())S.k=0;S.run=!S.run;S.acc=0;ui();};
+$('stepB').onclick=()=>{S.run=false;S.k=Math.min(S.R.ev.length,S.k+1);full();};$('endB').onclick=()=>{S.run=false;S.k=S.R.ev.length;full();};$('reset').onclick=()=>{S.run=false;S.k=0;full();};
+// ---------- tuval etkileşimi ----------
+let drag=null;
+function pick(px,py){const G=S.G,V=VW;const r=G.ll?12:16;let bv=-1,bd=r;for(let v=0;v<G.n;v++){const d=Math.hypot(V.X(G.x[v])-px,V.Y(G.y[v])-py);if(d<bd){bd=d;bv=v;}}if(bv>=0)return{v:bv};
+ let be=-1,bde=9;EG.forEach((q,i)=>{for(let k=0;k<=16;k++){const t=k/16,x=(1-t)*(1-t)*q.x1+2*(1-t)*t*q.cx+t*t*q.x2,y=(1-t)*(1-t)*q.y1+2*(1-t)*t*q.cy+t*t*q.y2,d=Math.hypot(x-px,y-py);if(d<bde){bde=d;be=i;}}});return be>=0?{e:be}:null;}
+function paint(px,py){const V=VW,i=Math.round(V.ix(px)),j=Math.round(V.iy(py));if(i<0||j<0||i>=GW||j>=GH)return;const k=j*GW+i;
+ if(S.tool==='s'||S.tool==='t'){if(S.gr.c[k]===1)S.gr.c[k]=0;if(S.tool==='s')S.s=k;else S.t=k;setGrid();recompute(false);return;}
+ const val=S.tool==='wall'?1:S.tool==='mud'?2:0;if(k===S.s||k===S.t)return;if(S.gr.c[k]===val)return;S.gr.c[k]=val;setGrid();S.pre=null;recompute(false);}
+function pos(e){const r=$('cv').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];}
+const cv=$('cv');
+cv.addEventListener('pointerdown',e=>{const[px,py]=pos(e);cv.setPointerCapture(e.pointerId);S.run=false;
+ if(S.G.grid){drag={kind:'paint'};paint(px,py);return;}
+ const h=pick(px,py),G=S.G;
+ if(S.tool==='move'){if(h&&h.v!=null){drag={kind:'move',v:h.v,moved:false};S.sel={v:h.v};}else if(h&&h.e!=null)S.sel={e:h.e};else S.sel=null;full();}
+ else if(S.tool==='add'){if(h&&h.v!=null)drag={kind:'edge',u:h.v,px,py};else if(!h||h.e==null){const x=VW.ix(px),y=VW.iy(py);
+   G.x=Float64Array.from([...G.x,x]);G.y=Float64Array.from([...G.y,y]);if(G.ad)G.ad=[...G.ad,G.ll?'Yeni '+(G.n+1):String(G.n+1)];if(G.ll){const c=Math.cos(39*Math.PI/180),k=111.2;G.ll=[...G.ll,[39-y/k,34.5+x/(c*k)]];}G.n++;if(S.s<0)S.s=G.n-1;S.pre=null;recompute(false);}}
+ else if(S.tool==='del'){if(h){S.sel=h;delSel();}}
+ else if(S.tool==='s'||S.tool==='t'){if(h&&h.v!=null){if(S.tool==='s')S.s=h.v;else S.t=h.v;recompute(false);}}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const[px,py]=pos(e);
+ if(drag.kind==='paint'){paint(px,py);return;}
+ if(drag.kind==='move'){const G=S.G,r=cv.getBoundingClientRect();G.x[drag.v]=VW.ix(Math.min(r.width-12,Math.max(12,px)));G.y[drag.v]=VW.iy(Math.min(r.height-12,Math.max(12,py)));if(G.ll){const c=Math.cos(39*Math.PI/180),k=111.2;G.ll[drag.v]=[39-G.y[drag.v]/k,34.5+G.x[drag.v]/(c*k)];}drag.moved=true;drawMain();}
+ if(drag.kind==='edge'){drag.px=px;drag.py=py;drawMain();}});
+const up=e=>{if(!drag)return;const d=drag;drag=null;if(d.kind==='move'&&d.moved){S.pre=null;recompute(false);}
+ if(d.kind==='edge'){const[px,py]=pos(e),h=pick(px,py);if(h&&h.v!=null&&h.v!==d.u){const G=S.G,unit=G.E.length>0&&G.E.every(e=>e[2]===1);G.E.push([d.u,h.v,unit?1:Math.max(1,Math.round(dist0(G,d.u,h.v)))]);S.pre=null;recompute(false);}else drawMain();}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('keydown',e=>{if((e.key==='Delete'||e.key==='Backspace')&&S.sel){e.preventDefault();delSel();}});
+// ---------- dışa aktarım ----------
+function csv(){const G=S.G,R=S.R,nm=v=>G.ad?G.ad[v]:G.grid?(v%GW)+':'+Math.floor(v/GW):String(v+1);let o='# Bilim Lab 22 · Graf teorisi · hazir: '+(S.pre?PRE[S.pre].n:'kullanici')+' · algoritma: '+algName(S.alg)+' · adim '+S.k+'/'+R.ev.length+'\n';
+ if(G.grid){o+='# izgara '+GW+'x'+GH+' (0 bos, 1 duvar, 2 camur); baslangic '+nm(S.s)+', hedef '+nm(S.t)+'\n';for(let j=0;j<GH;j++)o+=Array.from(S.gr.c.slice(j*GW,j*GW+GW)).join('')+'\n';}
+ else{o+='kenar,u,v,agirlik,durum\n';G.E.forEach((e,i)=>{o+=i+','+nm(e[0])+','+nm(e[1])+','+e[2]+','+(st?st.es[i]:0)+'\n';});}
+ o+='adim,olay,a,b,c\n';R.ev.slice(0,S.k).forEach((e,i)=>{const a=e[0]==='push'||e[0]==='pop'||e[0]==='root'||e[0]==='in'||e[0]==='out'?nm(e[1]):e[1];o+=(i+1)+','+e[0]+','+a+','+(e[2]??'')+','+(e[3]??'')+'\n';});return o;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>save('graf-teorisi.csv',csv(),$('csvBtn'));$('pngBtn').onclick=()=>$('cv').toBlob(b=>b&&save('graf-teorisi.png',b,$('pngBtn')),'image/png');
+// ---------- Königsberg haritası ----------
+const BR=[{id:'a',u:0,v:1,x:.285,y:.30,o:1},{id:'b',u:0,v:1,x:.445,y:.30,o:1},{id:'c',u:0,v:2,x:.285,y:.72,o:1},{id:'d',u:0,v:2,x:.445,y:.72,o:1},{id:'e',u:0,v:3,x:.62,y:.5,o:0},{id:'f',u:1,v:3,x:.80,y:.27,o:1},{id:'g',u:2,v:3,x:.80,y:.745,o:1}];
+const LN=[['A','Kneiphof',.39,.51],['B','kuzey kıyı',.42,.11],['C','güney kıyı',.42,.91],['D','Lomse',.86,.51]];
+let K={now:false,at:-1,used:[]};
+const kBr=()=>K.now?BR.filter(b=>'acefg'.includes(b.id)):BR;
+function kDeg(){const d=[0,0,0,0];for(const b of kBr()){d[b.u]++;d[b.v]++;}return d;}
+function drawK(){const[g,W,H]=fitc($('cK'));const P=(u,v)=>[u*W,v*H];const rw=Math.max(14,Math.min(W,H*1.6)*0.05);
+ g.fillStyle=col.land;g.fillRect(0,0,W,H);g.strokeStyle=col.water;g.lineCap='round';g.lineJoin='round';g.lineWidth=rw;
+ const path=pts=>{g.beginPath();g.moveTo(...P(pts[0][0],pts[0][1]));for(let i=1;i<pts.length;i++){const p=pts[i];if(p.length===4)g.quadraticCurveTo(...P(p[0],p[1]),...P(p[2],p[3]));else g.lineTo(...P(p[0],p[1]));}g.stroke();};
+ path([[-0.05,.52],[.17,.52]]);path([[.17,.52],[.19,.30,.30,.30],[.50,.30],[.60,.32,.62,.5]]);path([[.17,.52],[.19,.72,.30,.72],[.50,.72],[.60,.70,.62,.5]]);
+ path([[.62,.5],[.66,.27,.78,.27],[1.05,.25]]);path([[.62,.5],[.66,.745,.78,.745],[1.05,.77]]);
+ g.fillStyle=col.water;g.beginPath();g.ellipse(.62*W,.5*H,.045*W,rw*1.4,0,0,2*Math.PI);g.fill();
+ g.fillStyle=col.mute;g.font='italic 12px Literata,serif';g.textAlign='left';g.textBaseline='middle';g.fillText('Pregel',.03*W,.52*H-rw*0.95);
+ // köprüler
+ const d=kDeg(),av=K.at>=0?kBr().filter(b=>!K.used.includes(b.id)&&(b.u===K.at||b.v===K.at)).map(b=>b.id):[];
+ for(const b of BR){const on=kBr().includes(b);const[x,y]=P(b.x,b.y);const L=rw*1.9,T=Math.max(9,rw*0.55);g.save();g.translate(x,y);if(b.o)g.rotate(Math.PI/2);
+  if(!on){g.strokeStyle=rgbA(col.mute,0.5);g.setLineDash([3,3]);g.lineWidth=1.2;g.strokeRect(-L/2,-T/2,L,T);g.setLineDash([]);g.restore();continue;}
+  const used=K.used.indexOf(b.id);g.fillStyle=used>=0?col.cA:col.wood;g.fillRect(-L/2,-T/2,L,T);if(av.includes(b.id)){g.strokeStyle=col.acc;g.lineWidth=3;g.strokeRect(-L/2-3,-T/2-3,L+6,T+6);}g.restore();
+  g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';const lx=x+(b.o?T+9:0),ly=y+(b.o?0:-T-8);g.fillStyle=col.ink;g.fillText(used>=0?b.id+' '+(used+1):b.id,lx+(used>=0&&b.o?6:0),ly);}
+ // kara parçaları
+ LN.forEach(([L,n,u,v],i)=>{const[x,y]=P(u,v),odd=d[i]%2;g.fillStyle=i===K.at?col.cA:col.bg;g.strokeStyle=odd?col.red:col.cC;g.lineWidth=3;g.beginPath();g.arc(x,y,16,0,2*Math.PI);g.fill();g.stroke();
+  g.fillStyle=i===K.at?'#fff':col.ink;g.font='700 14px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(L,x,y+0.5);
+  const s2=d[i]+' köprü'+(odd?' (tek)':' (çift)');g.font='600 12px Inter,sans-serif';const tw=Math.max(g.measureText(s2).width,g.measureText(n).width);if(W<520){const y1=i===2?y-27:y+27,s3=d[i]+' köprü';g.font='600 11px Inter,sans-serif';const w3=g.measureText(s3).width+8;g.fillStyle=rgbA(col.land,0.9);g.fillRect(x-w3/2,y1-8,w3,16);g.textAlign='center';g.fillStyle=odd?col.red:col.cC;g.fillText(s3,x,y1);return;}
+  const left=x+22+tw>W-4;const tx=left?x-22:x+22;g.textAlign=left?'right':'left';
+  g.font='12px Inter,sans-serif';g.fillStyle=col.ink;g.fillText(n,tx,y-7);g.fillStyle=odd?col.red:col.cC;g.font='600 12px Inter,sans-serif';g.fillText(s2,tx,y+8);});
+ kRead(av);}
+function kRead(av){const n=kBr().length,d=kDeg(),odd=d.filter(x=>x%2).length;$('k1').textContent=K.used.length+' / '+n;$('k2').textContent=odd;
+ let s;if(K.at<0)s='Başlamak için haritada bir kara parçasına (A, B, C, D) tıkla.';else if(K.used.length===n)s='Bütün köprülerden birer kez geçtin! Bugünkü düzende tek dereceli yalnızca iki ada (A ve D) var: yürüyüş birinde başlayıp diğerinde bitmek zorunda.';
+ else if(!av.length)s='Sıkıştın: '+'ABCD'[K.at]+' kara parçasından çıkan kullanılmamış köprü kalmadı, '+(n-K.used.length)+' köprü geçilmedi. '+(odd>2?'Hangi sırayı denersen dene sonuç aynı: dört kara parçasının köprü sayısı tek; tek dereceli yer en fazla iki olabilir (başlangıç ve bitiş).':'Başka bir sıra dene: tek dereceli bir adadan başla.');
+ else s='Şimdi '+'ABCD'[K.at]+' üzerindesin. Geçebileceğin köprüler çerçeveli: '+av.join(', ')+'.';$('kst').textContent=s;
+ $('kbr').innerHTML=kBr().map(b=>`<button data-b="${b.id}" ${(K.at<0||av.includes(b.id))?'':'disabled'}>${b.id}: ${'ABCD'[b.u]}–${'ABCD'[b.v]}</button>`).join('');$('kAlt').setAttribute('aria-pressed',K.now);}
+function kCross(id){const b=kBr().find(q=>q.id===id);if(!b||K.used.includes(id))return;if(K.at<0)K.at=b.u;if(b.u!==K.at&&b.v!==K.at)return;K.used.push(id);K.at=b.u===K.at?b.v:b.u;drawK();}
+$('cK').addEventListener('pointerdown',e=>{const r=$('cK').getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height,W=r.width,H=r.height;
+ let bb=null,bd=1e9;for(const b of kBr()){const dd=Math.hypot((b.x-u)*W,(b.y-v)*H);if(dd<bd){bd=dd;bb=b;}}if(bb&&bd<26&&K.at>=0){kCross(bb.id);return;}
+ let li=0,ld=1e9;LN.forEach(([,,x,y],i)=>{const dd=Math.hypot((x-u)*W,(y-v)*H);if(dd<ld){ld=dd;li=i;}});const land=Math.hypot((.39-u)*W*0.9,(.51-v)*H*1.3)<.17*W?0:u>.66&&v>.3&&v<.72?3:v<.5?1:2;
+ if(K.at<0||K.used.length===0){K.at=ld<40?li:land;K.used=[];drawK();}});
+$('kbr').onclick=e=>{const b=e.target.closest('button');if(b)kCross(b.dataset.b);};
+$('kAlt').onclick=()=>{K.now=!K.now;K.at=-1;K.used=[];drawK();};$('kRes').onclick=()=>{K.at=-1;K.used=[];drawK();};
+$('kGraf').onclick=()=>{loadPreset(K.now?'kbugun':'k1736');document.querySelector('.lab').scrollIntoView({behavior:red.matches?'auto':'smooth'});};
+// ---------- doğrulama ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';};
+// ---------- döngü ----------
+let vis=true,last=0,fr=0;new IntersectionObserver(es=>{for(const e of es)vis=e.isIntersecting;}).observe($('main'));
+function loop(ts){const dt=Math.min(0.1,last?(ts-last)/1000:0);last=ts;
+ if(vis&&S.run){S.acc+=dt*10**S.sp;const n=Math.floor(S.acc);if(n>0){S.acc-=n;S.k=Math.min(S.R.ev.length,S.k+n);if(done())S.run=false;fr++;readouts();drawMain();drawRace();if(fr%3===0||done())drawLine();if(done()){ui();drawHam();}}}
+ requestAnimationFrame(loop);}
+function redrawAll(){colors();full();drawK();}
+addEventListener('resize',sizeMain);
+const ro=new ResizeObserver(()=>{if(S.R){drawMain();drawRace();drawLine();drawHam();drawK();}});for(const id of['main','fR','fL','fH','fK'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){colors();const s0=d&&d.S;if(s0){Object.assign(S,{pre:s0.pre||'tr',alg:s0.alg,sp:s0.sp,wA:s0.wA,nGeo:s0.nGeo,seed:s0.seed,showW:s0.showW,showG:s0.showG,cyc:s0.cyc});}
+ $('tW').checked=S.showW;$('tG').checked=S.showG;$('tC').checked=S.cyc;loadPreset(S.pre||'tr',!!s0);if(!s0){S.k=Math.round(S.R.ev.length*0.55);}full();drawK();requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S:{pre:S.pre,alg:S.alg,sp:S.sp,wA:S.wA,nGeo:S.nGeo,seed:S.seed,showW:S.showW,showG:S.showG,cyc:S.cyc}}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

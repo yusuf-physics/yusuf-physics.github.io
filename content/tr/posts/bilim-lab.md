@@ -54,6 +54,7 @@ category: "Uygulama"
 | 19 | Fizik | [Kara delik ışın izleme](/posts/bilim-lab-19-kara-delik/) |
 | 20 | İklim | [Sera etkisi ve enerji dengesi](/posts/bilim-lab-20-sera-etkisi/) |
 | 21 | Kimya | [Gaz yasaları ve moleküler dinamik](/posts/bilim-lab-21-gaz-yasalari/) |
+| 22 | Matematik | [Graf teorisi](/posts/bilim-lab-22-graf-teorisi/) |
 
 ### Bilim Lab'den önce
 

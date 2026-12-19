@@ -54,6 +54,7 @@ category: "App"
 | 19 | Physics | [Black hole ray tracing](/en/posts/bilim-lab-19-kara-delik/) |
 | 20 | Climate | [Greenhouse effect and energy balance](/en/posts/bilim-lab-20-sera-etkisi/) |
 | 21 | Chemistry | [Gas laws and molecular dynamics](/en/posts/bilim-lab-21-gaz-yasalari/) |
+| 22 | Mathematics | [Graph theory](/en/posts/bilim-lab-22-graf-teorisi/) |
 
 ### Before Bilim Lab
 
