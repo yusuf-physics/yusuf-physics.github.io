@@ -74,3 +74,12 @@ prompt'taki "listedeki her şey yapıldıysa görevi kapat" adımı ancak 123 de
 121. Matematik · Karmaşık fonksiyonlar laboratuvarı — renk tekerleğiyle fonksiyon boyama (domain coloring), konform dönüşümlerde ızgaranın bükülmesi, kutuplar ve sıfırlar, Riemann zeta fonksiyonunun sıfırları (18 Aralık 2026'da onaylandı)
 122. Fizyoloji · Kış uykusu ve enerji bütçesi — ayı, kirpi ve yarasa için kış boyunca yağ deposunun harcanması (enerji modeli), vücut sıcaklığının düşmesi, ara sıra uyanmanın maliyeti, ılık kışların etkisi (18 Aralık 2026'da onaylandı)
 123. Matematik · Matematiğin zaman haritası — Babil tabletlerinden Gödel'e etkileşimli zaman çizelgesi (Kozmos benzeri), her durakta küçük oynanabilir gösterim (Arşimet'in π'yi çokgenlerle sıkıştırması gibi); Matematik Tarihi kitabıyla bağlantılı (18 Aralık 2026'da onaylandı)
+
+## Kullanım sınırı (19 Aralık 2026'da eklendi)
+
+18/19 Aralık gecesi altı ajan aynı anda çalışırken hesabın 5 saatlik kullanım sınırı doldu ve hepsi yarıda durdu; sınır sıfırlandığında
+kimse onları sürdürmediği için simülasyonlar sabaha bitmedi. Bundan sonra:
+- Aynı anda en fazla **3** ajan çalıştır (biri bitince sıradakini başlat).
+- Bir ajan "usage limit / rate limit" hatasıyla durursa hata mesajındaki sıfırlanma saatini oku ve `send_later` ile o saatten
+  birkaç dakika sonrasına kendine bir hatırlatma kur; hatırlatma gelince duran ajanları `SendMessage` ile kaldıkları yerden sürdür
+  (yeni ajan başlatma; yaptıkları kayıtlı). Sabah raporunda durmayı ve gecikmeyi açıkça yaz.
