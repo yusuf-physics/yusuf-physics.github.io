@@ -58,6 +58,7 @@ category: "Uygulama"
 | 23 | Jeoloji | [Dağ oluşumu](/posts/bilim-lab-23-dag-olusumu/) |
 | 24 | Biyoloji | [DNA'dan proteine](/posts/bilim-lab-24-dnadan-proteine/) |
 | 25 | Fizik | [Yıldız evrimi ve HR diyagramı](/posts/bilim-lab-25-yildiz-evrimi/) |
+| 26 | Oşinografi | [Okyanus akıntıları ve gelgitler](/posts/bilim-lab-26-okyanus-akintilari/) |
 
 ### Bilim Lab'den önce
 

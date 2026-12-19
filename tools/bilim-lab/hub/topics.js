@@ -24,7 +24,7 @@ const T=[
 [23, "Jeoloji", "Dağ oluşumu", "https://claude.ai/artifact/Tn5wwSQm4cg2SAphqLayuz"],
 [24, "Biyoloji", "DNA'dan proteine", "https://claude.ai/artifact/BG6maN2V9KMxrx3xvAvagZ"],
 [25, "Fizik", "Yıldız evrimi ve HR diyagramı", "https://claude.ai/artifact/SWsv3Hupe2XkGBF6pQMx1j"],
-[26, "Oşinografi", "Okyanus akıntıları ve gelgitler", null],
+[26, "Oşinografi", "Okyanus akıntıları ve gelgitler", "https://claude.ai/artifact/17ZLF8AHSdi9Gs7hX2Emcb"],
 [27, "Kimya", "Elektrokimya", null],
 [28, "Matematik", "Diferansiyel denklemler ve faz uzayı", null],
 [29, "Jeoloji", "Buzul çağları", null],

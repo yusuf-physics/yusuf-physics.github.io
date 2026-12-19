@@ -58,6 +58,7 @@ category: "App"
 | 23 | Geology | [Mountain building](/en/posts/bilim-lab-23-dag-olusumu/) |
 | 24 | Biology | [From DNA to protein](/en/posts/bilim-lab-24-dnadan-proteine/) |
 | 25 | Physics | [Stellar evolution and the HR diagram](/en/posts/bilim-lab-25-yildiz-evrimi/) |
+| 26 | Oceanography | [Ocean currents and tides](/en/posts/bilim-lab-26-okyanus-akintilari/) |
 
 ### Before Bilim Lab
 

@@ -24,6 +24,7 @@ const D={
 ,23:{tarih:'19 Aralık 2026',baslik:'Dağlar neden kök salar?',ozet:'Kıta çarpışmasında kalınlaşan kabuk, kıvrımlar, bindirme fayları ve dağın altındaki kök; Himalaya, Alpler, Doğu Anadolu ve And senaryoları, Airy–Pratt izostazisi, esnek levha, aşınma ve Bouguer anomalisi. Himalaya senaryosunda kabuk 69,5 km (Tibet ≈ 70 km).'}
 ,24:{tarih:'19 Aralık 2026',baslik:'DNA’dan proteine: tek harf neyi değiştirir?',ozet:'Replikasyon çatalı, RNA polimeraz ve ribozom gerçek hızlarıyla; gerçek genlerde (HBB, insülin, CFTR, GFP) baz değiştirip orak hücre, β-talasemi ve ΔF508’i gör. Genetik kod istatistiği: 549 tek baz değişiminin 134’ü sessiz (%24,4).'}
 ,25:{tarih:'19 Aralık 2026',baslik:'Bir yıldızın bütün hayatı tek çizgide',ozet:'0,1–40 Güneş kütleli yıldızları MESA/MIST modelleriyle HR diyagramında doğumdan beyaz cüce, nötron yıldızı ya da kara deliğe kadar izle; iç yapı, merkez yoğunluk–sıcaklık düzlemi, yıldız kümeleri ve gizemli kümenin yaşını tahmin etme oyunu. Güneş modeli 4,57 milyar yaşında 5848 K, ana kol ömrü 9,9 milyar yıl.'}
+,26:{tarih:'19 Aralık 2026',baslik:'Okyanus akıntıları ve gelgitler',ozet:'Gerçek limanlar için gelgit tahmini ve Fundy rezonansı, Stommel’in rüzgârlı havzası ve batı sınır akıntısı, termohalin dolaşımın devrilme eşiği, El Niño salınıcısı ve gerçek ONI verisi.'}
 };
 const PREV=[
 ["Atom ve Molekül Orbital Simülatörü","Kuantum · orbitaller","https://claude.ai/artifact/8PhqyS1AKUjDywBJsjnPmE"],

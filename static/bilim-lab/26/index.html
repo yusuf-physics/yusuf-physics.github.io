@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>if(!window.claude)window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.csv')?'text/csv':'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}}:null};</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 26 · Oşinografi · Okyanus akıntıları ve gelgitler</title>
+<meta name="claude:search" content="Etkileşimli okyanus akıntıları ve gelgitler laboratuvarı: Ay ve Güneş'in gelgit kuvveti alanı, iki gelgit şişkinliği, kuvvetli ve ölü gelgit, M2 S2 N2 K1 O1 harmonik bileşenleri, gerçek limanlar (Fundy Körfezi, Boston, Antalya, Venedik), körfez rezonansı; Stommel 1948 rüzgârla sürülen okyanus havzası, β etkisi, batı sınır akıntısı, Gulf Stream, Ekman taşınımı; Stommel 1961 iki kutulu termohalin modeli, AMOC devrilme noktası ve histerezis; Jin 1997 yeniden dolma salınıcısıyla El Niño ve La Niña, NOAA ONI verisi, termoklin eğimi; İstanbul Boğazı'nın iki katmanlı akışı.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a quiet oceanography bench with four instruments
+   IDEA the ocean is moved by four engines: the Moon and Sun stretch it, the wind spins it, cold salty water sinks, the Pacific sloshes back and forth
+   PICTURE four lab screens on a deep navy ground: Earth from above the pole with tidal arrows and bulges; a rectangular ocean basin with drifting particles piling into a western boundary current; a two-box Atlantic section with an overturning loop; an equatorial Pacific section with a tilting thermocline
+   COLOUR Bilim Lab earth-science blue for header and marks (as 06 and 20); warm water red-orange, cold water blue, sunlight amber, Moon pale grey
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT tab row of four models; each: screen two thirds with readouts and controls in a ruled side column, charts below; phone: screen, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#0a7ea4,#075a75);--acc:light-dark(#0a7ea4,#5cc3e6);--red:light-dark(#c1121f,#ff6b6b);
+--warm:light-dark(#c8423b,#ff7b6e);--cold:light-dark(#2f6fb8,#8fc4f5);--sun:light-dark(#a86f00,#f2c14e);--moon:light-dark(#5b6170,#c9cede);--deep:light-dark(#3a4fa0,#9aa8f0);
+--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,Georgia,serif;margin:18px 0 6px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-bottom:1px solid var(--rule);margin-bottom:22px}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;min-height:52px;padding:6px 10px;text-align:left;display:grid;gap:2px;align-content:center}
+.tabs button small{font:400 12.5px/1.25 Inter,system-ui,sans-serif;color:var(--mute)}
+.tabs button[aria-selected=true]{border-bottom-color:var(--acc);font-weight:600;background:color-mix(in srgb,var(--acc) 7%,var(--bg))}
+.tabs button:hover{border-bottom-color:color-mix(in srgb,var(--acc) 50%,transparent)}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:12px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.scr{height:clamp(380px,60vh,540px);border:1px solid var(--rule);border-radius:6px;background:#06101c}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 14px/1.3 Inter,system-ui,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+button.pri[aria-pressed]{background:var(--acc);color:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.sub{font:500 14px/1.3 Inter,system-ui,sans-serif;color:var(--mute);margin:0 0 6px}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,system-ui,sans-serif}
+.read div{display:grid;gap:2px}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big strong{font-size:30px;letter-spacing:-.02em}
+.status{font:14px/1.45 Inter,system-ui,sans-serif;color:var(--mute);margin:0;min-height:4.4em}
+.ctl{display:grid;gap:12px;font-family:Inter,system-ui,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,system-ui,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:26px}
+.charts .fig{height:260px;border-top:1px solid var(--rule)}
+.charts .w2{grid-column:span 2}
+.charts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.res{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:34px;padding-top:26px;border-top:1px solid var(--rule)}
+.res .fig.cv{height:300px;border:1px solid var(--rule);border-radius:6px;background:#06101c}
+.res .fig.ch{height:230px;margin-top:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,system-ui,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,system-ui,sans-serif}
+.links .soon{border-color:var(--rule)}
+.note{font:13.5px/1.45 Inter,system-ui,sans-serif;color:var(--mute);margin:8px 0 0;max-width:none}
+#bos{height:210px;border:1px solid var(--rule);border-radius:6px;background:#06101c;margin:10px 0 6px}
+footer{font:14px Inter,system-ui,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}.charts .w2{grid-column:1/-1}}
+@media(max-width:900px){.lab,.cols,.res{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:700px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.charts,.charts.two{grid-template-columns:minmax(0,1fr)}.scr{height:340px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:24px}table{font-size:13px}th,td{padding:6px 4px}.res .fig.cv{height:240px}#m2.scr{height:250px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="/bilim-lab/">Bilim Lab</a> · 26 · Oşinografi</p>
+<h1>Bilim Lab 26 · Oşinografi · Okyanus akıntıları ve gelgitler</h1>
+<p class="lead">Okyanus hiç durmaz. Ay ile Güneş'in çekimi suyu günde iki kez kabartır; rüzgârlar havzaları dev döngüler hâlinde çevirir; kutuplarda soğuyan tuzlu su batıp dünyayı dolaşır; Pasifik birkaç yılda bir ısınıp soğur. Bu laboratuvarda bu dört hareketin her birini ayrı bir modelle kurabilir, sonuçları gerçek liman ölçümleriyle, Gulf Stream'in taşınımıyla, AMOC ve El Niño gözlemleriyle karşılaştırabilirsin.</p>
+</div></header>
+
+<main>
+<section class="band" id="lab"><div class="wrap">
+ <div class="tabs" role="tablist" aria-label="Modeller">
+  <button role="tab" id="tb-gel" aria-controls="p-gel" data-t="gel">Gelgitler<small>Ay, Güneş ve rezonans</small></button>
+  <button role="tab" id="tb-ruz" aria-controls="p-ruz" data-t="ruz">Rüzgâr ve Gulf Stream<small>Stommel (1948) havzası</small></button>
+  <button role="tab" id="tb-ter" aria-controls="p-ter" data-t="ter">Termohalin dolaşım<small>AMOC ve devrilme noktası</small></button>
+  <button role="tab" id="tb-enso" aria-controls="p-enso" data-t="enso">El Niño<small>Pasifik'in salınımı</small></button>
+ </div>
+
+ <!-- ============ 1. GELGİT ============ -->
+ <div role="tabpanel" id="p-gel" aria-labelledby="tb-gel">
+  <div class="lab">
+   <div class="stage">
+    <div class="fig scr" id="m1"><canvas id="cv1" aria-label="Kuzey kutbunun üstünden bakış: ortada dönen Dünya ve abartılı çizilmiş iki okyanus şişkinliği, çevresinde gelgit kuvveti okları, yörüngesinde Ay ve kenarda Güneş yönü"></canvas></div>
+    <div class="ctl"><label>Tarih<output id="oD1"></output><input type="range" id="sD1" min="0" max="60" step="0.01" aria-label="18 Aralık 2026'dan sonraki gün"></label></div>
+    <div class="bar">
+     <button class="pri" id="play1">Oynat</button><button id="reset1">Baştan</button>
+     <span style="flex:1"></span>
+     <button id="csv1" class="dlb" hidden>CSV indir</button><button id="png1" class="dlb" hidden>Görüntüyü kaydet</button><button id="copy1" class="cpb">CSV'yi kopyala</button>
+    </div>
+    <p class="sub" style="margin:4px 0 0">Yer seç: gerçek limanların harmonik sabitleri ya da kuramsal denge gelgiti</p>
+    <div class="chips" id="pre1" role="group" aria-label="Limanlar"></div>
+    <div class="leg"><span><i style="background:#3a8fe0"></i>okyanus (yükseklik ölçekli değil)</span><span><i style="background:#dfe8f5"></i>gelgit kuvveti okları</span><span><i style="background:#ff5a4e"></i>seçilen yer</span></div>
+   </div>
+   <aside class="side">
+    <div class="read big sticky">
+     <div><span>Su seviyesi (ortalamaya göre)</span><strong id="g_lv">–</strong></div>
+     <div><span>Bu günkü gelgit aralığı</span><strong id="g_rg">–</strong></div>
+    </div>
+    <p class="status" id="st1" aria-live="polite">–</p>
+    <div class="read">
+     <div><span>Ay'ın evresi</span><strong id="g_ph">–</strong></div>
+     <div><span>Ay / Güneş gelgit kuvveti</span><strong id="g_ra">–</strong></div>
+     <div><span>Ay'ın uzaklığı</span><strong id="g_dm">–</strong></div>
+     <div><span>Gelgit türü</span><strong id="g_ty">–</strong></div>
+    </div>
+    <div class="ctl">
+     <label id="latL">Enlem (denge gelgiti)<output id="oLat"></output><input type="range" id="sLat" min="-80" max="80" step="1"></label>
+     <div class="tg"><label><input type="checkbox" id="kM">Ay</label><label><input type="checkbox" id="kS">Güneş</label><label><input type="checkbox" id="kF">Kuvvet okları</label></div>
+     <label>Oynatma hızı<output id="oSp1"></output><input type="range" id="sSp1" min="0" max="6" step="1"></label>
+    </div>
+   </aside>
+  </div>
+  <div class="charts">
+   <div class="w2"><p class="sub">30 günlük su seviyesi (cm). Kalın: seçilen yerin tahmini; kesikli: aynı yerde Ay ve Güneş'in denge gelgiti. Üstte Ay evreleri</p><div class="fig" id="f1a"><canvas id="c1a"></canvas></div></div>
+   <div><p class="sub">Harmonik bileşenlerin genlikleri (cm). Mavi: Ay, sarı: Güneş, gri: ikisi birlikte</p><div class="fig" id="f1b"><canvas id="c1b"></canvas></div></div>
+  </div>
+  <div class="res">
+   <div>
+    <h2 style="font-size:clamp(22px,2.4vw,28px)">Rezonans: Fundy'de 16 metre, Antalya'da birkaç karış</h2>
+    <p class="sub">Okyanus gelgiti körfez ağzından girer; körfezin kendi doğal salınım dönemi gelgit dönemine yakınsa dalga uçta büyür. Çizim: uca doğru suyun anlık yüzeyi (abartılı) ve kesikli zarf</p>
+    <div class="fig cv" id="fR"><canvas id="cR" aria-label="Yandan görülen bir körfez: soldan açık okyanus, sağda kapalı uç; gelgit dalgası uçta büyüyor"></canvas></div>
+    <div class="fig ch" id="fR2"><canvas id="cR2"></canvas></div>
+    <p class="note">Alttaki eğri: körfezin doğal dönemine göre uçtaki büyütme; nokta: şu anki körfez. Derinlik sabit tutulup uzunluk değiştirilerek çizilir.</p>
+   </div>
+   <div>
+    <div class="chips" id="preR" role="group" aria-label="Körfezler" style="margin-bottom:12px"></div>
+    <div class="ctl">
+     <label>Körfez uzunluğu L<output id="oL"></output><input type="range" id="sL" min="1.5" max="3.1" step="0.005"></label>
+     <label>Ortalama derinlik h<output id="oH"></output><input type="range" id="sH" min="1" max="2.7" step="0.005"></label>
+     <label>Sürtünme r<output id="oRr"></output><input type="range" id="sRr" min="-6" max="-3.5" step="0.05"></label>
+     <div class="tg" role="group" aria-label="Zorlayan bileşen"><label><input type="radio" name="per" value="M2" id="pM2">M2 (12,42 sa, yarım günlük)</label><label><input type="radio" name="per" value="K1" id="pK1">K1 (23,93 sa, günlük)</label></div>
+    </div>
+    <div class="read" style="margin-top:14px">
+     <div><span>Doğal dönem T₀ = 4L/√(gh)</span><strong id="r_T0">–</strong></div>
+     <div><span>Uçtaki büyütme</span><strong id="r_A">–</strong></div>
+     <div><span>Dalga hızı √(gh)</span><strong id="r_c">–</strong></div>
+     <div><span>Ağızda 50 cm gelgitle uçta aralık</span><strong id="r_rg">–</strong></div>
+    </div>
+    <p class="status" id="stR" style="margin-top:12px">–</p>
+   </div>
+  </div>
+ </div>
+
+ <!-- ============ 2. RÜZGÂR ============ -->
+ <div role="tabpanel" id="p-ruz" aria-labelledby="tb-ruz" hidden>
+  <div class="lab">
+   <div class="stage">
+    <div class="fig scr" id="m2"><canvas id="cv2" aria-label="Dikdörtgen bir okyanus havzası: renkler akım fonksiyonunu, beyaz çizgiler akım çizgilerini gösteriyor; parçacıklar döngüyü izliyor ve batı kenarında hızlı, dar bir akıntıda toplanıyor; sağda rüzgâr okları"></canvas></div>
+    <div class="bar">
+     <button class="pri" id="play2">Durdur</button><button id="reset2">Parçacıkları yenile</button>
+     <span style="flex:1"></span>
+     <button id="csv2" class="dlb" hidden>CSV indir</button><button id="png2" class="dlb" hidden>Görüntüyü kaydet</button><button id="copy2" class="cpb">CSV'yi kopyala</button>
+    </div>
+    <p class="sub" style="margin:4px 0 0">Hazır senaryolar</p>
+    <div class="chips" id="pre2" role="group" aria-label="Havza senaryoları"></div>
+    <div class="leg"><span><i style="background:#f08a3c"></i>saat yönünde döngü</span><span><i style="background:#4f9be8"></i>saat yönünün tersine</span><span>havza 15°K–45°K, 6000 km; parçacıkların izi hıza göre parlar</span></div>
+   </div>
+   <aside class="side">
+    <div class="read big sticky">
+     <div><span>Döngüdeki taşınım</span><strong id="w_ps">–</strong></div>
+     <div><span>Batı akıntısının hızı</span><strong id="w_v">–</strong></div>
+    </div>
+    <p class="status" id="st2" aria-live="polite">–</p>
+    <div class="read">
+     <div><span>Sınır tabakası δ = r/β</span><strong id="w_d">–</strong></div>
+     <div><span>Sverdrup taşınımı (formül)</span><strong id="w_sv">–</strong></div>
+     <div><span>Batı / doğu hız oranı</span><strong id="w_we">–</strong></div>
+     <div><span>Ekman pompalaması, 30°K</span><strong id="w_ek">–</strong></div>
+    </div>
+    <div class="ctl">
+     <label>β: Coriolis'in enlemle değişimi (30°K değerine göre)<output id="oB"></output><input type="range" id="sB" min="0" max="1.5" step="0.01"></label>
+     <label>Dip sürtünmesi: sönüm süresi 1/r<output id="oR"></output><input type="range" id="sR" min="2" max="20" step="0.1"></label>
+     <label>Rüzgâr gerilmesi τ₀<output id="oTau"></output><input type="range" id="sTau" min="0.02" max="0.2" step="0.005"></label>
+     <div class="tg" role="group" aria-label="Rüzgâr düzeni"><label><input type="radio" name="wm" value="1" id="wm1">Alize + batı rüzgârı</label><label><input type="radio" name="wm" value="2" id="wm2">Üç kuşak (iki döngü)</label></div>
+     <label>Parçacık hızı<output id="oSp2"></output><input type="range" id="sSp2" min="1" max="40" step="1"></label>
+    </div>
+   </aside>
+  </div>
+  <div class="charts">
+   <div><p class="sub">Orta enlemde kuzey–güney hızı (m/s), batı kıyısına yakın bölge. Çizgi: sayısal çözüm; kesikli: analitik</p><div class="fig" id="f2a"><canvas id="c2a"></canvas></div></div>
+   <div><p class="sub">Aynı enlemde akım fonksiyonu ψ (Sv) havza boyunca; noktalı: Sverdrup iç çözümü</p><div class="fig" id="f2b"><canvas id="c2b"></canvas></div></div>
+   <div><p class="sub">Rüzgâr gerilmesi (çizgi) ve Ekman pompalaması (gölge, m/yıl; eksi: aşağı) enleme göre</p><div class="fig" id="f2c"><canvas id="c2c"></canvas></div></div>
+  </div>
+ </div>
+
+ <!-- ============ 3. TERMOHALİN ============ -->
+ <div role="tabpanel" id="p-ter" aria-labelledby="tb-ter" hidden>
+  <div class="lab">
+   <div class="stage">
+    <div class="fig scr" id="m3"><canvas id="cv3" aria-label="Atlantik'in iki kutulu kesiti: solda sıcak tuzlu alçak enlem kutusu, sağda soğuk yüksek enlem kutusu; yüzeyde kuzeye, derinde güneye akan dolaşım halkası ve tatlı su okları"></canvas></div>
+    <div class="bar">
+     <button class="pri" id="play3">Durdur</button><button id="reset3">Bugüne dön</button>
+     <button id="sweep3">Yavaş tarama (histerezis)</button><button id="pulse3">Erime atımı: 100 yıl +0,2 Sv</button>
+     <span style="flex:1"></span>
+     <button id="csv3" class="dlb" hidden>CSV indir</button><button id="png3" class="dlb" hidden>Görüntüyü kaydet</button><button id="copy3" class="cpb">CSV'yi kopyala</button>
+    </div>
+    <p class="sub" style="margin:4px 0 0">Hazır durumlar</p>
+    <div class="chips" id="pre3" role="group" aria-label="Termohalin senaryoları"></div>
+   </div>
+   <aside class="side">
+    <div class="read big sticky">
+     <div><span>Dolaşım q (AMOC benzeri)</span><strong id="b_q">–</strong></div>
+     <div><span>Model zamanı</span><strong id="b_t">–</strong></div>
+    </div>
+    <p class="status" id="st3" aria-live="polite">–</p>
+    <div class="read">
+     <div><span>Sıcaklık farkı ΔT</span><strong id="b_dT">–</strong></div>
+     <div><span>Tuzluluk farkı ΔS</span><strong id="b_dS">–</strong></div>
+     <div><span>Isının yoğunluk katkısı</span><strong id="b_rT">–</strong></div>
+     <div><span>Tuzun yoğunluk katkısı</span><strong id="b_rS">–</strong></div>
+     <div><span>Etkin tatlı su akısı</span><strong id="b_F">–</strong></div>
+     <div><span>Devrilme eşiği F<sub>c</sub></span><strong id="b_Fc">–</strong></div>
+    </div>
+    <div class="ctl">
+     <label>Kuzeye tatlı su akısı F (yağış, ırmak, buz)<output id="oF"></output><input type="range" id="sF" min="-0.05" max="0.6" step="0.001"></label>
+     <label>Oynatma hızı<output id="oSp3"></output><input type="range" id="sSp3" min="5" max="400" step="5"></label>
+    </div>
+   </aside>
+  </div>
+  <div class="charts">
+   <div><p class="sub">Denge diyagramı: dolaşım q ve tatlı su akısı F. Düz: kararlı, kesikli: kararsız denge; gri iz: modelin geçtiği yol</p><div class="fig" id="f3a"><canvas id="c3a"></canvas></div></div>
+   <div><p class="sub">Dolaşımın zaman serisi (Sv) ve tatlı su akısı (gölge, sağ eksen)</p><div class="fig" id="f3b"><canvas id="c3b"></canvas></div></div>
+   <div><p class="sub">Yoğunluk farkına katkılar (kg/m³): ısı (kuzey suyunu ağırlaştırır) ve tuz farkı (hafifletir)</p><div class="fig" id="f3c"><canvas id="c3c"></canvas></div></div>
+  </div>
+ </div>
+
+ <!-- ============ 4. ENSO ============ -->
+ <div role="tabpanel" id="p-enso" aria-labelledby="tb-enso" hidden>
+  <div class="lab">
+   <div class="stage">
+    <div class="fig scr" id="m4"><canvas id="cv4" aria-label="Ekvatoral Pasifik'in batı–doğu kesiti: yüzeyde deniz sıcaklığı, sıcak üst katmanı soğuk derin sudan ayıran eğik termoklin, alize rüzgârları ve Walker dolaşımı"></canvas></div>
+    <div class="bar">
+     <button class="pri" id="play4">Durdur</button><button id="reset4">Baştan</button>
+     <span style="flex:1"></span>
+     <button id="csv4" class="dlb" hidden>CSV indir</button><button id="png4" class="dlb" hidden>Görüntüyü kaydet</button><button id="copy4" class="cpb">CSV'yi kopyala</button>
+    </div>
+    <p class="sub" style="margin:4px 0 0">Hazır durumlar</p>
+    <div class="chips" id="pre4" role="group" aria-label="El Niño senaryoları"></div>
+   </div>
+   <aside class="side">
+    <div class="read big sticky">
+     <div><span>Doğu Pasifik SST anomalisi</span><strong id="e_T">–</strong></div>
+     <div><span>Durum</span><strong id="e_s">–</strong></div>
+    </div>
+    <p class="status" id="st4" aria-live="polite">–</p>
+    <div class="read">
+     <div><span>Batı termoklin derinliği (anomali)</span><strong id="e_h">–</strong></div>
+     <div><span>Model zamanı</span><strong id="e_t">–</strong></div>
+     <div><span>Doğrusal salınım dönemi</span><strong id="e_P">–</strong></div>
+     <div><span>Büyüme / sönüm oranı</span><strong id="e_g">–</strong></div>
+    </div>
+    <div class="ctl">
+     <label>Bağlaşım μ (rüzgârın SST'ye duyarlılığı)<output id="oMu"></output><input type="range" id="sMu" min="0.3" max="1" step="0.005"></label>
+     <label>Hava gürültüsü σ (rüzgâr patlamaları)<output id="oSig"></output><input type="range" id="sSig" min="0" max="0.15" step="0.002"></label>
+     <label>Oynatma hızı<output id="oSp4"></output><input type="range" id="sSp4" min="1" max="48" step="1"></label>
+    </div>
+   </aside>
+  </div>
+  <div class="charts two">
+   <div><p class="sub">Model: doğu Pasifik SST anomalisi (°C, kırmızı) ve batı termoklin anomalisi (m, mavi, sağ eksen), son 40 yıl</p><div class="fig" id="f4a"><canvas id="c4a"></canvas></div></div>
+   <div><p class="sub">Faz düzlemi: termoklin ve SST. Döngü saat yönünde: yeniden dolma → El Niño → boşalma → La Niña</p><div class="fig" id="f4b"><canvas id="c4b"></canvas></div></div>
+   <div><p class="sub">Gerçek: Okyanus Niño İndeksi (ONI, °C), 1950–2026. Kırmızı ≥ +0,5, mavi ≤ −0,5</p><div class="fig" id="f4c"><canvas id="c4c"></canvas></div></div>
+   <div><p class="sub">Dönemler: güç spektrumu, model (çizgi, son 200 yıl) ve ONI (gölge)</p><div class="fig" id="f4d"><canvas id="c4d"></canvas></div></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band alt" id="teori"><div class="wrap">
+ <h2>Teori: okyanusu döndüren dört motor</h2>
+ <div class="cols">
+  <div>
+   <h3>1. Gelgit kuvveti ve iki şişkinlik</h3>
+   <p>Ay, Dünya'nın her yerini aynı kuvvetle çekmez: Ay'a bakan yüz biraz daha güçlü, karşı yüz biraz daha zayıf çekilir. Dünya'nın merkezine göre bu fark, okyanusu Ay doğrultusunda iki yana doğru gerer ve iki şişkinlik oluşturur. Fark uzaklığın küpüyle azalır:</p>
+   <div class="eq">a<sub>gelgit</sub> ≈ 2GMR / d³,   a<sub>Ay</sub> / a<sub>Güneş</sub> = (M<sub>Ay</sub>/M<sub>☉</sub>)(d<sub>☉</sub>/d<sub>Ay</sub>)³ ≈ 2,2</div>
+   <p>Güneş 27 milyon kat daha ağırdır ama 390 kat daha uzaktır; bu yüzden gelgitte Ay'ın yarısı kadar etkilidir. Okyanus bu kuvvete anında uysaydı (denge gelgiti) yüzey η = (M/M⊕)(R/d)³ R P₂(cos Z) biçimini alırdı: Ay için tepe ile çukur arası 54 cm, Güneş için 25 cm.</p>
+   <p>Dünya şişkinliklerin altında döner. Ay da aynı yönde yörüngesinde ilerlediği için bir yer Ay'ın altına 24 saat 50 dakikada bir döner: iki yüksek su arası 12,42 saattir (M2). Güneş'inki tam 12 saattir (S2). İki dalga 14,77 günde bir aynı evreye gelir: yeni ay ve dolunayda kuvvetli gelgit, dördünlerde ölü gelgit. Ay ekvatorun kuzeyinde ya da güneyindeyken iki şişkinlik eşit enlemde değildir; ardışık iki yüksek su farklı olur. Bu günlük eşitsizlik K1 ve O1 bileşenleridir.</p>
+   <h3>Gerçek gelgit dinamiktir</h3>
+   <p>Okyanus şişkinliğin peşinden koşamaz: ekvatorda Dünya yüzeyi saatte 1670 km döner, sığ su dalgası ise 4 km derinlikte saatte yaklaşık 700 km gider. Gelgit, havzalarda dönen Kelvin dalgaları ve hiç gelgit olmayan amfidromik noktalar etrafında dolaşan bir desen olarak yaşanır. Bu yüzden limanlarda gelgit, Ay ile Güneş'in bilinen frekanslarının toplamı olarak ölçülüp tahmin edilir:</p>
+   <div class="eq">η(t) = Σ f<sub>i</sub> H<sub>i</sub> cos(V<sub>i</sub>(t) + u<sub>i</sub> − G<sub>i</sub>)</div>
+   <p>Genlik H ve gecikme G her limana özgüdür ve ölçümle bulunur; V gökcisimlerinin konumundan, f ve u Ay yörüngesinin 18,6 yıllık düğüm döngüsünden gelir.</p>
+   <h3>Rezonans: Fundy ve Akdeniz</h3>
+   <p>Ucu kapalı bir körfezde sığ su dalgası ağızdan uca gidip geri döner. Körfezin doğal dönemi T₀ = 4L/√(gh) gelgit dönemine yakınsa yansıyan dalga gelen dalgayı güçlendirir:</p>
+   <div class="eq">η<sub>uç</sub> / η<sub>ağız</sub> = 1 / |cos kL|,   k² = ω(ω − i r)/(g h)</div>
+   <p>Fundy Körfezi ile Maine Körfezi birlikte yaklaşık 13,3 saatlik doğal döneme sahiptir (Garrett 1972) ve 12,42 saatlik M2'ye çok yakındır: Burntcoat Head'de ortalama kuvvetli gelgit aralığı 14,5 m, en büyüğü 16 m'yi aşar. Akdeniz ise Atlantik'e yalnızca dar ve sığ Cebelitarık Boğazı'yla bağlıdır; okyanus gelgitinin çok azı içeri girer, havzanın kendi salınımları da yarım günlük zorlamayla uyuşmaz. Sonuç: Antalya'da M2 genliği yalnızca 6,5 cm, tipik gelgit aralığı 10–30 cm. Karadeniz'de birkaç santimetre. Adriyatik'in yaklaşık 21 saatlik doğal salınımı günlük bileşenleri büyüttüğü için Venedik'te K1, M2 kadar önemlidir.</p>
+  </div>
+  <div>
+   <h3>2. Rüzgâr, Ekman ve batı sınır akıntıları</h3>
+   <p>Rüzgâr yüzey suyunu sürükler, ama Dünya döndüğü için Coriolis etkisi akışı Kuzey Yarımküre'de sağa saptırır. Birkaç on metrelik Ekman katmanında net taşınım rüzgâra diktir: M = τ/(ρf). Alizeler (güneyde) ile batı rüzgârları (kuzeyde) arasında yüzey suyu subtropiklerde toplanır ve aşağı itilir: Ekman pompalaması yılda onlarca metre.</p>
+   <p>Bu suyun altındaki su sütunu basılınca, açısal momentumu korumak için daha küçük Coriolis değerine, yani güneye kayar. Sverdrup dengesi β V = curl τ / ρ, havzanın büyük kısmında yavaş bir güneye akış verir. Su bir yerden geri dönmelidir. Stommel (1948) bunun yalnızca batı kıyısında, dar ve hızlı bir akıntıyla mümkün olduğunu gösterdi:</p>
+   <div class="eq">r ∇²ψ + β ∂ψ/∂x = curl τ / ρ,   δ = r / β</div>
+   <p>β sıfır olsaydı döngü simetrik olurdu. β açıkken sürtünme ancak batıda, genişliği δ olan bir tabakada rüzgârın verdiği dönmeyi yok edebilir. Gulf Stream, Kuroshio, Agulhas, Brezilya ve Doğu Avustralya akıntıları bu yüzden okyanusların batı kenarındadır. Florida Boğazı'nda yaklaşık 32 Sv (milyon m³/s) taşır; geri dönen girdaplarla 60–65°B'de 150 Sv'ye çıkar.</p>
+   <h3>3. Termohalin dolaşım ve AMOC</h3>
+   <p>Deniz suyu soğudukça ve tuzlandıkça ağırlaşır. Kuzey Atlantik'te soğuyan tuzlu su Labrador ve İskandinav denizlerinde batar, derinden güneye akar; yerini yüzeyden gelen ılık su alır. Bu Atlantik Meridyonel Devrilme Dolaşımı (AMOC), kuzeye yaklaşık 1,2 PW ısı taşır.</p>
+   <div class="eq">q = k(α ΔT − β ΔS),   V dΔS/dt = 2 S₀ F − 2|q| ΔS</div>
+   <p>Stommel'in (1961) iki kutulu modelinde sıcaklık farkı dolaşımı sürer, kuzeye eklenen tatlı su F onu frenler. Dolaşım kuzeye tuz taşıdığı için kendini besler; F arttıkça bu döngü zayıflar ve F<sub>c</sub>'de denge yok olur: dolaşım kapanır ya da tersine döner. F'yi geri azaltmak yetmez; kapalı durum da kararlıdır (histerezis). Bu yüzden AMOC bir “devrilme ögesi” olarak incelenir.</p>
+   <p>Ölçümler: RAPID dizisi 26,5°K'de 2004'ten beri ölçüyor; 2004–2012 ortalaması 17,2 Sv, 20 yıllık eğilim on yılda −0,9 ± 0,7 Sv. IPCC AR6'ya göre AMOC 21. yüzyılda çok olası olarak zayıflayacak; 2100'den önce ani bir çöküş olmayacağına orta düzeyde güven var. Bazı çalışmalar (Ditlevsen ve Ditlevsen 2023; van Westen vd. 2024) eşiğin daha yakın olabileceğini öne sürüyor, bu tahminler tartışmalı. İki kutulu model bir eşiğin nasıl çalıştığını gösterir; gerçek AMOC'nin eşiğe ne kadar uzak olduğunu söyleyemez.</p>
+   <h3>İstanbul Boğazı: iki katlı bir nehir</h3>
+   <p>Aynı yoğunluk fiziği Boğaz'da her gün çalışır. Karadeniz'e ırmaklardan ve yağıştan gelen tatlı su onu az tuzlu ve hafif yapar; bu su üstten güneye, Marmara'ya akar. Altta ise Akdeniz kökenli tuzlu ve ağır su ters yönde, kuzeye akar. Tuz ve kütle dengesine göre üst akış yılda yaklaşık 600, alt akış 300 km³'tür (Ünlüata vd. 1990). Bu iki katlı akışı ilk kez 1681'de Marsigli bir su tankı deneyiyle açıklamıştı.</p>
+   <div class="fig" id="bos"><canvas id="cB" aria-label="İstanbul Boğazı'nın kesiti: üstte güneye akan az tuzlu Karadeniz suyu, altta kuzeye akan tuzlu Akdeniz suyu"></canvas></div>
+   <h3>4. El Niño ve yeniden dolma salınıcısı</h3>
+   <p>Alizeler ılık yüzey suyunu batıya yığar: batı Pasifik'te sıcak su katmanı kalın, termoklin derindir; doğuda termoklin sığdır ve Peru açıklarında soğuk su yüzeye çıkar. Doğu ısınırsa alizeler zayıflar, termoklin düzleşir ve doğu daha da ısınır (Bjerknes geri beslemesi). Bu büyümeyi durduran, ekvator bandındaki sıcak su stoğudur: El Niño sırasında rüzgârlar bu stoğu kutuplara doğru boşaltır, termoklin sığlaşır ve birkaç ay sonra doğuya soğuk su gelir. Ardından bant yeniden dolar. Jin (1997):</p>
+   <div class="eq">dT/dt = R T + γ h,   dh/dt = −r h − α b T,   R = γ b − c</div>
+   <p>Bağlaşım μ = 2/3'te salınım ne büyür ne söner; dönem 2π/√(3/32) × 2 ay ≈ 3,4 yıldır. Daha zayıf bağlaşımda salınım söner ama rüzgâr patlamaları gibi gürültüler onu ayakta tutar ve olayları düzensizleştirir: gerçek El Niño'lar 2–7 yılda bir, farklı güçlerde gelir.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="veri"><div class="wrap">
+ <h2>Gerçek sayılar</h2>
+ <div class="scroll"><table><thead><tr><th>Büyüklük</th><th style="text-align:right">Değer</th><th>Kaynak</th></tr></thead><tbody>
+  <tr><td>Ay'ın kütlesi · ortalama uzaklığı · yıldız ayı</td><td class="n">7,346 × 10²² kg · 384 400 km · 27,3217 gün</td><td>NASA Moon Fact Sheet</td></tr>
+  <tr><td>M2 · S2 · K1 · O1 açısal hızı</td><td class="n">28,984 · 30,000 · 15,041 · 13,943 °/saat</td><td>NOAA CO-OPS harmonik sabitleri</td></tr>
+  <tr><td>M2 genliği: Burntcoat Head · Boston · Antalya · Varna</td><td class="n">5,70 m · 1,37 m · 6,5 cm · 2,4 cm</td><td>CHS tahminlerinden bu sayfanın uydurması (2026); NOAA 8443970; TICON-3 (Hart-Davis vd. 2022)</td></tr>
+  <tr><td>Burntcoat Head gelgit aralığı</td><td class="n">ortalama kuvvetli 14,5 m; en büyük 16,3 m</td><td>Guinness Dünya Rekorları; Kanada Hidrografi Servisi kayıtları</td></tr>
+  <tr><td>Fundy–Maine Körfezi doğal dönemi</td><td class="n">13,3 saat</td><td>Garrett C. (1972) Nature 238, 441</td></tr>
+  <tr><td>Adriyatik'in temel doğal salınımı (seiche)</td><td class="n">yaklaşık 21,2 saat (yayınlarda 21,1–21,9)</td><td>Leder ve Orlić (2004); Schwab ve Rao (1983)</td></tr>
+  <tr><td>Florida Akıntısı · Gulf Stream (Hatteras açığı) · en büyük</td><td class="n">≈ 32 · 85–94 · ≈ 150 Sv (60–65°B)</td><td>NOAA AOML kablo ölçümleri; Halkin ve Rossby (1985); Hogg (1992)</td></tr>
+  <tr><td>AMOC, 26,5°K (RAPID)</td><td class="n">17,2 Sv (2004–2012); eğilim −0,9 ± 0,7 Sv / 10 yıl (20 yıl)</td><td>McCarthy vd. (2015); NOC (Eylül 2025)</td></tr>
+  <tr><td>İstanbul Boğazı iki katlı akış</td><td class="n">üst ≈ 600 km³/yıl güneye, alt ≈ 300 km³/yıl kuzeye</td><td>Ünlüata vd. (1990)</td></tr>
+  <tr><td>ONI standart sapması (1950–2026)</td><td class="n">0,80 °C</td><td>NOAA CPC, ONI (ERSSTv5), bu sayfanın hesabı</td></tr>
+  <tr><td>Güçlü El Niño tepeleri (ONI)</td><td class="n">1982–83: 2,2 · 1997–98: 2,4 · 2015–16: 2,6 · 2026 Eylül–Kasım: 2,73 (ön değer)</td><td>NOAA CPC ONI tablosu (18 Aralık 2026'da alındı; son değerler güncellenebilir)</td></tr>
+ </tbody></table></div>
+</div></section>
+
+<section class="band alt" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Gelgit:</b> Ay ve Güneş'in görünür konumları ortalama boylamlardan ana düzeltme terimleriyle (Meeus) hesaplanır: Ay için merkez denklemi (6,29°), yörünge eğimi ve uzaklık değişimi, Güneş için merkez denklemi. Kuvvet okları, her noktadaki çekim ile Dünya merkezindeki çekimin tam farkıdır. Denge gelgiti P₂ terimiyle verilir. Liman tahmini sekiz bileşenle (M2, S2, N2, K2, K1, O1, P1, M4), Schureman argümanları ve düğüm düzeltmeleriyle yapılır. Sabitler: ABD limanları NOAA CO-OPS, Akdeniz ve Karadeniz TICON-3 (GESLA-3 kayıtları), Burntcoat Head için Kanada Hidrografi Servisi'nin 2026 Ocak–Mart saatlik tahminlerine bu sayfada 13 bileşenli en küçük kareler uydurması (kalıntı 17 cm). Ay veya Güneş kapatıldığında K1 ve K2'nin Ay payı %68, Güneş payı %32 kabul edilir (Doodson katsayılarından).</p>
+   <p><b>Körfez:</b> doğrusal sığ su denklemleri, sabit derinlik, doğrusal sürtünme; ekrandaki dalga analitik çözümdür. Sayısal kontrol: kaydırılmış ızgarada 120 hücreli kanal, ağızda zorlanır.</p>
+   <p><b>Rüzgârlı havza:</b> 300 × 150 ızgarada ikinci dereceden sonlu farklar; denklem y yönünde ayrık sinüs dönüşümü ve her kip için x yönünde üç köşegenli çözümle tam çözülür. Hızlar ψ'den, etkin akıntı kalınlığı 500 m alınarak bulunur. Parçacıklar ikinci dereceden Runge–Kutta ile ilerler.</p>
+  </div>
+  <div>
+   <p><b>İki kutu:</b> α = 1,7 × 10⁻⁴ K⁻¹, β = 7,6 × 10⁻⁴ psu⁻¹, S₀ = 35 psu, hedef sıcaklık farkı 10 K, sıcaklığın yeniden kurulma süresi 2 yıl, kutu hacmi 3 × 10¹⁶ m³, k = 1,3 × 10¹⁰ m³/s. Bu sayılar F = 0,2 Sv'de 16,5 Sv'lik bir dolaşım verecek biçimde seçildi; gerçek okyanusun eşiğini tahmin etmez. Dördüncü dereceden Runge–Kutta, çeyrek yıllık adım. Denge eğrisi q'ya göre parametrik ve tamdır.</p>
+   <p><b>ENSO:</b> Jin (1997) boyutsuz katsayıları c = 1, γ = 0,75, r = 0,25, α = 0,125, b₀ = 2,5, doğrusal olmayan terim e<sub>n</sub> = 3; ölçekler 2 ay, 7,5 K, 150 m. Gürültü her iki denklemdeki rüzgâr terimine ve SST'ye beyaz gürültü olarak eklenir (Euler–Maruyama, Runge–Kutta adımıyla birlikte). Ekrandaki termoklin kesiti ortalama 160 m (batı) ve 50 m (doğu) derinliklere model anomalilerinin eklenmesiyle çizilir.</p>
+   <p><b>Basitleştirmeler:</b> denge gelgiti Love sayılarını (katı yer gelgiti) ve okyanus dinamiğini içermez; körfez tek boyutlu ve sabit derinlikli. Stommel havzası doğrusal, tek katmanlı ve dikdörtgendir; gerçek Gulf Stream'in kıyıdan ayrılması ve girdaplar yoktur, β sabittir. İki kutu modeli kavramsaldır. Jin modelinde mevsim döngüsü ve Batı Pasifik rüzgâr patlamalarının durum bağımlılığı yoktur. Kaynaktan kontrol edilmedi: Marsigli'nin 1681 deneyinin tarihi; Akdeniz için “tipik 10–30 cm aralık” TICON sabitlerinden kaba bir çıkarımdır.</p>
+   <p><b>Kaynaklar:</b> Stommel H. (1948) Trans. AGU 29, 202; Stommel H. (1961) Tellus 13, 224; Jin F.-F. (1997) J. Atmos. Sci. 54, 811; Garrett C. (1972) Nature 238, 441; Schureman P. (1958) Manual of Harmonic Analysis and Prediction of Tides; Meeus J. (1998) Astronomical Algorithms; Hart-Davis M.G. vd. (2022) TICON-3, PANGAEA; NOAA CO-OPS; Kanada Hidrografi Servisi IWLS; NOAA CPC ONI; McCarthy G.D. vd. (2015) Prog. Oceanogr. 130, 91; IPCC AR6 WG1 (2021) SPM ve Bölüm 9; Ditlevsen P. ve Ditlevsen S. (2023) Nat. Commun. 14, 4254; van Westen R.M. vd. (2024) Sci. Adv. 10, eadk1189; Ünlüata Ü. vd. (1990) NATO ASI C 318; Hogg N.G. (1992) Deep-Sea Res. 39, 1231.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin (birkaç saniye sürer).</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+</div></section>
+
+<section class="band" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try" id="tryL">
+  <details><summary>1. Gelgitler bölümünde Burntcoat Head'i, sonra Antalya'yı seç ve 30 günü oynat. En büyük gelgit aralığı ne kadar, ne zaman?</summary><p>18 Aralık 2026'dan sonraki 30 günde Burntcoat Head'de en büyük aralık 26 Aralık civarında 14,6 m, en küçüğü 9,6 m. Antalya'da en büyüğü 24 Aralık'ta yalnızca 26 cm, en küçüğü 9 cm: yaklaşık 56 kat fark. İkisi de dolunaydan (24 Aralık) bir iki gün sonra en büyük: Ay'ın yerberisi ve okyanusun gecikmesi kuvvetli gelgiti biraz kaydırır.</p></details>
+  <details><summary>2. Rezonans bölümünde “Fundy + Maine Körfezi”nde zorlamayı M2'den K1'e çevir. Sonra M2'ye dönüp derinliği değiştir: hangi derinlikte tam rezonans olur?</summary><p>M2 ile uç 7,85 kat büyür, K1 ile yalnızca 1,55 kat: 23,93 saatlik dalga 13,3 saatlik doğal dönemden çok uzaktır. Tam rezonans için T₀ = 12,42 sa olmalı: h = (4L/T)²/g ≈ 165 m. O zaman büyütme 17,9 kata çıkar ve yalnızca sürtünmeyle sınırlanır; sürtünmeyi on kat artırınca (10⁻⁴ s⁻¹) büyütme 144 m'de 1,6 kata düşer.</p></details>
+  <details><summary>3. Rüzgâr havzasında β'yı sıfıra indir. Batı akıntısına ne oluyor?</summary><p>Varsayılan β ile döngü 24,1 Sv taşır, batı akıntısı 0,79 m/s hızla akar ve batıdaki en büyük hız doğudakinin 86 katıdır. β = 0'da döngü simetrik olur (oran 1,0), en büyük hız 0,24 m/s'ye iner. Taşınım ise 115 Sv'ye çıkar: dönmeyi dengeleyecek β terimi olmadığından rüzgârın verdiği girdap yalnızca zayıf dip sürtünmesiyle sönümlenir. β, akıntıyı batıya sıkıştıran şeydir.</p></details>
+  <details><summary>4. Termohalin bölümünde F'yi 0,36 Sv'ye çıkar, dolaşım çöktükten sonra 0,2'ye geri indir. Dolaşım geri geliyor mu?</summary><p>0,36 Sv'de açık durum yoktur: q yaklaşık 330 yılda sıfırın altına iner ve −4,7 Sv'de durur. F'yi 0,2'ye indirince dolaşım −2,8 Sv'de kalır; aynı F'de iki ayrı kararlı durum var. Yeniden açılması için F'nin sıfırın altına inmesi gerekir (−0,02 Sv'de 20,7 Sv'ye döner). Erime atımı (100 yıl +0,2 Sv) 0,2 Sv'de geçicidir, 0,25 Sv'de ise dolaşımı kalıcı olarak kapatır: eşiğe yakın bir sistem küçük itmelere duyarlıdır.</p></details>
+  <details><summary>5. El Niño bölümünde “Kendiliğinden salınım (μ = 0,70)” seç, sonra μ'yü 0,8'e çıkar. Dönem ve genlik nasıl değişiyor?</summary><p>μ = 0,70'te gürültüsüz model 3,43 yılda bir, yaklaşık 0,63 °C genlikle salınır; μ = 0,80'de dönem 3,58 yıla, genlik 0,99 °C'ye çıkar. Doğrusal kuramın dönemi (yan panel) 3,59 ve 4,84 yıldır; doğrusal olmayan terim salınımı sınırlarken dönemi de kısaltır. Gürültülü senaryoda olaylar düzensizleşir: gerçek ONI'deki gibi 2–7 yılda bir, farklı güçlerde.</p></details>
+ </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="/bilim-lab/06/"><b>Bilim Lab 06 · Atmosfer dolaşımı</b><small>Okyanusu süren alizeler ve batı rüzgârları; Coriolis etkisi.</small></a>
+  <a href="/bilim-lab/20/"><b>Bilim Lab 20 · Sera etkisi</b><small>Fazla ısının %90'ı okyanusa gider; derin okyanus ısınmayı geciktirir.</small></a>
+  <a href="/kutlecekim/"><b>Kütleçekim Laboratuvarı</b><small>Gelgit kuvvetinin kaynağı: Newton kütleçekimi ve yörüngeler.</small></a>
+  <span class="soon"><b>Tsunami</b><small>Bilim Lab 38 · aynı sığ su dalgası hızı √(gh), yakında</small></span>
+  <span class="soon"><b>Kıyıların şekillenmesi</b><small>Bilim Lab 94 · dalgalar, gelgit ve kıyı akıntıları, yakında</small></span>
+  <span class="soon"><b>Göllerde tabakalaşma</b><small>Bilim Lab 89 · sıcaklıkla yoğunluk katmanları, yakında</small></span>
+  <span class="soon"><b>Mercan resifi</b><small>Bilim Lab 106 · El Niño ısınmaları ve mercan ağarması, yakında</small></span>
+  <span class="soon"><b>Okyanusta bahar patlaması</b><small>Bilim Lab 112 · karışım derinliği ve plankton, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 26 / Oşinografi. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="/bilim-lab/" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE-START*/
+// ---------- Bilim Lab 26 · Okyanus akıntıları ve gelgitler: çekirdek ----------
+// Dört model: (1) gelgit kuvveti, denge gelgiti, harmonik tahmin, körfez rezonansı;
+// (2) Stommel (1948) rüzgârla sürülen havza; (3) Stommel (1961) iki kutulu termohalin modeli;
+// (4) Jin (1997) yeniden dolma (recharge) salınıcısı.
+const G_=6.674e-11,ME=5.9722e24,MM=7.346e22,MS=1.9885e30,RE=6.371e6,DM=3.844e8,DS=1.495978707e11,GRAV=9.81,RHO=1025,OMEGA=7.2921e-5;
+const D2R=Math.PI/180;
+// ===== 1. GELGİT =====
+// Gelgit ivmesi: P noktasındaki çekim − Dünya merkezindeki çekim (tam ifade). Konumlar m, cisim (bx,by).
+function tidalAcc(px,py,bx,by,M){const dx=bx-px,dy=by-py,r3=Math.pow(dx*dx+dy*dy,1.5),d3=Math.pow(bx*bx+by*by,1.5);return[G_*M*(dx/r3-bx/d3),G_*M*(dy/r3-by/d3)];}
+// Denge gelgiti yüksekliği (m): η = (M/M⊕)(R/d)³ R P₂(cos Z)
+const eqAmp=(M,d)=>M/ME*Math.pow(RE/d,3)*RE;
+const P2=c=>1.5*c*c-0.5;
+// Kesir gün: J2000.0'dan beri (UT ~ TT farkı ihmal)
+const J2000=Date.UTC(2000,0,1,12);
+const dJ=ms=>(ms-J2000)/864e5;
+// Ortalama boylamlar (derece; Meeus): s Ay, h Güneş, p Ay'ın yerberisi, N Ay'ın çıkış düğümü
+function astro(ms){const d=dJ(ms);return{d,s:218.3164+13.17639648*d,h:280.4661+0.98564736*d,p:83.3532+0.11140353*d,N:125.0445-0.05295377*d,
+ T:180+15*((((ms/36e5)%24)+24)%24),gmst:280.46061837+360.98564736629*d};}
+// Ay ve Güneş'in görünür konumu (ana terimlerle): sağ açıklık, dik açıklık (radyan), uzaklık (m)
+function bodies(ms){const A=astro(ms),eps=23.4393*D2R;
+ const Mm=(A.s-A.p)*D2R,lm=(A.s+6.289*Math.sin(Mm))*D2R,bm=5.128*Math.sin((A.s-A.N)*D2R)*D2R,dm=(385001-20905*Math.cos(Mm))*1e3;
+ const Msu=(A.h-282.94)*D2R,ls=(A.h+1.915*Math.sin(Msu))*D2R,ds=(1.00014-0.01671*Math.cos(Msu))*DS;
+ const eq=(l,b)=>{const dec=Math.asin(Math.sin(b)*Math.cos(eps)+Math.cos(b)*Math.sin(eps)*Math.sin(l)),ra=Math.atan2(Math.sin(l)*Math.cos(eps)-Math.tan(b)*Math.sin(eps),Math.cos(l));return{ra,dec};};
+ return{moon:{...eq(lm,bm),d:dm,lon:lm},sun:{...eq(ls,0),d:ds,lon:ls},gmst:A.gmst*D2R,A};}
+// Gözlemcide (enlem φ, boylam λ, radyan) denge gelgiti (m)
+function eqTide(ms,phi,lam,useM,useS){const B=bodies(ms);let h=0;
+ for(const[b,M,on]of[[B.moon,MM,useM],[B.sun,MS,useS]]){if(!on)continue;const H=B.gmst+lam-b.ra,cz=Math.sin(phi)*Math.sin(b.dec)+Math.cos(phi)*Math.cos(b.dec)*Math.cos(H);h+=eqAmp(M,b.d)*P2(cz);}
+ return h;}
+// Harmonik bileşenler: hız (°/sa) ve Doodson argümanları (Schureman), düğüm düzeltmeleri f, u
+const CON=['M2','S2','N2','K2','K1','O1','P1','M4'];
+const SPD={M2:28.9841042,S2:30,N2:28.4397295,K2:30.0821373,K1:15.0410686,O1:13.9430356,P1:14.9589314,M4:57.9682084};
+function conArgs(ms){const A=astro(ms),T=A.T,s=A.s,h=A.h,p=A.p,n=A.N*D2R,c=Math.cos,sn=Math.sin;
+ const fM2=1.0004-0.0373*c(n)+0.0002*c(2*n),uM2=-2.14*sn(n);
+ const fK1=1.006+0.115*c(n)-0.0088*c(2*n)+0.0006*c(3*n),uK1=-8.86*sn(n)+0.68*sn(2*n)-0.07*sn(3*n);
+ const fO1=1.0089+0.1871*c(n)-0.0147*c(2*n)+0.0014*c(3*n),uO1=10.8*sn(n)-1.34*sn(2*n)+0.19*sn(3*n);
+ const fK2=1.0241+0.2863*c(n)+0.0083*c(2*n)-0.0015*c(3*n),uK2=-17.74*sn(n)+0.68*sn(2*n)-0.04*sn(3*n);
+ return{M2:[2*T-2*s+2*h,fM2,uM2],S2:[2*T,1,0],N2:[2*T-3*s+2*h+p,fM2,uM2],K2:[2*T+2*h,fK2,uK2],K1:[T+h-90,fK1,uK1],O1:[T-2*s+h+90,fO1,uO1],P1:[T-h+90,1,0],M4:[4*T-4*s+4*h,fM2*fM2,2*uM2]};}
+// Limanlar: [genlik m, Greenwich evresi °] — M2,S2,N2,K2,K1,O1,P1,M4
+const PORTS={
+ burntcoat:{n:'Burntcoat Head (Fundy Körfezi)',k:[[5.705,125.9],[0.945,180.1],[0.885,95.5],[0.263,183.0],[0.186,219.5],[0.141,196.3],[0.063,221.6],[0.133,171.8]],src:'CHS 2026 tahminlerinden en küçük kareler (bu sayfa)',lat:45.31,lon:-63.81},
+ eastport:{n:'Eastport (Fundy ağzı)',k:[[2.648,98.4],[0.415,138.8],[0.542,67.0],[0.116,138.3],[0.155,195.5],[0.118,176.3],[0.051,196.4],[0.058,84.8]],src:'NOAA 8410140',lat:44.90,lon:-66.98},
+ anchorage:{n:'Anchorage (Alaska)',k:[[3.505,105.2],[0.977,147.4],[0.597,79.2],[0.271,138.1],[0.671,342.1],[0.371,325.0],[0.176,340.9],[0.271,80.7]],src:'NOAA 9455920',lat:61.24,lon:-149.89},
+ boston:{n:'Boston',k:[[1.371,109.2],[0.208,146.2],[0.305,76.7],[0.059,146.1],[0.143,205.6],[0.116,187.1],[0.047,204.8],[0.023,29.0]],src:'NOAA 8443970',lat:42.35,lon:-71.05},
+ seattle:{n:'Seattle',k:[[1.063,10.8],[0.268,36.8],[0.214,341.1],[0.079,37.7],[0.834,276.8],[0.459,254.6],[0.257,276.2],[0.021,200.7]],src:'NOAA 9447130',lat:47.60,lon:-122.34},
+ honolulu:{n:'Honolulu',k:[[0.171,59.4],[0.056,54.7],[0.033,48.8],[0.016,45.7],[0.149,226.8],[0.081,215.9],[0.045,224.9],[0.001,195.3]],src:'NOAA 1612340',lat:21.30,lon:-157.86},
+ pensacola:{n:'Pensacola (Meksika Körfezi)',k:[[0.017,172.1],[0.005,175.9],[0.003,195.9],[0.006,186.2],[0.125,58.2],[0.122,47.9],[0.037,63.8],[0.002,320.0]],src:'NOAA 8729840',lat:30.40,lon:-87.21},
+ venedik:{n:'Venedik (Adriyatik)',k:[[0.2322,262.4],[0.138,268.8],[0.039,261.7],[0.0416,265.6],[0.1732,63.2],[0.0533,53.1],[0.055,61.1],[0.002,265.9]],src:'TICON-3 (GESLA-3), 1986–2021',lat:45.42,lon:12.43},
+ antalya:{n:'Antalya',k:[[0.0646,240.5],[0.0378,253.0],[0.0109,240.4],[0.0126,251.8],[0.0233,291.1],[0.0155,268.9],[0.0073,293.8],[0.0003,22.2]],src:'TICON-3 (GESLA-3), 1935–1948 kaydı',lat:36.83,lon:30.62},
+ iskenderiye:{n:'İskenderiye (Mısır)',k:[[0.074,246.3],[0.0445,258.4],[0.0124,250.3],[0.0135,252.6],[0.0169,276.9],[0.0129,245.4],[0.0063,280.3],[0.0001,311.1]],src:'TICON-3 (GESLA-3), 2009–2016',lat:31.21,lon:29.92},
+ varna:{n:'Varna (Karadeniz)',k:[[0.0238,29.7],[0.0132,31.8],[0.0041,32.7],[0.0034,12.8],[0.016,57.8],[0.0093,51.9],[0.008,47.4],[0.0003,331.9]],src:'TICON-3 (GESLA-3), 2015–2020',lat:43.19,lon:27.91}};
+function harmonic(k,ms,only){const V=conArgs(ms);let h=0;for(let i=0;i<CON.length;i++){if(only&&!only[CON[i]])continue;const[v,f,u]=V[CON[i]];h+=f*k[i][0]*Math.cos((v+u-k[i][1])*D2R);}return h;}
+// Gelgit türü: biçim sayısı F = (K1+O1)/(M2+S2) (Courtier)
+const formF=k=>(k[4][0]+k[5][0])/(k[0][0]+k[1][0]);
+// Körfez rezonansı: ağızdan zorlanan, ucu kapalı kanal (doğrusal sığ su, doğrusal sürtünme r)
+// k² = ω(ω − i r)/(g h);  |η_uç/η_ağız| = 1/|cos kL|;  serbest dönem T₀ = 4L/√(gh)
+function cmul(a,b){return[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];}
+function csqrt(a){const m=Math.hypot(a[0],a[1]),re=Math.sqrt((m+a[0])/2),im=Math.sign(a[1]||1)*Math.sqrt(Math.max(0,(m-a[0])/2));return[re,im];}
+function ccos(a){return[Math.cos(a[0])*Math.cosh(a[1]),-Math.sin(a[0])*Math.sinh(a[1])];}
+function bayAmp(L,h,T,r){const w=2*Math.PI/T,k=csqrt([w*w/(GRAV*h),-w*r/(GRAV*h)]),c=ccos([k[0]*L,k[1]*L]);return 1/Math.hypot(c[0],c[1]);}
+// kanal boyunca karmaşık genlik: η(x) = cos k(L−x) / cos kL  (x: ağızdan uzaklık)
+function bayProfile(L,h,T,r,x){const w=2*Math.PI/T,k=csqrt([w*w/(GRAV*h),-w*r/(GRAV*h)]),c0=ccos([k[0]*L,k[1]*L]),cx=ccos([k[0]*(L-x),k[1]*(L-x)]),dd=c0[0]*c0[0]+c0[1]*c0[1];
+ return[(cx[0]*c0[0]+cx[1]*c0[1])/dd,(cx[1]*c0[0]-cx[0]*c0[1])/dd];}
+const T0bay=(L,h)=>4*L/Math.sqrt(GRAV*h);
+// Sayısal kanal: kaydırılmış ızgara, η(0,t) = A cos ωt, u(L) = 0
+function makeChannel(L,h,n){return{L,h,n,dx:L/n,eta:new Float64Array(n),u:new Float64Array(n+1),t:0};}
+function stepChannel(C,T,r,A,dt){const n=C.n,dx=C.dx,h=C.h,w=2*Math.PI/T;
+ const e0=A*Math.cos(w*(C.t+dt));
+ for(let i=1;i<n;i++){C.u[i]=(C.u[i]-dt*GRAV*(C.eta[i]-C.eta[i-1])/dx)/(1+r*dt);}
+ C.u[0]=(C.u[0]-dt*GRAV*(C.eta[0]-e0)/(dx/2))/(1+r*dt);C.u[n]=0;
+ for(let i=0;i<n;i++)C.eta[i]-=dt*h*(C.u[i+1]-C.u[i])/dx;C.t+=dt;}
+function channelAmp(L,h,T,r){const C=makeChannel(L,h,120),c=Math.sqrt(GRAV*h),dt=Math.min(0.5*C.dx/c,T/400);let mx=0,mn=0;const tEnd=T*Math.max(40,Math.ceil(8/(r*T)+10));
+ while(C.t<tEnd){stepChannel(C,T,r,1,dt);if(C.t>tEnd-2*T){const v=C.eta[C.n-1]+(C.eta[C.n-1]-C.eta[C.n-2])/2;mx=Math.max(mx,v);mn=Math.min(mn,v);}}return(mx-mn)/2;}
+// ===== 2. STOMMEL (1948) =====
+// r∇²ψ + β ∂ψ/∂x = curl τ / ρ ; ψ: derinlik boyunca taşınım akım fonksiyonu (m³/s), U = −∂ψ/∂y, V = ∂ψ/∂x
+const BETA0=2*OMEGA*Math.cos(30*D2R)/RE;
+function stommelGrid(nx,ny,Lx,Ly){return{nx,ny,Lx,Ly,dx:Lx/nx,dy:Ly/ny,psi:new Float64Array((nx+1)*(ny+1))};}
+// rüzgâr: mode 1 → τx = −τ0 cos(πy/Ly) (tek döngü), mode 2 → τx = −τ0 cos(2πy/Ly) (iki döngü)
+function windTau(y,Ly,tau0,mode){return -tau0*Math.cos(mode*Math.PI*y/Ly);}
+function windCurl(y,Ly,tau0,mode){return -tau0*(mode*Math.PI/Ly)*Math.sin(mode*Math.PI*y/Ly);}// −∂τx/∂y
+function sorStommel(S,P,iters,om){const{nx,ny,dx,dy,psi}=S,r=P.r,b=P.beta,ax=r/(dx*dx),ay=r/(dy*dy),bx=b/(2*dx),diag=2*ax+2*ay;om=om||1.9;let res=0;
+ const F=new Float64Array(ny+1);for(let j=0;j<=ny;j++)F[j]=windCurl(j*dy,S.Ly,P.tau0,P.mode)/RHO;
+ for(let it=0;it<iters;it++){res=0;for(let j=1;j<ny;j++){const row=j*(nx+1),Fj=F[j];for(let i=1;i<nx;i++){const k=row+i;
+  const E=psi[k+1],W=psi[k-1],N=psi[k+nx+1],So=psi[k-nx-1];const nv=(ax*(E+W)+ay*(N+So)+bx*(E-W)-Fj)/diag;const d=nv-psi[k];if(Math.abs(d)>res)res=Math.abs(d);psi[k]+=om*d;}}}
+ return res;}
+// Doğrudan çözücü: y'de ayrık sinüs dönüşümü, her kip için x'te üç köşegenli sistem (Thomas). Aynı sonlu fark denklemini tam çözer.
+function solveStommel(S,P,windFn){const{nx,ny,dx,dy,psi}=S,r=P.r,b=P.beta;const F=new Float64Array(ny+1);for(let j=0;j<=ny;j++)F[j]=(windFn?windFn(j*dy):windCurl(j*dy,S.Ly,P.tau0,P.mode))/RHO;
+ psi.fill(0);const lo=-r/(dx*dx)+b/(2*dx),up=-r/(dx*dx)-b/(2*dx),cp=new Float64Array(nx+1),dp=new Float64Array(nx+1),a=new Float64Array(nx+1);
+ for(let m=1;m<ny;m++){let Fm=0;for(let j=1;j<ny;j++)Fm+=F[j]*Math.sin(m*Math.PI*j/ny);Fm*=2/ny;if(Math.abs(Fm)<1e-30)continue;
+  const k2=(2-2*Math.cos(m*Math.PI/ny))/(dy*dy),di=2*r/(dx*dx)+r*k2;// −(r a'' − r k² a + β a') = −F  →  lo a[i−1] + di a[i] + up a[i+1] = −Fm
+  cp[1]=up/di;dp[1]=-Fm/di;for(let i=2;i<nx;i++){const den=di-lo*cp[i-1];cp[i]=up/den;dp[i]=(-Fm-lo*dp[i-1])/den;}
+  a[nx-1]=dp[nx-1];for(let i=nx-2;i>=1;i--)a[i]=dp[i]-cp[i]*a[i+1];
+  for(let j=1;j<ny;j++){const s=Math.sin(m*Math.PI*j/ny),row=j*(nx+1);for(let i=1;i<nx;i++)psi[row+i]+=a[i]*s;}}
+ return S;}
+// Analitik çözüm: ψ = Φ(x) sin(mπy/Ly)
+function stommelAnalytic(P,Lx,Ly){const k=P.mode*Math.PI/Ly,r=P.r,b=P.beta,Fc=-P.tau0*k/RHO;// curl/ρ = Fc sin(ky)
+ const Phip=-Fc/(r*k*k);// tanecik çözüm (−r k² Φp = Fc)
+ if(b<1e-20){// β = 0: simetrik
+  const l=k,A=-Phip,ch=Math.cosh(l*Lx/2);return x=>Phip*(1-Math.cosh(l*(x-Lx/2))/ch);}
+ const disc=Math.sqrt(b*b+4*r*r*k*k),l1=(-b+disc)/(2*r),l2=(-b-disc)/(2*r);
+ // Φ = Φp(1 + C1 e^{l1 x} + C2 e^{l2 x}), Φ(0)=Φ(Lx)=0 — kararlılık için e^{l1(x−Lx)} biçiminde
+ const e1=Math.exp(-l1*Lx),e2=Math.exp(l2*Lx);// C1' e^{l1(x−Lx)}, C2 e^{l2 x}
+ // x=0: 1 + C1' e1 + C2 = 0 ; x=Lx: 1 + C1' + C2 e2 = 0
+ // doğrudan çöz: [e1 1; 1 e2][C1;C2] = [−1;−1]
+ const D=e1*e2-1,c1=(-e2+1)/D,c2=(-e1+1)/D;
+ return x=>Phip*(1+c1*Math.exp(l1*(x-Lx))+c2*Math.exp(l2*x));}
+function stommelParams(o){const beta=(o.betaF??1)*BETA0,delta=o.delta??100e3;return{beta,r:(o.rFix??(BETA0*delta)),tau0:o.tau0??0.1,mode:o.mode??1};}
+const sverdrup=(tau0,Lx,Ly,beta,mode)=>tau0*(mode||1)*Math.PI/Ly*Lx/(RHO*beta);
+// Ekman taşınımı ve pompalama (enlem φ)
+const coriolis=phi=>2*OMEGA*Math.sin(phi);
+// ===== 3. STOMMEL (1961) İKİ KUTU =====
+// q = k(αΔT − βΔS)  (q>0: kuzeyde batma, termal mod)
+// V dΔT/dt = V(ΔT* − ΔT)/τT − 2|q|ΔT ;  V dΔS/dt = 2 S0 F − 2|q|ΔS
+const BOX={alpha:1.7e-4,betaS:7.6e-4,S0:35,dTs:10,k:1.3e10,V:3e16,tauT:2*3.15576e7};
+const YRS=3.15576e7;
+function boxQ(B,dT,dS){return B.k*(B.alpha*dT-B.betaS*dS);}
+function boxDeriv(B,F,dT,dS){const q=Math.abs(boxQ(B,dT,dS));return[(B.dTs-dT)/B.tauT-2*q*dT/B.V,(2*B.S0*F-2*q*dS)/B.V];}
+function boxStep(B,F,st,dt){// RK4, dt saniye
+ const f=(a,b)=>boxDeriv(B,F,a,b);const[k1a,k1b]=f(st.dT,st.dS),[k2a,k2b]=f(st.dT+dt/2*k1a,st.dS+dt/2*k1b),[k3a,k3b]=f(st.dT+dt/2*k2a,st.dS+dt/2*k2b),[k4a,k4b]=f(st.dT+dt*k3a,st.dS+dt*k3b);
+ st.dT+=dt/6*(k1a+2*k2a+2*k3a+k4a);st.dS+=dt/6*(k1b+2*k2b+2*k3b+k4b);return st;}
+// Denge eğrisi parametrik: q verildiğinde ΔT = ΔT*/(1+2|q|τT/V), ΔS = (αΔT − q/k)/β, F = |q|ΔS/S0
+function boxF(B,q){const dT=B.dTs/(1+2*Math.abs(q)*B.tauT/B.V),dS=(B.alpha*dT-q/B.k)/B.betaS;return{F:Math.abs(q)*dS/B.S0,dT,dS};}
+function boxFold(B){let lo=1,hi=B.k*B.alpha*B.dTs;for(let i=0;i<200;i++){const m1=lo+(hi-lo)/3,m2=hi-(hi-lo)/3;if(boxF(B,m1).F<boxF(B,m2).F)lo=m1;else hi=m2;}const q=(lo+hi)/2;return{q,F:boxF(B,q).F};}
+const boxFoldAnalytic=B=>B.k*Math.pow(B.alpha*B.dTs,2)/(4*B.betaS*B.S0);// τT → 0
+// dengeleri bul (F verildiğinde): kökler q üzerinde
+function boxEquilibria(B,F){const out=[],qmax=B.k*B.alpha*B.dTs*1.05,N=3000;let pq=-qmax,pf=boxF(B,pq).F-F;
+ for(let i=1;i<=N;i++){const q=-qmax+2*qmax*i/N,f=boxF(B,q).F-F;if(pf*f<=0&&Math.abs(q)>1){let a=pq,b=q;for(let k=0;k<60;k++){const m=(a+b)/2,fm=boxF(B,m).F-F;if((boxF(B,a).F-F)*fm<=0)b=m;else a=m;}out.push((a+b)/2);}pq=q;pf=f;}return out;}
+// ===== 4. ENSO: Jin (1997) yeniden dolma salınıcısı =====
+// boyutsuz: dT/dt = R T + γ h − e_n (h + bT)³ + γξ1 + ξ2 ;  dh/dt = −r h − α b T − α ξ1 ;  R = γb − c, b = b0 μ
+// ölçekler: [t] = 2 ay, [T] = 7,5 K, [h] = 150 m (Jin 1997, Kısım I)
+const JIN={c:1,gamma:0.75,r:0.25,alpha:0.125,b0:2.5,en:3,ts:2,Ts:7.5,hs:150};
+function jinRates(mu){const b=JIN.b0*mu,R=JIN.gamma*b-JIN.c,tr=R-JIN.r,det=-JIN.r*R+JIN.alpha*b*JIN.gamma,disc=det-tr*tr/4;return{growth:tr/2,omega:disc>0?Math.sqrt(disc):0,R,b};}
+function jinStep(st,mu,en,sig,dt,rnd){const b=JIN.b0*mu,R=JIN.gamma*b-JIN.c;const f=(T,h)=>[R*T+JIN.gamma*h-en*Math.pow(h+b*T,3),-JIN.r*h-JIN.alpha*b*T];
+ const[a1,b1]=f(st.T,st.h),[a2,b2]=f(st.T+dt/2*a1,st.h+dt/2*b1),[a3,b3]=f(st.T+dt/2*a2,st.h+dt/2*b2),[a4,b4]=f(st.T+dt*a3,st.h+dt*b3);
+ st.T+=dt/6*(a1+2*a2+2*a3+a4);st.h+=dt/6*(b1+2*b2+2*b3+b4);
+ if(sig>0){const sq=Math.sqrt(dt),x1=sig*sq*rnd(),x2=sig*sq*rnd();st.T+=JIN.gamma*x1+x2;st.h-=JIN.alpha*x1;}st.t+=dt;return st;}
+function gauss(seed){let a=seed>>>0;const u=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};let sp=null;
+ return()=>{if(sp!==null){const v=sp;sp=null;return v;}let x,y,s;do{x=2*u()-1;y=2*u()-1;s=x*x+y*y;}while(s>=1||s===0);const m=Math.sqrt(-2*Math.log(s)/s);sp=y*m;return x*m;};}
+// basit periodogram (aylık seri) → [dönem(yıl), güç]
+function spectrum(x,dtYr,pmin,pmax,n){const N=x.length,m=x.reduce((a,b)=>a+b,0)/N,out=[];for(let i=0;i<n;i++){const P=pmin*Math.pow(pmax/pmin,i/(n-1)),w=2*Math.PI*dtYr/P;let c=0,s=0;for(let k=0;k<N;k++){const v=x[k]-m;c+=v*Math.cos(w*k);s+=v*Math.sin(w*k);}out.push([P,(c*c+s*s)/N]);}return out;}
+// ONI: NOAA CPC, ERSSTv5, DJF 1950 – SON 2026 (°C, üç aylık hareketli ortalama)
+const ONI_TXT='-1.32,-1.2,-1.12,-1.08,-1.1,-0.9,-0.62,-0.57,-0.56,-0.62,-0.66,-0.79,-0.66,-0.36,-0.04,0.16,0.27,0.5,0.71,0.9,1.02,1.03,0.96,0.71,0.52,0.27,0.33,0.18,-0.07,-0.44,-0.45,-0.2,0.03,0.04,-0.11,0.06,0.25,0.5,0.48,0.56,0.77,0.74,0.63,0.68,0.59,0.78,0.52,0.56,0.41,0.35,0.01,-0.27,-0.48,-0.48,-0.67,-0.83,-0.73,-0.52,-0.4,-0.44,-0.5,-0.48,-0.58,-0.76,-0.78,-0.88,-0.72,-0.92,-1.11,-1.44,-1.59,-1.51,-1.17,-0.81,-0.57,-0.51,-0.49,-0.47,-0.55,-0.52,-0.43,-0.39,-0.37,-0.39,-0.27,-0.06,0.26,0.63,0.72,0.82,0.96,1.03,1.12,1.15,1.39,1.62,1.69,1.59,1.17,0.84,0.57,0.49,0.43,0.32,0.28,0.3,0.36,0.56,0.6,0.64,0.48,0.39,0.24,0.02,-0.19,-0.23,-0.04,0.11,0.23,0.14,0.02,0.03,0.06,0.17,0.04,0,0.01,0.15,0.19,0.08,-0.07,-0.07,0,0.03,0.01,0.05,0.22,0.22,0.08,-0.2,-0.32,-0.22,-0.11,-0.05,-0.16,-0.17,-0.15,-0.2,-0.19,-0.13,0,-0.1,-0.16,-0.25,-0.25,-0.32,-0.33,-0.17,0.01,0.13,0.12,0.45,0.76,1.09,1.09,1.13,1.19,1.13,0.95,0.52,0.06,-0.35,-0.6,-0.66,-0.67,-0.7,-0.72,-0.8,-0.79,-0.75,-0.51,-0.25,-0.04,0.16,0.47,0.79,1.1,1.27,1.55,1.7,1.82,1.6,1.24,0.95,0.76,0.43,0.24,0.18,0.25,0.13,-0.09,-0.12,-0.23,-0.35,-0.46,-0.48,-0.5,-0.37,-0.15,0.05,-0.02,-0.26,-0.4,-0.4,-0.36,-0.42,-0.62,-0.73,-0.63,-0.48,-0.1,0.17,0.44,0.38,0.34,0.5,0.66,0.93,0.98,0.98,0.77,0.69,0.62,0.48,0.37,0.41,0.61,0.71,0.81,0.71,0.46,0.23,0.23,0.28,0.11,-0.26,-0.55,-0.72,-0.69,-0.72,-0.78,-1.1,-1.29,-1.36,-1.08,-0.81,-0.72,-0.69,-0.68,-0.6,-0.68,-0.78,-0.86,-0.78,-0.57,-0.27,0.04,0.25,0.48,0.7,1,1.26,1.49,1.69,1.84,1.77,1.55,1.13,0.56,-0.03,-0.51,-0.8,-0.99,-1.11,-1.26,-1.58,-1.89,-2.04,-1.87,-1.59,-1.24,-0.99,-0.71,-0.64,-0.46,-0.4,-0.47,-0.69,-0.88,-0.71,-0.56,-0.55,-0.61,-0.66,-0.8,-0.92,-1.08,-1.12,-1.29,-1.32,-1.47,-1.58,-1.49,-1.11,-0.65,-0.45,-0.23,0,0.23,0.4,0.6,0.79,0.81,0.84,0.71,0.66,0.33,0.26,0.26,0.46,0.39,0.35,0.45,0.68,0.84,0.82,0.71,0.52,0.17,-0.06,-0.28,-0.24,-0.37,-0.37,-0.44,-0.27,-0.07,0.11,0.19,0.21,0.29,0.32,0.29,0.14,0.09,0.22,0.34,0.47,0.5,0.64,0.62,0.47,0.35,0.34,0.45,0.4,0.18,-0.06,-0.17,-0.07,0.08,-0.05,-0.27,-0.42,-0.41,-0.27,-0.28,-0.27,-0.28,-0.23,-0.08,-0.16,-0.19,-0.14,-0.05,0.02,0.07,0.34,0.65,0.73,0.78,0.99,1.45,1.82,2.03,2.12,2.14,1.91,1.52,1.23,0.95,0.62,0.25,-0.06,-0.43,-0.76,-0.96,-0.89,-0.63,-0.51,-0.38,-0.47,-0.55,-0.52,-0.39,-0.22,-0.32,-0.62,-0.95,-1.06,-1.01,-0.86,-0.85,-0.8,-0.79,-0.6,-0.44,-0.33,-0.31,-0.3,-0.28,-0.36,-0.4,-0.38,-0.25,-0.17,-0.09,0.02,0.24,0.46,0.64,0.86,1.06,1.21,1.18,1.13,1.02,0.94,0.95,1.11,1.3,1.46,1.49,1.41,1.2,1,0.63,0.37,-0.03,-0.45,-0.99,-1.3,-1.3,-1.14,-1.27,-1.54,-1.81,-1.85,-1.64,-1.38,-1.09,-0.85,-0.61,-0.4,-0.37,-0.36,-0.33,-0.25,-0.12,-0.04,0.18,0.19,0.3,0.27,0.25,0.25,0.26,0.32,0.31,0.27,0.31,0.34,0.35,0.26,0.23,0.29,0.49,0.63,0.77,0.67,0.72,0.83,1.18,1.43,1.54,1.5,1.4,1.3,1.08,0.72,0.35,0.08,-0.15,-0.22,-0.24,-0.05,0.13,0.31,0.5,0.73,0.76,0.56,0.28,0.22,0.2,0.2,0.2,0.19,0.07,0,0.04,0.17,0.25,0.23,0.3,0.3,0.47,0.66,0.93,0.97,0.88,0.65,0.46,0.19,0.03,-0.11,-0.3,-0.55,-0.81,-0.97,-1.05,-1.01,-0.88,-0.7,-0.52,-0.36,-0.25,-0.24,-0.22,-0.27,-0.3,-0.33,-0.39,-0.41,-0.41,-0.26,-0.03,0.3,0.71,1.13,1.48,1.79,2.04,2.24,2.34,2.37,2.22,1.91,1.4,1.03,0.4,-0.08,-0.63,-0.83,-1.02,-1.12,-1.31,-1.47,-1.51,-1.25,-0.93,-0.8,-0.79,-0.84,-0.9,-0.94,-1,-1.13,-1.35,-1.53,-1.47,-1.26,-0.98,-0.81,-0.67,-0.62,-0.48,-0.4,-0.42,-0.54,-0.76,-0.78,-0.76,-0.54,-0.43,-0.29,-0.19,-0.08,-0.05,-0.13,-0.15,-0.26,-0.33,-0.32,-0.15,0.07,0.11,0.15,0.3,0.45,0.57,0.63,0.78,0.99,1.19,1.08,0.9,0.59,0.38,-0.01,-0.18,-0.13,0.09,0.14,0.23,0.23,0.29,0.29,0.34,0.27,0.19,0.1,0.12,0.22,0.39,0.54,0.58,0.61,0.64,0.71,0.62,0.55,0.4,0.37,0.27,0.09,-0.04,-0.14,-0.11,-0.27,-0.57,-0.82,-0.86,-0.8,-0.63,-0.45,-0.19,-0.05,0.12,0.33,0.54,0.71,0.88,0.88,0.62,0.19,-0.12,-0.32,-0.34,-0.41,-0.49,-0.77,-1.05,-1.38,-1.57,-1.72,-1.76,-1.61,-1.37,-1.05,-0.85,-0.56,-0.33,-0.2,-0.25,-0.36,-0.57,-0.79,-0.89,-0.84,-0.63,-0.35,0.03,0.34,0.5,0.56,0.66,0.92,1.31,1.5,1.47,1.21,0.88,0.38,-0.16,-0.66,-0.98,-1.24,-1.43,-1.54,-1.57,-1.48,-1.29,-1.06,-0.85,-0.68,-0.5,-0.34,-0.37,-0.5,-0.76,-0.94,-1.02,-0.92,-0.71,-0.56,-0.44,-0.35,-0.18,0.03,0.28,0.39,0.37,0.28,0.13,-0.03,-0.24,-0.28,-0.23,-0.2,-0.3,-0.38,-0.45,-0.34,-0.32,-0.14,-0.12,-0.11,-0.24,-0.21,-0.02,0.25,0.35,0.22,0.07,0.07,0.24,0.51,0.7,0.8,0.73,0.65,0.72,0.86,1.04,1.19,1.44,1.73,2.02,2.28,2.45,2.59,2.5,2.21,1.69,1.11,0.57,0.09,-0.19,-0.34,-0.42,-0.51,-0.49,-0.37,-0.08,0.08,0.27,0.32,0.35,0.32,0.14,-0.07,-0.23,-0.44,-0.61,-0.76,-0.71,-0.67,-0.55,-0.35,-0.07,0.13,0.2,0.3,0.52,0.82,1.04,1.05,0.99,0.94,0.87,0.82,0.71,0.59,0.38,0.2,0.31,0.51,0.72,0.75,0.71,0.66,0.57,0.33,0.04,-0.18,-0.29,-0.43,-0.77,-1,-1.11,-1.06,-0.99,-0.85,-0.74,-0.56,-0.4,-0.31,-0.35,-0.46,-0.64,-0.77,-0.91,-0.83,-0.76,-0.68,-0.77,-0.86,-0.83,-0.73,-0.7,-0.78,-0.87,-0.89,-0.82,-0.7,-0.55,-0.33,-0.11,0.19,0.46,0.73,1,1.25,1.5,1.74,1.9,1.99,1.84,1.53,1.18,0.77,0.43,0.18,0.06,-0.04,-0.12,-0.19,-0.29,-0.43,-0.46,-0.22,-0.08,0.02,-0.04,-0.02,-0.11,-0.26,-0.43,-0.57,-0.61,-0.6,-0.39,-0.21,0.11,0.46,0.95,1.39,1.8,2.16,2.51,2.73';
+const ONI=ONI_TXT.split(',').map(Number);// ilk değer DJF 1950 (merkez ay Ocak 1950)
+// ===== testler =====
+const BOSTON_NOAA=[46,95,114,100,60,1,-67,-122,-142,-122,-74,-8,66,126,155,148,110,48,-31,-109,-161,-169,-141,-86,-12,62,112,128,110,64,-3,-78,-137,-155,-131,-78,-5,74,135,162,151,108,40,-45,-125,-172,-172,-136,-72,8,83,129,138,113,58,-17,-96,-153,-164,-133,-74,5,86,144,164,146,96,22,-65,-141,-177,-166,-120,-49,34,105,143,142,106,43,-37,-116,-165,-166,-127,-61,21,99,148,159,133,76,-2,-87,-152,-174,-150,-95,-19,62,124,150,137,91,21,-61,-134,-170,-160,-112,-43,38,108,147,147,112,50,-28,-105,-156,-162,-125,-64,12,87,136,149,124,69,-4,-82,-145,-168,-145,-92,-23,52,112,139,128,85,22,-50,-116,-151,-141,-95,-32,40,104,140,139,103,44,-28,-98,-148,-157,-125,-71,-5,62,110,125,105,58,-2,-67];
+async function runTests(cb){const rows=[];const push=r=>{rows.push(r);cb&&cb(rows.slice());};const f=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');const tick=()=>new Promise(r=>setTimeout(r,0));
+ // --- gelgit ---
+ const am=2*G_*MM*RE/DM**3,as=2*G_*MS*RE/DS**3;
+ push(['Gelgit ivmesi Ay / Güneş','2GMR/d³, ortalama uzaklıklar','oran',f(am/as,3),'≈ 2,2 (NOAA: Güneş’in etkisi Ay’ınkinin yaklaşık yarısı)']);
+ {const ex=tidalAcc(RE,0,DM,0,MM)[0];push(['Tam ifade ve yaklaşık ifade','Ay’ın altındaki nokta','a_tam / (2GMR/d³)',f(ex/am,4),f(1+1.5*RE/DM,4)+' (1 + 3R/2d)']);}
+ push(['Ay’ın denge gelgiti','(M/M⊕)(R/d)³R · 1,5 (tepe–çukur)','m',f(eqAmp(MM,DM)*1.5,3),'≈ 0,54 (Ay), Güneş: '+f(eqAmp(MS,DS)*1.5,3)]);
+ {const sd=23.9344696,sm=27.321661*24,w=2*(360/sd-360/sm);push(['M2 dönemi','yıldız günü 23,9345 sa, yıldız ayı 27,3217 g','saat',f(360/w,4),'12,4206 (M2 = 28,9841°/sa)']);
+  push(['Kuvvetli–ölü gelgit dönemi','360°/(ω_S2 − ω_M2)','gün',f(360/(30-w)/24,3),'14,765 (yarım kavuşum ayı)']);}
+ {const s=new Date(Date.UTC(2026,2,1)).getTime();let e=0;for(let i=0;i<BOSTON_NOAA.length;i++){const h=harmonic(PORTS.boston.k,s+i*36e5)*100;e+=(h-BOSTON_NOAA[i])**2;}e=Math.sqrt(e/BOSTON_NOAA.length);
+  push(['Harmonik tahmin, Boston','8 bileşen, 1–7 Mart 2026, saatlik','NOAA tahminiyle fark (RMS, cm)',f(e,1),'< 15 (NOAA 37 bileşen kullanır; genlik 137 cm)']);}
+ await tick();
+ {const L=270e3,h=70;push(['Fundy: çeyrek dalga dönemi','L = 270 km, h = 70 m','T₀ = 4L/√(gh) (saat)',f(T0bay(L,h)/3600,1),'basit formül ≈ 11,6; Fundy + Maine Körfezi sistemi 13,3 (Garrett 1972)']);}
+ {const L=450e3,h=144,T=12.4206*3600,r=1e-5;const an=bayAmp(L,h,T,r),nu=channelAmp(L,h,T,r);push(['Körfez rezonansı: sayısal kanal','L = 450 km, h = 144 m, r = 10⁻⁵ s⁻¹, M2','uç / ağız genliği (sayısal)',f(nu,3),f(an,3)+' (analitik 1/|cos kL|)']);
+  const an2=bayAmp(800e3,180,23.9345*3600,1e-5),nu2=channelAmp(800e3,180,23.9345*3600,1e-5);push(['Körfez rezonansı: Adriyatik benzeri','L = 800 km, h = 180 m, K1','uç / ağız (sayısal)',f(nu2,3),f(an2,3)+' (analitik)']);}
+ push(['Gelgit türü (biçim sayısı)','F = (K1+O1)/(M2+S2)','Boston · Seattle · Pensacola',f(formF(PORTS.boston.k),2)+' · '+f(formF(PORTS.seattle.k),2)+' · '+f(formF(PORTS.pensacola.k),1),'< 0,25 yarım günlük; 0,25–1,5 karışık; > 3 günlük']);
+ await tick();
+ // --- Stommel 1948 ---
+ {const Lx=6e6,Ly=3.336e6,cmp=(S,P)=>{const A=stommelAnalytic(P,Lx,Ly);let mx=0,er=0,num=0;for(let j=0;j<=S.ny;j++)for(let i=0;i<=S.nx;i++){const a=A(i*S.dx)*Math.sin(P.mode*Math.PI*j*S.dy/Ly),v=S.psi[j*(S.nx+1)+i];mx=Math.max(mx,Math.abs(a));er=Math.max(er,Math.abs(a-v));num=Math.max(num,v);}return{er:er/mx,num,mx};};
+  const P=stommelParams({betaF:1,delta:40e3,tau0:0.1,mode:1}),S=solveStommel(stommelGrid(300,150,Lx,Ly),P),c1=cmp(S,P);
+  push(['Stommel: sayısal ve analitik','300 × 150 ızgara (20 × 22 km), δ = 40 km','en büyük fark / ψ_max',f(100*c1.er,2)+' %','< 1 % (ikinci derece sonlu farklar)']);
+  const S2=stommelGrid(120,60,Lx,Ly),P2_=stommelParams({betaF:1,delta:150e3,tau0:0.1,mode:1});let res=1,it=0;for(;it<4000&&res>1e-4;it+=25)res=sorStommel(S2,P2_,25,1.9);const c2=cmp(S2,P2_);
+  push(['Yinelemeli çözücü (SOR)','120 × 60 ızgara, δ = 150 km, '+it+' yineleme','en büyük fark / ψ_max',f(100*c2.er,2)+' %','doğrudan çözücüyle aynı denklem']);
+  push(['Sverdrup taşınımı','δ = 40 km; formül τ₀ π Lx /(ρ β Ly)','Sv (sayısal ψ_max / analitik / Sverdrup)',f(c1.num/1e6,1)+' / '+f(c1.mx/1e6,1)+' / '+f(sverdrup(0.1,Lx,Ly,P.beta,1)/1e6,1),'δ → 0 iken Sverdrup’a yaklaşır; Florida Akıntısı ≈ 32 Sv']);
+  const P3=stommelParams({betaF:1,delta:100e3,tau0:0.1,mode:1}),S3=solveStommel(stommelGrid(300,150,Lx,Ly),P3),row=75*301,v=i=>(S3.psi[row+i+1]-S3.psi[row+i-1])/(2*S3.dx),vi=v(150),i1=5,i2=10,dn=-(i2-i1)*S3.dx/Math.log((v(i2)-vi)/(v(i1)-vi));
+  const l2=(-P3.beta-Math.sqrt(P3.beta**2+4*P3.r**2*(Math.PI/Ly)**2))/(2*P3.r);push(['Batı sınır tabakası','δ = r/β = 100 km; v − v_iç’in e-katlanma uzunluğu','km (sayısal / 1/|λ₂|)',f(dn/1e3,1)+' / '+f(-1/l2/1e3,1),'100 (Stommel kalınlığı δ = r/β)']);
+  await tick();
+  const P0=stommelParams({betaF:0,rFix:P3.r,tau0:0.1,mode:1}),S0=solveStommel(stommelGrid(300,150,Lx,Ly),P0),v0=i=>(S0.psi[row+i+1]-S0.psi[row+i-1])/(2*S0.dx);let mw=0,me=0;for(let i=1;i<150;i++){mw=Math.max(mw,Math.abs(v0(i)));me=Math.max(me,Math.abs(v0(300-i)));}
+  let w3=0,e3=0;for(let i=1;i<150;i++){w3=Math.max(w3,Math.abs(v(i)));e3=Math.max(e3,Math.abs(v(300-i)));}
+  push(['β = 0 (Coriolis değişmiyor)','aynı rüzgâr, aynı sürtünme','batı / doğu en büyük hız',f(mw/me,3),'1 (simetrik döngü); β ≠ 0 iken '+f(w3/e3,0)]);}
+ await tick();
+ // --- Stommel 1961 ---
+ {const B0={...BOX,tauT:1e-3*YRS};const fa=boxFoldAnalytic(B0),fn=boxFold(B0);push(['Devrilme noktası, τT → 0','F_c = k(αΔT*)²/(4βS0)','Sv (analitik / sayısal kök)',f(fa/1e6,4)+' / '+f(fn.F/1e6,4),'aynı']);
+  const fb=boxFold(BOX);// zamanla tarama
+  const st={dT:BOX.dTs,dS:0};let F=0,jump=null;const dt=0.5*YRS;for(let F_=0;F_<=0.6e6&&jump===null;F_+=0.0005e6){for(let k=0;k<400;k++)boxStep(BOX,F_,st,dt);if(boxQ(BOX,st.dT,st.dS)<0)jump=F_;}
+  push(['Devrilme noktası, τT = 2 yıl','yavaş tarama (her 0,0005 Sv’de 200 yıl)','Sv (zaman tümlevi / denge eğrisi)',f(jump/1e6,4)+' / '+f(fb.F/1e6,4),'tarama adımı içinde']);
+  let F2=0.6e6;let back=null;for(;F2>=-0.05e6&&back===null;F2-=0.0005e6){for(let k=0;k<400;k++)boxStep(BOX,F2,st,dt);if(boxQ(BOX,st.dT,st.dS)>0)back=F2;}
+  push(['Histerezis: geri dönüş','F’yi azaltarak tarama','AMOC’nin yeniden açıldığı F (Sv)',f(back/1e6,4),'≤ 0: kapalı kol F > 0 için hep kararlı']);
+  const s2={dT:BOX.dTs,dS:0};for(let k=0;k<8000;k++)boxStep(BOX,0.2e6,s2,dt);const eq=boxEquilibria(BOX,0.2e6).filter(q=>q>0).sort((a,b)=>b-a)[0];
+  push(['Kararlı açık durum, F = 0,2 Sv','4000 yıl tümlev','q (Sv): tümlev / denge eğrisi',f(boxQ(BOX,s2.dT,s2.dS)/1e6,3)+' / '+f(eq/1e6,3),'RAPID 26,5°K gözlemi ≈ 17 Sv (2004–2012)']);}
+ await tick();
+ // --- ENSO ---
+ {const st={T:0.1,h:0,t:0},dt=0.01,mu=2/3;let last=null,ups=[];for(let k=0;k<300000;k++){const p=st.T;jinStep(st,mu,0,0,dt);if(p<0&&st.T>=0){const tc=st.t-dt*st.T/(st.T-p);if(last!==null)ups.push(tc-last);last=tc;}}
+  const Pn=ups.slice(-5).reduce((a,b)=>a+b,0)/5*JIN.ts/12,Pa=2*Math.PI/Math.sqrt(3/32)*JIN.ts/12;push(['Jin salınıcısı: kritik bağlaşım','μ = 2/3, doğrusal, gürültüsüz','dönem (yıl), sayısal / analitik',f(Pn,3)+' / '+f(Pa,3),'2π/√(3/32) × 2 ay ≈ 3,4 yıl (Jin 1997)']);
+  const s3={T:0.1,h:0,t:0},m3=0.6;let pk=[];let pT=0,ppT=0;for(let k=0;k<40000;k++){jinStep(s3,m3,0,0,dt);if(k>2&&pT>ppT&&pT>s3.T&&pT>0)pk.push([s3.t,pT]);ppT=pT;pT=s3.T;}
+  const gn=Math.log(pk[3][1]/pk[1][1])/(pk[3][0]-pk[1][0]);push(['Sönüm oranı, μ = 0,6','doğrusal, gürültüsüz','1/[t] (sayısal / analitik)',f(gn,4),f(jinRates(m3).growth,4)+' = (15/16)(μ − 2/3)']);
+  const rnd=gauss(11),s4={T:0,h:0,t:0},xs=[];for(let k=0;k<1200*100;k++){jinStep(s4,0.62,JIN.en,0.06,0.02,rnd);if(k%25===0)xs.push(s4.T*JIN.Ts);}
+  const sd=a=>{const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length);};
+  push(['Gürültülü model ve gözlem','μ = 0,62, σ = 0,06, 400 yıl','T_E standart sapması (°C)',f(sd(xs.slice(60)),2),f(sd(ONI),2)+' (ONI, 1950–2026)']);
+  const sp=spectrum(ONI,1/12,1.5,10,60),pkO=sp.reduce((a,b)=>b[1]>a[1]?b:a);const sm=spectrum(xs.slice(60),1/12,1.5,10,60),pkM=sm.reduce((a,b)=>b[1]>a[1]?b:a);
+  push(['Baskın dönem','periodogramın tepesi','yıl (model / ONI)',f(pkM[0],1)+' / '+f(pkO[0],1),'2–7 yıl (geniş tepe)']);}
+ return rows;}
+if(typeof module!=='undefined')module.exports={G_,ME,MM,MS,RE,DM,DS,tidalAcc,eqAmp,P2,astro,bodies,eqTide,CON,SPD,conArgs,PORTS,harmonic,formF,bayAmp,bayProfile,T0bay,makeChannel,stepChannel,channelAmp,BETA0,stommelGrid,windTau,windCurl,sorStommel,solveStommel,stommelAnalytic,stommelParams,sverdrup,coriolis,BOX,YRS,boxQ,boxDeriv,boxStep,boxF,boxFold,boxFoldAnalytic,boxEquilibria,JIN,jinRates,jinStep,gauss,spectrum,ONI,runTests};
+
+const $=id=>document.getElementById(id);
+const STATIC={"rows":[["Gelgit ivmesi Ay / Güneş","2GMR/d³, ortalama uzaklıklar","oran","2,177","≈ 2,2 (NOAA: Güneş’in etkisi Ay’ınkinin yaklaşık yarısı)"],["Tam ifade ve yaklaşık ifade","Ay’ın altındaki nokta","a_tam / (2GMR/d³)","1,0254","1,0249 (1 + 3R/2d)"],["Ay’ın denge gelgiti","(M/M⊕)(R/d)³R · 1,5 (tepe–çukur)","m","0,535","≈ 0,54 (Ay), Güneş: 0,246"],["M2 dönemi","yıldız günü 23,9345 sa, yıldız ayı 27,3217 g","saat","12,4206","12,4206 (M2 = 28,9841°/sa)"],["Kuvvetli–ölü gelgit dönemi","360°/(ω_S2 − ω_M2)","gün","14,765","14,765 (yarım kavuşum ayı)"],["Harmonik tahmin, Boston","8 bileşen, 1–7 Mart 2026, saatlik","NOAA tahminiyle fark (RMS, cm)","8,8","< 15 (NOAA 37 bileşen kullanır; genlik 137 cm)"],["Fundy: çeyrek dalga dönemi","L = 270 km, h = 70 m","T₀ = 4L/√(gh) (saat)","11,4","basit formül ≈ 11,6; Fundy + Maine Körfezi sistemi 13,3 (Garrett 1972)"],["Körfez rezonansı: sayısal kanal","L = 450 km, h = 144 m, r = 10⁻⁵ s⁻¹, M2","uç / ağız genliği (sayısal)","7,841","7,851 (analitik 1/|cos kL|)"],["Körfez rezonansı: Adriyatik benzeri","L = 800 km, h = 180 m, K1","uç / ağız (sayısal)","4,954","4,948 (analitik)"],["Gelgit türü (biçim sayısı)","F = (K1+O1)/(M2+S2)","Boston · Seattle · Pensacola","0,16 · 0,97 · 11,2","< 0,25 yarım günlük; 0,25–1,5 karışık; > 3 günlük"],["Stommel: sayısal ve analitik","300 × 150 ızgara (20 × 22 km), δ = 40 km","en büyük fark / ψ_max","0,82 %","< 1 % (ikinci derece sonlu farklar)"],["Yinelemeli çözücü (SOR)","120 × 60 ızgara, δ = 150 km, 450 yineleme","en büyük fark / ψ_max","0,37 %","doğrudan çözücüyle aynı denklem"],["Sverdrup taşınımı","δ = 40 km; formül τ₀ π Lx /(ρ β Ly)","Sv (sayısal ψ_max / analitik / Sverdrup)","24,1 / 24,1 / 27,8","δ → 0 iken Sverdrup’a yaklaşır; Florida Akıntısı ≈ 32 Sv"],["Batı sınır tabakası","δ = r/β = 100 km; v − v_iç’in e-katlanma uzunluğu","km (sayısal / 1/|λ₂|)","100,4 / 99,1","100 (Stommel kalınlığı δ = r/β)"],["β = 0 (Coriolis değişmiyor)","aynı rüzgâr, aynı sürtünme","batı / doğu en büyük hız","1,000","1 (simetrik döngü); β ≠ 0 iken 38"],["Devrilme noktası, τT → 0","F_c = k(αΔT*)²/(4βS0)","Sv (analitik / sayısal kök)","0,3531 / 0,3531","aynı"],["Devrilme noktası, τT = 2 yıl","yavaş tarama (her 0,0005 Sv’de 200 yıl)","Sv (zaman tümlevi / denge eğrisi)","0,3280 / 0,3242","tarama adımı içinde"],["Histerezis: geri dönüş","F’yi azaltarak tarama","AMOC’nin yeniden açıldığı F (Sv)","−0,0005","≤ 0: kapalı kol F > 0 için hep kararlı"],["Kararlı açık durum, F = 0,2 Sv","4000 yıl tümlev","q (Sv): tümlev / denge eğrisi","16,468 / 16,468","RAPID 26,5°K gözlemi ≈ 17 Sv (2004–2012)"],["Jin salınıcısı: kritik bağlaşım","μ = 2/3, doğrusal, gürültüsüz","dönem (yıl), sayısal / analitik","3,420 / 3,420","2π/√(3/32) × 2 ay ≈ 3,4 yıl (Jin 1997)"],["Sönüm oranı, μ = 0,6","doğrusal, gürültüsüz","1/[t] (sayısal / analitik)","−0,0625","−0,0625 = (15/16)(μ − 2/3)"],["Gürültülü model ve gözlem","μ = 0,62, σ = 0,06, 400 yıl","T_E standart sapması (°C)","0,82","0,80 (ONI, 1950–2026)"],["Baskın dönem","periodogramın tepesi","yıl (model / ONI)","3,4 / 3,6","2–7 yıl (geniş tepe)"]]};
+const tr=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
+const sgn=(v,d)=>(v>0?'+':'')+tr(v,d);
+const fmtInt=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g,' ');
+let col={},dl=null;const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','panel','warm','cold','sun','moon','deep','red'])col[k]=rs('--'+k);el.remove();}
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);g.font='12px Inter,system-ui,sans-serif';g.lineCap='butt';g.setLineDash([]);return[g,r.width,r.height];}
+const rgbA=(c,a)=>c.replace(/^rgb\(([^)]+)\)$/,'rgba($1,'+a+')');
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,system-ui,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='top';g.fillText(yl,l+4,Math.max(0,t-14));}
+function nice(v){const p=Math.pow(10,Math.floor(Math.log10(v))),m=v/p;return(m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+1e-9;v+=s)o.push(Math.abs(v)<s*1e-6?0:v);return o;}
+const dec=v=>{const a=Math.abs(v);return a>=10?0:a>=1?1:2;};
+function lab(g,s,x,y,c,al,bl,f){g.font=f||'12px Inter,system-ui,sans-serif';g.fillStyle=c;g.textAlign=al||'left';g.textBaseline=bl||'top';g.fillText(s,x,y);}
+function arrowL(g,x0,y0,x1,y1,w,c,hs){const a=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0);if(L<0.5)return;hs=Math.min(hs||Math.max(5,w*2.4),L*0.6);g.strokeStyle=c;g.fillStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1-Math.cos(a)*hs*0.7,y1-Math.sin(a)*hs*0.7);g.stroke();
+ g.beginPath();g.moveTo(x1,y1);g.lineTo(x1-Math.cos(a)*hs+Math.sin(a)*hs*0.5,y1-Math.sin(a)*hs-Math.cos(a)*hs*0.5);g.lineTo(x1-Math.cos(a)*hs-Math.sin(a)*hs*0.5,y1-Math.sin(a)*hs+Math.cos(a)*hs*0.5);g.closePath();g.fill();}
+const MON=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const pad=n=>String(n).padStart(2,'0');
+function dstr(ms,short){const d=new Date(ms);return d.getUTCDate()+' '+MON[d.getUTCMonth()]+(short?'':' '+d.getUTCFullYear())+', '+pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())+' UT';}
+
+let S={tab:'gel',
+ g:{day:0,run:false,sp:3,port:'antalya',lat:37,useM:true,useS:true,field:true},
+ c:{lL:Math.log10(450),lH:Math.log10(144),lr:-5,per:'M2',pre:'fundy'},
+ w:{bf:1,ir:14.6,tau:0.1,mode:1,run:true,sp:15,pre:'atl'},
+ b:{F:0.2,run:true,sp:60,pre:'bugun'},
+ e:{mu:0.62,sig:0.06,run:true,sp:12,pre:'gur'}};
+
+// =====================================================================
+// 1. GELGİT
+// =====================================================================
+const T0=Date.UTC(2026,11,18,0,0),DAY=864e5,HR=36e5,WIN=30;
+const SPEEDS=[0.25,0.5,1,3,6,12,24];// saat / saniye
+const LUN={M2:[1,0],S2:[0,1],N2:[1,0],K2:[0.683,0.317],K1:[0.683,0.317],O1:[1,0],P1:[0,1],M4:[1,0]};
+const tNow=()=>T0+S.g.day*DAY;
+const isEq=()=>S.g.port==='denge';
+const loc=()=>isEq()?{lat:S.g.lat,lon:30,n:'Denge gelgiti, '+S.g.lat+'°'}:PORTS[S.g.port];
+function harm(k,ms){const V=conArgs(ms);let h=0;for(let i=0;i<CON.length;i++){const w=LUN[CON[i]],s=(S.g.useM?w[0]:0)+(S.g.useS?w[1]:0);if(!s)continue;const[v,f,u]=V[CON[i]];h+=s*f*k[i][0]*Math.cos((v+u-k[i][1])*D2R);}return h;}
+function eqAt(ms){const L=loc();return eqTide(ms,L.lat*D2R,L.lon*D2R,S.g.useM,S.g.useS);}
+function levelAt(ms){return isEq()?eqAt(ms):harm(PORTS[S.g.port].k,ms);}
+let GW=null;
+function gWindow(force){const w0=T0+Math.floor(S.g.day/WIN)*WIN*DAY;if(GW&&GW.w0===w0&&!force)return GW;const n=WIN*72,ts=[],hp=[],he=[];
+ for(let i=0;i<=n;i++){const t=w0+i*DAY*WIN/n;ts.push(t);he.push(eqAt(t));hp.push(isEq()?null:harm(PORTS[S.g.port].k,t));}
+ // Ay evreleri: uzama açısı 0, 90, 180, 270
+ const ph=[];let pe=null;for(let i=0;i<=n;i+=3){const B=bodies(ts[i]);let e=((B.moon.lon-B.sun.lon)/D2R%360+360)%360;if(pe!==null){for(const q of[0,90,180,270]){const a=(pe-q+540)%360-180,b=(e-q+540)%360-180;if(a<0&&b>=0&&Math.abs(b-a)<40)ph.push([ts[i],q]);}}pe=e;}
+ GW={w0,ts,hp,he,ph,fit:isEq()?fitEq(ts,he):null};return GW;}
+// denge gelgitinin harmonik analizi (30 gün): M2, S2, N2, K1, O1
+function fitEq(ts,y){const names=['M2','S2','N2','K1','O1'],m=1+2*names.length,A=[];for(let i=0;i<m;i++)A.push(new Float64Array(m+1));
+ for(let k=0;k<ts.length;k++){const V=conArgs(ts[k]),row=[1];for(const nm of names){const[v,f,u]=V[nm];row.push(f*Math.cos((v+u)*D2R),f*Math.sin((v+u)*D2R));}for(let i=0;i<m;i++){for(let j=0;j<m;j++)A[i][j]+=row[i]*row[j];A[i][m]+=row[i]*y[k];}}
+ for(let i=0;i<m;i++){let p=i;for(let r=i+1;r<m;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;[A[i],A[p]]=[A[p],A[i]];for(let r=0;r<m;r++){if(r===i)continue;const f=A[r][i]/A[i][i];for(let c=i;c<=m;c++)A[r][c]-=f*A[i][c];}}
+ const x=A.map((r,i)=>r[m]/r[i]),o={};names.forEach((nm,i)=>{o[nm]=Math.hypot(x[1+2*i],x[2+2*i]);});return o;}
+const PHN=e=>{e=(e%360+360)%360;return e<12||e>=348?'Yeni Ay':e<78?'Hilal (büyüyen)':e<102?'İlk dördün':e<168?'Şişkin (büyüyen)':e<192?'Dolunay':e<258?'Şişkin (küçülen)':e<282?'Son dördün':'Hilal (küçülen)';};
+const STARS=Array.from({length:90},(_,i)=>[(Math.sin(i*12.9898)*43758.5453%1+1)%1,(Math.sin(i*78.233)*12543.17%1+1)%1,(i%7)/7]);
+function drawG(){const[g,W,H]=fitc($('cv1')),t=tNow(),B=bodies(t),L=loc();
+ g.fillStyle='#050b16';g.fillRect(0,0,W,H);for(const[x,y,a]of STARS){g.fillStyle=`rgba(255,255,255,${0.25+0.45*a})`;g.fillRect(x*W,y*H,1.2,1.2);}
+ const cx=W/2,cy=H/2+6,m=Math.min(W,H),Rp=m*0.13,Ro=Math.min(W/2-34,H/2-30),scr=a=>[Math.cos(a),-Math.sin(a)];
+ // Güneş: kenarda parıltı ve paralel ışınlar
+ const[sx,sy]=scr(B.sun.ra),far=Math.hypot(W,H)/2+30,gx=cx+sx*far,gy=cy+sy*far;
+ if(S.g.useS){const gr=g.createRadialGradient(gx,gy,0,gx,gy,170);gr.addColorStop(0,'rgba(255,236,170,0.95)');gr.addColorStop(0.25,'rgba(255,200,90,0.45)');gr.addColorStop(1,'rgba(255,170,60,0)');g.fillStyle=gr;g.beginPath();g.arc(gx,gy,170,0,7);g.fill();
+  g.strokeStyle='rgba(255,215,120,0.07)';g.lineWidth=1;for(let k=-6;k<=6;k++){const ox=-sy*k*34,oy=sx*k*34;g.beginPath();g.moveTo(gx+ox,gy+oy);g.lineTo(cx+ox-sx*far,cy+oy-sy*far);g.stroke();}}
+ // Ay yörüngesi
+ g.setLineDash([3,6]);g.strokeStyle='rgba(190,205,230,0.25)';g.lineWidth=1;g.beginPath();g.arc(cx,cy,Ro,0,7);g.stroke();g.setLineDash([]);
+ // kuvvet okları
+ if(S.g.field&&(S.g.useM||S.g.useS)){const dmv=[Math.cos(B.moon.ra)*B.moon.d,Math.sin(B.moon.ra)*B.moon.d],dsv=[Math.cos(B.sun.ra)*B.sun.d,Math.sin(B.sun.ra)*B.sun.d];
+  const aref=2*G_*MM*RE*2.3/DM**3*1.3;
+  for(const[rr,na]of[[1.55,20],[2.25,28],[3.0,36]]){if(rr*Rp>Ro-10)continue;for(let k=0;k<na;k++){const a=2*Math.PI*k/na,px=Math.cos(a)*rr*RE,py=Math.sin(a)*rr*RE;let ax=0,ay=0;
+   if(S.g.useM){const q=tidalAcc(px,py,dmv[0],dmv[1],MM);ax+=q[0];ay+=q[1];}if(S.g.useS){const q=tidalAcc(px,py,dsv[0],dsv[1],MS);ax+=q[0];ay+=q[1];}
+   const s=Math.min(1.4,Math.hypot(ax,ay)/aref)*Rp*0.62,an=Math.atan2(ay,ax),X=cx+Math.cos(a)*rr*Rp,Y=cy-Math.sin(a)*rr*Rp;
+   arrowL(g,X,Y,X+Math.cos(an)*s,Y-Math.sin(an)*s,1.4,'rgba(223,232,245,0.8)',6);}}}
+ // okyanus şişkinliği (ekvator düzleminde, φ = 0)
+ const EX=Rp*0.42/0.55;g.beginPath();for(let k=0;k<=180;k++){const a=2*Math.PI*k/180;let eta=0;for(const[b,M,on]of[[B.moon,MM,S.g.useM],[B.sun,MS,S.g.useS]]){if(!on)continue;eta+=eqAmp(M,b.d)*P2(Math.cos(b.dec)*Math.cos(a-b.ra));}
+  const r=Rp+EX*eta,X=cx+Math.cos(a)*r,Y=cy-Math.sin(a)*r;k?g.lineTo(X,Y):g.moveTo(X,Y);}
+ g.closePath();const og=g.createRadialGradient(cx,cy,Rp*0.7,cx,cy,Rp*1.35);og.addColorStop(0,'#1d5fae');og.addColorStop(1,'#3a8fe0');g.fillStyle=og;g.fill();g.strokeStyle='rgba(150,200,255,0.8)';g.lineWidth=1.2;g.stroke();
+ // katı Dünya: kutup görünüşü, dönen meridyenler
+ const Rs=Rp*0.84,gm=B.gmst;const eg=g.createRadialGradient(cx-Rs*0.3,cy-Rs*0.3,Rs*0.1,cx,cy,Rs);eg.addColorStop(0,'#3d7a55');eg.addColorStop(1,'#1f4a36');g.fillStyle=eg;g.beginPath();g.arc(cx,cy,Rs,0,7);g.fill();
+ g.strokeStyle='rgba(255,255,255,0.14)';g.lineWidth=1;for(const la of[30,60]){g.beginPath();g.arc(cx,cy,Rs*Math.cos(la*D2R),0,7);g.stroke();}
+ for(let k=0;k<12;k++){const a=gm+k*Math.PI/6;g.strokeStyle=k===0?'rgba(255,255,255,0.45)':'rgba(255,255,255,0.12)';g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*Rs,cy-Math.sin(a)*Rs);g.stroke();}
+ // gece yarısı gölgesi
+ g.fillStyle='rgba(0,0,10,0.35)';g.beginPath();const sa=Math.atan2(-sy,sx);g.arc(cx,cy,Rs,-sa+Math.PI/2,-sa+3*Math.PI/2);g.fill();
+ // gözlemci
+ const oa=gm+L.lon*D2R,orr=Rs*Math.cos(L.lat*D2R),ox=cx+Math.cos(oa)*orr,oy=cy-Math.sin(oa)*orr;g.fillStyle='#ff5a4e';g.beginPath();g.arc(ox,oy,4.5,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();
+ // Ay
+ const[mx_,my_]=scr(B.moon.ra),Mx=cx+mx_*Ro,My=cy+my_*Ro,rm=Math.max(6,Rp*0.27);if(S.g.useM){g.fillStyle='#2a2f3a';g.beginPath();g.arc(Mx,My,rm,0,7);g.fill();g.fillStyle='#e8e9ee';g.beginPath();const la=Math.atan2(sy,sx);g.arc(Mx,My,rm,la-Math.PI/2,la+Math.PI/2);g.fill();
+  lab(g,'Ay',Mx,My+rm+4,'rgba(225,230,240,0.9)','center','top','600 12px Inter,system-ui,sans-serif');}else{g.strokeStyle='rgba(200,205,215,0.35)';g.beginPath();g.arc(Mx,My,rm,0,7);g.stroke();}
+ // yazılar
+ lab(g,dstr(t),12,10,'rgba(235,240,250,0.95)','left','top','600 14px Inter,system-ui,sans-serif');
+ const el=((B.moon.lon-B.sun.lon)/D2R%360+360)%360;lab(g,PHN(el)+' · '+L.n,12,30,'rgba(205,215,230,0.85)','left','top','12px Inter,system-ui,sans-serif');
+ if(W<520)lab(g,'Kuzey kutbunun üstünden bakış',12,50,'rgba(205,215,230,0.7)','left','top','11px Inter,system-ui,sans-serif');else lab(g,'Kuzey kutbunun üstünden bakış',W-12,10,'rgba(205,215,230,0.7)','right','top','12px Inter,system-ui,sans-serif');
+ lab(g,'Ay yörüngesi ölçekli değil (gerçekte 60 Dünya yarıçapı)',12,H-26,'rgba(190,200,220,0.65)','left','bottom','11px Inter,system-ui,sans-serif');
+ lab(g,'okyanus yüksekliği ≈ '+tr(EX/Rp*RE/1e6,1)+' milyon kat abartılı',12,H-10,'rgba(190,200,220,0.65)','left','bottom','11px Inter,system-ui,sans-serif');
+ if(S.g.useS){const tx=Math.max(70,Math.min(W-70,cx+sx*(Math.min(W,H)/2-18))),ty=Math.max(54,Math.min(H-(W<520?62:40),cy+sy*(Math.min(W,H)/2-18)));lab(g,'Güneş yönü',tx,ty,'rgba(255,215,130,0.95)','center','middle','600 12px Inter,system-ui,sans-serif');}}
+function drawG1a(){const[g,W,H]=fitc($('c1a')),Wd=gWindow(),l=44,r=W-10,t=30,b=H-24;const ys=[...Wd.he,...(Wd.hp[0]===null?[]:Wd.hp)].map(v=>Math.abs(v)*100);const stp=nice(Math.max(5,...ys)*1.1/2),mx=Math.ceil(Math.max(5,...ys)*1.06/stp)*stp,Y=v=>t+(b-t)*(1-(v*100+mx)/(2*mx)),X=ms=>l+(r-l)*(ms-Wd.w0)/(WIN*DAY);
+ const xt=[];for(let d=0;d<=WIN;d+=5){const ms=Wd.w0+d*DAY,dd=new Date(ms);xt.push([X(ms),dd.getUTCDate()+' '+MON[dd.getUTCMonth()].slice(0,3)]);}
+ const yt=[];for(let v=-mx;v<=mx+1e-9;v+=stp)yt.push([Y(v/100),tr(v,stp<1?1:0)]);axes(g,l,r,t,b,xt,yt,'tarih →','↑ cm');
+ g.strokeStyle=rgbA(col.ink,0.35);g.beginPath();g.moveTo(l,Y(0));g.lineTo(r,Y(0));g.stroke();
+ const line=(arr,c,w,d)=>{g.strokeStyle=c;g.lineWidth=w;g.setLineDash(d||[]);g.beginPath();arr.forEach((v,i)=>{const x=X(Wd.ts[i]),y=Y(v);i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();g.setLineDash([]);};
+ if(Wd.hp[0]!==null){line(Wd.he,rgbA(col.ink,0.55),1.1,[3,3]);line(Wd.hp,col.acc,1.4);}else line(Wd.he,col.acc,1.4);
+ for(const[ms,q]of Wd.ph){const x=X(ms),y=12;g.strokeStyle=col.ink;g.lineWidth=1.2;g.beginPath();g.arc(x,y,6,0,7);g.fillStyle=q===180?col.bg:col.ink;if(q===0||q===180){g.fill();g.stroke();}else{g.fillStyle=col.bg;g.fill();g.stroke();g.fillStyle=col.ink;g.beginPath();g.arc(x,y,6,q===90?-Math.PI/2:Math.PI/2,q===90?Math.PI/2:3*Math.PI/2);g.fill();}}
+ const xn=X(tNow());g.strokeStyle=col.red;g.lineWidth=1.5;g.beginPath();g.moveTo(xn,t);g.lineTo(xn,b);g.stroke();g.fillStyle=col.red;g.beginPath();g.arc(xn,Y(levelAt(tNow())),4,0,7);g.fill();
+ g.font='11px Inter,system-ui,sans-serif';g.textAlign='right';g.textBaseline='top';g.fillStyle=col.mute;g.fillText('● yeni ay   ○ dolunay   ◐ dördün',r,t+2);}
+function drawG1b(){const[g,W,H]=fitc($('c1b')),l=40,r=W-8,t=24,b=H-24;let amps,lbl;
+ if(isEq()){const f=gWindow().fit;amps=CON.map(n=>f&&f[n]!==undefined?f[n]:null);lbl='denge gelgiti 30 gün analizi';}else{amps=PORTS[S.g.port].k.map(x=>x[0]);lbl=PORTS[S.g.port].src;}
+ const mx=nice(Math.max(1,...amps.filter(v=>v!==null).map(v=>v*100))*1.08),Y=v=>b-(b-t)*v/mx,n=CON.length,bw=(r-l)/n;
+ axes(g,l,r,t,b,[],ticks(0,mx,4).map(v=>[Y(v),tr(v,Math.abs(v-Math.round(v))>1e-6?1:0)]),'','↑ cm');
+ CON.forEach((nm,i)=>{const v=amps[i],x=l+bw*i+bw*0.18,w=bw*0.64,w2=LUN[nm];g.fillStyle=w2[1]===0?col.acc:w2[0]===0?col.sun:col.mute;if(v!==null){g.fillRect(x,Y(v*100),w,b-Y(v*100));if(v*100>=0.05){g.fillStyle=col.ink;g.font='10px Inter,system-ui,sans-serif';g.textAlign='center';g.textBaseline='bottom';g.fillText(tr(v*100,v*100<10?1:0),x+w/2,Y(v*100)-2);}}
+  g.fillStyle=col.mute;g.font='11px Inter,system-ui,sans-serif';g.textAlign='center';g.textBaseline='top';g.fillText(nm,x+w/2,b+4);});
+ g.fillStyle=col.mute;g.font='10.5px Inter,system-ui,sans-serif';g.textAlign='right';g.textBaseline='top';g.fillText(lbl,r,t-18<0?0:t-18);}
+function gType(){const k=isEq()?null:PORTS[S.g.port].k;let F;if(k)F=formF(k);else{const f=gWindow().fit;F=(f.K1+f.O1)/(f.M2+f.S2);}return[F,F<0.25?'yarım günlük':F<1.5?'karışık (çoğu yarım günlük)':F<3?'karışık (çoğu günlük)':'günlük'];}
+function g_ui(){$('sD1').value=S.g.day;$('oD1').textContent=dstr(tNow());$('sLat').value=S.g.lat;$('oLat').textContent=S.g.lat+'°';$('latL').hidden=!isEq();
+ $('kM').checked=S.g.useM;$('kS').checked=S.g.useS;$('kF').checked=S.g.field;$('sSp1').value=S.g.sp;$('oSp1').textContent=tr(SPEEDS[S.g.sp],SPEEDS[S.g.sp]<1?2:0)+' saat/sn';
+ $('play1').textContent=S.g.run?'Durdur':'Oynat';$('play1').setAttribute('aria-pressed',S.g.run);for(const b of $('pre1').children)b.setAttribute('aria-pressed',b.dataset.k===S.g.port);}
+function g_read(){const t=tNow(),B=bodies(t),lv=levelAt(t),Wd=gWindow();$('g_lv').textContent=sgn(lv*100,Math.abs(lv)<0.1?1:0)+' cm';
+ let mn=1e9,mx=-1e9;const arr=Wd.hp[0]===null?Wd.he:Wd.hp;Wd.ts.forEach((ms,i)=>{if(Math.abs(ms-t)<=12.42*HR){mn=Math.min(mn,arr[i]);mx=Math.max(mx,arr[i]);}});
+ if(mx<=-1e9){for(let k=-30;k<=30;k++){const v=levelAt(t+k*0.414*HR);mn=Math.min(mn,v);mx=Math.max(mx,v);}}
+ const rg=mx-mn;$('g_rg').textContent=rg>=1?tr(rg,2)+' m':tr(rg*100,rg<0.1?1:0)+' cm';
+ const el=((B.moon.lon-B.sun.lon)/D2R%360+360)%360;$('g_ph').textContent=PHN(el);
+ const ra=(MM/B.moon.d**3)/(MS/B.sun.d**3);$('g_ra').textContent=tr(ra,2)+' ×';$('g_dm').textContent=fmtInt(B.moon.d/1e3)+' km';const[F,ty]=gType();$('g_ty').textContent=ty.split(' (')[0];
+ const spring=Math.abs(Math.sin(el*D2R))<0.38,neap=Math.abs(Math.cos(el*D2R))<0.38;let s='';
+ if(!S.g.useM&&!S.g.useS)s='Ay ve Güneş kapalı: gelgit kuvveti yok, okyanus düz.';
+ else if(!S.g.useM)s='Yalnızca Güneş: şişkinlikler Ay’ınkinin yaklaşık yarısı kadar ve tam 12 saatte bir.';
+ else if(!S.g.useS)s='Yalnızca Ay: kuvvetli–ölü gelgit döngüsü kaybolur; kalan değişim Ay’ın uzaklığından ve sapmasından gelir.';
+ else s=spring?'Ay ile Güneş aynı doğrultuda: iki şişkinlik çifti üst üste biner, kuvvetli gelgit (yaklaşık 1–2 gün gecikmeyle).':neap?'Ay ile Güneş dik açıda: Güneş’in şişkinliği Ay’ınkinin çukurunu doldurur, ölü gelgit.':'Ay ile Güneş arasındaki açı değişiyor; gelgit aralığı kuvvetli ve ölü gelgit arasında.';
+ s+=' Biçim sayısı F = '+tr(F,2)+': '+ty+'.';if(S.g.port==='antalya'||S.g.port==='varna'||S.g.port==='iskenderiye')s+=' Akdeniz ve Karadeniz kapalı denizlerdir: gelgit okyanuslardakinin onda biri bile değil.';if(S.g.port==='burntcoat')s+=' Fundy’nin doğal salınımı M2’ye yakın: rezonans.';
+ $('st1').textContent=s;}
+$('pre1').innerHTML=[...Object.entries(PORTS).map(([k,p])=>[k,p.n.replace(' (Fundy Körfezi)','').replace(' (Fundy ağzı)','').replace(' (Meksika Körfezi)','').replace(' (Alaska)','').replace(' (Adriyatik)','').replace(' (Mısır)','').replace(' (Karadeniz)','')]),['denge','Denge gelgiti (kuram)']].map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('');
+$('pre1').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.g.port=b.dataset.k;GW=null;g_full();};
+$('sD1').oninput=e=>{S.g.day=+e.target.value;S.g.run=false;g_full();};$('sLat').oninput=e=>{S.g.lat=+e.target.value;GW=null;g_full();};
+$('kM').onchange=e=>{S.g.useM=e.target.checked;GW=null;g_full();};$('kS').onchange=e=>{S.g.useS=e.target.checked;GW=null;g_full();};$('kF').onchange=e=>{S.g.field=e.target.checked;drawG();};
+$('sSp1').oninput=e=>{S.g.sp=+e.target.value;g_ui();};$('play1').onclick=()=>{if(!S.g.run&&S.g.day>=59.99)S.g.day=0;S.g.run=!S.g.run;g_ui();};$('reset1').onclick=()=>{S.g.day=0;S.g.run=false;g_full();};
+function g_full(){g_ui();g_read();drawG();drawG1a();drawG1b();}
+// ---------- körfez rezonansı ----------
+const BAYS={fundy:{n:'Fundy + Maine Körfezi',L:450,h:144},fundy1:{n:'Yalnız Fundy',L:270,h:70},adr:{n:'Adriyatik benzeri',L:800,h:180},kisa:{n:'Kısa sığ körfez',L:60,h:20}};
+let rT=0;
+const cP=()=>({L:10**S.c.lL*1e3,h:10**S.c.lH,r:10**S.c.lr,T:(S.c.per==='M2'?12.4206:23.9345)*3600});
+function drawR(){const[g,W,H]=fitc($('cR')),p=cP(),A=bayAmp(p.L,p.h,p.T,p.r),l=60,r=W-20,sea=H*0.42,bot=H-26,n=120,w=2*Math.PI*rT;
+ const sk=g.createLinearGradient(0,0,0,sea);sk.addColorStop(0,'#08162a');sk.addColorStop(1,'#123459');g.fillStyle=sk;g.fillRect(0,0,W,H);
+ const amp=Math.min((sea-34)*0.9,(sea-34)*0.9*A/Math.max(1.5,A)),sc=amp/Math.max(1,A);// piksel / birim genlik
+ const prof=[];for(let i=0;i<=n;i++){const x=p.L*i/n,z=bayProfile(p.L,p.h,p.T,p.r,x);prof.push(z);}
+ // ağız tarafı açık okyanus
+ g.fillStyle='#0d3d6e';g.fillRect(0,sea,l,bot-sea);
+ g.beginPath();g.moveTo(0,sea-sc*Math.cos(w));g.lineTo(l,sea-sc*Math.cos(w));for(let i=0;i<=n;i++){const z=prof[i],y=sea-sc*(z[0]*Math.cos(w)-z[1]*Math.sin(w));g.lineTo(l+(r-l)*i/n,y);}g.lineTo(r,bot);g.lineTo(0,bot);g.closePath();
+ const wg=g.createLinearGradient(0,sea-amp,0,bot);wg.addColorStop(0,'#3d8fe0');wg.addColorStop(1,'#0c2c52');g.fillStyle=wg;g.fill();
+ // zarf
+ g.setLineDash([4,4]);g.strokeStyle='rgba(255,255,255,0.55)';g.lineWidth=1;for(const s of[1,-1]){g.beginPath();for(let i=0;i<=n;i++){const z=prof[i],y=sea-s*sc*Math.hypot(z[0],z[1]);i?g.lineTo(l+(r-l)*i/n,y):g.moveTo(l,y);}g.stroke();}g.setLineDash([]);
+ // dip ve kıyı
+ g.fillStyle='#3a3226';g.fillRect(0,bot,W,H-bot);g.fillStyle='#4a3f2e';g.fillRect(r,H*0.12,W-r,H);
+ g.strokeStyle='rgba(255,255,255,0.25)';g.beginPath();g.moveTo(l,sea-4);g.lineTo(l,bot);g.stroke();
+ lab(g,'açık okyanus',6,sea+8,'rgba(220,230,245,0.85)','left','top','11px Inter,system-ui,sans-serif');lab(g,'ağız',l+4,bot-16,'rgba(220,230,245,0.7)','left','top','11px Inter,system-ui,sans-serif');
+ lab(g,'uç ×'+tr(A,1),r-6,Math.max(14,sea-sc*A-22),'rgba(255,230,160,0.95)','right','top','600 13px Inter,system-ui,sans-serif');
+ lab(g,'L = '+fmtInt(p.L/1e3)+' km · h = '+fmtInt(p.h)+' m · '+S.c.per,10,10,'rgba(230,235,245,0.92)','left','top','600 13px Inter,system-ui,sans-serif');
+ lab(g,'derinlik ölçekli değil',10,H-18,'rgba(200,190,170,0.75)','left','top','11px Inter,system-ui,sans-serif');}
+function drawR2(){const[g,W,H]=fitc($('cR2')),p=cP(),l=40,r=W-10,t=16,b=H-22,x0=Math.log10(1),x1=Math.log10(80),X=v=>l+(r-l)*(Math.log10(v)-x0)/(x1-x0),y0=Math.log10(0.5),y1=Math.log10(40),Y=v=>b-(b-t)*(Math.log10(Math.max(0.5,Math.min(40,v)))-y0)/(y1-y0);
+ axes(g,l,r,t,b,[1,2,5,10,20,50].map(v=>[X(v),v+' sa']),[1,2,5,10,20].map(v=>[Y(v),String(v)]),'doğal dönem T₀ →','↑ uç / ağız');
+ const c=Math.sqrt(GRAV*p.h);g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();for(let i=0;i<=300;i++){const T0h=10**(x0+(x1-x0)*i/300),L=T0h*3600*c/4,a=bayAmp(L,p.h,p.T,p.r);i?g.lineTo(X(T0h),Y(a)):g.moveTo(X(T0h),Y(a));}g.stroke();
+ const Tf=p.T/3600;g.setLineDash([3,4]);g.strokeStyle=col.mute;g.lineWidth=1;for(const v of[Tf,3*Tf])if(v<80){g.beginPath();g.moveTo(X(v),t);g.lineTo(X(v),b);g.stroke();}g.setLineDash([]);
+ lab(g,'T₀ = '+(S.c.per==='M2'?'12,42':'23,93')+' sa (rezonans)',X(Tf)+4,t,col.mute,'left','top','10.5px Inter,system-ui,sans-serif');
+ const T0c=T0bay(p.L,p.h)/3600;g.fillStyle=col.red;g.beginPath();g.arc(X(Math.max(1,Math.min(80,T0c))),Y(bayAmp(p.L,p.h,p.T,p.r)),5,0,7);g.fill();}
+function r_ui(){const p=cP(),A=bayAmp(p.L,p.h,p.T,p.r),T0c=T0bay(p.L,p.h);$('sL').value=S.c.lL;$('oL').textContent=fmtInt(p.L/1e3)+' km';$('sH').value=S.c.lH;$('oH').textContent=fmtInt(p.h)+' m';$('sRr').value=S.c.lr;$('oRr').textContent=tr(p.r*1e5,p.r<1e-5?2:1)+' × 10⁻⁵ s⁻¹';
+ $('pM2').checked=S.c.per==='M2';$('pK1').checked=S.c.per==='K1';for(const b of $('preR').children)b.setAttribute('aria-pressed',b.dataset.k===S.c.pre);
+ $('r_T0').textContent=tr(T0c/3600,1)+' sa';$('r_A').textContent=tr(A,2)+' ×';$('r_c').textContent=tr(Math.sqrt(GRAV*p.h),1)+' m/s';$('r_rg').textContent=tr(A*1.0,2)+' m';
+ const q=T0c/p.T;$('stR').textContent=q<0.6?'Körfez kısa: dalga uca ve geri dönmeye zorlayan dönemden çok daha hızlı gidip gelir, su körfezde neredeyse bir bütün olarak yükselir. Büyütme küçük.':q<0.85?'Doğal dönem zorlayan dönemin altında ama yaklaşıyor: büyütme artıyor.':q<1.2?'Rezonansa çok yakın: her gelgit dalgası, yansıyan dalgayı güçlendirerek uca varıyor. Büyütmeyi yalnızca sürtünme sınırlıyor.':'Doğal dönem zorlayan dönemden uzun: körfezin içinde bir düğüm (amfidrom benzeri sakin nokta) oluşuyor; uçta büyütme yeniden azalıyor.';}
+$('preR').innerHTML=Object.entries(BAYS).map(([k,b])=>`<button data-k="${k}">${b.n}</button>`).join('');
+$('preR').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=BAYS[b.dataset.k];S.c.pre=b.dataset.k;S.c.lL=Math.log10(q.L);S.c.lH=Math.log10(q.h);r_full();};
+$('sL').oninput=e=>{S.c.lL=+e.target.value;S.c.pre=null;r_full();};$('sH').oninput=e=>{S.c.lH=+e.target.value;S.c.pre=null;r_full();};$('sRr').oninput=e=>{S.c.lr=+e.target.value;r_full();};
+for(const id of['pM2','pK1'])$(id).onchange=e=>{S.c.per=e.target.value;r_full();};
+function r_full(){r_ui();drawR();drawR2();}
+
+// =====================================================================
+// 2. RÜZGÂRLA SÜRÜLEN HAVZA (Stommel 1948)
+// =====================================================================
+const LX=6e6,LY=3.336e6,NX=300,NY=150,HL=500,LAT0=15,LAT1=45;
+let SG=stommelGrid(NX,NY,LX,LY),UV=null,PSIMAX=1,PIMG=null,PT=[],TRAIL=null;
+const wP=()=>({beta:S.w.bf*BETA0,r:1/(S.w.ir*86400),tau0:S.w.tau,mode:S.w.mode});
+const latOf=y=>LAT0+(LAT1-LAT0)*y/LY;
+function w_solve(){const P=wP();solveStommel(SG,P);const n=(NX+1)*(NY+1);const u=new Float32Array(n),v=new Float32Array(n);let mx=0,mn=0;
+ for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const k=j*(NX+1)+i,p=SG.psi[k];mx=Math.max(mx,p);mn=Math.min(mn,p);
+  const ip=Math.min(NX,i+1),im=Math.max(0,i-1),jp=Math.min(NY,j+1),jm=Math.max(0,j-1);v[k]=(SG.psi[j*(NX+1)+ip]-SG.psi[j*(NX+1)+im])/((ip-im)*SG.dx)/HL;u[k]=-(SG.psi[jp*(NX+1)+i]-SG.psi[jm*(NX+1)+i])/((jp-jm)*SG.dy)/HL;}
+ UV={u,v,mx,mn};PSIMAX=Math.max(mx,-mn,1);PIMG=null;}
+function w_vel(x,y){const fi=x/SG.dx,fj=y/SG.dy,i=Math.max(0,Math.min(NX-1,Math.floor(fi))),j=Math.max(0,Math.min(NY-1,Math.floor(fj))),a=fi-i,b=fj-j,k=j*(NX+1)+i;
+ const I=(F)=>(F[k]*(1-a)+F[k+1]*a)*(1-b)+(F[k+NX+1]*(1-a)+F[k+NX+2]*a)*b;return[I(UV.u),I(UV.v)];}
+function w_geom(W,H){const n=W<520,l=n?44:66,r=W-(n?50:74),t=n?30:26,b=H-(n?22:28);const sx=(r-l)/LX,sy=(b-t)/LY,s=Math.min(sx,sy);const bw=LX*s,bh=LY*s,ox=l+((r-l)-bw)/2,oy=t+((b-t)-bh)/2;return{ox,oy,bw,bh,s,X:x=>ox+x*s,Y:y=>oy+bh-y*s};}
+function w_img(){const c=document.createElement('canvas');c.width=NX+1;c.height=NY+1;const g=c.getContext('2d'),im=g.createImageData(NX+1,NY+1);
+ for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const p=SG.psi[j*(NX+1)+i]/PSIMAX,o=((NY-j)*(NX+1)+i)*4,a=Math.min(1,Math.abs(p));const base=[8,22,40];const tc=p>0?[240,138,60]:[79,155,232];
+  for(let q=0;q<3;q++)im.data[o+q]=Math.round(base[q]+(tc[q]-base[q])*Math.pow(a,0.8)*0.85);im.data[o+3]=255;}
+ g.putImageData(im,0,0);PIMG=c;}
+function w_seed(p){p.x=Math.random()*LX;p.y=(0.02+0.96*Math.random())*LY;p.age=0;p.life=4+Math.random()*10;p.px=null;}
+function w_initP(){PT=[];for(let i=0;i<700;i++){const p={};w_seed(p);PT.push(p);}if(TRAIL){TRAIL.getContext('2d').clearRect(0,0,TRAIL.width,TRAIL.height);}}
+function contour(g,G,lev){const{X,Y}=G,dx=SG.dx,dy=SG.dy,ps=SG.psi,st=3;g.beginPath();
+ for(let j=0;j<NY;j+=st)for(let i=0;i<NX;i+=st){const j2=Math.min(NY,j+st),i2=Math.min(NX,i+st),v0=ps[j*(NX+1)+i]-lev,v1=ps[j*(NX+1)+i2]-lev,v2=ps[j2*(NX+1)+i2]-lev,v3=ps[j2*(NX+1)+i]-lev;
+  const pts=[];const ed=(a,b,xa,ya,xb,yb)=>{if((a<0)!==(b<0)){const f=a/(a-b);pts.push([xa+(xb-xa)*f,ya+(yb-ya)*f]);}};
+  ed(v0,v1,i*dx,j*dy,i2*dx,j*dy);ed(v1,v2,i2*dx,j*dy,i2*dx,j2*dy);ed(v2,v3,i2*dx,j2*dy,i*dx,j2*dy);ed(v3,v0,i*dx,j2*dy,i*dx,j*dy);
+  if(pts.length>=2){g.moveTo(X(pts[0][0]),Y(pts[0][1]));g.lineTo(X(pts[1][0]),Y(pts[1][1]));}if(pts.length===4){g.moveTo(X(pts[2][0]),Y(pts[2][1]));g.lineTo(X(pts[3][0]),Y(pts[3][1]));}}
+ g.stroke();}
+function w_step(dtReal){if(!UV)return;const dt=dtReal*S.w.sp*86400;for(const p of PT){p.px=p.x;p.py=p.y;const[u1,v1]=w_vel(p.x,p.y),[u2,v2]=w_vel(p.x+u1*dt/2,p.y+v1*dt/2);p.x+=u2*dt;p.y+=v2*dt;p.sp=Math.hypot(u2,v2);p.age+=dtReal;
+ if(p.x<=0||p.x>=LX||p.y<=0||p.y>=LY||p.age>p.life){w_seed(p);}}}
+function drawW(){const c=$('cv2'),[g,W,H]=fitc(c),G=w_geom(W,H),d=Math.min(2,window.devicePixelRatio||1);
+ g.fillStyle='#06101c';g.fillRect(0,0,W,H);if(!PIMG)w_img();g.imageSmoothingEnabled=true;g.drawImage(PIMG,G.ox,G.oy,G.bw,G.bh);
+ g.strokeStyle='rgba(255,255,255,0.28)';g.lineWidth=0.9;const st=PSIMAX/6;for(let k=-6;k<=6;k++){if(!k)continue;const lev=k*st*0.999;if(lev>UV.mx||lev<UV.mn)continue;contour(g,G,lev);}
+ // izler
+ if(!TRAIL||TRAIL.width!==c.width||TRAIL.height!==c.height){TRAIL=document.createElement('canvas');TRAIL.width=c.width;TRAIL.height=c.height;}
+ const tg=TRAIL.getContext('2d');tg.setTransform(d,0,0,d,0,0);tg.globalCompositeOperation='destination-out';tg.fillStyle='rgba(0,0,0,0.045)';tg.fillRect(0,0,W,H);tg.globalCompositeOperation='source-over';tg.lineCap='round';
+ for(const p of PT){if(p.px==null||p.age<0.02)continue;const s=Math.min(1,(p.sp||0)/0.8);tg.strokeStyle=`rgba(${Math.round(200+55*s)},${Math.round(230+10*s)},${Math.round(255-120*s)},${0.35+0.6*s})`;tg.lineWidth=1+1.4*s;tg.beginPath();tg.moveTo(G.X(p.px),G.Y(p.py));tg.lineTo(G.X(p.x),G.Y(p.y));tg.stroke();}
+ g.setTransform(1,0,0,1,0,0);g.drawImage(TRAIL,0,0);g.setTransform(d,0,0,d,0,0);
+ // kıyılar
+ g.strokeStyle='rgba(220,230,245,0.75)';g.lineWidth=2;g.strokeRect(G.ox,G.oy,G.bw,G.bh);
+ for(const la of(W<520?[15,25,35,45]:[15,20,25,30,35,40,45])){const y=G.Y((la-LAT0)/(LAT1-LAT0)*LY);lab(g,la+'°K',G.ox-6,y,'rgba(200,210,225,0.8)','right','middle','11px Inter,system-ui,sans-serif');}
+ for(const xk of[0,2000,4000,6000]){lab(g,xk===0?'0':fmtInt(xk)+' km',G.X(xk*1e3),G.oy+G.bh+5,'rgba(200,210,225,0.7)','center','top','11px Inter,system-ui,sans-serif');}
+ g.save();g.translate(12,G.oy+G.bh/2);g.rotate(-Math.PI/2);lab(g,'Amerika kıyısı (batı)',0,0,'rgba(210,220,235,0.75)','center','middle','11px Inter,system-ui,sans-serif');g.restore();
+ // rüzgâr okları (sağ şerit)
+ const nw=W<520,wx=G.ox+G.bw+(nw?26:38);for(let k=0;k<=12;k++){const y=LY*(k+0.5)/13.0,tau=windTau(y,LY,S.w.tau,S.w.mode),L=tau/0.2*(nw?20:30),Y=G.Y(y);arrowL(g,wx-L/2*0,Y,wx+L,Y,1.6,tau<0?'rgba(140,200,255,0.9)':'rgba(255,200,120,0.9)',6);}
+ lab(g,'rüzgâr',wx,G.oy-4,'rgba(210,220,235,0.8)','center','bottom','11px Inter,system-ui,sans-serif');
+ const P=wP(),j=w_refJ();g.setLineDash([2,5]);g.strokeStyle='rgba(255,255,255,0.35)';g.lineWidth=1;g.beginPath();g.moveTo(G.ox,G.Y(j*SG.dy));g.lineTo(G.ox+G.bw,G.Y(j*SG.dy));g.stroke();g.setLineDash([]);
+ const ttl='β = '+tr(S.w.bf,2)+' × β₃₀ · 1/r = '+tr(S.w.ir,1)+' gün · τ₀ = '+tr(S.w.tau,3)+' N/m²';if(W<520)lab(g,ttl,G.ox,G.oy-8,'rgba(235,240,250,0.92)','left','bottom','600 10.5px Inter,system-ui,sans-serif');else lab(g,ttl,G.ox+8,G.oy+6,'rgba(235,240,250,0.92)','left','top','600 12.5px Inter,system-ui,sans-serif');}
+const w_refJ=()=>S.w.mode===2?Math.round(NY/4):Math.round(NY/2);
+function w_an(){const P=wP();return stommelAnalytic(P,LX,LY);}
+function drawW2a(){const[g,W,H]=fitc($('c2a')),j=w_refJ(),row=j*(NX+1),xm=S.w.bf>0.02?Math.max(300e3,Math.min(1500e3,Math.ceil(8*wP().r/wP().beta/1e5)*1e5)):3000e3,l=44,r=W-10,t=20,b=H-24,ny=Math.sin(S.w.mode*Math.PI*j/NY),A=w_an();const vv=[],va=[];
+ for(let i=1;i<NX&&i*SG.dx<=xm;i++){vv.push([i*SG.dx,(SG.psi[row+i+1]-SG.psi[row+i-1])/(2*SG.dx)/HL]);const h=10;va.push([i*SG.dx,(A(i*SG.dx+h)-A(i*SG.dx-h))/(2*h)*ny/HL]);}
+ const all=vv.map(p=>p[1]).concat(va.map(p=>p[1])),mx=Math.max(...all,0.01),mn=Math.min(...all,-0.01),Y=v=>b-(b-t)*(v-mn)/(mx-mn),X=x=>l+(r-l)*x/xm;
+ axes(g,l,r,t,b,ticks(0,xm/1e3,5).map(v=>[X(v*1e3),fmtInt(v)]),ticks(mn,mx,4).map(v=>[Y(v),tr(v,dec(mx-mn)+ (mx-mn<0.5?1:0))]),'km →','↑ m/s (kuzey +)');
+ g.strokeStyle=rgbA(col.ink,0.3);g.beginPath();g.moveTo(l,Y(0));g.lineTo(r,Y(0));g.stroke();
+ g.strokeStyle=col.acc;g.lineWidth=2.2;g.beginPath();vv.forEach(([x,v],i)=>i?g.lineTo(X(x),Y(v)):g.moveTo(X(x),Y(v)));g.stroke();
+ g.strokeStyle=col.ink;g.lineWidth=1.2;g.setLineDash([4,4]);g.beginPath();va.forEach(([x,v],i)=>i?g.lineTo(X(x),Y(v)):g.moveTo(X(x),Y(v)));g.stroke();g.setLineDash([]);
+ if(S.w.bf>0){const d=wP().r/wP().beta;if(d<xm){g.fillStyle=rgbA(col.acc,0.12);g.fillRect(l,t,X(d)-l,b-t);lab(g,'δ',X(d)+3,t+2,col.acc,'left','top','600 11px Inter,system-ui,sans-serif');}}
+ lab(g,latOf(j*SG.dy).toFixed(0)+'°K',r-2,t+2,col.mute,'right','top','11px Inter,system-ui,sans-serif');}
+function drawW2b(){const[g,W,H]=fitc($('c2b')),j=w_refJ(),row=j*(NX+1),l=44,r=W-10,t=20,b=H-24,ny=Math.sin(S.w.mode*Math.PI*j/NY),A=w_an(),P=wP();
+ const ys=[];for(let i=0;i<=NX;i++)ys.push(SG.psi[row+i]/1e6);const sv=P.beta>0?-windCurl(j*SG.dy,LY,P.tau0,P.mode)/(RHO*P.beta)/1e6:null;
+ const ext=[...ys,0];if(sv!==null)ext.push(sv*LX/1e6*1e6/1e6*1);const mxv=Math.max(...ys.map(Math.abs),sv!==null?Math.abs(sv*LX):0,1)*1.08,mn=Math.min(0,...ys)<-0.5?-mxv:0,mx=Math.max(0,...ys)>0.5?mxv:mxv*0.1,Y=v=>b-(b-t)*(v-mn)/(mx-mn),X=x=>l+(r-l)*x/LX;
+ axes(g,l,r,t,b,[0,1000,2000,3000,4000,5000,6000].map(v=>[X(v*1e3),fmtInt(v)]),ticks(mn,mx,4).map(v=>[Y(v),tr(v,0)]),'km →','↑ ψ (Sv)');
+ if(sv!==null){g.strokeStyle=col.mute;g.setLineDash([2,3]);g.lineWidth=1.4;g.beginPath();g.moveTo(X(0),Y(sv*LX));g.lineTo(X(LX),Y(0));g.stroke();g.setLineDash([]);}
+ g.strokeStyle=col.acc;g.lineWidth=2.2;g.beginPath();ys.forEach((v,i)=>i?g.lineTo(X(i*SG.dx),Y(v)):g.moveTo(X(0),Y(v)));g.stroke();
+ g.strokeStyle=col.ink;g.lineWidth=1.2;g.setLineDash([4,4]);g.beginPath();for(let i=0;i<=NX;i+=2){const y=Y(A(i*SG.dx)*ny/1e6);i?g.lineTo(X(i*SG.dx),y):g.moveTo(X(0),y);}g.stroke();g.setLineDash([]);
+ lab(g,'sayısal',r-2,t+2,col.acc,'right','top','11px Inter,system-ui,sans-serif');lab(g,'analitik (kesikli)',r-2,t+16,col.ink,'right','top','11px Inter,system-ui,sans-serif');if(sv!==null)lab(g,'Sverdrup (noktalı)',r-2,t+30,col.mute,'right','top','11px Inter,system-ui,sans-serif');}
+function ekman(la){const y=(la-LAT0)/(LAT1-LAT0)*LY,f=coriolis(la*D2R),beta=2*OMEGA*Math.cos(la*D2R)/RE,tau=windTau(y,LY,S.w.tau,S.w.mode),dtau=-windCurl(y,LY,S.w.tau,S.w.mode);// dτ/dy
+ return{tau,w:(-(dtau/f)+tau*beta/(f*f))/RHO*YRS,M:-tau/(RHO*f)};}
+function drawW2c(){const[g,W,H]=fitc($('c2c')),l=44,r=W-46,t=32,b=H-24,X=la=>l+(r-l)*(la-LAT0)/(LAT1-LAT0);const pts=[];for(let k=0;k<=120;k++){const la=LAT0+(LAT1-LAT0)*k/120;pts.push([la,ekman(la)]);}
+ const wm=nice(Math.max(...pts.map(p=>Math.abs(p[1].w)),1)),tm=nice(S.w.tau),Yw=v=>t+(b-t)*(1-(v+wm)/(2*wm)),Yt=v=>t+(b-t)*(1-(v+tm)/(2*tm));
+ axes(g,l,r,t,b,[15,20,25,30,35,40,45].map(v=>[X(v),v+'°']),ticks(-wm,wm,4).map(v=>[Yw(v),tr(v,0)]),'enlem →','↑ w (m/yıl)');
+ g.fillStyle=rgbA(col.cold,0.25);g.beginPath();g.moveTo(X(LAT0),Yw(0));pts.forEach(([la,e])=>g.lineTo(X(la),Yw(e.w)));g.lineTo(X(LAT1),Yw(0));g.fill();
+ g.strokeStyle=col.sun;g.lineWidth=2.2;g.beginPath();pts.forEach(([la,e],i)=>i?g.lineTo(X(la),Yt(e.tau)):g.moveTo(X(la),Yt(e.tau)));g.stroke();
+ g.fillStyle=col.sun;g.font='11px Inter,system-ui,sans-serif';g.textAlign='left';g.textBaseline='middle';for(const v of[-tm,0,tm])g.fillText(tr(v,v?2:0),r+4,Yt(v));lab(g,'τ (N/m²)',r+44,t-28,col.sun,'right','top','11px Inter,system-ui,sans-serif');}
+function w_ui(){$('sB').value=S.w.bf;$('oB').textContent=tr(S.w.bf,2)+' ×';$('sR').value=S.w.ir;$('oR').textContent=tr(S.w.ir,1)+' gün';$('sTau').value=S.w.tau;$('oTau').textContent=tr(S.w.tau,3)+' N/m²';
+ $('wm1').checked=S.w.mode===1;$('wm2').checked=S.w.mode===2;$('sSp2').value=S.w.sp;$('oSp2').textContent=S.w.sp+' gün/sn';$('play2').textContent=S.w.run?'Durdur':'Oynat';$('play2').setAttribute('aria-pressed',!S.w.run);
+ for(const b of $('pre2').children)b.setAttribute('aria-pressed',b.dataset.k===S.w.pre);}
+function w_read(){const P=wP(),j=w_refJ(),row=j*(NX+1);let vmax=0,vw=0,ve=0;for(let i=1;i<NX;i++){const v=(SG.psi[row+i+1]-SG.psi[row+i-1])/(2*SG.dx)/HL;if(Math.abs(v)>Math.abs(vmax))vmax=v;if(i<NX/2)vw=Math.max(vw,Math.abs(v));else ve=Math.max(ve,Math.abs(v));}
+ $('w_ps').textContent=tr(PSIMAX/1e6,1)+' Sv';$('w_v').textContent=tr(Math.abs(vmax),2)+' m/s';$('w_d').textContent=P.beta>0?fmtInt(P.r/P.beta/1e3)+' km':'yok (β = 0)';
+ $('w_sv').textContent=P.beta>0?tr(sverdrup(P.tau0,LX,LY,P.beta,P.mode)/1e6,1)+' Sv':'–';$('w_we').textContent=tr(vw/Math.max(ve,1e-9),1);const e=ekman(30);$('w_ek').textContent=tr(e.w,0)+' m/yıl';
+ let s;if(S.w.bf<0.02)s='β = 0: Coriolis her enlemde aynı. Rüzgârın verdiği dönme sürtünmeyle her yerde eşit sönümlenir; döngü simetrik, batı akıntısı yok.';
+ else if(P.r/P.beta>400e3)s='Sürtünme güçlü: sınır tabakası geniş, batı akıntısı yayvan. Gerçek okyanusta sürtünme çok daha zayıftır; Gulf Stream yalnızca 50–100 km geniştir.';
+ else s='Havzanın büyük kısmında su yavaşça güneye akıyor (Sverdrup dengesi). Geri dönüş yalnızca batıda, '+fmtInt(P.r/P.beta/1e3)+' km genişliğinde hızlı bir akıntıyla: Gulf Stream’in basit modeli.';
+ if(S.w.mode===2)s+=' Kuzeyde batı rüzgârlarının ötesindeki doğu rüzgârları ters yönlü (subpolar) bir döngü kurar; batı akıntıları iki döngünün sınırında buluşur.';$('st2').textContent=s;}
+const PRE2={atl:{n:'Kuzey Atlantik (Stommel)',bf:1,ir:14.6,tau:0.1,mode:1},b0:{n:'β = 0: Coriolis değişmiyor',bf:0,ir:14.6,tau:0.1,mode:1},sur:{n:'Güçlü sürtünme',bf:1,ir:2.5,tau:0.1,mode:1},iki:{n:'İki döngü',bf:1,ir:14.6,tau:0.1,mode:2},zay:{n:'Zayıf rüzgâr',bf:1,ir:14.6,tau:0.04,mode:1}};
+$('pre2').innerHTML=Object.entries(PRE2).map(([k,p])=>`<button data-k="${k}">${p.n}</button>`).join('');
+$('pre2').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=PRE2[b.dataset.k];S.w.pre=b.dataset.k;Object.assign(S.w,{bf:p.bf,ir:p.ir,tau:p.tau,mode:p.mode});w_change(true);};
+function w_change(reseed){w_solve();if(reseed)w_initP();w_full();}
+let wT=null;const wLater=()=>{clearTimeout(wT);wT=setTimeout(()=>w_change(false),30);w_ui();};
+$('sB').oninput=e=>{S.w.bf=+e.target.value;S.w.pre=null;wLater();};$('sR').oninput=e=>{S.w.ir=+e.target.value;S.w.pre=null;wLater();};$('sTau').oninput=e=>{S.w.tau=+e.target.value;S.w.pre=null;wLater();};
+for(const id of['wm1','wm2'])$(id).onchange=e=>{S.w.mode=+e.target.value;S.w.pre=null;w_change(true);};
+$('sSp2').oninput=e=>{S.w.sp=+e.target.value;w_ui();};$('play2').onclick=()=>{S.w.run=!S.w.run;w_ui();};$('reset2').onclick=()=>{w_initP();};
+function w_full(){w_ui();w_read();drawW();drawW2a();drawW2b();drawW2c();}
+
+// =====================================================================
+// 3. TERMOHALİN (Stommel 1961)
+// =====================================================================
+let BS=null,BH=[],BTR=[],pulseT=0,sweep=0,flow=0;
+const SV=1e6;
+function b_onState(F){const q=boxEquilibria(BOX,F*SV).filter(q=>q>0).sort((a,b)=>b-a)[0];const e=boxF(BOX,q);return{dT:e.dT,dS:e.dS,t:0};}
+function b_offState(F){const q=boxEquilibria(BOX,Math.max(0.001,F)*SV).filter(q=>q<0).sort((a,b)=>a-b)[0];const e=boxF(BOX,q);return{dT:e.dT,dS:e.dS,t:0};}
+const bQ=()=>boxQ(BOX,BS.dT,BS.dS)/SV;
+const effF=()=>S.b.F+(pulseT>0?0.2:0);
+function b_reset(st){BS=st;BH=[];BTR=[];b_rec(true);}
+function b_rec(force){const q=bQ();if(force||!BH.length||BS.t-BH[BH.length-1][0]>=2){BH.push([BS.t,q,effF(),BOX.alpha*BS.dT*1027,BOX.betaS*BS.dS*1027]);if(BH.length>2500)BH.splice(0,BH.length-2500);BTR.push([effF(),q]);if(BTR.length>3000)BTR.splice(0,BTR.length-3000);}}
+function b_advance(yrs){const dt=0.25;let n=Math.max(1,Math.round(yrs/dt));for(let k=0;k<n;k++){if(sweep){S.b.F+=sweep*0.1/1000*dt;if(S.b.F>=0.5){S.b.F=0.5;sweep=-1;}if(S.b.F<=0&&sweep<0){S.b.F=0;sweep=0;}}
+ if(pulseT>0)pulseT-=dt;boxStep(BOX,effF()*SV,BS,dt*YRS);BS.t+=dt;b_rec();}}
+const FOLD=boxFold(BOX);
+function drawB(){const[g,W,H]=fitc($('cv3')),q=bQ(),F=effF(),sky=H*0.24,top=sky,bot=H-18,mid=W*0.52,sl=top+(bot-top)*0.36,L=16,R=W-16;
+ const skg=g.createLinearGradient(0,0,0,sky);skg.addColorStop(0,'#0a1830');skg.addColorStop(1,'#1d3a5e');g.fillStyle=skg;g.fillRect(0,0,W,sky);
+ // kutular: sıcaklık rengi
+ const warm=Math.max(0,Math.min(1,BS.dT/12));g.fillStyle=`rgb(${Math.round(120+110*warm)},${Math.round(90+20*warm)},${Math.round(80-10*warm)})`;g.fillRect(L,top,mid-L,sl-top);
+ g.fillStyle='rgb(54,104,168)';g.fillRect(mid,top,R-mid,sl-top);
+ const dg=g.createLinearGradient(0,sl,0,bot);dg.addColorStop(0,'#11325a');dg.addColorStop(1,'#071a30');g.fillStyle=dg;g.fillRect(L,sl,R-L,bot-sl);
+ g.strokeStyle='rgba(255,255,255,0.35)';g.lineWidth=1;g.setLineDash([4,4]);g.beginPath();g.moveTo(mid,top);g.lineTo(mid,sl);g.moveTo(L,sl);g.lineTo(R,sl);g.stroke();g.setLineDash([]);
+ // tuzluluk noktalanması: alçak enlemde ΔS kadar fazla
+ const dens=Math.max(0,Math.min(1,BS.dS/2.5));g.fillStyle='rgba(255,255,255,0.22)';for(let i=0;i<Math.round(40+160*dens);i++){const x=L+8+((i*97.13)%1)*0+((Math.sin(i*12.9898)*43758.5)%1+1)%1*(mid-L-16),y=top+6+((Math.sin(i*78.233)*12543.2)%1+1)%1*(sl-top-12);g.fillRect(x,y,1.6,1.6);}
+ for(let i=0;i<40;i++){const x=mid+8+((Math.sin(i*3.1)*9999.1)%1+1)%1*(R-mid-16),y=top+6+((Math.sin(i*7.7)*7777.7)%1+1)%1*(sl-top-12);g.fillRect(x,y,1.6,1.6);}
+ // dolaşım halkası
+ const a=Math.abs(q),w=1.5+12*Math.min(1,a/22),dir=q>=0?1:-1,x0=L+(mid-L)*0.25,x1=R-(R-mid)*0.25,y0=top+(sl-top)*0.5,y1=sl+(bot-sl)*0.6;
+ if(a>0.4){const path=[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]];const P=dir>0?path:path.slice().reverse();g.strokeStyle=q>=0?'rgba(255,240,220,0.9)':'rgba(255,150,140,0.9)';g.lineWidth=w;g.lineJoin='round';
+  g.setLineDash([18,10]);g.lineDashOffset=-flow;g.beginPath();P.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();g.setLineDash([]);
+  const am=(xa,ya,xb,yb)=>arrowL(g,xa,ya,xb,yb,w,q>=0?'rgba(255,240,220,0.95)':'rgba(255,150,140,0.95)',w*2+6);for(let k=0;k<4;k++){const[xa,ya]=P[k],[xb,yb]=P[k+1];am(xa+(xb-xa)*0.45,ya+(yb-ya)*0.45,xa+(xb-xa)*0.6,ya+(yb-ya)*0.6);}}
+ // atmosfer: buharlaşma ve yağış
+ const fN=Math.max(0,F),na=Math.round(2+10*Math.min(1,fN/0.5));for(let i=0;i<na;i++){const x=L+30+(mid-L-60)*(i+0.5)/na;arrowL(g,x,top-6,x,top-30-18*Math.min(1,fN/0.5),1.6,'rgba(255,220,150,0.8)',6);}
+ g.fillStyle='rgba(150,200,255,0.85)';for(let i=0;i<na*2;i++){const x=mid+20+(R-mid-40)*((i*0.618)%1),y=12+((i*37)%Math.max(10,sky-36))+((flow*0.6+i*13)%20);g.beginPath();g.ellipse(x,Math.min(sky-6,y),1.5,4,0,0,7);g.fill();}
+ lab(g,'buharlaşma (tuz kalır)',L+6,6,'rgba(255,225,170,0.9)','left','top','11.5px Inter,system-ui,sans-serif');lab(g,'yağış, ırmaklar, buz erimesi',R-6,6,'rgba(170,210,255,0.95)','right','top','11.5px Inter,system-ui,sans-serif');
+ lab(g,'Alçak enlem: sıcak, tuzlu',L+8,top+6,'rgba(255,255,255,0.92)','left','top','600 12px Inter,system-ui,sans-serif');lab(g,'Kuzey Atlantik: soğuk',R-8,top+6,'rgba(255,255,255,0.92)','right','top','600 12px Inter,system-ui,sans-serif');
+ lab(g,'derin su',L+8,bot-18,'rgba(200,215,235,0.7)','left','top','11px Inter,system-ui,sans-serif');
+ lab(g,'q = '+tr(q,1)+' Sv',W/2,y1+(bot-y1)/2-4,'rgba(255,255,255,0.95)','center','middle','600 18px Inter,system-ui,sans-serif');
+ const stt=q>3?'batma kuzeyde':q<-0.5?'ters dolaşım':'neredeyse durdu';lab(g,stt,W/2,y1+(bot-y1)/2+16,'rgba(210,220,235,0.8)','center','middle','12px Inter,system-ui,sans-serif');
+ if(pulseT>0)lab(g,'buzul erimesi sürüyor: '+Math.ceil(pulseT)+' yıl',R-8,sky-22,'rgba(170,220,255,1)','right','top','600 12px Inter,system-ui,sans-serif');}
+function drawB3a(){const[g,W,H]=fitc($('c3a')),l=40,r=W-10,t=18,b=H-24,x1=0.55,y0=-8,y1=24,X=v=>l+(r-l)*(v-(-0.05))/(x1+0.05),Y=v=>b-(b-t)*(v-y0)/(y1-y0);
+ axes(g,l,r,t,b,[0,0.1,0.2,0.3,0.4,0.5].map(v=>[X(v),tr(v,1)]),[-5,0,5,10,15,20].map(v=>[Y(v),String(v)]),'F (Sv) →','↑ q (Sv)');
+ g.strokeStyle=rgbA(col.ink,0.3);g.beginPath();g.moveTo(l,Y(0));g.lineTo(r,Y(0));g.stroke();
+ g.setLineDash([2,4]);g.strokeStyle=col.mute;g.beginPath();g.moveTo(l,Y(17.2));g.lineTo(r,Y(17.2));g.stroke();g.setLineDash([]);lab(g,'RAPID 2004–2012: 17,2 Sv',r-2,Y(17.2)-13,col.mute,'right','top','10.5px Inter,system-ui,sans-serif');
+ const br=(q0,q1,c,d)=>{g.strokeStyle=c;g.lineWidth=2.4;g.setLineDash(d||[]);g.beginPath();let st=false;for(let i=0;i<=300;i++){const q=q0+(q1-q0)*i/300,F=boxF(BOX,q*SV).F/SV;if(F<-0.05||F>x1){st=false;continue;}const x=X(F),y=Y(q);st?g.lineTo(x,y):g.moveTo(x,y);st=true;}g.stroke();g.setLineDash([]);};
+ const qf=FOLD.q/SV,qmx=BOX.k*BOX.alpha*BOX.dTs/SV;br(qf,qmx,col.acc);br(0.02,qf,col.mute,[5,4]);br(-12,-0.02,col.warm);
+ g.fillStyle=rgbA(col.mute,0.5);for(const[F,q]of BTR)g.fillRect(X(F)-0.8,Y(q)-0.8,1.6,1.6);
+ g.fillStyle=col.ink;g.beginPath();g.arc(X(FOLD.F/SV),Y(qf),3.5,0,7);g.fill();lab(g,'devrilme F_c',X(FOLD.F/SV)+6,Y(qf)+2,col.ink,'left','top','10.5px Inter,system-ui,sans-serif');
+ lab(g,'açık (termal)',X(0.02),Y(qmx*0.9)-4,col.acc,'left','bottom','11px Inter,system-ui,sans-serif');lab(g,'kapalı / ters (tuzsal)',X(0.03),Y(-3.2),col.warm,'left','top','11px Inter,system-ui,sans-serif');
+ g.fillStyle=col.red;g.beginPath();g.arc(X(effF()),Y(bQ()),5.5,0,7);g.fill();g.strokeStyle=col.bg;g.lineWidth=2;g.stroke();}
+function drawB3b(){const[g,W,H]=fitc($('c3b')),l=36,r=W-40,t=18,b=H-24;if(!BH.length)return;const t1=Math.max(BH[BH.length-1][0],500),t0=Math.max(0,t1-Math.max(500,Math.min(8000,t1))),X=v=>l+(r-l)*(v-t0)/(t1-t0),y0=-8,y1=24,Y=v=>b-(b-t)*(v-y0)/(y1-y0),YF=v=>b-(b-t)*(v+0.05)/0.75;
+ axes(g,l,r,t,b,ticks(t0,t1,5).map(v=>[X(v),fmtInt(v)]),[-5,0,5,10,15,20].map(v=>[Y(v),String(v)]),'yıl →','↑ q (Sv)');
+ g.fillStyle=rgbA(col.cold,0.22);g.beginPath();g.moveTo(X(Math.max(t0,BH[0][0])),YF(0));for(const p of BH)if(p[0]>=t0)g.lineTo(X(p[0]),YF(p[2]));g.lineTo(X(BH[BH.length-1][0]),YF(0));g.fill();
+ g.strokeStyle=rgbA(col.ink,0.3);g.beginPath();g.moveTo(l,Y(0));g.lineTo(r,Y(0));g.stroke();
+ g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();let st=false;for(const p of BH){if(p[0]<t0)continue;st?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1]));st=true;}g.stroke();
+ g.fillStyle=col.cold;g.font='11px Inter,system-ui,sans-serif';g.textAlign='left';g.textBaseline='middle';for(const v of[0,0.2,0.4,0.6])g.fillText(tr(v,1),r+4,YF(v));lab(g,'F (Sv)',r+38,t-14<0?0:t-14,col.cold,'right','top','11px Inter,system-ui,sans-serif');}
+function drawB3c(){const[g,W,H]=fitc($('c3c')),l=40,r=W-10,t=18,b=H-24;if(!BH.length)return;const t1=Math.max(BH[BH.length-1][0],500),t0=Math.max(0,t1-Math.max(500,Math.min(8000,t1))),X=v=>l+(r-l)*(v-t0)/(t1-t0);
+ const mx=nice(Math.max(1.0,...BH.map(p=>Math.max(p[3],p[4])))*1.05),Y=v=>b-(b-t)*v/mx;
+ axes(g,l,r,t,b,ticks(t0,t1,5).map(v=>[X(v),fmtInt(v)]),ticks(0,mx,4).map(v=>[Y(v),tr(v,2)]),'yıl →','↑ kg/m³');
+ const ln=(k,c,d)=>{g.strokeStyle=c;g.lineWidth=2;g.setLineDash(d||[]);g.beginPath();let st=false;for(const p of BH){if(p[0]<t0)continue;st?g.lineTo(X(p[0]),Y(p[k])):g.moveTo(X(p[0]),Y(p[k]));st=true;}g.stroke();g.setLineDash([]);};
+ ln(3,col.warm);ln(4,col.cold,[5,3]);lab(g,'ısı: ρ₀αΔT',r-2,t+2,col.warm,'right','top','11px Inter,system-ui,sans-serif');lab(g,'tuz: ρ₀βΔS',r-2,t+16,col.cold,'right','top','11px Inter,system-ui,sans-serif');}
+function b_ui(){$('sF').value=S.b.F;$('oF').textContent=tr(S.b.F,3)+' Sv';$('sSp3').value=S.b.sp;$('oSp3').textContent=S.b.sp+' yıl/sn';$('play3').textContent=S.b.run?'Durdur':'Oynat';$('play3').setAttribute('aria-pressed',!S.b.run);
+ $('sweep3').textContent=sweep?'Taramayı durdur':'Yavaş tarama (histerezis)';$('sweep3').setAttribute('aria-pressed',!!sweep);for(const b of $('pre3').children)b.setAttribute('aria-pressed',b.dataset.k===S.b.pre);}
+function b_read(){const q=bQ();$('b_q').textContent=tr(q,1)+' Sv';$('b_t').textContent=fmtInt(BS.t)+' yıl';$('b_dT').textContent=tr(BS.dT,2)+' °C';$('b_dS').textContent=tr(BS.dS,2)+' psu';
+ $('b_rT').textContent='+'+tr(BOX.alpha*BS.dT*1027,2)+' kg/m³';$('b_rS').textContent='−'+tr(BOX.betaS*BS.dS*1027,2)+' kg/m³';$('b_F').textContent=tr(effF(),3)+' Sv';$('b_Fc').textContent=tr(FOLD.F/SV,3)+' Sv';
+ const F=effF();let s;if(q>3){s=F<FOLD.F/SV*0.8?'Dolaşım açık ve sağlam: ısı farkının yoğunluk etkisi, tuz farkınınkinden büyük. Kuzeye taşınan tuz dolaşımı besliyor.':F<FOLD.F/SV?'Eşiğe yakın: tuz farkı büyüdü, dolaşım zayıfladı ve ani bir değişikliğe (örneğin erime atımı) duyarlı.':'Tatlı su akısı eşiği aştı: bu açık durum artık yok. Dolaşım yavaşlıyor, birkaç yüz yıl içinde çökecek.';}
+ else if(q<-0.5)s=F>0?'Dolaşım kapandı ve ters döndü: kuzey artık tatlı ve hafif, batma yok. F’yi bugünkü değerine indirmek yetmez; bu durum da kararlı (histerezis). Açılması için F’nin sıfırın altına inmesi gerekir.':'F sıfırın altında: kuzey yeniden tuzlanıyor, dolaşım açılacak.';
+ else s='Dolaşım neredeyse durmuş: iki etki dengede, sistem bir yöne kayacak.';
+ if(sweep)s='Yavaş tarama: F her bin yılda 0,1 Sv '+(sweep>0?'artıyor.':'azalıyor.')+' '+s;$('st3').textContent=s;}
+const PRE3={bugun:{n:'Bugün (F = 0,2 Sv)',F:0.2,st:'on'},esik:{n:'Eşiğe yakın (0,31 Sv)',F:0.31,st:'on'},asim:{n:'Eşik aşılmış (0,36 Sv)',F:0.36,st:'on'},kapali:{n:'Kapalı durum (0,2 Sv)',F:0.2,st:'off'},buzul:{n:'0,26 Sv’de erime atımı',F:0.26,st:'on',pulse:true}};
+$('pre3').innerHTML=Object.entries(PRE3).map(([k,p])=>`<button data-k="${k}">${p.n}</button>`).join('');
+$('pre3').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=PRE3[b.dataset.k];S.b.pre=b.dataset.k;sweep=0;pulseT=p.pulse?100:0;S.b.F=p.F;b_reset(p.st==='on'?b_onState(Math.min(p.F,0.3)):b_offState(p.F));S.b.run=true;b_full();};
+$('sF').oninput=e=>{S.b.F=+e.target.value;S.b.pre=null;sweep=0;b_ui();b_read();drawB3a();};$('sSp3').oninput=e=>{S.b.sp=+e.target.value;b_ui();};
+$('play3').onclick=()=>{S.b.run=!S.b.run;b_ui();};$('reset3').onclick=()=>{S.b.F=0.2;S.b.pre='bugun';sweep=0;pulseT=0;b_reset(b_onState(0.2));b_full();};
+$('sweep3').onclick=()=>{if(sweep){sweep=0;}else{sweep=1;S.b.pre=null;if(bQ()<0){S.b.F=0.05;b_reset(b_onState(0.05));}BTR=[];S.b.run=true;if(S.b.sp<100)S.b.sp=150;}b_ui();};
+$('pulse3').onclick=()=>{pulseT=100;S.b.pre=null;S.b.run=true;b_ui();};
+function b_full(){b_ui();b_read();drawB();drawB3a();drawB3b();drawB3c();}
+
+// =====================================================================
+// 4. ENSO (Jin 1997)
+// =====================================================================
+let ES=null,EH=[],ERND=gauss(2026),eAcc=0,ESP=null,ESPT=0;
+const ONISP=spectrum(ONI,1/12,1.5,12,70);
+function e_reset(T,h){ES={T,h,t:0};EH=[];eAcc=0;ESP=null;ERND=gauss(2026);}
+function e_advance(months){const dt=0.02,n=Math.round(months/(dt*JIN.ts));for(let k=0;k<n;k++){jinStep(ES,S.e.mu,JIN.en,S.e.sig,dt,ERND);eAcc+=dt*JIN.ts;if(eAcc>=1){eAcc-=1;EH.push([ES.t*JIN.ts/12,ES.T*JIN.Ts,ES.h*JIN.hs]);if(EH.length>2400)EH.splice(0,EH.length-2400);}}}
+function eState(T){return T>=0.5?'El Niño':T<=-0.5?'La Niña':'Nötr';}
+function drawE(){const[g,W,H]=fitc($('cv4')),Te=ES.T*JIN.Ts,hW=ES.h*JIN.hs,b=JIN.b0*S.e.mu,tau=b*ES.T,hE=(ES.h+tau)*JIN.hs;
+ const sea=H*0.36,bot=H-22,l=0,r=W,x0=W*0.1,x1=W*0.9,dY=(bot-sea)/300;// 0–300 m
+ // gökyüzü
+ const sk=g.createLinearGradient(0,0,0,sea);sk.addColorStop(0,'#0b1d36');sk.addColorStop(1,'#25496f');g.fillStyle=sk;g.fillRect(0,0,W,sea);
+ // deniz: sıcak üst katman ve soğuk alt
+ const zW=Math.max(40,160+hW*1.0),zE=Math.max(8,50+hE*1.0),zt=x=>zW+(zE-zW)*Math.max(0,Math.min(1,(x-x0)/(x1-x0)));
+ g.fillStyle='#0b2a4f';g.fillRect(0,sea,W,bot-sea);
+ const sst=x=>{const f=Math.max(0,Math.min(1,(x-x0)/(x1-x0)));return 29.5-5.5*Math.pow(f,1.6)+Te*Math.pow(f,1.2)*1.0;};
+ g.beginPath();g.moveTo(0,sea);for(let x=0;x<=W;x+=4)g.lineTo(x,sea);for(let x=W;x>=0;x-=4)g.lineTo(x,sea+zt(x)*dY);g.closePath();
+ const hg=g.createLinearGradient(0,0,W,0);for(let k=0;k<=10;k++){const x=W*k/10,T=sst(x),u=Math.max(0,Math.min(1,(T-22)/8));hg.addColorStop(k/10,`rgb(${Math.round(60+190*u)},${Math.round(110+20*u-40*u*u)},${Math.round(190-150*u)})`);}g.fillStyle=hg;g.fill();
+ // termoklin çizgisi
+ g.strokeStyle='rgba(255,255,255,0.85)';g.lineWidth=2;g.setLineDash([6,4]);g.beginPath();for(let x=0;x<=W;x+=4){const y=sea+zt(x)*dY;x?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();g.setLineDash([]);
+ lab(g,'termoklin (~20 °C)',W*0.5,sea+zt(W*0.5)*dY+14,'rgba(235,240,250,0.9)','center','top','11.5px Inter,system-ui,sans-serif');
+ // derinlik ekseni
+ for(const z of[100,200,300]){const y=sea+z*dY;g.strokeStyle='rgba(255,255,255,0.12)';g.beginPath();g.moveTo(W*0.08,y);g.lineTo(W*0.92,y);g.stroke();lab(g,z+' m',x1-14,y-2,'rgba(200,215,235,0.55)','right','bottom','10px Inter,system-ui,sans-serif');}
+ // kıyılar
+ g.fillStyle='#4b3f2b';g.beginPath();g.moveTo(0,sea-26);g.lineTo(x0-4,sea-14);g.lineTo(x0+6,sea);g.lineTo(x0+10,bot);g.lineTo(0,bot);g.fill();
+ g.beginPath();g.moveTo(W,sea-52);g.lineTo(x1+10,sea-30);g.lineTo(x1-2,sea);g.lineTo(x1-6,bot);g.lineTo(W,bot);g.fill();
+ if(W>=520)lab(g,'Endonezya',6,sea-44,'rgba(230,220,200,0.85)','left','bottom','11px Inter,system-ui,sans-serif');if(W>=520)lab(g,'Güney Amerika',W-6,sea-60,'rgba(230,220,200,0.85)','right','bottom','11px Inter,system-ui,sans-serif');
+ // alize ve Walker hücresi
+ const trade=Math.max(0.05,1-0.5*Te/1.0*0.5-0.35*Te),na=6;for(let i=0;i<na;i++){const x=x1-40-(x1-x0-80)*i/(na-1)*1,y=sea-14;arrowL(g,x,y,x-18-34*trade,y,1.8,'rgba(230,240,255,'+(0.35+0.5*Math.min(1,trade))+')',7);}
+ lab(g,'alize rüzgârları',W*0.5,sea-34,'rgba(230,240,255,0.85)','center','bottom','11px Inter,system-ui,sans-serif');
+ // konveksiyon (bulut) en sıcak suyun üstünde
+ let xmx=0,tmx=-99;for(let x=x0;x<=x1;x+=6){const T=sst(x);if(T>tmx){tmx=T;xmx=x;}}const xc=Math.max(xmx,x0+(x1-x0)*Math.max(0,Math.min(0.85,Te/3.2*0.9)));
+ const cyC=Math.max(78,sea*0.5);g.fillStyle='rgba(235,240,250,0.85)';for(const[dx,dy,rr]of[[-26,-8,14],[-8,-16,18],[14,-10,15],[30,-4,11],[0,-2,16]]){g.beginPath();g.arc(xc+dx,cyC+dy,rr,0,7);g.fill();}
+ g.strokeStyle='rgba(150,190,255,0.7)';g.lineWidth=1.3;for(let k=0;k<6;k++){const x=xc-24+k*10;g.beginPath();g.moveTo(x,cyC+20);g.lineTo(x-4,cyC+38);g.stroke();}
+ g.strokeStyle='rgba(255,255,255,0.25)';g.lineWidth=1.5;g.setLineDash([3,5]);g.beginPath();g.moveTo(xc+40,cyC-14);g.quadraticCurveTo((xc+x1)/2+20,cyC-44,x1-10,cyC-6);g.stroke();g.setLineDash([]);
+ // başlık
+ const st=eState(Te);lab(g,st,12,10,st==='El Niño'?'#ff9a7a':st==='La Niña'?'#8cc8ff':'rgba(235,240,250,0.95)','left','top','600 18px Inter,system-ui,sans-serif');
+ lab(g,'yıl '+tr(ES.t*JIN.ts/12,1)+' · doğu SST '+sgn(Te,2)+' °C',12,34,'rgba(210,220,235,0.85)','left','top','12px Inter,system-ui,sans-serif');
+ lab(g,W<520?'Batı: sıcak havuz':'Batı Pasifik: sıcak su havuzu',x0+(W<520?8:16),sea+8,'rgba(255,255,255,0.9)','left','top','11.5px Inter,system-ui,sans-serif');lab(g,W<520?'Doğu: soğuk':'Doğu: soğuk su yükselimi',x1-(W<520?8:16),sea+8,'rgba(255,255,255,0.9)','right','top','11.5px Inter,system-ui,sans-serif');
+ lab(g,'120°D',x0,bot+3,'rgba(200,210,225,0.7)','center','top','10px Inter,system-ui,sans-serif');lab(g,'180°',(x0+x1)/2,bot+3,'rgba(200,210,225,0.7)','center','top','10px Inter,system-ui,sans-serif');lab(g,'80°B',x1,bot+3,'rgba(200,210,225,0.7)','center','top','10px Inter,system-ui,sans-serif');}
+function drawE4a(){const[g,W,H]=fitc($('c4a')),l=34,r=W-38,t=18,b=H-24;if(EH.length<2)return;const t1=EH[EH.length-1][0],t0=t1-40,X=v=>l+(r-l)*(v-t0)/40,tm=3,Y=v=>b-(b-t)*(v+tm)/(2*tm),hm=nice(Math.max(15,...EH.map(p=>Math.abs(p[2])))),YH=v=>b-(b-t)*(v+hm)/(2*hm);
+ axes(g,l,r,t,b,ticks(Math.max(0,t0),t1,6).map(v=>[X(v),tr(v,0)]),[-3,-2,-1,0,1,2,3].map(v=>[Y(v),String(v)]),'yıl →','↑ °C');
+ g.fillStyle=rgbA(col.warm,0.08);g.fillRect(l,Y(3),r-l,Y(0.5)-Y(3));g.fillStyle=rgbA(col.cold,0.1);g.fillRect(l,Y(-0.5),r-l,Y(-3)-Y(-0.5));
+ const ln=(k,c,w,Yf)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();let s=false;for(const p of EH){if(p[0]<t0)continue;s?g.lineTo(X(p[0]),Yf(p[k])):g.moveTo(X(p[0]),Yf(p[k]));s=true;}g.stroke();};
+ ln(2,col.cold,1.4,YH);ln(1,col.warm,2,Y);g.fillStyle=col.cold;g.font='11px Inter,system-ui,sans-serif';g.textAlign='left';g.textBaseline='middle';for(const v of[-hm,0,hm])g.fillText(tr(v,0),r+4,YH(v));lab(g,'m',r+30,t-14<0?0:t-14,col.cold,'right','top','11px Inter,system-ui,sans-serif');}
+function drawE4b(){const[g,W,H]=fitc($('c4b')),l=40,r=W-10,t=18,b=H-24;const tm=3,hm=nice(Math.max(15,...EH.map(p=>Math.abs(p[2])))),X=v=>l+(r-l)*(v+tm)/(2*tm),Y=v=>b-(b-t)*(v+hm)/(2*hm);
+ axes(g,l,r,t,b,[-3,-2,-1,0,1,2,3].map(v=>[X(v),String(v)]),ticks(-hm,hm,4).map(v=>[Y(v),tr(v,0)]),'doğu SST (°C) →','↑ batı termoklin (m)');
+ g.strokeStyle=rgbA(col.ink,0.25);g.beginPath();g.moveTo(X(0),t);g.lineTo(X(0),b);g.moveTo(l,Y(0));g.lineTo(r,Y(0));g.stroke();
+ const n=Math.min(EH.length,180);for(let i=EH.length-n+1;i<EH.length;i++){const a=(i-(EH.length-n))/n;g.strokeStyle=rgbA(col.acc,0.1+0.8*a);g.lineWidth=1.6;g.beginPath();g.moveTo(X(EH[i-1][1]),Y(EH[i-1][2]));g.lineTo(X(EH[i][1]),Y(EH[i][2]));g.stroke();}
+ if(EH.length){const p=EH[EH.length-1];g.fillStyle=col.red;g.beginPath();g.arc(X(p[1]),Y(p[2]),5,0,7);g.fill();}
+ lab(g,'yeniden dolmuş',l+6,t+2,col.mute,'left','top','10.5px Inter,system-ui,sans-serif');lab(g,'El Niño',r-4,(t+b)/2-14,col.warm,'right','bottom','10.5px Inter,system-ui,sans-serif');lab(g,'boşalmış',r-4,b-16,col.mute,'right','top','10.5px Inter,system-ui,sans-serif');lab(g,'La Niña',l+6,(t+b)/2+4,col.cold,'left','top','10.5px Inter,system-ui,sans-serif');}
+function drawE4c(){const[g,W,H]=fitc($('c4c')),l=30,r=W-8,t=18,b=H-24,X=v=>l+(r-l)*(v-1950)/(2027-1950),Y=v=>b-(b-t)*(v+2.5)/5.5;
+ axes(g,l,r,t,b,[1960,1970,1980,1990,2000,2010,2020].map(v=>[X(v),String(v)]),[-2,-1,0,1,2,3].map(v=>[Y(v),String(v)]),'yıl →','↑ °C');
+ const w=Math.max(1,(r-l)/ONI.length);ONI.forEach((v,i)=>{const x=X(1950+(i)/12);g.fillStyle=v>=0.5?col.warm:v<=-0.5?col.cold:rgbA(col.mute,0.6);const y=Y(v),y0=Y(0);g.fillRect(x,Math.min(y,y0),w+0.3,Math.abs(y-y0));});
+ const ix=ONI.length-1;lab(g,'2026: '+sgn(ONI[ix],2),X(2027)-2,Y(ONI[ix])-2,col.warm,'right','bottom','600 11px Inter,system-ui,sans-serif');}
+function drawE4d(){const[g,W,H]=fitc($('c4d')),l=36,r=W-10,t=18,b=H-24,X=v=>l+(r-l)*(Math.log(v)-Math.log(1.5))/(Math.log(12)-Math.log(1.5));
+ const norm=a0=>{const a=a0.map((p,i)=>{let s=0,w=0;for(let k=-4;k<=4;k++){const q=a0[i+k];if(!q)continue;const ww=Math.exp(-k*k/8);s+=q[1]*ww;w+=ww;}return[p[0],s/w];});const s=a.reduce((x,p)=>x+p[1],0);return a.map(p=>[p[0],p[1]/s*a.length]);},O=norm(ONISP),M=ESP?norm(ESP):null,mx=nice(Math.max(...O.map(p=>p[1]),...(M?M.map(p=>p[1]):[1]))*1.05),Y=v=>b-(b-t)*v/mx;
+ axes(g,l,r,t,b,[1.5,2,3,4,5,7,10].map(v=>[X(v),tr(v,v<2?1:0)]),ticks(0,mx,3).map(v=>[Y(v),tr(v,1)]),'dönem (yıl) →','↑ göreli güç');
+ g.fillStyle=rgbA(col.mute,0.3);g.beginPath();g.moveTo(X(O[0][0]),Y(0));O.forEach(p=>g.lineTo(X(p[0]),Y(p[1])));g.lineTo(X(O[O.length-1][0]),Y(0));g.fill();
+ if(M){g.strokeStyle=col.warm;g.lineWidth=2;g.beginPath();M.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.stroke();}else lab(g,'model spektrumu için en az 30 yıl çalıştır',(l+r)/2,t+8,col.mute,'center','top','11px Inter,system-ui,sans-serif');
+ lab(g,'gölge: ONI 1950–2026',r-2,t+2,col.mute,'right','top','10.5px Inter,system-ui,sans-serif');}
+function e_ui(){$('sMu').value=S.e.mu;$('oMu').textContent=tr(S.e.mu,3);$('sSig').value=S.e.sig;$('oSig').textContent=tr(S.e.sig,3);$('sSp4').value=S.e.sp;$('oSp4').textContent=S.e.sp+' ay/sn';
+ $('play4').textContent=S.e.run?'Durdur':'Oynat';$('play4').setAttribute('aria-pressed',!S.e.run);for(const b of $('pre4').children)b.setAttribute('aria-pressed',b.dataset.k===S.e.pre);}
+function e_read(){const Te=ES.T*JIN.Ts,R=jinRates(S.e.mu);$('e_T').textContent=sgn(Te,2)+' °C';$('e_s').textContent=eState(Te);$('e_h').textContent=sgn(ES.h*JIN.hs,1)+' m';$('e_t').textContent=tr(ES.t*JIN.ts/12,1)+' yıl';
+ $('e_P').textContent=R.omega>0?tr(2*Math.PI/R.omega*JIN.ts/12,2)+' yıl':'salınım yok';$('e_g').textContent=sgn(R.growth/JIN.ts*12,2)+' /yıl';
+ const hW=ES.h*JIN.hs;let s;if(Te>=0.5)s=hW>2?'El Niño büyüyor: doğu ısındı, alizeler zayıfladı, termoklin düzleşiyor. Ekvator bandındaki sıcak su henüz dolu.':'El Niño olgun ama sıcak su stoku boşalıyor (batı termoklini sığlaştı): birkaç ay içinde soğuma başlayacak.';
+ else if(Te<=-0.5)s=hW<-2?'La Niña: alizeler güçlü, doğuda soğuk su yükseliyor. Bant hâlâ boş, ama rüzgârlar sıcak suyu yeniden batıya yığıyor.':'La Niña sürüyor ama bant yeniden doluyor: bir sonraki ısınmanın tohumu.';
+ else s=hW>3?'Nötr, ama ekvator bandı sıcak suyla dolu: bir rüzgâr patlaması El Niño’yu tetikleyebilir.':hW<-3?'Nötr, bant boşalmış: soğuma eğilimi var.':'Nötr koşullar: termoklin batıda derin, doğuda sığ.';
+ s+=R.growth>0?' (Bağlaşım μ > 2/3: salınım kendiliğinden büyür, doğrusal olmayan terim sınırlar.)':S.e.sig<0.005?' (Gürültüsüz ve μ < 2/3: salınım yavaşça sönecek.)':'';$('st4').textContent=s;}
+const PRE4={gur:{n:'Gerçekçi: gürültülü (μ = 0,62)',mu:0.62,sig:0.06,T:0,h:0},kend:{n:'Kendiliğinden salınım (μ = 0,70)',mu:0.7,sig:0,T:0.05,h:0},elnino:{n:'El Niño başlangıcı',mu:0.62,sig:0.06,T:0.07,h:0.12},lanina:{n:'La Niña başlangıcı',mu:0.62,sig:0.06,T:-0.07,h:-0.12},son:{n:'Sönümlü, gürültüsüz',mu:0.55,sig:0,T:0.25,h:0}};
+$('pre4').innerHTML=Object.entries(PRE4).map(([k,p])=>`<button data-k="${k}">${p.n}</button>`).join('');
+$('pre4').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=PRE4[b.dataset.k];S.e.pre=b.dataset.k;S.e.mu=p.mu;S.e.sig=p.sig;e_reset(p.T,p.h);S.e.run=true;e_full();};
+$('sMu').oninput=e=>{S.e.mu=+e.target.value;S.e.pre=null;e_ui();e_read();};$('sSig').oninput=e=>{S.e.sig=+e.target.value;S.e.pre=null;e_ui();e_read();};$('sSp4').oninput=e=>{S.e.sp=+e.target.value;e_ui();};
+$('play4').onclick=()=>{S.e.run=!S.e.run;e_ui();};$('reset4').onclick=()=>{const p=PRE4[S.e.pre||'gur'];e_reset(p.T,p.h);e_full();};
+function e_spec(){if(EH.length>=360){ESP=spectrum(EH.map(p=>p[1]),1/12,1.5,12,70);}}
+function e_full(){e_ui();e_read();drawE();drawE4a();drawE4b();drawE4c();drawE4d();}
+
+// ---------- Boğaz ----------
+const BP=Array.from({length:70},(_,i)=>({x:Math.random(),y:Math.random(),up:i%2===0}));
+function drawBos(dt){const[g,W,H]=fitc($('cB')),sur=24,itf=H*0.48,bot=H-18;
+ g.fillStyle='#0b1a2c';g.fillRect(0,0,W,H);g.fillStyle='#1f5f9c';g.fillRect(0,sur,W,itf-sur);g.fillStyle='#123a62';g.fillRect(0,itf,W,bot-itf);
+ // eşik
+ g.fillStyle='#4a3f2e';g.beginPath();g.moveTo(0,bot);g.lineTo(0,bot-6);g.quadraticCurveTo(W*0.2,bot-10,W*0.35,H*0.7);g.quadraticCurveTo(W*0.45,H*0.62,W*0.55,H*0.66);g.quadraticCurveTo(W*0.8,bot-6,W,bot-4);g.lineTo(W,H);g.lineTo(0,H);g.fill();
+ g.strokeStyle='rgba(255,255,255,0.35)';g.setLineDash([4,4]);g.beginPath();g.moveTo(0,itf);g.lineTo(W,itf);g.stroke();g.setLineDash([]);
+ for(const p of BP){if(!red.matches)p.x+=(p.up?1:-0.55)*dt*0.06;if(p.x>1)p.x-=1;if(p.x<0)p.x+=1;const x=p.x*W,y=p.up?sur+6+p.y*(itf-sur-12):itf+6+p.y*(H*0.62-itf-12);g.fillStyle=p.up?'rgba(200,235,255,0.85)':'rgba(255,215,160,0.85)';g.fillRect(x,y,7,1.6);}
+ arrowL(g,W*0.42,sur+16,W*0.62,sur+16,2.4,'rgba(230,245,255,0.95)',9);arrowL(g,W*0.62,itf+18,W*0.48,itf+18,2.4,'rgba(255,225,180,0.95)',9);
+ lab(g,'Karadeniz (kuzey)',6,4,'rgba(220,230,245,0.9)','left','top','600 11.5px Inter,system-ui,sans-serif');lab(g,'Marmara (güney)',W-6,4,'rgba(220,230,245,0.9)','right','top','600 11.5px Inter,system-ui,sans-serif');
+ lab(g,'az tuzlu, hafif su → güneye (~600 km³/yıl)',W*0.5,sur+22,'rgba(235,245,255,0.95)','center','top','11.5px Inter,system-ui,sans-serif');lab(g,'← tuzlu, ağır Akdeniz suyu kuzeye (~300 km³/yıl)',W*0.5,itf+24,'rgba(255,230,190,0.95)','center','top','11.5px Inter,system-ui,sans-serif');}
+
+// =====================================================================
+// sekmeler, dışa aktarım, döngü
+// =====================================================================
+function setTab(k,focus){S.tab=k;for(const t of TABS){const on=t===k;$('tb-'+t).setAttribute('aria-selected',on);$('tb-'+t).tabIndex=on?0:-1;$('p-'+t).hidden=!on;}if(focus)$('tb-'+k).focus();
+ if(history.replaceState)try{history.replaceState(null,'','#'+k);}catch(e){}requestAnimationFrame(()=>fullTab(k));}
+const TABS=['gel','ruz','ter','enso'];
+function fullTab(k){if(k==='gel'){g_full();r_full();}else if(k==='ruz')w_full();else if(k==='ter')b_full();else e_full();}
+$('lab').querySelector('.tabs').onclick=e=>{const b=e.target.closest('button[data-t]');if(b)setTab(b.dataset.t);};
+$('lab').querySelector('.tabs').onkeydown=e=>{const i=TABS.indexOf(S.tab);if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();setTab(TABS[(i+(e.key==='ArrowRight'?1:3))%4],true);}};
+function csvTab(n){if(n===1){const Wd=gWindow(),L=loc();let o='# Bilim Lab 26 · Gelgit · yer='+L.n+' · enlem='+L.lat+' boylam='+L.lon+' · Ay='+(S.g.useM?1:0)+' Gunes='+(S.g.useS?1:0)+'\nzaman_UT,liman_tahmini_m,denge_gelgiti_m\n';Wd.ts.forEach((t,i)=>{o+=new Date(t).toISOString().slice(0,16)+','+(Wd.hp[i]===null?'':Wd.hp[i].toFixed(4))+','+Wd.he[i].toFixed(4)+'\n';});return o;}
+ if(n===2){const P=wP(),j=w_refJ(),row=j*(NX+1),A=w_an(),ny=Math.sin(S.w.mode*Math.PI*j/NY);let o='# Bilim Lab 26 · Stommel (1948) havzasi · beta='+P.beta.toExponential(3)+' r='+P.r.toExponential(3)+' tau0='+P.tau0+' mod='+P.mode+' enlem='+latOf(j*SG.dy).toFixed(1)+'\nx_km,psi_Sv,psi_analitik_Sv,v_m_s\n';
+  for(let i=0;i<=NX;i++){const v=i>0&&i<NX?(SG.psi[row+i+1]-SG.psi[row+i-1])/(2*SG.dx)/HL:0;o+=(i*SG.dx/1e3).toFixed(1)+','+(SG.psi[row+i]/1e6).toFixed(5)+','+(A(i*SG.dx)*ny/1e6).toFixed(5)+','+v.toFixed(5)+'\n';}return o;}
+ if(n===3){let o='# Bilim Lab 26 · Stommel (1961) iki kutu\nyil,q_Sv,F_Sv,isi_katkisi_kg_m3,tuz_katkisi_kg_m3\n';for(const p of BH)o+=p.map((v,i)=>v.toFixed(i?4:1)).join(',')+'\n';return o;}
+ let o='# Bilim Lab 26 · Jin (1997) yeniden dolma salinicisi · mu='+S.e.mu+' sigma='+S.e.sig+'\nyil,dogu_SST_anomalisi_C,bati_termoklin_anomalisi_m\n';for(const p of EH)o+=p[0].toFixed(3)+','+p[1].toFixed(4)+','+p[2].toFixed(3)+'\n';return o;}
+const NAMES=['gelgit','ruzgar-havzasi','termohalin','el-nino'];
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;document.querySelectorAll('.dlb').forEach(b=>b.hidden=false);document.querySelectorAll('.cpb').forEach(b=>b.hidden=true);}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+for(let n=1;n<=4;n++){$('csv'+n).onclick=()=>save('okyanus-'+NAMES[n-1]+'.csv',csvTab(n),$('csv'+n));$('png'+n).onclick=()=>$('cv'+n).toBlob(b=>b&&save('okyanus-'+NAMES[n-1]+'.png',b,$('png'+n)),'image/png');
+ $('copy'+n).onclick=async()=>{const b=$('copy'+n);try{await navigator.clipboard.writeText(csvTab(n));b.textContent='Kopyalandı';}catch(e){b.textContent='Kopyalanamadı';}setTimeout(()=>b.textContent="CSV'yi kopyala",1600);};}
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';};
+let vis={},last=0,fr=0;const io=new IntersectionObserver(es=>{for(const e of es)vis[e.target.id]=e.isIntersecting;});for(const id of['m1','m2','m3','m4','fR','bos'])io.observe($(id));
+function loop(ts){const dt=Math.min(0.1,last?(ts-last)/1000:0);last=ts;fr++;const rm=red.matches;
+ if(S.tab==='gel'){if(S.g.run){S.g.day=Math.min(60,S.g.day+dt*SPEEDS[S.g.sp]/24);if(S.g.day>=60)S.g.run=false;g_ui();g_read();if(vis.m1)drawG();if(fr%3===0)drawG1a();if(GW&&GW.w0!==T0+Math.floor(S.g.day/WIN)*WIN*DAY){drawG1a();drawG1b();}}
+  if(vis.fR&&!rm){rT+=dt/4;drawR();}}
+ else if(S.tab==='ruz'){if(S.w.run&&vis.m2&&!rm){w_step(dt);drawW();}}
+ else if(S.tab==='ter'){if(S.b.run){b_advance(dt*S.b.sp);flow+=dt*bQ()*3;b_read();if(vis.m3)drawB();if(fr%3===0){drawB3a();drawB3b();drawB3c();}b_ui();}}
+ else if(S.tab==='enso'){if(S.e.run){e_advance(dt*S.e.sp);e_read();if(vis.m4)drawE();if(fr%3===0){drawE4a();drawE4b();}ESPT+=dt;if(ESPT>1.5){ESPT=0;e_spec();drawE4d();}}}
+ if(vis.bos)drawBos(dt);
+ requestAnimationFrame(loop);}
+function redrawAll(){colors();fullTab(S.tab);drawBos(0);}
+const ro=new ResizeObserver(()=>{if(BS&&ES)fullTab(S.tab);});for(const id of['m1','m2','m3','m4','f1a','f2a','f3a','f4a','fR'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){colors();if(d&&d.S){for(const k of Object.keys(S))if(d.S[k]!==undefined)S[k]=typeof S[k]==='object'?{...S[k],...d.S[k]}:d.S[k];}
+ S.g.run=false;w_solve();w_initP();b_reset(b_onState(S.b.F));e_reset(0,0);
+ // ENSO'yu 60 yıl ısıt ki grafikler dolu başlasın
+ e_advance(12*60);e_spec();
+ b_advance(300);
+ const h=(location.hash||'').slice(1);setTab(TABS.includes(h)?h:S.tab);drawBos(0);requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S:{...S,g:{...S.g,run:false}}}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
