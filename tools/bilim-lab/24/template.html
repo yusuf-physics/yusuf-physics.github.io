@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 24 · Biyoloji · DNA'dan proteine</title>
+<meta name="claude:search" content="Etkileşimli DNA'dan proteine simülasyonu: DNA replikasyonu (helikaz, öncü ve geri kalan zincir, Okazaki parçaları, primer, ligaz, düzeltme okuması ve eşleşmeme onarımı), transkripsiyon (RNA polimeraz, kalıp zincir, mRNA 5′→3′), translasyon (ribozom, tRNA, antikodon, A-P-E bölgeleri, salım faktörü); düzenlenebilir DNA dizisi, okuma çerçeveleri, standart genetik kod (NCBI tablo 1), mutasyon laboratuvarı: sessiz, yanlış anlamlı, anlamsız, çerçeve kayması; orak hücre anemisi HBB c.20A>T, β-talasemi, kistik fibroz ΔF508, insülin, GFP; E. coli ve insan hücresinde gerçek hızlar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a calm molecular workbench
+   IDEA one gene, read three ways: copied (replication), transcribed (mRNA), translated (protein); change one letter and watch the protein change
+   PICTURE a 2D molecular assembly line: ladder DNA unzipping at a fork, an RNA polymerase bubble, a ribosome with tRNAs and a growing bead chain
+   COLOUR Bilim Lab biology green for header and marks; bases A green, T red, G amber, C blue, U violet; amino acid classes brown, cyan, indigo, pink
+   TYPE Literata for titles and prose, Inter for controls and figures, monospace for sequences
+   LAYOUT laptop: canvas two thirds with readouts and controls in a ruled side column; then sequence lab, genetic code, theory; phone: single column */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#3d7a1f,#2c5a16);--acc:light-dark(#3d7a1f,#8fcf6a);--red:light-dark(#c1121f,#ff6b6b);
+--cell:light-dark(#f6f8f1,#0e1410);--bb:light-dark(#5b6470,#7d8794);
+--bA:#2e9e57;--bT:#d64550;--bG:#e3a21a;--bC:#3567d6;--bU:#9b59c9;
+--ap:light-dark(#9c7a4c,#c8a273);--po:light-dark(#128f96,#3cc6cc);--pz:light-dark(#4f5bd5,#8e97f2);--ng:light-dark(#d0447f,#f07aae);--st:light-dark(#3a3f47,#c9ced6);
+--syn:light-dark(#3d7a1f,#8fcf6a);--mis:light-dark(#c27c00,#f2b544);--non:light-dark(#c1121f,#ff6b6b);
+--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:12px}
+.fig{position:relative;min-height:220px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:clamp(400px,62vh,560px);border:1px solid var(--rule);border-radius:6px;background:var(--cell)}
+.ov{position:absolute;top:10px;left:14px;font:600 13px/1.2 Inter,sans-serif;pointer-events:none;background:color-mix(in srgb,var(--cell) 82%,transparent);padding:4px 8px;border-radius:4px;color:var(--ink)}
+.ov b{display:block;font-size:clamp(20px,2.6vw,28px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 14px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.leg i.r{border-radius:50%}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--rule)}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;min-height:46px;padding:0 14px;font-weight:600;color:var(--mute)}
+.tabs button[aria-pressed=true]{border-bottom-color:var(--acc);color:var(--ink);background:none}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+.side{display:grid;gap:18px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:clamp(22px,2.3vw,30px);letter-spacing:-.02em}
+#status{font:14px/1.45 Inter,sans-serif;color:var(--mute);margin:0;min-height:5.8em}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px;font-family:Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc);margin:0}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:250px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 "Literata",serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+[hidden]{display:none!important}
+/* ---- dizi laboratuvarı ---- */
+.seqlab{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:28px;align-items:start}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.tool{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font:14px/1.3 Inter,sans-serif;padding:10px 12px;background:var(--panel);border:1px solid var(--rule);border-radius:6px;margin:10px 0}
+.tool .grp{display:flex;gap:4px;align-items:center}
+.tool button{min-height:38px;min-width:38px;padding:0 10px;font-size:14px}
+.tool .lbl{color:var(--mute)}
+#selInfo{flex:1 1 220px;font-weight:500}
+.grid{display:flex;flex-wrap:wrap;gap:6px 4px;max-height:440px;overflow:auto;padding:10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);align-content:flex-start}
+.cd{display:grid;grid-template-rows:auto auto auto;justify-items:center;border-top:4px solid var(--c,var(--rule));padding:3px 2px 4px;border-radius:3px;background:var(--panel);font:12px/1.2 Inter,sans-serif;position:relative}
+.cd.u{background:none;border-top-color:transparent;opacity:.6}
+.cd .bs{display:flex}
+.cd .no{font-size:10px;color:var(--mute);position:absolute;top:-1px;right:3px}
+.b{min-height:30px;min-width:0;width:22px;padding:0;border:0;border-radius:3px;font:600 14px/30px ui-monospace,Menlo,Consolas,monospace;background:none;color:var(--ink)}
+.b[data-b=A]{color:var(--bA)}.b[data-b=T]{color:var(--bT)}.b[data-b=G]{color:light-dark(#9a6a00,var(--bG))}.b[data-b=C]{color:var(--bC)}
+.b.sel{background:var(--acc);color:var(--bg)!important}
+.b.chg{box-shadow:inset 0 -3px 0 var(--non)}
+.cd .rna{font:11px ui-monospace,Menlo,Consolas,monospace;color:var(--mute);letter-spacing:.06em}
+.cd .aa{font-weight:600;font-size:12px}
+.cd.dif{background:color-mix(in srgb,var(--mis) 22%,var(--panel))}
+.cd.stp{background:color-mix(in srgb,var(--non) 18%,var(--panel))}
+.cd .rg{font-size:9px;color:var(--bg);background:var(--rgc,var(--mute));border-radius:2px;padding:0 3px;margin-top:2px;max-width:66px;white-space:nowrap;overflow:hidden}
+.eff{border:1px solid var(--rule);border-radius:6px;padding:14px 16px;background:var(--bg)}
+.badge{display:inline-block;font:600 14px/1 Inter,sans-serif;padding:7px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--rule)}
+.badge.sessiz,.badge.kodlamayan{background:color-mix(in srgb,var(--syn) 18%,var(--bg));border-color:var(--syn)}
+.badge.yanlis,.badge.cerceveici,.badge.durkayip{background:color-mix(in srgb,var(--mis) 20%,var(--bg));border-color:var(--mis)}
+.badge.anlamsiz,.badge.kayma,.badge.baskayip{background:color-mix(in srgb,var(--non) 16%,var(--bg));border-color:var(--non)}
+.hg{font:600 15px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:10px 0 6px;overflow-wrap:anywhere}
+#effTxt{font-size:15px;color:var(--ink);margin:0}
+.cmp{font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre;padding:10px 12px;background:var(--panel);border-radius:6px;margin:8px 0 0}
+.cmp .x{background:color-mix(in srgb,var(--mis) 45%,transparent);border-radius:2px}
+.cmp .s{color:var(--non);font-weight:700}
+.cmp .m{color:var(--syn);font-weight:700}
+.cmp .g{color:var(--mute)}
+textarea{width:100%;min-height:110px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);padding:10px;resize:vertical}
+/* ---- genetik kod ---- */
+.codewrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+.gct{display:grid;grid-template-columns:28px repeat(4,minmax(0,1fr));gap:3px;font:13px/1.25 Inter,sans-serif}
+.gct .h{font-weight:600;color:var(--mute);display:flex;align-items:center;justify-content:center;min-height:28px}
+.gct .q{display:grid;gap:2px;background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:3px}
+.cbtn{display:grid;grid-template-columns:auto 1fr;gap:6px;align-items:center;min-height:30px;padding:0 6px;font:500 13px/1 Inter,sans-serif;border:0;border-left:4px solid var(--c);border-radius:3px;background:none;text-align:left}
+.cbtn .mono{font-size:13px;letter-spacing:.04em}
+.cbtn.hl{background:color-mix(in srgb,var(--acc) 22%,var(--bg))}
+.cbtn.on{outline:2px solid var(--acc)}
+.nb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.nb span{font:13px/1 Inter,sans-serif;padding:6px 8px;border-radius:4px;border:1px solid var(--rule);border-left:4px solid var(--k)}
+.charts3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:28px}
+.charts3 .fig{height:260px;border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts,.charts3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols,.seqlab,.codewrap{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts,.charts3{grid-template-columns:minmax(0,1fr)}#main{height:400px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:24px}table{font-size:13px}th,td{padding:6px 4px}
+ .gct{font-size:11px;grid-template-columns:18px repeat(4,minmax(0,1fr))}.cbtn{grid-template-columns:1fr;gap:1px;padding:3px 4px;min-height:36px}.cbtn .mono{font-size:11px}.tabs button{padding:0 9px;font-size:14px}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 24 · Biyoloji</p>
+<h1>Bilim Lab 24 · Biyoloji · DNA'dan proteine</h1>
+<p class="lead">Bir gen dört harflik bir metindir. Hücre bu metni üç kez okur: bölünmeden önce kopyalar (replikasyon), bir çalışma kopyası çıkarır (transkripsiyon) ve o kopyayı üçer harf üçer harf amino asitlere çevirir (translasyon). Burada bu üç makineyi gerçek hızlarıyla çalıştırabilir, gerçek gen dizilerinde tek bir harfi değiştirip proteinin nasıl değiştiğini görebilirsin.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="tabs" id="modes" role="group" aria-label="Süreç">
+   <button data-m="rep">Replikasyon</button><button data-m="tx">Transkripsiyon</button><button data-m="tl">Translasyon</button>
+  </div>
+  <div class="fig" id="main">
+   <canvas id="cv" aria-label="Moleküler üretim hattı: seçilen sürece göre açılan DNA çatalı, RNA polimeraz kabarcığı ya da tRNA'larla protein yapan ribozom"></canvas>
+   <div class="ov" id="ov">–<b id="ovB">–</b></div>
+  </div>
+  <div class="bar">
+   <button class="pri" id="play">Oynat</button>
+   <button id="reset">Baştan</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntüyü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <p class="sub" style="margin:4px 0 0">Hazır diziler (gerçek insan ve denizanası genleri; aşağıdaki dizi laboratuvarıyla ortak)</p>
+  <div class="chips" id="pre" role="group" aria-label="Hazır diziler"></div>
+  <div class="leg" id="leg"></div>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span>Biyolojik zaman</span><strong id="vT">–</strong></div>
+   <div><span id="lP">Ürün</span><strong id="vP">–</strong></div>
+  </div>
+  <p id="status">–</p>
+  <div class="read">
+   <div><span id="l1">–</span><strong id="r1">–</strong></div>
+   <div><span id="l2">–</span><strong id="r2">–</strong></div>
+   <div><span id="l3">–</span><strong id="r3">–</strong></div>
+   <div><span id="l4">–</span><strong id="r4">–</strong></div>
+  </div>
+  <div class="ctl">
+   <div class="tg" role="radiogroup" aria-label="Hücre türü"><label><input type="radio" name="org" value="eco"> E. coli</label><label><input type="radio" name="org" value="hum"> İnsan hücresi</label></div>
+   <label>Yavaşlatma (gerçek zaman ÷)<output id="oSl"></output><input type="range" id="sSl" min="0" max="3" step="0.01"></label>
+   <div id="repCtl" class="ctl">
+    <label>Okazaki parçası (gösterim, nt)<output id="oLf"></output><input type="range" id="sLf" min="6" max="30" step="1"></label>
+    <label>Kopyalama hatası olasılığı (abartılı)<output id="oEr"></output><input type="range" id="sEr" min="-4" max="-0.7" step="0.01"></label>
+    <div class="tg"><label><input type="checkbox" id="cPr"> Düzeltme okuması</label><label><input type="checkbox" id="cMm"> Eşleşmeme onarımı</label></div>
+   </div>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub" id="c1t">Ürün uzunluğu – zaman. Kesikli: iki hücre türündeki gerçek hızlar</p><div class="fig" id="fL"><canvas id="cL"></canvas></div></div>
+ <div><p class="sub">Dizi boyunca GC oranı (21 nt pencere). Dikey çizgi: makinenin konumu</p><div class="fig" id="fG"><canvas id="cG"></canvas></div></div>
+ <div><p class="sub">Gerçek hızlar (logaritmik): replikasyon çatalı, RNA polimeraz, ribozom</p><div class="fig" id="fR"><canvas id="cR"></canvas></div></div>
+</div></section>
+
+<section class="band alt" id="dizi"><div class="wrap">
+ <h2>Dizi laboratuvarı: bir harfi değiştir, proteini izle</h2>
+ <p>Hazır bir gen seç ya da kendi dizini yaz. Bir baza tıkla, sonra onu başka bir bazla değiştir, sil ya da yanına baz ekle. Sağ tarafta değişikliğin türü, HGVS gösterimiyle adı ve normal proteinle karşılaştırma çıkar. Yukarıdaki üretim hattı her zaman buradaki diziyi kullanır.</p>
+ <div class="seqlab">
+  <div>
+   <div class="chips" id="pre2" role="group" aria-label="Hazır diziler"></div>
+   <div class="bar" style="margin-top:10px;font:14px Inter,sans-serif">
+    <div class="tg" role="radiogroup" aria-label="Okumanın başlangıcı"><label><input type="radio" name="stm" value="atg"> İlk ATG'den oku</label><label><input type="radio" name="stm" value="bas"> Çerçeveden oku</label></div>
+    <div class="chips" id="frames" role="group" aria-label="Okuma çerçevesi"><button data-f="0">+1</button><button data-f="1">+2</button><button data-f="2">+3</button></div>
+   </div>
+   <div class="tool" role="group" aria-label="Mutasyon araçları">
+    <span id="selInfo">Bir baza tıkla.</span>
+    <span class="grp"><span class="lbl">Değiştir</span><button data-sub="A">A</button><button data-sub="C">C</button><button data-sub="G">G</button><button data-sub="T">T</button></span>
+    <span class="grp"><button id="delB">Sil</button><span class="lbl">Sağına ekle</span><button data-ins="A">A</button><button data-ins="C">C</button><button data-ins="G">G</button><button data-ins="T">T</button></span>
+    <span class="grp"><button id="undoB">Geri al</button><button id="refB">Normale döndür</button></span>
+   </div>
+   <div class="grid" id="grid" aria-label="Kodonlar: üstte DNA (kodlayan zincir), altında mRNA kodonu ve amino asit"></div>
+   <p class="sub" style="margin-top:8px">Her kutu bir kodon: üstte DNA (kodlayan zincir, 5′→3′), altında mRNA ve amino asit. Renkli üst çizgi amino asidin sınıfını, sarı zemin normal proteinden farkı, kırmızı alt çizgi değişen bazı gösterir. Sağ üstteki küçük sayı kodon numarası.</p>
+   <details style="margin-top:10px"><summary>Diziyi elle yaz ya da yapıştır</summary>
+    <p style="color:var(--ink)">A, C, G, T (ya da U) dışındaki karakterler yok sayılır. Kendi dizinde karşılaştırma, uyguladığın andaki diziye göre yapılır.</p>
+    <textarea id="ta" spellcheck="false" aria-label="DNA dizisi"></textarea>
+    <div class="bar" style="margin-top:8px"><button id="taB">Uygula</button><button id="rndB">Rastgele dizi (120 nt)</button><button id="rcB">Ters tümleyeni al</button></div>
+   </details>
+  </div>
+  <div style="display:grid;gap:16px">
+   <div class="eff" aria-live="polite">
+    <span class="badge" id="effK">–</span>
+    <div class="hg" id="effH">–</div>
+    <p id="effTxt">–</p>
+   </div>
+   <div class="read">
+    <div><span>Dizi uzunluğu</span><strong id="q1">–</strong></div>
+    <div><span>GC oranı</span><strong id="q2">–</strong></div>
+    <div><span>Protein uzunluğu</span><strong id="q3">–</strong></div>
+    <div><span>Proteinin kütlesi</span><strong id="q4">–</strong></div>
+    <div><span>ORF (≥ 20 aa, 3 çerçeve)</span><strong id="q5">–</strong></div>
+    <div><span>Durdurma kodonu</span><strong id="q6">–</strong></div>
+   </div>
+   <div><p class="sub" style="margin:0">Normal ve değişmiş protein (tek harf kodu, 10'arlı gruplar)</p><div class="cmp" id="cmp"></div></div>
+  </div>
+ </div>
+ <h3>Üç okuma çerçevesi</h3>
+ <p class="sub">Aynı dizi üç farklı yerden başlanarak üç farklı biçimde okunabilir. Yeşil M: başlangıç (ATG), kırmızı *: durdurma. Uzun ve kesintisiz okunan çerçeve, gerçek genin çerçevesidir.</p>
+ <div class="cmp" id="frames3" style="background:var(--bg);border:1px solid var(--rule)"></div>
+</div></section>
+
+<section class="band" id="kod"><div class="wrap">
+ <h2>Genetik kod: 64 kodon, 20 amino asit, 3 durdurma</h2>
+ <div class="codewrap">
+  <div>
+   <p class="sub">mRNA kodonları. Satır: 1. baz, sütun: 2. baz, kutunun içi: 3. baz. Bir kodona tıkla: eşanlamlı kodonlar boyanır, sağda tek baz komşuları çıkar.</p>
+   <div class="gct" id="gct"></div>
+   <div class="leg" style="margin-top:10px"><span><i style="background:var(--ap)"></i>apolar</span><span><i style="background:var(--po)"></i>polar, yüksüz</span><span><i style="background:var(--pz)"></i>pozitif yüklü</span><span><i style="background:var(--ng)"></i>negatif yüklü</span><span><i style="background:var(--st)"></i>durdurma</span></div>
+  </div>
+  <div>
+   <h3 id="cdT" style="margin-top:0">–</h3>
+   <p id="cdP">–</p>
+   <p class="sub" style="margin:0">Bu kodonun 9 tek baz komşusu</p>
+   <div class="nb" id="cdN"></div>
+   <div class="leg" style="margin-top:10px"><span><i style="background:var(--syn)"></i>sessiz</span><span><i style="background:var(--mis)"></i>yanlış anlamlı</span><span><i style="background:var(--non)"></i>anlamsız</span></div>
+   <h3>Neden 61 anlamlı kodonun tek baz değişimlerinin dörtte biri sessiz?</h3>
+   <p>61 anlamlı kodonun her birinde 3 konum × 3 başka baz = 9 değişim var: toplam 549. Bunların <b id="ssN">134</b>'ü sessiz, <b id="msN">392</b>'si yanlış anlamlı, <b id="nsN">23</b>'ü anlamsız. Sessizlerin neredeyse hepsi 3. konumda: kod, en sık hatayı en zararsız yere koyacak biçimde düzenlenmiş görünüyor.</p>
+  </div>
+ </div>
+ <div class="charts3">
+  <div><p class="sub">Dejenerelik: her amino asidi kaç kodon belirliyor?</p><div class="fig" id="fD"><canvas id="cD"></canvas></div></div>
+  <div><p class="sub">Tek baz değişimlerinin etkisi, kodon konumuna göre (tüm kod)</p><div class="fig" id="fP"><canvas id="cP"></canvas></div></div>
+  <div><p class="sub">Seçili gende 10 000 rastgele nokta mutasyonu ve tüm kodun beklentisi</p><div class="fig" id="fM"><canvas id="cM"></canvas></div><div class="bar" style="margin-top:8px"><button id="mcB">Yeniden dene</button><span class="sub" id="mcT" style="margin:0"></span></div></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: bilginin yolu</h2>
+  <h3>Merkezi dogma</h3>
+  <p>Francis Crick 1958'de bilginin akış yönünü şöyle özetledi: DNA kendini kopyalar, DNA'dan RNA yapılır, RNA'dan protein yapılır. Proteinden geri dönüş yoktur. Retrovirüsler (HIV gibi) RNA'dan DNA yapabilir (ters transkripsiyon), ama protein dizisinden nükleik asit dizisine giden bir yol bilinmiyor.</p>
+  <div class="eq" style="white-space:normal">DNA → DNA: replikasyon<br>DNA → mRNA: transkripsiyon<br>mRNA → protein: translasyon</div>
+  <h3>Baz eşleşmesi ve zıt yönlü zincirler</h3>
+  <p>DNA iki zincirden oluşan bir sarmaldır. A karşısına T (iki hidrojen bağı), G karşısına C (üç hidrojen bağı) gelir. Zincirlerin şeker–fosfat iskeletinin bir yönü vardır (5′ ucu ve 3′ ucu) ve iki zincir zıt yönlüdür. Bu yüzden bir zincir bilindiğinde öteki de bilinir: ters tümleyen. Bütün polimerazlar yeni zinciri yalnızca 5′→3′ yönünde uzatabilir; replikasyondaki karmaşıklığın çoğu bu kuraldan çıkar.</p>
+  <h3>Replikasyon</h3>
+  <p>Helikaz çift sarmalı fermuar gibi açar ve bir replikasyon çatalı oluşur. DNA polimeraz sıfırdan başlayamaz; primaz önce yaklaşık 10 nükleotitlik bir RNA primeri yapar. Çatalın ilerleme yönünde 5′→3′ uzayabilen zincir sürekli yapılır (öncü zincir). Öteki zincir ters yönde, çatal açıldıkça kısa parçalar hâlinde yapılır: Okazaki parçaları (bakterilerde ~1000–2000, ökaryotlarda ~100–200 nükleotit). Primerler sonra DNA ile değiştirilir ve DNA ligaz parçaları birleştirir. Her yeni çift sarmal bir eski, bir yeni zincir taşır: yarı korunumlu replikasyon (Meselson ve Stahl 1958).</p>
+  <div class="eq" style="white-space:normal">hata / baz ≈ 10⁻⁵ (seçicilik)<br>× 10⁻² (düzeltme okuması)<br>× 10⁻³ (eşleşmeme onarımı) ≈ 10⁻¹⁰</div>
+  <p>Polimeraz doğru bazı yaklaşık 10⁴–10⁵'te bir yanılarak seçer. Yanlış bazı fark eden 3′→5′ ekzonükleaz “düzeltme okuması” yapar ve hatayı 100 kata kadar azaltır. Geriye kalanları eşleşmeme onarımı 100–1000 kat daha azaltır (Arana ve Kunkel 2010). E. coli'de ölçülen sonuç baz başına replikasyonda yaklaşık 10⁻¹⁰'dur (BioNumbers 111229): 4,6 milyon bazlık genom her bölünmede yaklaşık 2000 kopyada bir hata yapar.</p>
+  <h3>Transkripsiyon</h3>
+  <p>RNA polimeraz promotöre bağlanır, yaklaşık 12–14 baz çiftlik bir kabarcık açar ve kalıp zinciri 3′→5′ yönünde okuyarak mRNA'yı 5′→3′ yönünde yapar. mRNA, kalıbın tümleyenidir; bu yüzden kodlayan zincirle aynıdır, yalnızca T yerine U taşır. Ökaryotlarda mRNA'ya 5′ kep ve poli-A kuyruğu eklenir, intronlar kesilip çıkarılır (splicing). Bu sayfadaki diziler intronları çıkarılmış kodlayan dizilerdir (CDS).</p>
+ </div>
+ <div>
+  <h3>Translasyon</h3>
+  <p>Ribozom mRNA'yı 5′→3′ yönünde, üçer baz (kodon) ilerleyerek okur. Her tRNA bir ucunda bir amino asit, öteki ucunda kodonla eşleşen üç bazlık antikodon taşır. Ribozomun üç yuvası vardır: A (gelen aminoasil-tRNA), P (büyüyen zinciri taşıyan tRNA), E (çıkış). Her döngüde zincir P'deki tRNA'dan A'daki amino aside aktarılır (peptit bağı), ribozom bir kodon kayar, boş tRNA E'den ayrılır. Durdurma kodonuna (UAA, UAG, UGA) tRNA değil salım faktörü bağlanır ve protein serbest kalır.</p>
+  <h3>Genetik kod</h3>
+  <p>Kod üçlüdür, örtüşmez ve aradaki virgüller yoktur: okuma çerçevesi başlangıç kodonuyla (AUG, metiyonin) belirlenir. 64 kodonun 61'i 20 amino asidi, 3'ü durdurmayı belirler; bu yüzden kod dejeneredir (fazlalıklıdır). Lösin, serin ve arjinin 6 kodonla, metiyonin ve triptofan tek kodonla yazılır. Nirenberg ve Matthaei 1961'de UUU'nun fenilalanin olduğunu bularak kodu çözmeye başladı. Kod neredeyse evrenseldir; mitokondri gibi birkaç istisna vardır (NCBI kod tabloları).</p>
+  <h3>Yalpalama</h3>
+  <p>Crick'in (1966) yalpalama hipotezine göre antikodonun ilk bazı ile kodonun 3. bazı arasındaki eşleşme gevşektir: örneğin antikodondaki inozin U, C ve A ile eşleşebilir. Bu yüzden hücreler 61 kodon için 61 ayrı tRNA taşımaz ve eşanlamlı kodonlar çoğunlukla yalnızca 3. bazda ayrılır.</p>
+  <h3>Mutasyonlar ve hastalıklar</h3>
+  <ul>
+   <li><b>Orak hücre anemisi:</b> HBB genindeki tek bir A→T değişimi (c.20A>T) altıncı amino asidi glutamik asitten valine çevirir (eski numaralamada Glu6Val; HGVS'de başlangıç metiyonini sayıldığı için p.Glu7Val). Oksijeni bırakmış hemoglobin molekülleri lif oluşturur ve alyuvarlar orak biçim alır.</li>
+   <li><b>β-talasemi:</b> anlamsız mutasyonlar (kodon 39, c.118C>T) ve çerçeve kaymaları (kodon 8 −AA) β-globin yapımını durdurur. Türkiye'de sık görülen mutasyonlar arasında IVS-I-110 (intronda, splicing'i bozan), IVS-I-6, IVS-I-1, kodon 39 ve kodon 8 (−AA) var (Aldemir vd. 2014, Hatay; Kurtoğlu vd. 2016, Antalya; Güneş ve Gözden 2021, Şanlıurfa).</li>
+   <li><b>Kistik fibroz ΔF508:</b> CFTR geninde üç bazın (CTT) silinmesi çerçeveyi bozmaz ama 508. amino asit fenilalanini siler; protein yanlış katlanır ve hücre zarına ulaşamaz.</li>
+  </ul>
+  <h3>Türkiye'den bir bağlantı: DNA onarımı</h3>
+  <p>Mardin'in Savur ilçesinde doğan Aziz Sancar, 2015 Nobel Kimya Ödülü'nü Tomas Lindahl ve Paul Modrich ile paylaştı (“DNA onarımının mekanizmaları üzerine çalışmaları için”). Sancar, morötesi ışığın bozduğu DNA'nın kesilip yeniden yazıldığı nükleotit kesip çıkarma onarımını; Modrich, replikasyon hatalarını yaklaşık 1000 kat azaltan eşleşmeme onarımını; Lindahl ise baz kesip çıkarma onarımını aydınlattı. Bu sayfadaki replikasyon modundaki “eşleşmeme onarımı” düğmesi Modrich'in sisteminin etkisidir.</p>
+ </div>
+</div></section>
+
+<section class="band" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Diziler:</b> NCBI'dan alınan kodlayan diziler: HBB (NM_000518.5, 444 nt), INS (NM_000207.3, 333 nt), GFP (M62653.1, Aequorea victoria, 717 nt) ve CFTR'nin c.1471–1560 parçası (NM_000492.4, kodon 491–520). Mutasyonlar ClinVar kayıtlarıyla eşleştirildi: HbS c.20A>T (15333), HbC c.19G>A (15126), kodon 39 c.118C>T (15402), kodon 8 c.25_26del (15413), ΔF508 c.1521_1523del (7105).</p>
+   <p><b>Çeviri ve sınıflama:</b> standart genetik kod (NCBI tablo 1). Değişiklik, normal ve değişmiş dizinin ortak başı ve sonu çıkarılarak bulunur (bu, HGVS'nin 3′ kuralına uyar). Sınıf, okuma çerçevesinden başlayarak çevrilen iki proteinin karşılaştırmasıyla belirlenir. Gösterim HGVS'ye benzer ama tam değildir: örneğin tekrarlanan bir bazın eklenmesi HGVS'de “dup” diye yazılır, burada “ins” yazılır.</p>
+   <p><b>Üretim hattı:</b> biyolojik zaman t ile ilerleyen bir süreç motoru. Polimerazın konumu hız × t; ribozom her 1/hız saniyede bir kodon ilerler ve döngüsü tRNA gelişi, peptit bağı, kayma ve E çıkışı evrelerine bölünür. Replikasyonda öncü zincir çatalla birlikte uzar; j. Okazaki parçası çatal parçanın sonuna ulaşınca başlar ve aynı hızla geriye doğru uzar, sağdaki parça bitince primeri kaldırılıp ligazla birleştirilir.</p>
+  </div>
+  <div>
+   <p><b>Hızlar</b> (BioNumbers): replikasyon çatalı E. coli 60 kb/dk ≈ 1000 nt/s, insan 2–3 kb/dk ≈ 33–50 nt/s (BNID 111770, Méchali 2010); burada 40 nt/s. RNA polimeraz E. coli 40–80 nt/s (burada 50), HeLa hücrelerinde ortanca 60 nt/s (BNID 111027). Ribozom E. coli ≈ 20 aa/s, fare kök hücresi ≈ 6 aa/s (BNID 107952). Gerçek hızlar duraklamalarla, sıcaklıkla ve genle değişir.</p>
+   <p><b>Basitleştirmeler:</b> moleküller 2B ve düz çizilir; sarmal dönüşü, topoizomerazlar, nükleozomlar, promotör ve sonlandırıcı dizileri, intronlar ve mRNA işlenmesi yok. Okazaki parçaları gösterim için birkaç nükleotide küçültüldü (gerçek uzunluk yan panelde). Replikasyondaki hata olasılığı görülebilsin diye 10³–10⁶ kat abartılır; düzeltme okuması hataların %99'unu, eşleşmeme onarımı kalanların %99,9'unu düzeltir. Bakterilerde transkripsiyon ve translasyon aynı anda yürür; burada ayrı gösterilir. Başlangıç “ilk ATG” kuralıyla seçilir (gerçek ribozom Kozak dizisine ve Shine–Dalgarno bölgesine de bakar).</p>
+   <p><b>Kaynaklar:</b> NCBI RefSeq, GenBank ve ClinVar; NCBI genetik kod tablosu 1; UniProt P68871, P01308, P42212; Milo ve Phillips, <i>Cell Biology by the Numbers</i> ve BioNumbers; Arana M.E. ve Kunkel T.A. (2010) Semin. Cancer Biol. 20, 304; Cooper S. ve Helmstetter C.E. (1968) J. Mol. Biol. 31, 519; Méchali M. (2010) Nat. Rev. Mol. Cell Biol. 11, 728; Aldemir O. vd. (2014) Hemoglobin 38, 325; Kurtoğlu A. vd. (2016) Hemoglobin 40, 392; Güneş A.K. ve Gözden H.E. (2021) Cureus 13, e15434; Nobel Kimya Ödülü 2015 basın bülteni.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin (bir saniye kadar sürer).</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+</div></section>
+
+<section class="band alt" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. “Orak hücre” dizisini seç. Protein ne kadar değişti, kütlesi ne oldu?</summary><p>Tek bir baz (c.20A>T) değişti ve 147 amino asitten yalnızca biri farklı: p.Glu7Val. Protein uzunluğu aynı kalır, kütle 15.998,4'ten 15.968,4 Da'a, yani 30 Da azalır. Değişen şey yük: eksi yüklü glutamik asidin yerini suyu sevmeyen valin alır ve hemoglobin molekülleri birbirine yapışır.</p></details>
+  <details><summary>2. Normal HBB'de 7. kodonun (GAG) üçüncü bazını A yap. Sonra “Normale döndür” deyip bu kez birinci bazını T yap. Fark ne?</summary><p>GAG→GAA sessizdir (c.21G>A, p.(=)): ikisi de glutamik asit. GAG→TAG ise anlamsızdır (c.19G>T, p.Glu7Ter): protein 6 amino asitte kesilir. Aynı kodonda bir konum zararsız, öbürü yıkıcı olabilir.</p></details>
+  <details><summary>3. “β-talasemi kodon 8 (−AA)” dizisinde protein kaç amino asit uzunluğunda?</summary><p>İki baz silinince çerçeve kayar: ilk 8 amino asit normal, sonra 13 yanlış amino asit gelir ve yeni çerçevede bir durdurma kodonuna rastlanır (p.Lys9ValfsTer14). Sonuç 147 yerine 21 amino asitlik bir parça. Üç baz silinseydi (ΔF508 gibi) çerçeve korunurdu.</p></details>
+  <details><summary>4. HBB'yi E. coli ve insan hızlarıyla çevir. Ne kadar sürüyor? Transkripsiyon?</summary><p>147 amino asit: E. coli'de 20 aa/s ile 7,35 s, insan hücresinde 6 aa/s ile 24,5 s. 444 nükleotitlik mRNA'nın yazılması 50 nt/s ile 8,9 s, 60 nt/s ile 7,4 s sürer. Tüm E. coli genomunun (4,64 milyon baz) iki çatalla kopyalanması ise 1000 nt/s ile 38,7 dakika.</p></details>
+  <details><summary>5. Genetik kod tablosunda UGG'ye (triptofan) tıkla. Komşularından kaçı sessiz?</summary><p>Hiçbiri: triptofanın tek kodonu var. 9 komşudan 7'si yanlış anlamlı (Arg, Gly, Leu, Ser, Cys), 2'si (UAG, UGA) anlamsız. Lösinin CUG kodonunda ise 9 komşudan 4'ü sessizdir. Tek kodonlu amino asitler mutasyona en duyarlı olanlardır.</p></details>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/7BZHmeyFPZ9xBD1q5ebh6w"><b>Bilim Lab 08 · Doğal seçilim ve evrim</b><small>Mutasyonla doğan aleller seçilim ve sürüklenmeyle yayılır ya da kaybolur; orak hücre ve sıtma örneği orada.</small></a>
+  <a href="https://claude.ai/artifact/XDZTLdKjMJrLE6aVGbR3df"><b>Bilim Lab 17 · Salgın modelleri</b><small>Virüsler kendi genomlarını konakçının bu makineleriyle çoğaltır; kopyalama hataları yeni varyantlar doğurur.</small></a>
+  <span class="soon"><b>Enzim kinetiği</b><small>Bilim Lab 44 · polimerazlar ve ribozom da birer enzim, yakında</small></span>
+  <span class="soon"><b>Bağışıklık sistemi</b><small>Bilim Lab 62 · antikor genlerinin yeniden düzenlenmesi, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 24 / Biyoloji. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const STATIC=__STATIC__;
+const tr=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
+const th=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,'.');
+function sig(v,n){if(!v)return'0';const p=Math.floor(Math.log10(Math.abs(v)));return tr(v,Math.max(0,Math.min(6,n-1-p)));}
+function secs(t){return t<0.01?tr(t*1000,1)+' ms':t<10?tr(t,2)+' s':t<120?tr(t,1)+' s':t<7200?tr(t/60,1)+' dk':tr(t/3600,1)+' sa';}
+const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+const seg=(x,a,b)=>sm((x-a)/(b-a));
+const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+let col={},dl=null;
+const rgbA=(c,a)=>c.replace(/^rgb\(([^)]+)\)$/,'rgba($1,'+a+')');
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','panel','cell','bb','bA','bT','bG','bC','bU','ap','po','pz','ng','st','syn','mis','non'])col[k]=rs('--'+k);el.remove();}
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);g.font='12px Inter,sans-serif';return[g,r.width,r.height];}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+const onC=()=>{const m=col.bg.match(/\d+/g);return m&&+m[0]<100?'#0f1217':'#fff';};
+const BCOL=b=>col['b'+b]||col.mute;
+const CCOL=a=>col[(AA[a]||AA['*'])[2]];
+const sub=(s,i,b)=>s.slice(0,i)+b+s.slice(i+1),del=(s,a,b)=>s.slice(0,a)+s.slice(b);
+const compRNA=b=>({A:'U',U:'A',T:'A',G:'C',C:'G'})[b];
+// ---------- hazır diziler ----------
+const PRE={
+ hbb:{n:'β-globin (HBB)',ref:'HBB',not:'İnsan β-globin geninin kodlayan dizisi (NM_000518.5). Hemoglobinin β zincirini kodlar: 146 amino asit + başlangıç metiyonini (olgun proteinde kesilip atılır).'},
+ hbs:{n:'Orak hücre (HbS)',ref:'HBB',ed:s=>sub(s,19,'T'),not:'Orak hücre anemisi: c.20A>T, GAG→GTG. Eksi yüklü glutamik asidin yerine suyu sevmeyen valin gelir; oksijensiz HbS molekülleri lif oluşturur (ClinVar 15333). Taşıyıcılık sıtmaya karşı koruyucudur.'},
+ hbc:{n:'HbC',ref:'HBB',ed:s=>sub(s,18,'A'),not:'Hemoglobin C: aynı kodonda başka bir değişim, c.19G>A, GAG→AAG (Glu→Lys, ClinVar 15126). Yük eksiden artıya döner; daha hafif bir hastalık yapar.'},
+ t39:{n:'β-talasemi kodon 39',ref:'HBB',ed:s=>sub(s,117,'T'),not:'β⁰-talasemi: c.118C>T, CAG→TAG (eski adıyla kodon 39, ClinVar 15402). Erken durdurma kodonu: β-globin yapılamaz. Akdeniz ülkelerinde ve Türkiye\'de görülür.'},
+ t8:{n:'β-talasemi kodon 8 (−AA)',ref:'HBB',ed:s=>del(s,24,26),not:'β⁰-talasemi: c.25_26del, AAG kodonundan iki A silinir (ClinVar 15413). Türkiye\'de, örneğin Hatay\'da sık görülen mutasyonlardandır (Aldemir vd. 2014).'},
+ ins:{n:'İnsülin (INS)',ref:'INS',reg:[[1,24,'sinyal','mute'],[25,54,'B zinciri','acc'],[57,87,'C peptidi','mis'],[90,110,'A zinciri','pz']],not:'Preproinsülin (NM_000207.3, 110 aa). Sinyal peptidi ve C peptidi kesilir; olgun insülin B (30 aa) ve A (21 aa) zincirlerinin disülfit bağlarıyla birleşmesidir.'},
+ cf:{n:'CFTR kodon 491–520',ref:'CFTR',c0:1471,a0:491,stm:'bas',not:'CFTR geninin 90 bazlık bir parçası (c.1471–1560, kodon 491–520). Parça ATG ile başlamadığı için “çerçeveden oku” seçili. 508. kodon TTT (Phe).'},
+ dF:{n:'Kistik fibroz ΔF508',ref:'CFTR',c0:1471,a0:491,stm:'bas',ed:s=>del(s,50,53),not:'ΔF508 (c.1521_1523del, ClinVar 7105): CTT silinir. 507. kodon ATC→ATT olur (yine Ile), 508. fenilalanin kaybolur. Kistik fibrozun en sık nedeni.'},
+ gfp:{n:'GFP (denizanası)',ref:'GFP',reg:[[65,67,'kromofor','acc']],not:'Aequorea victoria yeşil floresan proteini (M62653.1, 238 aa). Ser65–Tyr66–Gly67 kendiliğinden halkalanarak ışık yayan kromoforu oluşturur.'}};
+for(const k in PRE){const p=PRE[k];p.c0=p.c0||1;p.a0=p.a0||1;p.stm=p.stm||'atg';}
+// ---------- durum ----------
+let S={mode:'tl',org:'eco',lsl:Math.log10(20/1.2),Lf:12,lEr:-1.3,pr:true,mm:true,run:false,cod:'GAG'};
+let L={pre:'hbs',ref:'',seq:'',stm:'atg',fr:0,c0:1,a0:1,sel:-1,undo:[],own:false};
+let C=null,P=null,cam=0,camT=0;
+function loadPre(k){const p=PRE[k];L.pre=k;L.ref=SEQ[p.ref];L.seq=p.ed?p.ed(L.ref):L.ref;L.stm=p.stm;L.fr=0;L.c0=p.c0;L.a0=p.a0;L.sel=-1;L.undo=[];L.own=false;}
+function stRef(){return L.stm==='atg'?L.ref.indexOf('ATG'):L.fr;}
+function analyze(){const st=stRef();if(st<0){C={none:true,stM:-1,kind:'yok',Pr:'',Pm:'',d:diffSeq(L.ref,L.seq),c:'',p:''};return;}C=classify(L.ref,L.seq,st,L.c0,L.a0);if(L.stm==='atg'&&C.kind!=='baskayip'&&C.stM===st&&L.seq.substr(st,3)!=='ATG'){}}
+const defSlow=()=>{const o=ORG[S.org];return Math.log10(S.mode==='rep'?o.rep/6:S.mode==='tx'?o.tx/5:o.tl/1.2);};
+function newProc(){const o=ORG[S.org],s=L.seq;
+ if(S.mode==='tl')P=new Proc('tl',s,{rate:o.tl,st:C.stM});else if(S.mode==='tx')P=new Proc('tx',s,{rate:o.tx});
+ else P=new Proc('rep',s,{rate:o.rep,Lf:S.Lf,D:5,err:10**S.lEr,proof:S.pr,mmr:S.mm,seed:7});
+ cam=camT=target();}
+// ---------- üretim hattı çizimi ----------
+let sz=22;
+function target(){if(!P)return 0;const Wc=$('cv').getBoundingClientRect().width||800;if(S.mode==='rep')return P.fork()-Math.min(0.28*Wc/sz,P.done?0:1e9);if(S.mode==='tx')return Math.min(P.N,P.rate*P.t)-3;const tl=tlState();return tl?tl.px+1.5:0;}
+function tile(g,x,y,w,h,b,o){o=o||{};g.globalAlpha=o.a??1;g.fillStyle=b?BCOL(b):rgbA(col.mute,0.35);rr(g,x-w/2,y,w,h,Math.min(4,w/4));g.fill();
+ if(o.bad){g.strokeStyle=col.non;g.lineWidth=2.5;g.stroke();}if(o.ring){g.strokeStyle=o.ring;g.lineWidth=2;g.stroke();}
+ if(b&&w>=11){g.fillStyle=b==='G'?'#1d1a12':'#fff';g.font='600 '+Math.round(Math.min(w,h)*0.62)+'px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(b,x,y+h/2+0.5);}g.globalAlpha=1;}
+function label(g,t,x,y,o){o=o||{};g.font=(o.w||'500')+' 12px Inter,sans-serif';g.textAlign=o.al||'left';g.textBaseline=o.bl||'middle';const w=g.measureText(t).width,ax=o.al==='center'?x-w/2:o.al==='right'?x-w:x;
+ g.fillStyle=rgbA(col.cell,0.82);g.fillRect(ax-3,y-8,w+6,16);g.fillStyle=o.c||col.mute;g.fillText(t,x,y);}
+function backbone(g,pts,c,gaps){g.strokeStyle=c||col.bb;g.lineWidth=2.4;g.lineCap='round';g.beginPath();let pen=false;for(let k=0;k<pts.length;k++){const p=pts[k];if(!p||(gaps&&gaps.has(k))){pen=false;continue;}if(!pen){g.moveTo(p[0],p[1]);pen=true;}else g.lineTo(p[0],p[1]);}g.stroke();}
+function drawMain(){const[g,W,H]=fitc($('cv'));if(!P)return;sz=Math.max(15,Math.min(27,W/30,H/17));
+ g.fillStyle=col.cell;g.fillRect(0,0,W,H);
+ if(S.mode==='rep')drawRep(g,W,H);else if(S.mode==='tx')drawTx(g,W,H);else drawTl(g,W,H);}
+// ---- transkripsiyon ----
+function drawTx(g,W,H){const s=sz,N=P.N,p=Math.min(N,P.rate*P.t),X=i=>W/2+(i-cam)*s,yD=H*0.64,half=s*1.35,th=half-3,done=P.done;
+ const i0=Math.floor(cam-W/2/s)-1,i1=Math.ceil(cam+W/2/s)+1;
+ const sep=i=>done?0:seg(i,p-13.5,p-11.5)*(1-seg(i,p+0.5,p+2.5));
+ // RNA polimeraz (arkada)
+ if(!done||true){const a=done?Math.max(0,1-(P.t*P.rate-N)/4):1;const cx=X(p-4.5),cy=yD-s*0.6,ox=done?s*3:0,oy=done?-s*2:0;g.globalAlpha=done?0.35:1;
+  g.fillStyle=rgbA(col.acc,0.13);g.strokeStyle=rgbA(col.acc,0.7);g.lineWidth=1.5;g.beginPath();g.ellipse(cx+ox,cy+oy,s*9,s*3.9,0,0,2*Math.PI);g.fill();g.stroke();g.globalAlpha=1;
+  label(g,S.org==='eco'?'RNA polimeraz':'RNA polimeraz II',cx+ox+s*4.5,cy+oy-s*3.9-10,{c:col.acc,w:'600',al:'center'});}
+ const hyb=done?0:8,pf=Math.floor(p),fr=p-pf,yR=yD+half+s*2.1-th-3;const nR=Math.min(N,Math.ceil(p));
+ const pts=[];const yTop=Math.max(84,H*0.19);
+ for(let i=nR-1;i>=0;i--){let x,y;const dpos=(p-hyb)-(i+0.5);if(hyb&&dpos<0){x=X(i+0.5);y=yR-th;}else{const d=Math.max(0,dpos)*s*0.92;const x0=X(p-hyb),y0=yR-th-s*0.3;const dy=Math.min(d*0.82,y0-yTop),dx=d*0.57+Math.max(0,d*0.82-(y0-yTop))/0.82*0.75;x=x0-dx;y=y0-dy;}pts.push([x,y,i,hyb&&dpos<0]);if(pts.length>4&&x<-30)break;}
+ const rnaB=(hy)=>{for(const[x,y,i,isH]of pts){if(!!isH!==hy)continue;const b=L.seq[i]==='T'?'U':L.seq[i];const a=i===pf&&!done?Math.max(0.15,fr):1;
+  if(isH)tile(g,x,y,s*0.84,th,b,{a});else{g.globalAlpha=a;g.fillStyle=BCOL(b);g.beginPath();g.arc(x,y,s*0.43,0,2*Math.PI);g.fill();if(s>=15){g.fillStyle=b==='G'?'#1d1a12':'#fff';g.font='600 '+Math.round(s*0.5)+'px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(b,x,y+0.5);}g.globalAlpha=1;}}};
+ g.strokeStyle=col.bU;g.lineWidth=2.4;g.beginPath();pts.forEach((q,k)=>k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();
+ rnaB(false);
+ const top=[],bot=[];
+ for(let i=i0;i<=i1;i++){const x=X(i+0.5),e=sep(i+0.5),b=i>=0&&i<N?L.seq[i]:null;const yT=yD-half-e*s*1.7,yB=yD+half+e*s*2.1;top.push([x,yT]);bot.push([x,yB]);
+  tile(g,x,yT,s*0.84,th,b,{a:b?1:0.5});tile(g,x,yB-th,s*0.84,th,b?COMP[b]:null,{a:b?1:0.5});}
+ backbone(g,top);backbone(g,bot);
+ rnaB(true);
+ // etiketler
+ const lx=12;if(W>=520){label(g,'kodlayan zincir 5′→3′',lx,yD-half-s*1.7-10,{c:col.ink});label(g,'kalıp zincir 3′→5′ (okunan)',lx,yD+half+s*2.1+12,{c:col.ink});}
+ if(pts.length>2){const q=pts[pts.length-1];if(q[0]>-10&&q[2]===0)label(g,'mRNA 5′',q[0]+s*0.6,q[1],{c:col.bU,w:'600'});else label(g,'← mRNA’nın 5′ ucu',lx,yTop+s*1.1,{c:col.bU,w:'600'});}
+ if(!done)label(g,'3′',X(p)+4,yR-th*0.5,{c:col.bU,w:'600'});
+ if(p>=N-0.01){label(g,done?'Transkripsiyon bitti: mRNA serbest':'',W-12,H-14,{al:'right',c:col.ink});}
+ else label(g,'ilerleme yönü →',W-12,H-14,{al:'right'});
+ if(cam-W/2/s<0)label(g,'promotör (gösterim)',X(-6),yD+half+s*2.6,{al:'center'});}
+// ---- translasyon ----
+function tlState(){if(!P||P.mode!=='tl'||P.nAA<1)return null;const r=P.rate,st=P.orf.st;let c=Math.floor(r*P.t+1e-9),ph=r*P.t-c;const last=P.nAA-1,term=P.hasStop;
+ if(P.done){c=term?last:Math.max(0,last-1);ph=1;}
+ const isTerm=term&&c===last,stall=!term&&c>=last;if(stall){c=last;ph=0;}
+ const pc=c+(isTerm||stall?0:seg(ph,0.55,0.8));return{c,ph,st,px:st+3*pc,isTerm,stall,done:P.done};}
+function trna(g,x,yb,codon,aa,o){const s=sz,th=s*1.3-3;o=o||{};g.globalAlpha=o.a??1;const w=s*2.75,bh=s*2.5,yA=yb-th,yt=yA-bh;
+ g.fillStyle=rgbA(col.bb,0.22);g.strokeStyle=col.bb;g.lineWidth=1.3;rr(g,x-w/2,yt,w,bh,s*0.5);g.fill();g.stroke();
+ g.beginPath();g.arc(x-w/2,yt+bh*0.45,s*0.45,0,2*Math.PI);g.arc(x+w/2,yt+bh*0.45,s*0.45,0,2*Math.PI);g.fill();
+ g.beginPath();g.moveTo(x+s*0.4,yt);g.lineTo(x+s*0.4,yt-s*0.7);g.stroke();
+ for(let j=0;j<3;j++){const b=compRNA(codon[j]==='T'?'U':codon[j]);tile(g,x+(j-1)*s,yA,s*0.84,th,b,{a:o.a??1});}
+ g.globalAlpha=o.a??1;if(aa&&!o.noAA){const cy=yt-s*1.25;g.fillStyle=CCOL(aa);g.beginPath();g.arc(x+s*0.4,cy,s*0.6,0,2*Math.PI);g.fill();g.fillStyle=onC();g.font='600 '+Math.round(s*0.55)+'px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(aa,x+s*0.4,cy+0.5);}
+ g.globalAlpha=1;return{ax:x+s*0.4,ay:yt-s*1.25};}
+function drawTl(g,W,H){const s=sz,T=tlState();const yM=H*0.8,th=s*1.3-3,X=i=>W/2+(i-cam)*s;
+ if(!T){label(g,'Okunacak bir protein yok: dizide ATG ya da çerçeve bulunamadı.',W/2,H/2,{al:'center',c:col.ink});return;}
+ const st=T.st,R=P.orf,nC=R.cod.length,i0=Math.floor(cam-W/2/s)-1,i1=Math.ceil(cam+W/2/s)+1;
+ // kodon şeritleri
+ for(let k=0;k<nC;k++){const a=st+3*k;if(a+3<i0||a>i1)continue;const q=R.cod[k];g.fillStyle=q.a==='*'?rgbA(col.non,0.18):k===0?rgbA(col.syn,0.2):k%2?rgbA(col.mute,0.08):rgbA(col.mute,0.16);g.fillRect(X(a)+1,yM+3,s*3-2,s*0.95);
+  g.fillStyle=col.mute;g.font='10px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';if(s>=17||k%2===0)g.fillText(String(k+L.a0),X(a+1.5),yM+3+s*0.48);}
+ const mp=[];for(let i=i0;i<=i1;i++){const b=i>=0&&i<L.seq.length?(L.seq[i]==='T'?'U':L.seq[i]):null;mp.push([X(i+0.5),yM]);tile(g,X(i+0.5),yM-th,s*0.84,th,b,{a:b?1:0.4});}
+ backbone(g,mp,col.bU);
+ const cx=X(T.px+1.5);let sepA=0;if(T.isTerm)sepA=seg(T.ph,0.6,1);if(T.done&&T.isTerm)sepA=1;
+ // küçük alt birim
+ const riboC=rgbA(col.ap,0.2),riboS=rgbA(col.ap,0.8);
+ g.globalAlpha=1-0.85*sepA;g.fillStyle=riboC;g.strokeStyle=riboS;g.lineWidth=1.5;g.beginPath();g.ellipse(cx,yM+s*0.75+sepA*s*2,s*5.6,s*1.45,0,0,2*Math.PI);g.fill();g.stroke();g.globalAlpha=1;
+ // büyük alt birim (arkada)
+ g.globalAlpha=1-0.85*sepA;g.fillStyle=riboC;g.strokeStyle=riboS;g.lineWidth=1.5;rr(g,cx-s*6.3,yM-s*9.3-sepA*s*3,s*12.6,s*6.6,s*2.6);g.fill();g.stroke();g.globalAlpha=1;
+ if(!sepA){g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=col.ink;[['E',-3],['P',0],['A',3]].forEach(([t,o])=>g.fillText(t,X(T.px+o+1.5)-s*0.9,yM-s*8.5));}
+ // zincir ve tRNA'lar
+ const yA0=yM-th-2,c=T.c,ph=T.ph,prot=R.prot,aaAt=k=>k<prot.length?prot[k]:'*';const cod=k=>R.cod[k]?R.cod[k].c:'NNN';
+ const xs=k=>X(st+3*k+1.5);let anchor=null,chainN=c+1;
+ const P_on=!(T.isTerm&&ph>0.4)||!T.isTerm;
+ // E yuvasından ayrılan (bir önceki döngüden kalan yok); bu döngüde c. kodondaki tRNA
+ if(!T.stall){
+  if(!T.isTerm){const bond=ph>=0.42;const leave=seg(ph,0.8,1);
+   // P'deki tRNA (kodon c)
+   const pA=1-leave,pdx=-leave*s*3,pdy=-leave*s*5;const r1=trna(g,xs(c)+pdx,yA0+pdy,cod(c),bond?null:aaAt(c),{a:pA,noAA:bond});
+   // A'ya gelen (kodon c+1)
+   const inc=seg(ph,0,0.32);const r2=trna(g,xs(c+1)+(1-inc)*s*7,yA0-(1-inc)*s*6,cod(c+1),aaAt(c+1),{a:inc});
+   anchor=bond?r2:r1;chainN=bond?c+2:c+1;if(!bond)anchor={ax:r1.ax,ay:r1.ay,skip:1};else anchor={ax:r2.ax,ay:r2.ay,skip:1};
+  }else{const r1=trna(g,xs(c),yA0,cod(c),null,{a:1-seg(ph,0.6,0.9),noAA:true});
+   const inc=seg(ph,0,0.3);g.globalAlpha=inc;const rx=xs(c+1)+(1-inc)*s*7,ry=yA0-(1-inc)*s*6;g.fillStyle=rgbA(col.st,0.85);rr(g,rx-s*1.4,ry-th-s*3.6,s*2.8,s*3.6+th,s*0.6);g.fill();g.fillStyle=col.cell;g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('RF',rx,ry-th-s*1.6);g.globalAlpha=1;
+   anchor={ax:r1.ax,ay:r1.ay-(ph>0.4?seg(ph,0.4,1)*s*6:0),free:ph>0.4};chainN=c+1;}
+ }else{const r1=trna(g,xs(c),yA0,cod(c),null,{noAA:true});anchor={ax:r1.ax,ay:r1.ay};chainN=c+1;}
+ if(T.done&&T.isTerm){anchor={ax:cx,ay:yM-s*11,free:true};}
+ // polipeptit zinciri: en yeni kalıntı çapaya en yakın
+ drawChain(g,W,H,anchor,prot.slice(0,Math.min(chainN,prot.length)),cx,yM-s*9.4,anchor.free);
+ g.globalAlpha=1;label(g,'ribozom',cx-s*6.6,yM-s*5.2,{c:col.ink,w:'600',al:'right'});
+ label(g,'mRNA 5′→3′',12,yM+s*1.7,{c:col.bU,w:'600'});
+ if(T.stall)label(g,'Durdurma kodonu yok: ribozom mRNA’nın sonunda takıldı',W/2,H-12,{al:'center',c:col.non,w:'600'});
+ else if(T.isTerm)label(g,'Durdurma kodonu '+cod(c+1).replace(/T/g,'U')+': salım faktörü (RF) proteini serbest bırakıyor',W/2,H-12,{al:'center',c:col.ink});}
+function drawChain(g,W,H,an,chain,cx,yExit,free){const s=sz,n=chain.length;if(!n)return;
+ // yol: çapadan tünel ağzına, sonra sola yukarı dalgalı
+ const pts=[[an.ax,an.ay]];if(!free){pts.push([cx+s*0.3,yExit-s*0.2]);}let x=free?an.ax:cx+s*0.3,y=free?an.ay:yExit-s*0.2;const yTop=Math.max(84,H*0.19);
+ for(let u=0;u<400;u++){const dy=y>yTop+s?-s*0.32:0;x-=s*0.42;y+=dy+Math.sin(u*0.55)*s*0.18;pts.push([x,y]);if(x<-60)break;}
+ // ark uzunluğuyla boncuk yerleştir
+ const step=s*1.08;let k=0,acc=0;const pos=[];let px=pts[0][0],py=pts[0][1];pos.push([px,py]);
+ for(let i=1;i<pts.length&&pos.length<n;i++){let [qx,qy]=pts[i];let d=Math.hypot(qx-px,qy-py);while(acc+d>=step&&pos.length<n){const t=(step-acc)/d;px=px+(qx-px)*t;py=py+(qy-py)*t;pos.push([px,py]);d=Math.hypot(qx-px,qy-py);acc=0;}acc+=d;px=qx;py=qy;}
+ g.strokeStyle=col.bb;g.lineWidth=2;g.beginPath();pos.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();
+ for(let i=pos.length-1;i>=0;i--){const a=chain[n-1-i],[bx,by]=pos[i];if(bx<-20||bx>W+20)continue;g.fillStyle=CCOL(a);g.beginPath();g.arc(bx,by,s*0.5,0,2*Math.PI);g.fill();g.strokeStyle=col.cell;g.lineWidth=1;g.stroke();
+  if(s>=15){g.fillStyle=onC();g.font='600 '+Math.round(s*0.5)+'px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(a,bx,by+0.5);}}
+ const lastv=pos[pos.length-1];if(n>1&&lastv[0]>0)label(g,'N ucu (Met)',lastv[0],lastv[1]-s*0.95,{al:'center',c:col.ink});}
+// ---- replikasyon ----
+function drawRep(g,W,H){const s=sz,N=P.N,F=P.fork(),X=i=>W/2+(i-cam)*s,yC=H*0.5,half=s*1.3,th=half-3,spread=Math.min(s*4.6,H*0.5-half-s*2.2),i0=Math.floor(cam-W/2/s)-1,i1=Math.ceil(cam+W/2/s)+1;
+ const off=i=>P.done?spread:sm((F-i)/8)*spread;const leadEnd=P.done?N:Math.max(0,F-4);
+ const fr=[];for(let j=0;j<P.nF;j++)fr.push(P.frag(j));
+ const flash=3/P.rate;
+ const tP=[],tN=[],bP=[],bN=[],nTop=new Set();
+ for(let i=i0;i<=i1;i++){const x=X(i+0.5),b=i>=0&&i<N?L.seq[i]:null,o=b?off(i+0.5):0,ahead=!b||i+0.5>=F;
+  const yLc=yC-o,yDc=yC+o;
+  // ata zincirler
+  tP.push([x,yLc-half]);bP.push([x,yDc+half]);tile(g,x,yLc-half,s*0.84,th,b,{a:b?1:0.45});tile(g,x,yDc+half-th,s*0.84,th,b?COMP[b]:null,{a:b?1:0.45});
+  if(!b||ahead){tN.push(null);bN.push(null);continue;}
+  // öncü (alt): kalıp alt zincir, yeni baz = tümleyenin tümleyeni = üst bazla aynı
+  if(i+0.5<=leadEnd){const m=P.mis.get(i);let nb=b,o2={};if(m&&(!m.fixed||P.t-m.t<flash)){if(!m.fixed){nb=BS.replace(b,'')[m.alt];o2.bad=true;}else o2.ring=m.how==='proof'?col.syn:col.acc;}
+   tile(g,x,yDc-half,s*0.84,th,nb,o2);bN.push([x,yDc-half]);}else bN.push(null);
+  // geri kalan (üst): j. parça
+  const j=Math.floor(i/P.Lf),f=fr[j];if(f&&i>=f.b-f.s){const isPr=i>=f.b-3&&!P.ligated(j)&&!(j===P.nF-1&&P.done&&false);const m=P.mis.get(N+i);let nb=isPr?compRNA(b):COMP[b],o2={};
+   if(!isPr&&m&&(!m.fixed||P.t-m.t<flash)){if(!m.fixed){nb=BS.replace(COMP[b],'')[m.alt];o2.bad=true;}else o2.ring=m.how==='proof'?col.syn:col.acc;}
+   tile(g,x,yLc+half-th,s*0.84,th,nb,o2);tN.push([x,yLc+half,isPr]);}else tN.push(null);}
+ backbone(g,tP);backbone(g,bP);backbone(g,bN,col.acc);
+ // geri kalan zincir iskeleti: parçalar arası çentikler
+ {const gaps=new Set();for(let k=0;k<tN.length;k++){const i=i0+k;if(i>0&&i%P.Lf===0){const j=i/P.Lf-1;if(!P.ligated(j))gaps.add(k);}}
+  backbone(g,tN.map(q=>q&&[q[0],q[1]]),col.acc,gaps);
+  g.strokeStyle=col.bU;g.lineWidth=3;g.beginPath();let pen=false;tN.forEach(q=>{if(q&&q[2]){if(!pen){g.moveTo(q[0]-s*0.45,q[1]);pen=true;}g.lineTo(q[0]+s*0.45,q[1]);}else pen=false;});g.stroke();}
+ // SSB: tek zincirli kalıp
+ {let lo=1e9;for(let j=0;j<P.nF;j++){const f=fr[j];if(f.b<=F&&f.s<f.b-f.a)lo=Math.min(lo,f.b-f.s);}
+  const jn=Math.floor(F/P.Lf);const start=Math.min(lo,jn*P.Lf);for(let i=Math.ceil(start);i<F-1.5;i++){if(i<i0||i>i1)continue;const f=fr[Math.floor(i/P.Lf)];if(f&&i>=f.b-f.s&&f.s>0)continue;if(i%2)continue;const x=X(i+1),yy=yC-off(i+1)+half*0.15;g.fillStyle=rgbA(col.pz,0.35);g.beginPath();g.ellipse(x,yy,s*0.85,s*0.42,0,0,2*Math.PI);g.fill();}}
+ // makineler
+ if(!P.done&&F>0&&F<N){g.strokeStyle=col.ng;g.lineWidth=3;g.fillStyle=rgbA(col.ng,0.15);g.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3+Math.PI/6,x=X(F)+Math.cos(a)*s*1.35,y=yC+Math.sin(a)*s*1.35;k?g.lineTo(x,y):g.moveTo(x,y);}g.closePath();g.fill();g.stroke();
+  label(g,'helikaz',X(F),yC+half+s*1.1,{c:col.ng,w:'600',al:'center'});}
+ const pol=(x,y,t)=>{g.fillStyle=rgbA(col.acc,0.2);g.strokeStyle=col.acc;g.lineWidth=1.5;g.beginPath();g.ellipse(x,y,s*1.7,s*1.25,0,0,2*Math.PI);g.fill();g.stroke();label(g,t,x,y+(y>yC?-s*1.9:s*1.9),{al:'center',c:col.acc,w:'600'});};
+ const pn=S.org==='eco'?['DNA pol III','DNA pol III']:['Pol ε','Pol δ'];
+ if(!P.done&&leadEnd>0&&leadEnd<N)pol(X(leadEnd),yC+off(leadEnd)-half+th*0.2,pn[0]);
+ if(!P.done)for(let j=0;j<P.nF;j++){const f=fr[j];if(f.s>0&&f.s<f.b-f.a-1e-6){const x=X(f.b-f.s),y=yC-off(f.b-f.s)+half-th*0.2;pol(x,y,pn[1]);if(f.s<3)label(g,'primaz',X(f.b-1),y+s*1.9+16,{al:'center',c:col.bU,w:'600'});}}
+ for(let j=0;j<P.nF-1;j++){const f2=fr[j+1];if(!f2.done)continue;const td=(f2.b)/P.rate+(f2.b-f2.a)/P.rate;if(P.t-td<6/P.rate&&P.t>=td){const x=X(fr[j].b),y=yC-off(fr[j].b)+half;g.strokeStyle=col.mis;g.lineWidth=2.5;g.beginPath();g.arc(x,y,s*0.7,0,2*Math.PI);g.stroke();label(g,'ligaz',x,y+s*1.3,{al:'center',c:col.mis,w:'600'});}}
+ // etiketler
+ const lx=12,ox=off(cam-W/2/s+2);
+ if(W>=520){label(g,'geri kalan zincir: Okazaki parçaları',lx,yC-ox+half+s*0.9,{c:col.acc,w:'600'});label(g,'öncü zincir: sürekli',lx,yC+ox-half-s*0.9,{c:col.acc,w:'600'});}
+ label(g,'5′',lx,yC-ox-half-s*0.5,{c:col.ink,w:'600'});label(g,'3′',lx,yC+ox+half+s*0.5,{c:col.ink,w:'600'});
+ if(X(F)<W-s*6&&F<N)label(g,'ata DNA',Math.min(W-12,X(F)+s*5),yC-half-s*0.9,{c:col.ink,al:'center'});
+ label(g,P.done?'Replikasyon bitti: iki özdeş çift sarmal':'çatalın ilerleme yönü →',W-12,H-12,{al:'right',c:P.done?col.ink:col.mute});}
+// ---------- paneller ----------
+function setMode(m){S.mode=m;S.lsl=defSlow();S.run=false;newProc();ui();full();}
+function ui(){for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.m===S.mode);
+ document.querySelectorAll('input[name=org]').forEach(r=>r.checked=r.value===S.org);
+ $('sSl').value=S.lsl;$('oSl').textContent='÷ '+th(10**S.lsl);$('repCtl').hidden=S.mode!=='rep';$('sLf').value=S.Lf;$('oLf').textContent=S.Lf+' nt';$('sEr').value=S.lEr;$('oEr').textContent=sig(10**S.lEr,2);
+ $('cPr').checked=S.pr;$('cMm').checked=S.mm;$('play').textContent=S.run?'Durdur':'Oynat';
+ for(const id of['pre','pre2'])for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset.k===L.pre&&!L.own&&L.seq===(PRE[L.pre].ed?PRE[L.pre].ed(L.ref):L.ref));
+ document.querySelectorAll('input[name=stm]').forEach(r=>r.checked=r.value===L.stm);for(const b of $('frames').children){b.setAttribute('aria-pressed',L.stm==='bas'&&+b.dataset.f===L.fr);b.disabled=L.stm!=='bas';}
+ $('leg').innerHTML=(S.mode==='tl'?'<span><i style="background:var(--ap)" class="r"></i>apolar</span><span><i style="background:var(--po)" class="r"></i>polar</span><span><i style="background:var(--pz)" class="r"></i>+ yüklü</span><span><i style="background:var(--ng)" class="r"></i>− yüklü</span>':'')+
+  '<span><i style="background:var(--bA)"></i>A</span><span><i style="background:var(--bT)"></i>T</span><span><i style="background:var(--bG)"></i>G</span><span><i style="background:var(--bC)"></i>C</span><span><i style="background:var(--bU)"></i>U (RNA)</span>'+(S.mode==='rep'?'<span>kırmızı çerçeve: yanlış eşleşme · yeşil halka: düzeltme okuması</span>':'');}
+function readouts(){const o=ORG[S.org],N=P.N;$('vT').textContent=secs(P.t);
+ const set=(i,l,v)=>{$('l'+i).textContent=l;$('r'+i).textContent=v;};
+ if(S.mode==='rep'){const F=Math.floor(P.fork());$('lP').textContent='Kopyalanan';$('vP').textContent=F+' / '+N+' bç';$('ov').firstChild.textContent='Replikasyon · '+o.n;$('ovB').textContent=F+' bç';
+  set(1,'Çatal hızı',th(o.rep)+' nt/s');set(2,'Gerçek Okazaki parçası',o.okz+' nt');set(3,'Hata: yapılan / düzeltilen',P.ev.made+' / '+(P.ev.proof+P.ev.mmr));set(4,'Kalan hata',String(P.remaining()));
+  const gm=repMinutes(ECOLI_BP,o.rep,2);
+  $('status').textContent=P.done?'İki yeni çift sarmal hazır; her birinde bir eski, bir yeni zincir var. '+(P.remaining()?P.remaining()+' hata onarılmadan kaldı: bu bir mutasyon olarak kalıtılır.':'Tüm hatalar düzeltildi.'):
+   'Helikaz çatalı açıyor. Alttaki öncü zincir çatalın ardından sürekli uzuyor; üstteki zincir ters yönde olduğundan kısa parçalar hâlinde, her biri bir RNA primeriyle (mor) başlayarak yapılıyor. '+(S.org==='eco'?'Bu hızla E. coli’nin 4,6 milyon bazlık genomu iki çatalla '+tr(gm,1)+' dakikada kopyalanır.':'İnsanda 40 nt/s ile tek çatal 1. kromozomu (249 milyon baz) ancak '+tr(repMinutes(CHR1_BP,o.rep,2)/1440,0)+' günde bitirirdi; bu yüzden binlerce başlangıç noktası birlikte çalışır.');}
+ else if(S.mode==='tx'){const n=Math.min(N,Math.floor(P.rate*P.t)),i=Math.min(N-1,n);$('lP').textContent='mRNA';$('vP').textContent=n+' / '+N+' nt';$('ov').firstChild.textContent='Transkripsiyon · '+o.n;$('ovB').textContent=n+' nt';
+  set(1,'RNA polimeraz hızı',o.tx+' nt/s');set(2,'Kalıp bazı → mRNA',P.done?'–':COMP[L.seq[i]]+' → '+(L.seq[i]==='T'?'U':L.seq[i]));set(3,'Toplam süre',secs(N/o.tx));set(4,'Kabarcık',P.done?'kapandı':'≈ 13 bç');
+  $('status').textContent=P.done?'mRNA tamamlandı ve polimerazdan ayrıldı. Ökaryotlarda şimdi kep, poli-A kuyruğu ve splicing ile işlenip çekirdekten çıkacak; bakterilerde ribozomlar daha yazım bitmeden okumaya başlar.':'RNA polimeraz çift sarmalı yaklaşık 13 baz çiftlik bir kabarcıkta açıyor ve alttaki kalıp zinciri 3′→5′ okuyor. Yeni mRNA (mor iskelet) 5′→3′ uzuyor; son ~8 bazı kalıba eşli, öncesi kabarcıktan çıkıyor. mRNA, kodlayan zincirle aynı diziye sahip (T yerine U).';}
+ else{const T=tlState();if(!T){$('vP').textContent='–';$('status').textContent='Bu dizide okunacak bir çerçeve yok.';return;}const prot=P.orf.prot;const n=Math.min(prot.length,T.c+1+(!T.isTerm&&!T.stall&&T.ph>=0.42?1:0));
+  $('lP').textContent='Protein';$('vP').textContent=n+' / '+prot.length+' aa';$('ov').firstChild.textContent='Translasyon · '+o.n;$('ovB').textContent=n+' aa';
+  const ac=P.orf.cod[T.c+1];set(1,'Ribozom hızı',o.tl+' aa/s');set(2,'A yuvasındaki kodon',ac&&!T.done?ac.c.replace(/T/g,'U')+' → '+(ac.a==='*'?'dur':three(ac.a)):'–');set(3,'Antikodon (3′→5′)',ac&&ac.a!=='*'&&!T.done?[...ac.c].map(b=>compRNA(b)).join(''):'–');set(4,'Toplam süre',secs((P.nAA-1+(P.hasStop?1:0))/o.tl));
+  $('status').textContent=T.done?(P.hasStop?'Protein ('+prot.length+' amino asit) serbest bırakıldı, ribozomun alt birimleri ayrıldı. Şimdi katlanacak.':'Durdurma kodonu olmadığı için ribozom mRNA’nın sonunda takıldı; hücre böyle ribozomları özel bir kurtarma sistemiyle serbest bırakır.'):T.isTerm?'A yuvasına bir durdurma kodonu geldi. Bunu tanıyan tRNA yok; salım faktörü bağlanıyor ve zinciri tRNA’dan koparıyor.':
+   T.ph<0.35?'Antikodonu A yuvasındaki kodona uyan tRNA, amino asidiyle birlikte yerleşiyor.':T.ph<0.55?'Peptit bağı: büyüyen zincir P’deki tRNA’dan A’daki yeni amino aside aktarılıyor.':T.ph<0.8?'Kayma: ribozom mRNA üzerinde bir kodon (3 baz) ilerliyor; tRNA’lar E ve P yuvalarına geçiyor.':'Boş tRNA E yuvasından ayrılıyor; hücrede yeniden amino asit yüklenecek.';}}
+// ---------- grafikler ----------
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='top';g.fillText(yl,l+4,Math.max(0,t-14));}
+function nice(v){const p=10**Math.floor(Math.log10(v)),m=v/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p;}
+function ticks(v1,n){const st=nice(v1/n),o=[];for(let v=0;v<=v1*1.0001;v+=st)o.push(v);return o;}
+function drawL(){const[g,W,H]=fitc($('cL'));const o=ORG[S.org],N=S.mode==='tl'?P.nAA:P.N,rate=S.mode==='rep'?o.rep:S.mode==='tx'?o.tx:o.tl;const other=ORG[S.org==='eco'?'hum':'eco'],r2=S.mode==='rep'?other.rep:S.mode==='tx'?other.tx:other.tl;
+ const T=Math.max(1e-9,N/rate*1.12),l=46,r=W-12,t=20,b=H-24,X=v=>l+(r-l)*v/T,Y=v=>b-(b-t)*v/Math.max(1,N*1.08);
+ const sc=T<0.1?1000:1,un=T<0.1?'ms':'s';axes(g,l,r,t,b,ticks(T*sc,5).map(v=>[X(v/sc),tr(v,v%1?1:0)]),ticks(N,4).map(v=>[Y(v),th(v)]),un+' →','↑ '+(S.mode==='tl'?'amino asit':'nükleotit'));
+ const ln=(rt,c,d,lb)=>{g.strokeStyle=c;g.lineWidth=1.5;g.setLineDash(d);g.beginPath();g.moveTo(X(0),Y(0));const te=Math.min(T,N/rt);g.lineTo(X(te),Y(rt*te));if(te<T)g.lineTo(X(T),Y(N));g.stroke();g.setLineDash([]);g.fillStyle=c;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='bottom';const tx=Math.min(te*0.55,T*0.6);g.fillText(lb,X(tx)+6,Y(rt*tx)-2);};
+ ln(r2,col.mute,[4,4],other.n.split(' (')[0]+' '+th(r2)+(S.mode==='tl'?' aa/s':' nt/s'));ln(rate,rgbA(col.acc,0.5),[2,3],'');
+ g.strokeStyle=col.acc;g.lineWidth=2.6;g.beginPath();P.hist.forEach(([tt,v],k)=>{const x=X(tt),y=Y(S.mode==='tl'?Math.min(v,N):v);k?g.lineTo(x,y):g.moveTo(x,y);});g.lineTo(X(P.t),Y(Math.min(N,S.mode==='rep'?P.fork():S.mode==='tx'?P.rate*P.t:P.len())));g.stroke();
+ g.strokeStyle=col.rule;g.setLineDash([2,3]);g.beginPath();g.moveTo(l,Y(N));g.lineTo(r,Y(N));g.stroke();g.setLineDash([]);g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='bottom';g.fillText('tam uzunluk '+th(N),r,Y(N)-2);}
+function drawG(){const[g,W,H]=fitc($('cG'));const s=L.seq,N=s.length,l=40,r=W-10,t=20,b=H-24;if(N<3)return;const X=i=>l+(r-l)*i/N,Y=v=>b-(b-t)*v;
+ axes(g,l,r,t,b,ticks(N,5).map(v=>[X(v),String(v)]),[0,0.25,0.5,0.75,1].map(v=>[Y(v),'%'+v*100]),'baz →','↑ GC');
+ const w=10;g.strokeStyle=col.bC;g.lineWidth=2;g.beginPath();for(let i=0;i<N;i++){let n=0,m=0;for(let k=Math.max(0,i-w);k<=Math.min(N-1,i+w);k++){m++;if(s[k]==='G'||s[k]==='C')n++;}const y=Y(n/m);i?g.lineTo(X(i),y):g.moveTo(X(i),y);}g.stroke();
+ const gg=gc(s);g.strokeStyle=col.mute;g.setLineDash([4,4]);g.beginPath();g.moveTo(l,Y(gg));g.lineTo(r,Y(gg));g.stroke();g.setLineDash([]);g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText('ortalama %'+tr(gg*100,1),r,Y(gg)-2);
+ if(P){const pos=S.mode==='rep'?P.fork():S.mode==='tx'?Math.min(N,P.rate*P.t):(tlState()?.px??0)+1.5;g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();g.moveTo(X(pos),t);g.lineTo(X(pos),b);g.stroke();}}
+function drawR(){const[g,W,H]=fitc($('cR'));const rows=[['rep','Replikasyon çatalı','nt/s'],['tx','RNA polimeraz','nt/s'],['tl','Ribozom','aa/s']];const l=10,r=W-12,t=10,b=H-24,x0=0,x1=4,X=v=>l+(r-l)*(Math.log10(v)-x0)/(x1-x0);
+ const xt=[1,10,100,1000,10000].map(v=>[X(v),th(v)]);g.strokeStyle=col.rule;g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';for(const[x,s]of xt){g.beginPath();g.moveTo(x,t);g.lineTo(x,b);g.stroke();g.fillText(s,x,b+4);}
+ const rh=(b-t)/3;rows.forEach(([k,n,u],j)=>{const y=t+rh*j;g.fillStyle=S.mode===k?col.ink:col.mute;g.font=(S.mode===k?'600 ':'')+'12px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(n+' ('+u+')',l,y+2);
+  ['eco','hum'].forEach((o,q)=>{const v=ORG[o][k],yy=y+20+q*Math.min(16,(rh-24)/2);const hh=Math.min(12,(rh-28)/2);g.fillStyle=o===S.org?col.acc:rgbA(col.mute,0.55);g.fillRect(l,yy,X(v)-l,hh);g.fillStyle=col.ink;g.font='11px Inter,sans-serif';g.textBaseline='middle';const lb=(o==='eco'?'E. coli ':'insan ')+th(v);const tw=g.measureText(lb).width;if(X(v)+6+tw<r){g.textAlign='left';g.fillText(lb,X(v)+6,yy+hh/2);}else{g.textAlign='right';g.fillStyle=col.bg;g.fillText(lb,X(v)-4,yy+hh/2);}});});}
+// ---------- dizi laboratuvarı ----------
+const KTXT={yok:'Dizi normal hâliyle aynı. Bir baza tıklayıp değiştirerek başla.',sessiz:'Kodon değişti ama aynı amino asidi belirliyor (kodun fazlalığı). Protein aynı kalır; yine de bazı sessiz değişimler splicing’i ya da çeviri hızını etkileyebilir.',
+ anlamsiz:'',yanlis:'',kayma:'',cerceveici:'',baskayip:'Başlangıç kodonu ATG bozuldu. Ribozom burada başlayamaz: ya sonraki bir ATG’yi kullanır ya da protein hiç yapılmaz.',durkayip:'Durdurma kodonu bozuldu: ribozom okumaya devam eder ve proteinin ucuna fazladan amino asitler ekler.',kodlamayan:'Değişiklik kodlayan bölgenin dışında: protein aynı kalır (ama gerçek genlerde bu bölgeler düzenleyici olabilir).'};
+const SUF=n=>String(n)+'’'+['ı','i','si','ü','ü','i','sı','si','i','u'][n%10];const CLS={ap:'apolar',po:'polar',pz:'artı yüklü',ng:'eksi yüklü',st:'durdurma'};
+function effText(){const k=C.kind,Pr=C.Pr,Pm=C.Pm;let t=KTXT[k]||'';
+ if(k==='yanlis'){let i=0;while(Pr[i]===Pm[i])i++;const a=AA[Pr[i]],b=AA[Pm[i]];t='Bir amino asit başka biriyle yer değiştirdi: '+a[1]+' ('+CLS[a[2]]+') → '+b[1]+' ('+CLS[b[2]]+'). Protein uzunluğu aynı ('+Pm.length+' aa). Etkisi yeni amino asidin yüküne, büyüklüğüne ve proteinin neresinde olduğuna bağlı.';}
+ if(k==='anlamsiz')t='Bir kodon durdurma kodonuna dönüştü: protein '+Pr.length+' yerine '+Pm.length+' amino asitte kesiliyor. Ökaryotlarda böyle mRNA’lar çoğunlukla “anlamsız aracılı bozunma” ile yıkılır; protein hiç yapılmayabilir.';
+ if(k==='kayma'){let i=0;while(Pr[i]===Pm[i]&&i<Pm.length)i++;t=Math.abs(C.dl)+' baz '+(C.dl>0?'eklendi':'silindi')+'; bu 3’ün katı değil, bu yüzden sonraki bütün kodonlar kaydı. İlk '+i+' amino asit normal, ardından '+(Pm.length-i)+' yanlış amino asit geliyor '+(C.mStop>=0?'ve yeni çerçevede erken bir durdurma kodonu var: '+Pm.length+' aa.':'ve dizi biterken hâlâ durdurma kodonu yok.');}
+ if(k==='cerceveici')t=Math.abs(C.dl)+' baz '+(C.dl>0?'eklendi':'silindi')+' (3’ün katı): okuma çerçevesi korunuyor. Protein '+Math.abs(C.dl/3)+' amino asit '+(C.dl>0?'uzun':'kısa')+': '+Pm.length+' aa.';
+ const p=PRE[L.pre];if(!L.own&&p&&L.seq===(p.ed?p.ed(L.ref):L.ref))t+=' '+p.not;return t;}
+function cmpHTML(){const Pr=C.Pr,Pm=C.Pm,a0=L.a0,n=Math.max(Pr.length,Pm.length+(C.mStop>=0?1:0)),w=Math.max(Pr.length,1),pad=String(a0+n).length;let o='';
+ const ms=C.mStop>=0||C.kind==='sessiz'||C.kind==='yok'||C.kind==='yanlis'||C.kind==='cerceveici';
+ for(let a=0;a<n;a+=30){let l1=String(a+a0).padStart(pad)+' ',l2=' '.repeat(pad+1);
+  for(let i=a;i<Math.min(n,a+30);i++){if(i>a&&(i-a)%10===0){l1+=' ';l2+=' ';}const x=Pr[i]??(i===Pr.length?'*':' '),y=Pm[i]??(i===Pm.length&&(C.kind==='yok'||readORF(L.seq,C.stM).stop>=0)?'*':' ');
+   l1+=x==='*'?'<span class="s">*</span>':x==='M'&&i===0?'<span class="m">M</span>':x;l2+=y===x?(y==='*'?'<span class="s">*</span>':'<span class="g">·</span>'):y==='*'?'<span class="s x">*</span>':'<span class="x">'+(y===' '?'–':y)+'</span>';}
+  o+=l1+'\n'+l2+'\n';}
+ return'<span class="g">normal (üst) / değişmiş (alt, · = aynı)</span>\n'+o;}
+function frames3HTML(){const s=L.seq,N=s.length;let ru='',dn=s,ls=['','',''];for(let i=10;i<=N;i+=10){const t=String(i);ru=ru.padEnd(i-t.length)+t;}
+ for(let f=0;f<3;f++){let o=' '.repeat(f);for(let i=f;i+3<=N;i+=3){const a=aaOf(s.substr(i,3));o+=' '+(a==='M'?'<span class="m">M</span>':a==='*'?'<span class="s">*</span>':a)+' ';}ls[f]='+'+(f+1)+' '+o;}
+ return'<span class="g">   '+ru+'</span>\n5′ '+dn+' 3′\n'+ls.join('\n');}
+function renderGrid(){const s=L.seq,st=C.stM,R=st>=0?readORF(s,st):{cod:[],stop:-1},Pr=C.Pr;const p=PRE[L.pre],reg=!L.own&&p.reg?p.reg:[];let h='';
+ const d=C.d,chg=new Set();for(let i=d.p;i<d.p+Math.max(1,d.mb.length);i++)if(d.mb.length||C.dl<0)chg.add(i);if(!d.mb.length&&!d.ra.length)chg.clear();
+ const bt=i=>`<button class="b${i===L.sel?' sel':''}${chg.has(i)?' chg':''}" data-i="${i}" data-b="${s[i]}" aria-label="baz ${i+1} ${s[i]}">${s[i]}</button>`;
+ const pre=st>=0?st:s.length;for(let i=0;i<pre;i++)h+=`<div class="cd u"><div class="bs">${bt(i)}</div></div>`;
+ let end=pre;R.cod.forEach((q,k)=>{if(q.c.length<3)return;const a=q.a,cl=(AA[a]||AA['*'])[2];const dif=k<Pr.length+1&&(a!==(Pr[k]??'*'));const rg=reg.find(r=>r[0]===k+L.a0);
+  h+=`<div class="cd${dif&&C.kind!=='yok'?' dif':''}${a==='*'?' stp':''}" style="--c:var(--${cl})"><span class="no">${k+L.a0}</span><div class="bs">${bt(q.i)}${bt(q.i+1)}${bt(q.i+2)}</div><span class="rna">${q.c.replace(/T/g,'U')}</span><span class="aa">${three(a)}${a!=='*'?' · '+a:''}</span>${rg?`<span class="rg" style="--rgc:var(--${rg[3]})">${rg[2]}</span>`:''}</div>`;end=q.i+3;});
+ for(let i=end;i<s.length;i++)h+=`<div class="cd u"><div class="bs">${bt(i)}</div></div>`;
+ const gEl=$('grid'),sc=gEl.scrollTop;gEl.innerHTML=h;gEl.scrollTop=sc;}
+function selInfo(){const i=L.sel,s=L.seq;if(i<0||i>=s.length){$('selInfo').textContent='Bir baza tıkla, sonra aşağıdaki düğmelerle değiştir.';return;}
+ const st=C.stM;let t='Seçili: '+(i+1)+'. baz '+s[i];if(st>=0){const cn=i-st;t+=' (c.'+(cn>=0?cn+L.c0:cn-1+L.c0)+')';if(cn>=0){const k=Math.floor(cn/3),c=s.substr(st+3*k,3);if(c.length===3)t+=' · kodon '+(k+L.a0)+' '+c+' → '+three(aaOf(c));}}$('selInfo').textContent=t;}
+function updateLab(keepProc){analyze();const s=L.seq,K=C;$('effK').textContent=KIND[K.kind]||'–';$('effK').className='badge '+K.kind;
+ $('effH').innerHTML=K.none?'Okuma başlangıcı yok (dizide ATG bulunamadı). “Çerçeveden oku”yu seç.':(K.kind==='yok'?'Normal dizi · p.(=)':K.c+'<br>'+K.p);$('effTxt').textContent=K.none?'':effText();
+ const R=K.stM>=0?readORF(s,K.stM):{prot:'',stop:-1};$('q1').textContent=th(s.length)+' nt';$('q2').textContent='%'+tr(gc(s)*100,1);$('q3').textContent=R.prot.length+' aa';$('q4').textContent=R.prot.length?tr(mass(R.prot)/1000,2)+' kDa':'–';
+ $('q5').textContent=String(allORFs(s,20).length);$('q6').textContent=R.stop>=0?s.substr(R.stop,3).replace(/T/g,'U')+' ('+(R.stop+1)+'. baz)':'yok';
+ $('cmp').innerHTML=K.none?'':cmpHTML();$('frames3').innerHTML=frames3HTML();$('ta').value=s;renderGrid();selInfo();
+ if(!keepProc){S.run=false;newProc();}ui();full();mc();}
+function mutate(fn){if(L.sel<0)return;L.undo.push(L.seq);if(L.undo.length>200)L.undo.shift();fn();updateLab();}
+// ---------- genetik kod ----------
+const RN={T:'U',C:'C',A:'A',G:'G'};
+function buildCode(){let h='<div class="h"></div>';for(const b of BS)h+=`<div class="h">${RN[b]}</div>`;
+ for(const a of BS){h+=`<div class="h">${RN[a]}</div>`;for(const b of BS){h+='<div class="q">';for(const c of BS){const k=a+b+c,x=CODE[k],cl=AA[x][2];h+=`<button class="cbtn" data-c="${k}" style="--c:var(--${cl})"><span class="mono">${(k).replace(/T/g,'U')}</span><span>${x==='*'?'Dur':three(x)}</span></button>`;}h+='</div>';}}
+ $('gct').innerHTML=h;}
+function showCodon(){const k=S.cod,a=CODE[k],D=degeneracy();for(const b of $('gct').querySelectorAll('.cbtn')){b.classList.toggle('hl',CODE[b.dataset.c]===a);b.classList.toggle('on',b.dataset.c===k);}
+ const info=AA[a];$('cdT').textContent=k.replace(/T/g,'U')+' → '+(a==='*'?'durdurma':info[1]+' ('+info[0]+', '+a+')');
+ const syn=Object.keys(CODE).filter(c=>CODE[c]===a).map(c=>c.replace(/T/g,'U'));const nb=neighbors(k),n=[0,0,0,0];nb.forEach(q=>n[q.k]++);
+ $('cdP').textContent=(a==='*'?'Üç durdurma kodonundan biri: tRNA yerine salım faktörü bağlanır. ':info[1]+' '+CLS[info[2]]+' bir amino asit; '+D[a]+' kodonla yazılır: '+syn.join(', ')+'. ')+(a==='*'?'Tek baz değişimlerinden '+SUF(n[0])+' yine durdurma, '+SUF(n[3])+' bir amino aside dönüştürür (durdurma kaybı).':'9 tek baz komşusundan '+SUF(n[0])+' sessiz, '+SUF(n[1])+' yanlış anlamlı, '+SUF(n[2])+' anlamsız.');
+ $('cdN').innerHTML=nb.map(q=>`<span style="--k:var(--${['syn','mis','non','mis'][q.k]})"><b class="mono">${q.c.replace(/T/g,'U')}</b> ${q.a==='*'?'Dur':three(q.a)}</span>`).join('');}
+function drawD(){const[g,W,H]=fitc($('cD'));const D=degeneracy(),L2=Object.keys(D).filter(a=>a!=='*').sort((a,b)=>D[b]-D[a]||a.localeCompare(b));L2.push('*');const l=26,r=W-8,t=14,b=H-36,bw=(r-l)/L2.length,Y=v=>b-(b-t)*v/6;
+ axes(g,l,r,t,b,[],[0,2,4,6].map(v=>[Y(v),String(v)]),'','');
+ L2.forEach((a,i)=>{const x=l+i*bw;g.fillStyle=CCOL(a);g.fillRect(x+1.5,Y(D[a]),bw-3,b-Y(D[a]));g.fillStyle=col.ink;g.font='600 11px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';g.fillText(a,x+bw/2,b+4);
+  if(bw>22){g.font='10px Inter,sans-serif';g.fillStyle=col.mute;g.fillText(three(a)==='Ter'?'':three(a),x+bw/2,b+18);}});}
+function stack(g,l,r,t,b,bars,cats,cc){const bw=(r-l)/bars.length;bars.forEach(([lb,v],i)=>{const tot=v.reduce((a,c)=>a+c,0)||1;let y=b;const x=l+i*bw+bw*0.18,w=bw*0.64;v.forEach((q,k)=>{const h=(b-t)*q/tot;g.fillStyle=cc[k];g.fillRect(x,y-h,w,h);if(h>16){g.fillStyle=k===1?'#1d1a12':'#fff';g.font='600 11px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('%'+tr(100*q/tot,q/tot<0.1?1:0),x+w/2,y-h/2);}y-=h;});
+  g.fillStyle=col.ink;g.font='12px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';g.fillText(lb,x+w/2,b+5);});}
+function drawP(){const[g,W,H]=fitc($('cP'));const St=subStats();const l=36,r=W-8,t=26,b=H-26,Y=v=>b-(b-t)*v;axes(g,l,r,t,b,[],[0,0.5,1].map(v=>[Y(v),'%'+v*100]),'','');
+ stack(g,l,r,t,b,[['1. konum',St.pos[0]],['2. konum',St.pos[1]],['3. konum',St.pos[2]],['tümü',St.tot]],0,[col.syn,col.mis,col.non]);legend3(g,l,t);}
+function legend3(g,l,t){g.font='11px Inter,sans-serif';g.textBaseline='middle';g.textAlign='left';let x=l;[['sessiz',col.syn],['yanlış anlamlı',col.mis],['anlamsız',col.non]].forEach(([n,c])=>{g.fillStyle=c;g.fillRect(x,t-18,10,10);g.fillStyle=col.mute;g.fillText(n,x+14,t-13);x+=g.measureText(n).width+28;});}
+let MC=null,mcSeed=1;
+function mc(){const st=C.stM;if(st<0){MC=null;drawM();return;}MC=randomSubs(L.seq,st,10000,mulberry(mcSeed));drawM();}
+function drawM(){const[g,W,H]=fitc($('cM'));const St=subStats(),l=36,r=W-8,t=26,b=H-26,Y=v=>b-(b-t)*v;axes(g,l,r,t,b,[],[0,0.5,1].map(v=>[Y(v),'%'+v*100]),'','');
+ if(!MC){$('mcT').textContent='okuma çerçevesi yok';return;}stack(g,l,r,t,b,[[PRE[L.pre]&&!L.own?PRE[L.pre].ref:'bu dizi',MC],['tüm kod',St.tot]],0,[col.syn,col.mis,col.non]);legend3(g,l,t);
+ $('mcT').textContent='sessiz %'+tr(100*MC[0]/10000,1)+' · anlamsız %'+tr(100*MC[2]/10000,1)+' (kod: %24,4 · %4,2)';}
+// ---------- olaylar ----------
+const chips=Object.entries(PRE).map(([k,p])=>`<button data-k="${k}">${p.n}</button>`).join('');$('pre').innerHTML=chips;$('pre2').innerHTML=chips;
+const onPre=e=>{const b=e.target.closest('button');if(!b)return;loadPre(b.dataset.k);updateLab();};$('pre').onclick=onPre;$('pre2').onclick=onPre;
+$('modes').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m);};
+document.querySelectorAll('input[name=org]').forEach(r=>r.onchange=()=>{S.org=r.value;S.lsl=defSlow();S.run=false;newProc();ui();full();});
+$('sSl').oninput=e=>{S.lsl=+e.target.value;ui();};
+$('sLf').oninput=e=>{S.Lf=+e.target.value;S.run=false;newProc();ui();full();};$('sEr').oninput=e=>{S.lEr=+e.target.value;S.run=false;newProc();ui();full();};
+$('cPr').onchange=e=>{S.pr=e.target.checked;S.run=false;newProc();ui();full();};$('cMm').onchange=e=>{S.mm=e.target.checked;S.run=false;newProc();ui();full();};
+$('play').onclick=()=>{if(!S.run&&P.done)newProc();S.run=!S.run;ui();};$('reset').onclick=()=>{S.run=false;newProc();ui();full();};
+$('grid').onclick=e=>{const b=e.target.closest('.b');if(!b)return;L.sel=+b.dataset.i;for(const x of $('grid').querySelectorAll('.b.sel'))x.classList.remove('sel');b.classList.add('sel');selInfo();};
+document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>mutate(()=>{L.seq=sub(L.seq,L.sel,b.dataset.sub);}));
+document.querySelectorAll('[data-ins]').forEach(b=>b.onclick=()=>mutate(()=>{L.seq=L.seq.slice(0,L.sel+1)+b.dataset.ins+L.seq.slice(L.sel+1);L.sel++;}));
+$('delB').onclick=()=>mutate(()=>{L.seq=del(L.seq,L.sel,L.sel+1);L.sel=Math.min(L.sel,L.seq.length-1);});
+$('undoB').onclick=()=>{if(L.undo.length){L.seq=L.undo.pop();updateLab();}};$('refB').onclick=()=>{L.undo.push(L.seq);L.seq=L.ref;updateLab();};
+document.querySelectorAll('input[name=stm]').forEach(r=>r.onchange=()=>{L.stm=r.value;updateLab();});
+$('frames').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;L.fr=+b.dataset.f;updateLab();};
+const own=s=>{if(s.length<3)return;L.own=true;L.ref=s;L.seq=s;L.c0=1;L.a0=1;L.sel=-1;L.undo=[];if(s.indexOf('ATG')<0)L.stm='bas';updateLab();};
+$('taB').onclick=()=>own(clean($('ta').value));
+$('rndB').onclick=()=>{const r=mulberry(Date.now()%1e9);let s='ATG';for(let i=0;i<117;i++)s+=BS[Math.floor(r()*4)];own(s);};
+$('rcB').onclick=()=>own(revcomp(L.seq));
+$('gct').onclick=e=>{const b=e.target.closest('.cbtn');if(!b)return;S.cod=b.dataset.c;showCodon();};
+$('mcB').onclick=()=>{mcSeed++;mc();};
+// ---------- dışa aktarım ----------
+function csv(){const s=L.seq,st=C.stM,R=st>=0?readORF(s,st):{cod:[]};let o='# Bilim Lab 24 · DNA\'dan proteine · dizi: '+(L.own?'kullanici':PRE[L.pre].n)+' · '+(KIND[C.kind]||'')+' · '+(C.c||'')+' '+(C.p||'')+'\n';
+ o+='kodon_no,baz_konumu,DNA_kodon,mRNA_kodon,amino_asit_3,amino_asit_1,sinif,normal_aa\n';R.cod.forEach((q,k)=>{if(q.c.length<3)return;o+=[k+L.a0,q.i+1,q.c,q.c.replace(/T/g,'U'),three(q.a),q.a,(AA[q.a]||AA['*'])[2],C.Pr[k]??'*'].join(',')+'\n';});
+ o+='\n# uretim hatti: '+({rep:'replikasyon',tx:'transkripsiyon',tl:'translasyon'})[S.mode]+', '+ORG[S.org].n+', hiz='+(S.mode==='rep'?ORG[S.org].rep+' nt/s':S.mode==='tx'?ORG[S.org].tx+' nt/s':ORG[S.org].tl+' aa/s')+'\nzaman_s,uzunluk\n';P.hist.forEach(([t,v])=>o+=t.toFixed(5)+','+v+'\n');return o;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>save('dnadan-proteine.csv',csv(),$('csvBtn'));$('pngBtn').onclick=()=>$('cv').toBlob(b=>b&&save('dnadan-proteine-'+S.mode+'.png',b,$('pngBtn')),'image/png');
+// ---------- doğrulama ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';};
+// ---------- döngü ----------
+let vis=true,last=0,fr=0;new IntersectionObserver(es=>{for(const e of es)vis=e.isIntersecting;}).observe($('main'));
+function full(){if(!P)return;readouts();drawMain();drawL();drawG();drawR();}
+function loop(ts){const dt=Math.min(0.05,last?(ts-last)/1000:0);last=ts;
+ if(vis&&P){if(S.run){const bdt=dt/10**S.lsl;const n=S.mode==='rep'?4:1;for(let k=0;k<n;k++)P.step(bdt/n);if(P.done){S.run=false;ui();}fr++;readouts();if(fr%3===0){drawL();drawG();}}
+  camT=target();const k=red.matches?1:Math.min(1,dt*5);cam+=(camT-cam)*k;if(Math.abs(camT-cam)>40)cam=camT;drawMain();}
+ requestAnimationFrame(loop);}
+function redrawAll(){colors();full();drawD();drawP();drawM();}
+const ro=new ResizeObserver(()=>{if(P){full();drawD();drawP();drawM();}});for(const id of['main','fL','fG','fR','fD','fP','fM'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){colors();buildCode();if(d&&d.S){Object.assign(S,d.S);S.run=false;}if(d&&d.L)Object.assign(L,d.L);else loadPre(L.pre);
+ S.lsl=d&&d.S?S.lsl:defSlow();updateLab();showCodon();drawD();drawP();
+ if(!(d&&d.S)){P.step(8.3/ORG[S.org].tl);cam=camT=target();full();}
+ requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S:{...S,run:false},L:{...L}}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+
+}
+</script>
+</body>
+</html>

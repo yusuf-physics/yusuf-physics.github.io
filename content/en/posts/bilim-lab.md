@@ -56,6 +56,7 @@ category: "App"
 | 21 | Chemistry | [Gas laws and molecular dynamics](/en/posts/bilim-lab-21-gaz-yasalari/) |
 | 22 | Mathematics | [Graph theory](/en/posts/bilim-lab-22-graf-teorisi/) |
 | 23 | Geology | [Mountain building](/en/posts/bilim-lab-23-dag-olusumu/) |
+| 24 | Biology | [From DNA to protein](/en/posts/bilim-lab-24-dnadan-proteine/) |
 
 ### Before Bilim Lab
 
