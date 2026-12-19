@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 30 · Biyoloji · Sinir hücresi</title>
+<meta name="claude:search" content="Etkileşimli sinir hücresi simülasyonu: Hodgkin–Huxley (1952) modeli, aksiyon potansiyeli, eşik ve ya hep ya hiç yasası, refrakter dönem, sodyum ve potasyum kanalları, m h n kapıları, voltaj kıskacı deneyi, TTX ve TEA, anot kırılması, sürekli ateşleme, çift kararlılık ve Hopf çatallanması, frekans–akım eğrisi, güç–süre eğrisi (reobaz, kronaksi), kalamar dev aksonunda sinyalin yayılması ve iletim hızı (18,8 m/s hesap, 21,2 m/s ölçüm), hız ve akson yarıçapı, sıcaklık (Q10), sinaps: AMPA ve GABA_A, EPSP ve IPSP.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a calm physiology bench, an oscilloscope beside a drawing of the membrane
+   IDEA a nerve impulse is a membrane that briefly lets sodium in and then potassium out; four equations from 1952 predict its shape, threshold and speed
+   PICTURE a voltage trace drawn on the left while, on the right, gates on sodium and potassium channels open and close and ions stream through
+   COLOUR Bilim Lab biology green for header and marks; sodium orange, potassium blue, membrane voltage ink; axon tinted blue (rest) to red (spike)
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: stage two thirds with readouts and controls in a ruled side column; phone: title, stage, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#3d7a1f,#2c5a16);--acc:light-dark(#3d7a1f,#8fcf6a);--red:light-dark(#c1121f,#ff6b6b);
+--na:light-dark(#c8661a,#f0a85a);--k:light-dark(#2b5fa8,#7fb3ea);--lk:light-dark(#7a8290,#8d96a3);--hg:light-dark(#b02f86,#f08ad0);
+--lip:light-dark(#e9d9b8,#4a4030);--prot:light-dark(#9fb79a,#3d5238);--cold:light-dark(#2b5fa8,#5f9be0);--hot:light-dark(#c1121f,#ff6b6b);
+--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:10px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:clamp(400px,66vh,620px);border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cv{touch-action:pan-y}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.leg i.ln{width:16px;height:3px;border-radius:0;vertical-align:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--rule)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.row>.sub{margin:10px 0 0;min-width:72px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+#hint{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px;align-content:start}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:24px;letter-spacing:-.01em;white-space:normal;line-height:1.15}
+#status{font:14px/1.5 Inter,sans-serif;color:var(--ink);margin:0;min-height:4.5em;background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 4px 4px 0}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:280px;border-top:1px solid var(--rule)}
+.charts .chips{margin-bottom:6px}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#main{height:420px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,1fr)}.row>.sub{margin:4px 0 0}}
+[hidden]{display:none!important}
+</style>
+
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 30 · Biyoloji</p>
+<h1>Bilim Lab 30 · Biyoloji · Sinir hücresi</h1>
+<p class="lead">Bir sinir sinyali, zarın bir anlığına sodyumu içeri, ardından potasyumu dışarı salmasıdır. Hodgkin ve Huxley 1952'de bunu dört denklemle yazdılar ve kalamar aksonunda sinyalin biçimini, eşiğini ve hızını hesapladılar. Bu denklemleri çalıştır: kanalların kapılarını izle, voltaj kıskacı deneyini yinele, sinyali bir akson boyunca ilerlet ve iki hücreyi bir sinapsla bağla.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="row"><p class="sub">Deney</p><div class="chips" id="mode" role="group" aria-label="Deney türü"></div></div>
+  <div class="fig" id="main">
+   <canvas id="cv" tabindex="0" aria-label="Ana görünüm: seçili deneyin zaman grafikleri ve zarın, kanalların ya da aksonun çizimi"></canvas>
+  </div>
+  <div class="bar">
+   <button class="pri" id="play">Oynat</button>
+   <button id="again">Baştan</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntüyü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <div class="row" id="kindRow"><p class="sub">Uyarı</p><div class="chips" id="kind" role="group" aria-label="Uyarı akımının biçimi"></div></div>
+  <div class="row"><p class="sub">Hazır</p><div class="chips" id="pre" role="group" aria-label="Hazır senaryolar"></div></div>
+  <p id="hint">–</p>
+  <div class="leg" id="leg"></div>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span id="lb1">–</span><strong id="b1">–</strong></div>
+   <div><span id="lb2">–</span><strong id="b2">–</strong></div>
+  </div>
+  <p id="status" aria-live="polite">–</p>
+  <div class="read" id="rg"></div>
+  <div class="ctl" id="pars"></div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub" id="t1">–</p><div class="fig" id="fG"><canvas id="cG"></canvas></div></div>
+ <div><p class="sub">Sabit akımda ateşleme frekansı: dinlenmeden başlayınca ve ateşlerken akım azaltılınca</p><div class="chips" id="fiR" role="group" aria-label="Akım aralığı"><button data-k="40">0–40 µA/cm²</button><button data-k="200">0–200 µA/cm²</button></div><div class="fig" id="fF"><canvas id="cF" aria-label="Frekans–akım eğrisi"></canvas></div></div>
+ <div><p class="sub" id="t3">–</p><div class="chips" id="c3k" role="group" aria-label="Üçüncü grafik"><button data-k="sd">Güç–süre</button><button data-k="rf">Refrakter</button><button data-k="vd">Hız–yarıçap</button></div><div class="fig" id="fS"><canvas id="cS"></canvas></div></div>
+</div></section>
+
+<section class="band" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: zarın üzerindeki dört denklem</h2>
+  <p>Bir sinir hücresinin zarı ince bir yağ tabakasıdır ve bir kondansatör gibi yük tutar. İçerisi dışarıya göre yaklaşık 65 mV eksidir, çünkü içeride potasyum, dışarıda sodyum çoktur ve dinlenen zar potasyumu biraz geçirir. Zarın üzerinde yalnızca belirli iyonları geçiren protein kanallar vardır. Her iyon, derişim farkının ve elektrik alanının dengelendiği bir voltaja doğru akar: sodyum için yaklaşık +50 mV, potasyum için −77 mV (Nernst potansiyelleri).</p>
+  <p>Hodgkin ve Huxley, 1949–1952 arasında Plymouth'ta kalamarın 0,5 mm kalınlığındaki dev aksonunda zar voltajını sabit tutup (voltaj kıskacı) akan akımı ölçtüler. Sodyum ve potasyum akımlarını ayırdılar, her birinin iletkenliğini voltaja ve zamana bağlı "kapılarla" tanımladılar:</p>
+  <div class="eq">C dV/dt = I − g<sub>Na</sub> m³h (V − E<sub>Na</sub>) − g<sub>K</sub> n⁴ (V − E<sub>K</sub>) − g<sub>L</sub> (V − E<sub>L</sub>)<br>dx/dt = φ(T) [α<sub>x</sub>(V)(1 − x) − β<sub>x</sub>(V) x],   x = m, h, n</div>
+  <p>m sodyum kanalını hızla açar, h onu daha yavaş kapatır (inaktivasyon), n potasyum kanalını yavaşça açar. Zar biraz depolarize olunca m'ler açılır, sodyum içeri girer, zar daha da depolarize olur: bu pozitif geri besleme sinyalin patlayıcı yükselişidir. Ardından h kapanır, n açılır; potasyum çıkar ve zar dinlenme düzeyinin de altına iner. Kapılar yerine dönene kadar ikinci bir sinyal zor ya da imkânsızdır: refrakter dönem.</p>
+  <h3>Eşik, ya hep ya hiç</h3>
+  <p>Kısa bir akım atımı zarı eşiğin altında bırakırsa voltaj sessizce geri döner; eşiği azıcık geçerse tam boy bir aksiyon potansiyeli doğar. Kısa atımlarda eşiği belirleyen, verilen yüktür (akım × süre). Uzun atımlarda eşik akımı bir alt sınıra iner (reobaz); reobazın iki katı akımın gerektirdiği süreye kronaksi denir.</p>
+ </div>
+ <div>
+  <h3>Sabit akımda ne olur?</h3>
+  <p>HH zarına sabit akım verilince dinlenme durumu 9,78 µA/cm²'de kararlılığını kaybeder (alt kritik Hopf çatallanması). Ama ateşleme 6,26 µA/cm²'den itibaren de sürebilir: bu ikisi arasında dinlenme ile ateşleme yan yana kararlıdır. Doğru anda gelen tek bir atım ateşlemeyi başlatabilir ya da durdurabilir; Guttman, Lewis ve Rinzel 1980'de bunu gerçek kalamar aksonunda gösterdi. Frekans sıfırdan değil, yaklaşık 50 Hz'den başlar. Çok büyük akımda (≈ 154 µA/cm²) zar depolarize kalır ve susar.</p>
+  <h3>Akson boyunca yayılma</h3>
+  <p>Sinyalin bir noktasındaki akım, aksonun içinden komşu bölgeye akar ve onu eşiğe taşır. Böylece dalga biçimini koruyarak sabit hızla ilerler:</p>
+  <div class="eq">(a / 2R<sub>i</sub>) ∂²V/∂x² = C ∂V/∂t + I<sub>iyon</sub></div>
+  <p>Hodgkin ve Huxley bu denklemi el hesap makinesiyle üç haftada çözdüler ve 18,5 °C'de 18,8 m/s buldular; ölçtükleri hız 21,2 m/s idi. Miyelinsiz bir lifte hız yarıçapın kareköküyle artar: kalamar bu yüzden kalın bir akson geliştirmiştir. Omurgalılar aynı işi ince ama miyelin kılıflı liflerle yapar.</p>
+  <h3>Sinaps</h3>
+  <p>Sinyal aksonun ucuna gelince bir kimyasal (nörotransmitter) salınır, karşı hücredeki reseptör kanalları açar. AMPA tipi kanallar 0 mV'a doğru akım geçirir ve hücreyi uyarır (EPSP); GABA<sub>A</sub> kanalları −80 mV'a doğru çeker ve ketler (IPSP). Burada açık kanal kesri s, Destexhe, Mainen ve Sejnowski'nin (1994) kinetik modeliyle hesaplanır.</p>
+ </div>
+</div></section>
+
+<section class="band alt" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Zar ve sinaps:</b> Denklemler Runge–Kutta 4 yöntemiyle 0,01 ms adımla çözülür; ekrana her 0,05 ms'de bir değer çizilir. Parametreler HH 1952'nin modern işaret kuralıyla yazılmış değerleridir: C = 1 µF/cm², g<sub>Na</sub> = 120, g<sub>K</sub> = 36, g<sub>L</sub> = 0,3 mS/cm², E<sub>Na</sub> = 50, E<sub>K</sub> = −77, E<sub>L</sub> = −54,387 mV. Hız sabitleri 6,3 °C içindir; başka sıcaklıkta φ = 3<sup>(T − 6,3)/10</sup> ile çarpılır (Q₁₀ = 3).</p>
+   <p><b>Voltaj kıskacında</b> V sabit olduğundan kapılar tam çözülür: x(t) = x∞ + (x₀ − x∞) e<sup>−t/τ</sup>.</p>
+   <p><b>Akson:</b> 400 parçaya bölünür. Her adımda önce kapılar üstel olarak güncellenir, sonra voltaj örtük (geri) Euler yöntemiyle üç köşegenli bir doğrusal sistem olarak çözülür (Thomas algoritması, NEURON'daki yaklaşım). Adım 0,01 ms; uçlar kapalıdır. Hız, aksonun 3/8 ve 5/8 noktalarında voltajın 0 mV'u geçtiği anlardan bulunur. Aksonun boyu yarıçapın kareköküyle ölçeklenir.</p>
+   <p><b>Grafikler:</b> Frekans, 400 ms'lik sürenin son 200 ms'sinde sayılan ani atımlardan bulunur. "Aşağı" eğri, en büyük akımda ateşleyen durumdan başlayıp akım adım adım azaltılarak hesaplanır. Eşikler ikiye bölme yöntemiyle bulunur; bir ani atım, voltajın 0 mV'u yukarı doğru geçmesidir.</p>
+  </div>
+  <div>
+   <p><b>Kaynaklar:</b> Hodgkin A.L. ve Huxley A.F. (1952) J. Physiol. 117, 500–544; Rinzel J. ve Miller R.N. (1980) Math. Biosci. 49, 27; Guttman R., Lewis S. ve Rinzel J. (1980) J. Physiol. 305, 377; Destexhe A., Mainen Z.F. ve Sejnowski T.J. (1994) Neural Comput. 6, 14; Hodgkin A.L. (1975) Phil. Trans. R. Soc. B 270, 297; Carter B.C. ve Bean B.P. (2009) Neuron 64, 898; Brown A. (2022) A companion guide to the Hodgkin–Huxley papers, The Physiological Society; Sterratt D. ve ark. (2011) Principles of Computational Modelling in Neuroscience.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin.</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+ <h3>Basitleştirmeler</h3>
+ <ul>
+  <li>Model kalamar dev aksonu içindir. Memeli nöronlarında kanal türleri, sıcaklık (37 °C) ve sinyal biçimi farklıdır; HH denklemleri bu sıcaklıkta sinyal üretemez.</li>
+  <li>Kanallar tek tek değil, ortalama olarak açılır kapanır: kanal gürültüsü yoktur. İyon derişimleri sabittir; pompalar yoktur.</li>
+  <li>Akson miyelinsiz, düzgün ve tek boyutludur. Dendritler, hücre gövdesinin şekli ve miyelinli liflerdeki atlamalı iletim modelde yoktur.</li>
+  <li>Sinapsta iki tek bölmeli HH hücresi kullanılır; arka hücre gerçek bir nöron gibi değil, kalamar zarı gibi davranır. Bu yüzden ardışık EPSP'ler pek toplanmaz: HH zarı yavaş depolarizasyona uyum sağlar.</li>
+ </ul>
+</div></section>
+
+<section class="band" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. "Eşiğin hemen altı" ve "Eşiğin hemen üstü" hazırlarını karşılaştır. Akım ne kadar farklı, sonuç ne kadar?</summary><p>Akım yalnızca %3 farklı: 6,8 ve 7,0 µA/cm², ikisi de 1 ms. 6,8'de zar −58,0 mV'a kadar yükselip geri döner; 7,0'da +34,8 mV'a fırlar. Bu süre için eşik 6,92 µA/cm². Eşiğin hemen üstünde sinyalin tepesi biraz gecikir ama boyu neredeyse aynıdır: ya hep ya hiç.</p></details>
+  <details><summary>2. "Refrakter dönem"de iki atım arasındaki süreyi 8 ms'den yavaşça artır. İkinci sinyal ne zaman doğuyor?</summary><p>10 µA/cm²'lik 1 ms'lik ikinci atım 14,5 ms'ye kadar sinyal doğuramaz, 15 ms'de doğurur; tepesi 37,6 mV, ilk sinyalden biraz küçük. 20 ms'de tepe yine 39,7 mV. Sağdaki "Refrakter" grafiği, ikinci atımın eşiğinin aralığa göre nasıl düştüğünü gösterir; 3 ve 5 ms'de 30 kat akım bile yetmez.</p></details>
+  <details><summary>3. Voltaj kıskacında komut voltajını −40, 0 ve +50 mV yap. Sodyum akımı ne oluyor?</summary><p>−40 mV'ta Na akımı en çok −416 µA/cm², 0 mV'ta −1457 µA/cm²: daha büyük basamak daha çok kanal açar. +50 mV E<sub>Na</sub>'ya eşittir: kanallar açılsa da itici güç sıfırdır, basamak boyunca Na akımı 0 olur. Hodgkin ve Huxley bu tersinme voltajından sodyumun taşıdığı akımı tanıdılar. Potasyum akımı ise basamak sonunda 248, 1878 ve 4089 µA/cm²'ye çıkar.</p></details>
+  <details><summary>4. Akson boyunca: yarıçapı 238 µm'den 59,5 µm'ye (dörtte bire) indir. Hız ne kadar düşer? Sıcaklığı 6,3 °C'ye indir.</summary><p>Hız 18,7'den 9,3 m/s'ye, tam yarıya düşer: miyelinsiz lifte v ∝ √a. Sıcaklığı 18,5'ten 6,3 °C'ye indirince 238 µm'lik aksonda hız 12,3 m/s olur: kapılar 3,82 kat yavaşlar ama hız yalnızca 1,5 kat düşer. Sıcaklığı 30 °C'ye çıkarırsan sinyal hiç ilerlemez: K kanalları Na akımı büyüyemeden açılır (modelde sınır 28,9 °C).</p></details>
+  <details><summary>5. "Ateşlemeyi durduran sinyal" hazırında ketleyici atımın zamanını 60 ms'den 64 ms'ye kaydır. Ne değişti?</summary><p>60 ms'de gelen ketleyici sinyal B'yi iki ateşleme arasında, tam doğru anda yakalar ve dinlenme durumuna iter; aynı 8 µA/cm² akım sürdüğü hâlde B bir daha ateşlemez. 64 ms'de aynı sinyal ateşleme çevriminin başka bir noktasına denk gelir; B biraz gecikir ve ateşlemeye devam eder. Guttman, Lewis ve Rinzel (1980) bunu kalamar aksonunda kısa akım atımlarıyla gösterdi.</p></details>
+ </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/LtNZYhJPy4zLKbTJRFxcXX"><b>Bilim Lab 27 · Elektrokimya</b><small>Nernst denklemi: derişim farkı nasıl voltaj üretir? Zarın iki yanı da bir pil gibidir.</small></a>
+  <a href="https://claude.ai/artifact/7mBwQqUPBZk8LRcXwz3H8Q"><b>Bilim Lab 28 · Diferansiyel denklemler ve faz uzayı</b><small>Van der Pol salınıcısı, sinir hücresinin iki boyutlu bir sadeleştirmesidir; Hopf çatallanması da orada.</small></a>
+  <a href="https://claude.ai/artifact/VVX2m3TdxZoAtntavFJJbD"><b>Bilim Lab 03 · Reaksiyon kinetiği</b><small>Kapı değişkenleri, iki yönlü birinci mertebe tepkimeler gibi davranır: α ve β hız sabitleri.</small></a>
+  <span class="soon"><b>Kalp ve dolaşım</b><small>Bilim Lab 51 · kalp kası hücresinin uzun aksiyon potansiyeli, yakında</small></span>
+  <span class="soon"><b>Yapay sinir ağı eğitimi</b><small>Bilim Lab 58 · gerçek nöronlardan esinlenen hesap birimleri, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 30 / Biyoloji. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const STATIC=__STATIC__;
+const tr=(v,d)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const sig=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+const tick=()=>new Promise(r=>setTimeout(r,0));
+let col={},dl=null;
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','panel','na','k','lk','hg','red','lip','prot','cold','hot'])col[k]=rs('--'+k);el.remove();}
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return{g,W:r.width,H:r.height};}
+const rgbA=(c,a)=>c.replace(/^rgb\(([^)]+)\)$/,'rgba($1,'+a+')');
+const rgbOf=c=>(c.match(/[\d.]+/g)||[0,0,0]).slice(0,3).map(Number);
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9*s;v+=s)o.push(Math.abs(v)<1e-12*s?0:v);return o;}
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}
+ g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='bottom';g.fillText(yl,l+4,t-2);}
+function line(g,xs,ys,X,Y,i1){g.beginPath();const n=i1===undefined?xs.length:i1;for(let i=0;i<n;i++){const x=X(xs[i]),y=Y(ys[i]);if(i)g.lineTo(x,y);else g.moveTo(x,y);}g.stroke();}
+// voltaj renk ölçeği: −80 mV soğuk, −55 nötr, +40 sıcak
+function vcol(V){const c=rgbOf(col.cold),h=rgbOf(col.hot),n=rgbOf(col.panel);let u,a,b;if(V<-55){u=Math.min(1,(-55-V)/25);a=n;b=c;}else{u=Math.min(1,(V+55)/95);a=n;b=h;}u=Math.pow(u,0.8);return'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*u)).join(',')+')';}
+// ---------- durum ----------
+const MODES={zar:'Zar: akım ver',vc:'Voltaj kıskacı',ax:'Akson boyunca',syn:'Sinaps'};
+const KIND={pulse:'Tek atım',pair:'Çift atım',step:'Sabit akım',ramp:'Rampa',bist:'Rampa + itme'};
+const PRE={
+ zar:{tek:{n:'Tek aksiyon potansiyeli',z:{kind:'pulse',amp:10,dur:1}},alt:{n:'Eşiğin hemen altı',z:{kind:'pulse',amp:6.8,dur:1}},ust:{n:'Eşiğin hemen üstü',z:{kind:'pulse',amp:7,dur:1}},
+  refr:{n:'Refrakter dönem',z:{kind:'pair',amp:10,dur:1,gap:8}},sur:{n:'Sürekli ateşleme',z:{kind:'step',amp:10,dur:150}},bist:{n:'Çift kararlılık',z:{kind:'bist',amp:8,dur:160,kt:80}},
+  anot:{n:'Anot kırılması',z:{kind:'step',amp:-10,dur:20}},blok:{n:'Depolarizasyon bloğu',z:{kind:'step',amp:180,dur:100}},ttx:{n:'TTX: Na kanalları kapalı',z:{kind:'pulse',amp:50,dur:1},na:0},sic:{n:'30 °C: zar susar',z:{kind:'pulse',amp:40,dur:0.3},T:30}},
+ vc:{klasik:{n:'Klasik deney: −65 → 0 mV',v:{Vh:-65,Vc:0,d:10}},kucuk:{n:'Küçük basamak: −40 mV',v:{Vh:-65,Vc:-40,d:10}},ters:{n:'Na tersinme: +50 mV',v:{Vh:-65,Vc:50,d:10}},
+  ttx:{n:'TTX: yalnız K akımı',v:{Vh:-65,Vc:0,d:10},na:0},tea:{n:'TEA: yalnız Na akımı',v:{Vh:-65,Vc:0,d:10},k:0},inak:{n:'Tutma −50 mV: inaktivasyon',v:{Vh:-50,Vc:0,d:10}}},
+ ax:{kal:{n:'Kalamar dev aksonu, 18,5 °C',a:{a:238,Ri:35.4,T:18.5,blk:0,two:0}},sog:{n:'Soğuk su: 6,3 °C',a:{a:238,Ri:35.4,T:6.3,blk:0,two:0}},ince:{n:'İnce lif: a = 10 µm',a:{a:10,Ri:35.4,T:18.5,blk:0,two:0}},
+  carp:{n:'İki uçtan: çarpışma',a:{a:238,Ri:35.4,T:18.5,blk:0,two:1}},ttx:{n:'Ortada TTX',a:{a:238,Ri:35.4,T:18.5,blk:1,two:0}},sic:{n:'Sıcak blok: 30 °C',a:{a:238,Ri:35.4,T:30,blk:0,two:0}}},
+ syn:{tek:{n:'Tek EPSP',s:{type:'ampa',g:0.05,f:50,n:1,t0:10,IB:0}},esik:{n:'Güçlü sinaps: ateşleme',s:{type:'ampa',g:0.1,f:50,n:1,t0:10,IB:0}},zin:{n:'Atım dizisi, 50 Hz',s:{type:'ampa',g:0.1,f:50,n:5,t0:10,IB:0}},
+  ipsp:{n:'IPSP (GABA)',s:{type:'gaba',g:0.3,f:50,n:1,t0:10,IB:0}},dur:{n:'Ateşlemeyi durduran sinyal',s:{type:'gaba',g:0.1,f:50,n:1,t0:60,IB:8}}}};
+let S={mode:'zar',pre:'tek',z:{kind:'pulse',amp:10,dur:1,gap:8,kt:80},T:6.3,na:100,k:100,v:{Vh:-65,Vc:0,d:10},a:{a:238,Ri:35.4,T:18.5,blk:0,two:0},s:{type:'ampa',g:0.05,f:50,n:1,t0:10,IB:0},sp:{zar:4,vc:2,ax:1,syn:15},c3:'sd',fiR:40,run:true};
+const P=()=>Object.assign({},HH0,{gNa:120*S.na/100,gK:36*S.k/100,T:S.T});
+let R=null,tc=0,tEnd=40,AX=null,PART=[];
+// ---------- hesap ----------
+function compute(){const m=S.mode;tc=0;PART=[];
+ if(m==='zar'){const z=S.z,st={...z,t0:5};tEnd=z.kind==='pulse'?(S.T>15?25:40):z.kind==='pair'?5+z.gap+z.dur+(S.T>15?20:35):z.kind==='bist'?5+z.dur:5+z.dur+30;
+  if(z.kind==='bist')st.ka=10;R=simulate(P(),stimFn(st),tEnd,{dt:0.01,every:5});R.Itot=R.I;}
+ else if(m==='vc'){const v=S.v;tEnd=v.d+8;R=vclamp(P(),v.Vh,v.Vc,v.d,tEnd);R.I=R.INa.map((x,i)=>x+R.IK[i]+R.IL[i]);R.spk=[];}
+ else if(m==='syn'){const s=S.s,d=s.n*1000/s.f;tEnd=Math.max(s.IB>0?200:80,s.t0+d+50);R=synSim({type:s.type,g:s.g,P:{gNa:120*S.na/100,gK:36*S.k/100,T:S.T},stim:{kind:'train',amp:20,dur:d,f:s.f,t0:s.t0},T:tEnd,IB:s.IB});
+  R.V=R.VB;}
+ else startAx();
+ if(red.matches&&m!=='ax')tc=tEnd;}
+function axL(a){return Math.min(12,Math.max(0.3,8*Math.sqrt(a/238)));}
+function startAx(){const A=S.a,L=axL(A.a),st=[{x:L*0.0125,t0:0,d:0.5,amp:300,w:L/40}];if(A.two)st.push({x:L*0.9875,t0:0,d:0.5,amp:300,w:L/40});
+ AX=makeAxon({a:A.a,Ri:A.Ri,P:{T:A.T},L,dx:L/400,stim:st,blk:A.blk?[0.45*L,0.55*L]:null});
+ const vEst=1.87*Math.sqrt(A.a/238)*Math.sqrt(phiT(A.T)/phiT(18.5));AX.tmax=Math.max(3,Math.min(80,(A.two?0.6:1.1)*L/Math.max(0.02,vEst)+2.5));
+ AX.i1=Math.round(0.375*(AX.N-1));AX.i2=Math.round(0.625*(AX.N-1));AX.tr={t:[],v1:[],v2:[]};AX.c1=null;AX.c2=null;AX.p1=AX.V[AX.i1];AX.p2=AX.V[AX.i2];
+ AX.rows=[];AX.rowDt=AX.tmax/220;AX.nextRow=0;AX.peak=-1e9;AX.done=false;axRecord();tEnd=AX.tmax;tc=0;
+ if(red.matches){while(!AX.done)axAdvance(AX.tmax);}}
+function axRecord(){const t=AX.t;AX.tr.t.push(t);AX.tr.v1.push(AX.V[AX.i1]);AX.tr.v2.push(AX.V[AX.i2]);
+ while(t>=AX.nextRow-1e-9){AX.rows.push(Float32Array.from(AX.V));AX.nextRow+=AX.rowDt;}}
+function axAdvance(dtm){const dt=0.01;let n=Math.round(dtm/dt);while(n-->0&&!AX.done){axonStep(AX,dt);const v1=AX.V[AX.i1],v2=AX.V[AX.i2];
+  if(AX.c1===null&&AX.p1<0&&v1>=0)AX.c1=AX.t-dt*v1/(v1-AX.p1);if(AX.c2===null&&AX.p2<0&&v2>=0)AX.c2=AX.t-dt*v2/(v2-AX.p2);AX.p1=v1;AX.p2=v2;
+  axRecord();if(AX.t>=AX.tmax)AX.done=true;}tc=AX.t;}
+const axVel=()=>AX&&AX.c1!==null&&AX.c2!==null?(AX.i2-AX.i1)*AX.dx/(AX.c2-AX.c1)*10*(S.a.two?NaN:1):NaN;
+function at(arr){if(!R)return NaN;const i=Math.min(arr.length-1,Math.max(0,Math.round(tc/(R.t[1]-R.t[0]))));return arr[i];}
+const idx=()=>R?Math.min(R.t.length-1,Math.max(0,Math.round(tc/(R.t[1]-R.t[0])))):0;
+// ---------- arka plan hesapları (grafikler) ----------
+const CACHE={};let jobTok={};
+async function job(slot,key,fn){if(CACHE[key])return CACHE[key];const tok=jobTok[slot]=Symbol();const out=await fn(()=>jobTok[slot]!==tok);if(jobTok[slot]!==tok||!out)return null;CACHE[key]=out;return out;}
+const pKey=()=>[S.na,S.k,S.T].join('|');
+async function fiCalc(){const key='fi|'+pKey()+'|'+S.fiR;return job('fi',key,async stop=>{const Pp=P(),mx=S.fiR,st=mx/40,Is=[];for(let I=0;I<=mx+1e-9;I+=st)Is.push(+I.toFixed(3));
+  const up=[],dn=new Array(Is.length).fill(0);let y=cycleSeed(Pp,mx);
+  for(let k=Is.length-1;k>=0;k--){const r=rateAt(Pp,Is[k],y,400,200,0.025,-45);dn[k]=r.f;y=r.y;if(k%3===0){await tick();if(stop())return null;}}
+  for(const I of Is){const y0=restState(Pp,I);y0[0]+=1;up.push(rateAt(Pp,I,y0,400,200,0.025,-45).f);if(up.length%3===0){await tick();if(stop())return null;}}
+  return{Is,up,dn};});}
+async function sdCalc(){const key='sd|'+pKey();return job('c3',key,async stop=>{const Pp=P(),d=[],th=[];for(let i=0;i<14;i++)d.push(0.02*Math.pow(2500,i/13));
+  for(const x of d){th.push(threshold(Pp,x,{it:18,max:2000}));await tick();if(stop())return null;}return{d,th};});}
+async function rfCalc(){const key='rf|'+pKey();return job('c3',key,async stop=>{const Pp=P(),dd=0.5,th0=threshold(Pp,dd,{it:22});const g=[2,3,4,5,6,7,8,9,10,12,14,17,20,25,30],r=[];
+  for(const x of g){const t=threshold(Pp,dd,{pre:{a:th0*1.2,d:dd,t0:2+x},it:18,max:th0*30});r.push(t/th0);await tick();if(stop())return null;}return{g,r,th0};});}
+async function vdCalc(){const A=S.a,key='vd|'+A.T+'|'+A.Ri;return job('c3',key,async stop=>{const a=[2,5,10,20,50,100,238,500],v=[];
+  for(const x of a){const L=axL(x);v.push(axonVelocity({a:x,Ri:A.Ri,P:{T:A.T},L,dx:L/400,stim:[{x:L*0.0125,t0:0,d:0.5,amp:300,w:L/40}],T:120},0.01).v);await tick();if(stop())return null;}return{a,v};});}
+let FI=null,C3=null,THR=null;
+async function refreshCharts(){FI=CACHE['fi|'+pKey()+'|'+S.fiR]||null;drawF();const c3=S.c3;C3=null;drawS();
+ const t=c3==='sd'?sdCalc():c3==='rf'?rfCalc():vdCalc();fiCalc().then(r=>{if(r){FI=r;drawF();}});t.then(r=>{if(r&&S.c3===c3){C3=r;drawS();}});}
+let thrTok=0;async function thrCalc(){if(S.mode!=='zar'||!['pulse','pair'].includes(S.z.kind)){THR=null;return;}const k=++thrTok;const key='th|'+pKey()+'|'+S.z.dur;if(CACHE[key]){THR=CACHE[key];readouts();return;}
+ await tick();if(k!==thrTok)return;THR=threshold(P(),S.z.dur,{it:22,max:2000});CACHE[key]=THR;readouts();}
+// ---------- ana çizim ----------
+function drawMain(){const c=$('cv'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);if(S.mode==='ax'){drawAx(g,W,H);return;}
+ const wide=W>=600;const tw=wide?W*0.64:W,th=wide?H:H*0.52;const px=wide?tw:0,py=wide?0:th,pw=wide?W-tw:W,ph=wide?H:H-th;
+ drawTraces(g,0,0,tw,th);if(wide){g.strokeStyle=col.rule;g.beginPath();g.moveTo(tw+0.5,10);g.lineTo(tw+0.5,H-10);g.stroke();}else{g.strokeStyle=col.rule;g.beginPath();g.moveTo(10,th+0.5);g.lineTo(W-10,th+0.5);g.stroke();}
+ if(S.mode==='syn')drawSynapse(g,px,py,pw,ph);else drawPatch(g,px,py,pw,ph);}
+function panel(g,x0,y0,w,h,xs,series,ymin,ymax,yl,refs,showX){const l=x0+46,r=x0+w-10,t=y0+16,b=y0+h-(showX?24:8);const X=v=>l+v/tEnd*(r-l),Y=v=>b-(v-ymin)/(ymax-ymin)*(b-t);
+ axes(g,l,r,t,b,showX?ticks(0,tEnd,5).map(v=>[X(v),sig(v,3)]):[],ticks(ymin,ymax,b-t<60?1:3).map(v=>[Y(v),sig(v,3)]),showX?'t (ms)':'',yl);
+ g.save();g.beginPath();g.rect(l,t-2,r-l,b-t+4);g.clip();
+ for(const[v,c,s]of refs||[]){g.strokeStyle=c;g.setLineDash([4,4]);g.lineWidth=1;g.beginPath();g.moveTo(l,Y(v));g.lineTo(r,Y(v));g.stroke();g.setLineDash([]);g.fillStyle=c;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText(s,r-2,Y(v)-1);}
+ const ic=idx();for(const[ys,c,w0]of series){g.strokeStyle=rgbA(c,0.25);g.lineWidth=w0||1.8;line(g,xs,ys,X,v=>Y(Math.max(ymin-5,Math.min(ymax+5,v))));g.strokeStyle=c;line(g,xs,ys,X,v=>Y(Math.max(ymin-5,Math.min(ymax+5,v))),ic+1);}
+ g.restore();g.strokeStyle=col.mute;g.lineWidth=1;g.beginPath();g.moveTo(X(tc),t-4);g.lineTo(X(tc),b);g.stroke();return{X,Y,l,r,t,b};}
+function drawTraces(g,x0,y0,w,h){if(!R)return;const m=S.mode;
+ if(m==='zar'){const imin=Math.min(0,...R.I),imax=Math.max(1,...R.I);const h1=h*0.74;
+  panel(g,x0,y0,w,h1,R.t,[[R.V,col.ink,2]],-90,60,'zar potansiyeli V (mV)',[[P().ENa,col.na,'E_Na'],[P().EK,col.k,'E_K']],false);
+  const q=panel(g,x0,y0+h1,w,h-h1,R.t,[[R.I,col.acc,1.6]],Math.min(imin*1.15,-1),imax*1.15,'uyarı akımı (µA/cm²)',[],true);
+  if(THR&&isFinite(THR)&&S.z.kind!=='step'){}}
+ else if(m==='vc'){const h1=h*0.24;const vmn=Math.min(S.v.Vh,S.v.Vc)-15,vmx=Math.max(S.v.Vh,S.v.Vc)+15;panel(g,x0,y0,w,h1,R.t,[[R.V,col.ink,2]],vmn,vmx,'komut voltajı (mV)',[],false);
+  let lo=Math.min(-50,...R.INa,...R.I)*1.1,hi=Math.max(50,...R.IK,...R.I)*1.1;panel(g,x0,y0+h1,w,h-h1,R.t,[[R.INa,col.na,2],[R.IK,col.k,2],[R.I,col.ink,1.2]],lo,hi,'zar akımı (µA/cm²) · eksi = içeri',[[0,col.mute,'']],true);}
+ else{const h1=h*0.36,h2=h*0.36;panel(g,x0,y0,w,h1,R.t,[[R.VA,col.ink,1.8]],-90,60,'ön hücre A (mV)',[],false);const SE=S.s.type==='ampa'?0:-80;
+  panel(g,x0,y0+h1,w,h2,R.t,[[R.VB,col.acc,2]],-90,60,'arka hücre B (mV)',[[SE,S.s.type==='ampa'?col.na:col.k,'E_sinaps']],false);
+  const gm=Math.max(1e-3,...R.g)*1.2;panel(g,x0,y0+h1+h2,w,h-h1-h2,R.t,[[R.g,S.s.type==='ampa'?col.na:col.k,1.8]],0,gm,'sinaptik iletkenlik (mS/cm²)',[],true);}}
+// zar parçası: kanallar, kapılar ve iyonlar
+function drawPatch(g,x0,y0,w,h){if(!R)return;const i=idx(),V=R.V[i],m=R.m[i],hh=R.h[i],n=R.n[i],INa=R.INa[i],IK=R.IK[i];
+ const cy=y0+h*0.52,mh=Math.min(84,h*0.24),top=cy-mh/2,bot=cy+mh/2;
+ g.fillStyle=rgbA(vcol(V),0.55);g.fillRect(x0+6,bot,w-12,y0+h-6-bot);
+ g.font='600 12px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='top';g.fillText('dışarı · Na⁺ çok',x0+12,y0+10);g.textBaseline='bottom';g.fillText('içeri · K⁺ çok',x0+12,y0+h-10);
+ g.textAlign='right';g.fillStyle=col.ink;g.font='600 15px Inter,sans-serif';g.textBaseline='top';g.fillText('V = '+tr(V,1)+' mV',x0+w-12,y0+10);
+ // lipit çift tabaka
+ const r0=Math.max(3,mh*0.09);for(let x=x0+10;x<x0+w-8;x+=r0*2.2){g.strokeStyle=rgbA(col.mute,0.5);g.lineWidth=1;g.beginPath();g.moveTo(x,top+r0);g.lineTo(x,cy-2);g.moveTo(x,bot-r0);g.lineTo(x,cy+2);g.stroke();g.fillStyle=col.lip;g.beginPath();g.arc(x,top+r0,r0,0,7);g.arc(x,bot-r0,r0,0,7);g.fill();}
+ const ch=[{x:x0+w*0.3,c:col.na,gates:[['m',m],['m',m],['m',m]],ball:hh,p:m*m*m*hh,lab:'Na⁺ kanalı',I:INa},{x:x0+w*0.7,c:col.k,gates:[['n',n],['n',n],['n',n],['n',n]],p:n**4,lab:'K⁺ kanalı',I:IK}];
+ const pw=Math.max(10,Math.min(18,w*0.05));
+ for(const q of ch){g.fillStyle=col.prot;const bw=pw*1.2;g.beginPath();g.roundRect(q.x-pw/2-bw,top-6,bw,mh+12,6);g.roundRect(q.x+pw/2,top-6,bw,mh+12,6);g.fill();
+  g.fillStyle=rgbA(q.c,0.15+0.75*Math.min(1,q.p*3));g.fillRect(q.x-pw/2,top-6,pw,mh+12);
+  // kapılar
+  const gs=Math.min(12,pw*0.8),k=q.gates.length;q.gates.forEach(([nm,v],j)=>{const gx=q.x-pw/2-bw+((j+0.5)/k)*(pw+2*bw)-gs/2,gy=bot+20;g.strokeStyle=q.c;g.lineWidth=1.2;g.strokeRect(gx,gy,gs,gs);g.fillStyle=q.c;g.fillRect(gx,gy+gs*(1-v),gs,gs*v);});
+  g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';g.fillText(q.gates[0][0]+' kapıları',q.x,bot+24+gs);
+  if(q.ball!==undefined){const bx=q.x+pw/2+bw+4+14*q.ball,by=bot+4+(1-q.ball)*0;const hx=q.ball<0.3?q.x:bx;g.strokeStyle=col.hg;g.lineWidth=1.2;g.beginPath();g.moveTo(q.x+pw/2+bw-2,bot-4);g.quadraticCurveTo((q.x+pw/2+bw+hx)/2,bot+14,hx,bot+(q.ball<0.3?0:6));g.stroke();g.fillStyle=col.hg;g.beginPath();g.arc(hx,bot+(q.ball<0.3?0:6),5.5,0,7);g.fill();g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='middle';g.fillText('h '+tr(q.ball,2),q.x+pw/2+bw+24,bot+6);}
+  g.fillStyle=col.ink;g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='bottom';g.fillText(q.lab,q.x,top-26);g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.fillText('açık: %'+tr(100*q.p,q.p<0.1?1:0),q.x,top-12);}
+ // iyonlar
+ for(const p of PART){g.fillStyle=p.k?col.k:col.na;g.globalAlpha=Math.max(0,Math.min(1,p.life));g.beginPath();g.arc(p.x,p.y,2.6,0,7);g.fill();}g.globalAlpha=1;
+ PATCH={ch,top,bot,y0,h,pw};}
+let PATCH=null;
+function moveParticles(dt){if(!PATCH||!R||S.mode==='ax'||S.mode==='syn'){PART=[];return;}const i=idx();const rate=[Math.abs(R.INa[i]),Math.max(0,R.IK[i])];
+ PATCH.ch.forEach((q,j)=>{let nn=rate[j]*dt*0.08;while(nn>0){if(Math.random()<nn){const dir=j===0?1:-1;PART.push({x:q.x+(Math.random()-0.5)*PATCH.pw*0.6,y:dir>0?PATCH.top-30:PATCH.bot+30,vy:dir*(140+Math.random()*80),vx:(Math.random()-0.5)*30,k:j,life:1});}nn-=1;}});
+ for(const p of PART){p.y+=p.vy*dt;p.x+=p.vx*dt*(Math.abs(p.y-(PATCH.top+PATCH.bot)/2)>40?1:0);p.life-=dt*0.7;}PART=PART.filter(p=>p.life>0&&p.y>PATCH.y0&&p.y<PATCH.y0+PATCH.h).slice(-260);}
+function drawSynapse(g,x0,y0,w,h){if(!R)return;const i=idx(),VA=R.VA[i],VB=R.VB[i],s=R.s[i];const Tr=1/(1+Math.exp(-(VA-2)/5));const cx=x0+w/2;const ex=S.s.type==='ampa';const cc=ex?col.na:col.k;
+ const bw=Math.min(w*0.55,170),ty=y0+h*0.1,cyl=y0+h*0.52,gap=Math.max(16,h*0.07);
+ // ön uç
+ g.fillStyle=rgbA(vcol(VA),0.7);g.strokeStyle=col.mute;g.lineWidth=1.2;g.beginPath();g.moveTo(cx-bw*0.18,ty);g.lineTo(cx+bw*0.18,ty);g.bezierCurveTo(cx+bw*0.2,ty+h*0.12,cx+bw/2,cyl-gap/2-h*0.16,cx+bw/2,cyl-gap/2);g.lineTo(cx-bw/2,cyl-gap/2);g.bezierCurveTo(cx-bw/2,cyl-gap/2-h*0.16,cx-bw*0.2,ty+h*0.12,cx-bw*0.18,ty);g.fill();g.stroke();
+ for(let k=0;k<7;k++){const vx=cx+(k-3)*bw*0.11,vy=cyl-gap/2-14-(k%2)*12;g.strokeStyle=cc;g.beginPath();g.arc(vx,vy,6,0,7);g.stroke();}
+ // arka hücre
+ const py=cyl+gap/2;g.fillStyle=rgbA(vcol(VB),0.7);g.beginPath();g.moveTo(x0+8,py);g.lineTo(x0+w-8,py);g.lineTo(x0+w-8,y0+h-30);g.lineTo(x0+8,y0+h-30);g.closePath();g.fill();g.strokeStyle=col.mute;g.stroke();
+ // reseptörler
+ const nr=6;for(let k=0;k<nr;k++){const rx=cx+(k-(nr-1)/2)*bw*0.16;const open=(k+0.5)/nr<s*1.25;g.fillStyle=open?cc:col.prot;g.fillRect(rx-5,py-3,10,12);}
+ // aktarıcı
+ const nT=Math.round(40*Tr+30*s);const rnd=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(7);for(let k=0;k<nT;k++){g.fillStyle=cc;g.beginPath();g.arc(cx+(rnd()-0.5)*bw*0.9,cyl-gap/2+2+rnd()*(gap-4),1.8,0,7);g.fill();}
+ g.font='600 12px Inter,sans-serif';g.fillStyle=col.ink;g.textAlign='center';g.textBaseline='top';g.fillText('ön hücre A · '+tr(VA,0)+' mV',cx,y0+4);g.textBaseline='bottom';g.fillText('arka hücre B · '+tr(VB,0)+' mV',cx,y0+h-8);
+ g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='middle';g.fillText((ex?'AMPA':'GABA_A')+' açık: %'+tr(100*s,0),x0+8,cyl);}
+// akson
+let axImg=null;
+function drawAx(g,W,H){if(!AX)return;const L=AX.L,l=50,r=W-14;const X=x=>l+x/L*(r-l);const unit=L<1?'mm':'cm',us=L<1?10:1;
+ const h1=H*0.36,t1=18,b1=h1-24;const Y=v=>b1-(v+90)/150*(b1-t1);
+ axes(g,l,r,t1,b1,ticks(0,L*us,6).map(v=>[X(v/us),sig(v,3)]),[-80,-40,0,40].map(v=>[Y(v),String(v).replace('-','−')]),'x ('+unit+')','V (mV) · t = '+tr(AX.t,2)+' ms');
+ g.strokeStyle=col.ink;g.lineWidth=2;g.beginPath();for(let i=0;i<AX.N;i++){const x=X(i*AX.dx),y=Y(AX.V[i]);if(i)g.lineTo(x,y);else g.moveTo(x,y);}g.stroke();
+ // tüp
+ const ty=h1+4,thh=Math.max(18,H*0.08);g.save();g.beginPath();g.roundRect(l,ty,r-l,thh,thh/2);g.clip();const nseg=Math.min(AX.N,Math.round(r-l));for(let k=0;k<nseg;k++){const i=Math.round(k/(nseg-1)*(AX.N-1));g.fillStyle=vcol(AX.V[i]);g.fillRect(l+k*(r-l)/nseg,ty,(r-l)/nseg+1,thh);}g.restore();
+ g.strokeStyle=col.mute;g.lineWidth=1;g.beginPath();g.roundRect(l,ty,r-l,thh,thh/2);g.stroke();
+ if(AX.blk){g.fillStyle=rgbA(col.mute,0.35);g.fillRect(X(AX.blk[0]),ty-4,X(AX.blk[1])-X(AX.blk[0]),thh+8);g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='center';g.textBaseline='bottom';g.fillText('TTX',(X(AX.blk[0])+X(AX.blk[1]))/2,ty-5);}
+ for(const[i,s]of[[AX.i1,'1'],[AX.i2,'2']]){const x=X(i*AX.dx);g.fillStyle=col.acc;g.beginPath();g.moveTo(x,ty+thh+2);g.lineTo(x-6,ty+thh+12);g.lineTo(x+6,ty+thh+12);g.fill();g.font='600 11px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';g.fillText('elektrot '+s,x,ty+thh+13);}
+ for(const s of AX.stim){const x=X(s.x);g.fillStyle=col.red;g.beginPath();g.moveTo(x,ty-2);g.lineTo(x-6,ty-12);g.lineTo(x+6,ty-12);g.fill();}
+ // uzay–zaman
+ const t3=ty+thh+34,b3=H-26;if(b3-t3<40)return;const nr=AX.rows.length,tot=Math.ceil(AX.tmax/AX.rowDt)+1;
+ const cw=Math.max(1,Math.round(r-l)),chh=Math.max(1,Math.round(b3-t3));if(!axImg||axImg.width!==cw||axImg.height!==chh){axImg=document.createElement('canvas');axImg.width=cw;axImg.height=chh;axImg.drawn=0;}
+ const ig=axImg.getContext('2d');if(axImg.drawn>nr||axImg.key!==AX){ig.fillStyle=col.panel;ig.fillRect(0,0,cw,chh);axImg.drawn=0;axImg.key=AX;}
+ for(let k=axImg.drawn;k<nr;k++){const y0r=Math.floor(k/tot*chh),y1r=Math.max(y0r+1,Math.floor((k+1)/tot*chh));const row=AX.rows[k];for(let px=0;px<cw;px+=2){const i=Math.round(px/(cw-1)*(AX.N-1));ig.fillStyle=vcol(row[i]);ig.fillRect(px,y0r,2,y1r-y0r);}}axImg.drawn=nr;
+ g.drawImage(axImg,l,t3,r-l,b3-t3);g.strokeStyle=col.rule;g.strokeRect(l,t3,r-l,b3-t3);
+ const TY=t=>t3+t/(tot*AX.rowDt)*(b3-t3);g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='middle';for(const v of ticks(0,AX.tmax,3))g.fillText(sig(v,3),l-5,TY(v));
+ g.textAlign='left';g.textBaseline='top';g.fillText('zaman (ms) ↓ · her satır aksonun bir anı; eğik çizginin eğimi hızdır',l+4,b3+4);
+ if(isFinite(axVel())){g.strokeStyle=col.ink;g.setLineDash([4,3]);g.beginPath();g.moveTo(X(AX.i1*AX.dx),TY(AX.c1));g.lineTo(X(AX.i2*AX.dx),TY(AX.c2));g.stroke();g.setLineDash([]);}}
+// ---------- grafikler ----------
+function drawG(){const c=$('cG'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const l=42,r=W-10,t=18,b=H-26;const m=S.mode;let sr=[],xs,ymin=0,ymax=1,yl='',xmax=tEnd,cur=tc;
+ if(m==='ax'){if(!AX)return;xs=AX.tr.t;sr=[[AX.tr.v1,col.ink,'elektrot 1'],[AX.tr.v2,col.acc,'elektrot 2']];ymin=-90;ymax=60;yl='V (mV)';xmax=AX.tmax;cur=AX.t;}
+ else{if(!R)return;xs=R.t;if(m==='zar'){sr=[[R.m,col.na,'m'],[R.h,col.hg,'h'],[R.n,col.k,'n']];yl='kapı değişkeni (0–1)';}
+  else if(m==='vc'){sr=[[R.gNa,col.na,'g_Na'],[R.gK,col.k,'g_K']];ymax=Math.max(5,...R.gNa,...R.gK)*1.1;yl='iletkenlik (mS/cm²)';}
+  else{sr=[[R.s,S.s.type==='ampa'?col.na:col.k,'açık kesir s']];ymax=Math.max(0.1,...R.s)*1.15;yl='sinaptik kanal açık kesri';}}
+ const X=v=>l+v/xmax*(r-l),Y=v=>b-(v-ymin)/(ymax-ymin)*(b-t);axes(g,l,r,t,b,ticks(0,xmax,4).map(v=>[X(v),sig(v,3)]),ticks(ymin,ymax,4).map(v=>[Y(v),sig(v,3)]),'t (ms)',yl);
+ g.save();g.beginPath();g.rect(l,t,r-l,b-t);g.clip();for(const[ys,cc]of sr){g.strokeStyle=cc;g.lineWidth=1.8;line(g,xs,ys,X,Y);}g.restore();
+ if(m!=='ax'){g.strokeStyle=col.mute;g.beginPath();g.moveTo(X(cur),t);g.lineTo(X(cur),b);g.stroke();}
+ if(m==='ax'&&isFinite(axVel())){g.fillStyle=col.ink;g.font='600 11px Inter,sans-serif';g.textAlign='right';g.textBaseline='top';g.fillText('Δt = '+tr(AX.c2-AX.c1,3)+' ms',r-4,t+2);}
+ g.font='600 11px Inter,sans-serif';g.textBaseline='bottom';g.textAlign='left';let lx=l+4;for(const[,cc,nm]of sr){g.fillStyle=cc;g.fillText(nm,lx,b-4);lx+=g.measureText(nm).width+12;}}
+function drawF(){const c=$('cF'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const l=42,r=W-10,t=18,b=H-26;const mx=S.fiR;
+ if(!FI){g.fillStyle=col.mute;g.font='13px Inter,sans-serif';g.textAlign='center';g.fillText('hesaplanıyor…',(l+r)/2,(t+b)/2);return;}
+ const fm=nice(Math.max(50,...FI.up,...FI.dn)*1.1);const X=v=>l+v/mx*(r-l),Y=v=>b-v/fm*(b-t);axes(g,l,r,t,b,ticks(0,mx,4).map(v=>[X(v),sig(v,3)]),ticks(0,fm,4).map(v=>[Y(v),sig(v,3)]),'I (µA/cm²)','frekans (Hz)');
+ // çift kararlı bölge
+ let a=null,bb=null;FI.Is.forEach((I,i)=>{if(FI.dn[i]>0&&FI.up[i]===0){if(a===null)a=I;bb=I;}});if(a!==null){g.fillStyle=rgbA(col.acc,0.14);const st=FI.Is[1]-FI.Is[0];g.fillRect(X(a-st/2),t,X(bb+st/2)-X(a-st/2),b-t);g.fillStyle=col.acc;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('iki durum',X(bb+st/2)+3,t+2);}
+ g.lineWidth=2;g.strokeStyle=col.ink;line(g,FI.Is,FI.up,X,Y);g.setLineDash([5,4]);g.strokeStyle=col.acc;line(g,FI.Is,FI.dn,X,Y);g.setLineDash([]);
+ for(const[arr,cc]of[[FI.up,col.ink],[FI.dn,col.acc]]){g.fillStyle=cc;FI.Is.forEach((I,i)=>{g.beginPath();g.arc(X(I),Y(arr[i]),2,0,7);g.fill();});}
+ if(S.mode==='zar'&&(S.z.kind==='step'||S.z.kind==='bist')&&S.z.amp>=0&&S.z.amp<=mx){g.strokeStyle=col.red;g.lineWidth=1.4;g.beginPath();g.moveTo(X(S.z.amp),t);g.lineTo(X(S.z.amp),b);g.stroke();g.fillStyle=col.red;g.textAlign=X(S.z.amp)>(l+r)/2?'right':'left';g.textBaseline='top';g.fillText(' seçili akım ',X(S.z.amp),t+14);}
+ g.font='11px Inter,sans-serif';g.fillStyle=col.ink;g.textAlign='right';g.textBaseline='bottom';g.fillText('— dinlenmeden başlayınca',r-4,b-18);g.fillStyle=col.acc;g.fillText('- - ateşlerken azaltınca',r-4,b-4);}
+function drawS(){const c=$('cS'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const l=46,r=W-10,t=18,b=H-26;const k=S.c3;
+ $('t3').textContent=k==='sd'?'Eşik akımı ve atım süresi: kısa atımda yük, uzun atımda akım belirler (log–log)':k==='rf'?'İkinci atımın eşiği: birinciden sonra ne kadar beklemek gerekir?':'İletim hızı ve akson yarıçapı (log–log; '+tr(S.a.T,1)+' °C)';
+ if(!C3){g.fillStyle=col.mute;g.font='13px Inter,sans-serif';g.textAlign='center';g.fillText('hesaplanıyor…',(l+r)/2,(t+b)/2);return;}
+ if(k==='sd'){const D=C3.d,T=C3.th.map(v=>isFinite(v)?v:NaN);const lx=[Math.log10(0.02),Math.log10(50)],ly=[Math.log10(Math.max(0.5,Math.min(...T.filter(isFinite))*0.6)),Math.log10(Math.max(...T.filter(isFinite))*1.6)];
+  const X=v=>l+(Math.log10(v)-lx[0])/(lx[1]-lx[0])*(r-l),Y=v=>b-(Math.log10(v)-ly[0])/(ly[1]-ly[0])*(b-t);
+  axes(g,l,r,t,b,[0.02,0.1,1,10].map(v=>[X(v),sig(v,2)]),[1,10,100,1000].filter(v=>Math.log10(v)>=ly[0]&&Math.log10(v)<=ly[1]).map(v=>[Y(v),String(v)]),'atım süresi (ms)','eşik akımı (µA/cm²)');
+  const rh=T[T.length-1];g.strokeStyle=col.mute;g.setLineDash([4,4]);g.beginPath();g.moveTo(l,Y(rh));g.lineTo(r,Y(rh));g.stroke();g.setLineDash([]);g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.fillText('reobaz '+tr(rh,2),l+4,Y(rh)-2);
+  g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();let st=0;D.forEach((d,i)=>{if(!isFinite(T[i]))return;if(st++)g.lineTo(X(d),Y(T[i]));else g.moveTo(X(d),Y(T[i]));});g.stroke();g.fillStyle=col.acc;D.forEach((d,i)=>{if(isFinite(T[i])){g.beginPath();g.arc(X(d),Y(T[i]),2.5,0,7);g.fill();}});
+  if(S.mode==='zar'&&['pulse','pair'].includes(S.z.kind)&&S.z.dur>=0.02&&S.z.dur<=50&&S.z.amp>0){const x=X(S.z.dur),y=Y(Math.max(10**ly[0],Math.min(10**ly[1],S.z.amp)));g.fillStyle=col.red;g.beginPath();g.arc(x,y,5,0,7);g.fill();g.font='600 11px Inter,sans-serif';g.textAlign=x>(l+r)/2?'right':'left';g.textBaseline='bottom';g.fillText(' seçili atım ',x,y-5);}}
+ else if(k==='rf'){const G=C3.g,Rr=C3.r.map(v=>isFinite(v)?Math.min(v,30):30);const X=v=>l+v/30*(r-l),ym=Math.log10(0.5),yM=Math.log10(30),Y=v=>b-(Math.log10(v)-ym)/(yM-ym)*(b-t);
+  axes(g,l,r,t,b,ticks(0,30,5).map(v=>[X(v),sig(v,2)]),[0.5,1,2,5,10,20].map(v=>[Y(v),tr(v,v<1?1:0)]),'iki atım arası (ms)','eşik / tek atım eşiği');
+  g.strokeStyle=col.mute;g.setLineDash([4,4]);g.beginPath();g.moveTo(l,Y(1));g.lineTo(r,Y(1));g.stroke();g.setLineDash([]);
+  g.strokeStyle=col.acc;g.lineWidth=2;line(g,G,Rr,X,Y);G.forEach((x,i)=>{const inf=!isFinite(C3.r[i]);g.fillStyle=inf?col.red:col.acc;g.beginPath();g.arc(X(x),Y(Rr[i]),inf?3.5:2.5,0,7);g.fill();});
+  g.fillStyle=col.red;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('kırmızı: 30 kat akımla bile ateşleme yok',l+4,t+2);
+  if(S.mode==='zar'&&S.z.kind==='pair'&&S.z.gap<=30){g.strokeStyle=col.red;g.beginPath();g.moveTo(X(S.z.gap),t);g.lineTo(X(S.z.gap),b);g.stroke();}}
+ else{const A=C3.a,V=C3.v;if(!V.some(isFinite)){g.fillStyle=col.mute;g.font='13px Inter,sans-serif';g.textAlign='center';g.fillText('Bu sıcaklıkta sinyal hiçbir kalınlıkta yayılmıyor.',(l+r)/2,(t+b)/2);return;}const lx=[Math.log10(1.5),Math.log10(700)],ly=[Math.log10(0.1),Math.log10(60)];const X=v=>l+(Math.log10(v)-lx[0])/(lx[1]-lx[0])*(r-l),Y=v=>b-(Math.log10(v)-ly[0])/(ly[1]-ly[0])*(b-t);
+  axes(g,l,r,t,b,[2,10,100,500].map(v=>[X(v),String(v)]),[0.1,1,10].map(v=>[Y(v),tr(v,v<1?1:0)]),'yarıçap a (µm)','hız (m/s)');
+  const k0=V[6]/Math.sqrt(238);g.strokeStyle=col.mute;g.setLineDash([4,4]);g.beginPath();g.moveTo(X(1.5),Y(k0*Math.sqrt(1.5)));g.lineTo(X(700),Y(k0*Math.sqrt(700)));g.stroke();g.setLineDash([]);g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('v ∝ √a',X(3),Y(k0*Math.sqrt(3))+4);
+  g.strokeStyle=col.acc;g.lineWidth=2;line(g,A,V,X,Y);g.fillStyle=col.acc;A.forEach((a,i)=>{g.beginPath();g.arc(X(a),Y(V[i]),2.5,0,7);g.fill();});
+  if(Math.abs(S.a.T-18.5)<0.05&&Math.abs(S.a.Ri-35.4)<0.05){for(const[v,s,cc]of[[21.2,'ölçülen 21,2',col.red],[18.8,'HH hesabı 18,8',col.ink]]){g.strokeStyle=cc;g.lineWidth=2;g.beginPath();g.moveTo(X(238)-6,Y(v)-6);g.lineTo(X(238)+6,Y(v)+6);g.moveTo(X(238)-6,Y(v)+6);g.lineTo(X(238)+6,Y(v)-6);g.stroke();g.fillStyle=cc;g.textAlign='right';g.textBaseline=v>20?'bottom':'top';g.fillText(s+' ',X(238)-8,Y(v)+(v>20?-2:2));}}
+  if(S.mode==='ax'){const x=X(Math.max(1.5,Math.min(700,S.a.a)));g.strokeStyle=col.red;g.lineWidth=1.2;g.beginPath();g.moveTo(x,t);g.lineTo(x,b);g.stroke();}}}
+// ---------- okumalar ve kontroller ----------
+const fm=(v,d,u)=>isFinite(v)?tr(Math.round(v*10**d)===0?0:v,d)+(u?' '+u:''):'–';
+function readouts(){const m=S.mode;let L=[],B=[];
+ if(m==='zar'&&R){const i=idx(),n=R.spk.filter(t=>t<=tc).length;const fr=R.spk.length>=3?1000*(R.spk.length-2)/(R.spk[R.spk.length-1]-R.spk[1]):NaN;
+  B=[['Zar potansiyeli',fm(R.V[i],1,'mV')],['Ani atım (şu ana kadar)',n+' / '+R.spk.length]];
+  L=[['m · h · n',tr(R.m[i],2)+' · '+tr(R.h[i],2)+' · '+tr(R.n[i],2)],['Na⁺ · K⁺ kanalı açık',tr(100*R.m[i]**3*R.h[i],1)+' · '+tr(100*R.n[i]**4,1)+' %'],['Na⁺ akımı',fm(R.INa[i],0,'µA/cm²')],['K⁺ akımı',fm(R.IK[i],0,'µA/cm²')],
+   ['Bu süre için eşik',THR===null?(['pulse','pair'].includes(S.z.kind)?'hesaplanıyor':'–'):isFinite(THR)?tr(THR,2)+' µA/cm²':'> 2000'],['Ateşleme frekansı',isFinite(fr)?tr(fr,1)+' Hz':'–'],['En yüksek V',fm(Math.max(...R.V),1,'mV')],['Zaman t',fm(tc,1,'ms')]];}
+ else if(m==='vc'&&R){const i=idx(),tau=gateTau(S.v.Vc,S.T),inf=gatesInf(S.v.Vc);B=[['Komut voltajı',fm(S.v.Vc,0,'mV')],['En büyük Na⁺ akımı',fm(Math.min(...R.INa),0,'µA/cm²')]];
+  L=[['Na⁺ akımı (şimdi)',fm(R.INa[i],0,'µA/cm²')],['K⁺ akımı (şimdi)',fm(R.IK[i],0,'µA/cm²')],['g_Na en büyük',fm(Math.max(...R.gNa),1,'mS/cm²')],['g_K basamak sonunda',fm(R.gK[R.t.findIndex(t=>t>=S.v.d+0.9)],1,'mS/cm²')],
+   ['τ_m · τ_h · τ_n (ms)',sig(tau[0],2)+' · '+sig(tau[1],2)+' · '+sig(tau[2],2)],['m∞ · h∞ · n∞',tr(inf[0],2)+' · '+tr(inf[1],2)+' · '+tr(inf[2],2)],['E_Na · E_K','+50 · −77 mV'],['Zaman t',fm(tc,2,'ms')]];}
+ else if(m==='ax'&&AX){const v=axVel(),lam=Math.sqrt((AX.a*1e-4)/(2*AX.Ri*HH0.gL*1e-3))*10;// mm
+  let w=0;for(let i=0;i<AX.N;i++)if(AX.V[i]>0)w++;
+  B=[['İletim hızı',isFinite(v)?tr(v,2)+' m/s':(S.a.two?'iki dalga':AX.c1!==null&&AX.done?'iletim yok':'ölçülüyor')],['Zaman t',fm(AX.t,2,'ms')]];
+  L=[['Uzunluk sabiti λ (dinlenme)',tr(lam,1)+' mm'],['0 mV üstündeki bölge',w?tr(w*AX.dx*10,1)+' mm':'–'],['Akson boyu',tr(AX.L*10,0)+' mm'],['Elektrotlar arası',tr((AX.i2-AX.i1)*AX.dx*10,1)+' mm'],
+   ['Elektrot 1 · 2 geçiş',(AX.c1!==null?tr(AX.c1,3):'–')+' · '+(AX.c2!==null?tr(AX.c2,3):'–')+' ms'],['Sıcaklık katsayısı φ',tr(phiT(S.a.T),2)],['HH 1952 hesabı (18,5 °C)','18,8 m/s'],['Ölçülen (kalamar)','21,2 m/s']];}
+ else if(m==='syn'&&R){const i=idx(),SE=S.s.type==='ampa'?0:-80;const pk=Math.max(...R.VB),mn=Math.min(...R.VB.slice(Math.round(S.s.t0/(R.t[1]-R.t[0]))));
+  B=[['Arka hücre B',fm(R.VB[i],1,'mV')],['B ani atım',R.sb.filter(t=>t<=tc).length+' / '+R.sb.length]];
+  L=[['Ön hücre A',fm(R.VA[i],1,'mV')],['A ani atım',R.sa.filter(t=>t<=tc).length+' / '+R.sa.length],['Açık kesir s',tr(R.s[i],3)],['Sinaptik akım',(v=>fm(Math.abs(v)<0.005?0:v,2,'µA/cm²'))(-R.g[i]*(R.VB[i]-SE))],
+   [S.s.type==='ampa'?'En yüksek V_B':'En düşük V_B',S.s.type==='ampa'?fm(pk,1,'mV'):fm(mn,1,'mV')],['Sinaps tersinme',SE+' mV'],['Sönüm zamanı 1/β',tr(1/SYN[S.s.type].be,2)+' ms'],['Zaman t',fm(tc,1,'ms')]];}
+ $('lb1').textContent=B[0]?.[0]||'–';$('b1').textContent=B[0]?.[1]||'–';$('lb2').textContent=B[1]?.[0]||'–';$('b2').textContent=B[1]?.[1]||'–';
+ $('rg').innerHTML=L.map(q=>`<div><span>${q[0]}</span><strong>${q[1]}</strong></div>`).join('');status();}
+function status(){const m=S.mode;let s='';
+ if(m==='zar'&&R){const z=S.z,n=R.spk.length;if(S.na===0)s='Sodyum kanalları kapalı (TTX): zar akımla yükselip kendiliğinden geri döner; aksiyon potansiyeli yok.';
+  else if(z.kind==='pulse')s=n?`Atım eşiği aştı: zar ${tr(Math.max(...R.V),0)} mV'a fırladı ve ${tr(R.t[R.V.findIndex((v,i)=>i>R.V.indexOf(Math.max(...R.V))&&v<-60)]-5||0,1)} ms içinde geri döndü. Akımı biraz azaltsan da sinyalin boyu aynı kalır: ya hep ya hiç.`:`Atım eşiğin altında kaldı: zar ${tr(Math.max(...R.V)+65,1)} mV yükseldi ve geri döndü.${THR&&isFinite(THR)?' Bu süre için eşik '+tr(THR,2)+' µA/cm².':''}`;
+  else if(z.kind==='pair')s=n>=2?`İki sinyal de doğdu: ${tr(z.gap,0)} ms ara yeterli.`:n===1?`İkinci atım ${tr(z.gap,0)} ms sonra geldi ve sinyal doğuramadı: Na kapıları (h) hâlâ kapalı, K kapıları (n) açık. Bu refrakter dönemdir.`:'Hiçbir atım sinyal doğurmadı.';
+  else if(z.kind==='step'&&z.amp<0)s=n?`Ters akım zarı ${tr(Math.min(...R.V),0)} mV'a indirdi; akım kesilince zar sinyal üretti (anot kırılması). Hiperpolarizasyon h kapılarını açtı, n kapılarını kapattı.`:'Ters akım zarı aşağı itti; kesilince sinyal doğmadı.';
+  else if(z.kind==='step'||z.kind==='bist'){const fr=R.spk.length>=3?1000*(R.spk.length-2)/(R.spk[R.spk.length-1]-R.spk[1]):0;s=z.kind==='bist'?(n?`Rampa yavaş yükseldiği için zar ${tr(z.amp,1)} µA/cm²'de sessiz kaldı; ${z.kt} ms'deki kısa itme ateşlemeyi başlattı ve sürüyor (${tr(fr,1)} Hz). Aynı akımda iki kararlı durum var.`:'Zar sessiz kaldı: bu akımda itme ateşlemeyi başlatamadı.'):n>3?`Sabit akım sürekli ateşleme üretti: ${tr(fr,1)} Hz.`:n?`Yalnızca ${n} sinyal doğdu, sonra zar ${tr(R.V[Math.round((5+z.dur*0.9)/(R.t[1]-R.t[0]))],0)} mV'da kaldı.${z.amp>100?' Bu depolarizasyon bloğu: Na kapıları kapalı kalıyor.':''}`:'Bu akım sinyal üretmeye yetmedi.';}
+  else s=n?`Rampa ${n} sinyal üretti.`:'Rampa çok yavaş yükseldi: zar uyum sağladı ve sinyal doğmadı.';}
+ else if(m==='vc'&&R){const pk=Math.min(...R.INa);s=S.v.Vc>=49?`Komut voltajı E_Na'ya eşit: sodyum kanalları açılsa da akım yok (en büyük ${tr(pk,0)} µA/cm²). HH bu deneyle E_Na'yı ölçtü.`:S.na===0?'TTX sodyum akımını kaldırdı: geriye gecikmeli, kalıcı potasyum akımı kaldı (dışarı, artı).':S.k===0?'TEA potasyum akımını kaldırdı: geriye hızlı açılıp kendiliğinden kapanan sodyum akımı kaldı (içeri, eksi).':`Basamağın ilk milisaniyesinde içeri doğru sodyum akımı (en büyük ${tr(pk,0)} µA/cm²), ardından dışarı doğru potasyum akımı. Sodyum akımı voltaj sabit kalsa da kapanır: inaktivasyon.`;}
+ else if(m==='ax'&&AX){const v=axVel();s=S.a.two?'İki uçtan başlayan sinyaller ortada karşılaşır ve birbirini yok eder: arkalarındaki zar refrakter olduğu için hiçbiri geçemez.':AX.blk&&AX.done&&AX.c2===null?'Sinyal TTX bölgesine gelince durdu: orada sodyum kanalı yok, karşı taraf eşiğe ulaşamadı.':isFinite(v)?`Sinyal ${tr(v,2)} m/s hızla ilerliyor.${Math.abs(S.a.a-238)<0.5&&Math.abs(S.a.T-18.5)<0.05?' Hodgkin ve Huxley aynı koşulda 18,8 m/s hesapladı, 21,2 m/s ölçtü.':''}`:AX.done?'Sinyal aksonda ilerleyemedi.'+(S.a.T>27?' Bu sıcaklıkta kapılar çok hızlı: K kanalları Na akımı büyümeden açılıyor.':''):'Sol uçta akım verildi; sinyal ilerliyor…';}
+ else if(m==='syn'&&R){const ex=S.s.type==='ampa',nb=R.sb.length;s=S.s.IB>0?(R.sb.filter(t=>t>S.s.t0+10).length===0?`B sabit akımla ateşliyordu; ${S.s.t0} ms'deki tek ketleyici sinyal onu dinlenmeye itti ve ateşleme durdu. Akım hâlâ aynı: B iki kararlı durumdan ötekine geçti.`:`B ateşlemeye devam ediyor: sinyal ateşleme çevriminin yanlış anına denk geldi.`):ex?(nb?`EPSP eşiği aştı: B, A'nın ${R.sa.length} sinyaline ${nb} sinyalle yanıt verdi.`:`EPSP eşiğin altında kaldı: B yalnızca ${tr(Math.max(...R.VB)+65,1)} mV depolarize oldu.`):`IPSP: GABA kanalları zarı −80 mV'a doğru çekti; B ${tr(Math.min(...R.VB),1)} mV'a indi.`;}
+ $('status').textContent=s;}
+const SPEC={zar:[['amp','Genlik (µA/cm²)',-30,200,0.1,v=>tr(v,1)],['dur','Süre (ms)',-1.3,2.3,0.01,v=>sig(v,2),1],['gap','Atımlar arası (ms)',1,40,0.5,v=>tr(v,1),0,'pair'],['T','Sıcaklık (°C)',0,35,0.1,v=>tr(v,1)],['na','Na kanalları (%)',0,100,1,v=>tr(v,0)],['k','K kanalları (%)',0,100,1,v=>tr(v,0)],['sp','Oynatma (ms / s)',-0.5,2.3,0.01,v=>sig(v,2),1]],
+ vc:[['Vc','Komut voltajı (mV)',-110,80,1,v=>tr(v,0)],['Vh','Tutma voltajı (mV)',-110,-40,1,v=>tr(v,0)],['d','Basamak süresi (ms)',1,40,0.5,v=>tr(v,1)],['T','Sıcaklık (°C)',0,35,0.1,v=>tr(v,1)],['na','Na kanalları (%)',0,100,1,v=>tr(v,0)],['k','K kanalları (%)',0,100,1,v=>tr(v,0)],['sp','Oynatma (ms / s)',-0.5,2.3,0.01,v=>sig(v,2),1]],
+ ax:[['a','Akson yarıçapı (µm)',0,2.7,0.01,v=>sig(v,3),1],['Ri','Eksenel özdirenç (Ω·cm)',10,200,0.1,v=>tr(v,1)],['aT','Sıcaklık (°C)',0,35,0.1,v=>tr(v,1)],['sp','Oynatma (ms / s)',-1,1,0.01,v=>sig(v,2),1]],
+ syn:[['g','Sinaps gücü g (mS/cm²)',0,0.5,0.005,v=>tr(v,3)],['n','Ön hücre sinyal sayısı',1,10,1,v=>tr(v,0)],['f','Sinyal frekansı (Hz)',5,150,1,v=>tr(v,0)],['t0','İlk sinyal zamanı (ms)',5,150,0.5,v=>tr(v,1)],['IB','B\'ye sabit akım (µA/cm²)',0,15,0.1,v=>tr(v,1)],['T','Sıcaklık (°C)',0,25,0.1,v=>tr(v,1)],['sp','Oynatma (ms / s)',-0.5,2.3,0.01,v=>sig(v,2),1]]};
+function getv(k){const m=S.mode;if(k==='T'||k==='na'||k==='k')return S[k];if(k==='sp')return S.sp[m];if(k==='aT')return S.a.T;return m==='zar'?S.z[k]:m==='vc'?S.v[k]:m==='ax'?S.a[k]:S.s[k];}
+function setv(k,v){const m=S.mode;if(k==='T'||k==='na'||k==='k')S[k]=v;else if(k==='sp')S.sp[m]=v;else if(k==='aT')S.a.T=v;else (m==='zar'?S.z:m==='vc'?S.v:m==='ax'?S.a:S.s)[k]=v;}
+function buildPars(){const sp=SPEC[S.mode];$('pars').innerHTML=sp.map(q=>`<label ${q[7]&&S.z.kind!==q[7]?'hidden':''}>${q[1]}<output id="o_${q[0]}"></output><input type="range" id="s_${q[0]}" min="${q[2]}" max="${q[3]}" step="${q[4]}"></label>`).join('');
+ for(const q of sp){const el=$('s_'+q[0]);const v=getv(q[0]);el.value=q[6]?Math.log10(v):v;$('o_'+q[0]).textContent=q[5](v);
+  el.oninput=()=>{let v=+el.value;if(q[6])v=+(10**v).toPrecision(3);setv(q[0],v);$('o_'+q[0]).textContent=q[5](v);if(q[0]==='sp')return;S.pre='';if(S.mode!=='ax'||q[0]!=='Ri'&&q[0]!=='a'&&q[0]!=='aT')rerun();else rerunLater();};
+  if(S.mode==='ax'&&q[0]!=='sp')el.onchange=()=>rerun();}}
+let rt=null;function rerunLater(){clearTimeout(rt);rt=setTimeout(rerun,180);}
+function rerun(){compute();S.run=!red.matches;ui();thrCalc();refreshCharts();full();}
+function ui(){for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.k===S.mode);
+ $('kindRow').hidden=S.mode!=='zar';for(const b of $('kind').children)b.setAttribute('aria-pressed',b.dataset.k===S.z.kind);
+ const pr=PRE[S.mode];$('pre').innerHTML=Object.keys(pr).map(k=>`<button data-k="${k}" aria-pressed="${k===S.pre}">${pr[k].n}</button>`).join('');
+ for(const b of $('fiR').children)b.setAttribute('aria-pressed',+b.dataset.k===S.fiR);for(const b of $('c3k').children)b.setAttribute('aria-pressed',b.dataset.k===S.c3);
+ $('play').textContent=S.run&&tc<tEnd?'Duraklat':'Oynat';
+ $('t1').textContent=S.mode==='zar'?'Kapılar: m (Na açılır), h (Na kapanır), n (K açılır)':S.mode==='vc'?'İletkenlikler: g_Na = 120 m³h, g_K = 36 n⁴':S.mode==='ax'?'İki elektrotta voltaj: aradaki gecikme hızı verir':'Arka hücrede sinaptik kanalların açık kesri';
+ $('hint').textContent=S.mode==='zar'?'Bir uyarı türü ve hazır bir senaryo seç; kaydırıcılarla akımı, süreyi ve sıcaklığı değiştir. Sağdaki çizimde kanalların kapıları ve iyonlar o anı gösterir.':S.mode==='vc'?'Zar voltajı bir basamakla sabitlenir ve akan akım ölçülür: Hodgkin ve Huxley\'nin 1949–52 deneyi.':S.mode==='ax'?'Sol uçtaki elektrot (kırmızı) kısa bir akım verir. Üstte voltajın akson boyunca dağılımı, ortada akson, altta zaman içinde akson: eğik çizgi sinyalin yoludur.':'A hücresine akım atımları verilir; A\'nın sinyalleri sinapstan B\'ye geçer.';
+ $('leg').innerHTML=S.mode==='ax'?`<span><i style="background:${col.cold}"></i>dinlenme (−65 mV)</span><span><i style="background:${col.hot}"></i>sinyal (+40 mV)</span>`:S.mode==='syn'?`<span><i style="background:${col.na}"></i>AMPA: uyarıcı</span><span><i style="background:${col.k}"></i>GABA_A: ketleyici</span>`:`<span><i style="background:${col.na}"></i>Na⁺</span><span><i style="background:${col.k}"></i>K⁺</span><span><i style="background:${col.hg}"></i>h kapısı (Na inaktivasyonu)</span>`;}
+function full(){drawMain();drawG();readouts();}
+function loadPreset(k){const q=PRE[S.mode][k];S.pre=k;S.na=q.na??100;S.k=q.k??100;
+ if(S.mode==='zar'){S.T=q.T??6.3;S.z={...S.z,gap:8,...q.z};}else if(S.mode==='vc'){S.T=6.3;S.v={...q.v};}else if(S.mode==='ax'){S.a={...q.a};}else{S.T=6.3;S.s={...q.s};}
+ buildPars();rerun();}
+function setMode(m){S.mode=m;loadPreset(Object.keys(PRE[m])[0]);}
+// ---------- etkileşim ----------
+$('mode').innerHTML=Object.keys(MODES).map(k=>`<button data-k="${k}">${MODES[k]}</button>`).join('');
+$('kind').innerHTML=Object.keys(KIND).map(k=>`<button data-k="${k}">${KIND[k]}</button>`).join('');
+$('mode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.k);};
+$('kind').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;S.pre='';S.z.kind=k;if(k==='step'&&S.z.dur<20){S.z.dur=100;S.z.amp=10;}if(k==='ramp'){S.z.dur=100;S.z.amp=20;}if(k==='bist'){S.z.dur=160;S.z.amp=8;S.z.kt=80;}if((k==='pulse'||k==='pair')&&S.z.dur>5){S.z.dur=1;S.z.amp=10;}buildPars();rerun();};
+$('pre').onclick=e=>{const b=e.target.closest('button');if(b)loadPreset(b.dataset.k);};
+$('fiR').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.fiR=+b.dataset.k;ui();refreshCharts();};
+$('c3k').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.c3=b.dataset.k;ui();refreshCharts();};
+$('play').onclick=()=>{if(tc>=tEnd-1e-9&&(S.mode!=='ax'||AX.done)){if(S.mode==='ax')startAx();else tc=0;S.run=true;}else S.run=!S.run;ui();};
+$('again').onclick=()=>{if(S.mode==='ax')startAx();else tc=0;PART=[];S.run=true;ui();full();};
+// imleç: ana grafikte sürükle
+function seek(e){if(S.mode==='ax'||!R)return;const r=$('cv').getBoundingClientRect();const wide=r.width>=600;const tw=wide?r.width*0.64:r.width;if(!wide&&e.clientY-r.top>r.height*0.52)return;const x=e.clientX-r.left;if(x>tw)return;
+ tc=Math.max(0,Math.min(tEnd,(x-46)/(tw-56)*tEnd));S.run=false;ui();full();}
+let drag=false;$('cv').addEventListener('pointerdown',e=>{if(S.mode==='ax')return;drag=true;seek(e);});addEventListener('pointerup',()=>drag=false);$('cv').addEventListener('pointermove',e=>{if(drag)seek(e);});
+$('cv').addEventListener('keydown',e=>{if(S.mode==='ax'||!R)return;const st=tEnd/100;if(e.key==='ArrowRight'){tc=Math.min(tEnd,tc+st);}else if(e.key==='ArrowLeft'){tc=Math.max(0,tc-st);}else if(e.key===' '){e.preventDefault();$('play').click();return;}else return;e.preventDefault();S.run=false;ui();full();});
+// ---------- dışa aktarma ----------
+function csv(){const m=S.mode;if(m==='ax'){let s=`# Bilim Lab 30 · akson; a = ${S.a.a} µm, Ri = ${S.a.Ri} Ω·cm, T = ${S.a.T} °C; hız ${tr(axVel(),3)} m/s\nt_ms,V1_mV,V2_mV\n`;AX.tr.t.forEach((t,i)=>{if(i%5===0)s+=t.toFixed(3)+','+AX.tr.v1[i].toFixed(3)+','+AX.tr.v2[i].toFixed(3)+'\n';});return s;}
+ if(!R)return'';if(m==='syn'){let s=`# Bilim Lab 30 · sinaps ${S.s.type}, g = ${S.s.g}\nt_ms,VA_mV,VB_mV,s\n`;R.t.forEach((t,i)=>{s+=t.toFixed(3)+','+R.VA[i].toFixed(3)+','+R.VB[i].toFixed(3)+','+R.s[i].toFixed(5)+'\n';});return s;}
+ let s=`# Bilim Lab 30 · ${MODES[m]}; T = ${S.T} °C, Na %${S.na}, K %${S.k}\nt_ms,V_mV,m,h,n,INa,IK,IL\n`;R.t.forEach((t,i)=>{s+=t.toFixed(3)+','+R.V[i].toFixed(3)+','+R.m[i].toFixed(5)+','+R.h[i].toFixed(5)+','+R.n[i].toFixed(5)+','+R.INa[i].toFixed(3)+','+R.IK[i].toFixed(3)+','+R.IL[i].toFixed(3)+'\n';});return s;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>save('sinir-hucresi.csv',csv(),$('csvBtn'));$('pngBtn').onclick=()=>$('cv').toBlob(b=>b&&save('sinir-hucresi.png',b,$('pngBtn')),'image/png');
+// ---------- doğrulama ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';};
+// ---------- döngü ----------
+let vis=true,last=0,fr=0;new IntersectionObserver(es=>{for(const e of es)vis=e.isIntersecting;}).observe($('main'));
+function loop(ts){const dt=Math.min(0.05,last?(ts-last)/1000:0);last=ts;
+ if(vis&&dt>0){let ch=false;if(S.run){if(S.mode==='ax'){if(!AX.done){axAdvance(dt*S.sp.ax);ch=true;}else{S.run=false;ui();readouts();}}else if(tc<tEnd){tc=Math.min(tEnd,tc+dt*S.sp[S.mode]);ch=true;if(tc>=tEnd){S.run=false;ui();}}}
+  if(!red.matches&&S.mode!=='ax'&&S.mode!=='syn'){moveParticles(dt);ch=true;}
+  if(ch){drawMain();fr++;readouts();if(fr%3===0)drawG();}}
+ requestAnimationFrame(loop);}
+function redrawAll(){colors();axImg=null;ui();full();drawF();drawS();}
+const ro=new ResizeObserver(()=>{drawMain();drawG();drawF();drawS();});for(const id of['main','fG','fF','fS'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){colors();const s0=d&&d.S;if(s0&&MODES[s0.mode]){Object.assign(S,s0);S.run=!red.matches;buildPars();rerun();}else setMode('zar');requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S:{mode:S.mode,pre:S.pre,z:S.z,T:S.T,na:S.na,k:S.k,v:S.v,a:S.a,s:S.s,sp:S.sp,c3:S.c3,fiR:S.fiR}}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
