@@ -63,6 +63,7 @@ category: "App"
 | 28 | Mathematics | [Differential equations and phase space](/en/posts/bilim-lab-28-faz-uzayi/) |
 | 29 | Climate | [Ice ages](/en/posts/bilim-lab-29-buzul-caglari/) |
 | 30 | Biology | [The neuron](/en/posts/bilim-lab-30-sinir-hucresi/) |
+| 31 | Physics | [Friedmann universe simulator](/en/posts/bilim-lab-31-friedmann-evren/) |
 
 ### Before Bilim Lab
 

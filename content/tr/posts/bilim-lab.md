@@ -63,6 +63,7 @@ category: "Uygulama"
 | 28 | Matematik | [Diferansiyel denklemler ve faz uzayı](/posts/bilim-lab-28-faz-uzayi/) |
 | 29 | İklim | [Buzul çağları](/posts/bilim-lab-29-buzul-caglari/) |
 | 30 | Biyoloji | [Sinir hücresi](/posts/bilim-lab-30-sinir-hucresi/) |
+| 31 | Fizik | [Friedmann evren simülatörü](/posts/bilim-lab-31-friedmann-evren/) |
 
 ### Bilim Lab'den önce
 

@@ -29,7 +29,7 @@ const T=[
 [28, "Matematik", "Diferansiyel denklemler ve faz uzayı", "https://claude.ai/artifact/7mBwQqUPBZk8LRcXwz3H8Q"],
 [29, "İklim", "Buzul çağları", "https://claude.ai/artifact/2pH9vmatMYj1iddmczQdum"],
 [30, "Biyoloji", "Sinir hücresi", "https://claude.ai/artifact/V8duiRkEre35tZFDLMhN7M"],
-[31, "Fizik", "Friedmann evren simülatörü", null],
+[31, "Fizik", "Friedmann evren simülatörü", "https://claude.ai/artifact/XY5GxQJ7F5oBoWasFAM1y7"],
 [32, "Coğrafya", "Harita projeksiyonları", null],
 [33, "Kimya", "Etkileşimli periyodik tablo", null],
 [34, "Matematik", "Hücresel otomatlar", null],
