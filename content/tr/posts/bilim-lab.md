@@ -59,6 +59,7 @@ category: "Uygulama"
 | 24 | Biyoloji | [DNA'dan proteine](/posts/bilim-lab-24-dnadan-proteine/) |
 | 25 | Fizik | [Yıldız evrimi ve HR diyagramı](/posts/bilim-lab-25-yildiz-evrimi/) |
 | 26 | Oşinografi | [Okyanus akıntıları ve gelgitler](/posts/bilim-lab-26-okyanus-akintilari/) |
+| 27 | Kimya | [Elektrokimya](/posts/bilim-lab-27-elektrokimya/) |
 
 ### Bilim Lab'den önce
 

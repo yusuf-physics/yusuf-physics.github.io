@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>if(!window.claude)window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.csv')?'text/csv':'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}}:null};</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 27 · Kimya · Elektrokimya</title>
+<meta name="claude:search" content="Etkileşimli elektrokimya simülasyonu: iki yarı hücreden galvanik pil kur (Daniell, derişim hücresi, yakıt hücresi), standart indirgeme potansiyelleri tablosu, Nernst denklemi, sıcaklık, iç direnç ve yük direnciyle hücreyi boşalt; gerilim–zaman ve gerilim–yük grafikleri, elektrot kütleleri ve Faraday yasası. Elektroliz: suyun ayrışması (H₂:O₂ = 2:1), bakır kaplama, tuzlu sudan klor ve sodyum hidroksit; ayrışma gerilimi, aşırı gerilim (Tafel), akım verimi. Piller: alkalin, kurşun–asit, NiMH, Li-iyon, LiFePO₄ deşarj eğrileri ve Wh/kg. Korozyon, Evans diyagramı ve kurban anot.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a quiet chemistry bench
+   IDEA a metal that gives up electrons more easily pushes them through a wire to one that takes them; the voltage is a measure of that eagerness, it fades as the solutions change, and an outside source can push the reaction backwards
+   PICTURE two beakers joined by a salt bridge and a wire with a meter, electrons running in the wire and ions drifting in the bridge; an electrolysis cell with gas tubes and a plating bath; a battery cutaway beside its discharge curve
+   COLOUR Bilim Lab chemistry green for header and marks; anode in warm red, cathode in blue; metals and solutions in their own colours
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: bench two thirds with readouts and controls in a ruled side column; phone: title, bench, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#0e7c66,#0a5a4a);--acc:light-dark(#0e7c66,#4fd1b0);--red:light-dark(#c1121f,#ff6b6b);
+--lA:light-dark(#c8423b,#ff7b6e);--lB:light-dark(#b07a00,#f2c14e);--lC:light-dark(#2f6fb8,#7cb8f2);--lD:light-dark(#7a3fa0,#c79bf0);--lE:light-dark(#3d7d2a,#8fd46f);--lF:light-dark(#9a5a14,#e8a65a);--lG:light-dark(#2a7f86,#6fd0d8);
+--glass:light-dark(#8a96a3,#6d7884);--water:light-dark(rgba(120,170,220,.16),rgba(90,140,200,.16));
+--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:68ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,Georgia,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:12px}
+.fig{position:relative;min-height:200px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:clamp(440px,64vh,600px);border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 14px/1.3 Inter,system-ui,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+select{padding:0 8px;width:100%;font-size:14px}
+button:hover,select:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+button:disabled{opacity:.6;cursor:default}
+.tabs{display:flex;flex-wrap:wrap;gap:0;border-bottom:1px solid var(--rule)}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;font-weight:600;padding:0 14px;color:var(--mute)}
+.tabs button[aria-selected=true]{border-bottom-color:var(--acc);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.sub{font:500 14px/1.3 Inter,system-ui,sans-serif;color:var(--mute);margin:0 0 6px}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,system-ui,sans-serif}
+.read div{display:grid;gap:2px}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big strong{font-size:32px;letter-spacing:-.02em}
+#status{font:14px/1.45 Inter,system-ui,sans-serif;color:var(--mute);margin:0;min-height:4.4em}
+#warn{font:600 14px/1.45 Inter,system-ui,sans-serif;color:var(--red);margin:0}
+.ctl{display:grid;gap:12px;font-family:Inter,system-ui,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair label{grid-template-columns:1fr}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:6px 16px;flex-wrap:wrap;font:14px Inter,system-ui,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:260px;border-top:1px solid var(--rule)}
+.charts .sub{min-height:2.6em}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.real{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+.real .fig{border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#fL{height:560px}#fEv{height:400px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,system-ui,sans-serif}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:middle}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td button{min-height:34px;padding:0 10px;font-size:13px}
+tr.selL td:first-child{box-shadow:inset 4px 0 0 var(--lA)}tr.selR td:first-child{box-shadow:inset 4px 0 0 var(--lC)}
+#vtab td.n{white-space:normal}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,system-ui,sans-serif}
+.links .soon{border-color:var(--rule)}
+.note{font:14px/1.5 Inter,system-ui,sans-serif;color:var(--mute)}
+footer{font:14px Inter,system-ui,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.real,.cols{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#main{height:560px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:24px}table{font-size:13px}th,td{padding:6px 4px}#fL{height:600px}#fEv{height:340px}.tabs button{padding:0 9px;font-size:14px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="/bilim-lab/">Bilim Lab</a> · 27 · Kimya</p>
+<h1>Bilim Lab 27 · Kimya · Elektrokimya</h1>
+<p class="lead">Çinko elektronlarını bakırdan daha kolay verir. İkisini ayrı çözeltilere koyup bir telle bağlarsan elektronlar telden akar: bu bir pildir. Gerilim, iki metalin elektron verme isteğindeki farkı ölçer; çözeltiler değiştikçe azalır. Dışarıdan daha büyük bir gerilim uygularsan tepkimeyi geriye de sürebilirsin: suyu hidrojen ve oksijene ayırır, bir anahtarı bakırla kaplarsın. Bu sayfada pil kurabilir, boşaltabilir, elektroliz yapabilir ve gerçek pilleri karşılaştırabilirsin.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="tabs" id="tabs" role="tablist" aria-label="Deney türü">
+   <button role="tab" data-m="g" aria-selected="true">Galvanik hücre</button>
+   <button role="tab" data-m="e" aria-selected="false">Elektroliz</button>
+   <button role="tab" data-m="b" aria-selected="false">Piller</button>
+  </div>
+  <div class="fig" id="main">
+   <canvas id="cv" aria-label="Deney düzeneği: galvanik hücre, elektroliz hücresi ya da pil kesiti"></canvas>
+  </div>
+  <div class="bar">
+   <button class="pri" id="play">Duraklat</button>
+   <button id="reset">Baştan</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntüyü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <p class="sub" style="margin:4px 0 0">Hazır senaryolar</p>
+  <div class="chips" id="pre" role="group" aria-label="Hazır senaryolar"></div>
+  <div class="leg" id="leg"></div>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span id="bl1">Hücre gerilimi E</span><strong id="v1">–</strong></div>
+   <div><span id="bl2">Akım I</span><strong id="v2">–</strong></div>
+  </div>
+  <p id="status">–</p>
+  <p id="warn" hidden></p>
+  <div class="read" id="rd"></div>
+  <div class="ctl" id="ctlG">
+   <div class="pair">
+    <label>Sol yarı hücre<select id="selL" aria-label="Sol yarı hücre"></select></label>
+    <label>Sağ yarı hücre<select id="selR" aria-label="Sağ yarı hücre"></select></label>
+   </div>
+   <label><span id="lcL">Sol çözelti</span><output id="ocL"></output><input type="range" id="scL" min="-4" max="0.3" step="0.01"></label>
+   <label><span id="lcR">Sağ çözelti</span><output id="ocR"></output><input type="range" id="scR" min="-4" max="0.3" step="0.01"></label>
+   <label>Sıcaklık<output id="oT"></output><input type="range" id="sT" min="0" max="80" step="1"></label>
+   <label>Dış (yük) direnci<output id="oRl"></output><input type="range" id="sRl" min="-1" max="4" step="0.01"></label>
+   <label>İç direnç (tuz köprüsü, çözelti)<output id="oRi"></output><input type="range" id="sRi" min="0" max="2.7" step="0.01"></label>
+   <div class="tg"><label><input type="checkbox" id="open"> Devre açık (yalnız voltmetre)</label></div>
+  </div>
+  <div class="ctl" id="ctlE" hidden>
+   <label>Akım (sabit akım kaynağı)<output id="oI"></output><input type="range" id="sI" min="0" max="8" step="0.01"></label>
+   <label>Sıcaklık<output id="oTe"></output><input type="range" id="sTe" min="0" max="80" step="1"></label>
+   <label id="wCat">Katot metali (H₂ çıkan yüzey)<select id="selCat"></select></label>
+   <label id="wCu">CuSO₄ derişimi<output id="oCu"></output><input type="range" id="sCu" min="0.05" max="1.2" step="0.01"></label>
+   <label id="wNa">NaCl derişimi<output id="oNa"></output><input type="range" id="sNa" min="0.5" max="5.4" step="0.05"></label>
+  </div>
+  <div class="ctl" id="ctlB" hidden>
+   <label>Deşarj akımı (C-oranı)<output id="oC"></output><input type="range" id="sC" min="-1.3" max="0.7" step="0.01"></label>
+   <p class="note" style="margin:0">1C, pilin anma kapasitesini 1 saatte boşaltan akımdır. Hızlı deşarjda iç direnç gerilimi düşürür, bazı kimyalarda kullanılabilir kapasite de azalır.</p>
+  </div>
+  <div class="ctl">
+   <label>Zaman hızı<output id="oS"></output><input type="range" id="sS" min="0" max="5" step="0.01"></label>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub" id="tA">–</p><div class="fig" id="fA"><canvas id="cA"></canvas></div></div>
+ <div><p class="sub" id="tB">–</p><div class="fig" id="fB"><canvas id="cB"></canvas></div></div>
+ <div><p class="sub" id="tC">–</p><div class="fig" id="fC"><canvas id="cC"></canvas></div></div>
+</div></section>
+
+<section class="band alt" id="seri"><div class="wrap">
+ <h2>Standart indirgeme potansiyelleri</h2>
+ <p>Her yarı hücrenin potansiyeli, standart hidrojen elektroduna (SHE, 0 V) göre ölçülür. Merdivende üstteki yarı hücre elektron almaya, alttaki vermeye daha isteklidir. Bir pilde üstteki katot, alttaki anot olur ve standart gerilim aradaki farktır. Merdivende ya da tabloda bir yarı hücreye tıklayıp sol ya da sağ kaba koyabilirsin.</p>
+ <div class="real">
+  <div>
+   <div class="chips" id="ladSide" role="group" aria-label="Tıklanan yarı hücre nereye konsun" style="margin-bottom:10px"><button data-s="L" aria-pressed="true">Tıklayınca: sol kap</button><button data-s="R" aria-pressed="false">Tıklayınca: sağ kap</button></div>
+   <div class="fig" id="fL"><canvas id="cL" aria-label="Standart indirgeme potansiyelleri merdiveni; seçilen iki yarı hücre ve aralarındaki gerilim"></canvas></div>
+  </div>
+  <div class="scroll"><table><thead><tr><th>Yarı tepkime</th><th style="text-align:right">E° (V)</th><th>Seç</th></tr></thead><tbody id="tbl"></tbody></table>
+   <p class="note" style="margin-top:10px">25 °C, 1 atm, iyonlar 1 M. Değerler: P. Vanýsek, “Electrochemical Series”, <i>CRC Handbook of Chemistry and Physics</i>. Kırmızı işaretli metaller suyla tepkimeye girer ya da oksit tabakasıyla kaplanır; sulu çözeltide bu yarı hücreler gerçekte kurulamaz.</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="korozyon"><div class="wrap">
+ <h2>Korozyon ve kurban anot</h2>
+ <p>Deniz suyundaki çelik kendi kendine küçük bir pildir: demir anot olarak çözünür, aynı yüzeyde oksijen indirgenir. İki tepkimenin akımları, Evans diyagramında kesiştikleri potansiyelde eşitlenir; bu noktadaki akım korozyon hızıdır. Çeliğe bir çinko blok bağlarsan çinko anot olur, potansiyeli aşağı çeker ve çeliğin çözünmesi neredeyse durur. Gemi gövdelerindeki çinko ya da alüminyum bloklar bu yüzden takılır. Bakır bağlarsan tersi olur: katot alanı büyür, çelik daha hızlı paslanır.</p>
+ <div class="real">
+  <div class="fig" id="fEv"><canvas id="cEv" aria-label="Evans diyagramı: potansiyele karşı akım yoğunluğu, demirin çözünmesi, oksijenin indirgenmesi ve bağlanan metal"></canvas></div>
+  <div class="ctl">
+   <div class="chips" id="cpl" role="group" aria-label="Çeliğe bağlanan metal"></div>
+   <label>Bağlanan metalin alanı / çelik alanı<output id="oAr"></output><input type="range" id="sAr" min="-3" max="1" step="0.01"></label>
+   <label>Oksijen sınır akımı (akıntı, havalanma)<output id="oiL"></output><input type="range" id="siL" min="2" max="60" step="1"></label>
+   <label>Korunan çelik yüzeyi (gövde)<output id="oHa"></output><input type="range" id="sHa" min="10" max="2000" step="10"></label>
+   <label>Takılan çinko anot kütlesi<output id="oHm"></output><input type="range" id="sHm" min="50" max="6000" step="10"></label>
+   <div class="read">
+    <div><span>Karışık potansiyel (Ag/AgCl)</span><strong id="k1">–</strong></div>
+    <div><span>Çeliğin korozyon hızı</span><strong id="k2">–</strong></div>
+    <div><span>Koruma akımı (gövde)</span><strong id="k3">–</strong></div>
+    <div><span>Anot ömrü</span><strong id="k4">–</strong></div>
+   </div>
+   <p class="note" id="kS" style="margin:0">–</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band alt" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: elektron alışverişi</h2>
+  <h3>Yükseltgenme ve indirgenme</h3>
+  <p>Elektron veren tür yükseltgenir, alan tür indirgenir; ikisi hep birlikte olur. Galvanik hücrede bu iki yarı tepkime ayrı kaplara bölünür, böylece elektron alışverişi bir telden geçmek zorunda kalır. Yükseltgenmenin olduğu elektrot <b>anot</b>, indirgenmenin olduğu elektrot <b>katot</b>tur. Pilde anot eksi kutuptur: elektronlar oradan çıkar. Çözeltiler arasındaki tuz köprüsü yük dengesini korur: anyonlar anoda, katyonlar katoda doğru göç eder.</p>
+  <div class="eq">Anot: Zn → Zn²⁺ + 2e⁻    Katot: Cu²⁺ + 2e⁻ → Cu</div>
+  <h3>Standart potansiyel, serbest enerji ve denge</h3>
+  <p>Her yarı hücreye, standart hidrojen elektroduna (2H⁺ + 2e⁻ ⇌ H₂, tanım gereği 0 V) göre bir standart indirgeme potansiyeli verilir. Hücrenin standart gerilimi E°<sub>hücre</sub> = E°<sub>katot</sub> − E°<sub>anot</sub> olur. Gerilim, tepkimenin elektron başına yapabileceği en büyük elektrik işidir; Gibbs serbest enerjisiyle doğrudan bağlıdır:</p>
+  <div class="eq">ΔG° = −nFE°,   ln K = nFE° / RT,   F = 96 485,332 C/mol</div>
+  <p>Daniell hücresinde E° = 1,10 V ve n = 2'dir: ΔG° = −213 kJ/mol, K ≈ 10³⁷. Bu, bakır iyonlarının çinkoyla neredeyse tamamen tükeneceği anlamına gelir.</p>
+  <h3>Nernst denklemi</h3>
+  <div class="eq">E = E° − (RT / nF) ln Q   (25 °C'de 59,16 mV / n, on katlık derişim başına)</div>
+  <p>Q, tepkime oranıdır (ürün derişimleri / girenler). Pil boşaldıkça Zn²⁺ artar, Cu²⁺ azalır, Q büyür ve gerilim düşer. Derişimleri farklı iki aynı yarı hücre (derişim hücresi) de, E° = 0 olduğu hâlde gerilim verir; derişimler eşitlenince durur. pH metrenin cam elektrodu ve sinir hücrelerinin zar potansiyeli de aynı ilkeye dayanır.</p>
+ </div>
+ <div>
+  <h3>Elektroliz ve Faraday yasası</h3>
+  <p>Kendiliğinden yürümeyen bir tepkimeyi dışarıdan gerilim uygulayarak yürütebilirsin. En küçük gerilim tersinir ayrışma gerilimidir (su için 1,229 V). Gerçekte elektrotlarda tepkimenin hızlanması için fazladan gerilim, yani <b>aşırı gerilim</b> gerekir; çözeltinin direnci de IR kadar gerilim yer:</p>
+  <div class="eq">V = E<sub>ters</sub> + η<sub>anot</sub> + |η<sub>katot</sub>| + IR,   η ≈ b log₁₀(i / i₀)  (Tafel)</div>
+  <p>i₀ (değişim akım yoğunluğu) elektrot malzemesine bağlıdır: hidrojen platin üzerinde kolay, çinko ya da cıva üzerinde çok zor çıkar. Geçen yük Q = It ise ayrışan madde miktarı Faraday yasasıyla bulunur:</p>
+  <div class="eq">m = Q M / (z F)   (1 A · 1 saat → 1,1855 g bakır; 0,456 L H₂, 25 °C)</div>
+  <h3>Piller</h3>
+  <p>Birincil piller (alkalin, lityum düğme pil) bir kez kullanılır; ikincil piller (kurşun–asit, NiMH, Li-iyon) dışarıdan akımla yeniden doldurulur. Bir pilin değeri yalnız gerilimiyle değil, kilogram başına depoladığı enerjiyle (Wh/kg), deşarj eğrisinin düzlüğüyle ve iç direnciyle ölçülür. Li-iyon pillerde lityum iyonları grafit ile metal oksit arasında gidip gelir; elektrolit sulu olmadığı için 3,6–3,7 V gibi suyun ayrışma geriliminden çok yüksek gerilimler mümkündür.</p>
+  <h3>Gerçek dünyada</h3>
+  <p>Alüminyum, eritilmiş kriyolitte çözünmüş alüminanın elektroliziyle (Hall–Héroult) üretilir; Türkiye'de Konya Seydişehir'deki tesiste de bu yöntem kullanılır. Faraday yasasına göre 1 kg alüminyum için en az 2980 amper-saat gerekir. Klor ve sodyum hidroksit (PVC, su arıtma, sabun) tuzlu suyun elektroliziyle elde edilir. Eti Maden, Eskişehir Kırka'da bor üretiminin atık çözeltilerinden lityum karbonat elde eden pilot tesisi 2020'de açtı (ilk aşamada yılda 10 ton); lityum, Li-iyon pillerin hammaddesidir. Gemilerin, iskelelerin ve boru hatlarının çinko ya da alüminyum kurban anotlarla korunması da bu sayfadaki korozyon bölümünün konusudur.</p>
+ </div>
+</div></section>
+
+<section class="band" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Galvanik hücre:</b> her yarı hücrenin potansiyeli Nernst denklemiyle E = E° + (RT/F) k ln c hesaplanır (k: indirgenen elektron başına tüketilen iyon; gazlar 1 atm). Akım, uç gerilimi ile yük direncinin eşitliğinden ikiye bölmeyle bulunur: E<sub>katot</sub>(c<sub>yüzey</sub>) − E<sub>anot</sub>(c<sub>yüzey</sub>) − η<sub>anot</sub> − η<sub>katot</sub> − I R<sub>iç</sub> = I R<sub>yük</sub>. Aktivasyon aşırı gerilimi simetrik Butler–Volmer, η = (2RT/nF) arsinh(I / 2I₀); yüzey derişimi 0,2 mm'lik bir difüzyon tabakasıyla hesaplanır, bu da sınır akımını verir. Derişimler ve elektrot kütleleri geçen yükle Faraday yasasına göre güncellenir; zaman adımı orta nokta yöntemiyle, iyon miktarı adım başına en çok %2 değişecek ve gerilim dengeye doğru salınmayacak biçimde seçilir.</p>
+   <p><b>Elektroliz:</b> sabit akımda her elektrotta, olası tepkimelerin (ör. Cl₂ ve O₂ çıkışı) Tafel akımlarının toplamı uygulanan akıma eşitlenir; potansiyel ve her tepkimenin payı (akım verimi) buradan çıkar. Bakır birikmesinde kütle aktarımı sınırı vardır (D = 0,714×10⁻⁵ cm²/s, 50 µm tabaka). Suyun ayrışma gerilimi ve sıcaklıkla değişimi CODATA ΔH° ve S° değerlerinden hesaplanır. Gaz hacimleri ideal gaz, 1 atm.</p>
+   <p><b>Basitleştirmeler:</b> çözeltiler ideal (etkinlik katsayısı 1); 10 M NaOH gibi derişik çözeltilerde gerçek potansiyeller bir miktar farklıdır. E°'nin sıcaklıkla değişimi galvanik hücrede ihmal edildi. Tafel parametreleri, difüzyon katsayıları, iç dirençler ve korozyon kinetiği <i>temsili</i> değerlerdir (aşağıya bakın). Pil deşarj eğrileri gerçek eğrilerin biçimini taklit eden temsili eğrilerdir; sıcaklık, yaşlanma ve üreticiye göre değişir.</p>
+  </div>
+  <div>
+   <p><b>Kaynaklar:</b> E° değerleri: P. Vanýsek, “Electrochemical Series”, CRC Handbook of Chemistry and Physics (92.–93. baskı tablosu). Başka derlemeler küçük farklar verir (ör. Bard, Parsons ve Jordan 1985'e dayanan LibreTexts tablosunda Cl₂/Cl⁻ 1,396 V, Mg 2,356 V). F ve R: SI 2019 kesin değerleri. Su: ΔfH° = −285,830 kJ/mol, S° = 69,95 J/(mol K) (CODATA, Cox, Wagman vd. 1984, NIST WebBook); H₂ 130,68 ve O₂ 205,152 J/(mol K) CODATA anahtar değerleri. ΔfG°(Zn²⁺) = −147,21, ΔfG°(Cu²⁺) = +64,98 kJ/mol (Ebbing, General Chemistry, HyperPhysics tablosu). Pil gerilimleri ve Wh/kg aralıkları: Wikipedia “Comparison of commercial battery types” derlemesi (üretici verilerine dayanır). Kırka lityum tesisi: 2020 basın haberleri (NTV, Hürriyet).</p>
+   <p><b>Kaynaktan kontrol edilmedi (temsili):</b> hidrojen çıkışı için log i₀ (Pt −3,3; Ni −5,2; Cu −7,4; Zn −10,5; Hg −11,9 A/cm²; Kita 1966 derlemesinden bir özette görüldü, asıl tabloya bakılmadı); O₂ ve Cl₂ çıkışı, O₂ indirgenmesi ve demir çözünmesi kinetiği; iyon difüzyon katsayıları; çinko anot potansiyeli −1,03 V ve koruma ölçütü −0,80 V (Ag/AgCl, deniz suyu); deniz suyunda çeliğin tipik korozyon hızı; membran hücre gerilimi ≈ 3 V; pil iç dirençleri ve Peukert üsleri; deşarj eğrilerinin biçimi.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table id="vtab"><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin.</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+</div></section>
+
+<section class="band alt" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. Daniell hücresinde Cu²⁺ derişimini 1 M'dan 0,01 M'a indir. Gerilim ne kadar düşer?</summary><p>E = 1,1037 + (0,05916 / 2) log(0,01 / 1) = 1,0445 V: yaklaşık 59 mV düşer. n = 2 olduğu için on katlık her değişim 29,6 mV; yüz kat 59,2 mV eder. Gerilim derişime yalnızca logaritmik olarak bağlıdır; bu yüzden pil boşalırken gerilim uzun süre neredeyse sabit kalır.</p></details>
+  <details><summary>2. Derişim hücresini (0,01 M ‖ 1 M bakır) yük bağlı çalıştır. Ne zaman durur, son derişimler ne olur?</summary><p>Başlangıçta 59,2 mV verir (n = 2 ve yüz katlık fark). 10 + 10 Ω yükle gerilim bir günde 50,0 mV, bir ayda 19,6 mV, bir yılda 0,53 mV olur: üstel olarak sönüyor, çünkü akım gerilimle, gerilim de derişim oranının logaritmasıyla orantılı. Sonunda iki kap da 0,505 M olur (eşit hacimler), soldaki elektrot yaklaşık 3,1 g bakır kaybeder, sağdaki aynı kadar kazanır.</p></details>
+  <details><summary>3. Suyun elektrolizinde 1 A'de katot metalini platinden çinkoya değiştir. Hücre gerilimi neden artıyor?</summary><p>1 A’de (100 mA/cm²) hücre gerilimi 2,64 V’tan 3,71 V’a çıkar. Tersinir gerilim (1,229 V), anottaki aşırı gerilim ve IR kaybı değişmez; değişen yalnızca katottaki hidrojen aşırı gerilimidir: platinde 0,07 V, çinkoda 1,14 V. Değişim akım yoğunluğu platinde 10⁻³·³, çinkoda 10⁻¹⁰·⁵ A/cm²’dir; hidrojen çinko yüzeyinde çok zor çıkar. Kurşun–asit akülerin ve çinko pillerin su ayrıştırmadan çalışabilmesi bu yüzdendir.</p></details>
+  <details><summary>4. Bakır kaplamada akımı 1 A'den 6 A'e çıkar. Bir saatte biriken bakır altı katına çıkar mı?</summary><p>Hayır. 1 A’de akımın tamamı bakır biriktirir: 1,1855 g. 6 A’de (0,3 A/cm²) bakır iyonlarının yüzeye ulaşma hızı (sınır akımı, yaklaşık 0,22 A/cm²) aşılır; akımın yalnız %73,5’i bakır biriktirir (5,23 g, 7,11 g yerine), kalanı 0,73 L hidrojen çıkarır. Böyle hızlı kaplama pütürlü ve gevşek olur.</p></details>
+  <details><summary>5. Korozyon bölümünde çeliğe çinko yerine aynı alanda bakır bağla. Çelik ne kadar hızlı paslanır?</summary><p>Yalnız çelik yılda 0,174 mm incelir. Aynı alanda bakır bağlanınca oksijenin indirgendiği katot alanı iki katına çıkar ve çeliğin korozyonu yılda 0,348 mm’ye, yani iki katına çıkar (karışık potansiyel −0,684’ten −0,666 V’a, Ag/AgCl). Bakır alanı çeliğin %1’i kadar küçükse etki ihmal edilebilir (%1 artış); küçük anot ve büyük katot en tehlikeli eşleşmedir.</p></details>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="/bilim-lab/03/"><b>Bilim Lab 03 · Tepkime hızı ve denge</b><small>Denge sabiti K ve Le Chatelier: ln K = nFE°/RT burada gerilim olarak ölçülüyor.</small></a>
+  <a href="/bilim-lab/14/"><b>Bilim Lab 14 · Asit–baz titrasyonu</b><small>pH metre bir derişim hücresidir: 59 mV, bir pH birimi.</small></a>
+  <a href="/bilim-lab/21/"><b>Bilim Lab 21 · Gaz yasaları</b><small>Elektrolizde çıkan H₂ ve O₂ hacimleri ideal gaz yasasıyla.</small></a>
+  <a href="/orbital/"><b>Atom ve Molekül Orbital Simülatörü</b><small>Lityum ve potasyumun elektronunu neden bu kadar kolay verdiği: dış orbitaller.</small></a>
+  <span class="soon"><b>Periyodik tablo</b><small>Bilim Lab 33 · iyonlaşma enerjisi ve elektronegatiflik eğilimleri, yakında</small></span>
+  <span class="soon"><b>Atomik spektrumlar</b><small>Bilim Lab 46 · elektron enerji düzeyleri, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 27 / Kimya. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="/bilim-lab/" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE-START*/
+// ---------- Bilim Lab 27 · Elektrokimya: çekirdek ----------
+// Sabitler: SI 2019 kesin değerleri. F = NA·e, R = NA·k.
+const F=96485.33212,RG=8.314462618,T25=298.15,LN10=Math.LN10,ATM=101325;
+// Standart indirgeme potansiyelleri (25 °C, 1 atm): P. Vanýsek, "Electrochemical Series", CRC Handbook of Chemistry and Physics.
+// z: yarı tepkimedeki elektron sayısı. k: indirgenen her elektron başına tüketilen iyon (iyon yükseltgenmiş taraftaysa +, indirgenmiş taraftaysa −).
+// q: iyonun yükü. M: metalin molar kütlesi (g/mol; gaz elektrotlarında yok). gr: indirgenen elektron başına oluşan gaz (mol; tüketiliyorsa −).
+// D: iyonun difüzyon katsayısı (cm²/s, sonsuz seyreltme; temsili). wr: metal suyla tepkimeye girer ya da oksitle kaplanır.
+// an: Butler–Volmer'de αn (yoksa z/2); i0: kendi değişim akım yoğunluğu (A/cm², yoksa kullanıcı ayarı).
+const CP={
+ Li:{n:'Li⁺/Li',ion:'Li⁺',E:-3.0401,z:1,k:1,q:1,M:6.94,D:1.03e-5,wr:1,rx:'Li⁺ + e⁻ ⇌ Li'},
+ K:{n:'K⁺/K',ion:'K⁺',E:-2.931,z:1,k:1,q:1,M:39.098,D:1.96e-5,wr:1,rx:'K⁺ + e⁻ ⇌ K'},
+ Ca:{n:'Ca²⁺/Ca',ion:'Ca²⁺',E:-2.868,z:2,k:0.5,q:2,M:40.078,D:0.79e-5,wr:1,rx:'Ca²⁺ + 2e⁻ ⇌ Ca'},
+ Na:{n:'Na⁺/Na',ion:'Na⁺',E:-2.71,z:1,k:1,q:1,M:22.990,D:1.33e-5,wr:1,rx:'Na⁺ + e⁻ ⇌ Na'},
+ Mg:{n:'Mg²⁺/Mg',ion:'Mg²⁺',E:-2.372,z:2,k:0.5,q:2,M:24.305,D:0.71e-5,wr:1,rx:'Mg²⁺ + 2e⁻ ⇌ Mg'},
+ Al:{n:'Al³⁺/Al',ion:'Al³⁺',E:-1.662,z:3,k:1/3,q:3,M:26.982,D:0.54e-5,wr:1,rx:'Al³⁺ + 3e⁻ ⇌ Al'},
+ Zn:{n:'Zn²⁺/Zn',ion:'Zn²⁺',E:-0.7618,z:2,k:0.5,q:2,M:65.38,D:0.70e-5,rx:'Zn²⁺ + 2e⁻ ⇌ Zn'},
+ Fe:{n:'Fe²⁺/Fe',ion:'Fe²⁺',E:-0.447,z:2,k:0.5,q:2,M:55.845,D:0.72e-5,rx:'Fe²⁺ + 2e⁻ ⇌ Fe'},
+ Cd:{n:'Cd²⁺/Cd',ion:'Cd²⁺',E:-0.4030,z:2,k:0.5,q:2,M:112.41,D:0.72e-5,rx:'Cd²⁺ + 2e⁻ ⇌ Cd'},
+ Ni:{n:'Ni²⁺/Ni',ion:'Ni²⁺',E:-0.257,z:2,k:0.5,q:2,M:58.693,D:0.66e-5,rx:'Ni²⁺ + 2e⁻ ⇌ Ni'},
+ Sn:{n:'Sn²⁺/Sn',ion:'Sn²⁺',E:-0.1375,z:2,k:0.5,q:2,M:118.71,D:0.7e-5,rx:'Sn²⁺ + 2e⁻ ⇌ Sn'},
+ Pb:{n:'Pb²⁺/Pb',ion:'Pb²⁺',E:-0.1262,z:2,k:0.5,q:2,M:207.2,D:0.95e-5,rx:'Pb²⁺ + 2e⁻ ⇌ Pb'},
+ H2:{n:'H⁺/H₂',ion:'H⁺',E:0,z:2,k:1,q:1,gas:'H₂',gr:0.5,D:9.31e-5,rx:'2H⁺ + 2e⁻ ⇌ H₂'},
+ Cu:{n:'Cu²⁺/Cu',ion:'Cu²⁺',E:0.3419,z:2,k:0.5,q:2,M:63.546,D:0.714e-5,rx:'Cu²⁺ + 2e⁻ ⇌ Cu'},
+ Ag:{n:'Ag⁺/Ag',ion:'Ag⁺',E:0.7996,z:1,k:1,q:1,M:107.8682,D:1.65e-5,rx:'Ag⁺ + e⁻ ⇌ Ag'},
+ O2:{n:'O₂/H₂O',ion:'H⁺',E:1.229,z:4,k:1,q:1,gas:'O₂',gr:-0.25,D:9.31e-5,an:0.5,i0:1e-9,rx:'O₂ + 4H⁺ + 4e⁻ ⇌ 2H₂O'},
+ Cl2:{n:'Cl₂/Cl⁻',ion:'Cl⁻',E:1.35827,z:2,k:-1,q:-1,gas:'Cl₂',gr:-0.5,D:2.03e-5,rx:'Cl₂ + 2e⁻ ⇌ 2Cl⁻'},
+ Au:{n:'Au³⁺/Au',ion:'Au³⁺',E:1.498,z:3,k:1/3,q:3,M:196.96657,D:0.7e-5,rx:'Au³⁺ + 3e⁻ ⇌ Au'}
+};
+// Nernst: E = E° + (RT/F)·k·ln c  (gazlar 1 atm, etkinlik = derişim)
+function nernst(id,c,T){const p=CP[id];return p.E+RG*T/F*p.k*Math.log(Math.max(c,1e-300));}
+const nernstSlope=(T,n)=>RG*T*LN10/(n*F);
+const dG=(n,E)=>-n*F*E;                       // J/mol
+const lnK=(n,E,T)=>n*F*E/(RG*(T||T25));
+// ---------- galvanik hücre ----------
+// G: {L,R,VL,VR (L),T,Rint,Rload,open,i0 (A/cm²),A (cm²),dl (cm, difüzyon tabakası),m0 (g)}; s: {cL,cR,t,Q,dmL,dmR,gL,gR,bridge}
+function galvState(G){return{cL:G.cL0,cR:G.cR0,t:0,Q:0,dmL:0,dmR:0,gL:0,gR:0,bridge:0,dead:''};}
+function etaAct(id,I,G){const p=CP[id],an=p.an||p.z/2,i0=(p.i0||G.i0)*G.A;return RG*G.T/(an*F)*Math.asinh(I/(2*i0));}
+// yüzey derişimi (mol/L): yükseltgenmede iyon k·I/F hızıyla üretilir, indirgenmede tüketilir
+function surfC(id,c,I,ox,G){const p=CP[id],flux=p.k*I/(F*G.A);return c+(ox?1:-1)*flux*G.dl/p.D*1000;}
+function solveI(G,s){const EL=nernst(G.L,s.cL,G.T),ER=nernst(G.R,s.cR,G.T),E=ER-EL;const o={E,EL,ER,I:0,V:E,etaA:0,etaC:0,conc:0,IR:0};
+ if(G.open||!(Math.abs(E)>1e-13)||s.dead)return o;
+ const sg=E>0?1:-1,an=sg>0?G.L:G.R,ca=sg>0?G.R:G.L,can=sg>0?s.cL:s.cR,cca=sg>0?s.cR:s.cL,Rt=G.Rint+G.Rload;
+ const parts=I=>{const sa=surfC(an,can,I,true,G),sc=surfC(ca,cca,I,false,G);if(!(sa>0&&sc>0))return null;
+  const Ea=nernst(an,sa,G.T),Ec=nernst(ca,sc,G.T),ea=etaAct(an,I,G),ec=etaAct(ca,I,G);return{Ea,Ec,ea,ec,f:(Ec-Ea)-ea-ec-I*Rt};};
+ let lo=0,hi=Math.abs(E)/Rt;for(let i=0;i<70;i++){const m=0.5*(lo+hi),p=parts(m);if(p&&p.f>0)lo=m;else hi=m;}
+ const I=lo,p=parts(I)||{Ea:sg>0?EL:ER,Ec:sg>0?ER:EL,ea:0,ec:0};o.I=sg*I;o.V=sg*I*G.Rload;o.etaA=p.ea;o.etaC=p.ec;o.conc=Math.abs(E)-(p.Ec-p.Ea);o.IR=I*G.Rint;return o;}
+// dE/dQ (açık devre), kararlılık için
+function dEdQ(G,s){const a=CP[G.L],b=CP[G.R];return-RG*G.T/(F*F)*(a.k*a.k/(G.VL*Math.max(s.cL,1e-300))+b.k*b.k/(G.VR*Math.max(s.cR,1e-300)));}
+function applyQ(G,s,dq){const a=CP[G.L],b=CP[G.R],ne=dq/F;// dq>0: elektronlar L'den R'ye (L yükseltgenir)
+ s.cL+=a.k*ne/G.VL;s.cR-=b.k*ne/G.VR;if(a.M)s.dmL-=ne/a.z*a.M;if(b.M)s.dmR+=ne/b.z*b.M;if(a.gas)s.gL-=a.gr*ne;if(b.gas)s.gR+=b.gr*ne;s.bridge+=ne;s.Q+=dq;}
+// zaman adımı: orta nokta (RK2); iyon miktarı adım başına en çok %frac değişir, dQ·|dE/dQ| ≤ 0,1|E|
+function galvStep(G,s,dt,frac){frac=frac||0.02;let rem=dt,n=0;const a=CP[G.L],b=CP[G.R];
+ while(rem>1e-12&&n<6000){n++;const o=solveI(G,s);const I=o.I;if(I===0||s.dead){s.t+=rem;rem=0;break;}
+  const rL=Math.abs(a.k*I/F/G.VL)/Math.max(s.cL,1e-300),rR=Math.abs(b.k*I/F/G.VR)/Math.max(s.cR,1e-300);
+  let h=Math.min(rem,frac/Math.max(rL,rR,1e-30),0.1*Math.abs(o.E)/(Math.abs(I)*Math.abs(dEdQ(G,s))+1e-300));
+  const sv=Object.assign({},s);applyQ(G,s,I*h/2);const I2=solveI(G,s).I;Object.assign(s,sv);applyQ(G,s,I2*h);s.t+=h;rem-=h;
+  // anot metali bitti mi?
+  if(a.M&&G.m0+s.dmL<=0){s.dead='Sol elektrot tamamen çözündü.';}if(b.M&&G.m0+s.dmR<=0){s.dead='Sağ elektrot tamamen çözündü.';}
+  if(s.cL<=0||s.cR<=0){s.cL=Math.max(s.cL,1e-300);s.cR=Math.max(s.cR,1e-300);}}
+ return n;}
+// Q yük geçtikten sonra beklenen derişimler ve açık devre E (analitik)
+function galvAnalytic(G,Q){const a=CP[G.L],b=CP[G.R],ne=Q/F,cL=G.cL0+a.k*ne/G.VL,cR=G.cR0-b.k*ne/G.VR;return{cL,cR,E:nernst(G.R,cR,G.T)-nernst(G.L,cL,G.T)};}
+// ---------- elektroliz ----------
+const H2O={dH:285830,S:{H2O:69.95,H2:130.68,O2:205.152}};// CODATA (Cox, Wagman vd. 1984)
+const dS_w=H2O.S.H2+0.5*H2O.S.O2-H2O.S.H2O;      // J/(mol K), H2O(s) → H2 + ½O2
+const Erev_w=T=>(H2O.dH-T*dS_w)/(2*F);
+const Etn_w=()=>H2O.dH/(2*F);
+// HER değişim akım yoğunlukları (log10 A/cm², asidik çözelti; Kita 1966 derlemesi, yaklaşık)
+const HER={Pt:{n:'Platin',l:-3.3,b:0.03},Ni:{n:'Nikel',l:-5.2,b:0.12},Cu:{n:'Bakır',l:-7.4,b:0.12},Zn:{n:'Çinko',l:-10.5,b:0.12},Hg:{n:'Cıva',l:-11.9,b:0.12}};
+// tepkime: {lab, eq(P,T), i0, b25 (V/dekad), z, irr (yalnız ileri yönde), iL(P) (sınır akım yoğunluğu), prod:{ad, mol/e⁻, M (g/mol) ya da gaz}}
+function bv(eta,i0,b){return i0*(Math.pow(10,eta/b)-Math.pow(10,-eta/b));}
+const SYS={
+ su:{n:'Su',A:10,R:0.5,
+  an:[{id:'oer',lab:'2H₂O → O₂ + 4H⁺ + 4e⁻',eq:(P,T)=>Erev_w(T),i0:()=>1e-8,b25:0.12,irr:1,prod:{ad:'O₂',pe:0.25,gas:1}}],
+  ca:[{id:'her',lab:'2H⁺ + 2e⁻ → H₂',eq:()=>0,i0:P=>10**HER[P.cat].l,b25:P=>HER[P.cat].b,irr:1,prod:{ad:'H₂',pe:0.5,gas:1}}]},
+ bakir:{n:'Bakır kaplama',A:20,R:0.3,
+  an:[{id:'cuox',lab:'Cu → Cu²⁺ + 2e⁻',eq:(P,T)=>nernst('Cu',P.cCu,T),i0:()=>1e-3,b25:0.059,prod:{ad:'Cu (çözünen)',pe:0.5,M:63.546}}],
+  ca:[{id:'cured',lab:'Cu²⁺ + 2e⁻ → Cu',eq:(P,T)=>nernst('Cu',P.cCu,T),i0:()=>1e-3,b25:0.059,iL:P=>2*F*CP.Cu.D*P.cCu*1e-3/0.005,prod:{ad:'Cu',pe:0.5,M:63.546}},
+      {id:'her',lab:'2H⁺ + 2e⁻ → H₂',eq:()=>0,i0:()=>10**HER.Cu.l,b25:0.12,irr:1,prod:{ad:'H₂',pe:0.5,gas:1}}]},
+ tuz:{n:'Tuzlu su (klor-alkali)',A:10,R:0.1,
+  an:[{id:'cl',lab:'2Cl⁻ → Cl₂ + 2e⁻',eq:(P,T)=>nernst('Cl2',P.cNa,T),i0:()=>1e-3,b25:0.04,irr:1,prod:{ad:'Cl₂',pe:0.5,gas:1}},
+      {id:'oer',lab:'2H₂O → O₂ + 4H⁺ + 4e⁻ (pH 3)',eq:(P,T)=>Erev_w(T)-RG*T/F*LN10*3,i0:()=>5e-6,b25:0.12,irr:1,prod:{ad:'O₂',pe:0.25,gas:1}}],
+  ca:[{id:'her',lab:'2H₂O + 2e⁻ → H₂ + 2OH⁻',eq:(P,T)=>-0.8277-RG*T/F*Math.log(10),i0:()=>1e-3,b25:0.10,irr:1,prod:{ad:'H₂',pe:0.5,gas:1}}]}
+};
+const bOf=(r,P,T)=>(typeof r.b25==='function'?r.b25(P):r.b25)*T/T25;
+// elektrotta tepkime akım yoğunlukları (A/cm², pozitif = istenen yön)
+function partial(r,E,P,T,anode){const eq=r.eq(P,T),eta=anode?E-eq:eq-E;let i=bv(eta,r.i0(P),bOf(r,P,T));if(r.irr&&i<0)i=0;if(r.iL&&i>0){const L=r.iL(P);i=i/(1+i/L);}return i;}
+function solveEl(list,I,P,T,A,anode){const tot=E=>list.reduce((s,r)=>s+partial(r,E,P,T,anode),0)*A;
+ const eqs=list.map(r=>r.eq(P,T));let lo=Math.min(...eqs)-2,hi=Math.max(...eqs)+2;if(!anode){lo=Math.min(...eqs)-3;hi=Math.max(...eqs)+1;}
+ for(let i=0;i<90;i++){const m=0.5*(lo+hi),v=tot(m);if(anode?(v<I):(v>I))lo=m;else hi=m;}
+ const E=0.5*(lo+hi);return{E,parts:list.map(r=>partial(r,E,P,T,anode)*A)};}
+function electro(sys,P,I){const S=SYS[sys],T=P.T,A=S.A;const a=solveEl(S.an,I,P,T,A,true),c=solveEl(S.ca,I,P,T,A,false);
+ const ea0=S.an[0].eq(P,T),ec0=S.ca[0].eq(P,T),Rs=S.R*(P.Rf||1);
+ const sa=a.parts.reduce((x,y)=>x+y,0)||1,sc=c.parts.reduce((x,y)=>x+y,0)||1;
+ return{Ea:a.E,Ec:c.E,erev:ea0-ec0,etaA:a.E-ea0,etaC:ec0-c.E,IR:I*Rs,V:a.E-c.E+I*Rs,fa:a.parts.map((v,i)=>I>0?v/sa:(i?0:1)),fc:c.parts.map((v,i)=>I>0?v/sc:(i?0:1)),A};}
+// Faraday: Q yükü için ürün miktarları (mol), verimlerle
+function products(sys,P,I,t){const S=SYS[sys],o=electro(sys,P,I),q=I*t/F,out=[];S.an.forEach((r,i)=>out.push({ad:r.prod.ad,mol:q*o.fa[i]*r.prod.pe,M:r.prod.M,gas:r.prod.gas,side:'anot'}));S.ca.forEach((r,i)=>out.push({ad:r.prod.ad,mol:q*o.fc[i]*r.prod.pe,M:r.prod.M,gas:r.prod.gas,side:'katot'}));return{o,out};}
+const gasVol=(mol,T)=>mol*RG*T/ATM*1000;// L, 1 atm
+// ---------- piller (temsili deşarj eğrileri; düşük akımda, anma kapasitesine göre) ----------
+const BAT=[
+ {id:'daniell',n:'Daniell hücresi',ch:'Zn | ZnSO₄ || CuSO₄ | Cu',Vn:1.10,Vc:null,wh:null,whl:null,re:0,rc:0,pk:1,ion:'SO₄²⁻',an:'Zn',ca:'Cu'},
+ {id:'alk',n:'Alkalin',ch:'Zn | KOH | MnO₂',Vn:1.5,Vc:0.9,wh:[85,190],whl:[250,434],re:0,rc:0.30,pk:1.3,ion:'OH⁻',pts:[[0,1.58],[0.04,1.47],[0.2,1.36],[0.5,1.23],[0.8,1.11],[0.93,1.01],[1,0.9]]},
+ {id:'pb',n:'Kurşun–asit',ch:'Pb | H₂SO₄ | PbO₂',Vn:2.1,Vc:1.75,wh:[30,50],whl:[60,75],re:1,rc:0.08,pk:1.25,ion:'H⁺, SO₄²⁻',pts:[[0,2.13],[0.05,2.08],[0.3,2.04],[0.6,1.99],[0.85,1.93],[0.95,1.86],[1,1.75]]},
+ {id:'nimh',n:'NiMH',ch:'MH | KOH | NiOOH',Vn:1.2,Vc:1.0,wh:[100,100],whl:[401,401],re:1,rc:0.05,pk:1.05,ion:'OH⁻',pts:[[0,1.40],[0.03,1.31],[0.1,1.27],[0.5,1.22],[0.8,1.19],[0.92,1.14],[0.97,1.08],[1,1.0]]},
+ {id:'nmc',n:'Li-iyon (NMC)',ch:'C₆ | LiPF₆ (organik) | LiNiMnCoO₂',Vn:3.6,Vc:3.0,wh:[205,205],whl:[580,580],re:1,rc:0.07,pk:1.03,ion:'Li⁺',pts:[[0,4.20],[0.05,4.08],[0.2,3.93],[0.5,3.73],[0.75,3.61],[0.9,3.49],[0.97,3.27],[1,3.0]]},
+ {id:'lfp',n:'LiFePO₄',ch:'C₆ | LiPF₆ (organik) | LiFePO₄',Vn:3.2,Vc:2.5,wh:[90,172],whl:[396,396],re:1,rc:0.04,pk:1.02,ion:'Li⁺',pts:[[0,3.50],[0.03,3.36],[0.1,3.31],[0.5,3.28],[0.85,3.23],[0.95,3.12],[0.98,2.95],[1,2.5]]},
+ {id:'limn',n:'Lityum–MnO₂ (düğme pil)',ch:'Li | organik | MnO₂',Vn:3.0,Vc:2.0,wh:[150,330],whl:[300,710],re:0,rc:0.5,pk:1.2,ion:'Li⁺',pts:[[0,3.22],[0.04,3.06],[0.3,2.96],[0.7,2.86],[0.9,2.72],[0.97,2.5],[1,2.0]]}
+];
+// monoton kübik (Fritsch–Carlson) ara değerleme
+function mono(P){const n=P.length,x=P.map(p=>p[0]),y=P.map(p=>p[1]),d=[],m=[];for(let i=0;i<n-1;i++)d.push((y[i+1]-y[i])/(x[i+1]-x[i]));m[0]=d[0];m[n-1]=d[n-2];for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:(d[i-1]+d[i])/2;
+ for(let i=0;i<n-1;i++){if(d[i]===0){m[i]=m[i+1]=0;continue;}const a=m[i]/d[i],b=m[i+1]/d[i],h=a*a+b*b;if(h>9){const t=3/Math.sqrt(h);m[i]=t*a*d[i];m[i+1]=t*b*d[i];}}
+ return X=>{if(X<=x[0])return y[0];if(X>=x[n-1])return y[n-1];let i=0;while(X>x[i+1])i++;const h=x[i+1]-x[i],t=(X-x[i])/h,t2=t*t,t3=t2*t;return(2*t3-3*t2+1)*y[i]+(t3-2*t2+t)*h*m[i]+(-2*t3+3*t2)*y[i+1]+(t3-t2)*h*m[i+1];};}
+const ED0=CP.Cu.E-CP.Zn.E;
+BAT.forEach(b=>{b.f=b.id==='daniell'?(x=>ED0+RG*T25/(2*F)*Math.log(Math.max(1-x,1e-12)/(1+x))):mono(b.pts);});
+// C-oranında kullanılabilir kapasite oranı (Peukert benzeri, 0,2C'ye göre) ve gerilim
+const capFrac=(b,C)=>Math.min(1,Math.pow(Math.max(C,1e-3)/0.2,1-b.pk));
+function batV(b,x,C){const cf=capFrac(b,C);return b.f(Math.min(1,x/cf))-b.rc*C;}
+function batEnergy(b,C){const cf=capFrac(b,C),n=2000,vc=b.Vc||0;let E=0,x=0;for(let i=0;i<n;i++){const xm=(i+0.5)/n*cf;const v=batV(b,xm,C);if(v<vc||xm>=0.9995&&b.id==='daniell')break;E+=v*cf/n;x=(i+1)/n*cf;}return{E,x,Vm:x>0?E/x:0};}
+// ---------- korozyon: Evans diyagramı (deniz suyu, pH 8; temsili kinetik) ----------
+const COR={
+ fe:{E:nernst('Fe',1e-6,T25),i0:1e-8,b:0.06},
+ o2:{E:1.229-0.0592*8,i0:1e-10,b:0.12},
+ h2:{E:-0.0592*8,i0:1e-9,b:0.12},
+ cpl:{yok:null,zn:{n:'Çinko (kurban anot)',E:-0.78,i0:1e-5,b:0.03,M:65.38,z:2},cu:{n:'Bakır',E:nernst('Cu',1e-6,T25),i0:1e-6,b:0.06,M:63.546,z:2}}
+};
+function corrIc(E,iL){const k=COR.o2.i0*Math.pow(10,(COR.o2.E-E)/COR.o2.b),o=1/(1/k+1/iL);const h=E<COR.h2.E?COR.h2.i0*(Math.pow(10,(COR.h2.E-E)/COR.h2.b)-1):0;return o+h;}
+function corrIa(m,E){return Math.max(0,m.i0*(Math.pow(10,(E-m.E)/m.b)-Math.pow(10,(m.E-E)/m.b)));}// yalnız çözünme (deniz suyunda metal birikmesi yok)
+// karışık potansiyel: çelik (alan 1) + eş metal (alan r); toplam anodik = toplam katodik
+function corrode(cpl,r,iL){const m=COR.cpl[cpl];const net=E=>corrIa(COR.fe,E)-corrIc(E,iL)+(m?r*(corrIa(m,E)-corrIc(E,iL)):0);
+ let lo=-1.6,hi=0.6;for(let i=0;i<100;i++){const c=0.5*(lo+hi);if(net(c)>0)hi=c;else lo=c;}const E=0.5*(lo+hi);
+ const iFe=Math.max(0,corrIa(COR.fe,E)),iM=m?Math.max(0,corrIa(m,E)):0;return{E,iFe,iM,ic:corrIc(E,iL),Eag:E-0.25};}
+const mmYr=(i,M,z,rho)=>i*M/(z*F*rho)*365.25*86400*10;// i: A/cm² → mm/yıl
+const capAh=(M,z)=>z*F/M/3.6;// Ah/kg (teorik)
+// ===== testler =====
+async function runTests(cb){const rows=[];const push=r=>{rows.push(r);cb&&cb(rows.slice());};const tick=()=>new Promise(r=>setTimeout(r,0));
+ const f=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');const ex=(v,d)=>{const e=Math.floor(Math.log10(Math.abs(v)));return f(v/10**e,d)+'×10^'+e;};
+ push(['Daniell hücresi E°','Zn | Zn²⁺ (1 M) || Cu²⁺ (1 M) | Cu, 25 °C','E° (V)',f(nernst('Cu',1,T25)-nernst('Zn',1,T25),4),'1,10 (ders kitabı); 0,3419 + 0,7618 = 1,1037 (CRC)']);
+ {const dGf=-147.21-64.98;push(['E° ile ΔG° tutarlılığı','ΔfG°: Zn²⁺ −147,21, Cu²⁺ +64,98 kJ/mol','E° = −ΔG°/nF (V)',f(-dGf*1000/(2*F),4),'1,1037 (CRC tablosu); fark < 5 mV']);}
+ push(['Suyun ayrışma gerilimi','CODATA ΔfH° ve S° değerlerinden, 25 °C','E°ters / E°ısı-nötr (V)',f(Erev_w(T25),4)+' / '+f(Etn_w(),4),'1,229 / 1,481']);
+ {const T=T25,E1=nernst('Ag',1,T),E2=nernst('Ag',0.1,T),C1=nernst('Cu',1,T),C2=nernst('Cu',0.1,T);push(['Nernst eğimi, 25 °C','[Ag⁺] ve [Cu²⁺] 1 M → 0,1 M','mV / on kat (n = 1 / n = 2)',f((E1-E2)*1000,2)+' / '+f((C1-C2)*1000,2),'59,16 / 29,58']);
+  const T5=323.15;push(['Nernst eğimi, 50 °C','n = 1','mV / on kat',f((nernst('Ag',1,T5)-nernst('Ag',0.1,T5))*1000,2),'64,12 (= ln10 · RT/F)']);}
+ push(['Denge sabiti','Zn + Cu²⁺ ⇌ Zn²⁺ + Cu, n = 2','K = exp(nFE°/RT)',ex(Math.exp(lnK(2,1.10)),1)+' (E° = 1,10) · '+ex(Math.exp(lnK(2,ED0)),1)+' (1,1037)','≈ 1,5×10^37']);
+ await tick();
+ // Sn | Pb hücresi dengeye kadar boşaltılır
+ {const G={L:'Sn',R:'Pb',cL0:0.1,cR0:0.1,VL:0.1,VR:0.1,T:T25,Rint:1,Rload:1,open:false,i0:1e-3,A:10,dl:0.02,m0:20};const s=galvState(G);galvStep(G,s,4e6);const K=Math.exp(lnK(2,CP.Pb.E-CP.Sn.E));
+  push(['Boşalan hücre dengeye ulaşır','Sn | Sn²⁺ (0,1 M) || Pb²⁺ (0,1 M) | Pb, 46 gün','[Sn²⁺] / [Pb²⁺]',f(s.cL/s.cR,4)+' (E = '+f(solveI(G,s).E*1e6,2)+' µV)',f(K,4)+' = K']);}
+ await tick();
+ {const G={L:'Cu',R:'Cu',cL0:0.01,cR0:1,VL:0.1,VR:0.1,T:T25,Rint:10,Rload:10,open:false,i0:1e-3,A:10,dl:0.02,m0:20};const s=galvState(G),E0=solveI(G,s).E;for(let k=0;k<400;k++)galvStep(G,s,1e6);
+  const G2=Object.assign({},G,{cL0:0.5,cR0:0.5});
+  push(['Derişim hücresi','Cu | Cu²⁺ 0,01 M || 1 M | Cu','başlangıç E (mV) / eşit derişimde E',f(E0*1000,2)+' / '+f(solveI(G2,galvState(G2)).E*1000,3),'59,16 / 0']);
+  push(['Derişim hücresi boşalınca','eşit hacimler, 4×10^8 s','son derişimler (M)',f(s.cL,4)+' / '+f(s.cR,4),'0,5050 / 0,5050']);}
+ await tick();
+ {const G={L:'Zn',R:'Cu',cL0:1,cR0:1,VL:0.1,VR:0.1,T:T25,Rint:10,Rload:10,open:false,i0:1e-3,A:10,dl:0.02,m0:20};
+  const s=galvState(G);let qi=0;const dt=600;for(let t=0;t<72*3600;t+=dt){const i1=solveI(G,s).I;galvStep(G,s,dt);const i2=solveI(G,s).I;qi+=0.5*(i1+i2)*dt;}
+  const qZn=-s.dmL/CP.Zn.M*2*F,qCu=s.dmR/CP.Cu.M*2*F,qC=(1-s.cR)*G.VR*2*F;
+  push(['Yük korunumu (Daniell, 72 saat)','R = 10 + 10 Ω','∫I dt / Zn kaybı / Cu kazancı / Cu²⁺ azalması (C)',[qi,qZn,qCu,qC].map(v=>f(v,1)).join(' / '),'hepsi eşit (∫I dt yamuk kuralıyla)']);
+  const an=galvAnalytic(G,s.Q),Os=Object.assign({},G,{open:true});
+  push(['Açık devre gerilimi = Nernst','aynı hücre, Q = '+f(s.Q,0)+' C sonra','E (V): simülasyon / analitik',f(solveI(Os,s).E,6)+' / '+f(an.E,6),'eşit']);
+  const s2=galvState(G);galvStep(G,s2,72*3600,0.002);push(['Zaman adımı yakınsaması','adım sınırı %2 → %0,2','72 saatte geçen yük (C)',f(s.Q,2)+' / '+f(s2.Q,2),'fark < %0,1']);
+  push(['Elektronötrallik','her iki kapta','iyon yükü değişimi − köprü anyonları (mol)',f(Math.abs(CP.Zn.q*(s.cL-1)*G.VL-s.bridge),12)+' / '+f(Math.abs(-CP.Cu.q*(s.cR-1)*G.VR-s.bridge),12),'0']);}
+ await tick();
+ {const P={T:T25,cCu:0.8,cat:'Pt',cNa:5},o=products('bakir',P,1,3600);const m=o.out.find(x=>x.ad==='Cu').mol*63.546;
+  push(['Faraday yasası: bakır kaplama','1 A, 1 saat, 0,8 M CuSO₄','biriken Cu (g)',f(m,4)+' (verim %'+f(o.o.fc[0]*100,2)+')','1,1855 = 3600 · 63,546 / (2 · 96485)']);
+  const o5=products('bakir',P,6,3600);push(['Sınır akımı aşılırsa','6 A (0,3 A/cm²), aynı banyo','Cu akım verimi',' %'+f(o5.o.fc[0]*100,1),'< %100: katotta H₂ da çıkar']);}
+ {const P={T:T25,cat:'Pt'},o=products('su',P,1,3600);const h=o.out.find(x=>x.ad==='H₂').mol,ox=o.out.find(x=>x.ad==='O₂').mol;
+  push(['Suyun elektrolizi','1 A, 1 saat, 25 °C, 1 atm','H₂ / O₂ hacmi (L), oran',f(gasVol(h,T25),4)+' / '+f(gasVol(ox,T25),4)+', '+f(h/ox,3),'0,4564 / 0,2282, 2,000']);
+  push(['Normal koşullarda','0 °C, 1 atm','H₂ hacmi (L)',f(gasVol(h,273.15),4),'0,4181 (22,414 L/mol)']);
+  push(['Akım → 0 limiti','Pt elektrotlar','hücre gerilimi (V) / E°ters',f(electro('su',P,1e-13).V,4)+' / '+f(Erev_w(T25),4),'eşit']);
+  const Pz={T:T25,cat:'Zn'};push(['Elektrot malzemesi','1 A, katot Pt → Zn','hücre gerilimi (V)',f(electro('su',P,1).V,3)+' → '+f(electro('su',Pz,1).V,3),'Zn’de H₂ aşırı gerilimi çok büyük']);}
+ {const P={T:T25,cNa:5},o=electro('tuz',P,4);push(['Klor-alkali hücresi','5 M NaCl, 0,4 A/cm², 10 M NaOH','E°ters / hücre gerilimi (V), Cl₂ verimi',f(o.erev,3)+' / '+f(o.V,2)+', %'+f(o.fa[0]*100,1),'≈ 2,2 / ≈ 3 (membran hücreleri)']);}
+ push(['Kurşun–asit E°','PbO₂/PbSO₄ 1,6913; PbSO₄/Pb −0,3588','E° (V)',f(1.6913+0.3588,4),'2,05']);
+ push(['Teorik anot kapasitesi','Zn / Al / Mg','Ah/kg',[['Zn',65.38,2],['Al',26.982,3],['Mg',24.305,2]].map(a=>f(capAh(a[1],a[2]),0)).join(' / '),'820 / 2980 / 2205']);
+ push(['Demir korozyonu','1 µA/cm², ρ = 7,87 g/cm³','mm/yıl',f(mmYr(1e-6,55.845,2,7.87),4),'0,0116']);
+ {const a=corrode('yok',0,15e-6),b=corrode('zn',0.02,15e-6),c=corrode('cu',1,15e-6);
+  push(['Deniz suyunda çelik','O₂ sınır akımı 15 µA/cm²','korozyon hızı (mm/yıl), E (V, Ag/AgCl)',f(mmYr(a.iFe,55.845,2,7.87),3)+', '+f(a.Eag,3),'0,1–0,2 (tipik); ≈ −0,6 ile −0,7']);
+  push(['Kurban anot','çinko, alan oranı %2','E (V, Ag/AgCl) / çelik hızı (mm/yıl)',f(b.Eag,3)+' / '+f(mmYr(b.iFe,55.845,2,7.87),5),'≤ −0,80 (koruma ölçütü)']);
+  push(['Tehlikeli eşleşme','bakır, alan oranı 1','çelik hızı / yalnız çelik',f(c.iFe/a.iFe,2)+' kat','≈ 2 (katot alanı iki katına çıktı)']);}
+ return rows;}
+if(typeof module!=='undefined')module.exports={F,RG,T25,CP,nernst,nernstSlope,dG,lnK,galvState,solveI,galvStep,galvAnalytic,Erev_w,Etn_w,HER,SYS,electro,products,gasVol,BAT,batV,batEnergy,capFrac,COR,corrode,corrIa,corrIc,mmYr,capAh,runTests};
+
+const $=id=>document.getElementById(id);
+const STATIC={"rows":[["Daniell hücresi E°","Zn | Zn²⁺ (1 M) || Cu²⁺ (1 M) | Cu, 25 °C","E° (V)","1,1037","1,10 (ders kitabı); 0,3419 + 0,7618 = 1,1037 (CRC)"],["E° ile ΔG° tutarlılığı","ΔfG°: Zn²⁺ −147,21, Cu²⁺ +64,98 kJ/mol","E° = −ΔG°/nF (V)","1,0996","1,1037 (CRC tablosu); fark < 5 mV"],["Suyun ayrışma gerilimi","CODATA ΔfH° ve S° değerlerinden, 25 °C","E°ters / E°ısı-nötr (V)","1,2289 / 1,4812","1,229 / 1,481"],["Nernst eğimi, 25 °C","[Ag⁺] ve [Cu²⁺] 1 M → 0,1 M","mV / on kat (n = 1 / n = 2)","59,16 / 29,58","59,16 / 29,58"],["Nernst eğimi, 50 °C","n = 1","mV / on kat","64,12","64,12 (= ln10 · RT/F)"],["Denge sabiti","Zn + Cu²⁺ ⇌ Zn²⁺ + Cu, n = 2","K = exp(nFE°/RT)","1,5×10^37 (E° = 1,10) · 2,1×10^37 (1,1037)","≈ 1,5×10^37"],["Boşalan hücre dengeye ulaşır","Sn | Sn²⁺ (0,1 M) || Pb²⁺ (0,1 M) | Pb, 46 gün","[Sn²⁺] / [Pb²⁺]","2,4100 (E = 0,03 µV)","2,4100 = K"],["Derişim hücresi","Cu | Cu²⁺ 0,01 M || 1 M | Cu","başlangıç E (mV) / eşit derişimde E","59,16 / 0,000","59,16 / 0"],["Derişim hücresi boşalınca","eşit hacimler, 4×10^8 s","son derişimler (M)","0,5050 / 0,5050","0,5050 / 0,5050"],["Yük korunumu (Daniell, 72 saat)","R = 10 + 10 Ω","∫I dt / Zn kaybı / Cu kazancı / Cu²⁺ azalması (C)","13048,0 / 13048,0 / 13048,0 / 13048,0","hepsi eşit (∫I dt yamuk kuralıyla)"],["Açık devre gerilimi = Nernst","aynı hücre, Q = 13048 C sonra","E (V): simülasyon / analitik","1,082580 / 1,082580","eşit"],["Zaman adımı yakınsaması","adım sınırı %2 → %0,2","72 saatte geçen yük (C)","13048,04 / 13048,04","fark < %0,1"],["Elektronötrallik","her iki kapta","iyon yükü değişimi − köprü anyonları (mol)","0,000000000000 / 0,000000000000","0"],["Faraday yasası: bakır kaplama","1 A, 1 saat, 0,8 M CuSO₄","biriken Cu (g)","1,1855 (verim %100,00)","1,1855 = 3600 · 63,546 / (2 · 96485)"],["Sınır akımı aşılırsa","6 A (0,3 A/cm²), aynı banyo","Cu akım verimi"," %73,5","< %100: katotta H₂ da çıkar"],["Suyun elektrolizi","1 A, 1 saat, 25 °C, 1 atm","H₂ / O₂ hacmi (L), oran","0,4564 / 0,2282, 2,000","0,4564 / 0,2282, 2,000"],["Normal koşullarda","0 °C, 1 atm","H₂ hacmi (L)","0,4181","0,4181 (22,414 L/mol)"],["Akım → 0 limiti","Pt elektrotlar","hücre gerilimi (V) / E°ters","1,2289 / 1,2289","eşit"],["Elektrot malzemesi","1 A, katot Pt → Zn","hücre gerilimi (V)","2,638 → 3,709","Zn’de H₂ aşırı gerilimi çok büyük"],["Klor-alkali hücresi","5 M NaCl, 0,4 A/cm², 10 M NaOH","E°ters / hücre gerilimi (V), Cl₂ verimi","2,204 / 2,97, %98,5","≈ 2,2 / ≈ 3 (membran hücreleri)"],["Kurşun–asit E°","PbO₂/PbSO₄ 1,6913; PbSO₄/Pb −0,3588","E° (V)","2,0501","2,05"],["Teorik anot kapasitesi","Zn / Al / Mg","Ah/kg","820 / 2980 / 2205","820 / 2980 / 2205"],["Demir korozyonu","1 µA/cm², ρ = 7,87 g/cm³","mm/yıl","0,0116","0,0116"],["Deniz suyunda çelik","O₂ sınır akımı 15 µA/cm²","korozyon hızı (mm/yıl), E (V, Ag/AgCl)","0,174, −0,684","0,1–0,2 (tipik); ≈ −0,6 ile −0,7"],["Kurban anot","çinko, alan oranı %2","E (V, Ag/AgCl) / çelik hızı (mm/yıl)","−0,973 / 0,00000","≤ −0,80 (koruma ölçütü)"],["Tehlikeli eşleşme","bakır, alan oranı 1","çelik hızı / yalnız çelik","2,00 kat","≈ 2 (katot alanı iki katına çıktı)"]]};
+const tr=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
+function sig(v,n){if(!v)return'0';const p=Math.floor(Math.log10(Math.abs(v)));return tr(v,Math.max(0,Math.min(6,n-1-p)));}
+const fV=v=>Math.abs(v)<0.1&&v!==0?tr(v*1000,1)+' mV':tr(v,3)+' V';
+const fI=I=>{const a=Math.abs(I);return a===0?'0':a<1e-3?sig(I*1e6,3)+' µA':a<1?sig(I*1e3,3)+' mA':sig(I,3)+' A';};
+const fT=t=>t<120?tr(t,0)+' s':t<7200?tr(t/60,1)+' dk':t<172800?tr(t/3600,1)+' sa':tr(t/86400,1)+' gün';
+const fM=g=>{const a=Math.abs(g);return(g>0?'+':g<0?'−':'')+(a<1?sig(a*1000,3)+' mg':sig(a,3)+' g');};
+const fC=c=>c>=0.1?tr(c,3)+' M':c>=1e-3?sig(c*1e3,3)+' mM':c>=1e-6?sig(c*1e6,3)+' µM':c.toExponential(1).replace('.',',').replace('e','×10^')+' M';
+const sup=n=>String(n).replace(/[-0-9]/g,d=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(d)]);
+const gcd=(a,b)=>b?gcd(b,a%b):a,lcm=(a,b)=>a*b/gcd(a,b);
+// ---------- renkler ----------
+let col={},dl=null;const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','panel','lA','lB','lC','lD','lE','lF','lG','red','glass'])col[k]=rs('--'+k);el.style.color='';el.style.background='var(--water)';col.water=getComputedStyle(el).backgroundColor;el.remove();
+ col.dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';}
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);g.font='12px Inter,sans-serif';return[g,r.width,r.height];}
+const rgbA=(c,a)=>c.replace(/^rgba?\(([^,]+),([^,]+),([^,)]+).*$/,'rgba($1,$2,$3,'+a+')');
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.beginPath();g.moveTo(l,t);g.lineTo(l,b);g.stroke();
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='top';g.fillText(yl,l+4,Math.max(0,t-14));}
+function nice(mx){if(!(mx>0))return 1;const p=10**Math.floor(Math.log10(mx)),m=mx/p;return(m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p;}
+function ticks(lo,hi,n){const st=nice((hi-lo)/n),o=[];for(let v=Math.ceil(lo/st-1e-9)*st;v<=hi+1e-9;v+=st)o.push(+v.toFixed(10));return o;}
+const tk=(lo,hi,n,F)=>{const a=ticks(lo,hi,n),st=a.length>1?a[1]-a[0]:1,d=Math.max(0,Math.ceil(-Math.log10(st)-1e-9));return a.map(v=>[F(v),tr(v,d)]);};
+const fmtTick=v=>{const a=Math.abs(v);return a===0?'0':a>=1000?tr(v,0):a>=10?tr(v,0):a>=1?tr(v,a%1?1:0):sig(v,2);};
+// ---------- metal ve çözelti renkleri ----------
+const MCOL={Li:'#c9ced6',K:'#c4c9d1',Ca:'#cfd3d8',Na:'#c8cdd4',Mg:'#c2c7ce',Al:'#d3d7dc',Zn:'#9aa7b3',Fe:'#6b7078',Cd:'#b5bac1',Ni:'#a59f93',Sn:'#c6cad0',Pb:'#5f6772',Cu:'#c26e2f',Ag:'#dfe3e8',Au:'#d4a62a',Pt:'#aeb4bc'};
+const ICOL={Cu:[30,110,215],Ni:[40,160,90],Fe:[120,180,110],Au:[225,185,40],Cl2:[150,190,40]};
+const ionTint=(id,c)=>{const k=ICOL[id];if(!k||id==='Cl2')return null;return`rgba(${k[0]},${k[1]},${k[2]},${Math.min(0.46,0.05+0.4*Math.pow(Math.min(c,1.5),0.6))})`;};
+// ---------- yarı tepkime metinleri ----------
+function sides(id){const p=CP[id];if(id==='H2')return{ox:[[2,'H⁺']],rd:[[1,'H₂']]};if(id==='O2')return{ox:[[1,'O₂'],[4,'H⁺']],rd:[[2,'H₂O']]};if(id==='Cl2')return{ox:[[1,'Cl₂']],rd:[[2,'Cl⁻']]};return{ox:[[1,p.ion]],rd:[[1,id]]};}
+const term=([c,s])=>(c===1?'':(Math.abs(c-Math.round(c))<1e-9?c:tr(c,2)))+s;
+const sum=a=>a.map(term).join(' + ');
+function halfOx(id){const s=sides(id),z=CP[id].z;return sum(s.rd)+' → '+sum(s.ox)+' + '+(z>1?z:'')+'e⁻';}
+function halfRed(id){const s=sides(id),z=CP[id].z;return sum(s.ox)+' + '+(z>1?z:'')+'e⁻ → '+sum(s.rd);}
+function overall(an,ca){const za=CP[an].z,zc=CP[ca].z,n=lcm(za,zc),A=sides(an),C=sides(ca);const L={},R={};const add=(o,arr,m)=>arr.forEach(([c,s])=>o[s]=(o[s]||0)+c*m);
+ add(L,A.rd,n/za);add(L,C.ox,n/zc);add(R,A.ox,n/za);add(R,C.rd,n/zc);for(const s in L)if(R[s]){const m=Math.min(L[s],R[s]);L[s]-=m;R[s]-=m;}
+ const f=o=>Object.entries(o).filter(e=>e[1]>1e-9).map(([s,c])=>term([c,s])).join(' + ');return{txt:f(L)+' → '+f(R),n};}
+const metalName=id=>({H2:'Pt (H₂)',O2:'Pt (O₂)',Cl2:'Pt (Cl₂)'})[id]||id;
+// ---------- durum ----------
+const ORDER=Object.keys(CP).sort((a,b)=>CP[a].E-CP[b].E);
+let S={mode:'g',run:true,sp:{g:5,e:2.6,b:2.4},
+ g:{L:'Zn',R:'Cu',lcL:0,lcR:0,T:25,lRl:2,lRi:1,open:false},
+ e:{sys:'su',I:1,T:25,cat:'Pt',cCu:0.8,cNa:5},
+ b:{id:'nmc',lC:0},
+ c:{cpl:'zn',lr:-2,iL:15,Ha:500,Hm:2000},ladSide:'L',pre:'daniell'};
+let G=null,gs=null,GH=[],ES={t:0,acc:{},hist:[]},BS={x:0,t:0,hist:[],done:''},PART=[],BUB=[],phase=0;
+function buildG(){const g=S.g;G={L:g.L,R:g.R,cL0:10**g.lcL,cR0:10**g.lcR,VL:0.1,VR:0.1,T:273.15+g.T,Rint:10**g.lRi,Rload:10**g.lRl,open:g.open,i0:1e-3,A:10,dl:0.02,m0:20};}
+function resetG(){buildG();gs=galvState(G);GH=[];pushG();seedParticles();}
+function updG(){if(!G){resetG();return;}const g=S.g;G.T=273.15+g.T;G.Rint=10**g.lRi;G.Rload=10**g.lRl;G.open=g.open;}
+function pushG(){const o=solveI(G,gs);GH.push({t:gs.t,E:o.E,V:o.V,I:o.I,Q:gs.Q,mL:gs.dmL,mR:gs.dmR,cL:gs.cL,cR:gs.cR});if(GH.length>1600){GH=GH.filter((_,i)=>i%2===0||i===GH.length-1);}}
+const EP=()=>({T:273.15+S.e.T,cat:S.e.cat,cCu:S.e.cCu,cNa:S.e.cNa});
+function resetE(){ES={t:0,acc:{},hist:[{t:0,v:{}}]};seedParticles();}
+function resetB(){BS={x:0,t:0,hist:[],done:''};seedParticles();}
+// ---------- hazır senaryolar ----------
+const PRE={
+ g:[['daniell','Daniell (Zn | Cu)',{L:'Zn',R:'Cu',lcL:0,lcR:0,lRl:2,lRi:1,open:false,T:25},5],
+    ['derisim','Derişim hücresi (Cu 0,01 M ‖ 1 M)',{L:'Cu',R:'Cu',lcL:-2,lcR:0,lRl:1,lRi:1,open:false,T:25},5],
+    ['gumus','Gümüş–çinko (Zn | Ag)',{L:'Zn',R:'Ag',lcL:-1,lcR:-1,lRl:2,lRi:1,open:false,T:25},4.5],
+    ['yakit','Yakıt hücresi (H₂ | O₂)',{L:'H2',R:'O2',lcL:0,lcR:0,lRl:1.5,lRi:0.3,open:false,T:25},3],
+    ['denge','Kalay | kurşun: dengeye gider',{L:'Sn',R:'Pb',lcL:-1,lcR:-1,lRl:0,lRi:0,open:false,T:25},5],
+    ['volt','Açık devre: yalnız voltmetre',{L:'Zn',R:'Cu',lcL:0,lcR:0,lRl:1,lRi:1,open:true,T:25},3]],
+ e:[['su','Suyun elektrolizi (Pt)',{sys:'su',I:1,cat:'Pt',T:25},2.6],['suzn','Su, çinko katot',{sys:'su',I:1,cat:'Zn',T:25},2.6],
+    ['bakir','Bakır kaplama (1 A)',{sys:'bakir',I:1,cCu:0.8,T:25},2.6],['bakir6','Hızlı kaplama (6 A)',{sys:'bakir',I:6,cCu:0.8,T:25},2.3],
+    ['tuz','Tuzlu su: klor-alkali',{sys:'tuz',I:4,cNa:5,T:80},2.5],['tuzs','Seyreltik tuzlu su',{sys:'tuz',I:0.5,cNa:0.6,T:25},2.5]],
+ b:BAT.map(b=>[b.id,b.n,{id:b.id},2.4])};
+function applyPre(k){const p=PRE[S.mode].find(x=>x[0]===k);if(!p)return;S.pre=k;Object.assign(S[S.mode],p[2]);S.sp[S.mode]=p[3];
+ if(S.mode==='b'&&k==='daniell')S.b.lC=-1;if(S.mode==='g')resetG();else if(S.mode==='e')resetE();else resetB();S.run=true;full();}
+// ---------- parçacıklar ----------
+let rnd=1;const R1=()=>{rnd=(rnd*16807)%2147483647;return(rnd-1)/2147483646;};
+function seedParticles(){PART=[];BUB=[];rnd=7;for(let i=0;i<120;i++)PART.push({u:R1(),v:R1(),s:R1(),w:R1()});}
+// ---------- ana çizim: ortak ----------
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function beaker(g,x,y,w,h,fill,lvl){// x,y sol üst
+ const ly=y+h*(1-lvl);g.fillStyle=col.water;g.fillRect(x+2,ly,w-4,y+h-ly-2);if(fill){g.fillStyle=fill;g.fillRect(x+2,ly,w-4,y+h-ly-2);}
+ g.strokeStyle=col.glass;g.lineWidth=2.2;g.beginPath();g.moveTo(x-4,y);g.lineTo(x,y+4);g.lineTo(x,y+h-8);g.quadraticCurveTo(x,y+h,x+8,y+h);g.lineTo(x+w-8,y+h);g.quadraticCurveTo(x+w,y+h,x+w,y+h-8);g.lineTo(x+w,y+4);g.lineTo(x+w+4,y);g.stroke();
+ g.strokeStyle=rgbA(col.glass,0.5);g.lineWidth=1;g.beginPath();g.moveTo(x+2,ly);g.lineTo(x+w-2,ly);g.stroke();return ly;}
+function metal(g,x,y,w,h,c){const gr=g.createLinearGradient(x,0,x+w,0);gr.addColorStop(0,c);gr.addColorStop(0.45,'rgba(255,255,255,0.55)');gr.addColorStop(0.55,c);gr.addColorStop(1,c);g.fillStyle=c;g.fillRect(x,y,w,h);g.globalAlpha=0.35;g.fillStyle=gr;g.fillRect(x,y,w,h);g.globalAlpha=1;g.strokeStyle='rgba(0,0,0,0.35)';g.lineWidth=1;g.strokeRect(x+0.5,y+0.5,w-1,h-1);}
+function polyLen(P){let L=0;for(let i=1;i<P.length;i++)L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);return L;}
+function polyAt(P,s,off){for(let i=1;i<P.length;i++){const dx=P[i][0]-P[i-1][0],dy=P[i][1]-P[i-1][1],d=Math.hypot(dx,dy);if(s<=d){const u=s/d,o=off||0;return[P[i-1][0]+dx*u-dy/d*o,P[i-1][1]+dy*u+dx/d*o];}s-=d;}return P[P.length-1];}
+function wire(g,P,w,c){g.strokeStyle=c||col.ink;g.lineWidth=w||2;g.lineJoin='round';g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();}
+function electrons(g,P,I,dir){if(!I)return;const L=polyLen(P),sp=22,v=Math.min(160,25+45*Math.log10(1+Math.abs(I)/1e-4));const off=((phase*v)%sp+sp)%sp;g.fillStyle=col.lC;
+ for(let s=off;s<L;s+=sp){const q=polyAt(P,dir>0?s:L-s);g.beginPath();g.arc(q[0],q[1],3.2,0,7);g.fill();}}
+const speedOf=I=>Math.min(1,Math.log10(1+Math.abs(I)/1e-5)/5);
+function label(g,t,x,y,al,c,f){g.font=f||'12px Inter,sans-serif';g.fillStyle=c||col.mute;g.textAlign=al||'center';g.textBaseline='middle';g.fillText(t,x,y);}
+function pill(g,t,x,y,c,f){g.font=f||'600 12px Inter,sans-serif';const w=g.measureText(t).width+12;g.fillStyle=rgbA(col.bg,0.88);rr(g,x-w/2,y-10,w,20,4);g.fill();g.strokeStyle=c||col.rule;g.lineWidth=1;g.stroke();g.fillStyle=c||col.ink;g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y+0.5);}
+function fitText(g,t,maxw,size,weight){let s=size;g.font=(weight||'')+' '+s+'px Inter,sans-serif';while(s>9&&g.measureText(t).width>maxw){s-=0.5;g.font=(weight||'')+' '+s+'px Inter,sans-serif';}return s;}
+function ionDot(g,x,y,r,c,sgn){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill();if(r>=4){g.strokeStyle='rgba(255,255,255,0.9)';g.lineWidth=1.2;g.beginPath();g.moveTo(x-r*0.5,y);g.lineTo(x+r*0.5,y);if(sgn>0){g.moveTo(x,y-r*0.5);g.lineTo(x,y+r*0.5);}g.stroke();}}
+function bubbles(g,key,x,y0,y1,w,rate,c,dt){// gaz kabarcıkları: rate 0..1
+ let b=BUB.filter(q=>q.k===key);if(S.run&&rate>0){const n=rate*dt*40;let acc=(bubbles[key]||0)+n;while(acc>=1){BUB.push({k:key,x:x+(R1()-0.5)*w,y:y0-R1()*6,r:1.5+R1()*2.5});acc-=1;}bubbles[key]=acc;}
+ g.strokeStyle=c;g.lineWidth=1.2;for(const q of BUB){if(q.k!==key)continue;if(S.run)q.y-=dt*(40+q.r*12);if(q.y>y1){g.beginPath();g.arc(q.x+Math.sin(q.y*0.08)*1.5,q.y,q.r,0,7);g.stroke();}}
+ BUB=BUB.filter(q=>q.k!==key||q.y>y1);}
+// ---------- galvanik çizim ----------
+function drawGalv(dt){const[g,W,H]=fitc($('cv')),o=solveI(G,gs),nar=W<560;const I=o.I,E=o.E;
+ const top=nar?46:52,bw=Math.min(250,W*(nar?0.4:0.31)),bh=Math.min(nar?220:250,H*0.44),by=H-(nar?96:92)-bh,xL=W*0.26,xR=W*0.74;const lvl=0.76;
+ const cLc=ionTint(G.L,gs.cL),cRc=ionTint(G.R,gs.cR);
+ const lyL=beaker(g,xL-bw/2,by,bw,bh,cLc,lvl),lyR=beaker(g,xR-bw/2,by,bw,bh,cRc,lvl);
+ const an=E>0?'L':E<0?'R':'',ew=nar?18:22,eTop=top+2,eBot=by+bh-22;
+ // tuz köprüsü
+ const bx0=xL+bw*0.26,bx1=xR-bw*0.26,byT=by-26,byB=lyL+bh*0.32;const bP=[[bx0,byB],[bx0,byT],[bx1,byT],[bx1,byB]];
+ g.strokeStyle=col.glass;g.lineWidth=20;g.lineJoin='round';g.beginPath();bP.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
+ g.strokeStyle=col.dark?'#20303a':'#eef3f6';g.lineWidth=15;g.stroke();g.strokeStyle='rgba(200,180,140,0.35)';g.stroke();
+ label(g,'tuz köprüsü (KNO₃)',(bx0+bx1)/2,byT-17,'center',col.mute,'11px Inter,sans-serif');
+ {const L=polyLen(bP),sp=26,v=I?Math.min(70,10+25*Math.log10(1+Math.abs(I)/1e-4)):0,dir=E>=0?1:-1;// K⁺ katoda, NO₃⁻ anoda
+  for(let k=0;k<2;k++){const off=((phase*v*(k?1:-1)*dir)%sp+sp)%sp+(k?sp/2:0);for(let s=off;s<L;s+=sp){const q=polyAt(bP,s,k?3.2:-3.2);ionDot(g,q[0],q[1],3.8,k?col.lF:col.lD,k?1:-1);}}}
+ // elektrotlar
+ const elec=(side,x,ly)=>{const id=side==='L'?G.L:G.R,dm=side==='L'?gs.dmL:gs.dmR,p=CP[id];
+  if(p.M){const base=MCOL[id]||'#aaa',fr=Math.max(0,1+dm/G.m0),w0=ew,wim=dm<0?w0*Math.sqrt(fr):w0,coat=dm>0?Math.min(10,w0*0.5*Math.sqrt(dm/G.m0)*2):0;
+    metal(g,x-w0/2,eTop,w0,ly-eTop+2,base);if(wim>0.5)metal(g,x-wim/2,ly,wim,eBot-ly,base);
+    if(coat>0.3){g.fillStyle=base;g.globalAlpha=0.95;g.fillRect(x-w0/2-coat,ly,coat,eBot-ly+coat);g.fillRect(x+w0/2,ly,coat,eBot-ly+coat);g.fillRect(x-w0/2,eBot,w0,coat);g.globalAlpha=1;}}
+  else{metal(g,x-3,eTop,6,ly-eTop+10,MCOL.Pt);metal(g,x-ew*0.7,ly+16,ew*1.4,eBot-ly-16,MCOL.Pt);
+   g.strokeStyle=col.glass;g.lineWidth=1.6;g.strokeRect(x-ew*1.05,ly-30,ew*2.1,eBot-ly+22);label(g,p.gas+' 1 atm',x,ly-40,'center',col.mute,'11px Inter,sans-serif');
+   const gp=side==='L'?(E>0?-p.gr:p.gr):(E>0?p.gr:-p.gr);bubbles(g,'g'+side,x,eBot,ly-26,ew*1.2,I&&gp>0?Math.min(1,0.2+speedOf(I)):0,col.mute,dt);}
+  };
+ elec('L',xL,lyL);elec('R',xR,lyR);
+ // çözeltideki iyonlar
+ const ions=(side,x0,ly,c)=>{const id=side==='L'?G.L:G.R,p=CP[id],n=Math.max(0,Math.min(36,Math.round(30*Math.pow(Math.max(c,0),0.33)))),isAn=an===side,ex=side==='L'?xL:xR;
+  const ic=p.q>0?(ICOL[id]?`rgb(${ICOL[id].join(',')})`:col.lB):col.lE,sp=I?speedOf(I):0;
+  for(let i=0;i<n;i++){const q=PART[i+(side==='L'?0:60)];if(S.run&&sp>0&&!G.open){const dir=(isAn?1:-1)*(p.k>0?1:-1);q.s=(q.s+dir*dt*0.06*sp*(0.6+q.w)+1)%1;}
+   const half=(bw/2-12),dxs=(q.u<0.5?-1:1),dist=ew/2+6+q.s*(half-ew/2-6);let x=ex+dxs*dist,y=ly+10+q.v*(by+bh-ly-24);
+   x+=Math.sin(phase*1.3+q.w*20)*1.5;y+=Math.cos(phase*1.1+q.u*30)*1.5;ionDot(g,x,y,nar?3.6:4.3,ic,p.q);}};
+ ions('L',xL-bw/2,lyL,gs.cL);ions('R',xR-bw/2,lyR,gs.cR);
+ // dış devre
+ const mx=W/2,mw=nar?98:168,mh=nar?40:50,yW=top;const left=[[xL,eTop],[xL,yW],[mx-mw/2,yW]],right=[[mx+mw/2,yW],[xR,yW],[xR,eTop]];
+ wire(g,left,2.2);wire(g,right,2.2);
+ if(!G.open){// direnç simgesi solda
+  const rx0=(mx+mw/2+xR)/2-22,rx1=rx0+44;g.fillStyle=col.bg;g.fillRect(rx0-2,yW-9,48,18);g.strokeStyle=col.ink;g.lineWidth=2;g.beginPath();g.moveTo(rx0-2,yW);for(let k=0;k<=8;k++)g.lineTo(rx0+k*5.5,yW+(k%2?-7:7)*(k&&k<8?1:0));g.lineTo(rx1+2,yW);g.stroke();
+  label(g,(nar?'R = ':'yük R = ')+sig(G.Rload,3)+' Ω',nar?W-8:(rx0+rx1)/2,nar?yW+18:yW-19,nar?'right':'center',col.mute,'11px Inter,sans-serif');}
+ else{const sx=(mx+mw/2+xR)/2;g.fillStyle=col.bg;g.fillRect(sx-14,yW-3,28,6);g.strokeStyle=col.ink;g.lineWidth=2;g.beginPath();g.arc(sx-12,yW,2.5,0,7);g.arc(sx+12,yW,2.5,0,7);g.stroke();g.beginPath();g.moveTo(sx-10,yW-1);g.lineTo(sx+10,yW-12);g.stroke();label(g,'anahtar açık',sx,yW+16,'center',col.mute,'11px Inter,sans-serif');}
+ if(!G.open&&I)electrons(g,[[xL,lyL+14],[xL,yW],[xR,yW],[xR,lyR+14]],I,I>0?1:-1);
+ // ölçüm kutusu
+ rr(g,mx-mw/2,yW-mh/2,mw,mh,8);g.fillStyle=col.dark?'#0b1410':'#10241e';g.fill();g.strokeStyle=col.acc;g.lineWidth=1.5;g.stroke();
+ g.fillStyle='#9ff5cf';g.textAlign='center';g.textBaseline='middle';g.font='600 '+(nar?15:20)+'px Inter,sans-serif';g.fillText((G.open?tr(E,4):tr(o.V,4))+' V',mx,yW-(G.open?0:6));
+ if(!G.open){g.font='12px Inter,sans-serif';g.fillStyle='#bfeedd';g.fillText(fI(I),mx,yW+14);}
+ label(g,nar?'ölçer':G.open?'voltmetre':'voltmetre + ampermetre',mx,yW+mh/2+11,'center',col.mute,'11px Inter,sans-serif');
+ if(I&&!G.open&&!nar){const d=I>0?1:-1;label(g,d>0?'e⁻ →':'← e⁻',(xL+mx-mw/2)/2,yW-14,'center',col.lC,'600 13px Inter,sans-serif');}
+ // elektrot adları ve etiketler
+ for(const[side,x]of[['L',xL],['R',xR]]){const id=side==='L'?G.L:G.R,p=CP[id],dm=side==='L'?gs.dmL:gs.dmR,c=side==='L'?gs.cL:gs.cR;
+  pill(g,metalName(id)+(p.M?' · '+tr(G.m0+dm,2)+' g':''),x,yW+mh/2+(nar?32:30),an===side?col.lA:an?col.lC:col.ink,'600 '+(nar?11:12)+'px Inter,sans-serif');
+  const role=!an?'denge: akım yok':an===side?'Anot (−) · yükseltgenme':'Katot (+) · indirgenme',rc=!an?col.mute:an===side?col.lA:col.lC;
+  label(g,role,x,by+bh+16,'center',rc,'600 '+(nar?11:13)+'px Inter,sans-serif');
+  const hr=!an?CP[id].rx:an===side?halfOx(id):halfRed(id);fitText(g,hr,bw+(nar?40:30),nar?11:13,'');g.fillStyle=col.ink;g.textAlign='center';g.fillText(hr,x,by+bh+35);
+  label(g,'['+p.ion+'] = '+fC(c),x,by+bh+54,'center',col.mute,(nar?11:12)+'px Inter,sans-serif');}
+ if(gs.dead)pill(g,gs.dead,W/2,by-48,col.red);}
+// ---------- elektroliz çizimi ----------
+function drawElec(dt){const[g,W,H]=fitc($('cv')),nar=W<560,P=EP(),sys=S.e.sys,I=S.e.I,o=electro(sys,P,I);
+ const top=nar?40:44,ps={w:nar?170:210,h:nar?52:58};const mx=W/2;
+ const cw=Math.min(nar?W-40:520,W*0.78),ch=Math.min(nar?250:270,H*0.5),cx=mx-cw/2,cy=H-(nar?110:96)-ch,xa=cx+cw*0.25,xc=cx+cw*0.75,ew=nar?16:20;
+ // güç kaynağı
+ rr(g,mx-ps.w/2,top-ps.h/2,ps.w,ps.h,8);g.fillStyle=col.dark?'#161b22':'#eef1f4';g.fill();g.strokeStyle=col.rule;g.lineWidth=1.5;g.stroke();
+ rr(g,mx-ps.w/2+10,top-ps.h/2+8,ps.w-20,ps.h-16,4);g.fillStyle=col.dark?'#0b1410':'#10241e';g.fill();
+ g.fillStyle='#9ff5cf';g.font='600 '+(nar?15:17)+'px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(tr(o.V,2)+' V   '+tr(I,2)+' A',mx,top);
+ const tA=[mx-ps.w/2-6,top],tC=[mx+ps.w/2+6,top];g.fillStyle=col.lA;g.beginPath();g.arc(tA[0],tA[1],6,0,7);g.fill();g.fillStyle=col.ink;g.beginPath();g.arc(tC[0],tC[1],6,0,7);g.fill();
+ label(g,'+',tA[0],tA[1]-15,'center',col.lA,'700 15px Inter,sans-serif');label(g,'−',tC[0],tC[1]-15,'center',col.ink,'700 15px Inter,sans-serif');
+ const lvl=sys==='su'?0.62:0.8;const tw=nar?40:52;
+ let wA,wC;if(sys==='su'){const xa2=xa-tw/2-12,xc2=xc+tw/2+12,ye=cy+ch-30;wA=[[tA[0],tA[1]],[xa2,tA[1]],[xa2,ye],[xa-ew/2,ye]];wC=[[tC[0],tC[1]],[xc2,tC[1]],[xc2,ye],[xc+ew/2,ye]];}
+ else{wA=[[tA[0],tA[1]],[xa,tA[1]],[xa,cy-12]];wC=[[tC[0],tC[1]],[xc,tC[1]],[xc,cy-12]];}
+ const drawWires=()=>{wire(g,wA,2.2,col.lA);wire(g,wC,2.2,col.ink);if(I>0&&S.mode==='e'){electrons(g,wA.slice().reverse(),I,1);electrons(g,wC,I,1);}};let tint=null;if(sys==='bakir')tint=ionTint('Cu',S.e.cCu);
+ const ly=beaker(g,cx,cy,cw,ch,tint,lvl);const eBot=cy+ch-18;if(sys!=='su')drawWires();
+ const qn=I*ES.t/F,acc=ES.acc;
+ if(sys==='su'){// Hofmann tüpleri
+  const tt=top+ps.h/2+22,tb=cy+ch*0.75;const vO=gasVol(acc['O₂']||0,P.T)*1000,vH=gasVol(acc['H₂']||0,P.T)*1000;const cap=nice(Math.max(10,vH*1.15));
+  for(const[x,v,nm]of[[xa,vO,'O₂'],[xc,vH,'H₂']]){g.fillStyle=col.water;g.fillRect(x-tw/2,tt,tw,tb-tt);const gh=(tb-tt-10)*Math.min(1,v/cap);g.fillStyle=col.dark?'rgba(30,36,44,0.95)':'rgba(255,255,255,0.95)';g.fillRect(x-tw/2+1,tt+1,tw-2,gh);
+   g.strokeStyle=col.glass;g.lineWidth=2;g.beginPath();g.moveTo(x-tw/2,tb);g.lineTo(x-tw/2,tt+6);g.quadraticCurveTo(x-tw/2,tt,x,tt);g.quadraticCurveTo(x+tw/2,tt,x+tw/2,tt+6);g.lineTo(x+tw/2,tb);g.stroke();
+   g.strokeStyle=rgbA(col.mute,0.7);g.lineWidth=1;g.fillStyle=col.mute;g.font='10px Inter,sans-serif';g.textAlign='left';for(let k=1;k<=4;k++){const y=tt+5+(tb-tt-10)*k/4;g.beginPath();g.moveTo(x+tw/2-8,y);g.lineTo(x+tw/2,y);g.stroke();}
+   pill(g,nm+' '+(v<1000?tr(v,1)+' mL':tr(v/1000,3)+' L'),x,tt+gh+16>tb-14?tb-14:tt+gh+16,nm==='H₂'?col.lC:col.lA);}
+  label(g,'tüp ölçeği: '+fmtTick(cap)+' mL',cx+cw-10,cy+ch-11,'right',col.mute,'11px Inter,sans-serif');
+  drawWires();metal(g,xa-ew/2,tb-6,ew,eBot-tb+6,MCOL.Pt);metal(g,xc-ew/2,tb-6,ew,eBot-tb+6,MCOL[S.e.cat]||MCOL.Pt);
+  bubbles(g,'ea',xa,eBot,tt+(tb-tt-10)*Math.min(1,vO/cap)+4,tw-10,I>0?Math.min(1,0.15+I/4):0,col.mute,dt);bubbles(g,'ec',xc,eBot,tt+(tb-tt-10)*Math.min(1,vH/cap)+4,tw-10,I>0?Math.min(1,0.3+I/3):0,col.mute,dt);}
+ else if(sys==='bakir'){const mA=30-(acc['Cu (çözünen)']||0)*63.546,mC=(acc['Cu']||0)*63.546;
+  metal(g,xa-ew/2,cy-12,ew,ly-cy+12,MCOL.Cu);metal(g,xa-ew/2*Math.sqrt(Math.max(0,mA/30)),ly,ew*Math.sqrt(Math.max(0,mA/30)),eBot-ly,MCOL.Cu);
+  const cw2=Math.min(12,2+mC*1.6);metal(g,xc-ew/2,cy-12,ew,eBot-cy+12,MCOL.Fe);g.fillStyle=MCOL.Cu;g.fillRect(xc-ew/2-cw2*0.4,ly,ew+cw2*0.8,eBot-ly+cw2*0.4);g.strokeStyle='rgba(0,0,0,0.3)';g.strokeRect(xc-ew/2-cw2*0.4,ly,ew+cw2*0.8,eBot-ly+cw2*0.4);
+  label(g,'kaplanan çelik',xc,eBot+10,'center',col.mute,'11px Inter,sans-serif');
+  const sp=I>0?speedOf(I):0;for(let i=0;i<30;i++){const q=PART[i];if(S.run)q.s=(q.s+dt*0.05*sp*(0.6+q.w))%1;const neg=i%2;const s=neg?1-q.s:q.s;const x=xa+ew/2+8+s*(xc-xa-ew-16),y=ly+12+q.v*(eBot-ly-20);ionDot(g,x,y,nar?3.6:4.3,neg?col.lD:`rgb(${ICOL.Cu.join(',')})`,neg?-1:1);}
+  bubbles(g,'ec',xc+ew/2+4,eBot,ly+2,6,I>0?Math.max(0,1-o.fc[0])*2:0,col.mute,dt);}
+ else{// klor-alkali, zar
+  const mxm=cx+cw/2;g.setLineDash([6,4]);g.strokeStyle=col.lG;g.lineWidth=2.5;g.beginPath();g.moveTo(mxm,cy+6);g.lineTo(mxm,cy+ch-4);g.stroke();g.setLineDash([]);
+  g.fillStyle='rgba(150,190,40,0.10)';g.fillRect(cx+2,ly,cw/2-3,cy+ch-ly-2);
+  label(g,'katyon geçiren zar',mxm,cy-8,'center',col.lG,'600 11px Inter,sans-serif');
+  metal(g,xa-ew/2,cy-12,ew,eBot-cy+12,'#8d8f99');metal(g,xc-ew/2,cy-12,ew,eBot-cy+12,MCOL.Ni);
+  const sp=I>0?speedOf(I):0;for(let i=0;i<26;i++){const q=PART[i];if(S.run)q.s=(q.s+dt*0.05*sp*(0.6+q.w))%1;let x,y=ly+12+q.v*(eBot-ly-20),c,sg;
+   if(i%3===0){x=xa+ew/2+8+q.s*(xc-xa-ew-16);c=col.lF;sg=1;}else if(i%3===1){x=mxm-6-q.s*(mxm-xa-ew/2-14);c=col.lE;sg=-1;}else{x=mxm+6+(1-q.s)*0+q.s*(xc-mxm-ew/2-14);x=xc-ew/2-8-q.s*(xc-mxm-ew/2-14);c=col.lD;sg=-1;}ionDot(g,x,y,nar?3.6:4.3,c,sg);}
+  bubbles(g,'ea',xa,eBot,ly+2,ew,I>0?Math.min(1,0.2+I/6):0,'rgb(150,190,40)',dt);bubbles(g,'ec',xc,eBot,ly+2,ew,I>0?Math.min(1,0.3+I/5):0,col.mute,dt);
+  label(g,'Na⁺',mxm,ly+14,'center',col.lF,'600 11px Inter,sans-serif');}
+ // etiketler
+ const S0=SYS[sys];const al=(o,list,i)=>list[i].lab+(list.length>1?' · %'+tr(o*100,o>0.995?1:1):'');
+ for(const[side,x,list,fr]of[['a',xa,S0.an,o.fa],['c',xc,S0.ca,o.fc]]){label(g,side==='a'?'Anot (+) · yükseltgenme':'Katot (−) · indirgenme',x,cy+ch+16,'center',side==='a'?col.lA:col.lC,'600 '+(nar?11:13)+'px Inter,sans-serif');
+  list.forEach((r,i)=>{const t=al(fr[i],list,i);fitText(g,t,cw/2+(nar?10:40),nar?11:13,'');g.fillStyle=fr[i]>0.02||i===0?col.ink:col.mute;g.textAlign='center';g.fillText(t,x,cy+ch+35+i*18);});}
+ const nm={su:'1 M H₂SO₄',bakir:tr(S.e.cCu,2)+' M CuSO₄ + H₂SO₄',tuz:tr(S.e.cNa,2)+' M NaCl'}[sys];label(g,nm,cx+10,cy+ch-11,'left',col.mute,'11px Inter,sans-serif');if(sys==='tuz')label(g,'≈ 10 M NaOH',cx+cw-10,cy+ch-11,'right',col.mute,'11px Inter,sans-serif');}
+// ---------- pil çizimi ----------
+function drawBat(dt){const[g,W,H]=fitc($('cv')),nar=W<560,b=BAT.find(x=>x.id===S.b.id),C=10**S.b.lC,V=Math.max(0,batV(b,BS.x,C)),cf=capFrac(b,C);
+ const lw=nar?W:W*0.36,lh=nar?Math.min(300,H*0.5):H;const cx=lw/2;
+ const bw=Math.min(nar?120:160,lw*0.5),wy=nar?26:44,by=wy+(nar?40:64),bh=Math.max(110,Math.min(nar?lh-by-14:lh-by-112,330)),bx=cx-bw/2;
+ // dış devre: anot sekmesi → ampul → katot başlığı
+ const tabA=[bx+bw*0.22,by],tabC=[bx+bw*0.72,by];const lampX=cx,lampY=wy;const P=V*C*(BS.done?0:1);const glow=BS.done||!S.run?0.15:Math.min(1,0.35+0.25*Math.log10(1+P));
+ const path=[[tabA[0],by-6],[tabA[0],lampY],[lampX-12,lampY]],path2=[[lampX+12,lampY],[tabC[0],lampY],[tabC[0],by-8]];wire(g,path,2);wire(g,path2,2);
+ const gl=g.createRadialGradient(lampX,lampY,2,lampX,lampY,34);gl.addColorStop(0,`rgba(255,214,90,${0.85*glow})`);gl.addColorStop(1,'rgba(255,214,90,0)');g.fillStyle=gl;g.beginPath();g.arc(lampX,lampY,34,0,7);g.fill();
+ g.fillStyle=`rgba(255,${200+40*glow|0},${90+60*glow|0},${0.35+0.6*glow})`;g.strokeStyle=col.ink;g.lineWidth=1.5;g.beginPath();g.arc(lampX,lampY,11,0,7);g.fill();g.stroke();g.beginPath();g.moveTo(lampX-6,lampY+4);g.lineTo(lampX-3,lampY-4);g.lineTo(lampX,lampY+3);g.lineTo(lampX+3,lampY-4);g.lineTo(lampX+6,lampY+4);g.stroke();
+ if(S.run&&!BS.done){electrons(g,[[tabA[0],by-6],[tabA[0],lampY],[tabC[0],lampY],[tabC[0],by-8]],C,1);}
+ // gövde
+ g.fillStyle=col.ink;g.fillRect(tabA[0]-5,by-7,10,7);g.fillRect(tabC[0]-12,by-9,24,9);
+ rr(g,bx,by,bw,bh,12);g.fillStyle=col.dark?'#1b2129':'#f2f4f7';g.fill();g.strokeStyle=col.ink;g.lineWidth=2;g.stroke();
+ const pad=10,iw=bw-2*pad,ih=bh-2*pad-20,ix=bx+pad,iy=by+pad+20;const aw=iw*0.4,sw=iw*0.12;
+ g.fillStyle=col.dark?'#3a3f47':'#9aa1ab';g.fillRect(ix,iy,aw,ih);g.fillStyle=col.dark?'#2a2f36':'#e8ebef';g.fillRect(ix+aw,iy,sw,ih);g.fillStyle=col.dark?'#6a4a3a':'#b98463';g.fillRect(ix+aw+sw,iy,iw-aw-sw,ih);
+ g.setLineDash([3,3]);g.strokeStyle=col.mute;g.lineWidth=1;g.beginPath();g.moveTo(ix+aw+sw/2,iy);g.lineTo(ix+aw+sw/2,iy+ih);g.stroke();g.setLineDash([]);
+ label(g,'− anot',ix+aw/2,by+pad+9,'center',col.lA,'600 12px Inter,sans-serif');label(g,'katot +',ix+aw+sw+(iw-aw-sw)/2,by+pad+9,'center',col.lC,'600 12px Inter,sans-serif');
+ const sp=BS.done||!S.run?0:Math.min(1,0.3+0.3*Math.log10(1+C*5));for(let i=0;i<24;i++){const q=PART[i];if(S.run&&!BS.done)q.s=(q.s+dt*0.12*sp*(0.6+q.w))%1;const x=ix+6+q.s*(iw-12),y=iy+8+q.v*(ih-16);ionDot(g,x,y,nar?3.4:4,col.lF,b.ion.startsWith('OH')||b.ion.startsWith('SO')?-1:1);}
+ // kalan yük çubuğu
+ const rem=Math.max(0,1-BS.x/cf);g.fillStyle=col.acc;g.fillRect(bx+bw+10,by+bh*(1-rem),7,bh*rem);g.strokeStyle=col.rule;g.lineWidth=1;g.strokeRect(bx+bw+10,by,7,bh);
+ label(g,'%'+tr(rem*100,0),bx+bw+14,by+bh+12,'center',col.mute,'11px Inter,sans-serif');
+ // açıklamalar
+ const parts=b.ch.split('|').map(x=>x.trim());
+ if(!nar){pill(g,b.n,cx,by+bh+22,col.ink);const ls=[['anot',parts[0],col.lA],['elektrolit',parts.slice(1,-1).join(' | '),col.mute],['katot',parts[parts.length-1],col.lC],['göç eden iyon',b.ion,col.mute]];
+  ls.forEach(([k,v,c],i)=>{const t=k+': '+v;fitText(g,t,lw-20,12,'');g.fillStyle=c;g.textAlign='center';g.textBaseline='middle';g.fillText(t,cx,by+bh+46+i*17);});}
+ else{label(g,b.n,cx+(lw-cx)*0.0,by+bh+12,'center',col.ink,'600 12px Inter,sans-serif');}
+ // deşarj eğrileri
+ const l=nar?42:lw+46,r=W-14,t=nar?lh+34:34,bt=H-30;const X=x=>l+(r-l)*x,Y=v=>bt-(bt-t)*(v-0.8)/(4.4-0.8);
+ axes(g,l,r,t,bt,[0,0.2,0.4,0.6,0.8,1].map(x=>[X(x),'%'+x*100]),[1,1.5,2,2.5,3,3.5,4].map(v=>[Y(v),tr(v,1)]),'boşaltılan kapasite →','↑ gerilim (V)');
+ const labs=[];
+ for(const q of BAT){const sel=q.id===b.id;g.strokeStyle=sel?col.acc:rgbA(col.mute,0.45);g.lineWidth=sel?3:1.3;g.beginPath();const cf2=capFrac(q,C);let started=false;
+  for(let i=0;i<=300;i++){const x=i/300*cf2;const v=batV(q,x,C);if(v<(q.Vc||0)||v<0.8)break;const px=X(x),py=Y(v);started?g.lineTo(px,py):g.moveTo(px,py);started=true;}g.stroke();
+  if(started)labs.push({t:q.n.replace(' (düğme pil)',''),y:Y(batV(q,0.04*cf2,C))-9,sel});}
+ labs.sort((a,b)=>a.y-b.y);for(let it=0;it<40;it++)for(let i=1;i<labs.length;i++){const d=labs[i].y-labs[i-1].y;if(d<13){labs[i].y+=(13-d)/2;labs[i-1].y-=(13-d)/2;}}
+ for(const q of labs){if(nar&&!q.sel)continue;g.font=(q.sel?'600 ':'')+'11px Inter,sans-serif';const w=g.measureText(q.t).width;g.fillStyle=rgbA(col.bg,0.8);g.fillRect(X(0.06)-2,q.y-7,w+4,14);g.fillStyle=q.sel?col.acc:col.mute;g.textAlign='left';g.textBaseline='middle';g.fillText(q.t,X(0.06),q.y);}
+ if(BS.hist.length){g.strokeStyle=col.ink;g.lineWidth=1.5;g.beginPath();BS.hist.forEach((h,i)=>i?g.lineTo(X(h.x),Y(h.V)):g.moveTo(X(h.x),Y(h.V)));g.stroke();}
+ g.fillStyle=col.ink;g.beginPath();g.arc(X(Math.min(BS.x,1)),Y(Math.max(0.8,V)),5.5,0,7);g.fill();
+ if(BS.done)pill(g,BS.done,(l+r)/2,t+16,col.red);}
+// ---------- grafikler ----------
+function lineXY(g,pts,X,Y,c,w,dash){g.strokeStyle=c;g.lineWidth=w||2;g.setLineDash(dash||[]);g.beginPath();let s=false;for(const p of pts){if(!isFinite(p[1])){s=false;continue;}s?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1]));s=true;}g.stroke();g.setLineDash([]);}
+function legend(g,items,x,y){g.font='11px Inter,sans-serif';g.textBaseline='middle';g.textAlign='left';let cx=x;for(const[t,c,d]of items){g.strokeStyle=c;g.lineWidth=2;g.setLineDash(d||[]);g.beginPath();g.moveTo(cx,y);g.lineTo(cx+16,y);g.stroke();g.setLineDash([]);g.fillStyle=col.mute;g.fillText(t,cx+20,y);cx+=26+g.measureText(t).width+8;}}
+function tunit(tmax){return tmax<7200?[60,'dk']:tmax<3*86400?[3600,'sa']:[86400,'gün'];}
+function drawCharts(){if(S.mode==='g')chartsG();else if(S.mode==='e')chartsE();else chartsB();}
+function chartsG(){const H=GH,last=H[H.length-1];const tmax=Math.max(last.t,60),[tu,tn]=tunit(tmax);
+ {const[g,W,Ht]=fitc($('cA')),l=46,r=W-10,t=42,b=Ht-24;const vals=H.flatMap(h=>[h.E,h.V]);let lo=Math.min(...vals),hi=Math.max(...vals);if(hi-lo<0.02){const m=(hi+lo)/2;lo=m-0.01;hi=m+0.01;}const pd=(hi-lo)*0.1;lo-=pd;hi+=pd;
+  const X=x=>l+(r-l)*x/(tmax/tu),Y=v=>b-(b-t)*(v-lo)/(hi-lo);axes(g,l,r,t,b,tk(0,tmax/tu,5,X),tk(lo,hi,4,Y),'zaman ('+tn+') →','↑ V');
+  lineXY(g,H.map(h=>[h.t/tu,h.E]),X,Y,col.mute,1.6,[5,4]);lineXY(g,H.map(h=>[h.t/tu,h.V]),X,Y,col.acc,2.4);legend(g,[['E (açık devre)',col.mute,[5,4]],['uç gerilimi',col.acc]],l-30,10);}
+ {const[g,W,Ht]=fitc($('cB')),l=46,r=W-10,t=42,b=Ht-24;// E–Q, analitik eğri
+  const a=CP[G.L],bb=CP[G.R];const sg=(H[0].E>=0?1:-1);let Qmax;{const qa=sg>0?G.cR0*G.VR/Math.abs(bb.k)*F:G.cL0*G.VL/Math.abs(a.k)*F,qb=sg>0?(a.k<0?G.cL0*G.VL/Math.abs(a.k)*F:Infinity):(bb.k<0?G.cR0*G.VR/Math.abs(bb.k)*F:Infinity);Qmax=Math.min(bb.k>0||sg<0?qa:Infinity,qb,qa);}
+  if(G.L===G.R)Qmax=Math.abs(G.cR0-G.cL0)/2*G.VR/Math.abs(a.k)*F;if(!isFinite(Qmax))Qmax=Math.max(Math.abs(last.Q)*1.5,100);
+  const qu=Qmax>7200?3600:1,qn=qu>1?'A·sa':'C';const an=[];for(let i=0;i<=200;i++){const q=sg*Qmax*i/200*0.9995;an.push([Math.abs(q)/qu,galvAnalytic(G,q).E]);}
+  const vs=an.map(p=>p[1]).concat(H.map(h=>h.V));let lo=Math.min(...vs),hi=Math.max(...vs);if(hi-lo<0.02){const m=(hi+lo)/2;lo=m-0.01;hi=m+0.01;}const pd=(hi-lo)*0.08;lo-=pd;hi+=pd;
+  const X=x=>l+(r-l)*x/(Qmax/qu),Y=v=>b-(b-t)*(v-lo)/(hi-lo);axes(g,l,r,t,b,tk(0,Qmax/qu,4,X),tk(lo,hi,4,Y),'geçen yük ('+qn+') →','↑ V');
+  g.save();g.beginPath();g.rect(l,t-4,r-l,b-t+8);g.clip();lineXY(g,an,X,Y,col.lD,1.6,[2,3]);lineXY(g,H.map(h=>[Math.abs(h.Q)/qu,h.E]),X,Y,col.mute,2.6);lineXY(g,H.map(h=>[Math.abs(h.Q)/qu,h.V]),X,Y,col.acc,2.2);g.restore();
+  legend(g,[['Nernst (analitik)',col.lD,[2,3]],['E',col.mute],['uç',col.acc]],l-30,10);}
+ {const[g,W,Ht]=fitc($('cC')),l=46,r=W-10,t=24,mid=Ht*0.46,b=Ht-24;// üst: akım, alt: kütle değişimi
+  const X=x=>l+(r-l)*x/(tmax/tu);const Imax=Math.max(...H.map(h=>Math.abs(h.I)),1e-6),[iu,inm]=Imax<1e-3?[1e-6,'µA']:Imax<1?[1e-3,'mA']:[1,'A'];const im=nice(Imax/iu*1.1);
+  const Y1=v=>mid-8-(mid-8-t)*v/im;axes(g,l,r,t,mid-8,[],tk(0,im,2,Y1),'','↑ akım ('+inm+')');lineXY(g,H.map(h=>[h.t/tu,Math.abs(h.I)/iu]),X,Y1,col.lB,2.2);
+  const ms=H.flatMap(h=>[h.mL,h.mR]);const mm=nice(Math.max(1e-6,...ms.map(Math.abs))*1.1),Y2=v=>b-(b-mid-14)*(v+mm)/(2*mm);
+  axes(g,l,r,mid+14,b,tk(0,tmax/tu,5,X),[-mm,0,mm].map(v=>[Y2(v),fmtTick(v)]),'zaman ('+tn+') →','↑ kütle değişimi (g)');
+  lineXY(g,H.map(h=>[h.t/tu,h.mL]),X,Y2,col.lA,2.2);lineXY(g,H.map(h=>[h.t/tu,h.mR]),X,Y2,col.lC,2.2);legend(g,[['sol elektrot',col.lA],['sağ elektrot',col.lC]],l+8,b-10);}}
+function chartsE(){const P=EP(),sys=S.e.sys,I=S.e.I,o=electro(sys,P,I),Im=8;
+ {const[g,W,Ht]=fitc($('cA')),l=46,r=W-10,t=30,b=Ht-24;const pts=[];for(let i=0;i<=160;i++){const ii=Im*(i/160)**1.6;pts.push([ii,electro(sys,P,Math.max(ii,1e-9)).V]);}
+  const er=o.erev,hi=Math.ceil(Math.max(...pts.map(p=>p[1]))+0.2),lo=Math.max(0,Math.floor(er*2)/2-0.5);const X=v=>l+(r-l)*(v-lo)/(hi-lo),Y=i=>b-(b-t)*i/Im;
+  axes(g,l,r,t,b,tk(lo,hi,5,X),tk(0,Im,4,Y),'hücre gerilimi (V) →','↑ akım (A)');
+  g.setLineDash([5,4]);g.strokeStyle=col.lD;g.lineWidth=1.3;g.beginPath();g.moveTo(X(er),t);g.lineTo(X(er),b);g.stroke();g.setLineDash([]);label(g,'E ters = '+tr(er,3)+' V',X(er)+4,t+8,'left',col.lD,'11px Inter,sans-serif');
+  if(sys==='tuz'){const eo=SYS.tuz.an[1].eq(P,P.T)-SYS.tuz.ca[0].eq(P,P.T);g.setLineDash([2,3]);g.strokeStyle=col.lA;g.beginPath();g.moveTo(X(eo),t+18);g.lineTo(X(eo),b);g.stroke();g.setLineDash([]);label(g,'O₂ için '+tr(eo,2),X(eo)-4,t+26,'right',col.lA,'11px Inter,sans-serif');}
+  if(sys==='su'){const et=Etn_w();g.setLineDash([2,3]);g.strokeStyle=col.lB;g.beginPath();g.moveTo(X(et),t+18);g.lineTo(X(et),b);g.stroke();g.setLineDash([]);label(g,'ısı-nötr '+tr(et,3),X(et)+4,t+26,'left',col.lB,'11px Inter,sans-serif');}
+  g.strokeStyle=col.acc;g.lineWidth=2.4;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(X(p[1]),Y(p[0])):g.moveTo(X(p[1]),Y(p[0])));g.stroke();g.fillStyle=col.ink;g.beginPath();g.arc(X(o.V),Y(I),5,0,7);g.fill();}
+ {const[g,W,Ht]=fitc($('cB')),l=50,r=W-10,t=42,b=Ht-24;const H=ES.hist,tmax=Math.max(ES.t,60),[tu,tn]=tunit(tmax);const S0=SYS[sys];
+  const keys=sys==='bakir'?[['Cu','g',col.lF]]:sys==='su'?[['H₂','mL',col.lC],['O₂','mL',col.lA]]:[['Cl₂','mL',col.lE],['H₂','mL',col.lC],['O₂','mL',col.lA]];
+  const val=(v,k)=>sys==='bakir'?(v[k]||0)*63.546:gasVol(v[k]||0,P.T)*1000;let mx=1e-9;for(const h of H)for(const k of keys)mx=Math.max(mx,val(h.v,k[0]));
+  const ideal=sys==='bakir'?I*ES.t/F/2*63.546:I*ES.t/F/2*gasVol(1,P.T)*1000;mx=nice(Math.max(mx,ideal)*1.1);
+  const X=x=>l+(r-l)*x/(tmax/tu),Y=v=>b-(b-t)*v/mx;axes(g,l,r,t,b,tk(0,tmax/tu,5,X),tk(0,mx,4,Y),'zaman ('+tn+') →','↑ '+(sys==='bakir'?'biriken Cu (g)':'gaz hacmi (mL, 1 atm)'));
+  lineXY(g,[[0,0],[ES.t/tu,ideal]],X,Y,col.mute,1.3,[4,4]);for(const[k,u,c]of keys)lineXY(g,H.map(h=>[h.t/tu,val(h.v,k)]),X,Y,c,2.4);
+  legend(g,keys.map(k=>[k[0],k[2]]).concat([['%100 verimle '+(sys==='bakir'?'Cu':'H₂'),col.mute,[4,4]]]),l-34,10);}
+ {const[g,W,Ht]=fitc($('cC')),l=12,r=W-12;const parts=[['E ters',o.erev,col.lD],['η anot',o.etaA,col.lA],['|η katot|',o.etaC,col.lC],['IR',o.IR,col.lB]];const tot=o.V;const y0=40,bh=30,X=v=>l+(r-l)*v/Math.max(tot,0.01);
+  let x=0;for(const[n,v,c]of parts){g.fillStyle=c;g.globalAlpha=0.85;g.fillRect(X(x),y0,Math.max(0,X(x+v)-X(x)),bh);g.globalAlpha=1;x+=v;}
+  g.strokeStyle=col.ink;g.lineWidth=1;g.strokeRect(l,y0,r-l,bh);label(g,'toplam '+tr(tot,3)+' V',r,y0-12,'right',col.ink,'600 12px Inter,sans-serif');
+  g.font='12px Inter,sans-serif';parts.forEach(([n,v,c],i)=>{const yy=y0+bh+22+i*20;g.fillStyle=c;g.fillRect(l,yy-6,12,12);g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='middle';g.fillText(n,l+18,yy);g.textAlign='right';g.fillText(tr(v,3)+' V  (%'+tr(v/tot*100,0)+')',r,yy);});
+  const yy=y0+bh+22+4*20+10;const prodM=sys==='bakir'?63.546:sys==='su'?2.016:70.906,eff=sys==='tuz'?o.fa[0]:o.fc[0],z=2;const kwh=o.V*z*F/(prodM*eff)/3.6e3;// kWh/kg
+  g.fillStyle=col.mute;g.textAlign='left';g.font='12px Inter,sans-serif';const lines=sys==='su'?['Enerji: '+tr(kwh,1)+' kWh / kg H₂','(H₂’nin üst ısıl değeri 39,4 kWh/kg)','Verim (ısı-nötr / V): %'+tr(Etn_w()/o.V*100,0)]:sys==='bakir'?['Enerji: '+tr(kwh*1000,0)+' Wh / kg Cu','Akım verimi: %'+tr(eff*100,1)]:['Enerji: '+tr(kwh*1000,0)+' kWh / ton Cl₂','Cl₂ akım verimi: %'+tr(eff*100,1)];
+  lines.forEach((s,i)=>{fitText(g,s,r-l,12,'');g.fillText(s,l,yy+i*18);});}}
+function chartsB(){const b=BAT.find(x=>x.id===S.b.id),C=10**S.b.lC;const list=BAT.filter(q=>q.wh);
+ {const[g,W,Ht]=fitc($('cA')),l=nar2(W)?96:128,r=W-14,t=20,bt=Ht-24;const X=v=>l+(r-l)*v/350,rowh=(bt-t)/list.length;axes(g,l,r,t,bt,[0,100,200,300].map(v=>[X(v),String(v)]),[],'Wh/kg →','');
+  list.forEach((q,i)=>{const y=t+rowh*(i+0.5),sel=q.id===b.id;g.fillStyle=sel?col.acc:rgbA(col.mute,0.55);const x0=X(q.wh[0]),x1=X(q.wh[1]);g.fillRect(x0,y-7,Math.max(4,x1-x0),14);if(q.wh[0]===q.wh[1]){g.fillRect(x0-2,y-7,4,14);}
+   g.fillStyle=sel?col.ink:col.mute;g.font=(sel?'600 ':'')+'11px Inter,sans-serif';g.textAlign='right';g.textBaseline='middle';g.fillText(q.n.replace(' (düğme pil)',''),l-6,y);g.textAlign='left';{const tt=q.wh[0]===q.wh[1]?String(q.wh[0]):q.wh[0]+'–'+q.wh[1],tw=g.measureText(tt).width;if(x1+5+tw<r)g.fillText(tt,x1+5,y);else{g.textAlign='right';g.fillText(tt,x0-5,y);}}});}
+ {const[g,W,Ht]=fitc($('cB')),l=46,r=W-12,t=24,bt=Ht-24;const X=v=>l+(r-l)*v/350,Y=v=>bt-(bt-t)*v/750;axes(g,l,r,t,bt,[0,100,200,300].map(v=>[X(v),String(v)]),[0,250,500,750].map(v=>[Y(v),String(v)]),'Wh/kg →','↑ Wh/L');
+  const placed=[];list.forEach(q=>{const sel=q.id===b.id;g.fillStyle=sel?rgbA(col.acc,0.35):rgbA(col.mute,0.18);g.strokeStyle=sel?col.acc:col.mute;g.lineWidth=sel?2:1;const x0=X(q.wh[0]),x1=X(q.wh[1]),y0=Y(q.whl[0]),y1=Y(q.whl[1]);const w=Math.max(8,x1-x0),h=Math.max(8,y0-y1);g.fillRect(x0-(w===8?4:0),y1-(h===8?4:0),w,h);g.strokeRect(x0-(w===8?4:0),y1-(h===8?4:0),w,h);
+   g.font=(sel?'600 ':'')+'10px Inter,sans-serif';const tt=q.n.replace(' (düğme pil)','').replace('Li-iyon ','Li-'),tw=g.measureText(tt).width;let lx=Math.min(r-tw,x0),ly=y1-(h===8?5:2);
+   for(let k=0;k<20;k++){if(placed.some(p=>lx<p[0]+p[2]&&lx+tw>p[0]&&Math.abs(ly-p[1])<11))ly-=11;else break;}placed.push([lx,ly,tw]);g.fillStyle=rgbA(col.bg,0.8);g.fillRect(lx-1,ly-11,tw+2,11);g.fillStyle=sel?col.ink:col.mute;g.textAlign='left';g.textBaseline='bottom';g.fillText(tt,lx,ly);});}
+ {const[g,W,Ht]=fitc($('cC')),l=46,r=W-12,t=42,bt=Ht-24;const X=v=>l+(r-l)*(Math.log10(v)+1.3)/2.3,Y=v=>bt-(bt-t)*v/100;axes(g,l,r,t,bt,[0.05,0.1,0.2,0.5,1,2,5].map(v=>[X(v),tr(v,v<0.1?2:v<1?1:0)+'C']),[0,25,50,75,100].map(v=>[Y(v),'%'+v]),'deşarj akımı →','↑ anma değerine göre');
+  const pc=[],pe=[],e0=batEnergy(b,0.05).E;for(let i=0;i<=60;i++){const c=10**(-1.3+2.3*i/60),e=batEnergy(b,c);pc.push([c,e.x*100]);pe.push([c,e0?e.E/e0*100:0]);}
+  const Xl=p=>X(p);g.strokeStyle=col.lC;g.lineWidth=2.2;g.beginPath();pc.forEach((p,i)=>i?g.lineTo(Xl(p[0]),Y(p[1])):g.moveTo(Xl(p[0]),Y(p[1])));g.stroke();g.strokeStyle=col.acc;g.setLineDash([5,3]);g.beginPath();pe.forEach((p,i)=>i?g.lineTo(Xl(p[0]),Y(p[1])):g.moveTo(Xl(p[0]),Y(p[1])));g.stroke();g.setLineDash([]);
+  g.strokeStyle=col.ink;g.lineWidth=1;g.beginPath();g.moveTo(X(C),t);g.lineTo(X(C),bt);g.stroke();legend(g,[['kapasite',col.lC],['enerji',col.acc,[5,3]]],l-34,10);}}
+const nar2=W=>W<330;
+// ---------- E° merdiveni ----------
+function drawLadder(){const[g,W,H]=fitc($('cL')),nar=W<480,l=nar?54:70,t=18,b=H-18,lo=-3.2,hi=1.7,Y=v=>b-(b-t)*(v-lo)/(hi-lo);
+ g.strokeStyle=col.ink;g.lineWidth=2;g.beginPath();g.moveTo(l,t);g.lineTo(l,b);g.stroke();g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='middle';
+ for(let v=-3;v<=1.5;v+=0.5){g.beginPath();g.moveTo(l-5,Y(v));g.lineTo(l,Y(v));g.stroke();g.fillText(tr(v,1),l-8,Y(v));}
+ g.save();g.translate(12,(t+b)/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText('E° (V, SHE’ye göre)',0,0);g.restore();
+ // etiket konumları: çakışmayı önle
+ const items=ORDER.map(id=>({id,y:Y(CP[id].E)}));const gap=nar?17:19;for(let it=0;it<60;it++){for(let i=1;i<items.length;i++){const d=items[i-1].y-items[i].y;if(d<gap){const m=(gap-d)/2;items[i-1].y+=m;items[i].y-=m;}}for(const q of items){q.y=Math.min(b-4,Math.max(t+4,q.y));}}
+ const lx=l+(nar?40:60);LADHIT=[];
+ for(const q of items){const p=CP[q.id],y0=Y(p.E),sl=q.id===S.g.L,sr=q.id===S.g.R;const c=sl&&sr?col.lD:sl?col.lA:sr?col.lC:p.wr?col.red:col.ink;
+  g.strokeStyle=sl||sr?c:rgbA(col.mute,0.6);g.lineWidth=sl||sr?2:1;g.beginPath();g.moveTo(l,y0);g.lineTo(l+12,y0);g.lineTo(lx-6,q.y);g.stroke();
+  g.font=(sl||sr?'600 ':'')+(nar?12:13)+'px Inter,sans-serif';g.fillStyle=c;g.textAlign='left';g.textBaseline='middle';const txt=p.n+'   '+tr(p.E,3)+(sl&&sr?'  (iki kap)':sl?'  (sol)':sr?'  (sağ)':'');g.fillText(txt,lx,q.y);LADHIT.push({id:q.id,y:q.y,x0:lx-4,x1:lx+g.measureText(txt).width+4});}
+ // seçilen çift: ok
+ const eL=CP[S.g.L].E,eR=CP[S.g.R].E;if(S.g.L!==S.g.R){const ax=l+(nar?20:28),y1=Y(Math.min(eL,eR)),y2=Y(Math.max(eL,eR));g.strokeStyle=col.acc;g.fillStyle=col.acc;g.lineWidth=2.5;g.beginPath();g.moveTo(ax,y1);g.lineTo(ax,y2+6);g.stroke();g.beginPath();g.moveTo(ax,y2);g.lineTo(ax-6,y2+10);g.lineTo(ax+6,y2+10);g.closePath();g.fill();
+  g.save();g.translate(ax-9,(y1+y2)/2);g.rotate(-Math.PI/2);g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='bottom';g.fillText('E° = '+tr(Math.abs(eR-eL),3)+' V',0,0);g.restore();}
+ g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='top';g.fillText('↑ elektron almaya istekli (yükseltgen)',W-6,t-12<0?0:t-10);g.textBaseline='bottom';g.fillText('↓ elektron vermeye istekli (indirgen)',W-6,b+14);}
+let LADHIT=[];
+$('cL').addEventListener('click',e=>{const r=$('cL').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=12;for(const h of LADHIT){const d=Math.abs(h.y-y);if(d<bd&&x>h.x0-30){bd=d;best=h;}}if(best)pickCouple(best.id,S.ladSide);});
+function pickCouple(id,side){if(S.mode!=='g')setMode('g');S.g[side]=id;S.pre='';resetG();full();}
+$('ladSide').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.ladSide=b.dataset.s;for(const x of $('ladSide').children)x.setAttribute('aria-pressed',x===b);};
+function table(){$('tbl').innerHTML=ORDER.slice().reverse().map(id=>{const p=CP[id];return`<tr class="${id===S.g.L?'selL':''} ${id===S.g.R?'selR':''}"><td>${p.rx}${p.wr?' <span style="color:var(--red)" title="suyla tepkimeye girer">●</span>':''}</td><td class="n">${tr(p.E,4)}</td><td><button data-id="${id}" data-s="L" aria-label="${p.n} sol kaba">Sol</button> <button data-id="${id}" data-s="R" aria-label="${p.n} sağ kaba">Sağ</button></td></tr>`;}).join('');}
+$('tbl').onclick=e=>{const b=e.target.closest('button');if(b)pickCouple(b.dataset.id,b.dataset.s);};
+// ---------- korozyon ----------
+function drawEv(){const[g,W,H]=fitc($('cEv')),l=54,r=W-14,t=44,b=H-30,lx0=-10,lx1=-1,E0=-1.2,E1=0.9;const X=v=>l+(r-l)*(v-lx0)/(lx1-lx0),Y=e=>b-(b-t)*(e-E0)/(E1-E0);
+ axes(g,l,r,t,b,[-10,-8,-6,-4,-2,-1].map(v=>[X(v),'10'+sup(v)]),[-1,-0.5,0,0.5].map(v=>[Y(v),tr(v,1)]),'akım yoğunluğu (A/cm², çelik alanı başına) →','↑ E (V, SHE)');
+ const c=S.c,iL=c.iL*1e-6,rA=10**c.lr,m=COR.cpl[c.cpl],o=corrode(c.cpl,rA,iL),o0=corrode('yok',0,iL);
+ const curve=(f,col_,w,d)=>{g.strokeStyle=col_;g.lineWidth=w;g.setLineDash(d||[]);g.beginPath();let s=false;for(let i=0;i<=400;i++){const e=E0+(E1-E0)*i/400,v=f(e);if(!(v>1e-11)){s=false;continue;}const lv=Math.log10(v);if(lv>lx1+0.05||lv<lx0){s=false;continue;}const x=X(Math.max(lx0,lv));s?g.lineTo(x,Y(e)):g.moveTo(x,Y(e));s=true;}g.stroke();g.setLineDash([]);};
+ g.save();g.beginPath();g.rect(l,t,r-l,b-t);g.clip();
+ curve(e=>corrIa(COR.fe,e),col.lA,2.4);curve(e=>corrIc(e,iL),col.lC,2.4);if(m){curve(e=>rA*corrIa(m,e),c.cpl==='zn'?col.lE:col.lF,2.4);curve(e=>(1+rA)*corrIc(e,iL),col.lC,1.6,[5,4]);}
+ g.restore();
+ const pt=(E,i,cc,txt,al)=>{const x=X(Math.max(lx0,Math.min(lx1,Math.log10(Math.max(i,1e-11))))),y=Y(E);g.fillStyle=cc;g.beginPath();g.arc(x,y,5.5,0,7);g.fill();g.font='600 11px Inter,sans-serif';g.textAlign=al||'left';g.textBaseline='bottom';g.fillText(txt,x+(al==='right'?-8:8),y-4);};
+ pt(o0.E,o0.ic,col.ink,'yalnız çelik',W<480?'right':'left');if(m)pt(o.E,o.ic*(1+rA),col.acc,'eşleşme',W<480?'right':'left');
+ g.setLineDash([3,3]);g.strokeStyle=col.mute;g.lineWidth=1;g.beginPath();g.moveTo(l,Y(-0.55));g.lineTo(r,Y(-0.55));g.stroke();g.setLineDash([]);label(g,'koruma sınırı: −0,80 V (Ag/AgCl)',l+6,Y(-0.55)-9,'left',col.mute,'11px Inter,sans-serif');
+ legend(g,[['Fe → Fe²⁺',col.lA],['O₂ indirgenmesi',col.lC]].concat(m?[[c.cpl==='zn'?'Zn → Zn²⁺':'Cu → Cu²⁺',c.cpl==='zn'?col.lE:col.lF]]:[]),l-40,12);
+ // okumalar
+ const mm=mmYr(o.iFe,55.845,2,7.87),mm0=mmYr(o0.iFe,55.845,2,7.87);$('k1').textContent=tr(o.Eag,3)+' V';$('k2').textContent=mm<1e-4?'< 0,0001 mm/yıl':sig(mm,3)+' mm/yıl';
+ const Ia=m?o.iM*rA*c.Ha*1e4:0;$('k3').textContent=c.cpl==='zn'?sig(Ia,3)+' A':'–';
+ const life=c.cpl==='zn'&&Ia>0?c.Hm*capAh(65.38,2)*0.95/(Ia*8766):0;$('k4').textContent=c.cpl==='zn'?(life>100?'> 100 yıl':tr(life,1)+' yıl'):'–';
+ $('kS').textContent=!m?'Bağlantı yok: çelik kendi korozyon potansiyelinde, yılda '+sig(mm0,2)+' mm incelir. Hız, yüzeye ulaşan oksijenle sınırlıdır.':c.cpl==='zn'?(o.Eag<=-0.8?'Çinko çeliği koruyor: potansiyel koruma sınırının altında. Çinko yılda '+sig(Ia*8766/capAh(65.38,2)/0.95,3)+' kg tükenir (akım verimi %95 varsayıldı).':'Çinko alanı yetersiz: potansiyel koruma sınırına inmiyor.'):'Bakır katot gibi davranıyor: çelik yalnız haline göre '+tr(o.iFe/o0.iFe,1)+' kat hızlı çözünüyor. Farklı metalleri deniz suyunda doğrudan birleştirmek bu yüzden tehlikelidir.';
+ $('oAr').textContent='%'+sig(rA*100,2);$('oiL').textContent=c.iL+' µA/cm²';$('oHa').textContent=c.Ha+' m²';$('oHm').textContent=c.Hm+' kg';$('sAr').value=c.lr;$('siL').value=c.iL;$('sHa').value=c.Ha;$('sHm').value=c.Hm;
+ for(const x of $('cpl').children)x.setAttribute('aria-pressed',x.dataset.k===c.cpl);}
+$('cpl').innerHTML=[['yok','Bağlantı yok'],['zn','Çinko (kurban anot)'],['cu','Bakır']].map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('');
+$('cpl').onclick=e=>{const b=e.target.closest('button');if(b){S.c.cpl=b.dataset.k;if(b.dataset.k==='cu'&&S.c.lr<-0.5)S.c.lr=0;if(b.dataset.k==='zn'&&S.c.lr>-1)S.c.lr=-2;drawEv();}};
+for(const[id,k]of[['sAr','lr'],['siL','iL'],['sHa','Ha'],['sHm','Hm']])$(id).oninput=e=>{S.c[k]=+e.target.value;drawEv();};
+// ---------- arayüz ----------
+const opts=ORDER.slice().reverse().map(id=>`<option value="${id}">${CP[id].n}  ${tr(CP[id].E,3)}</option>`).join('');$('selL').innerHTML=opts;$('selR').innerHTML=opts;
+$('selCat').innerHTML=Object.entries(HER).map(([k,h])=>`<option value="${k}">${h.n} (log i₀ = ${tr(h.l,1)})</option>`).join('');
+function setMode(m){S.mode=m;for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.m===m);$('ctlG').hidden=m!=='g';$('ctlE').hidden=m!=='e';$('ctlB').hidden=m!=='b';
+ if(m==='g'&&!G)resetG();if(m==='e')resetE();if(m==='b')resetB();if(m!=='g')seedParticles();else seedParticles();
+ $('pre').innerHTML=PRE[m].map(p=>`<button data-k="${p[0]}">${p[1]}</button>`).join('');
+ const T={g:['Gerilim–zaman: kesikli açık devre gerilimi E, düz çizgi yük altındaki uç gerilimi','Gerilim–yük: simülasyon ve Nernst denkleminin analitik eğrisi (hücre tükenene kadar)','Akım (üst) ve elektrotların kütle değişimi (alt)'],
+  e:['Polarizasyon eğrisi: akım–gerilim; kesikli tersinir ayrışma gerilimi','Ürünler zamanla; kesikli Faraday yasası (%100 verim)','Hücre geriliminin bileşenleri ve enerji tüketimi'],
+  b:['Özgül enerji (Wh/kg), tipik aralıklar','Enerji yoğunluğu: hacim (Wh/L) ve kütle (Wh/kg)','Deşarj akımına göre kullanılabilir kapasite ve enerji (seçili pil)']}[m];
+ $('tA').textContent=T[0];$('tB').textContent=T[1];$('tC').textContent=T[2];
+ $('leg').innerHTML=m==='g'?'<span><i style="background:var(--lC)"></i>elektron</span><span><i style="background:var(--lD)"></i>NO₃⁻ (anoda göç)</span><span><i style="background:var(--lF)"></i>K⁺ (katoda göç)</span><span>kırmızı: anot, mavi: katot</span>':m==='e'?'<span><i style="background:var(--lC)"></i>elektron</span><span>katyonlar katoda (−), anyonlar anoda (+) göç eder</span><span>kabarcıklar: çıkan gaz</span>':'<span><i style="background:var(--lF)"></i>göç eden iyon</span><span>gri: diğer pillerin aynı C-oranındaki eğrileri</span>';}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.m!==S.mode){setMode(b.dataset.m);S.pre='';full();}};
+$('pre').onclick=e=>{const b=e.target.closest('button');if(b)applyPre(b.dataset.k);};
+function rdSet(items){$('rd').innerHTML=items.map(([a,b])=>`<div><span>${a}</span><strong>${b}</strong></div>`).join('');}
+function ui(){const g=S.g;$('selL').value=g.L;$('selR').value=g.R;$('scL').value=g.lcL;$('scR').value=g.lcR;$('ocL').textContent=fC(10**g.lcL);$('ocR').textContent=fC(10**g.lcR);
+ $('lcL').textContent='Sol: ['+CP[g.L].ion+']'+(g.L==='H2'||g.L==='O2'?' (pH '+tr(-g.lcL,1)+')':'');$('lcR').textContent='Sağ: ['+CP[g.R].ion+']'+(g.R==='H2'||g.R==='O2'?' (pH '+tr(-g.lcR,1)+')':'');
+ $('sT').value=g.T;$('oT').textContent=g.T+' °C';$('sRl').value=g.lRl;$('oRl').textContent=sig(10**g.lRl,3)+' Ω';$('sRi').value=g.lRi;$('oRi').textContent=sig(10**g.lRi,3)+' Ω';$('open').checked=g.open;$('sRl').disabled=g.open;
+ const e=S.e;$('sI').value=e.I;$('oI').textContent=tr(e.I,2)+' A ('+tr(e.I/SYS[e.sys].A*1000,0)+' mA/cm²)';$('sTe').value=e.T;$('oTe').textContent=e.T+' °C';$('selCat').value=e.cat;$('sCu').value=e.cCu;$('oCu').textContent=tr(e.cCu,2)+' M';$('sNa').value=e.cNa;$('oNa').textContent=tr(e.cNa,2)+' M';
+ $('wCat').hidden=e.sys!=='su';$('wCu').hidden=e.sys!=='bakir';$('wNa').hidden=e.sys!=='tuz';
+ $('sC').value=S.b.lC;$('oC').textContent=sig(10**S.b.lC,2).replace(/^0,/,'0,')+'C';
+ const sp=S.sp[S.mode];$('sS').value=sp;$('oS').textContent=sig(10**sp,2)+'×';
+ $('play').textContent=S.run?'Duraklat':'Oynat';$('play').setAttribute('aria-pressed',S.run);
+ for(const b of $('pre').children)b.setAttribute('aria-pressed',b.dataset.k===S.pre);}
+function readouts(){const w=$('warn');w.hidden=true;
+ if(S.mode==='g'){const o=solveI(G,gs),an=o.E>0?G.L:G.R,ca=o.E>0?G.R:G.L,ov=overall(an,ca),E0=CP[ca].E-CP[an].E,n=ov.n,lk=n*F*E0/(RG*G.T*LN10);
+  $('bl1').textContent=G.open?'Hücre gerilimi E':'Uç gerilimi V';$('bl2').textContent='Akım I';$('v1').textContent=fV(G.open?o.E:o.V);$('v2').textContent=G.open?'0 (açık)':fI(Math.abs(o.I));
+  rdSet([['Standart gerilim E°',tr(G.L===G.R?0:E0,4)+' V'],['Açık devre E (Nernst)',tr(Math.abs(o.E),4)+' V'],['ΔG = −nFE (n = '+n+')',tr(-n*F*Math.abs(o.E)/1000,1)+' kJ/mol'],['Denge sabiti K',G.L===G.R?'1':'10'+sup(Math.round(lk))],
+   ['Geçen yük Q',sig(Math.abs(gs.Q),3)+' C'],['Süre',fT(gs.t)],['Sol elektrot',CP[G.L].M?fM(gs.dmL):(gs.gL?sig(gasVol(Math.abs(gs.gL),G.T)*1000,3)+' mL '+CP[G.L].gas+(gs.gL>0?' çıktı':' harcandı'):'–')],['Sağ elektrot',CP[G.R].M?fM(gs.dmR):(gs.gR?sig(gasVol(Math.abs(gs.gR),G.T)*1000,3)+' mL '+CP[G.R].gas+(gs.gR>0?' çıktı':' harcandı'):'–')],
+   ['Güç P = VI',G.open?'0':sig(Math.abs(o.V*o.I)*1000,3)+' mW'],['Kayıplar: η + IR',G.open?'–':tr((o.etaA+o.etaC+o.IR+o.conc)*1000,1)+' mV']]);
+  let s;if(G.L===G.R&&Math.abs(o.E)<1e-9)s='İki kapta derişimler eşit: hücrenin itici gücü yok, gerilim sıfır.';
+  else if(G.open)s='Devre açık: elektron akmıyor, voltmetre denge gerilimini gösteriyor. Tepkime: '+ov.txt+'. Anahtarı kapatmak için kutudaki işareti kaldır.';
+  else if(gs.dead)s=gs.dead+' Hücre artık akım veremiyor.';
+  else s='Kendiliğinden tepkime: '+ov.txt+'. Elektronlar '+(o.I>0?'soldan sağa':'sağdan sola')+' akıyor; '+(Math.abs(o.E)-Math.abs(o.V)>0.05*Math.abs(o.E)?'iç direnç ve aşırı gerilim gerilimin bir kısmını yiyor.':'pil boşaldıkça gerilim Nernst denklemine göre azalıyor.');
+  $('status').textContent=s;const wr=[G.L,G.R].filter(id=>CP[id].wr);if(wr.length){w.hidden=false;w.textContent='Uyarı: '+wr.join(', ')+' suyla doğrudan tepkimeye girer ya da oksit tabakasıyla kaplanır; bu yarı hücre sulu çözeltide gerçekte kurulamaz. Lityum piller bu yüzden susuz elektrolit kullanır.';}}
+ else if(S.mode==='e'){const P=EP(),sys=S.e.sys,I=S.e.I,o=electro(sys,P,I),S0=SYS[sys];$('bl1').textContent='Hücre gerilimi';$('bl2').textContent='Akım I';$('v1').textContent=tr(o.V,3)+' V';$('v2').textContent=tr(I,2)+' A';
+  const acc=ES.acc,its=[['Tersinir ayrışma gerilimi',tr(o.erev,3)+' V'],['Aşırı gerilim (anot / katot)',tr(o.etaA,2)+' / '+tr(o.etaC,2)+' V'],['Ohm kaybı IR',tr(o.IR,3)+' V'],['Geçen yük Q',sig(I*ES.t,3)+' C'],['Süre',fT(ES.t)]];
+  if(sys==='su')its.push(['H₂ / O₂',sig(gasVol(acc['H₂']||0,P.T)*1000,3)+' / '+sig(gasVol(acc['O₂']||0,P.T)*1000,3)+' mL'],['Hacim oranı H₂ : O₂',(acc['O₂']?tr(acc['H₂']/acc['O₂'],3):'–')+' : 1'],['Elektrik enerjisi',sig(o.V*I*ES.t,3)+' J']);
+  if(sys==='bakir')its.push(['Biriken bakır',fM((acc['Cu']||0)*63.546)],['Çözünen anot',fM(-(acc['Cu (çözünen)']||0)*63.546)],['Cu akım verimi','%'+tr(o.fc[0]*100,1)],['Katotta H₂',sig(gasVol(acc['H₂']||0,P.T)*1000,3)+' mL']);
+  if(sys==='tuz')its.push(['Cl₂ / H₂',sig(gasVol(acc['Cl₂']||0,P.T)*1000,3)+' / '+sig(gasVol(acc['H₂']||0,P.T)*1000,3)+' mL'],['NaOH oluştu',fM((acc['H₂']||0)*2*39.997)],['Cl₂ akım verimi','%'+tr(o.fa[0]*100,1)],['Anotta O₂',sig(gasVol(acc['O₂']||0,P.T)*1000,3)+' mL']);
+  rdSet(its);const st={su:'Su ayrışıyor: katotta hidrojen, anotta oksijen çıkıyor; hacimce 2 : 1. Gerilimin '+tr(o.erev,2)+' V’u tepkimenin kendisi için, kalanı aşırı gerilim ve dirence gidiyor.',
+   bakir:'Anottaki bakır çözünüp katoda birikiyor; banyodaki Cu²⁺ derişimi değişmiyor. '+(o.fc[0]<0.995?'Akım, bakırın yüzeye ulaşabildiği sınırı aşıyor: fazlası hidrojen çıkarıyor, kaplama pütürlü olur.':'Akımın tamamı bakır biriktiriyor.'),
+   tuz:'Anotta klor, katotta hidrojen çıkıyor; Na⁺ zardan geçip katotta OH⁻ ile NaOH oluşturuyor. Oksijen termodinamik olarak daha kolay çıkmalı, ama klor çıkışı kinetik olarak çok daha hızlı: Cl₂ payı %'+tr(o.fa[0]*100,1)+'.'}[sys];$('status').textContent=st;}
+ else{const b=BAT.find(x=>x.id===S.b.id),C=10**S.b.lC,V=Math.max(0,batV(b,BS.x,C)),cf=capFrac(b,C),en=batEnergy(b,C);$('bl1').textContent='Gerilim';$('bl2').textContent='Boşaltılan';$('v1').textContent=tr(V,3)+' V';$('v2').textContent='%'+tr(BS.x*100,1);
+  rdSet([['Anma gerilimi',tr(b.Vn,2)+' V'],['Kesme gerilimi',b.Vc?tr(b.Vc,2)+' V':'–'],['Özgül enerji',b.wh?(b.wh[0]===b.wh[1]?b.wh[0]:b.wh[0]+'–'+b.wh[1])+' Wh/kg':'laboratuvar hücresi'],['Enerji yoğunluğu',b.whl?(b.whl[0]===b.whl[1]?b.whl[0]:b.whl[0]+'–'+b.whl[1])+' Wh/L':'–'],
+   ['Bu akımda kapasite','%'+tr(en.x*100,0)],['Ortalama gerilim',tr(en.Vm,3)+' V'],['Şarj edilebilir',b.re?'evet':'hayır'],['Geçen süre',fT(BS.t)]]);
+  $('status').textContent=(b.id==='daniell'?'Daniell hücresinin eğrisi Nernst denkleminden hesaplanır: neredeyse düz, sonunda bakır iyonları tükenince birden düşer.':b.id==='alk'?'Alkalin pilin gerilimi sürekli düşer; hızlı deşarjda iç direnci yüzünden kapasitesinin çoğunu veremez.':b.id==='pb'?'Kurşun–asit: E° = 2,05 V; ağır ama ucuz ve büyük akım verebilir (araç aküsü). Hızlı deşarjda kapasite belirgin azalır (Peukert etkisi).':b.id==='nimh'?'NiMH: 1,2 V’luk düz bir plato; AA boyutunda alkalin yerine kullanılabilir.':b.id==='lfp'?'LiFePO₄: çok düz bir plato, uzun ömür ve ısıl kararlılık; enerjisi NMC’den azdır.':b.id==='nmc'?'Li-iyon (NMC): lityum iyonları deşarjda grafitten metal oksite geçer; yüksek gerilim ve Wh/kg.':'Lityum–MnO₂ düğme pil: 3 V, yüksek enerji ama küçük akımlar için.')+(BS.done?' '+BS.done:'');}}
+function full(){ui();readouts();drawMain(0);drawCharts();drawLadder();table();}
+function drawMain(dt){if(S.mode==='g')drawGalv(dt);else if(S.mode==='e')drawElec(dt);else drawBat(dt);}
+// olaylar
+$('selL').onchange=e=>{S.g.L=e.target.value;S.pre='';resetG();full();};$('selR').onchange=e=>{S.g.R=e.target.value;S.pre='';resetG();full();};
+$('scL').oninput=e=>{S.g.lcL=+e.target.value;S.pre='';resetG();full();};$('scR').oninput=e=>{S.g.lcR=+e.target.value;S.pre='';resetG();full();};
+$('sT').oninput=e=>{S.g.T=+e.target.value;updG();full();};$('sRl').oninput=e=>{S.g.lRl=+e.target.value;updG();full();};$('sRi').oninput=e=>{S.g.lRi=+e.target.value;updG();full();};$('open').onchange=e=>{S.g.open=e.target.checked;updG();full();};
+$('sI').oninput=e=>{S.e.I=+e.target.value;full();};$('sTe').oninput=e=>{S.e.T=+e.target.value;full();};$('selCat').onchange=e=>{S.e.cat=e.target.value;S.pre='';full();};
+$('sCu').oninput=e=>{S.e.cCu=+e.target.value;full();};$('sNa').oninput=e=>{S.e.cNa=+e.target.value;full();};
+$('sC').oninput=e=>{S.b.lC=+e.target.value;BS.done='';BS.hist=BS.hist.filter(h=>h.x<=BS.x);full();};
+$('sS').oninput=e=>{S.sp[S.mode]=+e.target.value;ui();};
+$('play').onclick=()=>{if(S.mode==='b'&&BS.done){resetB();}S.run=!S.run;ui();};
+$('reset').onclick=()=>{if(S.mode==='g')resetG();else if(S.mode==='e')resetE();else resetB();full();};
+// ---------- dışa aktarım ----------
+function csv(){let o='# Bilim Lab 27 · Elektrokimya\n';
+ if(S.mode==='g'){o+='# galvanik hucre: sol='+G.L+' c0='+G.cL0.toPrecision(4)+' M, sag='+G.R+' c0='+G.cR0.toPrecision(4)+' M, T='+G.T.toFixed(2)+' K, Rint='+G.Rint.toPrecision(4)+' ohm, Ryuk='+(G.open?'acik':G.Rload.toPrecision(4))+' ohm, V=0,1 L her kap\nt_s,E_V,V_uc_V,I_A,Q_C,dm_sol_g,dm_sag_g,c_sol_M,c_sag_M\n';
+  for(const h of GH)o+=[h.t.toFixed(1),h.E.toFixed(6),h.V.toFixed(6),h.I.toExponential(5),h.Q.toFixed(3),h.mL.toFixed(6),h.mR.toFixed(6),h.cL.toExponential(6),h.cR.toExponential(6)].join(',')+'\n';}
+ else if(S.mode==='e'){const P=EP(),sys=S.e.sys;o+='# elektroliz: sistem='+sys+', I='+S.e.I+' A, T='+P.T.toFixed(2)+' K\n# polarizasyon egrisi\nI_A,V_V,E_anot_V,E_katot_V\n';for(let i=0;i<=80;i++){const I=8*i/80,e=electro(sys,P,Math.max(I,1e-9));o+=[I.toFixed(3),e.V.toFixed(5),e.Ea.toFixed(5),e.Ec.toFixed(5)].join(',')+'\n';}
+  o+='\n# urunler (mol)\nt_s,'+Object.keys(ES.acc).join(',')+'\n';for(const h of ES.hist)o+=h.t.toFixed(1)+','+Object.keys(ES.acc).map(k=>(h.v[k]||0).toExponential(6)).join(',')+'\n';}
+ else{const C=10**S.b.lC;o+='# deşarj egrileri (temsili), C-orani='+C.toPrecision(3)+'\nkapasite_orani,'+BAT.map(b=>b.id+'_V').join(',')+'\n';for(let i=0;i<=100;i++){const x=i/100;o+=x.toFixed(2)+','+BAT.map(b=>{const v=batV(b,x,C);return x<=capFrac(b,C)&&v>=(b.Vc||0)?v.toFixed(4):'';}).join(',')+'\n';}}
+ return o;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>save('elektrokimya-'+{g:'galvanik',e:'elektroliz',b:'piller'}[S.mode]+'.csv',csv(),$('csvBtn'));
+$('pngBtn').onclick=()=>{const c=$('cv'),o=document.createElement('canvas');o.width=c.width;o.height=c.height;const x=o.getContext('2d');x.fillStyle=col.bg;x.fillRect(0,0,o.width,o.height);x.drawImage(c,0,0);o.toBlob(b=>b&&save('elektrokimya.png',b,$('pngBtn')),'image/png');};
+// ---------- doğrulama ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';};
+// ---------- döngü ----------
+let last=0,fr=0;
+function advance(dt){const sim=dt*10**S.sp[S.mode];
+ if(S.mode==='g'){if(gs.dead)return;galvStep(G,gs,sim);pushG();}
+ else if(S.mode==='e'){const P=EP(),r=products(S.e.sys,P,S.e.I,sim);for(const p of r.out){const k=p.ad;ES.acc[k]=(ES.acc[k]||0)+p.mol;}ES.t+=sim;ES.hist.push({t:ES.t,v:Object.assign({},ES.acc)});if(ES.hist.length>1600)ES.hist=ES.hist.filter((_,i)=>i%2===0||i===ES.hist.length-1);}
+ else{const b=BAT.find(x=>x.id===S.b.id),C=10**S.b.lC,cf=capFrac(b,C);if(BS.done)return;BS.x+=sim*C/3600;BS.t+=sim;const v=batV(b,BS.x,C);
+  if(BS.x>=cf||v<(b.Vc||0)||(b.id==='daniell'&&BS.x>=0.999)){BS.x=Math.min(BS.x,cf);BS.done=b.id==='daniell'?'Bakır iyonları tükendi.':'Kesme gerilimine ulaşıldı.';S.run=false;}BS.hist.push({x:BS.x,V:Math.max(0.8,batV(b,BS.x,C))});}}
+function loop(ts){const dt=Math.min(0.05,last?(ts-last)/1000:0);last=ts;phase+=dt*(red.matches?0.2:1);
+ if(S.run){advance(dt);fr++;readouts();if(fr%4===0)drawCharts();if(S.mode==='g'&&gs.dead){S.run=false;ui();}if(!S.run)ui();}
+ drawMain(dt);requestAnimationFrame(loop);}
+function redrawAll(){colors();full();drawEv();}
+const ro=new ResizeObserver(()=>{if(G){drawMain(0);drawCharts();drawLadder();drawEv();}});for(const id of['main','fA','fB','fC','fL','fEv'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){colors();if(d&&d.S){Object.assign(S,d.S);}const m=S.mode;resetG();setMode(m);if(d&&d.ws&&m==='g'){Object.assign(gs,d.ws);GH=[];pushG();}full();drawEv();requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S:{...S},ws:gs?{...gs}:null}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
