@@ -66,6 +66,7 @@ category: "Uygulama"
 | 31 | Fizik | [Friedmann evren simülatörü](/posts/bilim-lab-31-friedmann-evren/) |
 | 32 | Coğrafya | [Harita projeksiyonları](/posts/bilim-lab-32-harita-projeksiyonlari/) |
 | 33 | Kimya | [Etkileşimli periyodik tablo](/posts/bilim-lab-33-periyodik-tablo/) |
+| 34 | Matematik | [Hücresel otomatlar](/posts/bilim-lab-34-hucresel-otomatlar/) |
 
 ### Bilim Lab'den önce
 

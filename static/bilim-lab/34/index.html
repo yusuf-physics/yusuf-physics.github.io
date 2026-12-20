@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>if(!window.claude)window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.csv')?'text/csv':'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}}:null};</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 34 · Matematik · Hücresel otomatlar</title>
+<meta name="claude:search" content="Etkileşimli hücresel otomat simülasyonu: Conway’un Hayat Oyunu (B3/S23), planör, uzay gemisi, Gosper planör tabancası, R-pentomino ve diehard gibi metuselahlar, pulsar, rastgele çorba ve kül yoğunluğu 0,0287; HighLife, Tohumlar, Gece ve gündüz, Labirent gibi hayat benzeri kurallar; Wolfram’ın 256 tek boyutlu kuralı, Kural 30 rastgeleliği, Kural 90 Sierpiński üçgeni, Kural 110 Turing tamlığı, Kural 184 trafik modeli, Wolfram sınıfları; Langton’ın karıncası, 9977. adımda başlayan 104 adımlık otoyol, turmitler.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a quiet mathematics bench, squared paper and simple rules
+   IDEA a few local rules, applied to every cell at once, are enough to make gliders, guns, chaos and computers
+   PICTURE a grid of cells that lives and dies, a triangle of rows growing downward, an ant tracing a path
+   COLOUR Bilim Lab mathematics violet for header and live cells; amber for newborn cells and the ant
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: grid two thirds with readouts and controls in a ruled side column; phone: title, grid, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#5b3a99,#3e2870);--acc:light-dark(#5b3a99,#b39ae6);--red:light-dark(#c1121f,#ff6b6b);
+--cA:light-dark(#c8661a,#f0a85a);--cC:light-dark(#0e7c66,#4fc7a8);--cD:light-dark(#2b5fa8,#7fb3ea);
+--t1:light-dark(#9a6b00,#e3bf4f);--t2:light-dark(#b02f86,#f08ad0);
+--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:10px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:auto;aspect-ratio:8/5;max-height:640px;min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cv{touch-action:none!important;cursor:crosshair;image-rendering:pixelated}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.leg i.ln{width:16px;height:3px;border-radius:0;vertical-align:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--rule)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.row>.sub{margin:10px 0 0;min-width:72px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+#hint{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px;align-content:start}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:24px;letter-spacing:-.01em;white-space:normal;line-height:1.15}
+#status{font:14px/1.5 Inter,sans-serif;color:var(--ink);margin:0;min-height:4.5em;background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 4px 4px 0}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:280px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.data{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols,.data{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,1fr)}.row>.sub{margin:4px 0 0}}
+[hidden]{display:none!important}
+#rt{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;font-family:Inter,sans-serif}
+#rt button{min-height:0;padding:4px 0 6px;display:grid;justify-items:center;gap:4px;border-radius:4px}
+#rt i{display:flex;gap:1px}#rt i b,#rt em b{display:block;width:9px;height:9px;border:1px solid var(--mute)}
+#rt b.on{background:var(--ink)}#rt em{display:block;font-style:normal}#rt em b{width:11px;height:11px;border-color:var(--acc)}#rt em b.on{background:var(--acc)}
+#ruleIn{font:500 15px Inter,sans-serif;min-height:40px;padding:0 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:9em}
+.sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+</style>
+</head>
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="/bilim-lab/">Bilim Lab</a> · 34 · Matematik</p>
+<h1>Bilim Lab 34 · Matematik · Hücresel otomatlar</h1>
+<p class="lead">Bir ızgaradaki her hücre yalnızca komşularına bakarak bir sonraki adımda ne olacağına karar verir. Kural birkaç satırdır ama ortaya çıkanlar şaşırtıcıdır: kayan planörler, planör fırlatan tabancalar, yazı tura kadar rastgele görünen desenler ve kaostan kendiliğinden çıkan bir otoyol. Conway'in Hayat Oyunu'nu, Wolfram'ın tek boyutlu kurallarını ve Langton'ın karıncasını aynı masada dene.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="row"><p class="sub">Dünya</p><div class="chips" id="mode" role="group" aria-label="Otomat türü"></div></div>
+  <div class="fig" id="main">
+   <canvas id="cv" tabindex="0" aria-label="Hücresel otomat ızgarası. Hayat Oyunu'nda hücrelere tıklayıp sürükleyerek canlı hücre çizilir ya da silinir."></canvas>
+  </div>
+  <div class="bar">
+   <button class="pri" id="play">Başlat</button>
+   <button id="stepB">Bir adım</button>
+   <button id="clr">Temizle</button>
+   <button id="rnd">Rastgele</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntüyü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <div class="row"><p class="sub">Hazır</p><div class="chips" id="pre" role="group" aria-label="Hazır senaryolar"></div></div>
+  <div class="row" id="patRow"><p class="sub">Desen</p><div class="chips" id="pat" role="group" aria-label="Desen yerleştir"></div></div>
+  <p id="hint">–</p>
+  <div class="leg" id="leg"></div>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span id="l1">Kuşak</span><strong id="v1">0</strong></div>
+   <div><span id="l2">Canlı hücre</span><strong id="v2">0</strong></div>
+  </div>
+  <p id="status" aria-live="polite">–</p>
+  <div class="read">
+   <div><span id="l3">–</span><strong id="v3">–</strong></div>
+   <div><span id="l4">–</span><strong id="v4">–</strong></div>
+   <div><span id="l5">–</span><strong id="v5">–</strong></div>
+   <div><span id="l6">–</span><strong id="v6">–</strong></div>
+  </div>
+  <div id="ctlLife" class="ctl">
+   <div><p class="sub">Kural (B doğum / S yaşam)</p><div class="chips" id="rules" role="group" aria-label="Hayat benzeri kural"></div>
+   <div class="sw" style="margin-top:8px"><input id="ruleIn" aria-label="Kendi kuralın, örneğin B36/S23" value="B3/S23" spellcheck="false"><span class="sub" id="ruleMsg" style="margin:0">yaz ve Enter'a bas</span></div></div>
+   <label>Rastgele doldurma yoğunluğu<output id="oDen"></output><input type="range" id="sDen" min="0.02" max="0.9" step="0.01"></label>
+   <div><p class="sub">Izgara</p><div class="chips" id="gsz" role="group" aria-label="Izgara boyutu"></div></div>
+  </div>
+  <div id="ctl1d" class="ctl" hidden>
+   <label>Kural numarası<output id="oRule"></output><input type="range" id="sRule" min="0" max="255" step="1"></label>
+   <div><p class="sub">Kural tablosu: üstte üç komşu, altta yeni hücre (tıklayarak değiştir)</p><div id="rt" role="group" aria-label="Kural tablosu"></div></div>
+   <div class="tg"><label><input type="radio" name="seed1" id="seedOne" checked> Tek hücreden</label><label><input type="radio" name="seed1" id="seedRnd"> Rastgele başlangıç</label></div>
+  </div>
+  <div id="ctlAnt" class="ctl" hidden>
+   <div><p class="sub">Karıncanın kuralı (her renk için R sağa, L sola dön)</p><div class="chips" id="antR" role="group" aria-label="Karınca kuralı"></div></div>
+  </div>
+  <div class="ctl">
+   <label>Hız<output id="oSp"></output><input type="range" id="sSp" min="0" max="1" step="0.001"></label>
+  </div>
+  <div class="tg" id="tgs">
+   <label><input type="checkbox" id="tAge" checked> Yaşa göre renk</label>
+   <label><input type="checkbox" id="tTr" checked> Ölü hücrelerin izi</label>
+   <label><input type="checkbox" id="tGr"> Izgara çizgileri</label>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub" id="t1">Canlı hücre sayısı</p><div class="fig" id="f1"><canvas id="c1"></canvas></div></div>
+ <div><p class="sub" id="t2">Her kuşakta doğan ve ölen hücreler</p><div class="fig" id="f2"><canvas id="c2"></canvas></div></div>
+ <div><p class="sub">Rastgele çorba (Hayat Oyunu, 128 × 128 torus): başlangıç yoğunluğuna göre kalan kül</p><div class="fig" id="f3"><canvas id="c3" aria-label="Başlangıç yoğunluğuna göre 4000 kuşak sonraki yoğunluk; 0,0287 çizgisi büyük ızgaralarda ölçülen kül yoğunluğu"></canvas></div></div>
+</div></section>
+
+<section class="band" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: basit kurallar, karmaşık davranış</h2>
+  <p>Bir <b>hücresel otomat</b> bir ızgara, her hücre için sonlu sayıda durum ve bir kuraldan oluşur. Her adımda bütün hücreler aynı anda, yalnızca kendi durumlarına ve komşularınınkine bakarak yeni durumlarını seçer. Fikir 1940'larda John von Neumann ile Stanisław Ulam'dan çıktı: von Neumann kendi kopyasını yapabilen bir makineyi bu dille tarif etti.</p>
+  <h3>Conway'in Hayat Oyunu (1970)</h3>
+  <p>John Horton Conway'in kuralı, Martin Gardner'ın Scientific American'daki köşesiyle (Ekim 1970) ünlendi. Her hücrenin sekiz komşusu vardır:</p>
+  <div class="eq">ölü hücre, tam 3 canlı komşu varsa doğar (B3) · canlı hücre, 2 ya da 3 canlı komşu varsa yaşar (S23)</div>
+  <p>Yalnızlıktan (0–1 komşu) ve kalabalıktan (4 ve fazlası) ölüm vardır. Bu kadarı yeter: hiç değişmeyen <b>durağan</b> desenler (blok), belli aralıkla kendini tekrarlayan <b>salınıcılar</b> (yanıp sönen, pulsar) ve kendini taşıyan <b>uzay gemileri</b> çıkar. En küçüğü, 4 kuşakta bir hücre çapraz ilerleyen <b>planördür</b>: hızı c/4'tür (c, bilginin bir kuşakta gidebileceği en büyük uzaklık olan bir hücre).</p>
+  <p>Conway sınırsız büyüyen bir desen olup olmadığını sordu. Bill Gosper'ın ekibi 1970'te her 30 kuşakta bir planör fırlatan <b>tabancayı</b> buldu. Planörler sinyal gibi kullanılabildiği için mantık kapıları, sayaçlar ve sonunda bütün bir bilgisayar Hayat Oyunu'nda kurulabilir: kural <b>Turing-tamdır</b>. Bunun bir bedeli var: bir desenin sonunda ölüp ölmeyeceğini önceden söyleyen genel bir yöntem olamaz (durma problemi).</p>
+  <p><b>Metuselahlar</b> küçük ama uzun süre çalkalanan desenlerdir. Beş hücreli R-pentomino 1103 kuşak sonra 116 hücreyle durulur; bu sırada altı planör fırlatır. Yedi hücreli diehard 130. kuşakta tamamen yok olur. Rastgele bir başlangıç (<b>çorba</b>) da sonunda blok, kovan, yanıp sönen gibi küçük desenlerden oluşan bir <b>küle</b> döner; çok büyük ızgaralarda külün yoğunluğu yaklaşık 0,0287'dir.</p>
+  <h3>Başka "hayat benzeri" kurallar</h3>
+  <p>Doğum ve yaşam için komşu sayıları değiştirilerek 2¹⁸ = 262 144 kural yazılabilir. HighLife (B36/S23) kendini kopyalayan bir desene sahiptir; Tohumlar (B2/S) patlar; Gece ve Gündüz'de (B3678/S34678) canlı ve ölü hücreler simetriktir; Labirent (B3/S12345) koridorlar örer.</p>
+ </div>
+ <div>
+  <h3>Tek boyutlu kurallar ve Wolfram'ın sınıfları</h3>
+  <p>En basit otomatlarda hücreler bir sıraya dizilir, iki durum vardır ve her hücre kendisine ve iki komşusuna bakar. Üç hücrenin 2³ = 8 olası durumu olduğundan bir kural, bu sekiz durumun her biri için yeni değeri veren 8 bitlik bir sayıdır: 256 kural vardır. Stephen Wolfram 1983'te bu numaralandırmayı yaptı ve davranışları dört sınıfa ayırdı:</p>
+  <ul>
+   <li><b>Sınıf 1:</b> her şey tek renge söner (Kural 0, 8, 32).</li>
+   <li><b>Sınıf 2:</b> durağan ya da periyodik yapılar (Kural 4, 108, 184).</li>
+   <li><b>Sınıf 3:</b> rastgele görünen desenler (Kural 30, 45; Kural 90 ise iç içe üçgenlerden oluşan Sierpiński deseni).</li>
+   <li><b>Sınıf 4:</b> kaotik bir zeminde yürüyen ve çarpışan yapılar (Kural 110).</li>
+  </ul>
+  <p>Kural 30'un orta sütunu o kadar düzensizdir ki uzun süre rastgele sayı üretmek için kullanıldı. Matthew Cook 2004'te Kural 110'un da Turing-tam olduğunu kanıtladı. Kural 90 tek bir hücreden başlayınca Pascal üçgeninin tek sayılarını çizer: t. satırdaki 1'lerin sayısı 2'nin, t'nin ikili yazılışındaki 1 sayısı kadar kuvvetidir. Kural 184 en basit trafik modelidir: her araç önü boşsa bir hücre ilerler; araç sayısı korunur ve yoğunluk ½'den küçükse sıkışma kendiliğinden çözülür.</p>
+  <h3>Langton'ın karıncası (1986)</h3>
+  <div class="eq">beyaz karede sağa dön · siyah karede sola dön · karenin rengini değiştir · bir kare ilerle</div>
+  <p>Chris Langton'ın karıncası boş bir ızgarada önce birkaç yüz adım düzenli şekiller çizer, sonra yaklaşık 10 000 adım boyunca kaotik bir leke büyütür. 9977. adımda birden 104 adımlık bir döngüye girer ve her döngüde çapraz olarak iki kare ilerleyen bir <b>otoyol</b> inşa etmeye başlar; bu, bilinen her başlangıçta olur ama neden olduğu kanıtlanmamıştır. Kanıtlanan şudur: karıncanın yolu her zaman sınırsızdır (Bunimovich ve Troubetzkoy 1992). Rengi ikiden fazla olan genellemelere <b>turmit</b> denir; LLRR simetrik desenler büyütür, LRRRRRLLR kendine bir kare doldurur.</p>
+  <h3>Doğada hücresel otomatlar</h3>
+  <p>Koni salyangozu <i>Conus textile</i>'nin kabuğundaki üçgen desenler, kabuk kenarındaki pigment hücrelerinin komşularına göre açılıp kapanmasıyla tek boyutlu bir otomat gibi oluşur. Orman yangını, salgın ve trafik modelleri, kar tanesi büyümesi ve kum yığınları da hücresel otomatlarla incelenir.</p>
+ </div>
+</div></section>
+
+<section class="band alt" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Hayat Oyunu:</b> Izgara kenarları birbirine bağlıdır (torus): sağdan çıkan desen soldan girer. Her kuşakta bütün hücrelerin yeni durumu eski ızgaradan hesaplanıp ikinci bir ızgaraya yazılır, sonra ikisi yer değiştirir. Doğum ve yaşam kuralları dokuz bitlik iki maskeyle tutulur, böylece her B/S kuralı aynı kodla çalışır. Desen periyodu, canlı hücrelerin özetinin (hash) son 64 kuşakla karşılaştırılmasıyla bulunur. Testlerde ızgara yerine sınırsız düzlem kullanılır: yalnızca canlı hücreler bir kümede tutulur.</p>
+   <p><b>Tek boyutlu kurallar:</b> 3 hücrelik komşuluk (sol, kendisi, sağ) 0–7 arası bir sayıya çevrilir ve kural numarasının o bitine bakılır. Halka şeklinde 321 hücre vardır; satırlar yukarıdan aşağı zaman sırasıyla dizilir.</p>
+   <p><b>Karınca:</b> 256 × 160 torus; yön, renk ve konum her adımda güncellenir. Uzaklık, sarılmamış (gerçek) konumdan hesaplanır. Otoyol, 104 adım önceki konuma göre iki yönde de tam iki kare kayma ve aynı yön ile anlaşılır.</p>
+  </div>
+  <div>
+   <p><b>Kül yoğunluğu grafiği:</b> 128 × 128 torus, her yoğunlukta üç tohum; desen 6 kuşaktan kısa periyotla tekrarlayınca ya da 4000 kuşakta durdurulur. Küçük torusta planörler kendi kuyruklarına çarpabildiği için değerler büyük ızgaralardan biraz farklıdır.</p>
+   <p><b>Kaynaklar:</b> Gardner M. (1970) Scientific American 223(4), 120; Berlekamp E., Conway J., Guy R. (1982) Winning Ways, cilt 2; Wolfram S. (1983) Rev. Mod. Phys. 55, 601; Wolfram S. (1984) Physica D 10, 1; Cook M. (2004) Complex Systems 15, 1; Langton C. (1986) Physica D 22, 120; Bunimovich L., Troubetzkoy S. (1992) J. Stat. Phys. 67, 289; Nagel K., Schreckenberg M. (1992) J. Phys. I 2, 2221; LifeWiki (R-pentomino, diehard, Gosper planör tabancası); Flammenkamp A., kül yoğunluğu 0,0287 (LifeWiki "Soup"); OEIS A051023, A001316, A255938; Weisstein E., "Langton’s Ant", MathWorld (104 adımlık otoyol). Otoyolun başladığı adım (9977) kendi hesabımızdır ve literatürdeki değerle aynıdır.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin (yaklaşık 10 saniye).</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+ <h3>Basitleştirmeler</h3>
+ <ul>
+  <li>Ekrandaki ızgaralar sonludur ve kenarları birbirine bağlıdır. Sınırsız düzlemde dışarı kaçacak planörler burada geri gelip başka desenlere çarpar; bu yüzden R-pentomino ekranda 1103. kuşakta 116 hücreyle durulmayabilir (testler sınırsız düzlemde yapılır).</li>
+  <li>Wolfram sınıfları kesin bir matematiksel tanım değildir; bazı kuralların hangi sınıfa girdiği tartışmalıdır. Panelde yalnızca iyi bilinen örneklerin sınıfı gösterilir.</li>
+  <li>Kural 184 trafik için en kaba modeldir: hızlanma, yavaşlama ve sürücü hataları yoktur (bunları Nagel–Schreckenberg modeli ekler).</li>
+ </ul>
+</div></section>
+
+<section class="band" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. "Planör tabancası" hazırını çalıştır. 300. kuşakta kaç canlı hücre görüyorsun? Kaç planör fırlatıldı?</summary><p>86 hücre. Tabanca 36 hücredir ve her 30 kuşakta 5 hücrelik bir planör fırlatır: 300 kuşakta 10 planör, 36 + 10 × 5 = 86. Planörler sağ alta doğru c/4 hızla gider; ızgaranın kenarları bağlı olduğu için bir süre sonra karşı kenardan girip başka planörlere ya da tabancaya çarparlar ve düzen bozulur.</p></details>
+  <details><summary>2. R-pentomino'yu küçük, orta ve büyük ızgarada çalıştır. Ne zaman ve kaç hücreyle duruluyor?</summary><p>Sınırsız düzlemde R-pentomino 1103. kuşakta 116 hücreyle durulur. Burada kenarlar bağlı olduğundan kaçan planörler geri gelip kül desenlerine çarpar ve sonuç ızgaraya göre değişir: küçük ızgarada 417. kuşakta 50 hücre, büyük ızgarada 2189. kuşakta 109 hücre, orta ızgarada ise ancak 6796. kuşakta 464 hücreyle durulur (her üçünde de geriye 2 kuşaklık salınıcılar kalır). Küçük bir değişikliğin sonucu bu kadar değiştirmesi, kaotik davranışın bir işaretidir.</p></details>
+  <details><summary>3. Rastgele çorbayı Conway kuralıyla ve sonra HighLife (B36/S23) ile çalıştır. Kül yoğunluğu değişiyor mu?</summary><p>Değişiyor. Orta ızgarada, 0,37 yoğunlukla başlayan beş çorbada Conway kuralının külü 0,027–0,033 (ortalama 0,030), HighLife'ınki 0,016–0,021 (ortalama 0,019) yoğunlukta durulur. Tek fark, 6 komşulu ölü hücrenin de doğmasıdır; bu küçük kural değişikliği bile külü üçte bir azaltır.</p></details>
+  <details><summary>4. Tek boyutlu dünyada Kural 30, 90 ve 110'u tek hücreden başlat. Hangisi simetrik, hangisi kaotik?</summary><p>Kural 90 simetriktir: Sierpiński üçgenini çizer, 200 satır sonra satırda yalnızca 8 hücre doludur (2⁷ + 2⁶ + 2³ = 200, ikili yazılışta üç 1 var: 2³ = 8). Kural 30'un sağ kenarı düzenli çaprazlardır, sol yarısı kaotiktir; orta sütunda 1 oranı 200 satırda 0,525'tir ve uzun vadede ½'ye yaklaşır. Kural 110 yalnızca sola doğru büyür ve düzenli bir zeminde birbirine çarpan yapılar oluşturur.</p></details>
+  <details><summary>5. Langton karıncasını en yüksek hızda çalıştır. Uzaklık grafiği 10 000. adımdan sonra nasıl değişiyor?</summary><p>Kaotik evrede uzaklık 5–20 kare arasında oynar (500. adımda 7, 5000. adımda 10 kare). 9977. adımda otoyol başlar ve uzaklık doğrusal artmaya başlar: 11 000. adımda 37, 12 000. adımda 65, 13 000. adımda 89 kare. Eğim adım başına yaklaşık 0,027 karedir; bu da 104 adımda çapraz olarak 2 kare (2√2 ≈ 2,83 kare) ilerlemenin karşılığıdır.</p></details>
+ </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="/bilim-lab/10/"><b>Bilim Lab 10 · Fraktallar</b><small>Kural 90'ın Sierpiński üçgeni bir fraktaldır; boyutu log 3 / log 2 ≈ 1,585.</small></a>
+  <a href="/bilim-lab/16/"><b>Bilim Lab 16 · Olasılık ve merkezi limit teoremi</b><small>Rastgelelik nedir? Kural 30 belirlenimci olduğu hâlde rastgele görünür.</small></a>
+  <a href="/bilim-lab/28/"><b>Bilim Lab 28 · Diferansiyel denklemler ve faz uzayı</b><small>Sürekli zamanda kurallar; hücresel otomatlar ise zamanı, uzayı ve durumu ayrık tutar.</small></a>
+  <span class="soon"><b>Reaksiyon-difüzyon desenleri</b><small>Bilim Lab 39 · Turing desenleri, zebra ve leopar, yakında</small></span>
+  <span class="soon"><b>Trafik ve kentleşme</b><small>Bilim Lab 57 · hayalet sıkışıklık ve hücresel trafik modelleri, yakında</small></span>
+  <span class="soon"><b>Orman yangını yayılımı</b><small>Bilim Lab 83 · rüzgâr ve eğimle yayılan bir hücresel otomat, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 34 / Matematik. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="/bilim-lab/" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE-START*/
+// ---------- Hayat benzeri kurallar ----------
+function parseRule(s){const m=/^B([0-8]*)\/S([0-8]*)$/i.exec(s.trim());if(!m)return null;let b=0,sv=0;for(const c of m[1])b|=1<<+c;for(const c of m[2])sv|=1<<+c;return{b,s:sv,str:'B'+m[1]+'/S'+m[2]};}
+// RLE çözücü: [[x,y],...] döndürür
+function rle(str){const out=[];let x=0,y=0,n='';for(const ch of str.replace(/\s/g,'')){if(ch>='0'&&ch<='9'){n+=ch;continue;}const k=n?+n:1;n='';
+ if(ch==='b'||ch==='.'){x+=k;}else if(ch==='o'||ch==='A'){for(let i=0;i<k;i++)out.push([x+i,y]);x+=k;}else if(ch==='$'){y+=k;x=0;}else if(ch==='!')break;}return out;}
+const PAT={
+ glider:{ad:'Planör',r:'bo$2bo$3o!'},
+ lwss:{ad:'Hafif uzay gemisi',r:'bo2bo$o4b$o3bo$4o!'},
+ gun:{ad:'Gosper planör tabancası',r:'24bo$22bobo$12b2o6b2o12b2o$11bo3bo4b2o12b2o$2o8bo5bo3b2o$2o8bo3bob2o4bobo$10bo5bo7bo$11bo3bo$12b2o!'},
+ rpent:{ad:'R-pentomino',r:'b2o$2o$bo!'},
+ diehard:{ad:'Diehard',r:'6bo$2o4b$bo3b3o!'},
+ acorn:{ad:'Palamut (acorn)',r:'bo5b$3bo3b$2o2b3o!'},
+ pulsar:{ad:'Pulsar',r:'2b3o3b3o2b2$o4bobo4bo$o4bobo4bo$o4bobo4bo$2b3o3b3o2b2$2b3o3b3o2b$o4bobo4bo$o4bobo4bo$o4bobo4bo2$2b3o3b3o!'},
+ penta:{ad:'Pentadekatlon',r:'2bo4bo2b$2ob4ob2o$2bo4bo!'},
+ blinker:{ad:'Yanıp sönen',r:'3o!'},
+ block:{ad:'Blok',r:'2o$2o!'},
+ beacon:{ad:'Fener',r:'2o2b$o3b$3bo$2b2o!'}};
+class Life{
+ constructor(W,H,wrap=true){this.W=W;this.H=H;this.wrap=wrap;this.a=new Uint8Array(W*H);this.b=new Uint8Array(W*H);this.age=new Uint16Array(W*H);this.gen=0;this.pop=0;this.births=0;this.deaths=0;this.rule=parseRule('B3/S23');}
+ clear(){this.a.fill(0);this.age.fill(0);this.gen=0;this.pop=0;this.births=0;this.deaths=0;}
+ set(x,y,v){if(this.wrap){x=((x%this.W)+this.W)%this.W;y=((y%this.H)+this.H)%this.H;}else if(x<0||y<0||x>=this.W||y>=this.H)return;const i=y*this.W+x;if(this.a[i]!==v){this.a[i]=v;this.pop+=v?1:-1;this.age[i]=0;}}
+ get(x,y){if(this.wrap){x=((x%this.W)+this.W)%this.W;y=((y%this.H)+this.H)%this.H;}else if(x<0||y<0||x>=this.W||y>=this.H)return 0;return this.a[y*this.W+x];}
+ place(cells,ox,oy,flip=false){for(const[x,y]of cells)this.set(ox+(flip?-x:x),oy+y,1);}
+ random(p,rnd){for(let i=0;i<this.a.length;i++){this.a[i]=rnd()<p?1:0;this.age[i]=0;}this.pop=this.a.reduce((s,v)=>s+v,0);this.gen=0;}
+ step(){const{W,H,a,b,age}=this,B=this.rule.b,S=this.rule.s;let pop=0,bi=0,de=0;
+  for(let y=0;y<H;y++){const ym=y===0?(this.wrap?H-1:-1):y-1,yp=y===H-1?(this.wrap?0:-1):y+1;const r0=ym<0?-1:ym*W,r1=y*W,r2=yp<0?-1:yp*W;
+   for(let x=0;x<W;x++){const xm=x===0?(this.wrap?W-1:-1):x-1,xp=x===W-1?(this.wrap?0:-1):x+1;let n=0;
+    if(r0>=0){if(xm>=0)n+=a[r0+xm];n+=a[r0+x];if(xp>=0)n+=a[r0+xp];}
+    if(xm>=0)n+=a[r1+xm];if(xp>=0)n+=a[r1+xp];
+    if(r2>=0){if(xm>=0)n+=a[r2+xm];n+=a[r2+x];if(xp>=0)n+=a[r2+xp];}
+    const i=r1+x,c=a[i];const v=c?((S>>n)&1):((B>>n)&1);b[i]=v;if(v){pop++;if(!c){bi++;age[i]=0;}else if(age[i]<65535)age[i]++;}else if(c)de++;}}
+  this.a=b;this.b=a;this.gen++;this.pop=pop;this.births=bi;this.deaths=de;return pop;}
+ key(){let h=2166136261;for(let i=0;i<this.a.length;i++)if(this.a[i]){h^=i;h=Math.imul(h,16777619);}return h>>>0;}
+ bbox(){let x0=1e9,y0=1e9,x1=-1,y1=-1;for(let y=0;y<this.H;y++)for(let x=0;x<this.W;x++)if(this.a[y*this.W+x]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}return x1<0?null:[x0,y0,x1,y1];}}
+// Sınırsız düzlem için seyrek (küme tabanlı) Hayat: testler ve uzun ömürlüler (metuselahlar)
+function sparseRun(cells,gens,rule='B3/S23',onGen){const R=parseRule(rule);const K=(x,y)=>(x+32768)*65536+(y+32768);let L=new Set(cells.map(([x,y])=>K(x,y)));const pops=[L.size];
+ for(let g=1;g<=gens;g++){const cnt=new Map();for(const k of L){const x=Math.floor(k/65536)-32768,y=k%65536-32768;for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){if(!dx&&!dy)continue;const q=K(x+dx,y+dy);cnt.set(q,(cnt.get(q)||0)+1);}}
+  const N=new Set();for(const[k,n]of cnt){if(L.has(k)?((R.s>>n)&1):((R.b>>n)&1))N.add(k);}L=N;pops.push(L.size);if(onGen)onGen(g,L);}return{pops,cells:L};}
+function setKey(L){return[...L].sort((a,b)=>a-b).join(',');}
+// ---------- tek boyutlu temel hücresel otomatlar (Wolfram) ----------
+function ecaStep(rule,a,wrap=true){const n=a.length,b=new Uint8Array(n);for(let i=0;i<n;i++){const l=i?a[i-1]:(wrap?a[n-1]:0),r=i<n-1?a[i+1]:(wrap?a[0]:0);b[i]=(rule>>((l<<2)|(a[i]<<1)|r))&1;}return b;}
+function ecaSeed(n){const a=new Uint8Array(n);a[n>>1]=1;return a;}
+// Wolfram sınıfı (tanınmış örnekler; 256 kuralın sınıflandırması tartışmalıdır)
+const WCLASS={0:1,8:1,32:1,40:1,128:1,136:1,160:1,168:1,4:2,108:2,184:2,90:3,30:3,45:3,22:3,18:3,150:3,105:3,126:3,110:4,54:4,124:4,137:4,193:4};
+// ---------- Langton karıncası ve turmitler ----------
+class Ant{
+ constructor(W,H,rule='RL'){this.W=W;this.H=H;this.rule=rule.toUpperCase().replace(/[^RLNU]/g,'')||'RL';this.k=this.rule.length;this.g=new Uint8Array(W*H);this.x=W>>1;this.y=H>>1;this.d=0;this.n=0;this.cnt=new Int32Array(this.k);this.cnt[0]=W*H;this.x0=this.x;this.y0=this.y;this.ux=0;this.uy=0;}
+ // d: 0 yukarı, 1 sağ, 2 aşağı, 3 sol (y aşağı doğru artar)
+ step(){const i=this.y*this.W+this.x,c=this.g[i],t=this.rule[c];if(t==='R')this.d=(this.d+1)&3;else if(t==='L')this.d=(this.d+3)&3;else if(t==='U')this.d=(this.d+2)&3;
+  const nc=(c+1)%this.k;this.g[i]=nc;this.cnt[c]--;this.cnt[nc]++;
+  const dx=[0,1,0,-1][this.d],dy=[-1,0,1,0][this.d];this.x+=dx;this.y+=dy;this.ux+=dx;this.uy+=dy;
+  if(this.x<0)this.x+=this.W;else if(this.x>=this.W)this.x-=this.W;if(this.y<0)this.y+=this.H;else if(this.y>=this.H)this.y-=this.H;this.n++;}
+ dist(){return Math.hypot(this.ux,this.uy);}}
+// Otoyolun başladığı adımı bul: 104 adımlık periyotla (±2, ±2) kayma ve aynı yerel desen
+function antHighway(maxN=12000){const A=new Ant(400,400,'RL');const P=[];for(let n=0;n<=maxN;n++){P.push([A.ux,A.uy,A.d,A.g[A.y*A.W+A.x]]);A.step();}
+ // n'den sonra hep P[n+104] = P[n] + (sabit kayma) ve aynı yön/hücre rengi ise otoyoldadır
+ const ok=n=>{const dx=P[n+104][0]-P[n][0],dy=P[n+104][1]-P[n][1];return Math.abs(dx)===2&&Math.abs(dy)===2&&P[n+104][2]===P[n][2];};
+ let s=-1;for(let n=maxN-104;n>=0;n--){if(!ok(n)){s=n+1;break;}}
+ return{start:s,dx:P[maxN][0]-P[maxN-104][0],dy:P[maxN][1]-P[maxN-104][1]};}
+// ---------- rastgele sayı ----------
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+// Rastgele çorba: ilk yoğunluk p, torus, kül yoğunluğu (periyot 1 veya 2'ye oturana ya da maxG'ye kadar)
+function soup(p,N,seed,maxG=4000){const L=new Life(N,N,true);L.random(p,mulberry(seed));const seen=new Map();let g=0;
+ for(;g<maxG;g++){const k=L.key()+':'+L.pop;if(seen.has(k)&&g-seen.get(k)<=6)break;seen.set(k,g);if(seen.size>64){const it=seen.keys().next().value;seen.delete(it);}L.step();}
+ return{dens:L.pop/(N*N),gen:g};}
+// ---------- testler ----------
+async function runTests(cb){const rows=[];const push=r=>{rows.push(r);cb&&cb(rows.slice());};const tick=()=>new Promise(r=>setTimeout(r,0));
+ const f=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
+ // 1 osilatörler ve planör
+ {const per=(name,gens)=>{const L=new Life(40,40,true);L.place(rle(PAT[name].r),15,15);const k0=L.key();let p=0;for(let g=1;g<=gens;g++){L.step();if(L.key()===k0){p=g;break;}}return p;};
+  const L=new Life(40,40,true);L.place(rle(PAT.glider.r),10,10);const c0=[...rle(PAT.glider.r)].map(([x,y])=>(y+10)*40+x+10).sort((a,b)=>a-b).join();for(let i=0;i<4;i++)L.step();
+  const c4=[];for(let i=0;i<L.a.length;i++)if(L.a[i])c4.push(i);const sh=c4.map(i=>i-41).sort((a,b)=>a-b).join();
+  push(['Durağan, salınan ve kayan desenler','Conway kuralı B3/S23; 40 × 40 torus','periyot: blok · yanıp sönen · pulsar · pentadekatlon · planör 4 kuşakta kayma',per('block',5)+' · '+per('blinker',5)+' · '+per('pulsar',10)+' · '+per('penta',20)+' · '+(sh===c0?'(+1, +1)':'HATA'),'1 · 2 · 3 · 15 · (+1, +1): hız c/4']);}
+ await tick();
+ // 2 Gosper tabancası
+ {const r=sparseRun(rle(PAT.gun.r),240);const p=r.pops;push(['Gosper planör tabancası (1970)','sınırsız düzlem','başlangıç nüfusu · 30., 60., 120., 240. kuşakta nüfus',p[0]+' · '+p[30]+', '+p[60]+', '+p[120]+', '+p[240],'36; her 30 kuşakta bir planör (5 hücre) eklenir: 36 + 5k']);}
+ await tick();
+ // 3 metuselahlar
+ {let st=-1;const r=sparseRun(rle(PAT.rpent.r),1200);const p=r.pops;for(let g=1200;g>0;g--){if(p[g-1]!==p[g]){st=g;break;}}
+  const d=sparseRun(rle(PAT.diehard.r),140).pops;let dz=d.findIndex(v=>v===0);
+  push(['Uzun ömürlü küçük desenler','R-pentomino (5 hücre) ve diehard (7 hücre), sınırsız düzlem','R-pentomino: kararlı hâle geldiği kuşak ve son nüfus · diehard: yok olduğu kuşak',st+' · '+p[1200]+' · '+dz,'1103 · 116 (altısı planör) · 130 (LifeWiki)']);}
+ await tick();
+ // 4 kül yoğunluğu
+ {let s=0,n=0;for(const seed of[1,2,3,4]){const r=soup(0.375,256,seed,6000);s+=r.dens;n++;}push(['Rastgele çorbanın külü','ilk yoğunluk 0,375; 256 × 256 torus; 4 tohum ortalaması','kararlı hâldeki yoğunluk',f(s/n,4),'0,0287 (Flammenkamp; çok büyük torus)']);}
+ await tick();
+ // 5 Kural 30 ve Kural 90
+ {const n=401;let a=ecaSeed(n);const col=[];const g90=[];let b=ecaSeed(n);for(let t=0;t<64;t++){col.push(a[n>>1]);a=ecaStep(30,a);g90.push(b.reduce((s,v)=>s+v,0));b=ecaStep(90,b);}
+  const ref='1101110011000101100100111010111001110101011000011001010110';const got=col.slice(0,ref.length).join('');
+  const gould=g90.every((v,t)=>v===2**[...t.toString(2)].filter(c=>c==='1').length);
+  push(['Tek boyutlu kurallar','tek bir 1 hücresinden; 401 hücre','Kural 30 orta sütunu (ilk 58 bit) · Kural 90’da satırdaki 1 sayısı = 2^(t’nin ikili 1 sayısı), t = 0–63',(got===ref?'aynı':'FARKLI')+' · '+(gould?'64 / 64 satır':'HATA'),'OEIS A051023 · OEIS A001316 (Gould dizisi, Pascal üçgeni mod 2)']);}
+ await tick();
+ // 6 Kural 184 korunum
+ {const r=mulberry(7);let a=new Uint8Array(500);for(let i=0;i<500;i++)a[i]=r()<0.35?1:0;const n0=a.reduce((s,v)=>s+v,0);let ok=true,flow=0;for(let t=0;t<1000;t++){const b=ecaStep(184,a);if(t>=500){for(let i=0;i<500;i++)if(a[i]&&!a[(i+1)%500])flow++;}a=b;if(a.reduce((s,v)=>s+v,0)!==n0)ok=false;}
+  push(['Kural 184: trafik akışı','500 hücrelik halka, rastgele araçlar (ρ = '+f(n0/500,3)+'), 1000 adım','araç sayısı korunuyor mu · son 500 adımda ortalama akış (araç/hücre/adım)',(ok?'korunuyor':'HATA')+' · '+f(flow/500/500,3),'korunur · ρ < ½ iken akış = ρ = '+f(n0/500,3)+' (sıkışma çözülür)']);}
+ await tick();
+ // 7 Langton karıncası
+ {const A=new Ant(400,400,'RL');const seq=[];for(let i=0;i<=40;i++){seq.push(A.cnt[1]);A.step();}const ref=[0,1,2,3,4,3,4,5,6,7,6,7,8,9,10,9,8,7,6,7,6,7,8,9,10,9,10,11,12,13,12,11,10,9,10,9,10,11,12,13,12];
+  const h=antHighway(12000);
+  push(['Langton karıncası (1986)','boş ızgara, kural RL','ilk 40 adımda siyah hücre sayısı · otoyolun başladığı adım · 104 adımda kayma',(seq.join()===ref.join()?'aynı':'FARKLI')+' · '+h.start+' · ('+h.dx+', '+h.dy+')','OEIS A255938 · 9977 · iki yönde 2 hücre']);}
+ return rows;}
+
+const $=id=>document.getElementById(id);
+const STATIC={"rows":[["Durağan, salınan ve kayan desenler","Conway kuralı B3/S23; 40 × 40 torus","periyot: blok · yanıp sönen · pulsar · pentadekatlon · planör 4 kuşakta kayma","1 · 2 · 3 · 15 · (+1, +1)","1 · 2 · 3 · 15 · (+1, +1): hız c/4"],["Gosper planör tabancası (1970)","sınırsız düzlem","başlangıç nüfusu · 30., 60., 120., 240. kuşakta nüfus","36 · 41, 46, 56, 76","36; her 30 kuşakta bir planör (5 hücre) eklenir: 36 + 5k"],["Uzun ömürlü küçük desenler","R-pentomino (5 hücre) ve diehard (7 hücre), sınırsız düzlem","R-pentomino: kararlı hâle geldiği kuşak ve son nüfus · diehard: yok olduğu kuşak","1103 · 116 · 130","1103 · 116 (altısı planör) · 130 (LifeWiki)"],["Rastgele çorbanın külü","ilk yoğunluk 0,375; 256 × 256 torus; 4 tohum ortalaması","kararlı hâldeki yoğunluk","0,0301","0,0287 (Flammenkamp; çok büyük torus)"],["Tek boyutlu kurallar","tek bir 1 hücresinden; 401 hücre","Kural 30 orta sütunu (ilk 58 bit) · Kural 90’da satırdaki 1 sayısı = 2^(t’nin ikili 1 sayısı), t = 0–63","aynı · 64 / 64 satır","OEIS A051023 · OEIS A001316 (Gould dizisi, Pascal üçgeni mod 2)"],["Kural 184: trafik akışı","500 hücrelik halka, rastgele araçlar (ρ = 0,322), 1000 adım","araç sayısı korunuyor mu · son 500 adımda ortalama akış (araç/hücre/adım)","korunuyor · 0,322","korunur · ρ < ½ iken akış = ρ = 0,322 (sıkışma çözülür)"],["Langton karıncası (1986)","boş ızgara, kural RL","ilk 40 adımda siyah hücre sayısı · otoyolun başladığı adım · 104 adımda kayma","aynı · 9977 · (-2, 2)","OEIS A255938 · 9977 · iki yönde 2 hücre"]],"sw":[[0.05,0.01013,2324],[0.1,0.02718,1809],[0.15,0.02842,2739],[0.2,0.03115,3191],[0.25,0.03031,1957],[0.3,0.0284,2346],[0.35,0.03351,3061],[0.4,0.02895,2411],[0.45,0.02462,3140],[0.5,0.02749,3340],[0.55,0.04384,2965],[0.6,0.04386,3221],[0.65,0.02789,2419],[0.7,0.03377,2184],[0.75,0.01479,951],[0.8,0.00218,13],[0.85,0.00045,9],[0.9,0,3],[0.95,0,2]]};
+const tr=(v,d)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const sig=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const tn=v=>Math.round(v).toLocaleString('tr-TR');
+const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+let col={},rgb={},dl=null;
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','panel','cA','cC','cD','red','t1','t2','field'])col[k]=rs('--'+k);el.remove();
+ for(const k in col){const m=col[k].match(/[\d.]+/g);rgb[k]=m?m.slice(0,3).map(Number):[0,0,0];}}
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return{g,W:r.width,H:r.height};}
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9*s;v+=s)o.push(Math.abs(v)<1e-12*s?0:v);return o;}
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}
+ g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='bottom';g.fillText(yl,l+4,t-2);}
+// ---------- sabitler ----------
+const MODES={life:'Hayat Oyunu',eca:'Tek boyutlu kurallar',ant:'Langton karıncası'};
+const RULES=[['B3/S23','Conway'],['B36/S23','HighLife'],['B2/S','Tohumlar'],['B3678/S34678','Gece ve gündüz'],['B3/S12345','Labirent'],['B3/S012345678','Ölümsüz']];
+const GSZ={s:[96,60,'Küçük 96 × 60'],m:[160,100,'Orta 160 × 100'],l:[256,160,'Büyük 256 × 160']};
+const ANTR=[['RL','Langton (RL)'],['RLR','RLR: kaotik büyüme'],['LLRR','LLRR: simetrik'],['LRRRRRLLR','LRRRRRLLR: kare doldurur'],['RRLLLRLLLRRR','RRLLLRLLLRRR: üçgen']];
+const PATS=['glider','lwss','gun','rpent','diehard','acorn','pulsar','penta'];
+const PRE={
+ gun:{n:'Planör tabancası',m:'life',rule:'B3/S23',g:'m',pat:'gun',at:[6,6],sp:0.45},
+ rpent:{n:'R-pentomino',m:'life',rule:'B3/S23',g:'l',pat:'rpent'},
+ soup:{n:'Rastgele çorba',m:'life',rule:'B3/S23',g:'m',den:0.37},
+ maze:{n:'Labirent',m:'life',rule:'B3/S12345',g:'m',den:0.35,blob:16},
+ dn:{n:'Gece ve gündüz',m:'life',rule:'B3678/S34678',g:'m',den:0.5},
+ r30:{n:'Kural 30',m:'eca',rule:30,seed:'one'},
+ r90:{n:'Kural 90 (Sierpiński)',m:'eca',rule:90,seed:'one'},
+ r110:{n:'Kural 110',m:'eca',rule:110,seed:'rnd'},
+ r184:{n:'Kural 184 (trafik)',m:'eca',rule:184,seed:'rnd',den:0.35},
+ ant:{n:'Langton karıncası',m:'ant',ant:'RL',sp:0.62},
+ turm:{n:'Kare dolduran turmit',m:'ant',ant:'LRRRRRLLR',sp:0.7}};
+const ECA_W=321,ECA_H=200,ANT_W=256,ANT_H=160;
+let S={mode:'life',pre:'gun',run:true,sp:0.45,rule:'B3/S23',den:0.37,g:'l',eca:30,seed:'one',ant:'RL',age:true,trail:true,grid:false};
+let L=null,trail=null,E=null,A=null,H=[],hashes=new Map(),perInfo=null,eca={rows:[],t:0,cOnes:0,cN:0},ant={pos:null,hw:0,onset:-1,last:0};
+let acc=0,dirty=true;
+// ---------- kurulum ----------
+function newLife(){const[w,h]=GSZ[S.g];L=new Life(w,h,true);L.rule=parseRule(S.rule);trail=new Uint8Array(w*h);H=[];hashes=new Map();perInfo=null;acc=0;}
+function place(p,at){const c=rle(PAT[p].r);let mx=0,my=0;for(const[x,y]of c){mx=Math.max(mx,x);my=Math.max(my,y);}const x0=at?at[0]:Math.floor((L.W-mx)/2),y0=at?at[1]:Math.floor((L.H-my)/2);L.place(c,x0,y0);}
+function lifeRandom(den,blob){const r=mulberry(Math.floor(Math.random()*1e9));if(blob){L.clear();const cx=L.W>>1,cy=L.H>>1;for(let y=-blob;y<blob;y++)for(let x=-blob;x<blob;x++)if(r()<den)L.set(cx+x,cy+y,1);}else L.random(den,r);trail.fill(0);H=[];hashes=new Map();perInfo=null;rec();}
+function newEca(){const a=S.seed==='one'?ecaSeed(ECA_W):(()=>{const r=mulberry(Math.floor(Math.random()*1e9)),x=new Uint8Array(ECA_W),d=PRE[S.pre]?.den||0.5;for(let i=0;i<ECA_W;i++)x[i]=r()<d?1:0;return x;})();
+ eca={rows:[a],t:0,cOnes:a[ECA_W>>1],cN:1};H=[];acc=0;rec();}
+function newAnt(){A=new Ant(ANT_W,ANT_H,S.ant);ant={pos:new Int32Array(105*3),hw:0,onset:-1};H=[];acc=0;rec();}
+function setMode(m,keep){S.mode=m;if(!keep)S.pre='';if(m==='life'){newLife();}else if(m==='eca')newEca();else newAnt();ui();full();}
+function loadPreset(k){const q=PRE[k];S.pre=k;S.mode=q.m;
+ if(q.m==='life'){S.rule=q.rule;S.g=q.g;newLife();if(q.pat){place(q.pat,q.at);rec();}else{S.den=q.den;lifeRandom(q.den,q.blob);}}
+ else if(q.m==='eca'){S.eca=q.rule;S.seed=q.seed;newEca();}
+ else{S.ant=q.ant;newAnt();}
+ S.sp=q.sp??(q.m==='eca'?0.8:0.55);
+ if(!red.matches)S.run=true;ui();full();}
+// ---------- adım ----------
+function rec(){if(S.mode==='life')H.push([L.gen,L.pop,L.births,L.deaths]);else if(S.mode==='eca'){const r=eca.rows[eca.rows.length-1];let n=0;for(const v of r)n+=v;H.push([eca.t,n,eca.cOnes/eca.cN]);}
+ else{let nz=A.W*A.H-A.cnt[0];H.push([A.n,nz,A.dist()]);}if(H.length>6000){const K=[];for(let i=0;i<H.length;i+=2)K.push(H[i]);H=K;}}
+function stepLife(){const before=L.a;L.step();for(let i=0;i<L.a.length;i++){if(L.a[i])trail[i]=0;else if(before[i])trail[i]=255;else if(trail[i])trail[i]=trail[i]>24?trail[i]-24:0;}
+ const k=L.key()+':'+L.pop;if(!perInfo){if(hashes.has(k)){perInfo={p:L.gen-hashes.get(k),since:hashes.get(k)};}else{hashes.set(k,L.gen);if(hashes.size>256){hashes.delete(hashes.keys().next().value);}}}rec();}
+function stepEca(){const a=ecaStep(S.eca,eca.rows[eca.rows.length-1]);eca.rows.push(a);if(eca.rows.length>ECA_H)eca.rows.shift();eca.t++;eca.cOnes+=a[ECA_W>>1];eca.cN++;rec();}
+function stepAnt(n){for(let i=0;i<n;i++){A.step();const j=(A.n%105)*3,o=((A.n-104)%105+105)%105*3;
+  if(A.n>=104){const dx=A.ux-ant.pos[o],dy=A.uy-ant.pos[o+1];if(Math.abs(dx)===2&&Math.abs(dy)===2&&ant.pos[o+2]===A.d){ant.hw++;if(ant.hw===520&&ant.onset<0)ant.onset=A.n-ant.hw+1-104;}else{ant.hw=0;}}
+  ant.pos[j]=A.ux;ant.pos[j+1]=A.uy;ant.pos[j+2]=A.d;if(A.n%Math.max(1,Math.floor(A.n/1500))===0)rec();}}
+function rate(){return S.mode==='ant'?10**(1+S.sp*3.7):10**(S.sp*2.4);}
+function doSteps(n){if(S.mode==='life'){for(let i=0;i<n;i++)stepLife();}else if(S.mode==='eca'){for(let i=0;i<n;i++)stepEca();}else stepAnt(n);dirty=true;}
+// ---------- çizim ----------
+let oc=document.createElement('canvas'),og=oc.getContext('2d'),img=null;
+function geo(){const c=$('cv'),r=c.getBoundingClientRect();let w,h;if(S.mode==='life'){w=L.W;h=L.H;}else if(S.mode==='eca'){w=ECA_W;h=ECA_H;}else{w=ANT_W;h=ANT_H;}
+ const s=Math.min((r.width-2)/w,(r.height-2)/h);return{w,h,s,ox:Math.round((r.width-w*s)/2),oy:Math.round((r.height-h*s)/2)};}
+function paint(){const{g,W,H:HH}=fitc($('cv'));g.fillStyle=col.bg;g.fillRect(0,0,W,HH);const G=geo();
+ if(oc.width!==G.w||oc.height!==G.h){oc.width=G.w;oc.height=G.h;img=og.createImageData(G.w,G.h);}const d=img.data,bg=rgb.bg;
+ if(S.mode==='life'){const young=rgb.t1,old=rgb.acc,tr0=rgb.acc;for(let i=0;i<L.a.length;i++){let c=bg;if(L.a[i])c=S.age?mix(young,old,Math.min(1,L.age[i]/6)):old;else if(S.trail&&trail[i])c=mix(bg,tr0,0.28*trail[i]/255);d[4*i]=c[0];d[4*i+1]=c[1];d[4*i+2]=c[2];d[4*i+3]=255;}}
+ else if(S.mode==='eca'){const n=eca.rows.length;for(let y=0;y<ECA_H;y++){const r=y<n?eca.rows[y]:null;for(let x=0;x<ECA_W;x++){const i=y*ECA_W+x;const c=r&&r[x]?rgb.acc:bg;d[4*i]=c[0];d[4*i+1]=c[1];d[4*i+2]=c[2];d[4*i+3]=255;}}}
+ else{const P=[bg,rgb.ink,rgb.acc,rgb.cA,rgb.cD,rgb.cC,rgb.t2,rgb.t1,rgb.red,rgb.mute,mix(rgb.acc,bg,0.5),mix(rgb.cA,bg,0.5)];for(let i=0;i<A.g.length;i++){const c=P[A.g[i]%P.length];d[4*i]=c[0];d[4*i+1]=c[1];d[4*i+2]=c[2];d[4*i+3]=255;}}
+ og.putImageData(img,0,0);g.imageSmoothingEnabled=false;g.drawImage(oc,G.ox,G.oy,G.w*G.s,G.h*G.s);
+ 
+ if(S.grid&&G.s>=5&&S.mode!=='eca'){g.strokeStyle=col.grid;g.beginPath();for(let x=1;x<G.w;x++){g.moveTo(G.ox+x*G.s,G.oy);g.lineTo(G.ox+x*G.s,G.oy+G.h*G.s);}for(let y=1;y<G.h;y++){g.moveTo(G.ox,G.oy+y*G.s);g.lineTo(G.ox+G.w*G.s,G.oy+y*G.s);}g.stroke();}
+ if(S.mode==='ant'){const x=G.ox+(A.x+0.5)*G.s,y=G.oy+(A.y+0.5)*G.s,r=Math.max(4,G.s*1.6);g.fillStyle=col.red;g.strokeStyle=col.bg;g.lineWidth=2;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();
+  const dx=[0,1,0,-1][A.d],dy=[-1,0,1,0][A.d];g.strokeStyle=col.red;g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x+dx*r*2.2,y+dy*r*2.2);g.stroke();}
+}
+function antDir(){return['yukarı','sağa','aşağı','sola'][A.d];}
+function readouts(){const set=(i,l,v)=>{if(l!=null)$('l'+i).textContent=l;$('v'+i).textContent=v;};let st='';
+ if(S.mode==='life'){set(1,'Kuşak',tn(L.gen));set(2,'Canlı hücre',tn(L.pop));set(3,'Son kuşakta doğan',tn(L.births));set(4,'Son kuşakta ölen',tn(L.deaths));set(5,'Yoğunluk',tr(L.pop/(L.W*L.H),4));set(6,'Kural',L.rule.str);
+  const nm=(RULES.find(r=>r[0]===L.rule.str)||[0,'özel kural'])[1];
+  if(L.pop===0)st=`${nm}: bütün hücreler öldü (${tn(L.gen)}. kuşak).`;else if(perInfo)st=perInfo.p===1?`${nm}: desen ${tn(perInfo.since)}. kuşaktan beri durağan; hiçbir hücre değişmiyor.`:`${nm}: desen ${tn(perInfo.since)}. kuşaktan beri ${perInfo.p} kuşakta bir kendini tekrarlıyor.`;
+  else st=`${nm}: desen hâlâ değişiyor. ${L.gen?'Bu kuşakta '+tn(L.births)+' hücre doğdu, '+tn(L.deaths)+' hücre öldü.':'Başlat ya da hücrelere tıklayıp çiz.'}`;}
+ else if(S.mode==='eca'){const r=eca.rows[eca.rows.length-1];let n=0;for(const v of r)n+=v;const c=WCLASS[S.eca];set(1,'Adım (satır)',tn(eca.t));set(2,'Satırdaki 1 sayısı',tn(n));set(3,'Kural',String(S.eca));set(4,'Wolfram sınıfı',c?String(c):'–');set(5,'Satır yoğunluğu',tr(n/ECA_W,3));set(6,'Orta sütunda 1 oranı',tr(eca.cOnes/eca.cN,3));
+  st=`Kural ${S.eca} = ${S.eca.toString(2).padStart(8,'0')} (ikili). `+(c===1?'Sınıf 1: her şey tek renge söner.':c===2?'Sınıf 2: durağan ya da periyodik yapılar.':c===3?'Sınıf 3: rastgele görünen desenler.':c===4?'Sınıf 4: kaotik bir zeminde yürüyen ve çarpışan yapılar.':'Bu kuralın sınıfı panelde gösterilmiyor.');}
+ else{set(1,'Adım',tn(A.n));set(2,S.ant==='RL'?'Siyah hücre':'Renkli hücre',tn(A.W*A.H-A.cnt[0]));set(3,'Başlangıca uzaklık',sig(A.dist(),3)+' kare');set(4,'Yön',antDir());set(5,'Otoyolun başladığı adım',ant.onset>=0?tn(ant.onset):ant.hw>=104?'oluşuyor…':'henüz yok');set(6,'Kural',S.ant);
+  st=S.ant!=='RL'?`Turmit ${S.ant}: ${S.ant.length} renk; karınca her renkte kuraldaki harfe göre döner ve kareyi bir sonraki renge boyar.`:A.n<500?'İlk birkaç yüz adım: karınca simetrik, düzenli şekiller çiziyor.':ant.onset<0?'Kaotik evre: karınca düzensiz bir leke büyütüyor. Yaklaşık 10 000 adım sürer.':`Otoyol: her 104 adımda çapraz olarak 2 kare ilerliyor. ${A.n-ant.onset>8000?'Izgara sınırlı olduğundan otoyol öbür kenardan dönüp eski lekeye çarpabilir.':''}`;}
+ $('status').textContent=st;}
+// ---------- grafikler ----------
+function lineChart(id,series,xl,yl,o={}){const c=$(id),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const l=48,r=W-10,t=34,b=HH-26;
+ let x0=Infinity,x1=-Infinity,y0=o.y0??Infinity,y1=-Infinity;for(const s of series)for(const[x,y]of s.d){if(!isFinite(y))continue;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
+ if(o.y1!=null)y1=Math.max(y1,o.y1);if(o.x0!=null)x0=o.x0;if(o.x1!=null)x1=Math.max(x1,o.x1);if(!isFinite(x0)){x0=0;x1=1;}if(x1<=x0)x1=x0+1;if(!isFinite(y0)){y0=0;y1=1;}if(y1<=y0)y1=y0+1;y1+=(y1-y0)*0.06;
+ const X=x=>l+(x-x0)/(x1-x0)*(r-l),Y=y=>b-(y-y0)/(y1-y0)*(b-t);
+ axes(g,l,r,t,b,ticks(x0,x1,5).map(v=>[X(v),o.xf?o.xf(v):sig(v,3)]),ticks(y0,y1,4).map(v=>[Y(v),o.yf?o.yf(v):sig(v,3)]),xl,yl);
+ for(const h of o.h||[]){g.strokeStyle=h.c;g.setLineDash([4,4]);g.lineWidth=1.2;g.beginPath();g.moveTo(l,Y(h.y));g.lineTo(r,Y(h.y));g.stroke();g.setLineDash([]);g.fillStyle=h.c;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText(h.t,r,Y(h.y)-2);}
+ for(const v of o.v||[]){if(v.x<x0||v.x>x1)continue;g.strokeStyle=v.c;g.setLineDash([4,4]);g.beginPath();g.moveTo(X(v.x),t);g.lineTo(X(v.x),b);g.stroke();g.setLineDash([]);g.fillStyle=v.c;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(v.t,X(v.x)+4,t+2);}
+ for(const s of series){g.strokeStyle=s.c;g.fillStyle=s.c;g.lineWidth=s.w||1.6;if(s.dots){for(const[x,y]of s.d){g.beginPath();g.arc(X(x),Y(y),3,0,7);g.fill();}continue;}g.beginPath();let f=true;for(const[x,y]of s.d){if(!isFinite(y)){f=true;continue;}f?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));f=false;}g.stroke();}
+ let lx=l;g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';for(const s of series){if(!s.n)continue;g.fillStyle=s.c;g.fillText(s.n,lx,2);lx+=g.measureText(s.n).width+14;}}
+function thin(d,k=700){if(d.length<=k)return d;const o=[],st=d.length/k;for(let i=0;i<k;i++)o.push(d[Math.floor(i*st)]);o.push(d[d.length-1]);return o;}
+function charts(){const h=thin(H);
+ if(S.mode==='life'){$('t1').textContent='Canlı hücre sayısı';$('t2').textContent='Her kuşakta doğan ve ölen hücreler';
+  lineChart('c1',[{d:h.map(q=>[q[0],q[1]]),c:col.acc}],'kuşak','hücre',{y0:0});
+  lineChart('c2',[{d:h.map(q=>[q[0],q[2]]),c:col.cA,n:'doğan',w:1.3},{d:h.map(q=>[q[0],q[3]]),c:col.cD,n:'ölen',w:1.3}],'kuşak','hücre',{y0:0});}
+ else if(S.mode==='eca'){$('t1').textContent='Her satırdaki 1 sayısı';$('t2').textContent='Orta sütunda şimdiye kadarki 1 oranı';
+  lineChart('c1',[{d:h.map(q=>[q[0],q[1]]),c:col.acc}],'adım','hücre',{y0:0});
+  lineChart('c2',[{d:h.filter(q=>q[0]>0).map(q=>[q[0],q[2]]),c:col.acc}],'adım','oran',{y0:0,y1:1,h:[{y:0.5,c:col.mute,t:'½'}]});}
+ else{$('t1').textContent=S.ant==='RL'?'Siyah hücre sayısı':'Boyalı hücre sayısı';$('t2').textContent='Karıncanın başlangıca uzaklığı';
+  const v=S.ant==='RL'?[{x:9977,c:col.red,t:'9977'}]:[];
+  lineChart('c1',[{d:h.map(q=>[q[0],q[1]]),c:col.acc}],'adım','hücre',{y0:0,v});
+  lineChart('c2',[{d:h.map(q=>[q[0],q[2]]),c:col.cA}],'adım','kare',{y0:0,v});}}
+function chart3(){const sw=STATIC.sw;lineChart('c3',[{d:sw.map(q=>[q[0],q[1]]),c:col.acc,dots:1,n:'4000 kuşak sonra (3 tohum ort.)'}],'başlangıç yoğunluğu','yoğunluk',{y0:0,x0:0,x1:1,h:[{y:0.0287,c:col.cA,t:'0,0287'}],yf:v=>tr(v,2),xf:v=>tr(v,1)});}
+// ---------- arayüz ----------
+function chips(id,items,cur,on){$(id).innerHTML=items.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===cur}">${n}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(b)on(b.dataset.k);};}
+function ui(){chips('mode',Object.entries(MODES),S.mode,k=>{if(k!==S.mode){if(k==='life')loadPreset('soup');else if(k==='eca')loadPreset('r30');else loadPreset('ant');}});
+ chips('pre',Object.entries(PRE).map(([k,q])=>[k,q.n]),S.pre,loadPreset);
+ $('patRow').hidden=S.mode!=='life';$('ctlLife').hidden=S.mode!=='life';$('ctl1d').hidden=S.mode!=='eca';$('ctlAnt').hidden=S.mode!=='ant';$('tgs').hidden=S.mode!=='life';
+ if(S.mode==='life'){chips('pat',PATS.map(p=>[p,PAT[p].ad]),'',p=>{S.pre='';L.clear();trail.fill(0);H=[];hashes=new Map();perInfo=null;place(p,p==='gun'?[6,6]:null);rec();ui();full();});
+  chips('rules',RULES.map(r=>[r[0],r[1]]),L.rule.str,k=>{S.rule=k;L.rule=parseRule(k);$('ruleIn').value=k;hashes=new Map();perInfo=null;S.pre='';ui();full();});
+  chips('gsz',Object.entries(GSZ).map(([k,q])=>[k,q[2]]),S.g,k=>{S.g=k;S.pre='';newLife();lifeRandom(S.den);ui();full();});
+  $('ruleIn').value=L.rule.str;$('sDen').value=S.den;$('oDen').textContent=tr(S.den,2);}
+ if(S.mode==='eca'){$('sRule').value=S.eca;$('oRule').textContent=S.eca;$('seedOne').checked=S.seed==='one';$('seedRnd').checked=S.seed!=='one';
+  $('rt').innerHTML=[7,6,5,4,3,2,1,0].map(k=>`<button data-b="${k}" aria-label="Komşuluk ${k.toString(2).padStart(3,'0')}: yeni hücre ${(S.eca>>k)&1}"><i>${[4,2,1].map(m=>`<b class="${k&m?'on':''}"></b>`).join('')}</i><em><b class="${(S.eca>>k)&1?'on':''}"></b></em></button>`).join('');}
+ if(S.mode==='ant')chips('antR',ANTR,S.ant,k=>{S.ant=k;S.pre='';newAnt();ui();full();});
+ $('play').textContent=S.run?'Duraklat':'Başlat';$('tAge').checked=S.age;$('tTr').checked=S.trail;$('tGr').checked=S.grid;$('sSp').value=S.sp;
+ const r=rate();$('oSp').textContent=(r<10?tr(r,1):tn(r))+(S.mode==='life'?' kuşak/sn':S.mode==='eca'?' satır/sn':' adım/sn');
+ $('hint').textContent=S.mode==='life'?'Hücrelere tıkla ya da sürükle: canlı hücre çizilir veya silinir. Izgaranın kenarları birbirine bağlıdır. Boşluk tuşu başlatır ve durdurur.':S.mode==='eca'?'Her satır bir öncekinden kuralla hesaplanır; zaman aşağı doğru akar. Kural tablosundaki kutulara tıklayarak kendi kuralını yap.':'Kırmızı daire karıncadır. Beyaz karede sağa, siyah karede sola döner ve kareyi boyar. Hızı artırıp 10 000 adımı bekle.';
+ const lg=S.mode==='life'?`<span><i style="background:var(--t1)"></i>yeni doğmuş</span><span><i style="background:var(--acc)"></i>yaşlı hücre</span><span><i style="background:color-mix(in srgb,var(--acc) 28%,var(--bg))"></i>az önce ölmüş</span>`:S.mode==='eca'?`<span><i style="background:var(--acc);border-radius:0"></i>1 (dolu hücre)</span><span>her satır bir zaman adımı</span>`:`<span><i style="background:var(--red)"></i>karınca</span><span><i style="background:var(--ink);border-radius:0"></i>${S.ant==='RL'?'siyah kare':'boyalı kareler (her renk bir durum)'}</span>`;$('leg').innerHTML=lg;}
+function full(){dirty=true;paint();readouts();charts();}
+$('play').onclick=()=>{S.run=!S.run;$('play').textContent=S.run?'Duraklat':'Başlat';};
+$('stepB').onclick=()=>{S.run=false;$('play').textContent='Başlat';doSteps(1);full();};
+$('clr').onclick=()=>{S.pre='';if(S.mode==='life'){L.clear();trail.fill(0);H=[];hashes=new Map();perInfo=null;rec();S.run=false;}else if(S.mode==='eca')newEca();else newAnt();ui();full();};
+$('rnd').onclick=()=>{S.pre='';if(S.mode==='life')lifeRandom(S.den);else if(S.mode==='eca'){S.seed='rnd';newEca();}else{S.ant=ANTR[Math.floor(Math.random()*ANTR.length)][0];newAnt();}ui();full();};
+$('sSp').oninput=e=>{S.sp=+e.target.value;ui();};
+$('sDen').oninput=e=>{S.den=+e.target.value;$('oDen').textContent=tr(S.den,2);};$('sDen').onchange=()=>{S.pre='';lifeRandom(S.den);ui();full();};
+$('ruleIn').onkeydown=e=>{if(e.key!=='Enter')return;const r=parseRule(e.target.value);if(!r){$('ruleMsg').textContent='biçim: B3/S23';return;}$('ruleMsg').textContent='uygulandı';S.rule=r.str;L.rule=r;hashes=new Map();perInfo=null;S.pre='';ui();full();};
+$('sRule').oninput=e=>{S.eca=+e.target.value;S.pre='';newEca();ui();full();};
+$('rt').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.eca^=1<<+b.dataset.b;S.pre='';newEca();ui();full();};
+$('seedOne').onchange=()=>{S.seed='one';newEca();ui();full();};$('seedRnd').onchange=()=>{S.seed='rnd';newEca();ui();full();};
+$('tAge').onchange=e=>{S.age=e.target.checked;paint();};$('tTr').onchange=e=>{S.trail=e.target.checked;paint();};$('tGr').onchange=e=>{S.grid=e.target.checked;paint();};
+// çizim
+let pen=-1;
+function cellAt(e){const r=$('cv').getBoundingClientRect(),G=geo();const x=Math.floor((e.clientX-r.left-G.ox)/G.s),y=Math.floor((e.clientY-r.top-G.oy)/G.s);return x>=0&&y>=0&&x<G.w&&y<G.h?[x,y]:null;}
+$('cv').addEventListener('pointerdown',e=>{if(S.mode!=='life')return;const c=cellAt(e);if(!c)return;pen=L.get(c[0],c[1])?0:1;L.set(c[0],c[1],pen);hashes=new Map();perInfo=null;S.pre='';$('cv').setPointerCapture(e.pointerId);full();});
+$('cv').addEventListener('pointermove',e=>{if(pen<0)return;const c=cellAt(e);if(c){L.set(c[0],c[1],pen);dirty=true;}});
+$('cv').addEventListener('pointerup',()=>{pen=-1;});$('cv').addEventListener('pointercancel',()=>{pen=-1;});
+$('cv').addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();$('play').click();}else if(e.key==='n'||e.key==='N'||e.key==='ArrowRight'){e.preventDefault();$('stepB').click();}});
+// ---------- dışa aktarma ----------
+function csv(){if(S.mode==='life')return'kusak,canli,dogan,olen\n'+H.map(q=>q.join(',')).join('\n');if(S.mode==='eca')return'adim,satirdaki_bir_sayisi,orta_sutun_bir_orani\n'+H.map(q=>[q[0],q[1],q[2].toFixed(5)].join(',')).join('\n');return'adim,boyali_hucre,uzaklik\n'+H.map(q=>[q[0],q[1],q[2].toFixed(3)].join(',')).join('\n');}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+const fname=()=>S.mode==='life'?'hayat-oyunu':S.mode==='eca'?'kural-'+S.eca:'karinca-'+S.ant;
+$('csvBtn').onclick=()=>save(fname()+'.csv',csv(),$('csvBtn'));$('pngBtn').onclick=()=>$('cv').toBlob(b=>b&&save(fname()+'.png',b,$('pngBtn')),'image/png');
+// ---------- doğrulama ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,1)+' sn).';};
+// ---------- döngü ----------
+let vis=true,last=0,lastUI=0;new IntersectionObserver(es=>{for(const e of es)vis=e.isIntersecting;}).observe($('main'));
+function loop(ts){const dt=Math.min(0.1,last?(ts-last)/1000:0);last=ts;
+ if(S.run&&vis){acc+=dt*rate();let n=Math.floor(acc);acc-=n;const cap=S.mode==='ant'?3000:S.mode==='eca'?8:6;if(n>cap){n=cap;acc=0;}if(n>0)doSteps(n);}
+ if(dirty&&vis){paint();dirty=false;if(ts-lastUI>120){readouts();charts();lastUI=ts;}}
+ requestAnimationFrame(loop);}
+function redrawAll(){colors();full();chart3();}
+const ro=new ResizeObserver(()=>{if(L||A||eca.rows.length){paint();charts();chart3();}});for(const id of['main','f1','f2','f3'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){colors();loadPreset('gun');if(red.matches){S.run=false;ui();}chart3();requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
