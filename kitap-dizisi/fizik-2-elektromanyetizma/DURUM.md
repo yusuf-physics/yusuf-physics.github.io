@@ -12,7 +12,7 @@ Derleme: `latexmk -xelatex kitap.tex`. Tek bölüm sınaması: `test-bolum.tex` 
 | b03-alan | bitti (20 s. test) |
 | b04-gauss | bitti (17 s. test) |
 | b05-potansiyel | bitti (17 s. test) |
-| b06-potansiyel-kurami | yazılacak |
+| b06-potansiyel-kurami | bitti (12 s. test) |
 | b07-kondansator | yarım (6 s.), sürüyor |
 | b08-dielektrik | yazılacak |
 | b09-akim | yarım (6 s.), sürüyor |
