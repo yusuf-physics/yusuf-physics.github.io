@@ -25,7 +25,7 @@ Derleme: `latexmk -xelatex kitap.tex`. Tek bölüm sınaması: `test-bolum.tex` 
 | b16-madde-manyetizma | bitti (10 s. test) |
 | b17-maxwell | bitti (14 s. test) |
 | b18-dalgalar | bitti (10 s. test) |
-| b19-gorelilik-koprusu | yarım (5 s.), sürüyor |
+| b19-gorelilik-koprusu | bitti (14 s. test) |
 | ekler (A vektör analizi, B sabitler/birimler, C kronoloji, D kim kimdir, E yanıtlar) | yazılacak |
 | kaynakca | yazılacak |
 
