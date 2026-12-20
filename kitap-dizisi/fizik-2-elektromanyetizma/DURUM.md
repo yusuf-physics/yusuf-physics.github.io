@@ -19,7 +19,7 @@ Derleme: `latexmk -xelatex kitap.tex`. Tek bölüm sınaması: `test-bolum.tex` 
 | b10-dc-devre | bitti (11 s. test) |
 | b11-manyetik-alan | bitti (16 s. test) |
 | b12-biot-savart | bitti (11 s. test) |
-| b13-faraday | yarım (8 s.), sürüyor |
+| b13-faraday | bitti (15 s. test) |
 | b14-induktans | yazılacak |
 | b15-ac | bitti (18 s. test) |
 | b16-madde-manyetizma | yazılacak |
