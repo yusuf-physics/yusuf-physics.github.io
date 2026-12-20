@@ -17,7 +17,7 @@ Derleme: `latexmk -xelatex kitap.tex`. Tek bölüm sınaması: `test-bolum.tex` 
 | b08-dielektrik | bitti (11 s. test) |
 | b09-akim | bitti (13 s. test) |
 | b10-dc-devre | bitti (11 s. test) |
-| b11-manyetik-alan | yarım (10 s.), sürüyor |
+| b11-manyetik-alan | bitti (16 s. test) |
 | b12-biot-savart | yazılacak |
 | b13-faraday | yarım (8 s.), sürüyor |
 | b14-induktans | yazılacak |
