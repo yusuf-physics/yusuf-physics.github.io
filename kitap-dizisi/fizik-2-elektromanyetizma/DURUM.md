@@ -23,7 +23,7 @@ Derleme: `latexmk -xelatex kitap.tex`. Tek bölüm sınaması: `test-bolum.tex` 
 | b14-induktans | bitti (10 s. test) |
 | b15-ac | bitti (18 s. test) |
 | b16-madde-manyetizma | bitti (10 s. test) |
-| b17-maxwell | yarım (8 s.), sürüyor |
+| b17-maxwell | bitti (14 s. test) |
 | b18-dalgalar | yazılacak |
 | b19-gorelilik-koprusu | yarım (5 s.), sürüyor |
 | ekler (A vektör analizi, B sabitler/birimler, C kronoloji, D kim kimdir, E yanıtlar) | yazılacak |
