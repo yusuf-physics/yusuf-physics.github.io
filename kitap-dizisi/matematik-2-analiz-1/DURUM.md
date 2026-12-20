@@ -10,7 +10,8 @@ Her bölümün kaynakça/kronoloji/kim kimdir maddeleri `notlar/bNN.md`'dedir; e
 | kitap.tex, m2-makrolar.tex, test-bolum.tex, notlar/PLAN.md | bitti |
 | kapak, onsoz-metni | yazılacak |
 | b01 | bitti (13 s. test) |
-| b02–b15 | yazılacak |
+| b02 | bitti (12 s. test) |
+| b03–b15 | yazılacak |
 | ekler, kaynakca | yazılacak |
 
 Başlangıç: 21 Aralık 2026 (zamanlanmış görev).
