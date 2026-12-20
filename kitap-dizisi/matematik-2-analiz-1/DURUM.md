@@ -11,7 +11,8 @@ Her bölümün kaynakça/kronoloji/kim kimdir maddeleri `notlar/bNN.md`'dedir; e
 | kapak, onsoz-metni | yazılacak |
 | b01 | bitti (13 s. test) |
 | b02 | bitti (12 s. test) |
-| b03–b15 | yazılacak |
+| b03 | bitti (12 s. test) |
+| b04–b15 | yazılacak |
 | ekler, kaynakca | yazılacak |
 
 Başlangıç: 21 Aralık 2026 (zamanlanmış görev).
