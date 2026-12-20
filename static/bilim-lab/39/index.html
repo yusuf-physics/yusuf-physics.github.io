@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>if(!window.claude)window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.csv')?'text/csv':'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}}:null};</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 39 · Kimya · Reaksiyon-difüzyon desenleri</title>
+<meta name="claude:search" content="Etkileşimli reaksiyon-difüzyon simülasyonu: Gray–Scott modeli (benekler, mitoz, labirent, mercan, solucanlar, delikler, spiral dalgalar), Pearson sınıfları, F–k parametre haritası; Turing desenleri ve Turing kararsızlığı, Schnakenberg modeli, etkinleştirici–engelleyici, difüzyon oranı, dağılma bağıntısı, en hızlı büyüyen dalga boyu, benekler ve şeritler, hayvan desenleri; Belousov–Zhabotinsky tepkimesi, uyarılabilir ortam, Barkley modeli, spiral ve hedef dalgaları, Fisher–KPP cephesi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a chemistry bench with a Petri dish under a camera: patterns grow, spirals turn
+   IDEA two substances that react and spread at different speeds can make spots, stripes and spiral waves out of a uniform mixture
+   PICTURE a square dish of reacting chemicals, the Gray–Scott (F, k) map, the Turing dispersion curve, a BZ dish with orange background and blue waves
+   COLOUR Bilim Lab chemistry teal for header and accents; field palette dark ink to teal to pale yellow; BZ in ferroin orange and blue
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: dish two thirds with readouts and controls in a ruled side column; phone: title, dish, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#0e7c66,#0a5a4a);--acc:light-dark(#0e7c66,#4fd1b0);--red:light-dark(#c1121f,#ff6b6b);
+--cA:light-dark(#c8661a,#f0a85a);--cC:light-dark(#0e7c66,#4fc7a8);--cD:light-dark(#2b5fa8,#7fb3ea);--s0:light-dark(#5a9e2f,#8fcf6a);--s1:light-dark(#2f6b1f,#5fae45);--s2:light-dark(#a08a00,#e0c84a);--s3:light-dark(#c8661a,#f0a85a);--s4:light-dark(#7a4a1e,#c99a6a);--s5:light-dark(#c1121f,#ff6b6b);--s6:light-dark(#4a5260,#aab3c0);
+--t1:light-dark(#9a6b00,#e3bf4f);--t2:light-dark(#b02f86,#f08ad0);
+--sea:light-dark(#2a6fb0,#4b93d6);--land:light-dark(#c9b48a,#6b5b3e);--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:10px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:auto;aspect-ratio:8/5;max-height:640px;min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cv{touch-action:none!important;cursor:grab}
+.gates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.gates button{min-height:40px;padding:0 6px;font-size:15px}
+#seqTxt{font:14px/1.4 Inter,sans-serif;color:var(--mute);margin:0;min-height:1.4em;overflow-wrap:anywhere}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.leg i.ln{width:16px;height:3px;border-radius:0;vertical-align:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--rule)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.row>.sub{margin:10px 0 0;min-width:72px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+#hint{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px;align-content:start}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:24px;letter-spacing:-.01em;white-space:normal;line-height:1.15}
+#status{font:14px/1.5 Inter,sans-serif;color:var(--ink);margin:0;min-height:4.5em;background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 4px 4px 0}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:280px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.data{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols,.data{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,1fr)}.row>.sub{margin:4px 0 0}}
+[hidden]{display:none!important}
+.sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){#main{aspect-ratio:4/3}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="/bilim-lab/">Bilim Lab</a> · 39 · Kimya</p>
+<h1>Bilim Lab 39 · Kimya · Reaksiyon-difüzyon desenleri</h1>
+<p class="lead">Leoparın benekleri, zebranın çizgileri, kumdaki dalgacıklar, bir kaptaki kimyasal tepkimenin dönen spiralleri: düzgün bir karışımdan kendiliğinden desen doğabilir mi? Alan Turing 1952’de evet dedi. İki madde birbiriyle tepkimeye girer ve farklı hızlarla yayılırsa düzgün karışım bozulur ve belirli bir boyda desen ortaya çıkar. Bu simülasyonda o desenleri bir kabın içinde büyütebilir, parmağınla bozabilir ve nedenini görebilirsin.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="row"><p class="sub">Görünüm</p><div class="chips" id="mode" role="group" aria-label="Görünüm"></div></div>
+  <div class="fig" id="main">
+   <canvas id="cv" tabindex="0" aria-label="Tepkime kabı. Sürükleyerek madde ekleyebilir ya da silebilirsin."></canvas>
+  </div>
+  <div class="bar">
+   <button class="pri" id="play">Başlat</button>
+   <button id="rst">Baştan</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntüyü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <div class="row"><p class="sub">Hazır</p><div class="chips" id="pre" role="group" aria-label="Hazır senaryolar"></div></div>
+  <p id="hint">–</p>
+  <div class="leg" id="leg"></div>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span id="l1">–</span><strong id="v1">–</strong></div>
+   <div><span id="l2">–</span><strong id="v2">–</strong></div>
+  </div>
+  <p id="status" aria-live="polite">–</p>
+  <div class="read">
+   <div><span id="l3">–</span><strong id="v3">–</strong></div>
+   <div><span id="l4">–</span><strong id="v4">–</strong></div>
+   <div><span id="l5">–</span><strong id="v5">–</strong></div>
+   <div><span id="l6">–</span><strong id="v6">–</strong></div>
+  </div>
+  <div class="ctl"><div><p class="sub">Fırça (kaba dokununca)</p><div class="chips" id="tool" role="group" aria-label="Fırça"></div></div></div>
+  <div id="ctlG" class="ctl">
+   <label>Besleme hızı F<output id="oF"></output><input type="range" id="sF" min="0.005" max="0.09" step="0.0005"></label>
+   <label>Yok olma hızı k<output id="oK"></output><input type="range" id="sK" min="0.03" max="0.075" step="0.0005"></label>
+  </div>
+  <div id="ctlT" class="ctl" hidden>
+   <label>Difüzyon oranı Dv/Du<output id="oD"></output><input type="range" id="sD" min="2" max="80" step="0.5"></label>
+   <label>Etkinleştiricinin beslenmesi a<output id="oA"></output><input type="range" id="sA" min="0.02" max="0.4" step="0.005"></label>
+   <label>Engelleyicinin beslenmesi b<output id="oB"></output><input type="range" id="sB" min="0.4" max="1.6" step="0.01"></label>
+  </div>
+  <div id="ctlZ" class="ctl" hidden>
+   <label>Tepkimenin hızı 1/ε<output id="oE"></output><input type="range" id="sE" min="12" max="100" step="1"></label>
+   <label>Uyarılma eşiği b<output id="oBz"></output><input type="range" id="sBz" min="0.01" max="0.15" step="0.002"></label>
+  </div>
+  <div class="ctl">
+   <label>Hız<output id="oSp"></output><input type="range" id="sSp" min="0" max="1" step="0.001"></label>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub" id="t1">–</p><div class="fig" id="f1"><canvas id="c1"></canvas></div></div>
+ <div><p class="sub" id="t2">–</p><div class="fig" id="f2"><canvas id="c2"></canvas></div></div>
+ <div><p class="sub" id="t3">–</p><div class="fig" id="f3"><canvas id="c3"></canvas></div></div>
+</div></section>
+<section class="band" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: düzgün bir karışım nasıl desene dönüşür?</h2>
+  <h3>Turing'in fikri</h3>
+  <p>Alan Turing 1952'de "Morfogenezin kimyasal temeli" adlı makalesinde bir embriyonun nasıl biçim kazandığını sordu. Yanıtı şaşırtıcıydı: iki madde birbiriyle tepkimeye girer ve farklı hızlarla yayılırsa düzgün bir karışım kendiliğinden bozulabilir. Difüzyon genellikle farkları siler; Turing ise doğru koşullarda farkları büyüttüğünü gösterdi.</p>
+  <p>Bunun için maddelerden biri <b>etkinleştirici</b> olmalıdır: kendi üretimini artırır. Öteki <b>engelleyicidir</b>: etkinleştiricinin çoğalmasını frenler. Engelleyici çok daha hızlı yayılırsa bir yerde rastlantıyla biraz artan etkinleştirici orada kendini çoğaltır, ürettiği engelleyici ise çevreye kaçıp komşu bölgeleri bastırır. Kısa erimde etkinleştirme, uzun erimde engelleme belirli bir boyda benekler ya da şeritler doğurur. Desenin boyu kabın büyüklüğüne değil, tepkime hızlarına ve difüzyon katsayılarına bağlıdır.</p>
+  <h3>Hangi dalga boyları büyür?</h3>
+  <p>Düzgün durumu k dalga sayılı küçük bir sinüsle bozalım. Doğrusal kararlılık analizi her k için bir büyüme hızı σ(k) verir. Difüzyon olmadan karışım kararlıysa ama engelleyicinin difüzyon katsayısı belirli bir eşiğin üstündeyse σ(k) bir k aralığında artı olur: yalnızca o boydaki bozulmalar büyür. En hızlı büyüyen dalga boyu oluşacak desenin boyunu yaklaşık olarak belirler. Schnakenberg modelinde a = 0,1 ve b = 0,9 için eşik Dv/Du = 8,57'dir.</p>
+  <h3>Doğada Turing desenleri</h3>
+  <p>Turing'in fikri uzun süre yalnızca kuram olarak kaldı. İlk kimyasal Turing deseni 1990'da Bordeaux'da Castets, Dulos, Boissonade ve De Kepper tarafından bir jel içindeki CIMA tepkimesinde gözlendi. Biyolojide Kondo ve Asai 1995'te bir balığın (<i>Pomacanthus</i>) çizgilerinin büyürken Turing modelinin öngördüğü gibi bölündüğünü gösterdi; farelerde parmakların ve damaktaki sırtların aralığı da bu tür mekanizmalarla açıklanıyor.</p>
+ </div>
+ <div>
+  <h3>Gray–Scott modeli</h3>
+  <p>Peter Gray ile Stephen Scott 1980'lerde bir akış reaktöründe U + 2V → 3V tepkimesini incelediler: V kendi üretimini hızlandıran bir katalizördür. Reaktöre F hızıyla taze U beslenir, V ise k hızıyla bozunur. John Pearson 1993'te bu modeli iki boyutta çözdü ve F ile k'ye göre şaşırtıcı bir desen çeşitliliği buldu: bölünen benekler, labirentler, solucanlar, delikler, spiraller ve hiç durulmayan kaotik desenler. Desenlerin çoğu, karışık bir kapta katalizörün yaşayamayacağı bölgededir: eyer–düğüm eğrisinin sağında. Burada desenler yalnızca difüzyon sayesinde var olur.</p>
+  <h3>Belousov–Zhabotinsky tepkimesi</h3>
+  <p>Boris Belousov 1951'de sitrik asit, bromat ve seryum içeren bir çözeltinin rengini dakikada bir sarıdan renksize ve geri değiştirdiğini buldu. Kimyasal bir tepkimenin dengeye gitmek yerine salınması o kadar inanılmaz bulundu ki makalesi yıllarca yayımlanmadı. Anatol Zhabotinsky 1960'larda tepkimeyi ayrıntılı inceledi; ferroin göstergesiyle ince bir tabakada yapılınca kırmızı turuncu zemin üzerinde mavi halkalar ve dönen spiraller oluşur. Bu bir <b>uyarılabilir ortamdır</b>: dinlenen bölge küçük bir dürtüyle uyarılır, uyarılma komşularına yayılır, ardından ortam bir süre uyarılamaz. Aynı davranış sinir hücrelerinde, kalp kasında ve <i>Dictyostelium</i> amiplerinde de görülür; kalpteki spiral dalgalar ölümcül ritim bozukluklarına yol açabilir.</p>
+ </div>
+</div></section>
+
+<section class="band alt" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Sayısal yöntem:</b> Her model kare bir ızgarada beş noktalı Laplace işlemcisi ve açık Euler adımıyla çözülür. Gray–Scott ve Turing kapları periyodiktir (bir kenardan çıkan öbür kenardan girer); BZ kabının kenarları akısızdır. Gray–Scott Pearson'ın ölçeğiyle (Du = 2 × 10⁻⁵, Dv = 10⁻⁵, 2,5 birimlik kap 256 hücreye bölünmüş gibi) 160 × 160 hücrede, Turing deseni Schnakenberg modeliyle 128 × 128 hücrede, BZ dalgaları Barkley'nin uyarılabilir ortam modeliyle (a = 0,75) 160 × 160 hücrede çözülür.</p>
+   <p><b>Ölçümler:</b> Desenin dalga boyu, kabın iki boyutlu Fourier dönüşümünden bulunan radyal güç tayfının tepesidir. Benek sayısı, eşiğin üstündeki birbirine bağlı bölgelerin sayısıdır.</p>
+  </div>
+  <div>
+   <p><b>Kaynaklar:</b> Turing A. M. (1952) Phil. Trans. R. Soc. B 237, 37; Fisher R. A. (1937) Ann. Eugenics 7, 355; Kolmogorov A., Petrovsky I., Piskunov N. (1937); Schnakenberg J. (1979) J. Theor. Biol. 81, 389; Gray P., Scott S. K. (1984) Chem. Eng. Sci. 39, 1087; Pearson J. E. (1993) Science 261, 189; Barkley D. (1991) Physica D 49, 61; Zhabotinsky A. M. (1964) Biofizika 9, 306; Castets V. ve ark. (1990) Phys. Rev. Lett. 64, 2953; Kondo S., Asai R. (1995) Nature 376, 765; Murray J. D. (2003) Mathematical Biology II.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Tablodaki sonuçlar sayfa hazırlanırken yapılan çalıştırmadan gelir.</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+ <h3>Basitleştirmeler</h3>
+ <ul>
+  <li>Modeller gerçek kimyasal tepkimelerin ayrıntılı mekanizmaları değil, onların davranışını yakalayan iki değişkenli basit modelleridir. BZ tepkimesinin gerçek mekanizmasında onlarca adım vardır.</li>
+  <li>Ortam iki boyutlu ve düzgündür; sıcaklık değişmez, akış yoktur. Gerçek kaplarda kenarlar, kabarcıklar ve toz tanecikleri dalgaları başlatabilir.</li>
+  <li>Birimler boyutsuzdur. Gerçek BZ tepkimesinde dalgalar dakikada birkaç milimetre ilerler; Turing desenlerinin boyu milimetreler ile santimetreler arasındadır.</li>
+  <li>Açık Euler yöntemi basittir; zaman adımı kararlılık sınırının altında tutulmuştur, ama çok sivri desenlerde ızgara boyutu küçük farklar yaratabilir.</li>
+ </ul>
+</div></section>
+
+<section class="band" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. "Bölünen benekler" hazırında benek sayısını izle. Sayı nasıl artıyor ve nerede duruyor?</summary><p>Üç küçük tohumla başlayan kapta benek sayısı 1000. adımda 7, 2000'de 14, 4000'de 30, 6000'da 57'dir: her 2000 adımda bir kabaca ikiye katlanır. Her benek büyür, ortası boşalır ve ikiye bölünür. Kap dolunca bölünme durur: 10 000. adımda 101, 30 000. adımda 105 benek vardır ve katalizör kabın yaklaşık %20'sini kaplar. Beneklerin boyu ve aralığı kabın büyüklüğüne değil, F ve k'ye bağlıdır.</p></details>
+  <details><summary>2. F–k haritasında "Bölünen benekler" noktası eyer–düğüm eğrisinin hangi tarafında? Bu ne anlama geliyor?</summary><p>F = 0,0367 için eğri k = 0,0591'dedir; benekler k = 0,0649 ile eğrinin sağındadır. Burada iyice karıştırılmış bir kapta katalizör yaşayamaz: tek kararlı durum u = 1, v = 0'dır. Beneklerin içinde katalizör kendini çoğaltır, çevreden difüzyonla gelen besinle yaşar; benek fazla büyürse ortası aç kalır ve benek bölünür. Desenler, difüzyonun bir şeyleri yok etmek yerine yarattığı bir durumdur. Haritada eğrinin soluna tıklarsan katalizör bütün kabı kaplar.</p></details>
+  <details><summary>3. Turing görünümünde Dv/Du oranını 8'den 10'a, sonra 20'ye çıkar. Desen ne zaman ve nasıl oluşuyor?</summary><p>Eşik 8,57'dir. Dv/Du = 8'de bütün bozulmalar söner, karışım düzgün kalır. 10'da en hızlı büyüme hızı yalnızca 0,057'dir: desen ancak t ≈ 100'de belirginleşir ve şeritler ile labirentler oluşur. 20'de büyüme hızı 0,26'ya çıkar, desen t ≈ 20'de belirir ve kap 120 kadar benekle dolar. Eşiğe yakın şeritler, uzakta benekler oluşması Schnakenberg modelinin bilinen bir özelliğidir.</p></details>
+  <details><summary>4. Dv/Du oranını 20, 40 ve 60 yap. Desenin dalga boyu nasıl değişiyor? Kuramla karşılaştır.</summary><p>Ölçülen dalga boyu 10,7, 12,8 ve 14,2 birimdir; doğrusal kuramın en hızlı büyüyen dalga boyu 12,9, 14,9 ve 16,3. Engelleyici ne kadar hızlı yayılırsa benekler o kadar seyrek olur. Ölçülen değerler kuramdan %13–17 kısadır, çünkü desen doğrusal olmayan bir evrede olgunlaşır ve kararsız aralıktaki (7,6–23 birim) başka bir dalga boyunu seçebilir. Kuram desenin boyunu kabaca doğru tahmin eder ama tam olarak belirlemez.</p></details>
+  <details><summary>5. BZ görünümünde "Kopuk dalga: spiral" hazırında tepkime hızını (1/ε) 30, 50 ve 80 yap. Spiral ne kadar hızlı dönüyor?</summary><p>İşaretli noktada dönem 1/ε = 30'da 7,5, 50'de 3,9, 80'de 2,8 zaman birimidir. Düz bir cephenin hızı √(2/ε)(½ − b/a) ile 3,25'ten 5,31'e çıkar; spiralin kolları arasındaki uzaklık ise kabaca 24'ten 15 birime iner. Hızlı tepkime daha sık ve daha sık aralıklı dalgalar demektir. Kap birkaç dönemden sonra spiralin ritmine girer: spiral, kendisinden yavaş her kaynağı bastırır. "Dalgayı kopar" fırçasıyla bir halkayı bölersen iki yeni spiral doğar.</p></details>
+ </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="/bilim-lab/03/"><b>Bilim Lab 03 · Reaksiyon kinetiği ve kimyasal denge</b><small>Tepkime hızları ve denge: difüzyon olmadan karışık bir kapta neler olur?</small></a>
+  <a href="/bilim-lab/30/"><b>Bilim Lab 30 · Sinir hücresi</b><small>Sinir hücresi de uyarılabilir bir ortamdır: eşik, sivri sinyal ve dinlenme süresi.</small></a>
+  <a href="/bilim-lab/34/"><b>Bilim Lab 34 · Hücresel otomatlar</b><small>Basit yerel kurallardan karmaşık desenler: Gray–Scott'ın kesikli akrabası.</small></a>
+  <span class="soon"><b>Çölleşme ve kaplan çalısı desenleri</b><small>Bilim Lab 108 · bitki örtüsünde Turing desenleri, yakında</small></span>
+  <span class="soon"><b>Kar tanesi büyümesi</b><small>Bilim Lab 82 · difüzyonun çizdiği altı kollu desen, yakında</small></span>
+  <span class="soon"><b>Enzim kinetiği</b><small>Bilim Lab 44 · Michaelis–Menten ve kendini hızlandıran tepkimeler, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 39 / Kimya. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="/bilim-lab/" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE-START*/
+// ---------- ızgara ----------
+// N × N periyodik ızgara, beş noktalı Laplace işlemcisi
+function grid(N){return{N,u:new Float32Array(N*N),v:new Float32Array(N*N),u2:new Float32Array(N*N),v2:new Float32Array(N*N),t:0};}
+function swap(s){let a=s.u;s.u=s.u2;s.u2=a;a=s.v;s.v=s.v2;s.v2=a;}
+// ---------- Gray–Scott (Pearson 1993) ----------
+// u_t = Du ∇²u − u v² + F(1 − u),  v_t = Dv ∇²v + u v² − (F + k) v ; dx = 1, dt = 1
+function gsStep(s,F,k,Du,Dv,n){const N=s.N;for(let it=0;it<n;it++){const u=s.u,v=s.v,U=s.u2,V=s.v2;
+ for(let y=0;y<N;y++){const ym=(y-1+N)%N*N,yp=(y+1)%N*N,yc=y*N;for(let x=0;x<N;x++){const xm=(x-1+N)%N,xp=(x+1)%N,p=yc+x;
+  const uu=u[p],vv=v[p],uvv=uu*vv*vv;
+  U[p]=uu+Du*(u[yc+xm]+u[yc+xp]+u[ym+x]+u[yp+x]-4*uu)-uvv+F*(1-uu);
+  V[p]=vv+Dv*(v[yc+xm]+v[yc+xp]+v[ym+x]+v[yp+x]-4*vv)+uvv-(F+k)*vv;}}swap(s);s.t+=1;}}
+// tekdüze kararlı durumlar: u v² = F(1 − u), u v = F + k
+function gsHomog(F,k){const q=F+k,D=1-4*q*q/F;if(D<0)return[];const r=Math.sqrt(D);return[1,-1].map(sg=>{const v=(1+sg*r)/(2*q/F);return{u:1-q*v/F,v};});}
+// ---------- Schnakenberg (1979): Turing desenleri ----------
+// u_t = Du ∇²u + a − u + u² v,  v_t = Dv ∇²v + b − u² v
+function snStep(s,a,b,Du,Dv,dt,n,dx=1){const N=s.N,cu=Du*dt/(dx*dx),cv=Dv*dt/(dx*dx);for(let it=0;it<n;it++){const u=s.u,v=s.v,U=s.u2,V=s.v2;
+ for(let y=0;y<N;y++){const ym=(y-1+N)%N*N,yp=(y+1)%N*N,yc=y*N;for(let x=0;x<N;x++){const xm=(x-1+N)%N,xp=(x+1)%N,p=yc+x;
+  const uu=u[p],vv=v[p],u2v=uu*uu*vv;
+  U[p]=uu+cu*(u[yc+xm]+u[yc+xp]+u[ym+x]+u[yp+x]-4*uu)+dt*(a-uu+u2v);
+  V[p]=vv+cv*(v[yc+xm]+v[yc+xp]+v[ym+x]+v[yp+x]-4*vv)+dt*(b-u2v);}}swap(s);s.t+=dt;}}
+function snJac(a,b){const us=a+b,vs=b/(us*us);return{us,vs,fu:-1+2*us*vs,fv:us*us,gu:-2*us*vs,gv:-us*us};}
+// k dalga sayılı bozulmanın büyüme hızı (en büyük özdeğerin gerçel kısmı)
+function snDisp(k2,a,b,Du,Dv){const J=snJac(a,b);const A=J.fu-Du*k2,B=J.fv,C=J.gu,D=J.gv-Dv*k2;const tr=A+D,det=A*D-B*C,disc=tr*tr-4*det;return disc>=0?(tr+Math.sqrt(disc))/2:tr/2;}
+function snCrit(a,b){const J=snJac(a,b),det=J.fu*J.gv-J.fv*J.gu;// d fu + gv = 2√(d det) → √d çözümü
+ const A=J.fu,B=-2*Math.sqrt(det),C=J.gv;if(A<=0)return Infinity;const s=(-B+Math.sqrt(B*B-4*A*C))/(2*A);return s*s;}
+function snKmax(a,b,Du,Dv){let best=-1e9,kb=0;for(let k=0.005;k<3;k+=0.0005){const l=snDisp(k*k,a,b,Du,Dv);if(l>best){best=l;kb=k;}}return{k:kb,l:best};}
+// ---------- Barkley (1991): uyarılabilir ortam, BZ dalgaları ----------
+// u_t = D∇²u + (1/ε) u (1 − u)(u − (v + b)/a),  v_t = u − v
+// kabın kenarı: akısız (yansıtıcı) sınır
+function bkStep(s,a,b,eps,D,dt,n,dx){const N=s.N,c=D*dt/(dx*dx),ie=dt/eps,ia=1/a;for(let it=0;it<n;it++){const u=s.u,v=s.v,U=s.u2,V=s.v2;
+ for(let y=0;y<N;y++){const ym=(y>0?y-1:1)*N,yp=(y<N-1?y+1:N-2)*N,yc=y*N;for(let x=0;x<N;x++){const xm=x>0?x-1:1,xp=x<N-1?x+1:N-2,p=yc+x;
+  const uu=u[p],vv=v[p],th=(vv+b)*ia;
+  let nu=uu+c*(u[yc+xm]+u[yc+xp]+u[ym+x]+u[yp+x]-4*uu)+ie*uu*(1-uu)*(uu-th);
+  U[p]=nu<0?0:nu>1?1:nu;V[p]=vv+dt*(uu-vv);}}swap(s);s.t+=dt;}}
+// ---------- FFT ve radyal güç tayfı ----------
+function fft1(re,im,inv){const n=re.length;for(let i=1,j=0;i<n;i++){let bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]];}}
+ for(let len=2;len<=n;len<<=1){const ang=2*Math.PI/len*(inv?1:-1),wr=Math.cos(ang),wi=Math.sin(ang);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let j=0;j<len/2;j++){const a=i+j,b=a+len/2,xr=re[b]*cr-im[b]*ci,xi=re[b]*ci+im[b]*cr;re[b]=re[a]-xr;im[b]=im[a]-xi;re[a]+=xr;im[a]+=xi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t;}}}}
+function radialSpectrum(f,N){let m=0;for(let i=0;i<N*N;i++)m+=f[i];m/=N*N;const re=new Float64Array(N*N),im=new Float64Array(N*N);for(let i=0;i<N*N;i++)re[i]=f[i]-m;
+ const r=new Float64Array(N),c=new Float64Array(N);
+ for(let y=0;y<N;y++){const a=re.subarray(y*N,y*N+N),b=im.subarray(y*N,y*N+N);fft1(a,b,false);}
+ const cr=new Float64Array(N),ci=new Float64Array(N);for(let x=0;x<N;x++){for(let y=0;y<N;y++){cr[y]=re[y*N+x];ci[y]=im[y*N+x];}fft1(cr,ci,false);for(let y=0;y<N;y++){re[y*N+x]=cr[y];im[y*N+x]=ci[y];}}
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const kx=x<=N/2?x:x-N,ky=y<=N/2?y:y-N,kk=Math.round(Math.hypot(kx,ky));if(kk<N){r[kk]+=re[y*N+x]**2+im[y*N+x]**2;c[kk]++;}}
+ for(let k=0;k<N;k++)if(c[k])r[k]/=c[k];return r;}
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+// ---------- testler ----------
+async function runTests(cb){const rows=[];const push=r=>{rows.push(r);cb&&cb(rows.slice());};const f=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');const tick=()=>new Promise(r=>setTimeout(r,0));
+ // 1 difüzyon: nokta kaynağın yayılması ve kütle
+ {const N=128;const g=grid(N);g.u[64*N+64]=1;const c=0.2;for(let it=0;it<500;it++){const u=g.u,U=g.u2;for(let y=0;y<N;y++){const ym=(y-1+N)%N*N,yp=(y+1)%N*N,yc=y*N;for(let x=0;x<N;x++){const p=yc+x;U[p]=u[p]+c*(u[yc+(x-1+N)%N]+u[yc+(x+1)%N]+u[ym+x]+u[yp+x]-4*u[p]);}}const t=g.u;g.u=g.u2;g.u2=t;}
+  let m=0,vx=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const w=g.u[y*N+x];m+=w;vx+=w*(x-64)**2;}
+  push(['Difüzyon','nokta kaynak, D = 1, t = 100 (500 adım)','x yönünde varyans · toplam madde',f(vx/m,2)+' · '+f(m,6),'2Dt = 200,00 · 1']);}
+ await tick();
+ // 2 Fisher–KPP cephesi
+ {const L=200,dx=0.1,n=L/dx,dt=0.004,u=new Float64Array(n),U=new Float64Array(n);for(let i=0;i<20;i++)u[i]=1;let t=0;const pos=()=>{for(let i=n-1;i>=0;i--)if(u[i]>=0.5)return i*dx;return 0;};let x20=0;
+  while(t<40-1e-9){for(let i=0;i<n;i++){const l=i?u[i-1]:u[0],r=i<n-1?u[i+1]:u[n-1];U[i]=u[i]+dt*((l+r-2*u[i])/(dx*dx)+u[i]*(1-u[i]));}u.set(U);t+=dt;if(Math.abs(t-20)<dt/2)x20=pos();}
+  const c=(pos()-x20)/20;push(['Fisher–KPP cephesi (1937)','D = 1, r = 1; cephenin t = 20 ile 40 arasındaki hızı','ölçülen hız',f(c,3),'2√(rD) − (3/2) ln2 / 20 = '+f(2-1.5*Math.LN2/20,3)+' (Bramson düzeltmesiyle)']);}
+ await tick();
+ // 3 Nagumo cephesi (Barkley ortamında v = 0)
+ {const a=0.75,b=0.06,eps=0.02,D=1,dx=0.02,n=1500,dt=0.00015,u=new Float64Array(n),U=new Float64Array(n);for(let i=0;i<150;i++)u[i]=1;const th=b/a;let t=0,x1=0;
+  const pos=()=>{for(let i=n-1;i>0;i--)if(u[i]>=0.5){const w=(u[i]-0.5)/(u[i]-u[i+1]);return(i+w)*dx;}return 0;};
+  while(t<1.5-1e-9){for(let i=0;i<n;i++){const l=i?u[i-1]:u[0],r=i<n-1?u[i+1]:u[n-1];U[i]=u[i]+dt*(D*(l+r-2*u[i])/(dx*dx)+u[i]*(1-u[i])*(u[i]-th)/eps);}u.set(U);t+=dt;if(Math.abs(t-0.5)<dt/2)x1=pos();}
+  const c=(pos()-x1)/1.0,ce=Math.sqrt(2*D/eps)*(0.5-th);push(['Uyarılma cephesinin hızı','Barkley tepkimesi, v = 0: (1/ε) u(1−u)(u − b/a), ε = 0,02','ölçülen hız',f(c,3),'√(2D/ε)(½ − b/a) = '+f(ce,3)]);}
+ await tick();
+ // 4 Turing kararsızlığı: doğrusal büyüme hızı
+ {const a=0.1,b=0.9,Du=1,Dv=20,N=64,J=snJac(a,b),dt=0.004;const res=[],exp=[];
+  for(const m of[3,6,9]){const s=grid(N);const kd=2*Math.PI*m/N,k2=2-2*Math.cos(kd);// ayrık Laplace özdeğeri
+   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const p=y*N+x,e=1e-3*Math.cos(kd*x);s.u[p]=J.us+e;s.v[p]=J.vs;}
+   const amp=()=>{let r=0;for(let x=0;x<N;x++)r+=(s.u[x]-J.us)*Math.cos(kd*x);return r*2/N;};
+   snStep(s,a,b,Du,Dv,dt,1000);const A1=amp();snStep(s,a,b,Du,Dv,dt,1000);const A2=amp();if(m===3)console&&0;
+   res.push(Math.log(Math.abs(A2/A1))/(1000*dt));exp.push(snDisp(k2,a,b,Du,Dv));}
+  push(['Turing kararsızlığı (1952)','Schnakenberg, a = 0,1, b = 0,9, Dv/Du = 20; küçük sinüs bozulmalar','büyüme hızı: 3, 6 ve 9 dalgalı bozulma',res.map(v=>f(v,3)).join(' · '),'doğrusal kararlılık: '+exp.map(v=>f(v,3)).join(' · ')]);}
+ await tick();
+ // 5 Turing desenin dalga boyu
+ {const a=0.1,b=0.9,Du=1,Dv=20,N=128,s=grid(N),J=snJac(a,b),rnd=mulberry(7);for(let i=0;i<N*N;i++){s.u[i]=J.us*(1+0.02*(rnd()-0.5));s.v[i]=J.vs*(1+0.02*(rnd()-0.5));}
+  for(let c=0;c<40;c++){snStep(s,a,b,Du,Dv,0.01,500);await tick();}
+  let k0=null,k1=null;for(let k=0.01;k<3;k+=0.001){const l=snDisp(k*k,a,b,Du,Dv);if(l>0&&k0==null)k0=k;if(l>0)k1=k;}const band=[2*Math.PI/k1,2*Math.PI/k0];const sp=radialSpectrum(s.u,N);let m=1;for(let k=2;k<N/2;k++)if(sp[k]>sp[m])m=k;const km=snKmax(a,b,Du,Dv);
+  push(['Turing deseninin dalga boyu','128 × 128 ızgara, rastgele başlangıç, t = 200','oluşan desenin dalga boyu (tayfın tepesi, ızgara aralığı)',f(N/m,2),'en hızlı büyüyen 2π/k = '+f(2*Math.PI/km.k,2)+'; kararsız aralık '+band.map(v=>f(v,1)).join('–')]);}
+ await tick();
+ // 6 Gray–Scott tekdüze durumları
+ {const F=0.04,k=0.05,st=gsHomog(F,k);let u=0.3,v=0.3;for(let i=0;i<20000;i++){const uvv=u*v*v;const nu=u-uvv+F*(1-u),nv=v+uvv-(F+k)*v;u=nu;v=nv;}
+  const kc=Math.sqrt(0.04)/2-0.04;
+  push(['Gray–Scott karışık kap','F = 0,04, k = 0,05; difüzyonsuz, u = v = 0,3’ten','varılan durum (u, v) · eyer–düğüm sınırı: F = 0,04 için k',f(u,4)+', '+f(v,4)+' · '+f(kc,4),'u v² = F(1−u), uv = F + k: '+f(st[0].u,4)+', '+f(st[0].v,4)+' · √F/2 − F = 0,0600']);}
+ return rows;}
+
+const $=id=>document.getElementById(id);
+const STATIC={"rows":[["Difüzyon","nokta kaynak, D = 1, t = 100 (500 adım)","x yönünde varyans · toplam madde","200,00 · 1,000000","2Dt = 200,00 · 1"],["Fisher–KPP cephesi (1937)","D = 1, r = 1; cephenin t = 20 ile 40 arasındaki hızı","ölçülen hız","1,940","2√(rD) − (3/2) ln2 / 20 = 1,948 (Bramson düzeltmesiyle)"],["Uyarılma cephesinin hızı","Barkley tepkimesi, v = 0: (1/ε) u(1−u)(u − b/a), ε = 0,02","ölçülen hız","4,197","√(2D/ε)(½ − b/a) = 4,200"],["Turing kararsızlığı (1952)","Schnakenberg, a = 0,1, b = 0,9, Dv/Du = 20; küçük sinüs bozulmalar","büyüme hızı: 3, 6 ve 9 dalgalı bozulma","0,071 · 0,237 · −0,044","doğrusal kararlılık: 0,069 · 0,237 · −0,047"],["Turing deseninin dalga boyu","128 × 128 ızgara, rastgele başlangıç, t = 200","oluşan desenin dalga boyu (tayfın tepesi, ızgara aralığı)","11,64","en hızlı büyüyen 2π/k = 12,92; kararsız aralık 7,6–23,1"],["Gray–Scott karışık kap","F = 0,04, k = 0,05; difüzyonsuz, u = v = 0,3’ten","varılan durum (u, v) · eyer–düğüm sınırı: F = 0,04 için k","0,2821, 0,3191 · 0,0600","u v² = F(1−u), uv = F + k: 0,2821, 0,3191 · √F/2 − F = 0,0600"]]};
+const tr=(v,d)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const sig=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const tn=v=>Math.round(v).toLocaleString('tr-TR');
+const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+let col={},rgb={},dl=null;
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','panel','cA','cC','cD','red','t1','t2','field','s0','s1','s2','s3','s4','s5','s6','sea','land'])col[k]=rs('--'+k);el.remove();
+ for(const k in col){const m=col[k].match(/[\d.]+/g);rgb[k]=m?m.slice(0,3).map(Number):[0,0,0];}}
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return{g,W:r.width,H:r.height};}
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9*s;v+=s)o.push(Math.abs(v)<1e-12*s?0:v);return o;}
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}
+ g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='bottom';g.fillText(yl,l+4,t-2);}
+function lineChart(id,series,xl,yl,o={}){const c=$(id),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const l=48,r=W-10,t=34,b=HH-26;
+ let x0=Infinity,x1=-Infinity,y0=o.y0??Infinity,y1=-Infinity;for(const s of series)for(const[x,y]of s.d){if(!isFinite(y))continue;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
+ if(o.y1!=null)y1=Math.max(y1,o.y1);if(o.x0!=null)x0=o.x0;if(o.x1!=null)x1=Math.max(x1,o.x1);if(!isFinite(x0)){x0=0;x1=1;}if(x1<=x0)x1=x0+1;if(!isFinite(y0)){y0=0;y1=1;}if(y1<=y0)y1=y0+1;y1+=(y1-y0)*0.06;
+ const X=x=>l+(x-x0)/(x1-x0)*(r-l),Y=y=>b-(y-y0)/(y1-y0)*(b-t);
+ axes(g,l,r,t,b,ticks(x0,x1,5).map(v=>[X(v),o.xf?o.xf(v):sig(v,3)]),ticks(y0,y1,4).map(v=>[Y(v),o.yf?o.yf(v):sig(v,3)]),xl,yl);
+ for(const h of o.h||[]){g.strokeStyle=h.c;g.setLineDash([4,4]);g.lineWidth=1.2;g.beginPath();g.moveTo(l,Y(h.y));g.lineTo(r,Y(h.y));g.stroke();g.setLineDash([]);g.fillStyle=h.c;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText(h.t,r,Y(h.y)-2);}
+ for(const v of o.v||[]){if(v.x<x0||v.x>x1)continue;g.strokeStyle=v.c;g.setLineDash([4,4]);g.beginPath();g.moveTo(X(v.x),t);g.lineTo(X(v.x),b);g.stroke();g.setLineDash([]);g.fillStyle=v.c;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(v.t,X(v.x)+4,t+2);}
+ for(const s of series){g.strokeStyle=s.c;g.fillStyle=s.c;g.lineWidth=s.w||1.6;if(s.dots){for(const[x,y]of s.d){g.beginPath();g.arc(X(x),Y(y),3,0,7);g.fill();}continue;}g.beginPath();let f=true;for(const[x,y]of s.d){if(!isFinite(y)){f=true;continue;}f?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));f=false;}g.stroke();}
+ if(o.bars){const bm=Math.max(o.bars.min||1,...o.bars.d.map(q=>q[1]));const bw=Math.max(1,(r-l)/Math.max(60,o.bars.d.length));g.fillStyle=o.bars.c;g.globalAlpha=.55;for(const[x,v]of o.bars.d){if(v<=0||x<x0||x>x1)continue;const hh=v/bm*(b-t)*0.35;g.fillRect(X(x)-bw/2,b-hh,bw,hh);}g.globalAlpha=1;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText(o.bars.lab+' (en çok '+sig(bm,2)+')',r,b-(b-t)*0.35-2);}
+ let lx=l;g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';for(const s of series){if(!s.n)continue;g.fillStyle=s.c;g.fillText(s.n,lx,2);lx+=g.measureText(s.n).width+14;}}
+// ---------- sabitler ----------
+const MODES={gs:'Gray–Scott desenleri',tr:'Turing desenleri',bz:'Kimyasal dalgalar (BZ)'};
+const PRE={
+ mitoz:{n:'Bölünen benekler',m:'gs',F:0.0367,k:0.0649},
+ labirent:{n:'Labirent',m:'gs',F:0.029,k:0.057},
+ mercan:{n:'Mercan',m:'gs',F:0.0545,k:0.062},
+ solucan:{n:'Solucanlar',m:'gs',F:0.042,k:0.063},
+ delik:{n:'Delikler',m:'gs',F:0.039,k:0.058},
+ dalga:{n:'Spiral dalgalar',m:'gs',F:0.018,k:0.051},
+ kaos:{n:'Kaos',m:'gs',F:0.026,k:0.051},
+ benek:{n:'Benekler',m:'tr',d:20,a:0.1,b:0.9},
+ serit:{n:'Eşiğe yakın: şeritler',m:'tr',d:10,a:0.1,b:0.9},
+ esik:{n:'Eşiğin altında',m:'tr',d:7,a:0.1,b:0.9},
+ iri:{n:'Hızlı engelleyici',m:'tr',d:60,a:0.1,b:0.9},
+ spiral:{n:'Kopuk dalga: spiral',m:'bz',e:50,bz:0.06},
+ cift:{n:'Spiral çifti',m:'bz',e:50,bz:0.06},
+ hedef:{n:'Hedef dalgaları',m:'bz',e:50,bz:0.06},
+ carp:{n:'Çarpışan dalgalar',m:'bz',e:50,bz:0.06}
+};
+const TOOLS={gs:[['ekle','Madde ekle'],['sil','Sil']],tr:[['ekle','Boz'],['sil','Düzle']],bz:[['ekle','Uyar'],['sil','Dalgayı kopar']]};
+let S={mode:'gs',pre:'mitoz',run:true,sp:0.5,F:0.0367,k:0.0649,d:20,a:0.1,b:0.9,e:50,bz:0.06,tool:'ekle'};
+const DU=0.2097,DV=0.105,BZA=0.75,BZDX=0.24,BZDT=0.008;
+const NS={gs:160,tr:128,bz:160};
+let G=null,dirty=true,img=null,can=null,hist=[],spec=null,lastSpec=0,probe=[],pace=0,specT=-1;
+// ---------- başlatma ----------
+function seedGS(){const N=G.N,r=mulberry(11);G.u.fill(1);G.v.fill(0);
+ const blob=(cx,cy,R)=>{for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){const p=((cy+y+N)%N)*N+(cx+x+N)%N;G.u[p]=0.5;G.v[p]=0.25;}};
+ blob(N/2,N/2,8);blob(N/2-38,N/2+30,5);blob(N/2+40,N/2-34,5);
+ for(let i=0;i<N*N;i++){G.u[i]+=0.02*(r()-0.5);G.v[i]+=0.02*(r()-0.5);}}
+function seedTR(){const N=G.N,J=snJac(S.a,S.b),r=mulberry(5);for(let i=0;i<N*N;i++){G.u[i]=J.us*(1+0.02*(r()-0.5));G.v[i]=J.vs*(1+0.02*(r()-0.5));}}
+function kick(cx,cy){const N=G.N;for(let y=cy-3;y<cy+3;y++)for(let x=cx-3;x<cx+3;x++)G.u[y*N+x]=1;}
+function seedBZ(k){const N=G.N;G.u.fill(0);G.v.fill(0);pace=0;
+ if(k==='spiral'){for(let y=0;y<N/2;y++)for(let x=N/2;x<N/2+6;x++)G.u[y*N+x]=1;for(let y=0;y<N/2;y++)for(let x=N/2-12;x<N/2;x++)G.v[y*N+x]=0.7;}
+ else if(k==='cift'){for(let y=N/2-40;y<N/2+40;y++)for(let x=20;x<26;x++)G.u[y*N+x]=1;for(let y=N/2-40;y<N/2+40;y++)for(let x=8;x<20;x++)G.v[y*N+x]=0.7;}
+ else if(k==='hedef'){pace=1;}
+ else if(k==='carp'){pace=2;}
+ else{for(let y=N/2-4;y<N/2+4;y++)for(let x=N/2-4;x<N/2+4;x++)G.u[y*N+x]=1;}}
+function reset(){const N=NS[S.mode];G=grid(N);hist=[];probe=[];spec=null;specT=-1;
+ if(S.mode==='gs')seedGS();else if(S.mode==='tr')seedTR();else seedBZ(S.pre);
+ can=document.createElement('canvas');can.width=N;can.height=N;img=can.getContext('2d').createImageData(N,N);rec();}
+// ---------- adım ----------
+function stepsPerSec(){return 10**(S.sp*2+(S.mode==='bz'?1.4:1.8));}
+let acc=0;
+function advance(dt){acc+=dt*stepsPerSec();let n=Math.floor(acc);acc-=n;n=Math.min(n,S.mode==='tr'?600:60);if(n<=0)return;
+ if(S.mode==='gs')gsStep(G,S.F,S.k,DU,DV,n);
+ else if(S.mode==='tr'){const dt=Math.min(0.01,0.2/S.d);snStep(G,S.a,S.b,1,S.d,dt,n);}
+ else{const ie=1/S.e;for(let i=0;i<n;i++){if(pace===1&&Math.floor(G.t/8)!==Math.floor((G.t+BZDT)/8))kick(G.N/2,G.N/2);if(pace===2){if(Math.floor(G.t/6)!==Math.floor((G.t+BZDT)/6))kick(Math.round(G.N*0.2),G.N/2);if(Math.floor(G.t/9)!==Math.floor((G.t+BZDT)/9))kick(Math.round(G.N*0.8),G.N/2);}bkStep(G,BZA,S.bz,ie,1,BZDT,1,BZDX);}}
+ rec();}
+function rec(){const N=G.N,n=N*N;let m=0,sd=0,cov=0;
+ if(S.mode==='gs'){for(let i=0;i<n;i++){m+=G.v[i];if(G.v[i]>0.2)cov++;}m/=n;hist.push([G.t,m,cov/n]);}
+ else if(S.mode==='tr'){for(let i=0;i<n;i++)m+=G.u[i];m/=n;for(let i=0;i<n;i++)sd+=(G.u[i]-m)**2;sd=Math.sqrt(sd/n);hist.push([G.t,sd,m]);}
+ else{for(let i=0;i<n;i++)if(G.u[i]>0.5)cov++;const p=Math.round(N*0.3)*N+Math.round(N*0.3);hist.push([G.t,cov/n]);probe.push([G.t,G.u[p],G.v[p]]);if(probe.length>3000)probe.shift();}
+ if(hist.length>3000)hist=hist.filter((_,i)=>i%2===0);}
+// ---------- renk ----------
+const PAL=[[10,22,34],[14,92,88],[38,160,130],[200,226,150],[250,244,210]];
+const PALT=[[24,18,48],[92,40,120],[190,70,110],[245,150,90],[252,236,190]];
+const BZC=[[232,104,52],[214,90,48],[110,70,150],[40,70,190],[22,40,130]];
+function palAt(P,t){t=Math.max(0,Math.min(0.9999,t))*(P.length-1);const k=Math.floor(t),f=t-k;return mix(P[k],P[k+1],f);}
+function paint(){const{g,W,H:HH}=fitc($('cv'));g.fillStyle=col.bg;g.fillRect(0,0,W,HH);const N=G.N,d=img.data;let lo=0,hi=1;
+ if(S.mode==='tr'){lo=1e9;hi=-1e9;for(let i=0;i<N*N;i++){const v=G.u[i];if(v<lo)lo=v;if(v>hi)hi=v;}if(hi-lo<1e-3){const m=(hi+lo)/2;lo=m-0.05;hi=m+0.05;}}
+ for(let i=0;i<N*N;i++){let c;if(S.mode==='gs')c=palAt(PAL,G.v[i]/0.4);else if(S.mode==='tr')c=palAt(PALT,(G.u[i]-lo)/(hi-lo));else c=palAt(BZC,G.u[i]*0.8+G.v[i]*0.25);d[i*4]=c[0];d[i*4+1]=c[1];d[i*4+2]=c[2];d[i*4+3]=255;}
+ can.getContext('2d').putImageData(img,0,0);
+ const side=Math.min(HH-16,W-16),ox=(W-side)/2,oy=(HH-side)/2;g.imageSmoothingEnabled=true;g.drawImage(can,ox,oy,side,side);
+ if(S.mode==='bz'){g.strokeStyle=col.rule;g.lineWidth=1;g.strokeRect(ox,oy,side,side);const px=ox+side*0.3,py=oy+side*0.3;g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(px,py,5,0,7);g.stroke();}
+ // ölçek
+ const L=S.mode==='gs'?N*2.5/256:S.mode==='tr'?N:N*BZDX;g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';
+ const txt=S.mode==='gs'?'kenar '+tr(L,2)+' birim (Pearson ölçeği) · t = '+tn(G.t):S.mode==='tr'?'kenar '+N+' birim · t = '+tr(G.t,0):'kap: akısız kenar · t = '+tr(G.t,0);
+ if(ox>150){g.fillText(txt,8,8);// renk çubuğu
+  const bx=W-ox+14,by=oy+20,bh=side-40;for(let i=0;i<bh;i++){const t=1-i/bh;const c=S.mode==='gs'?palAt(PAL,t):S.mode==='tr'?palAt(PALT,t):palAt(BZC,t);g.fillStyle=`rgb(${c.map(Math.round).join(',')})`;g.fillRect(bx,by+i,12,1);}
+  g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='middle';const lab=S.mode==='gs'?['v çok','v yok']:S.mode==='tr'?['u en çok','u en az']:['uyarılmış','dinlenmede'];g.fillText(lab[0],bx+18,by+6);g.fillText(lab[1],bx+18,by+bh-6);
+  g.textAlign='left';g.textBaseline='top';g.fillStyle=col.mute;const note=S.mode==='gs'?'u: besin, v: katalizör':S.mode==='tr'?'u: etkinleştirici':'mavi: yükseltgenmiş';g.fillText(note,bx-4,oy+side-14);}
+ else{g.fillStyle='rgba(255,255,255,.85)';g.fillText(txt,ox+6,oy+6);}
+ G.view={ox,oy,side};}
+// ---------- okumalar ----------
+function setR(i,l,v){if(l!=null)$('l'+i).textContent=l;$('v'+i).textContent=v;}
+function countSpots(th=0.2){const N=G.N,f=S.mode==='gs'?G.v:G.u;const seen=new Uint8Array(N*N);let c=0;const st=[];let thr=th;
+ if(S.mode==='tr'){let lo=1e9,hi=-1e9;for(const v of f){lo=Math.min(lo,v);hi=Math.max(hi,v);}thr=(lo+hi)/2;}
+ for(let i=0;i<N*N;i++){if(seen[i]||f[i]<=thr)continue;c++;st.push(i);seen[i]=1;while(st.length){const p=st.pop(),x=p%N,y=(p-x)/N;for(const q of[y*N+(x+1)%N,y*N+(x-1+N)%N,((y+1)%N)*N+x,((y-1+N)%N)*N+x])if(!seen[q]&&f[q]>thr){seen[q]=1;st.push(q);}}}return c;}
+let spots=0,lastCount=0;
+function readouts(ts,force){if(force||ts-lastCount>600){spots=S.mode==='bz'?0:countSpots();lastCount=ts;}
+ if(S.mode==='gs'){const h=hist[hist.length-1];setR(1,'Adım',tn(G.t));setR(2,'Benek ya da şerit sayısı',tn(spots));setR(3,'F · k',tr(S.F,4)+' · '+tr(S.k,4));setR(4,'Katalizörün kapladığı alan',tr(h[2]*100,1)+' %');
+  const hs=gsHomog(S.F,S.k);setR(5,hs.length?'Karışık kapta kararlı durum':'Karışık kapta tek durum',hs.length?'u = '+tr(hs[0].u,2)+', v = '+tr(hs[0].v,2):'u = 1, v = 0');setR(6,'Eyer–düğüm sınırı (bu F için)','k = '+tr(Math.sqrt(S.F)/2-S.F,4));
+  const p=PRE[S.pre];let s='';
+  if(S.pre==='mitoz')s='Her benek büyür, ortası boşalır ve ikiye bölünür: hücre bölünmesine benzeyen bu davranış, beneklerin bütün kabı doldurmasına kadar sürer. Benek sayısını izle.';
+  else if(S.pre==='labirent')s='Benekler uzayıp birbirine dolanarak kabı dolduran bir labirent çiziyor. Şeritlerin arası hemen hemen eşit: desenin kendine özgü bir dalga boyu var.';
+  else if(S.pre==='mercan')s='Uçlar dallanarak büyüyor: deniz mercanlarını ve bakteri kolonilerini andıran bir desen.';
+  else if(S.pre==='solucan')s='Benekler uzayıp solucan gibi kıvrılıyor ama birleşmiyor; uçları birbirini itiyor.';
+  else if(S.pre==='delik')s='Desen tersine döndü: katalizör her yeri kaplıyor, içinde düzenli delikler açılıyor.';
+  else if(S.pre==='dalga')s='Düşük beslemede katalizör dalga cepheleri hâlinde ilerliyor, kopan uçlar spiral çizerek dönüyor.';
+  else if(S.pre==='kaos')s='Desen hiç durulmuyor: benekler doğuyor, bölünüyor, ölüyor. Pearson bu bölgeyi uzay-zamanda kaos olarak adlandırdı.';
+  else s='F ve k değiştirildi. Alttaki haritada bir noktaya tıklayarak da parametre seçebilirsin; kaba dokunarak katalizör ekle.';
+  $('status').textContent=s;}
+ else if(S.mode==='tr'){const dc=snCrit(S.a,S.b),km=snKmax(S.a,S.b,1,S.d);const h=hist[hist.length-1];const N=G.N;
+  setR(1,'Zaman',tr(G.t,0));setR(2,'Desen',S.d>dc?(spots>0?tn(spots)+' benek ya da şerit':'büyüyor'):'yok (eşiğin altında)');setR(3,'Kritik oran Dv/Du',tr(dc,2));setR(4,'Kuramın dalga boyu',km.l>0?tr(2*Math.PI/km.k,1)+' birim':'–');
+  let ml='–';if(spec){let m=1;for(let k=2;k<N/2;k++)if(spec[k]>spec[m])m=k;if(h[1]>1e-3)ml=tr(N/m,1)+' birim';}setR(5,'Desenin ölçülen dalga boyu',ml);setR(6,'Desenin genliği (std u)',sig(h[1],2));
+  let s;if(S.d<=dc)s='Engelleyici etkinleştiriciden yalnızca '+tr(S.d,1)+' kat hızlı yayılıyor; eşik '+tr(dc,2)+'. Bu oranda her bozulma söner ve karışım düzgün kalır.';
+  else if(S.d<dc*1.4)s='Oran eşiğin hemen üstünde: yalnızca dar bir dalga boyu aralığı büyüyebiliyor. Eşiğe yakın Schnakenberg modelinde şeritler ve labirentler oluşur.';
+  else s='Etkinleştirici kendini çoğaltırken çevresine yavaşça, engelleyici ise hızla yayılıyor: yakında etkinleştirme, uzakta engelleme. Düzgün karışım bozulup benekler doğuyor.';
+  $('status').textContent=s;}
+ else{const h=hist[hist.length-1];let per='–';const pr=probe;const cr=[];for(let i=1;i<pr.length;i++)if(pr[i-1][1]<0.5&&pr[i][1]>=0.5)cr.push(pr[i][0]);if(cr.length>=3){per=tr((cr[cr.length-1]-cr[cr.length-3])/2,2);}
+  setR(1,'Zaman',tr(G.t,1));setR(2,'Uyarılmış alan',tr(h[1]*100,1)+' %');setR(3,'İşaretli noktada dönem',per);setR(4,'Düzlem cephe hızı (kuram)',tr(Math.sqrt(2*S.e)*(0.5-S.bz/BZA),2));setR(5,'Tepkime hızı 1/ε',tn(S.e));setR(6,'Eşik b/a',tr(S.bz/BZA,3));
+  let s;if(S.pre==='spiral')s='Dalganın bir ucu kopuk: uç, arkasındaki henüz dinlenmemiş bölgenin çevresinde dönerek bir spiral çiziyor. Spiral kendi kendini besler ve kabı kendi ritmine sokar.';
+  else if(S.pre==='cift')s='Ortası düz bir dalganın iki ucu var; ikisi de spiral olur ve birbirinin tersine dönen bir spiral çifti doğar.';
+  else if(S.pre==='hedef')s='Ortadaki nokta her 8 zaman biriminde bir uyarılıyor: halkalar iç içe yayılıyor. Gerçek BZ kaplarında bu "kalp pili" bir toz tanesi ya da kabarcık olabilir.';
+  else if(S.pre==='carp')s='Soldaki kalp pili her 6, sağdaki her 9 zaman biriminde atıyor. Dalgalar karşılaşınca birbirinin içinden geçmez, yok olur: arkalarındaki bölge henüz dinlenmemiştir. Çarpışma çizgisi yavaş kaynağa doğru kayar; sonunda hızlı kaynak kabı yönetir.';
+  else s='Kaba dokunarak yeni dalgalar başlatabilir ya da "Dalgayı kopar" fırçasıyla bir dalgayı bölüp spiral yaratabilirsin.';
+  $('status').textContent=s;}}
+// ---------- grafikler ----------
+let hopfC=null;
+function fkMap(id){const c=$(id),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const l=48,r=W-10,t=30,b=HH-26;const k0=0.03,k1=0.075,F0=0,F1=0.09;
+ const X=k=>l+(k-k0)/(k1-k0)*(r-l),Y=F=>b-(F-F0)/(F1-F0)*(b-t);
+ axes(g,l,r,t,b,ticks(k0,k1,4).map(v=>[X(v),tr(v,2)]),ticks(F0,F1,4).map(v=>[Y(v),tr(v,2)]),'k','F');
+ // eyer–düğüm eğrisi k = √F/2 − F ve Hopf eğrisi (yaklaşık)
+ g.strokeStyle=col.acc;g.lineWidth=1.8;g.beginPath();let st=false;for(let F=0.0005;F<=0.0625;F+=0.0005){const k=Math.sqrt(F)/2-F;if(k<k0||k>k1){st=false;continue;}st?g.lineTo(X(k),Y(F)):g.moveTo(X(k),Y(F));st=true;}g.stroke();
+ if(!hopfC){hopfC=[];for(let F=0.0005;F<=0.09;F+=0.0005){let kb=null;for(let k=k0;k<k1;k+=0.0001){const hs=gsHomog(F,k);if(!hs.length)break;const{u,v}=hs[0];if(-v*v-F+2*u*v-(F+k)>0){kb=k;break;}}hopfC.push(kb==null?null:[kb,F]);}}
+ g.strokeStyle=col.t2;g.setLineDash([5,4]);g.beginPath();st=false;for(const q of hopfC){if(!q){st=false;continue;}st?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1]));st=true;}g.stroke();g.setLineDash([]);
+ g.font='11px Inter,sans-serif';g.textBaseline='middle';
+ for(const[k,p]of Object.entries(PRE)){if(p.m!=='gs')continue;g.fillStyle=col.mute;g.beginPath();g.arc(X(p.k),Y(p.F),3,0,7);g.fill();const tw=g.measureText(p.n).width,oy=k==='mitoz'?12:0;if(X(p.k)+5+tw>r){g.textAlign='right';g.fillText(p.n,X(p.k)-6,Y(p.F)+oy);}else{g.textAlign='left';g.fillText(p.n,X(p.k)+5,Y(p.F));}}
+ g.fillStyle=col.red;g.beginPath();g.arc(X(S.k),Y(S.F),5.5,0,7);g.fill();
+ g.font='600 11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillStyle=col.acc;g.fillText('eyer–düğüm',l+4,2);g.fillStyle=col.t2;g.fillText('Hopf (yaklaşık)',l+90,2);g.fillStyle=col.red;g.fillText('şimdiki · tıkla',l+200,2);
+ c.onclick=e=>{const R=c.getBoundingClientRect(),x=e.clientX-R.left,y=e.clientY-R.top;if(x<l||x>r||y<t||y>b)return;S.k=+(k0+(x-l)/(r-l)*(k1-k0)).toFixed(4);S.F=+(F0+(b-y)/(b-t)*(F1-F0)).toFixed(4);S.pre='';ui();full();};}
+function charts(){const N=G.N;
+ if(S.mode==='gs'){$('t1').textContent='F–k haritası: bir noktaya tıkla';$('t2').textContent='Orta çizgi boyunca u ve v';$('t3').textContent='Katalizörün kapladığı alan';
+  fkMap('c1');const y=Math.floor(N/2),pu=[],pv=[];for(let x=0;x<N;x++){pu.push([x,G.u[y*N+x]]);pv.push([x,G.v[y*N+x]]);}
+  lineChart('c2',[{d:pu,c:col.acc,n:'u (besin)'},{d:pv,c:col.cA,n:'v (katalizör)'}],'hücre','derişim',{y0:0,y1:1,x0:0,x1:N});
+  lineChart('c3',[{d:hist.map(q=>[q[0],q[2]*100]),c:col.acc}],'adım','%',{y0:0,x0:0});}
+ else if(S.mode==='tr'){$('t1').textContent='Dağılma bağıntısı: hangi dalga boyları büyür?';$('t2').textContent='Desenin güç tayfı';$('t3').textContent='Desenin genliği zamanla (logaritmik)';
+  $('c1').onclick=null;const d=[],km=snKmax(S.a,S.b,1,S.d);for(let k=0.01;k<=1.6;k+=0.01)d.push([k,snDisp(k*k,S.a,S.b,1,S.d)]);
+  const vv=[];if(km.l>0)vv.push({x:km.k,c:col.red,t:'en hızlı: λ = '+tr(2*Math.PI/km.k,1)});
+  lineChart('c1',[{d,c:col.acc,n:'büyüme hızı σ(k)',w:1.8}],'dalga sayısı k','σ',{h:[{y:0,c:col.mute,t:''}],v:vv});
+  if(spec){const sp=[];let mx=0;for(let m=1;m<N/2;m++){sp.push([2*Math.PI*m/N,spec[m]]);mx=Math.max(mx,spec[m]);}lineChart('c2',[{d:sp.map(q=>[q[0],q[1]/(mx||1)]),c:col.cA,n:'ölçülen (en büyüğe göre)',w:1.6}],'dalga sayısı k','güç',{y0:0,y1:1,x0:0,x1:1.6,v:vv});}
+  const lg=hist.map(q=>[q[0],Math.log10(Math.max(1e-6,q[1]))]);const ser=[{d:lg,c:col.acc,n:'log₁₀ std(u)'}];
+  if(km.l>0&&hist.length>2){const q0=hist[1];const ln=[[q0[0],Math.log10(Math.max(1e-6,q0[1]))],[q0[0]+3/km.l*2.3,Math.log10(Math.max(1e-6,q0[1]))+3/km.l*2.3*km.l/Math.LN10]];ser.push({d:ln,c:col.red,n:'en hızlı büyüme eğimi',w:1.2});}
+  lineChart('c3',ser,'zaman','log₁₀',{x0:0});}
+ else{$('t1').textContent='İşaretli noktada u ve v';$('t2').textContent='Faz düzlemi: işaretli nokta';$('t3').textContent='Uyarılmış alan';
+  $('c1').onclick=null;const p=probe.slice(-1500);
+  lineChart('c1',[{d:p.map(q=>[q[0],q[1]]),c:col.acc,n:'u (uyarıcı)'},{d:p.map(q=>[q[0],q[2]]),c:col.cA,n:'v (toparlanma)'}],'zaman','',{y0:0,y1:1});
+  const nc1=[[S.bz/BZA,0],[(1+S.bz)/BZA,1]].map(([u,v])=>[u,v]),nc2=[[0,0],[1,1]];
+  lineChart('c2',[{d:[[0,0],[0,1]],c:col.mute,n:'u = 0'},{d:[[S.bz/BZA,0],[Math.min(1,(1+S.bz)/BZA),Math.min(1,BZA-S.bz)]],c:col.t2,n:'eşik u = (v + b)/a'},{d:nc2,c:col.mute,n:'v = u'},{d:p.slice(-600).map(q=>[q[1],q[2]]),c:col.acc,n:'yörünge',w:1.6}],'u','v',{y0:0,y1:1,x0:0,x1:1});
+  lineChart('c3',[{d:hist.map(q=>[q[0],q[1]*100]),c:col.acc}],'zaman','%',{y0:0,x0:0});}}
+// ---------- arayüz ----------
+function chips(id,items,cur,on){$(id).innerHTML=items.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===cur}">${n}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(b)on(b.dataset.k);};}
+const fmt={F:v=>tr(v,4),K:v=>tr(v,4),D:v=>tr(v,1),A:v=>tr(v,3),B:v=>tr(v,2),E:v=>tn(v),Bz:v=>tr(v,3)};
+const key={F:'F',K:'k',D:'d',A:'a',B:'b',E:'e',Bz:'bz'};
+function loadPreset(k){const p=PRE[k];S.pre=k;S.mode=p.m;for(const q of['F','k','d','a','b','e','bz'])if(p[q]!=null)S[q]=p[q];S.tool='ekle';reset();S.run=!red.matches;ui();full();}
+function ui(){chips('mode',Object.entries(MODES),S.mode,k=>{if(k!==S.mode)loadPreset(k==='gs'?'mitoz':k==='tr'?'benek':'spiral');});
+ chips('pre',Object.entries(PRE).filter(([,p])=>p.m===S.mode).map(([k,p])=>[k,p.n]),S.pre,loadPreset);
+ chips('tool',TOOLS[S.mode],S.tool,k=>{S.tool=k;ui();});
+ $('ctlG').hidden=S.mode!=='gs';$('ctlT').hidden=S.mode!=='tr';$('ctlZ').hidden=S.mode!=='bz';
+ for(const k in key){$('s'+k).value=S[key[k]];$('o'+k).textContent=fmt[k](S[key[k]]);}
+ $('play').textContent=S.run?'Duraklat':'Başlat';$('sSp').value=S.sp;$('oSp').textContent=tn(stepsPerSec())+' adım/sn';
+ $('hint').textContent=S.mode==='gs'?'Kap periyodiktir: bir kenardan çıkan desen öbür kenardan girer. Kaba dokunarak katalizör ekleyebilir ya da silebilirsin; F ve k’yi kaydırınca desen yeni koşula uyum sağlar.':S.mode==='tr'?'Başlangıçta karışım neredeyse düzgündür, yalnızca %1’lik rastgele bir gürültü vardır. Ayarları değiştirince karışım yeniden kurulur.':'Turuncu zemin dinlenen, mavi dalgalar uyarılmış (yükseltgenmiş) ortamdır. Beyaz halka grafiklerdeki işaretli noktadır.';
+ $('leg').innerHTML='';}
+function full(){dirty=true;paint();readouts(performance.now(),true);charts();}
+for(const k in key){$('s'+k).oninput=e=>{S[key[k]]=+e.target.value;$('o'+k).textContent=fmt[k](S[key[k]]);S.pre='';if(S.mode==='tr'){reset();}ui();full();};}
+$('play').onclick=()=>{S.run=!S.run;$('play').textContent=S.run?'Duraklat':'Başlat';};
+$('rst').onclick=()=>{if(S.pre&&PRE[S.pre])loadPreset(S.pre);else{reset();full();}};
+$('sSp').oninput=e=>{S.sp=+e.target.value;ui();};
+// fırça
+let drawing=false;function brush(e){const v=G.view;if(!v)return;const R=$('cv').getBoundingClientRect();const x=(e.clientX-R.left-v.ox)/v.side,y=(e.clientY-R.top-v.oy)/v.side;if(x<0||x>1||y<0||y>1)return;
+ const N=G.N,cx=Math.floor(x*N),cy=Math.floor(y*N),rad=Math.max(3,Math.round(N/30));
+ for(let j=-rad;j<=rad;j++)for(let i=-rad;i<=rad;i++){if(i*i+j*j>rad*rad)continue;let X=cx+i,Y=cy+j;if(S.mode==='bz'){if(X<0||Y<0||X>=N||Y>=N)continue;}else{X=(X+N)%N;Y=(Y+N)%N;}const p=Y*N+X;
+  if(S.mode==='gs'){if(S.tool==='ekle'){G.u[p]=0.5;G.v[p]=0.25;}else{G.u[p]=1;G.v[p]=0;}}
+  else if(S.mode==='tr'){const J=snJac(S.a,S.b);if(S.tool==='ekle'){G.u[p]=J.us*1.5;}else{G.u[p]=J.us;G.v[p]=J.vs;}}
+  else{if(S.tool==='ekle')G.u[p]=1;else{G.u[p]=0;G.v[p]=0;}}}
+ S.pre=S.pre==='hedef'?'hedef':S.pre;dirty=true;}
+$('cv').addEventListener('pointerdown',e=>{drawing=true;$('cv').setPointerCapture(e.pointerId);brush(e);});
+$('cv').addEventListener('pointermove',e=>{if(drawing)brush(e);});
+const stopD=()=>{drawing=false;};$('cv').addEventListener('pointerup',stopD);$('cv').addEventListener('pointercancel',stopD);
+$('cv').addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();$('play').click();}else if(e.key==='Enter'){const N=G.N;const fake={clientX:0,clientY:0};const R=$('cv').getBoundingClientRect(),v=G.view;fake.clientX=R.left+v.ox+v.side/2;fake.clientY=R.top+v.oy+v.side/2;brush(fake);e.preventDefault();}});
+// ---------- dışa aktarma ----------
+function csv(){const N=G.N,f=S.mode==='gs'?G.v:G.u;let o='# '+MODES[S.mode]+', '+N+' x '+N+(S.mode==='gs'?' (v)':' (u)')+'\n';for(let y=0;y<N;y++){const r=[];for(let x=0;x<N;x++)r.push(f[y*N+x].toFixed(4));o+=r.join(',')+'\n';}return o;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+const fname=()=>({gs:'gray-scott',tr:'turing',bz:'bz-dalgalari'})[S.mode];
+$('csvBtn').onclick=()=>save(fname()+'.csv',csv(),$('csvBtn'));$('pngBtn').onclick=()=>$('cv').toBlob(b=>b&&save(fname()+'.png',b,$('pngBtn')),'image/png');
+// ---------- doğrulama ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,1)+' sn).';};
+// ---------- döngü ----------
+let vis=true,last=0,lastUI=0;new IntersectionObserver(es=>{for(const e of es)vis=e.isIntersecting;}).observe($('main'));
+function loop(ts){const dt=Math.min(0.1,last?(ts-last)/1000:0);last=ts;
+ if(S.run&&vis){advance(dt);dirty=true;}
+ if(dirty&&vis){paint();dirty=false;if(ts-lastUI>250){if(S.mode==='tr'&&ts-lastSpec>700){spec=radialSpectrum(G.u,G.N);lastSpec=ts;}readouts(ts);charts();lastUI=ts;}}
+ requestAnimationFrame(loop);}
+function redrawAll(){colors();full();}
+const ro=new ResizeObserver(()=>{paint();charts();});for(const id of['main','f1','f2','f3'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){colors();loadPreset('mitoz');requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

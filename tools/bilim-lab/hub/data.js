@@ -37,6 +37,7 @@ const D={
 ,36:{tarih:'21 Aralık 2026',baslik:'Ekosistem ve besin ağı: kurtlar gidince çalılara ne olur?',ozet:'Lotka–Volterra ve Rosenzweig–MacArthur faz düzlemi, zenginleşme paradoksu (Hopf eşiği formülle 185,7143 / 185,7143), rekabetçi dışlama; yedi türlü besin ağında tür çıkarma, besin zinciri çağlayanı, enerji piramidi ve May kararlılık sınırı.'}
 ,37:{tarih:'21 Aralık 2026',baslik:'Spin ve Bloch küresi',ozet:'Bir kübiti kuantum kapılarıyla döndür, ölç ve çöküşü izle; manyetik rezonansta Rabi salınımı, gevşeme, spin yankısı ve Ramsey girişimi.'}
 ,38:{tarih:'21 Aralık 2026',baslik:'Tsunami',ozet:'Dalma-batma depreminin kabarttığı okyanusu hendekten kasabaya kadar izle: açık denizde jet hızı, önce çekilen deniz, karaya tırmanan su ve okyanusu aşan dalga.'}
+,39:{tarih:'21 Aralık 2026',baslik:'Reaksiyon-difüzyon desenleri',ozet:'Gray–Scott benekleri, Turing desenleri ve Belousov–Zhabotinsky spiralleri.'}
 };
 const PREV=[
 ["Atom ve Molekül Orbital Simülatörü","Kuantum · orbitaller","https://claude.ai/artifact/8PhqyS1AKUjDywBJsjnPmE"],

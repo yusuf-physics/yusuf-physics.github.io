@@ -37,7 +37,7 @@ const T=[
 [36, "Biyoloji", "Ekosistem ve besin ağı", "https://claude.ai/artifact/VJRYsbMRtw87upfANqxBLs"],
 [37, "Fizik", "Spin ve Bloch küresi", "https://claude.ai/artifact/Tuabx7iqyjFwoyfGJ2sK5Y"],
 [38, "Jeoloji", "Tsunami", "https://claude.ai/artifact/Ba8gKrnFbyqziJFA8oriCx"],
-[39, "Kimya", "Reaksiyon-difüzyon desenleri", null],
+[39, "Kimya", "Reaksiyon-difüzyon desenleri", "https://claude.ai/artifact/RvzMS1WxADkprxXqryYHPM"],
 [40, "Matematik", "Doğrusal cebir görselleştirme", null],
 [41, "Coğrafya", "Nüfus ve demografi", null],
 [42, "Astronomi", "Ay evreleri, tutulmalar ve mevsimler", null],
