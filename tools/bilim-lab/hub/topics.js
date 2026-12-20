@@ -35,7 +35,7 @@ const T=[
 [34, "Matematik", "Hücresel otomatlar", "https://claude.ai/artifact/GxBjCCa51jTEkboaDM9Mad"],
 [35, "Meteoroloji", "Hava cepheleri ve kasırgalar", "https://claude.ai/artifact/3iU8mJDpszBfD43tRkiZZK"],
 [36, "Biyoloji", "Ekosistem ve besin ağı", "https://claude.ai/artifact/VJRYsbMRtw87upfANqxBLs"],
-[37, "Fizik", "Spin ve Bloch küresi", null],
+[37, "Fizik", "Spin ve Bloch küresi", "https://claude.ai/artifact/Tuabx7iqyjFwoyfGJ2sK5Y"],
 [38, "Jeoloji", "Tsunami", null],
 [39, "Kimya", "Reaksiyon-difüzyon desenleri", null],
 [40, "Matematik", "Doğrusal cebir görselleştirme", null],

@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>if(!window.claude)window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.csv')?'text/csv':'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}}:null};</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 37 · Fizik · Spin ve Bloch küresi</title>
+<meta name="claude:search" content="Etkileşimli kuantum spin simülasyonu: Bloch küresi, kübit, süperpozisyon, Pauli X Y Z, Hadamard, S ve T kuantum kapıları, eksen etrafında dönmeler, Born kuralı ve ölçüm, durumun çökmesi, Stern–Gerlach deneyi; manyetik rezonans (NMR, MR): Larmor presesyonu, Rabi salınımı, rezonans dışı sürme, Bloch denklemleri, T1 ve T2 gevşemesi, T2* ve serbest indüksiyon sönümü, Hahn spin yankısı, ters çevirme ile T1 ölçümü, Ramsey girişimi ve atom saatleri.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a quantum optics bench, one spin on a sphere, a pulse programmer beside it
+   IDEA the state of a two-level system is a point on a sphere; gates and magnetic pulses are rotations, measurement is a coin weighted by geometry
+   PICTURE a draggable Bloch sphere with the state arrow and its trail, a fan of spins dephasing and refocusing into an echo
+   COLOUR Bilim Lab physics blue for header and the state arrow; amber for the drive field, teal and red for measurement outcomes
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: sphere two thirds with readouts and controls in a ruled side column; phone: title, sphere, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#0b4f8a,#0b3a66);--acc:light-dark(#0b5fa8,#7cb8f2);--red:light-dark(#c1121f,#ff6b6b);
+--cA:light-dark(#c8661a,#f0a85a);--cC:light-dark(#0e7c66,#4fc7a8);--cD:light-dark(#2b5fa8,#7fb3ea);--s0:light-dark(#5a9e2f,#8fcf6a);--s1:light-dark(#2f6b1f,#5fae45);--s2:light-dark(#a08a00,#e0c84a);--s3:light-dark(#c8661a,#f0a85a);--s4:light-dark(#7a4a1e,#c99a6a);--s5:light-dark(#c1121f,#ff6b6b);--s6:light-dark(#4a5260,#aab3c0);
+--t1:light-dark(#9a6b00,#e3bf4f);--t2:light-dark(#b02f86,#f08ad0);
+--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:10px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:auto;aspect-ratio:8/5;max-height:640px;min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cv{touch-action:none!important;cursor:grab}
+.gates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.gates button{min-height:40px;padding:0 6px;font-size:15px}
+#seqTxt{font:14px/1.4 Inter,sans-serif;color:var(--mute);margin:0;min-height:1.4em;overflow-wrap:anywhere}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.leg i.ln{width:16px;height:3px;border-radius:0;vertical-align:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--rule)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.row>.sub{margin:10px 0 0;min-width:72px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+#hint{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px;align-content:start}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:24px;letter-spacing:-.01em;white-space:normal;line-height:1.15}
+#status{font:14px/1.5 Inter,sans-serif;color:var(--ink);margin:0;min-height:4.5em;background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 4px 4px 0}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:280px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.data{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols,.data{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,1fr)}.row>.sub{margin:4px 0 0}}
+[hidden]{display:none!important}
+.sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){#main{aspect-ratio:4/3}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="/bilim-lab/">Bilim Lab</a> · 37 · Fizik</p>
+<h1>Bilim Lab 37 · Fizik · Spin ve Bloch küresi</h1>
+<p class="lead">Bir elektronun ya da protonun spini yalnızca iki sonuç verebilen en basit kuantum sistemidir, ama durumu iki sonuç arasındaki her şey olabilir. Bu durumların hepsi bir kürenin yüzeyindeki noktalarla gösterilir: kuantum kapıları ve manyetik darbeler küreyi döndürür, ölçüm ise geometrinin ağırlık verdiği bir yazı turadır. Aynı küre bir MR makinesinin içinde de, bir kuantum bilgisayarında da çalışır.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="row"><p class="sub">Görünüm</p><div class="chips" id="mode" role="group" aria-label="Görünüm"></div></div>
+  <div class="fig" id="main">
+   <canvas id="cv" tabindex="0" aria-label="Bloch küresi. Sürükleyerek ya da ok tuşlarıyla küreyi çevirebilirsin."></canvas>
+  </div>
+  <div class="bar">
+   <button class="pri" id="play">Başlat</button>
+   <button id="rst">Baştan</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntüyü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <div class="row"><p class="sub">Hazır</p><div class="chips" id="pre" role="group" aria-label="Hazır senaryolar"></div></div>
+  <p id="hint">–</p>
+  <div class="leg" id="leg"></div>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span id="l1">–</span><strong id="v1">–</strong></div>
+   <div><span id="l2">–</span><strong id="v2">–</strong></div>
+  </div>
+  <p id="status" aria-live="polite">–</p>
+  <div class="read">
+   <div><span id="l3">–</span><strong id="v3">–</strong></div>
+   <div><span id="l4">–</span><strong id="v4">–</strong></div>
+   <div><span id="l5">–</span><strong id="v5">–</strong></div>
+   <div><span id="l6">–</span><strong id="v6">–</strong></div>
+  </div>
+  <div id="ctlG" class="ctl">
+   <div><p class="sub">Başlangıç durumu</p><div class="chips" id="prep" role="group" aria-label="Başlangıç durumu"></div></div>
+   <div><p class="sub">Kapılar</p><div class="gates" id="gates" role="group" aria-label="Kuantum kapıları"></div></div>
+   <label>Dönme açısı θ (Rx, Ry, Rz için)<output id="oTh"></output><input type="range" id="sTh" min="0" max="360" step="5"></label>
+   <p id="seqTxt"></p>
+   <div><p class="sub">Ölçüm ekseni (Stern–Gerlach mıknatısının yönü)</p><div class="chips" id="axs" role="group" aria-label="Ölçüm ekseni"></div></div>
+   <div class="sw"><button id="meas1">Bir kez ölç</button><button id="meas1000">1000 kez hazırla ve ölç</button></div>
+  </div>
+  <div id="ctlM" class="ctl" hidden>
+   <label>Darbe gücü: Rabi frekansı Ω/2π<output id="oOm"></output><input type="range" id="sOm" min="0.1" max="5" step="0.05"></label>
+   <label>Frekans kayması Δ/2π (rezonanstan uzaklık)<output id="oDe"></output><input type="range" id="sDe" min="-3" max="3" step="0.05"></label>
+   <label>Boyuna durulma süresi T1<output id="oT1"></output><input type="range" id="sT1" min="2" max="201" step="1"></label>
+   <label>Enine durulma süresi T2<output id="oT2"></output><input type="range" id="sT2" min="1" max="201" step="1"></label>
+   <label>Alan homojensizliği: T2*<output id="oT2s"></output><input type="range" id="sT2s" min="0.3" max="20.5" step="0.1"></label>
+   <label>Mıknatıs alanı B₀<output id="oB0"></output><input type="range" id="sB0" min="0.5" max="7" step="0.1"></label>
+   <div class="tg"><label><input type="checkbox" id="tLab"> Laboratuvar çerçevesi (Larmor dönüşü görünsün)</label></div>
+  </div>
+  <div class="ctl">
+   <label>Hız<output id="oSp"></output><input type="range" id="sSp" min="0" max="1" step="0.001"></label>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub" id="t1">–</p><div class="fig" id="f1"><canvas id="c1"></canvas></div></div>
+ <div><p class="sub" id="t2">–</p><div class="fig" id="f2"><canvas id="c2"></canvas></div></div>
+ <div><p class="sub" id="t3">–</p><div class="fig" id="f3"><canvas id="c3"></canvas></div></div>
+</div></section>
+<section class="band" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: ok gibi dönen bir kuantum durumu</h2>
+  <h3>Stern–Gerlach: yalnızca iki sonuç</h3>
+  <p>Otto Stern ile Walther Gerlach 1922'de Frankfurt'ta gümüş atomlarından oluşan bir ışını düzgün olmayan bir mıknatısın arasından geçirdi. Atomlar küçük mıknatıslar gibi davransaydı ve her yöne gelişigüzel bakabilseydi, cam levhada sürekli bir leke beklenirdi. Bunun yerine iki ayrı leke çıktı: ölçülen mıknatıslık yalnızca iki değer alıyordu. Sonradan bunun elektronun <b>spini</b> denen iç açısal momentumundan geldiği anlaşıldı. Spin ½ bir parçacığın herhangi bir eksen boyunca ölçülen spini ya +ħ/2 (yukarı) ya da −ħ/2 (aşağı) çıkar.</p>
+  <h3>Durum vektörü ve Bloch küresi</h3>
+  <p>z boyunca yukarı durumuna |0⟩, aşağı durumuna |1⟩ diyelim. Kuantum mekaniği, spinin bu ikisinin <b>süperpozisyonunda</b> da bulunabileceğini söyler:</p>
+  <div class="eq">|ψ⟩ = cos(θ/2) |0⟩ + e^(iφ) sin(θ/2) |1⟩</div>
+  <p>θ ve φ, bir kürenin üzerindeki bir noktanın enlem ve boylamı gibi okunabilir. Felix Bloch'un adını taşıyan bu kürede kuzey kutbu |0⟩, güney kutbu |1⟩, ekvatordaki noktalar ise iki durumun eşit karışımlarıdır. Her saf spin durumu kürede tek bir noktaya, yani merkezden çıkan bir oka karşılık gelir. Durumun bütününe eklenen ortak bir faz hiçbir ölçümü değiştirmez; küre bu fazı zaten göstermez.</p>
+  <h3>Ölçüm ve Born kuralı</h3>
+  <p>Spini bir n ekseni boyunca ölçmek, oku o eksenin iki ucundan birine zorlamaktır. Hangi uca gideceği önceden bilinemez; yalnızca olasılığı bilinir. Ok ile eksen arasındaki açı α ise "+" sonucunun olasılığı cos²(α/2) olur (Max Born, 1926). Ölçümden sonra durum çıkan sonuca <b>çöker</b>: hemen aynı eksende yeniden ölçülürse aynı sonuç gelir. Başka bir eksende ölçmek ise önceki bilgiyi siler. Stern–Gerlach mıknatıslarını art arda dizmek bunu gösterir: z'de yukarı seçilen atomları x'te ölçüp yeniden z'de ölçünce yarısı aşağı çıkar.</p>
+  <h3>Kapılar: küre üzerinde dönmeler</h3>
+  <p>Bir spin durumunu değiştiren her tersinir işlem (2 × 2 birimsel bir matris) Bloch küresinde bir eksen etrafında bir dönmedir. Kuantum bilgisayarlarında bunlara <b>kuantum kapıları</b> denir ve spin, iki düzeyli her kuantum sistemi gibi bir <b>kübit</b> olarak kullanılabilir. Pauli X, Y, Z kapıları x, y, z eksenleri etrafında 180°; Hadamard kapısı x ile z'nin arasındaki eksen etrafında 180°; S ve T kapıları z etrafında 90° ve 45° döndürür. Kapılar sıraya bağlıdır: önce X sonra Z ile önce Z sonra X aynı sonucu vermez.</p>
+ </div>
+ <div>
+  <h3>Manyetik alanda spin: Larmor dönüşü</h3>
+  <p>Spinin bir manyetik momenti vardır. B₀ alanına konunca topaç gibi alanın çevresinde döner (presesyon). Dönmenin frekansı alanla orantılıdır: f₀ = (γ/2π) B₀. Protonda γ/2π = 42,58 MHz/T'dır; 1,5 teslalık bir MR cihazında protonlar saniyede 63,9 milyon tur atar. Elektronunki 658 kat daha büyüktür: 0,35 T'da 9,8 GHz.</p>
+  <h3>Rabi: rezonansla ters çevirme</h3>
+  <p>Isidor Rabi 1938'de bir moleküler ışına B₀'a dik, Larmor frekansında salınan zayıf bir manyetik alan uyguladı ve çekirdek spinlerinin ters döndüğünü ölçtü. Spinle birlikte dönen bir çerçeveden bakılınca bu salınan alan durağan görünür ve spin onun etrafında Ω frekansıyla döner: |1⟩'de bulunma olasılığı sin²(Ωt/2) ile salınır. Frekans rezonanstan Δ kadar kayarsa dönme ekseni yukarı eğilir ve en büyük olasılık Ω²/(Ω² + Δ²)'ye düşer. Rabi bu yöntemle 1944 Nobel Fizik Ödülü'nü aldı.</p>
+  <h3>NMR, gevşeme ve spin yankısı</h3>
+  <p>1946'da Felix Bloch ile Edward Purcell birbirinden bağımsız olarak sıvı ve katılardaki protonların rezonansını ölçtü (1952 Nobel). Bir maddede milyarlarca spin vardır; ölçülen, ortalamaları olan mıknatıslanma M'dir. Bloch'un denklemlerine göre M iki yoldan dengeye döner: Mz, enerjinin çevreye verilmesiyle T1 süresinde; enine bileşen Mxy, spinlerin birbirinden faz kaybetmesiyle T2 süresinde. Alan her yerde tam aynı değilse spinler farklı hızlarda dönüp dağılır ve sinyal daha kısa bir T2* sürede söner. Erwin Hahn 1950'de bu dağılmanın geri alınabileceğini buldu: bir 180° darbesi spinleri ters çevirir, hızlı olanlar geride kalır ve hepsi yeniden toplanır. Bu <b>spin yankısıdır</b>. Dokuların T1 ve T2 süreleri farklı olduğu için MR görüntülerindeki karşıtlık büyük ölçüde bunlardan gelir.</p>
+  <h3>Ramsey girişimi ve atom saatleri</h3>
+  <p>Norman Ramsey 1949'da tek uzun darbe yerine aralarında boşluk olan iki kısa 90° darbesi kullandı. Aradaki sürede spin, salınan alana göre Δ hızıyla faz biriktirir; ikinci darbe bu fazı bir olasılığa çevirir. Boşluk uzadıkça ölçüm frekansa daha duyarlı olur. Sezyum atom saatleri ve bugün saniyenin tanımı bu yönteme dayanır (1989 Nobel).</p>
+ </div>
+</div></section>
+
+<section class="band alt" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Kapılar ve ölçüm:</b> Durum iki karmaşık sayıyla tutulur. Her kapı 2 × 2 birimsel bir matristir. Animasyon için matristen dönme ekseni ve açısı çıkarılır ve Bloch oku bu eksen etrafında döndürülür; sonunda durum matrisle tam olarak çarpılır. Ölçüm sonucu Born kuralıyla bir rastgele sayıdan seçilir. "1000 kez ölç" düğmesi aynı durumu bin kez yeniden hazırlayıp ölçmeye karşılık gelir.</p>
+   <p><b>Manyetik rezonans:</b> Hesap, Larmor dönüşünün çıkarıldığı dönen çerçevede yapılır. Alanın düzensizliği, frekansları Lorentz dağılımından seçilmiş 96 spinle temsil edilir; bunların ortalaması T2* ile üstel sönen bir sinyal verir. Darbe sırasında her spin, darbe alanı ile kendi frekans kaymasının toplamı olan eksen etrafında tam olarak döndürülür; darbe dışında dönme ve T1, T2 gevşemesi kapalı biçimde hesaplanır. Laboratuvar çerçevesi görünümü yalnızca gösterim içindir: gerçek Larmor dönüşü milyonlarca kat yavaşlatılmıştır.</p>
+  </div>
+  <div>
+   <p><b>Testler</b> zamana bağlı Schrödinger denklemini dördüncü mertebe Runge–Kutta yöntemiyle ayrıca çözer ve Rabi formülüyle, kapıların birbirine eşitliklerini (HZH = X, T⁸ = I gibi), Born kuralını çok sayıda ölçümle ve spin yankısını 50 000 spinle karşılaştırır.</p>
+   <p><b>Kaynaklar:</b> Gerlach W., Stern O. (1922) Z. Phys. 9, 349; Rabi I. I. ve ark. (1938) Phys. Rev. 53, 318; Bloch F. (1946) Phys. Rev. 70, 460; Purcell E. M., Torrey H. C., Pound R. V. (1946) Phys. Rev. 69, 37; Hahn E. L. (1950) Phys. Rev. 80, 580; Ramsey N. F. (1950) Phys. Rev. 78, 695; Nielsen M. A., Chuang I. L. (2010) Quantum Computation and Quantum Information; Levitt M. H. (2008) Spin Dynamics; CODATA 2018 temel sabitleri.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Tablodaki sonuçlar sayfa hazırlanırken yapılan çalıştırmadan gelir.</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+ <h3>Basitleştirmeler</h3>
+ <ul>
+  <li>Spin, ışın ya da çevreyle hiçbir bağı olmayan tek bir parçacık gibi ele alınır. Stern–Gerlach deneyindeki atomun uzaydaki hareketi ve mıknatısın ayrıntıları gösterilmez; yalnızca ölçümün sonucu vardır.</li>
+  <li>Kapı modunda gevşeme yoktur: gerçek kübitler zamanla bilgilerini kaybeder ve kapılar küçük hatalar yapar.</li>
+  <li>Manyetik rezonans modunda darbeler dikdörtgen biçimlidir ve dönen dalga yaklaşımı kullanılır (salınan alanın ters yönde dönen yarısı yok sayılır). Bu yaklaşım Ω, Larmor frekansının yanında çok küçükken iyidir.</li>
+  <li>96 spin sonlu bir sayıdır: uzun sürelerde dağılmış spinler kısmen yeniden hizalanıp küçük yalancı sinyaller verebilir. Gerçek bir örnekte sayı milyarlarcadır.</li>
+  <li>T2 sürekli T1'in iki katından kısa tutulur; fiziksel olarak daha uzun olamaz.</li>
+ </ul>
+</div></section>
+
+<section class="band" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. |0⟩ durumunu hazırla ve H kapısını uygula. z ekseninde 1000 kez ölç, sonra ölçüm eksenini x yapıp yeniden ölç. Neden bu kadar farklı?</summary><p>H, |0⟩'ı ekvatordaki |+⟩ durumuna götürür. z'de ölçünce iki sonuç yaklaşık yarı yarıya gelir (olasılık 0,5). x'te ölçünce ise her seferinde |+⟩ çıkar (olasılık 1), çünkü ok tam olarak x ekseni boyuncadır. Aynı durum, bir eksende tamamen rastgele, başka bir eksende tamamen kesin görünür. Bu yüzden "süperpozisyon" ölçüm ekseniyle birlikte anlam kazanır.</p></details>
+  <details><summary>2. "H Z H = X" hazırını izle. Ok hangi noktalardan geçiyor? Sonuç neden yalnız X uygulamakla aynı?</summary><p>Ok |0⟩'dan H ile |+⟩'ya, Z ile |−⟩'ye, yeniden H ile |1⟩'e gider. X de |0⟩'ı doğrudan |1⟩'e götürür. Bu yalnızca bu başlangıç için değil, her durum için geçerlidir: H, x ile z eksenlerini yer değiştirir, böylece z etrafındaki 180° dönme x etrafındaki 180° dönmeye dönüşür. Kuantum devrelerini sadeleştirmekte bu tür eşitlikler sürekli kullanılır.</p></details>
+  <details><summary>3. |0⟩ hazırla, θ = 60° seç ve Ry(θ) uygula. z ekseninde 1000 kez ölç. Sonra θ = 120° ile dene. Olasılıklar ne olmalı?</summary><p>Ok kutuptan θ kadar uzaklaşır, bu yüzden |0⟩ olasılığı cos²(θ/2) olur: 60° için 0,75, 120° için 0,25. Bin ölçümde sayılar bu değerlerin çevresinde birkaç düzine oynar; frekans grafiği ölçüm sayısı arttıkça olasılığa yaklaşır. Üçüncü grafikteki kırmızı nokta da cos²(α/2) eğrisinin üzerindedir.</p></details>
+  <details><summary>4. "Rezonans dışı" hazırında Δ kaydırıcısını değiştir. Mz en çok nereye kadar iniyor ve salınım ne kadar sürüyor?</summary><p>Ω = 1 kHz, Δ = 1 kHz iken dönme ekseni 45° yukarı eğilir. Mz en çok 0'a iner, yani |1⟩ olasılığı en fazla Ω²/(Ω² + Δ²) = 0,5 olur. Salınım daha hızlıdır: etkin frekans √(Ω² + Δ²) = 1,41 kHz, dönem 0,71 ms. Δ = 0'da tam ters dönme 0,5 ms sürer; Δ büyüdükçe spin neredeyse hiç dönmez. MR'da belirli bir dokuyu ya da belirli bir dilimi seçmek bu frekans seçiciliğine dayanır.</p></details>
+  <details><summary>5. "Spin yankısı" hazırını çalıştır ve alttaki sinyal grafiğine bak. Yankı ne zaman ve hangi yükseklikte çıkıyor? 90° darbe ve serbest sönüm hazırıyla karşılaştır.</summary><p>90° darbesinden sonra sinyal T2* = 1 ms ile hızla söner; 4. ms'de neredeyse sıfırdır. 180° darbesinden sonra spinler yeniden toplanır ve yaklaşık 8,2. ms'de sinyal 0,79'a çıkar. Bu, gerçek T2 = 40 ms ile beklenen e^(−8,2/40) ≈ 0,81 değerine yakındır: alan düzensizliğinin etkisi silinmiş, yalnızca geri alınamayan T2 kaybı kalmıştır. Yankı olmadan sinyal o anda yaklaşık 0,0003 olurdu. Ters çevirme hazırında ise Mz, T1 ln 2 = 13,9 ms'de sıfırdan geçer.</p></details>
+ </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="/bilim-lab/01/"><b>Bilim Lab 01 · Zamana bağlı Schrödinger denklemi ve tünelleme</b><small>Aynı denklem, bu kez bir dalga paketi için: süperpozisyon ve olasılık.</small></a>
+  <a href="/bilim-lab/13/"><b>Bilim Lab 13 · Çift yarık deneyi</b><small>Girişim ve ölçüm: hangi yoldan geçtiğini bilmek deseni siler.</small></a>
+  <a href="/bilim-lab/30/"><b>Bilim Lab 30 · Sinir hücresi</b><small>Beyindeki dokuları MR ile ayırt etmek T1 ve T2 farklarına dayanır.</small></a>
+  <span class="soon"><b>Kuantum dolanıklık ve Bell eşitsizliği</b><small>Bilim Lab 56 · iki spin birlikte ölçülünce, yakında</small></span>
+  <span class="soon"><b>Atomik spektrumlar</b><small>Bilim Lab 46 · enerji düzeyleri ve ince yapı, yakında</small></span>
+  <span class="soon"><b>Dünya'nın iç yapısı ve manyetik alanı</b><small>Bilim Lab 53 · pusulayı döndüren alan, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 37 / Fizik. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="/bilim-lab/" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE-START*/
+// ---------- karmaşık sayılar ve 2×2 matrisler ----------
+const cx=(re,im=0)=>[re,im];
+const cadd=(a,b)=>[a[0]+b[0],a[1]+b[1]],csub=(a,b)=>[a[0]-b[0],a[1]-b[1]],cmul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],cconj=a=>[a[0],-a[1]],cabs2=a=>a[0]*a[0]+a[1]*a[1],cscale=(a,s)=>[a[0]*s,a[1]*s];
+const cexp=th=>[Math.cos(th),Math.sin(th)];
+function mmul(A,B){return[[cadd(cmul(A[0][0],B[0][0]),cmul(A[0][1],B[1][0])),cadd(cmul(A[0][0],B[0][1]),cmul(A[0][1],B[1][1]))],[cadd(cmul(A[1][0],B[0][0]),cmul(A[1][1],B[1][0])),cadd(cmul(A[1][0],B[0][1]),cmul(A[1][1],B[1][1]))]];}
+function mvec(A,v){return[cadd(cmul(A[0][0],v[0]),cmul(A[0][1],v[1])),cadd(cmul(A[1][0],v[0]),cmul(A[1][1],v[1]))];}
+function mdiff(A,B){let s=0;for(let i=0;i<2;i++)for(let j=0;j<2;j++)s=Math.max(s,Math.sqrt(cabs2(csub(A[i][j],B[i][j]))));return s;}
+// küresel fazı yok sayarak karşılaştırma
+function mdiffPhase(A,B){let k=null;for(let i=0;i<2&&!k;i++)for(let j=0;j<2&&!k;j++)if(cabs2(B[i][j])>1e-12){const b=B[i][j],a=A[i][j],d=cabs2(b);k=[(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d];}
+ return mdiff(A,[[cmul(k,B[0][0]),cmul(k,B[0][1])],[cmul(k,B[1][0]),cmul(k,B[1][1])]]);}
+const I2=[[cx(1),cx(0)],[cx(0),cx(1)]];
+const s2=Math.SQRT1_2;
+const GATES={
+ X:[[cx(0),cx(1)],[cx(1),cx(0)]],Y:[[cx(0),cx(0,-1)],[cx(0,1),cx(0)]],Z:[[cx(1),cx(0)],[cx(0),cx(-1)]],
+ H:[[cx(s2),cx(s2)],[cx(s2),cx(-s2)]],S:[[cx(1),cx(0)],[cx(0),cx(0,1)]],Sd:[[cx(1),cx(0)],[cx(0),cx(0,-1)]],T:[[cx(1),cx(0)],[cx(0),cexp(Math.PI/4)]]};
+// n ekseni etrafında θ dönmesi: U = cos(θ/2) I − i sin(θ/2) n·σ
+function rot(n,th){const c=Math.cos(th/2),s=Math.sin(th/2),[x,y,z]=n;return[[cx(c,-s*z),cx(-s*y,-s*x)],[cx(s*y,-s*x),cx(c,s*z)]];}
+// Bloch vektörü
+function bloch(v){const[a,b]=v,ab=cmul(cconj(a),b);return[2*ab[0],2*ab[1],cabs2(a)-cabs2(b)];}
+function fromBloch(th,ph){return[cx(Math.cos(th/2)),cscale(cexp(ph),Math.sin(th/2))];}
+function norm(v){const n=Math.sqrt(cabs2(v[0])+cabs2(v[1]));return[cscale(v[0],1/n),cscale(v[1],1/n)];}
+// n yönünde ölçüm: + sonucunun olasılığı (1 + n·r)/2
+const probPlus=(r,n)=>(1+r[0]*n[0]+r[1]*n[1]+r[2]*n[2])/2;
+// ---------- jiromanyetik oranlar (CODATA 2018), γ/2π ----------
+const GAMMA={proton:42.577478518e6,elektron:28.024951e9,'¹³C':10.7084e6,'¹⁹F':40.078e6,'³¹P':17.235e6};
+// ---------- Rabi ----------
+// dönen çerçevede H = (Δ σz + Ω σx)/2 ; |0⟩'dan başlayınca |1⟩ olasılığı
+const rabiP=(Om,De,t)=>{const W=Math.sqrt(Om*Om+De*De);return W===0?0:Om*Om/(W*W)*Math.sin(W*t/2)**2;};
+// Schrödinger denklemini RK4 ile çöz (karşılaştırma için)
+function schrodRK4(Om,De,T,dt){let v=[cx(1),cx(0)];const f=u=>{const[a,b]=u;// i dψ/dt = Hψ → dψ/dt = −i Hψ
+  const Ha=cadd(cscale(a,De/2),cscale(b,Om/2)),Hb=cadd(cscale(a,Om/2),cscale(b,-De/2));return[[Ha[1],-Ha[0]],[Hb[1],-Hb[0]]];};
+ const ad=(u,k,h)=>[cadd(u[0],cscale(k[0],h)),cadd(u[1],cscale(k[1],h))];
+ for(let t=0;t<T-1e-12;t+=dt){const k1=f(v),k2=f(ad(v,k1,dt/2)),k3=f(ad(v,k2,dt/2)),k4=f(ad(v,k3,dt));v=[cadd(v[0],cscale(cadd(cadd(k1[0],cscale(k2[0],2)),cadd(cscale(k3[0],2),k4[0])),dt/6)),cadd(v[1],cscale(cadd(cadd(k1[1],cscale(k2[1],2)),cadd(cscale(k3[1],2),k4[1])),dt/6))];}return v;}
+// ---------- Bloch denklemleri ----------
+// dM/dt = ω × M − (Mx/T2, My/T2, (Mz − M0)/T1); ω = (Ω cos φ, Ω sin φ, Δ)
+function blochF(w,T1,T2,M0=1){return M=>[w[1]*M[2]-w[2]*M[1]-M[0]/T2,w[2]*M[0]-w[0]*M[2]-M[1]/T2,w[0]*M[1]-w[1]*M[0]-(M[2]-M0)/T1];}
+function rk4v(f,y,dt){const k1=f(y),a=y.map((v,i)=>v+dt/2*k1[i]),k2=f(a),b=y.map((v,i)=>v+dt/2*k2[i]),k3=f(b),c=y.map((v,i)=>v+dt*k3[i]),k4=f(c);return y.map((v,i)=>v+dt/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]));}
+// eksen etrafında katı dönme (Rodrigues)
+function rotV(M,n,th){const[c,s]=[Math.cos(th),Math.sin(th)],d=n[0]*M[0]+n[1]*M[1]+n[2]*M[2],cr=[n[1]*M[2]-n[2]*M[1],n[2]*M[0]-n[0]*M[2],n[0]*M[1]-n[1]*M[0]];return M.map((v,i)=>v*c+cr[i]*s+n[i]*d*(1-c));}
+// Lorentz dağılımlı frekans kaymaları (T2*): deterministik nicelikler
+function lorentzOffsets(N,T2s){const g=1/T2s,o=[];for(let i=0;i<N;i++){const u=(i+0.5)/N;o.push(g*Math.tan(Math.PI*(u-0.5)));}return o;}
+function gaussOffsets(N,sig){const o=[];for(let i=0;i<N;i++){const u=(i+0.5)/N;// ters hata fonksiyonu yaklaşık (Acklam yerine basit Newton)
+  let x=0;for(let k=0;k<40;k++){const F=0.5*(1+erf(x/Math.SQRT2))-u;x-=F/(Math.exp(-x*x/2)/Math.sqrt(2*Math.PI));}o.push(sig*x);}return o;}
+function erf(x){const t=1/(1+0.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x>=0?y:-y;}
+// serbest evrim, kesin çözüm: z etrafında Δ·t dönme, enine e^(−t/T2), boyuna T1 toparlanması
+function freeStep(M,d,T1,T2,h,M0=1){const c=Math.cos(d*h),s=Math.sin(d*h),e2=Math.exp(-h/T2),e1=Math.exp(-h/T1);return[(M[0]*c-M[1]*s)*e2,(M[0]*s+M[1]*c)*e2,M0+(M[2]-M0)*e1];}
+// darbe dizisi: [{p:açı, ax:[x,y,z]} | {f:süre}] ; ideal (anlık) darbeler, serbest evrimde Δ_i ve T1/T2
+function runSeq(seq,offs,T1,T2,dt,rec){let Ms=offs.map(()=>[0,0,1]);let t=0;const out=[];const sample=()=>{let s=[0,0,0];for(const M of Ms)for(let k=0;k<3;k++)s[k]+=M[k]/Ms.length;out.push([t,...s]);};sample();
+ for(const st of seq){if(st.p!=null){Ms=Ms.map(M=>rotV(M,st.ax,st.p));sample();continue;}const n=Math.max(1,Math.round(st.f/dt)),h=st.f/n;for(let k=0;k<n;k++){Ms=Ms.map((M,i)=>freeStep(M,offs[i],T1,T2,h));t+=h;if(rec&&k%rec===0)sample();}sample();}
+ return{Ms,out};}
+// ---------- testler ----------
+async function runTests(cb){const rows=[];const push=r=>{rows.push(r);cb&&cb(rows.slice());};const f=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');const tick=()=>new Promise(r=>setTimeout(r,0));
+ // 1 Larmor
+ {const B=1.5,fp=GAMMA.proton*B/1e6,fe=GAMMA.elektron*0.35/1e9;// sayısal: Bloch vektörünün z ekseni etrafında dönme hızı
+  const w=2*Math.PI*fp;let M=[1,0,0];const T=1/fp*20.5,dt=T/20500;let cr=0,prev=0;for(let t=0;t<T;t+=dt){const nM=rk4v(blochF([0,0,w],1e9,1e9),M,dt);if(prev<0&&nM[1]>=0)cr++;prev=nM[1];M=nM;}
+  push(['Larmor frekansı','γ/2π (proton) = 42,577 MHz/T, B = 1,5 T; elektron, B = 0,35 T (X bandı EPR)','proton f = γB/2π (MHz) · 20 periyotta sayılan dönüş · elektron (GHz)',f(fp,3)+' · '+cr+' · '+f(fe,3),'63,866 MHz (1,5 T MR) · 20 · 9,809 GHz']);}
+ await tick();
+ // 2 Rabi
+ {let e=0;const Om=2*Math.PI;for(const De of[0,Om/2,Om,2*Om])for(const t of[0.13,0.5,0.77,1.3]){const v=schrodRK4(Om,De,t,1e-4);e=Math.max(e,Math.abs(cabs2(v[1])-rabiP(Om,De,t)));}
+  push(['Rabi formülü','Ω/2π = 1, Δ = 0, Ω/2, Ω, 2Ω; Schrödinger denklemi RK4 ile, adım 10⁻⁴','|1⟩ olasılığında formül ile sayısal çözüm arasındaki en büyük fark · Δ = Ω için en büyük olasılık',f(e*1e12,3)+' × 10⁻¹² · '+f(rabiP(Om,Om,0.5/Math.SQRT2),3),'≈ 0 · Ω²/(Ω² + Δ²) = 0,500']);}
+ await tick();
+ // 3 kapı cebiri
+ {const G=GATES,H=G.H;const c=[['HXH = Z',mdiff(mmul(mmul(H,G.X),H),G.Z)],['HZH = X',mdiff(mmul(mmul(H,G.Z),H),G.X)],['S² = Z',mdiff(mmul(G.S,G.S),G.Z)],['T² = S',mdiff(mmul(G.T,G.T),G.S)],['H² = I',mdiff(mmul(H,H),I2)],['XYZ = iI',mdiff(mmul(mmul(G.X,G.Y),G.Z),[[cx(0,1),cx(0)],[cx(0),cx(0,1)]])],['Rz(π) ∝ Z',mdiffPhase(rot([0,0,1],Math.PI),G.Z)],['Ry(π/2)·Rz(π) ∝ H',mdiffPhase(mmul(rot([0,1,0],Math.PI/2),rot([0,0,1],Math.PI)),H)]];
+  push(['Kuantum kapıları','Pauli, Hadamard, S, T matrisleri; dönmeler U = cos(θ/2) I − i sin(θ/2) n·σ','sekiz özdeşlikte en büyük matris farkı',(()=>{const m=Math.max(...c.map(q=>q[1]));if(m===0)return'0';const e=Math.floor(Math.log10(m));return f(m/10**e,1)+' × 10'+String(e).replace('-','⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);})(),c.map(q=>q[0]).join(', ')]);}
+ // 4 ölçüm istatistiği
+ {const rr=mulberry(42);const N=20000;const out=[];for(const[th,n,lab]of[[Math.PI/2,[0,0,1],'|+⟩, z'],[Math.PI/3,[0,0,1],'θ = 60°, z'],[Math.PI/3,[1,0,0],'θ = 60°, x']]){const r=bloch(fromBloch(th,0));const p=probPlus(r,n);let k=0;for(let i=0;i<N;i++)if(rr()<p)k++;out.push([lab,k/N,p]);}
+  push(['Ölçüm olasılıkları (Born kuralı)','20 000 ölçüm; durum ve ölçüm ekseni','+ sonucunun sıklığı / olasılık: '+out.map(q=>q[0]).join(' · '),out.map(q=>f(q[1],3)+' / '+f(q[2],3)).join(' · '),'cos²(α/2): 0,500 · 0,750 · 0,933 (α ölçüm ekseniyle açı)']);}
+ await tick();
+ // 5 Bloch: T2 ve T1
+ {const T1=50,T2=10;let M=[1,0,0];for(let t=0;t<10;t+=0.01)M=rk4v(blochF([0,0,0],T1,T2),M,0.01);const mxy=Math.hypot(M[0],M[1]);
+  let N=[0,0,-1],tz=NaN,prev=-1;for(let t=0;t<100;t+=0.001){const nN=rk4v(blochF([0,0,0],T1,T2),N,0.001);if(prev<0&&nN[2]>=0)tz=t+0.001;prev=nN[2];N=nN;}
+  push(['Durulma (T1, T2)','T1 = 50, T2 = 10 ms; enine mıknatıslanma ve ters çevirme–toparlanma','t = T2’de |Mxy| · Mz’nin sıfırdan geçtiği an (ms)',f(mxy,5)+' · '+f(tz,3),'e⁻¹ = 0,36788 · T1 ln 2 = 34,657']);}
+ await tick();
+ // 6 spin yankısı
+ {const T2=40,T2s=2,NS=50000,offs=lorentzOffsets(NS,T2s),tau=5;const seq=[{p:Math.PI/2,ax:[1,0,0]},{f:tau},{p:Math.PI,ax:[0,1,0]},{f:tau}];const r=runSeq(seq,offs,1e9,T2,tau,0);const M=r.Ms.reduce((s,m)=>[s[0]+m[0]/NS,s[1]+m[1]/NS,s[2]],[0,0,0]);
+  const fid=runSeq([{p:Math.PI/2,ax:[1,0,0]},{f:2*tau}],offs,1e9,T2,2*tau,0).Ms.reduce((s,m)=>[s[0]+m[0]/NS,s[1]+m[1]/NS],[0,0]);
+  push(['Hahn yankısı (1950)','50 000 spin, T2* = 2 ms (Lorentz), T2 = 40 ms; 90° – 5 ms – 180° – 5 ms','|Mxy|: yankıda · yankısız serbest sönüm, aynı anda (10 ms)',f(Math.hypot(M[0],M[1]),4)+' · '+f(Math.hypot(fid[0],fid[1]),4),'e^(−2τ/T2) = '+f(Math.exp(-2*tau/T2),4)+' · e^(−2τ/T2* − 2τ/T2) = '+f(Math.exp(-2*tau/T2s-2*tau/T2),4)]);}
+ await tick();
+ // 7 Ramsey
+ {let e=0;for(const De of[0.3,1.1,2.5])for(const tau of[0.5,1.7,3]){let v=[cx(1),cx(0)];const P=rot([1,0,0],Math.PI/2);v=mvec(P,v);v=mvec(rot([0,0,1],De*tau),v);v=mvec(P,v);e=Math.max(e,Math.abs(cabs2(v[1])-Math.cos(De*tau/2)**2));}
+  push(['Ramsey girişimi','iki ideal π/2 darbesi arasında τ süre, kayma Δ','|1⟩ olasılığında formülden en büyük fark',f(e*1e15,2)+' × 10⁻¹⁵','P = cos²(Δτ/2); atom saatlerinin temeli']);}
+ // 8 Stern–Gerlach zinciri
+ {const rr=mulberry(7);let n1=0,n2=0,N=20000;for(let i=0;i<N;i++){let r=[0,0,1];// z+ seçildi
+   const px=probPlus(r,[1,0,0]);r=rr()<px?[1,0,0]:[-1,0,0];if(r[0]<0)continue;n1++;const pz=probPlus(r,[0,0,1]);if(rr()<pz)n2++;}
+  push(['Ardışık Stern–Gerlach','z+ seçilmiş atomlar → x ölçümü, x+ seçilir → yeniden z','x+ oranı · ikinci z ölçümünde z+ oranı',f(n1/N,3)+' · '+f(n2/n1,3),'0,5 · 0,5: x ölçümü z bilgisini siler']);}
+ return rows;}
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+const $=id=>document.getElementById(id);
+const STATIC={"rows":[["Larmor frekansı","γ/2π (proton) = 42,577 MHz/T, B = 1,5 T; elektron, B = 0,35 T (X bandı EPR)","proton f = γB/2π (MHz) · 20 periyotta sayılan dönüş · elektron (GHz)","63,866 · 20 · 9,809","63,866 MHz (1,5 T MR) · 20 · 9,809 GHz"],["Rabi formülü","Ω/2π = 1, Δ = 0, Ω/2, Ω, 2Ω; Schrödinger denklemi RK4 ile, adım 10⁻⁴","|1⟩ olasılığında formül ile sayısal çözüm arasındaki en büyük fark · Δ = Ω için en büyük olasılık","0,006 × 10⁻¹² · 0,500","≈ 0 · Ω²/(Ω² + Δ²) = 0,500"],["Kuantum kapıları","Pauli, Hadamard, S, T matrisleri; dönmeler U = cos(θ/2) I − i sin(θ/2) n·σ","sekiz özdeşlikte en büyük matris farkı","2,2 × 10⁻¹⁶","HXH = Z, HZH = X, S² = Z, T² = S, H² = I, XYZ = iI, Rz(π) ∝ Z, Ry(π/2)·Rz(π) ∝ H"],["Ölçüm olasılıkları (Born kuralı)","20 000 ölçüm; durum ve ölçüm ekseni","+ sonucunun sıklığı / olasılık: |+⟩, z · θ = 60°, z · θ = 60°, x","0,497 / 0,500 · 0,750 / 0,750 · 0,933 / 0,933","cos²(α/2): 0,500 · 0,750 · 0,933 (α ölçüm ekseniyle açı)"],["Durulma (T1, T2)","T1 = 50, T2 = 10 ms; enine mıknatıslanma ve ters çevirme–toparlanma","t = T2’de |Mxy| · Mz’nin sıfırdan geçtiği an (ms)","0,36751 · 34,658","e⁻¹ = 0,36788 · T1 ln 2 = 34,657"],["Hahn yankısı (1950)","50 000 spin, T2* = 2 ms (Lorentz), T2 = 40 ms; 90° – 5 ms – 180° – 5 ms","|Mxy|: yankıda · yankısız serbest sönüm, aynı anda (10 ms)","0,7788 · 0,0050","e^(−2τ/T2) = 0,7788 · e^(−2τ/T2* − 2τ/T2) = 0,0052"],["Ramsey girişimi","iki ideal π/2 darbesi arasında τ süre, kayma Δ","|1⟩ olasılığında formülden en büyük fark","0,22 × 10⁻¹⁵","P = cos²(Δτ/2); atom saatlerinin temeli"],["Ardışık Stern–Gerlach","z+ seçilmiş atomlar → x ölçümü, x+ seçilir → yeniden z","x+ oranı · ikinci z ölçümünde z+ oranı","0,502 · 0,499","0,5 · 0,5: x ölçümü z bilgisini siler"]]};
+const tr=(v,d)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const sig=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const tn=v=>Math.round(v).toLocaleString('tr-TR');
+const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+let col={},rgb={},dl=null;
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','panel','cA','cC','cD','red','t1','t2','field','s0','s1','s2','s3','s4','s5','s6'])col[k]=rs('--'+k);el.remove();
+ for(const k in col){const m=col[k].match(/[\d.]+/g);rgb[k]=m?m.slice(0,3).map(Number):[0,0,0];}}
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return{g,W:r.width,H:r.height};}
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9*s;v+=s)o.push(Math.abs(v)<1e-12*s?0:v);return o;}
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}
+ g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='bottom';g.fillText(yl,l+4,t-2);}
+function lineChart(id,series,xl,yl,o={}){const c=$(id),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const l=48,r=W-10,t=34,b=HH-26;
+ let x0=Infinity,x1=-Infinity,y0=o.y0??Infinity,y1=-Infinity;for(const s of series)for(const[x,y]of s.d){if(!isFinite(y))continue;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
+ if(o.y1!=null)y1=Math.max(y1,o.y1);if(o.x0!=null)x0=o.x0;if(o.x1!=null)x1=Math.max(x1,o.x1);if(!isFinite(x0)){x0=0;x1=1;}if(x1<=x0)x1=x0+1;if(!isFinite(y0)){y0=0;y1=1;}if(y1<=y0)y1=y0+1;y1+=(y1-y0)*0.06;
+ const X=x=>l+(x-x0)/(x1-x0)*(r-l),Y=y=>b-(y-y0)/(y1-y0)*(b-t);
+ axes(g,l,r,t,b,ticks(x0,x1,5).map(v=>[X(v),o.xf?o.xf(v):sig(v,3)]),ticks(y0,y1,4).map(v=>[Y(v),o.yf?o.yf(v):sig(v,3)]),xl,yl);
+ for(const h of o.h||[]){g.strokeStyle=h.c;g.setLineDash([4,4]);g.lineWidth=1.2;g.beginPath();g.moveTo(l,Y(h.y));g.lineTo(r,Y(h.y));g.stroke();g.setLineDash([]);g.fillStyle=h.c;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText(h.t,r,Y(h.y)-2);}
+ for(const v of o.v||[]){if(v.x<x0||v.x>x1)continue;g.strokeStyle=v.c;g.setLineDash([4,4]);g.beginPath();g.moveTo(X(v.x),t);g.lineTo(X(v.x),b);g.stroke();g.setLineDash([]);g.fillStyle=v.c;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(v.t,X(v.x)+4,t+2);}
+ for(const s of series){g.strokeStyle=s.c;g.fillStyle=s.c;g.lineWidth=s.w||1.6;if(s.dots){for(const[x,y]of s.d){g.beginPath();g.arc(X(x),Y(y),3,0,7);g.fill();}continue;}g.beginPath();let f=true;for(const[x,y]of s.d){if(!isFinite(y)){f=true;continue;}f?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));f=false;}g.stroke();}
+ if(o.bars){const bm=Math.max(o.bars.min||1,...o.bars.d.map(q=>q[1]));const bw=Math.max(1,(r-l)/Math.max(60,o.bars.d.length));g.fillStyle=o.bars.c;g.globalAlpha=.55;for(const[x,v]of o.bars.d){if(v<=0||x<x0||x>x1)continue;const hh=v/bm*(b-t)*0.35;g.fillRect(X(x)-bw/2,b-hh,bw,hh);}g.globalAlpha=1;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText(o.bars.lab+' (en çok '+sig(bm,2)+')',r,b-(b-t)*0.35-2);}
+ let lx=l;g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';for(const s of series){if(!s.n)continue;g.fillStyle=s.c;g.fillText(s.n,lx,2);lx+=g.measureText(s.n).width+14;}}
+// ---------- sabitler ----------
+const MODES={gate:'Bloch küresi ve kapılar',mr:'Manyetik rezonans'};
+const PI=Math.PI;
+const PRE={
+ sup:{n:'Süperpozisyon (H)',m:'gate',prep:'0',ops:['H']},
+ hzh:{n:'H Z H = X',m:'gate',prep:'0',ops:['H','Z','H']},
+ t8:{n:'Sekiz kez T',m:'gate',prep:'+',ops:['T','T','T','T','T','T','T','T']},
+ sg:{n:'Stern–Gerlach: z sonra x',m:'gate',prep:'0',ops:[],ax:'x'},
+ rabi:{sp:0.5,n:'Rabi salınımı',m:'mr',Om:1,De:0,T1:201,T2:201,T2s:20.5,seq:[{d:0,a:Infinity}]},
+ detune:{sp:0.5,n:'Rezonans dışı',m:'mr',Om:1,De:1,T1:201,T2:201,T2s:20.5,seq:[{d:0,a:Infinity}]},
+ larmor:{sp:0.5,n:'Larmor dönüşü',m:'mr',Om:1,De:0,T1:201,T2:201,T2s:20.5,lab:true,seq:[{d:0,a:PI/3},{f:Infinity}]},
+ fid:{sp:0.65,n:'90° darbe ve serbest sönüm',m:'mr',Om:5,De:0,T1:100,T2:40,T2s:1.5,seq:[{d:0,a:PI/2},{f:Infinity}]},
+ echo:{sp:0.75,n:'Spin yankısı',m:'mr',Om:5,De:0,T1:100,T2:40,T2s:1,seq:[{d:0,a:PI/2},{f:4},{d:90,a:PI},{f:Infinity}]},
+ ir:{sp:0.95,n:'Ters çevirme ve T1',m:'mr',Om:5,De:0,T1:20,T2:15,T2s:20.5,seq:[{d:0,a:PI},{f:Infinity}]},
+ ramsey:{sp:0.6,n:'Ramsey girişimi',m:'mr',Om:5,De:0.25,T1:201,T2:201,T2s:20.5,seq:[{d:0,a:PI/2},{f:1},{d:0,a:PI/2},{f:Infinity}]}
+};
+const PREP={'0':[PI*0,0,'|0⟩'],'1':[PI,0,'|1⟩'],'+':[PI/2,0,'|+⟩'],'-':[PI/2,PI,'|−⟩'],'+i':[PI/2,PI/2,'|+i⟩'],'-i':[PI/2,-PI/2,'|−i⟩']};
+const AX={z:[0,0,1],x:[1,0,0],y:[0,1,0]};
+const AXN={z:['|0⟩','|1⟩'],x:['|+⟩','|−⟩'],y:['|+i⟩','|−i⟩']};
+const GDESC={X:'X: x ekseni etrafında 180° dönme. |0⟩ ile |1⟩ yer değiştirir: kuantum DEĞİL kapısı.',Y:'Y: y ekseni etrafında 180° dönme. |0⟩ → i|1⟩, |1⟩ → −i|0⟩.',Z:'Z: z ekseni etrafında 180° dönme. Olasılıkları değiştirmez, yalnızca |1⟩’in işaretini (fazını) çevirir.',H:'H (Hadamard): x ile z’nin tam ortasındaki eksen etrafında 180° dönme. |0⟩’ı eşit süperpozisyon |+⟩ = (|0⟩ + |1⟩)/√2 yapar.',S:'S: z etrafında 90°. |1⟩’e i fazı ekler.',Sd:'S†: z etrafında −90°, S’nin tersi.',T:'T: z etrafında 45°. |1⟩’e e^(iπ/4) fazı ekler; sekiz kez uygulanınca başa dönülür.',Rx:'Rx(θ): x ekseni etrafında θ kadar dönme.',Ry:'Ry(θ): y ekseni etrafında θ kadar dönme.',Rz:'Rz(θ): z ekseni etrafında θ kadar dönme.'};
+let S={mode:'gate',pre:'sup',run:true,sp:0.5,th:90,ax:'z',Om:1,De:0,T1:201,T2:201,T2s:20.5,B0:1.5,lab:false};
+let view={az:-0.55,el:0.32},dirty=true;
+// kapı modu
+let psi=[cx(1),cx(0)],R=[0,0,1],queue=[],anim=null,trail=[],seqL=[],tally=[0,0],batch=null,lastM='–',flash=null;
+// MR modu
+let Ms=[],offs=[],t=0,seq=[],si=0,segA=0,segT=0,H=[],marks=[];
+// ---------- yardımcılar ----------
+const deg=r=>r*180/PI;
+const isInf=v=>v>200;
+function Tv(k){return k==='T2s'?(S.T2s>20?Infinity:S.T2s):(isInf(S[k])?Infinity:S[k]);}
+function setPsi(v){psi=norm(v);R=bloch(psi);}
+function fmtC(c){const m=Math.hypot(c[0],c[1]);if(m<5e-4)return'0';const a=Math.atan2(c[1],c[0]);const ad=Math.round(deg(a));if(Math.abs(ad)<1||Math.abs(Math.abs(ad)-360)<1)return tr(m,3);if(Math.abs(Math.abs(ad)-180)<1)return'−'+tr(m,3);if(ad===90)return tr(m,3)+'i';if(ad===-90)return'−'+tr(m,3)+'i';return tr(m,3)+'·e^(i'+ad+'°)';}
+function stateStr(){let[a,b]=psi;const ph=Math.atan2(a[1],a[0]);if(Math.hypot(a[0],a[1])>1e-6){const k=cexp(-ph);a=cmul(a,k);b=cmul(b,k);}else{const k=cexp(-Math.atan2(b[1],b[0]));b=cmul(b,k);}
+ const A=fmtC(a),B=fmtC(b);if(A==='0')return B+' |1⟩';if(B==='0')return A+' |0⟩';return A+' |0⟩ + '+B.replace(/^−/,'(−')+(B.startsWith('−')?')':'')+' |1⟩';}
+function axisAngle(U){// U = e^{iα}(cos(θ/2) I − i sin(θ/2) n·σ)
+ const d=csub(cmul(U[0][0],U[1][1]),cmul(U[0][1],U[1][0])),al=Math.atan2(d[1],d[0])/2,k=cexp(-al);const u00=cmul(U[0][0],k),u01=cmul(U[0][1],k),u10=cmul(U[1][0],k);
+ const c=u00[0],nz=-u00[1],nx=-u01[1],ny=u10[0];const s=Math.hypot(nx,ny,nz);if(s<1e-9)return{n:[0,0,1],th:0};return{n:[nx/s,ny/s,nz/s],th:2*Math.atan2(s,c)};}
+function gateU(k){if(k==='Rx')return rot([1,0,0],S.th*PI/180);if(k==='Ry')return rot([0,1,0],S.th*PI/180);if(k==='Rz')return rot([0,0,1],S.th*PI/180);return GATES[k];}
+function gateName(k){return k==='Sd'?'S†':k.startsWith('R')?k+'('+S.th+'°)':k;}
+function flush(){if(anim){setPsi(mvec(anim.U,psi));seqL.push(anim.lab);anim=null;}while(queue.length){const q=queue.shift();setPsi(mvec(q.U,psi));seqL.push(q.lab);}}
+function apply(k){const U=gateU(k);queue.push({U,k,lab:gateName(k)});}
+// ---------- MR ----------
+function mrReset(){const T2s=Tv('T2s'),N=isFinite(T2s)?96:1;offs=isFinite(T2s)?lorentzOffsets(N,T2s):[0];Ms=offs.map(()=>[0,0,1]);t=0;si=0;segA=0;segT=0;H=[];marks=[];recM();}
+function avgM(){let s=[0,0,0];for(const M of Ms)for(let k=0;k<3;k++)s[k]+=M[k]/Ms.length;return s;}
+function recM(){const m=avgM();H.push([t,m[0],m[1],m[2],Math.hypot(m[0],m[1])]);if(H.length>8000)H.shift();}
+function curSeg(){return seq[si]||{f:Infinity};}
+function segName(){const g=curSeg();if(g.d!=null)return isFinite(g.a)?Math.round(deg(g.a))+'° darbe ('+(g.d===0?'x':'y')+')':'sürekli darbe (x)';return'serbest evrim';}
+function mrStep(T){const T1=Tv('T1'),T2=Math.min(Tv('T2'),2*Tv('T1')),w=2*PI*S.Om,D=2*PI*S.De;let left=T;let guard=0;
+ while(left>1e-12&&guard++<20000){const g=curSeg();let h=Math.min(left,0.004);
+  if(g.d!=null){const rem=(g.a-segA)/w;if(rem<h)h=rem;const ph=g.d*PI/180;Ms=Ms.map((M,i)=>{const ax=[w*Math.cos(ph),w*Math.sin(ph),D+offs[i]],W=Math.hypot(...ax);let r=rotV(M,ax.map(v=>v/W),W*h);const e2=isFinite(T2)?Math.exp(-h/T2):1,e1=isFinite(T1)?Math.exp(-h/T1):1;return[r[0]*e2,r[1]*e2,1+(r[2]-1)*e1];});segA+=w*h;if(segA>=g.a-1e-9){si++;segA=0;segT=0;marks.push(t+h);}}
+  else{const rem=g.f-segT;if(rem<h)h=rem;Ms=Ms.map((M,i)=>freeStep(M,D+offs[i],T1,T2,h));segT+=h;if(segT>=g.f-1e-9){si++;segA=0;segT=0;marks.push(t+h);}}
+  const t0=t;t+=h;left-=h;if(Math.floor(t/0.02)!==Math.floor(t0/0.02))recM();}}
+// ---------- küre çizimi ----------
+function proj(p,G){const[x,y,z]=p,ca=Math.cos(view.az),sa=Math.sin(view.az);const x1=x*ca+y*sa,y1=-x*sa+y*ca;const ce=Math.cos(view.el),se=Math.sin(view.el);
+ return{X:G.cx+G.R*y1,Y:G.cy-G.R*(z*ce-x1*se),d:x1*ce+z*se};}
+function circle3(g,G,f,dash){const pts=[];for(let k=0;k<=96;k++){const a=k/96*2*PI;pts.push(proj(f(a),G));}
+ for(const front of[false,true]){g.beginPath();let on=false;for(const p of pts){if((p.d>=0)===front){on?g.lineTo(p.X,p.Y):g.moveTo(p.X,p.Y);on=true;}else on=false;}g.setLineDash(front?[]:[3,4]);g.globalAlpha=front?0.7:0.35;g.stroke();}g.setLineDash([]);g.globalAlpha=1;}
+function arrow3(g,G,v,c,w,head=true){const o=proj([0,0,0],G),p=proj(v,G);g.strokeStyle=c;g.fillStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(o.X,o.Y);g.lineTo(p.X,p.Y);g.stroke();
+ if(head){const dx=p.X-o.X,dy=p.Y-o.Y,L=Math.hypot(dx,dy);if(L>6){const ux=dx/L,uy=dy/L,hs=Math.min(12,L*0.35);g.beginPath();g.moveTo(p.X,p.Y);g.lineTo(p.X-ux*hs-uy*hs*0.45,p.Y-uy*hs+ux*hs*0.45);g.lineTo(p.X-ux*hs+uy*hs*0.45,p.Y-uy*hs-ux*hs*0.45);g.fill();}}}
+function drawSphere(g,W,HH,vecs,opt={}){const G={cx:W/2,cy:HH/2-4,R:Math.min(W*0.36,HH*0.34)};
+ const rg=g.createRadialGradient(G.cx-G.R*0.35,G.cy-G.R*0.4,G.R*0.1,G.cx,G.cy,G.R);rg.addColorStop(0,`rgba(${rgb.acc.join(',')},0.10)`);rg.addColorStop(1,`rgba(${rgb.acc.join(',')},0.02)`);g.fillStyle=rg;g.beginPath();g.arc(G.cx,G.cy,G.R,0,2*PI);g.fill();
+ g.strokeStyle=col.mute;g.lineWidth=1.2;g.beginPath();g.arc(G.cx,G.cy,G.R,0,2*PI);g.stroke();g.lineWidth=1;g.strokeStyle=col.mute;
+ circle3(g,G,a=>[Math.cos(a),Math.sin(a),0]);circle3(g,G,a=>[Math.cos(a),0,Math.sin(a)]);circle3(g,G,a=>[0,Math.cos(a),Math.sin(a)]);
+ // eksenler
+ g.font='600 13px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';
+ for(const[v,l]of[[[0,0,1],'|0⟩ (z)'],[[0,0,-1],'|1⟩'],[[1,0,0],'|+⟩ (x)'],[[-1,0,0],'|−⟩'],[[0,1,0],'|+i⟩ (y)'],[[0,-1,0],'|−i⟩']]){const p=proj(v,G),o=proj([0,0,0],G);g.strokeStyle=col.mute;g.globalAlpha=p.d>=-0.05?0.6:0.3;g.setLineDash(p.d>=-0.05?[]:[3,4]);g.beginPath();g.moveTo(o.X,o.Y);g.lineTo(p.X,p.Y);g.stroke();g.setLineDash([]);g.globalAlpha=1;
+  const q=proj(v.map(x=>x*1.17),G);g.fillStyle=p.d>=-0.05?col.ink:col.mute;g.fillText(l,q.X,q.Y);}
+ // iz
+ if(opt.trail&&opt.trail.length>1){g.strokeStyle=col.acc;g.globalAlpha=.55;g.lineWidth=1.6;g.beginPath();opt.trail.forEach((v,i)=>{const p=proj(v,G);i?g.lineTo(p.X,p.Y):g.moveTo(p.X,p.Y);});g.stroke();g.globalAlpha=1;}
+ // sürücü alan
+ if(opt.drive){arrow3(g,G,opt.drive,col.t1,2.5);const p=proj(opt.drive.map(x=>x*0.55),G);g.fillStyle=col.t1;g.font='600 11px Inter,sans-serif';g.fillText('dönme ekseni',p.X,p.Y-12);}
+ if(opt.meas){arrow3(g,G,opt.meas,col.cC,1.5,false);arrow3(g,G,opt.meas.map(x=>-x),col.red,1.5,false);}
+ // vektörler: arkadakiler önce
+ const vs=vecs.map(v=>({v,d:proj(v.r,G).d})).sort((a,b)=>a.d-b.d);
+ for(const{v}of vs){if(v.shadow){const p=proj(v.r,G),e=proj([v.r[0],v.r[1],0],G),o=proj([0,0,0],G);g.strokeStyle=col.mute;g.setLineDash([3,3]);g.lineWidth=1;g.beginPath();g.moveTo(p.X,p.Y);g.lineTo(e.X,e.Y);g.lineTo(o.X,o.Y);g.stroke();g.setLineDash([]);}
+  arrow3(g,G,v.r,v.c,v.w,v.head!==false);if(v.dot){const p=proj(v.r,G);g.fillStyle=v.c;g.beginPath();g.arc(p.X,p.Y,4.5,0,2*PI);g.fill();}}
+ if(opt.flash){const p=proj(opt.flash.r,G);g.fillStyle=opt.flash.c;g.globalAlpha=Math.max(0,opt.flash.a);g.beginPath();g.arc(p.X,p.Y,14,0,2*PI);g.fill();g.globalAlpha=1;}
+ g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='bottom';g.fillText(opt.note||'sürükleyerek çevir',8,HH-6);return G;}
+function paint(){const{g,W,H:HH}=fitc($('cv'));g.fillStyle=col.bg;g.fillRect(0,0,W,HH);
+ if(S.mode==='gate'){drawSphere(g,W,HH,[{r:R,c:col.acc,w:3,shadow:true,dot:true}],{trail,drive:anim?anim.n:null,meas:AX[S.ax],flash:flash&&flash.a>0?flash:null,note:'sürükleyerek çevir · yeşil/kırmızı: ölçüm ekseni'});}
+ else{const lab=S.lab,ang=lab?2*PI*1.2*t:0,rz=v=>lab?rotV(v,[0,0,1],ang):v;const m=avgM();const vecs=[];if(Ms.length>1)for(const M of Ms)vecs.push({r:rz(M),c:col.mute,w:1,head:false});vecs.push({r:rz(m),c:col.acc,w:3,shadow:true,dot:true});
+  const g0=curSeg();let drive=null;if(g0.d!=null){const ph=g0.d*PI/180,w=2*PI*S.Om,D=2*PI*S.De,v=[w*Math.cos(ph),w*Math.sin(ph),D],L=Math.hypot(...v);drive=rz(v.map(x=>x/L));}
+  drawSphere(g,W,HH,vecs,{drive,note:lab?'laboratuvar çerçevesi (Larmor dönüşü yavaşlatıldı)':'dönen çerçeve: Larmor dönüşü çıkarıldı'});}}
+// ---------- okumalar ----------
+const cl=v=>Math.abs(v)<5e-3?0:v;const dg=v=>tr(v,0)+'°';
+function setR(i,l,v){if(l!=null)$('l'+i).textContent=l;$('v'+i).textContent=v;}
+let statusTxt='';
+function readouts(){if(S.mode==='gate'){const p0=(1+R[2])/2;setR(1,'P(|0⟩) / P(|1⟩)',tr(p0,3)+' / '+tr(1-p0,3));setR(2,'Bloch vektörü',tr(cl(R[0]),2)+'; '+tr(cl(R[1]),2)+'; '+tr(cl(R[2]),2));
+  setR(3,'Durum',stateStr());const th=Math.acos(Math.max(-1,Math.min(1,R[2]))),ph=Math.atan2(R[1],R[0]);setR(4,'θ ve φ açıları',dg(deg(th))+' ve '+(Math.sin(th)<1e-3?'tanımsız':dg(Math.round(deg(ph))===-180?180:deg(ph))));
+  setR(5,'Son ölçüm',lastM);setR(6,'Sayım ('+AXN[S.ax][0]+' / '+AXN[S.ax][1]+')',tally[0]+' / '+tally[1]);
+  const pp=probPlus(R,AX[S.ax]);$('status').textContent=(statusTxt?statusTxt+' ':'')+'Şimdi '+S.ax+' ekseninde ölçülürse '+AXN[S.ax][0]+' gelme olasılığı '+tr(pp,3)+'.';}
+ else{const m=avgM(),T1=Tv('T1'),T2=Math.min(Tv('T2'),2*T1);setR(1,'Zaman',tr(t,2)+' ms');setR(2,'Şimdi',segName());setR(3,'Boyuna Mz',tr(m[2],3));setR(4,'Enine |Mxy| (sinyal)',tr(Math.hypot(m[0],m[1]),3));
+  const f0=GAMMA.proton*S.B0/1e6;setR(5,'Proton Larmor frekansı',tr(f0,2)+' MHz');setR(6,'Etkin Rabi frekansı',tr(Math.hypot(S.Om,S.De),2)+' kHz');
+  let s='';const k=S.pre;if(k==='rabi')s='Rezonansta sürekli bir radyo dalgası mıknatıslanmayı x ekseni etrafında döndürür: Mz '+tr(1/S.Om,2)+' ms’de bir tam salınım yapar (Rabi salınımı).';
+  else if(k==='detune')s='Dalga rezonanstan Δ kadar kaymış: dönme ekseni yukarı eğilir, spin artık tam ters dönemez. En büyük ters dönme olasılığı Ω²/(Ω² + Δ²) = '+tr(S.Om**2/(S.Om**2+S.De**2),3)+'.';
+  else if(k==='larmor')s='B₀ alanında spin z ekseni etrafında Larmor frekansıyla döner. Proton için '+tr(S.B0,1)+' T’da bu saniyede '+tr(f0,2)+' milyon tur; burada çok yavaşlatıldı.';
+  else if(k==='fid')s='90° darbesi mıknatıslanmayı yatırır. Alan her yerde biraz farklı olduğu için spinler farklı hızlarda döner ve dağılır: sinyal T2* = '+tr(Tv('T2s'),1)+' ms ile söner (serbest indüksiyon sönümü).';
+  else if(k==='echo')s='Spinler 4 ms dağıldıktan sonra 180° darbesi hepsini ters çevirir; hızlılar geride kalır ve yaklaşık 8. ms’de hepsi yeniden toplanır: spin yankısı. Yankının boyu yalnızca gerçek T2 ile azalır.';
+  else if(k==='ir')s='180° darbesi Mz’yi −1’e çevirir; spinler ısıl dengeye T1 ile döner. Mz, T1 ln 2 = '+tr(T1*Math.LN2,1)+' ms’de sıfırdan geçer: MR’da dokuları ayırt etmenin bir yolu.';
+  else if(k==='ramsey')s='İki 90° darbe arasında spin Δ hızıyla döner ve faz biriktirir. Kısa darbeler için son durumda |1⟩ olasılığı yaklaşık cos²(π·Δ·τ) olur (Δ kHz, τ ms): Δ’yı değiştirince bu olasılık saçaklar çizer. Atom saatleri bu ilkeyle çalışır.';
+  else s='Ayarlar değiştirildi; aynı darbe dizisi yeni değerlerle baştan çalışıyor.';
+  if(isFinite(Tv('T2'))&&Tv('T2')>2*T1)s+=' (T2, 2·T1’den uzun olamaz; '+tr(2*T1,0)+' ms alındı.)';$('status').textContent=s;}}
+// ---------- grafikler ----------
+function thin(d,k=700){if(d.length<=k)return d;const o=[],st=d.length/k;for(let i=0;i<k;i++)o.push(d[Math.floor(i*st)]);o.push(d[d.length-1]);return o;}
+function bars(id){const c=$(id),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const n=tally[0]+tally[1],pp=probPlus(R,AX[S.ax]);const l=40,r=W-10,tp=30,b=HH-30;const mx=Math.max(1,n);
+ axes(g,l,r,tp,b,[],ticks(0,mx,4).map(v=>[b-v/mx*(b-tp),sig(v,3)]),'','sayım');
+ const bw=(r-l)/5;[[tally[0],col.cC,AXN[S.ax][0]],[tally[1],col.red,AXN[S.ax][1]]].forEach(([v,cc,lab],i)=>{const x=l+bw*(1+i*2);g.fillStyle=cc;g.globalAlpha=.75;g.fillRect(x,b-v/mx*(b-tp),bw,v/mx*(b-tp));g.globalAlpha=1;g.fillStyle=col.ink;g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';g.fillText(lab+'  '+v,x+bw/2,b+6);});
+ if(batch){const e=[batch.p*n,(1-batch.p)*n];g.strokeStyle=col.ink;g.setLineDash([4,3]);[0,1].forEach(i=>{const x=l+bw*(1+i*2),y=b-e[i]/mx*(b-tp);g.beginPath();g.moveTo(x-6,y);g.lineTo(x+bw+6,y);g.stroke();});g.setLineDash([]);g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='top';g.fillText('kesikli: olasılıktan beklenen',r,4);}}
+function charts(){if(S.mode==='gate'){$('t1').textContent='Ölçüm sonuçları ('+S.ax+' ekseni)';$('t2').textContent='Ölçüm sayısı arttıkça sıklık olasılığa yaklaşır';$('t3').textContent='Ölçüm ekseniyle açıya göre + sonucunun olasılığı';
+  bars('c1');
+  if(batch)lineChart('c2',[{d:batch.conv,c:col.cC,n:AXN[S.ax][0]+' sıklığı'}],'ölçüm sayısı','sıklık',{y0:0,y1:1,x0:0,h:[{y:batch.p,c:col.ink,t:'olasılık '+tr(batch.p,3)}],yf:v=>tr(v,1)});else lineChart('c2',[],'ölçüm sayısı','sıklık',{y0:0,y1:1,x0:0,x1:1000,yf:v=>tr(v,1)});
+  const cur=Math.acos(Math.max(-1,Math.min(1,R[0]*AX[S.ax][0]+R[1]*AX[S.ax][1]+R[2]*AX[S.ax][2])));const d=[];for(let a=0;a<=180;a+=2)d.push([a,Math.cos(a*PI/360)**2]);
+  lineChart('c3',[{d,c:col.acc,n:'cos²(α/2)'},{d:[[deg(cur),Math.cos(cur/2)**2]],c:col.red,dots:1,n:'şimdiki durum'}],'α (derece)','olasılık',{y0:0,y1:1,x0:0,x1:180,yf:v=>tr(v,1)});}
+ else{const h=thin(H);$('t1').textContent='Mıknatıslanma (dönen çerçeve)';$('t2').textContent='Rabi: en büyük ters dönme olasılığı ve frekans kayması';$('t3').textContent='Alıcı bobindeki sinyal |Mxy|';
+  lineChart('c1',[{d:h.map(q=>[q[0],q[1]]),c:col.cC,n:'Mx',w:1.2},{d:h.map(q=>[q[0],q[2]]),c:col.t2,n:'My',w:1.2},{d:h.map(q=>[q[0],q[3]]),c:col.acc,n:'Mz',w:1.8}],'ms','M',{y0:-1,y1:1,x0:0,yf:v=>tr(v,1)});
+  const d=[];for(let x=-3;x<=3.001;x+=0.02)d.push([x,S.Om**2/(S.Om**2+x*x)]);lineChart('c2',[{d,c:col.acc,n:'Ω²/(Ω² + Δ²)'},{d:[[S.De,S.Om**2/(S.Om**2+S.De**2)]],c:col.red,dots:1,n:'şimdiki Δ'}],'Δ/2π (kHz)','olasılık',{y0:0,y1:1,x0:-3,x1:3,yf:v=>tr(v,1),xf:v=>tr(v,0)});
+  lineChart('c3',[{d:h.map(q=>[q[0],q[4]]),c:col.acc}],'ms','|Mxy|',{y0:0,y1:1,x0:0,yf:v=>tr(v,1),v:marks.slice(0,6).map((x,i)=>({x,c:col.t1,t:i===0?'darbe sonu':''}))});}}
+// ---------- arayüz ----------
+function chips(id,items,cur,on){$(id).innerHTML=items.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===cur}">${n}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(b)on(b.dataset.k);};}
+const fmt={Th:v=>v+'°',Om:v=>tr(v,2)+' kHz',De:v=>tr(v,2)+' kHz',T1:v=>v>200?'∞':v+' ms',T2:v=>v>200?'∞':v+' ms',T2s:v=>v>20?'∞ (homojen)':tr(v,1)+' ms',B0:v=>tr(v,1)+' T'};
+const key={Th:'th',Om:'Om',De:'De',T1:'T1',T2:'T2',T2s:'T2s',B0:'B0'};
+function prepare(k){const[th,ph]=PREP[k];queue=[];anim=null;setPsi(fromBloch(th,ph));trail=[R.slice()];seqL=[PREP[k][2]];statusTxt='Başlangıç durumu '+PREP[k][2]+'.';}
+function loadPreset(k){const p=PRE[k];S.pre=k;S.mode=p.m;if(p.m==='gate'){prepare(p.prep);tally=[0,0];batch=null;lastM='–';if(p.ax)S.ax=p.ax;for(const o of p.ops)apply(o);if(k==='sg')statusTxt='Spin z ekseninde |0⟩ (yukarı) seçildi. Şimdi x ekseninde ölç: sonuç yazı tura gibidir. Sonra ekseni z’ye çevirip yeniden ölç: z bilgisi silinmiştir.';}
+ else{for(const q of['Om','De','T1','T2','T2s'])S[q]=p[q];S.sp=p.sp;S.lab=!!p.lab;seq=p.seq;mrReset();}S.run=!red.matches||p.m==='gate';ui();full();}
+function ui(){chips('mode',Object.entries(MODES),S.mode,k=>{if(k!==S.mode)loadPreset(k==='gate'?'sup':'rabi');});
+ chips('pre',Object.entries(PRE).filter(([,p])=>p.m===S.mode).map(([k,p])=>[k,p.n]),S.pre,loadPreset);
+ $('ctlG').hidden=S.mode!=='gate';$('ctlM').hidden=S.mode!=='mr';$('play').hidden=S.mode==='gate';
+ for(const k in key){$('s'+k).value=S[key[k]];$('o'+k).textContent=fmt[k](S[key[k]]);}$('tLab').checked=S.lab;
+ chips('prep',Object.entries(PREP).map(([k,v])=>[k,v[2]]),'',k=>{prepare(k);S.pre='';ui();full();});
+ $('gates').innerHTML=['X','Y','Z','H','S','Sd','T','Rx','Ry','Rz'].map(k=>`<button data-k="${k}" title="${GDESC[k]}">${gateName(k).replace(/\(.*\)/,'')}</button>`).join('');$('gates').onclick=e=>{const b=e.target.closest('button');if(!b)return;apply(b.dataset.k);S.pre='';};
+ chips('axs',[['z','z'],['x','x'],['y','y']],S.ax,k=>{S.ax=k;tally=[0,0];batch=null;ui();full();});
+ $('seqTxt').textContent='Uygulananlar: '+seqL.join(' → ');
+ $('play').textContent=S.run?'Duraklat':'Başlat';$('sSp').value=S.sp;$('oSp').textContent=S.mode==='gate'?tr(speedG(),1)+' ×':tr(rateM(),2)+' ms/sn';
+ $('hint').textContent=S.mode==='gate'?'Kapı düğmeleri durumu döndürür; sarı ok dönme eksenidir. Ölçüm, durumu ölçüm ekseninin iki ucundan birine çöktürür. Küreyi sürükleyerek çevirebilirsin.':'Gri oklar farklı yerlerdeki spinleri, mavi ok ortalama mıknatıslanmayı gösterir. Sarı ok darbenin dönme eksenidir. Bir ayarı değiştirince darbe dizisi baştan başlar.';
+ $('leg').innerHTML=S.mode==='gate'?'<span><i style="background:var(--acc)"></i>durum vektörü</span><span><i style="background:var(--t1)"></i>dönme ekseni</span><span><i class="ln" style="background:var(--cC)"></i>+ sonucu yönü</span><span><i class="ln" style="background:var(--red)"></i>− sonucu yönü</span>':'<span><i style="background:var(--acc)"></i>ortalama mıknatıslanma</span><span><i class="ln" style="background:var(--mute)"></i>tek tek spinler</span><span><i style="background:var(--t1)"></i>darbenin dönme ekseni</span>';}
+const speedG=()=>10**(S.sp*1.2-0.6);const rateM=()=>10**(S.sp*2.4-1.7);
+function full(){dirty=true;paint();readouts();charts();}
+for(const k in key){$('s'+k).oninput=e=>{S[key[k]]=+e.target.value;$('o'+k).textContent=fmt[k](S[key[k]]);if(S.mode==='mr'&&k!=='B0'){S.pre='';mrReset();}if(k==='Th')ui();if(S.mode==='mr')ui();full();};}
+$('tLab').onchange=e=>{S.lab=e.target.checked;full();};
+$('play').onclick=()=>{S.run=!S.run;$('play').textContent=S.run?'Duraklat':'Başlat';};
+$('rst').onclick=()=>{if(S.mode==='gate'){const p=PRE[S.pre];if(p)loadPreset(S.pre);else{prepare('0');tally=[0,0];batch=null;lastM='–';ui();full();}}else{if(!seq.length)seq=PRE.rabi.seq;mrReset();full();}};
+$('sSp').oninput=e=>{S.sp=+e.target.value;ui();};
+$('meas1').onclick=()=>{flush();const n=AX[S.ax],p=probPlus(R,n),plus=Math.random()<p;const v=plus?n:n.map(x=>-x);const th=Math.acos(Math.max(-1,Math.min(1,v[2]))),ph=Math.atan2(v[1],v[0]);setPsi(fromBloch(th,ph));trail=[R.slice()];
+ tally[plus?0:1]++;lastM=AXN[S.ax][plus?0:1]+' (olasılığı '+tr(plus?p:1-p,3)+')';seqL.push('ölçüm '+S.ax+': '+AXN[S.ax][plus?0:1]);flash={r:v,c:plus?col.cC:col.red,a:1};statusTxt='Ölçüm sonucu '+AXN[S.ax][plus?0:1]+'. Durum bu sonuca çöktü; hemen yeniden aynı eksende ölçülürse aynı sonuç gelir.';ui();full();};
+$('meas1000').onclick=()=>{flush();const p=probPlus(R,AX[S.ax]);let k=0;const conv=[];for(let i=1;i<=1000;i++){if(Math.random()<p)k++;if(i<=20||i%5===0)conv.push([i,k/i]);}tally=[k,1000-k];batch={p,conv};lastM='1000 ölçüm: '+k+' kez '+AXN[S.ax][0];statusTxt='Aynı durum 1000 kez yeniden hazırlanıp ölçüldü: '+k+' kez '+AXN[S.ax][0]+', '+(1000-k)+' kez '+AXN[S.ax][1]+'. Tek bir ölçümün sonucu önceden bilinemez, ama sıklık olasılığa yaklaşır.';ui();full();};
+// küreyi sürükle
+let drag=null;$('cv').addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,az:view.az,el:view.el};$('cv').setPointerCapture(e.pointerId);$('cv').style.cursor='grabbing';});
+$('cv').addEventListener('pointermove',e=>{if(!drag)return;view.az=drag.az-(e.clientX-drag.x)*0.008;view.el=Math.max(-1.4,Math.min(1.4,drag.el+(e.clientY-drag.y)*0.008));dirty=true;});
+const endDrag=()=>{drag=null;$('cv').style.cursor='grab';};$('cv').addEventListener('pointerup',endDrag);$('cv').addEventListener('pointercancel',endDrag);
+$('cv').addEventListener('keydown',e=>{const k=e.key;if(k==='ArrowLeft')view.az+=0.1;else if(k==='ArrowRight')view.az-=0.1;else if(k==='ArrowUp')view.el=Math.min(1.4,view.el+0.1);else if(k==='ArrowDown')view.el=Math.max(-1.4,view.el-0.1);else if(k===' '&&S.mode==='mr'){$('play').click();}else return;e.preventDefault();dirty=true;});
+// ---------- dışa aktarma ----------
+function csv(){if(S.mode==='gate'){if(!batch)return'olcum_ekseni,arti,eksi\n'+S.ax+','+tally[0]+','+tally[1];return'olcum_sayisi,arti_sikligi\n'+batch.conv.map(q=>q[0]+','+q[1].toFixed(4)).join('\n');}
+ return'zaman_ms,Mx,My,Mz,Mxy\n'+H.map(q=>[q[0].toFixed(3),...q.slice(1).map(v=>v.toFixed(5))].join(',')).join('\n');}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+const fname=()=>S.mode==='gate'?'spin-olcum':'manyetik-rezonans';
+$('csvBtn').onclick=()=>save(fname()+'.csv',csv(),$('csvBtn'));$('pngBtn').onclick=()=>$('cv').toBlob(b=>b&&save(fname()+'.png',b,$('pngBtn')),'image/png');
+// ---------- doğrulama ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,1)+' sn).';};
+// ---------- döngü ----------
+let vis=true,last=0,lastUI=0;new IntersectionObserver(es=>{for(const e of es)vis=e.isIntersecting;}).observe($('main'));
+function loop(ts){const dt=Math.min(0.1,last?(ts-last)/1000:0);last=ts;
+ if(S.mode==='gate'){while(!anim&&queue.length){const q=queue.shift();const aa=axisAngle(q.U);anim={U:q.U,n:aa.n,th:aa.th,done:0,k:q.k,lab:q.lab,r0:R.slice()};statusTxt=GDESC[q.k]||'';if(vis&&!red.matches)break;setPsi(mvec(anim.U,psi));trail.push(R.slice());seqL.push(anim.lab);anim=null;readouts();charts();$('seqTxt').textContent='Uygulananlar: '+seqL.join(' → ');dirty=true;}
+  if(anim){const sp=PI*1.6*speedG();const step=Math.min(anim.th-anim.done,dt*sp);anim.done+=step;R=rotV(anim.r0,anim.n,anim.done);trail.push(R.slice());if(trail.length>500)trail.shift();
+   if(anim.done>=anim.th-1e-9){setPsi(mvec(anim.U,psi));trail.push(R.slice());seqL.push(anim.lab);anim=null;readouts();charts();$('seqTxt').textContent='Uygulananlar: '+seqL.join(' → ');}dirty=true;}
+  if(flash&&flash.a>0){flash.a-=dt*1.2;dirty=true;}}
+ if(vis&&S.mode==='mr'&&S.run){mrStep(dt*rateM());dirty=true;}
+ if(dirty&&vis){paint();dirty=false;if(ts-lastUI>150){readouts();if(S.mode==='mr')charts();lastUI=ts;}}
+ requestAnimationFrame(loop);}
+function redrawAll(){colors();full();}
+const ro=new ResizeObserver(()=>{paint();charts();});for(const id of['main','f1','f2','f3'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){colors();loadPreset('sup');requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

@@ -69,6 +69,7 @@ category: "App"
 | 34 | Mathematics | [Cellular automata](/en/posts/bilim-lab-34-hucresel-otomatlar/) |
 | 35 | Meteorology | [Weather fronts and hurricanes](/en/posts/bilim-lab-35-hava-cepheleri-kasirgalar/) |
 | 36 | Biology | [Ecosystems and food webs](/en/posts/bilim-lab-36-ekosistem-besin-agi/) |
+| 37 | Physics | [Spin and the Bloch sphere](/en/posts/bilim-lab-37-spin-bloch-kuresi/) |
 
 ### Before Bilim Lab
 

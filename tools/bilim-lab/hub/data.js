@@ -35,6 +35,7 @@ const D={
 ,34:{tarih:'21 Aralık 2026',baslik:'Hücresel otomatlar',ozet:'Hayat Oyunu, Wolfram’ın 256 tek boyutlu kuralı ve Langton karıncası; planör tabancası, metuselahlar, kural tablosu, turmitler. R-pentomino 1103. kuşakta 116 hücreyle durulur, karıncanın otoyolu 9977. adımda başlar.'}
 ,35:{tarih:'21 Aralık 2026',baslik:'Hava cepheleri ve kasırgalar: bir siklon istasyonun üstünden geçerken',ozet:'Sıcak ve soğuk cephenin dikey kesiti, bulut ailesi, donma seviyesi ve oklüzyon; istasyonda basınç, sıcaklık ve rüzgârın saat yönünde dönüşü. Holland profiliyle kasırga, Saffir–Simpson ve deniz sıcaklığının koyduğu sınır; gradyan dengesi 0,0000 m/s hatayla.'}
 ,36:{tarih:'21 Aralık 2026',baslik:'Ekosistem ve besin ağı: kurtlar gidince çalılara ne olur?',ozet:'Lotka–Volterra ve Rosenzweig–MacArthur faz düzlemi, zenginleşme paradoksu (Hopf eşiği formülle 185,7143 / 185,7143), rekabetçi dışlama; yedi türlü besin ağında tür çıkarma, besin zinciri çağlayanı, enerji piramidi ve May kararlılık sınırı.'}
+,37:{tarih:'21 Aralık 2026',baslik:'Spin ve Bloch küresi',ozet:'Bir kübiti kuantum kapılarıyla döndür, ölç ve çöküşü izle; manyetik rezonansta Rabi salınımı, gevşeme, spin yankısı ve Ramsey girişimi.'}
 };
 const PREV=[
 ["Atom ve Molekül Orbital Simülatörü","Kuantum · orbitaller","https://claude.ai/artifact/8PhqyS1AKUjDywBJsjnPmE"],
