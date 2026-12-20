@@ -15,7 +15,7 @@ Derleme: `latexmk -xelatex kitap.tex`. Tek bölüm sınaması: `test-bolum.tex` 
 | b06-potansiyel-kurami | bitti (12 s. test) |
 | b07-kondansator | bitti (14 s. test) |
 | b08-dielektrik | bitti (11 s. test) |
-| b09-akim | yarım (6 s.), sürüyor |
+| b09-akim | bitti (13 s. test) |
 | b10-dc-devre | yazılacak |
 | b11-manyetik-alan | yarım (10 s.), sürüyor |
 | b12-biot-savart | yazılacak |
