@@ -31,4 +31,5 @@ Derleme: `latexmk -xelatex kitap.tex`. Tek bölüm sınaması: `test-bolum.tex` 
 
 Başlangıç: 10 Aralık 2026 (zamanlanmış görev).
 
-20 Aralık 2026: bütün bölümler, ekler ve kaynakça tamam; bütün kitap 340 s. derleniyor. Kronoloji, kim kimdir ve kaynakça `notlar/bNN.md` dosyalarından birleştirildi. Kalan: son denetim ve yayım.
+**20 Aralık 2026: tamamlandı ve yayımlandı (338 s.).** Adres: https://yusuf-physics.github.io/posts/fizik-2-elektrik-ve-manyetizma/
+Kronoloji, kim kimdir ve kaynakça `notlar/bNN.md` dosyalarından birleştirildi; düzeltme gerekirse `bolumler/ek-kronoloji-kim.tex` ve `bolumler/kaynakca.tex` doğrudan düzenlenebilir.
