@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 38 · Jeoloji · Tsunami</title>
+<meta name="claude:search" content="Etkileşimli tsunami simülasyonu: dalma-batma depremi ve deniz tabanının yükselmesi, deprem büyüklüğü Mw ve fay boyutları, sığ su denklemleri, √(gh) dalga hızı, açık denizde jet uçağı hızı, kıyıda yavaşlama ve sığlaşma, Green yasası, kıta sahanlığı, denizin çekilmesi, kıyıya tırmanma ve su baskını, Synolakis tırmanma yasası, okyanus havzasında yayılma, varış zamanı haritası, kırılma ve ada etkisi, okyanus ötesi tsunami, tsunami uyarı sistemleri, 2004 Hint Okyanusu ve 2011 Tōhoku.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a coastal hazard lab: a seismologist's cross-section and an ocean warning centre's map
+   IDEA a tsunami is a shallow-water wave the whole ocean deep; it is fast and low offshore, slow and tall at the coast
+   PICTURE an exaggerated cross-section from trench to town with a zoomed beach below; a basin map with spreading fronts and hourly arrival lines
+   COLOUR Bilim Lab geology rust for header and accents; sea blue, crest red, trough blue, land tan
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: figure two thirds with readouts and controls in a ruled side column; phone: title, figure, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#a8551b,#7a3c12);--acc:light-dark(#a8551b,#e39a63);--red:light-dark(#c1121f,#ff6b6b);
+--cA:light-dark(#c8661a,#f0a85a);--cC:light-dark(#0e7c66,#4fc7a8);--cD:light-dark(#2b5fa8,#7fb3ea);--s0:light-dark(#5a9e2f,#8fcf6a);--s1:light-dark(#2f6b1f,#5fae45);--s2:light-dark(#a08a00,#e0c84a);--s3:light-dark(#c8661a,#f0a85a);--s4:light-dark(#7a4a1e,#c99a6a);--s5:light-dark(#c1121f,#ff6b6b);--s6:light-dark(#4a5260,#aab3c0);
+--t1:light-dark(#9a6b00,#e3bf4f);--t2:light-dark(#b02f86,#f08ad0);
+--sea:light-dark(#2a6fb0,#4b93d6);--land:light-dark(#c9b48a,#6b5b3e);--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:10px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:auto;aspect-ratio:8/5;max-height:640px;min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cv{touch-action:none!important;cursor:grab}
+.gates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.gates button{min-height:40px;padding:0 6px;font-size:15px}
+#seqTxt{font:14px/1.4 Inter,sans-serif;color:var(--mute);margin:0;min-height:1.4em;overflow-wrap:anywhere}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.leg i.ln{width:16px;height:3px;border-radius:0;vertical-align:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--rule)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.row>.sub{margin:10px 0 0;min-width:72px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+#hint{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px;align-content:start}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:24px;letter-spacing:-.01em;white-space:normal;line-height:1.15}
+#status{font:14px/1.5 Inter,sans-serif;color:var(--ink);margin:0;min-height:4.5em;background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 4px 4px 0}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:280px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.data{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols,.data{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,1fr)}.row>.sub{margin:4px 0 0}}
+[hidden]{display:none!important}
+.sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){#main{aspect-ratio:4/3}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 38 · Jeoloji</p>
+<h1>Bilim Lab 38 · Jeoloji · Tsunami</h1>
+<p class="lead">Büyük bir deprem deniz tabanını birkaç metre yükseltir; üstündeki okyanusun bütünü de onunla birlikte kalkar. Açık denizde bu kabarma bir jet uçağı hızında ilerler ama bir gemi onu fark etmez. Kıyıya yaklaşınca yavaşlar, sıkışır ve yükselir. Bu simülasyonda bir tsunamiyi doğduğu fay üstünden kasabanın sokaklarına kadar bir kesitte, sonra da bütün bir okyanus havzası boyunca izleyebilirsin.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="row"><p class="sub">Görünüm</p><div class="chips" id="mode" role="group" aria-label="Görünüm"></div></div>
+  <div class="fig" id="main">
+   <canvas id="cv" tabindex="0" aria-label="Tsunami görünümü"></canvas>
+  </div>
+  <div class="bar">
+   <button class="pri" id="play">Başlat</button>
+   <button id="rst">Baştan</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntüyü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <div class="row"><p class="sub">Hazır</p><div class="chips" id="pre" role="group" aria-label="Hazır senaryolar"></div></div>
+  <p id="hint">–</p>
+  <div class="leg" id="leg"></div>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span id="l1">–</span><strong id="v1">–</strong></div>
+   <div><span id="l2">–</span><strong id="v2">–</strong></div>
+  </div>
+  <p id="status" aria-live="polite">–</p>
+  <div class="read">
+   <div><span id="l3">–</span><strong id="v3">–</strong></div>
+   <div><span id="l4">–</span><strong id="v4">–</strong></div>
+   <div><span id="l5">–</span><strong id="v5">–</strong></div>
+   <div><span id="l6">–</span><strong id="v6">–</strong></div>
+  </div>
+  <div class="ctl">
+   <label>Depremin büyüklüğü Mw<output id="oMw"></output><input type="range" id="sMw" min="7" max="9.3" step="0.1"></label>
+  </div>
+  <div id="ctlK" class="ctl">
+   <label>Okyanusun derinliği<output id="oD0"></output><input type="range" id="sD0" min="1000" max="6000" step="100"></label>
+   <label>Kıta sahanlığının genişliği<output id="oSh"></output><input type="range" id="sSh" min="5" max="150" step="5"></label>
+   <label>Kıyının eğimi<output id="oBe"></output><input type="range" id="sBe" min="20" max="300" step="5"></label>
+  </div>
+  <div id="ctlH" class="ctl" hidden>
+   <label>Kırılmanın ortası (kuzey kenarından uzaklık)<output id="oY0"></output><input type="range" id="sY0" min="300" max="1300" step="20"></label>
+   <div class="tg"><label><input type="checkbox" id="tMax"> En büyük dalga yüksekliği haritası</label></div>
+   <div class="tg"><label><input type="checkbox" id="tIso" checked> Saatlik varış çizgileri</label></div>
+  </div>
+  <div class="ctl">
+   <label>Hız<output id="oSp"></output><input type="range" id="sSp" min="0" max="1" step="0.001"></label>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub" id="t1">–</p><div class="fig" id="f1"><canvas id="c1"></canvas></div></div>
+ <div><p class="sub" id="t2">–</p><div class="fig" id="f2"><canvas id="c2"></canvas></div></div>
+ <div><p class="sub" id="t3">–</p><div class="fig" id="f3"><canvas id="c3"></canvas></div></div>
+</div></section>
+<section class="band" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: bütün bir okyanusun yükselmesi</h2>
+  <h3>Tsunami nasıl doğar?</h3>
+  <p>Okyanus tabanının altında bir levha ötekinin altına dalarken iki levha birbirine kilitlenir. Üstteki levha yüzyıllar boyunca sıkışır ve bükülür; sonunda fay kayar ve levha birkaç dakika içinde eski biçimine döner. Bu sırada hendeğe yakın deniz tabanı birkaç metre yükselir, kıyıya yakın kesimi ise biraz çöker. Taban saniyeler içinde hareket ettiği için üstündeki kilometrelerce kalınlıktaki su aynı biçimi alır: deniz yüzeyinde yüzlerce kilometre uzunluğunda, birkaç metre yüksekliğinde bir kabarma oluşur. Japoncada "liman dalgası" anlamına gelen tsunami budur. Heyelanlar, volkan patlamaları ve göktaşı çarpmaları da tsunami yaratabilir, ama büyük okyanus tsunamilerinin çoğu dalma-batma depremlerinden gelir.</p>
+  <h3>Neden bu kadar hızlı?</h3>
+  <p>Rüzgârın kabarttığı dalgaların boyu birkaç on metredir ve yalnızca yüzeydeki suyu oynatır. Tsunaminin dalga boyu ise 100 km'yi aşar; okyanusun 4 km'lik derinliği bunun yanında çok küçüktür. Böyle "sığ su" dalgalarında suyun tamamı tabandan yüzeye kadar birlikte hareket eder ve dalganın hızı yalnızca derinliğe bağlıdır:</p>
+  <div class="eq">c = √(g h)</div>
+  <p>4000 m derinlikte bu saniyede 198 m, saatte 713 km'dir: bir yolcu uçağına yakın. Açık denizde dalganın yüksekliği bir metre kadardır ve yüz kilometreye yayılmıştır; gemiler fark etmez. Dalga enerjisini çok az kaybeder; bu yüzden 1960 Şili depreminin tsunamisi 22 saat sonra Japonya'da 140 kişiyi öldürdü.</p>
+  <h3>Kıyıda yavaşlama ve yükselme</h3>
+  <p>Kıyıya yaklaşırken derinlik azalır ve dalga yavaşlar. Arkadan gelen su öndekine yetişir; dalga kısalır ve yükselir. Enerji akışı korunduğu için yükseklik derinliğin dördüncü kökü ile ters orantılı artar. George Green 1838'de bulduğu bu kurala göre 4000 m'den 10 m'ye gelen bir dalga 4,5 kat yükselir. Kıyıda dalga çoğu zaman kırılan bir duvar gibi değil, hızla yükselen bir gelgit ya da köpüklü bir su seli gibi karaya girer.</p>
+ </div>
+ <div>
+  <h3>Deniz neden önce çekilir?</h3>
+  <p>Depremde tabanın kıyıya yakın tarafı çökerse kıyıya ilk ulaşan dalganın çukurudur: deniz birkaç dakika boyunca alışılmadık biçimde geri çekilir, limanlar boşalır. 26 Aralık 2004'te Tayland kıyısında olan buydu; çekilen denize bakmaya gidenlerin çoğu ardından gelen dalgada öldü. Doğal bir uyarı işaretidir: deniz çekiliyorsa yüksek bir yere koşmak gerekir. Fayın öbür tarafındaki kıyılara ise önce kabarma ulaşır; 2004'te Sri Lanka ve Hindistan'da deniz önce yükseldi.</p>
+  <h3>Tırmanma ve su baskını</h3>
+  <p>Kıyıda ölçülen iki büyüklük vardır: suyun deniz seviyesinin ne kadar üstüne çıktığı (tırmanma yüksekliği) ve kıyıdan ne kadar içeri girdiği (su baskını mesafesi). Costas Synolakis 1987'de düzgün bir plajda tek bir dalganın tırmanma yüksekliği için bir formül buldu: R/d = 2,831 √(cot β) (H/d)^(5/4). Düz ve geniş kıyı ovalarında su kilometrelerce içeri girer; 2011 Tōhoku tsunamisi Sendai ovasında 5 km içeri ulaştı, dar vadilerde ise 40 m yüksekliğe tırmandı.</p>
+  <h3>Bir okyanusu aşmak ve uyarı</h3>
+  <p>Kırılma yüzlerce kilometre uzunluğunda olduğu için tsunami enerjisinin çoğu faya dik yönde gider. Okyanus ortası sırtları ve deniz dağları dalgayı yavaşlatıp bükerek kimi kıyılarda odaklar. 1946 Aleut depreminin tsunamisi Hawaii'de 159 kişiyi öldürünce ABD 1949'da Pasifik Tsunami Uyarı Merkezi'ni kurdu. Bugün okyanus tabanındaki basınç algılayıcıları (DART şamandıraları) geçen dalgayı santimetre hassasiyetiyle ölçer ve uyarılar dakikalar içinde yayılır. 2004'te Hint Okyanusu'nda böyle bir sistem yoktu; yaklaşık 230 000 kişi öldü.</p>
+ </div>
+</div></section>
+
+<section class="band alt" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Kaynak:</b> Deprem büyüklüğünden sismik moment M₀ = 10^(1,5 Mw + 9,1) N·m bulunur. Fayın uzunluğu ve genişliği dalma-batma depremleri için Strasser ve arkadaşlarının (2010) ölçekleme bağıntılarından, ortalama kayma ise M₀ = μ L W D ile (μ = 40 GPa) hesaplanır. En büyük kaymanın ortalamanın yaklaşık iki katı olduğu varsayılır; tabandaki yükselme yaklaşık en büyük kayma × sin(15°), çökme bunun yaklaşık üçte biri kadardır. Taban hareketi deniz yüzeyine aynen aktarılır.</p>
+   <p><b>Kesit:</b> Doğrusal olmayan sığ su denklemleri sonlu hacim yöntemiyle 200 m'lik 2000 hücrede çözülür (ikinci mertebe MUSCL, HLL akısı, Audusse'nin hidrostatik yeniden kurması, iki aşamalı Runge–Kutta). Bu şema durgun suyu tam olarak durgun tutar, kuru hücreleri ıslatıp kurutabilir ve karada Manning sürtünmesi (n = 0,025) uygular. Kırılan dalga bir sıçrama (bor) olarak kendiliğinden oluşur.</p>
+  </div>
+  <div>
+   <p><b>Harita:</b> 2400 × 1600 km'lik kurgusal havzada doğrusal sığ su denklemleri 10 km'lik bir C ızgarasında ileri–geri zaman adımıyla çözülür. Kıyılar yansıtıcı duvardır, havzanın açık kenarlarından dalga dışarı çıkar; sığ sularda hafif bir sürtünme vardır. Varış zamanı, suyun 1 cm'den fazla oynadığı ilk andır.</p>
+   <p><b>Kaynaklar:</b> Green G. (1838) Trans. Camb. Phil. Soc. 6, 457; Ritter A. (1892) Z. Ver. Deut. Ing. 36, 947; Synolakis C. E. (1987) J. Fluid Mech. 185, 523; Audusse E. ve ark. (2004) SIAM J. Sci. Comput. 25, 2050; Strasser F. O. ve ark. (2010) Seismol. Res. Lett. 81, 941; Okal E. A., Synolakis C. E. (2004) Geophys. J. Int. 158, 899; Satake K. (2014) Prog. Earth Planet. Sci. 1, 15; Mori N. ve ark. (2011) Geophys. Res. Lett. 38, L00G14.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Tablodaki sonuçlar sayfa hazırlanırken yapılan çalıştırmadan gelir.</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+ <h3>Basitleştirmeler</h3>
+ <ul>
+  <li>Kesit bir boyutludur: fayın kesite dik yönde sonsuz uzun olduğu varsayılır. Gerçekte dalga yanlara da yayılır ve kıyıdaki yükseklik biraz daha az olur. Kıyı biçimi (koylar, vadiler) yoktur; dar koylarda su çok daha yükseğe çıkabilir.</li>
+  <li>Fayın kayması ve tabandaki hareket ölçekleme bağıntılarından gelen kaba tahminlerdir; gerçek depremlerde kayma çok düzensiz dağılır. Taban hareketinin yüzeye yumuşayarak geçmesi ve yatay hareketin katkısı yok sayılır.</li>
+  <li>Sığ su denklemleri dalgaların dağılmasını (kısa dalgaların yavaş gitmesini) içermez; kıyıya yakın oluşan kısa dalgacıklar gösterilmez.</li>
+  <li>Kesitte hücreler 200 m genişliğindedir: 1 m'den küçük tırmanmalar ve 100 m'den kısa su baskınları ayırt edilemez.</li>
+  <li>Harita kurgusal bir havzadır ve doğrusal modeldir: kıyıdaki tırmanmayı değil, kıyıya yakın denizdeki (30–150 m derinlik) yüksekliği verir. Dünya'nın eğriliği ve Coriolis etkisi yoktur.</li>
+ </ul>
+</div></section>
+
+<section class="band" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. "Büyük dalma-batma depremi" hazırını çalıştır. Dalga kıyıya ne zaman ulaşıyor? Deniz önce yükseliyor mu, çekiliyor mu?</summary><p>Mw 9 depremi deniz tabanını en çok 3,5 m yükseltir, kıyıya yakın tarafta 1,3 m çökertir. Kıyıya önce bu çökmenin çukuru ulaşır: yaklaşık 30. dakikada deniz çekilmeye başlar ve kıyı ölçerinde 2,5 m'ye kadar iner. Ana dalga yaklaşık 50. dakikada gelir; su deniz seviyesinin 10,6 m üstüne tırmanır ve kıyıdan 900 m içeri girer. Çekilmeyle ana dalga arasındaki 20 dakika, kaçmak için en değerli zamandır.</p></details>
+  <details><summary>2. Deprem büyüklüğünü 7,5'ten 9'a kadar değiştir. Bir birim büyüklük farkı tsunamiyi ne kadar değiştiriyor?</summary><p>Mw 7,5'te tabanın yükselmesi 0,5 m'dir; kıyıda deniz yaklaşık 0,6 m yükselir ve su karaya çıkmaz. Mw 8'de tırmanma 2,5 m, Mw 8,5'te 5,3 m, Mw 9'da 10,6 m olur. Büyüklük 1 arttığında sismik moment 32 kat, kayma yaklaşık 3,7 kat, tırmanma yaklaşık 4,3 kat artar. Fay uzunluğu da 80 km'den 600 km'ye çıkar; bu yüzden en büyük tsunamileri Mw 9 dolayındaki depremler yaratır.</p></details>
+  <details><summary>3. "Geniş sahanlık" ile "Dik ve dar kıyı" hazırlarını karşılaştır. Hangisinde dalga daha erken ve daha yüksek geliyor?</summary><p>Sahanlık 10 km olunca derin su kıyıya kadar uzanır: deniz 10,5. dakikada çekilmeye başlar, en büyük dalga 23. dakikada gelir ve 10,6 m'ye tırmanır. 150 km'lik sahanlıkta dalga sığ suda yavaş ilerler: ilk çekilme 41. dakikada, en büyük tırmanma (6,5 m) ancak 102. dakikada olur. Sığ sahanlıkta dalga sürtünmeyle ve yansımayla enerji kaybeder, ama sahanlık üzerinde gidip gelen dalgalar saatlerce sürer ve en büyüğü ilk dalga olmaz.</p></details>
+  <details><summary>4. Kıyının eğimini 1:30'dan 1:300'e değiştir. Tırmanma yüksekliği ile su baskını mesafesi nasıl değişiyor?</summary><p>Dik kıyıda (1:30) su 10,5 m yükseğe çıkar ama yalnızca 300 m içeri girer. Çok düz kıyıda (1:300) tırmanma 6,9 m'ye düşer, su ise 1,9 km içeri girer. Düz kıyı ovaları bu yüzden en geniş alanların sular altında kaldığı yerlerdir: 2011'de Sendai ovasında olduğu gibi. Okyanusun derinliğini değiştirmek ise açık denizdeki hızı değiştirir: 1000 m'de saatte 356 km, 6000 m'de 873 km.</p></details>
+  <details><summary>5. "Okyanus haritası"nda Mw 9 tsunamisini izle. Karşı kıyıya ne zaman varıyor? Ada ile açık deniz şamandırasındaki dalga neden farklı?</summary><p>Dalga 2 saat 37 dakikada 1800 km ötedeki karşı kıyıya ulaşır ve oradaki sığ sularda 43 cm’ye kadar yükselir. Şamandıra 4900 m derinlikte 1,4 m ölçer; ada çevresindeki 120 m derinlikte ise 1,8 m: sığ suda dalga Green yasasına göre büyür, ada çevresinde dalga cepheleri bükülüp bir araya gelir. Mw 8 depreminde karşı kıyıda dalga ancak 1 cm'dir; okyanus aşan tsunamiler yalnızca en büyük depremlerden gelir. Kırılmayı kuzeye kaydırınca güney limanında dalga 0,9 m'den 0,25 m'ye düşer: enerji faya dik yönde gider.</p></details>
+ </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/AUnKGe1GuutUEqp8QQmNgd"><b>Bilim Lab 11 · Depremler ve sismik dalgalar</b><small>Tsunamiyi doğuran depremin dalgaları yerkabuğunda çok daha hızlı yayılır.</small></a>
+  <a href="https://claude.ai/artifact/UVVBZ1T3dFCvNCjmLvUSfs"><b>Bilim Lab 02 · Levha tektoniği ve kıtaların kayması</b><small>Dalma-batma kuşakları ve okyanus hendekleri nerede, neden?</small></a>
+  <a href="https://claude.ai/artifact/17ZLF8AHSdi9Gs7hX2Emcb"><b>Bilim Lab 26 · Okyanus akıntıları ve gelgitler</b><small>Gelgit de bir sığ su dalgasıdır: aynı √(gh) hızıyla okyanusları dolaşır.</small></a>
+  <span class="soon"><b>Kıyıların şekillenmesi</b><small>Bilim Lab 94 · dalgalar, kum okları ve tombololar, yakında</small></span>
+  <span class="soon"><b>Heyelanlar</b><small>Bilim Lab 97 · yamaç ne zaman kayar? yakında</small></span>
+  <span class="soon"><b>Dalgalar ve akustik</b><small>Bilim Lab 71 · dalga denklemi ve girişim, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 38 / Jeoloji. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const STATIC=__STATIC__;
+const tr=(v,d)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const sig=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const tn=v=>Math.round(v).toLocaleString('tr-TR');
+const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+let col={},rgb={},dl=null;
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','panel','cA','cC','cD','red','t1','t2','field','s0','s1','s2','s3','s4','s5','s6','sea','land'])col[k]=rs('--'+k);el.remove();
+ for(const k in col){const m=col[k].match(/[\d.]+/g);rgb[k]=m?m.slice(0,3).map(Number):[0,0,0];}}
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return{g,W:r.width,H:r.height};}
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9*s;v+=s)o.push(Math.abs(v)<1e-12*s?0:v);return o;}
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}
+ g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='bottom';g.fillText(yl,l+4,t-2);}
+function lineChart(id,series,xl,yl,o={}){const c=$(id),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const l=48,r=W-10,t=34,b=HH-26;
+ let x0=Infinity,x1=-Infinity,y0=o.y0??Infinity,y1=-Infinity;for(const s of series)for(const[x,y]of s.d){if(!isFinite(y))continue;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
+ if(o.y1!=null)y1=Math.max(y1,o.y1);if(o.x0!=null)x0=o.x0;if(o.x1!=null)x1=Math.max(x1,o.x1);if(!isFinite(x0)){x0=0;x1=1;}if(x1<=x0)x1=x0+1;if(!isFinite(y0)){y0=0;y1=1;}if(y1<=y0)y1=y0+1;y1+=(y1-y0)*0.06;
+ const X=x=>l+(x-x0)/(x1-x0)*(r-l),Y=y=>b-(y-y0)/(y1-y0)*(b-t);
+ axes(g,l,r,t,b,ticks(x0,x1,5).map(v=>[X(v),o.xf?o.xf(v):sig(v,3)]),ticks(y0,y1,4).map(v=>[Y(v),o.yf?o.yf(v):sig(v,3)]),xl,yl);
+ for(const h of o.h||[]){g.strokeStyle=h.c;g.setLineDash([4,4]);g.lineWidth=1.2;g.beginPath();g.moveTo(l,Y(h.y));g.lineTo(r,Y(h.y));g.stroke();g.setLineDash([]);g.fillStyle=h.c;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText(h.t,r,Y(h.y)-2);}
+ for(const v of o.v||[]){if(v.x<x0||v.x>x1)continue;g.strokeStyle=v.c;g.setLineDash([4,4]);g.beginPath();g.moveTo(X(v.x),t);g.lineTo(X(v.x),b);g.stroke();g.setLineDash([]);g.fillStyle=v.c;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(v.t,X(v.x)+4,t+2);}
+ for(const s of series){g.strokeStyle=s.c;g.fillStyle=s.c;g.lineWidth=s.w||1.6;if(s.dots){for(const[x,y]of s.d){g.beginPath();g.arc(X(x),Y(y),3,0,7);g.fill();}continue;}g.beginPath();let f=true;for(const[x,y]of s.d){if(!isFinite(y)){f=true;continue;}f?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));f=false;}g.stroke();}
+ if(o.bars){const bm=Math.max(o.bars.min||1,...o.bars.d.map(q=>q[1]));const bw=Math.max(1,(r-l)/Math.max(60,o.bars.d.length));g.fillStyle=o.bars.c;g.globalAlpha=.55;for(const[x,v]of o.bars.d){if(v<=0||x<x0||x>x1)continue;const hh=v/bm*(b-t)*0.35;g.fillRect(X(x)-bw/2,b-hh,bw,hh);}g.globalAlpha=1;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText(o.bars.lab+' (en çok '+sig(bm,2)+')',r,b-(b-t)*0.35-2);}
+ let lx=l;g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';for(const s of series){if(!s.n)continue;g.fillStyle=s.c;g.fillText(s.n,lx,2);lx+=g.measureText(s.n).width+14;}}
+// ---------- sabitler ----------
+const MODES={kesit:'Kıyıya kesit',harita:'Okyanus haritası'};
+const PRE={
+ mega:{n:'Büyük dalma-batma depremi',m:'kesit',Mw:9,d0:4000,sh:60,be:100,sp:0.55},
+ orta:{n:'Mw 8 depremi',m:'kesit',Mw:8,d0:4000,sh:60,be:100,sp:0.55},
+ genis:{n:'Geniş sahanlık',m:'kesit',Mw:9,d0:4000,sh:150,be:100,sp:0.6},
+ dik:{n:'Dik ve dar kıyı',m:'kesit',Mw:9,d0:4000,sh:10,be:30,sp:0.5},
+ kucuk:{n:'Mw 7,5 depremi',m:'kesit',Mw:7.5,d0:4000,sh:60,be:100,sp:0.6},
+ hmega:{n:'Okyanusu aşan tsunami',m:'harita',Mw:9,y0:800,sp:0.55},
+ hkisa:{n:'Kısa kırılma (Mw 8)',m:'harita',Mw:8,y0:800,sp:0.55},
+ hkuzey:{n:'Kuzeyde kırılma',m:'harita',Mw:9,y0:400,sp:0.55},
+ hdev:{n:'Mw 9,2',m:'harita',Mw:9.2,y0:700,sp:0.55}
+};
+let S={mode:'kesit',pre:'mega',run:true,sp:0.55,Mw:9,d0:4000,sh:60,be:100,y0:800,maxMap:false,iso:true};
+let dirty=true;
+// ---------- kesit durumu ----------
+const KN=2000,KL=400,XC=380,XT=150;
+let kGm=0,K=null,ko=null,kf=null,kB=null,kH=[],kEmax=null,kRun=0,kInund=0,kArr=null,kFirst=0,kG=0,kD=0,kE0=null,kRunT=0;
+function kReset(){ko={N:KN,L:KL,d0:S.d0,shelf:S.sh,beach:S.be,xc:XC,xt:XT};kf=faultFromMw(S.Mw);const P=profile(ko);kB=P.B;K=sw1(P.B,P.dx);K.man=0.025;kE0=source1(ko,kf);
+ for(let i=0;i<KN;i++)K.h[i]=Math.max(0,-kB[i]+(kB[i]<0?kE0[i]:0));
+ kG=0;while(kG<KN-1&&kB[kG+1]<-5)kG++;kD=Math.floor(50/KL*KN);
+ kEmax=new Float64Array(KN);kH=[];kRun=0;kGm=0;kInund=0;kArr=null;kFirst=0;kRunT=0;kRec();}
+const kEta=i=>K.h[i]>EPS?K.h[i]+kB[i]:NaN;
+function kRec(){const g=kEta(kG),d=kEta(kD);kH.push([K.t,g,d]);if(kH.length>3000)kH.shift();}
+function kAdvance(T){const tEnd=K.t+T;let n=0;while(K.t<tEnd-1e-9&&n++<4000){const dt=Math.min(0.45*cfl1(K),tEnd-K.t);const t0=K.t;step1(K,dt);
+  for(let i=0;i<KN;i++){if(K.h[i]>EPS){const e=K.h[i]+kB[i];const a=kB[i]<0?Math.abs(e):e;if(a>kEmax[i])kEmax[i]=a;}}
+  for(let i=KN-1;i>=0;i--)if(K.h[i]>0.01){if(kB[i]>0){const z=kB[i]+K.h[i];if(z>kRun){kRun=z;kRunT=K.t;}const di=((i+0.5)*KL/KN-XC)*1000;if(di>kInund)kInund=di;}break;}
+  const g=kEta(kG);if(g>kGm)kGm=g;if(!kArr&&isFinite(g)&&Math.abs(g)>0.1){kArr={t:K.t,s:Math.sign(g)};}
+  if(Math.floor(K.t/10)!==Math.floor(t0/10))kRec();}}
+// ---------- harita durumu ----------
+let M=null,Hs=null,hf=null,hst=[],hH=[],hImg=null,hCan=null;
+function hReset(){if(!M){M=mapGrid();hst=stationCells(M);hCan=document.createElement('canvas');hCan.width=M.nx;hCan.height=M.ny;hImg=hCan.getContext('2d').createImageData(M.nx,M.ny);}
+ hf=faultFromMw(S.Mw);Hs=sw2(M.nx,M.ny,M.dk*1000,M.d);Hs.fr=0.02;Hs.e.set(mapSource(M,hf,S.y0));hH=[];hAcc=0;hRec();}
+function hRec(){hH.push([Hs.t,...hst.map(s=>Hs.e[s.p])]);if(hH.length>4000)hH.shift();}
+// sabit adım: ileri–geri şeması değişken adımla kararsızlaşabilir
+let hAcc=0;function hAdvance(T){hAcc+=T;while(hAcc>=Hs.dtmax){hAcc-=Hs.dtmax;const t0=Hs.t;step2(Hs,Hs.dtmax);if(Math.floor(Hs.t/60)!==Math.floor(t0/60))hRec();}}
+// ---------- biçim ----------
+const mins=t=>{const m=Math.floor(t/60);return m<60?m+' dk':Math.floor(m/60)+' sa '+String(m%60).padStart(2,'0')+' dk';};
+const ex=x=>sig(x,2).replace(/e\+?(\d+)/,'');
+function mo(M0){const e=Math.floor(Math.log10(M0)),m=M0/10**e;return tr(m,1)+' × 10'+String(e).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('')+' N·m';}
+// ---------- kesit çizimi ----------
+function paintK(g,W,HH){g.fillStyle=col.bg;g.fillRect(0,0,W,HH);
+ const top=8,h1=Math.round(HH*0.56),l=10,r=W-10;
+ // üst panel: tüm profil
+ const y0=top+h1*0.30,yb=top+h1-6,dmax=Math.max(S.d0,1000);const X=x=>l+x/KL*(r-l),Yd=z=>y0-z/dmax*(yb-y0)*0.72;
+ const ampS=Math.max(1,kf.up)*1.0,exg=(h1*0.20)/ampS;const Ys=e=>Math.max(top+16,y0-e*exg);
+ // su
+ g.fillStyle=`rgba(${rgb.sea.join(',')},0.16)`;g.beginPath();g.moveTo(X(0),Yd(kB[0]));
+ for(let i=0;i<KN;i++){const x=(i+0.5)*KL/KN;g.lineTo(X(x),Yd(kB[i]));}
+ for(let i=KN-1;i>=0;i--){const x=(i+0.5)*KL/KN,e=kEta(i);g.lineTo(X(x),isFinite(e)?Math.min(Ys(e),Yd(kB[i])):Yd(kB[i]));}g.closePath();g.fill();
+ // taban
+ g.fillStyle=col.land;g.beginPath();g.moveTo(X(0),yb+6);for(let i=0;i<KN;i++){const x=(i+0.5)*KL/KN;g.lineTo(X(x),Math.max(top,Yd(kB[i])));}g.lineTo(X(KL),yb+6);g.closePath();g.fill();
+ // fay
+ const xt=XT,zt=-S.d0,fx2=Math.min(KL,xt+kf.Wh);
+ g.strokeStyle=col.red;g.lineWidth=2;g.setLineDash([5,4]);g.beginPath();g.moveTo(X(xt),Yd(zt));g.lineTo(X(fx2),yb+4);g.stroke();g.setLineDash([]);
+ // deniz yüzeyi
+ g.strokeStyle=col.sea;g.lineWidth=1.8;g.beginPath();let on=false;for(let i=0;i<KN;i++){const x=(i+0.5)*KL/KN,e=kEta(i);if(!isFinite(e)||kB[i]>0){on=false;continue;}const yy=Ys(e);on?g.lineTo(X(x),yy):g.moveTo(X(x),yy);on=true;}g.stroke();
+ g.strokeStyle=col.mute;g.setLineDash([2,4]);g.lineWidth=1;g.beginPath();g.moveTo(l,y0);g.lineTo(r,y0);g.stroke();g.setLineDash([]);
+ // işaretler
+ g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='top';
+ const nar=W<600;g.fillText(nar?'Dalga yüksekliği büyütüldü':'Dalga yüksekliği '+Math.round(exg*1)+' piksel/m ölçekle büyütüldü; derinlik gerçek ölçekte değil',l+4,top+2);
+ g.textAlign='left';g.fillStyle=col.red;g.fillText('fay',X(xt+kf.Wh*0.25)+6,Yd(zt)+(yb+4-Yd(zt))*0.25);g.fillStyle=col.ink;g.textBaseline='bottom';g.fillText('hendek',X(xt),Yd(zt)-3);g.textBaseline='top';
+ g.textBaseline='bottom';g.textAlign='left';g.fillText(tr(S.d0/1000,1)+' km derinlik',X(4),Yd(-S.d0)-3);g.textAlign='center';g.fillStyle=col.mute;g.textBaseline='top';if(!nar)g.fillText('yerkabuğu',X(40),Yd(-S.d0)+6);
+ for(const[i,lb]of[[kD,'şamandıra'],[kG,'kıyı ölçeri']]){const x=(i+0.5)*KL/KN;g.fillStyle=col.cA;g.beginPath();g.arc(X(x),y0,3.5,0,7);g.fill();g.textBaseline='top';g.textAlign=i===kG?'right':'center';g.fillText(lb,X(x)+(i===kG?-6:0),y0+ampS*exg*0.6+6);}
+ // km ekseni
+ g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';for(let k=0;k<=KL;k+=nar?200:100){g.fillText(k+' km',Math.min(r-20,Math.max(l+16,X(k))),yb-12);}
+ // alt panel: kıyı yakını gerçek ölçek
+ const t2=top+h1+12,b2=HH-8;g.strokeStyle=col.rule;g.beginPath();g.moveTo(l,t2-6);g.lineTo(r,t2-6);g.stroke();
+ const xa=XC-5,xb=XC+Math.max(1.2,22*S.be/1000),za=-14,zb=Math.max(16,Math.min(40,kRun*1.4+4));
+ const X2=x=>l+(x-xa)/(xb-xa)*(r-l),Y2=z=>b2-(z-za)/(zb-za)*(b2-t2);
+ const i0=Math.max(0,Math.floor(xa/KL*KN)),i1=Math.min(KN-1,Math.ceil(xb/KL*KN));
+ g.fillStyle=`rgba(${rgb.sea.join(',')},0.45)`;
+ {g.beginPath();let st=false;for(let i=i0;i<=i1;i++){const x=(i+0.5)*KL/KN;if(K.h[i]<=0.01){if(st){g.lineTo(X2(x),Y2(kB[i]));break;}continue;}const e=kB[i]+K.h[i];st?g.lineTo(X2(x),Y2(e)):(g.moveTo(X2(x),b2),g.lineTo(X2(x),Y2(e)));st=true;}g.lineTo(X2(xb),b2);g.closePath();g.fill();}
+ g.fillStyle=col.land;g.beginPath();g.moveTo(X2(xa),b2);for(let i=i0;i<=i1;i++){const x=(i+0.5)*KL/KN;g.lineTo(X2(x),Y2(kB[i]));}g.lineTo(X2(xb),b2);g.closePath();g.fill();
+ // en yüksek su izi
+ if(kRun>0.05){const xr=XC+kInund/1000;g.strokeStyle=col.red;g.setLineDash([4,3]);g.beginPath();g.moveTo(X2(XC-0.3),Y2(kRun));g.lineTo(X2(xr),Y2(kRun));g.stroke();g.setLineDash([]);g.fillStyle=col.red;g.textAlign='left';g.textBaseline='bottom';g.fillText('en yüksek: '+tr(kRun,1)+' m',X2(Math.max(XC-0.3,xa)),Y2(kRun)-2);}
+ // evler
+ for(const z of[3,6,10,15,22]){const x=XC+z*S.be/1000;if(x>xb-0.05)continue;const px=X2(x),py=Y2(z);const wet=K.h[Math.floor(x/KL*KN)]>0.05;g.fillStyle=wet?col.red:col.ink;g.globalAlpha=0.75;g.fillRect(px-5,py-9,10,9);g.beginPath();g.moveTo(px-7,py-9);g.lineTo(px,py-15);g.lineTo(px+7,py-9);g.fill();g.globalAlpha=1;}
+ g.strokeStyle=col.mute;g.setLineDash([2,4]);g.beginPath();g.moveTo(l,Y2(0));g.lineTo(r,Y2(0));g.stroke();g.setLineDash([]);
+ g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(nar?'Kıyı yakını, gerçek ölçek':'Kıyı yakını, gerçek ölçek: kıyıdan 5 km açık deniz ile '+tr((xb-XC),1)+' km iç kesim; yatay çizgi normal deniz seviyesi',l+4,t2-2);
+ g.textAlign='right';g.textBaseline='bottom';g.fillText('t = '+mins(K.t),r-4,b2-4);}
+// ---------- harita çizimi ----------
+const hsea=[[214,232,245],[150,190,225],[62,110,170],[24,52,104]];
+function lerpC(st,t){t=Math.max(0,Math.min(0.9999,t))*(st.length-1);const k=Math.floor(t),u=t-k;return mix(st[k],st[k+1],u);}
+function paintH(g,W,HH){g.fillStyle=col.bg;g.fillRect(0,0,W,HH);const{nx,ny,d,z}=M,img=hImg.data;
+ const dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
+ const sc=Math.max(0.2,Math.min(2,hf.up*0.25));let emx=0;if(S.maxMap)for(let p=0;p<nx*ny;p++)if(d[p]>0&&Hs.emax[p]>emx)emx=Hs.emax[p];
+ for(let p=0;p<nx*ny;p++){let c;if(d[p]<=0){const h=Math.min(1,-z[p]/400);c=dark?mix([92,80,58],[140,125,95],h):mix([214,200,160],[170,150,110],h);}
+  else{c=lerpC(dark?[[40,70,110],[25,50,85],[15,32,60],[8,18,38]]:hsea,Math.log10(Math.max(30,d[p])/30)/Math.log10(7000/30));
+   if(S.maxMap){const a=Math.min(1,Math.log10(1+Hs.emax[p]*100)/Math.log10(1+emx*100));c=a<0.5?mix(c,[245,200,60],a*1.6):mix([245,200,60],[200,30,30],(a-0.5)*2);}
+   else{const e=Hs.e[p]/sc;const a=Math.min(1,Math.abs(e));c=mix(c,e>0?[215,40,40]:[30,110,235],Math.pow(a,0.6));}}
+  img[p*4]=c[0];img[p*4+1]=c[1];img[p*4+2]=c[2];img[p*4+3]=255;}
+ hCan.getContext('2d').putImageData(hImg,0,0);
+ const s=Math.min(W/nx,HH/ny),ox=(W-nx*s)/2,oy=(HH-ny*s)/2;g.imageSmoothingEnabled=true;g.drawImage(hCan,ox,oy,nx*s,ny*s);
+ const PX=X=>ox+X/M.dk*s,PY=Y=>oy+Y/M.dk*s;
+ // hendek ve kırılma
+ g.strokeStyle=col.ink;g.globalAlpha=0.5;g.lineWidth=1.2;g.setLineDash([6,4]);g.beginPath();for(let Y=0;Y<=1600;Y+=20){const X=trenchX(Y);Y?g.lineTo(PX(X),PY(Y)):g.moveTo(PX(X),PY(Y));}g.stroke();g.setLineDash([]);g.globalAlpha=1;
+ const ya=Math.max(0,S.y0-hf.L/2),yb2=Math.min(1600,S.y0+hf.L/2);g.strokeStyle=col.red;g.lineWidth=3;g.beginPath();for(let Y=ya;Y<=yb2;Y+=10){const X=trenchX(Y)-0.3*hf.Wh;Y===ya?g.moveTo(PX(X),PY(Y)):g.lineTo(PX(X),PY(Y));}g.stroke();
+ // saatlik varış çizgileri
+ if(S.iso){g.strokeStyle=dark?'rgba(255,255,255,.8)':'rgba(20,20,20,.75)';g.lineWidth=1.2;g.beginPath();const A=Hs.arr;
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const p=j*nx+i;if(A[p]<0)continue;const hp=Math.floor(A[p]/3600);
+   if(i+1<nx&&A[p+1]>=0&&Math.floor(A[p+1]/3600)!==hp){g.moveTo(ox+(i+1)*s,oy+j*s);g.lineTo(ox+(i+1)*s,oy+(j+1)*s);}
+   if(j+1<ny&&A[p+nx]>=0&&Math.floor(A[p+nx]/3600)!==hp){g.moveTo(ox+i*s,oy+(j+1)*s);g.lineTo(ox+(i+1)*s,oy+(j+1)*s);}}g.stroke();}
+ // istasyonlar
+ g.font='600 11px Inter,sans-serif';hst.forEach((st,k)=>{const x=PX(st.X),y=PY(st.Y);g.fillStyle=col.bg;g.strokeStyle=col.ink;g.lineWidth=1.5;g.beginPath();g.arc(x,y,4.5,0,7);g.fill();g.stroke();
+  g.fillStyle=dark?'#fff':'#111';g.textAlign=st.side==='B'?'right':'left';g.textBaseline='middle';g.fillText(st.n,x+(st.side==='B'?-8:8),y);});
+ g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillStyle=dark?'#ddd':'#222';g.fillText('t = '+mins(Hs.t)+(S.maxMap?' · en büyük dalga yüksekliği':' · kırmızı: kabarma, mavi: çekilme (±'+tr(sc*100,0)+' cm)'),ox+6,oy+4);
+ g.textAlign='right';g.textBaseline='bottom';g.fillText('2400 × 1600 km kurgusal havza · kuzey yukarıda',ox+nx*s-6,oy+ny*s-4);}
+function paint(){const{g,W,H:HH}=fitc($('cv'));if(S.mode==='kesit')paintK(g,W,HH);else paintH(g,W,HH);}
+// ---------- okumalar ----------
+function setR(i,l,v){if(l!=null)$('l'+i).textContent=l;$('v'+i).textContent=v;}
+function readouts(){if(S.mode==='kesit'){const c=Math.sqrt(G*S.d0);setR(1,'Depremden sonra',mins(K.t));setR(2,'Kıyıda en yüksek su',kRun>0.05?tr(kRun,1)+' m':kGm>0.1?'karaya çıkmadı':'henüz yok');
+  setR(3,'Açık denizde hız',tn(c*3.6)+' km/sa');setR(4,'Kıyıya varış',kArr?mins(kArr.t)+(kArr.s<0?' · önce çekilme':' · önce kabarma'):'–');
+  setR(5,'Su baskını (kıyıdan içeri)',kInund>0?(kInund<1000?tn(kInund)+' m':tr(kInund/1000,2)+' km'):'–');setR(6,'Fay: kayma · tabanın yükselmesi',tr(kf.D,1)+' m · '+tr(kf.up,1)+' m');
+  let s;const g=kEta(kG);
+  if(!kArr)s='Deprem fayın üstündeki okyanusu '+tr(kf.up,1)+' m kaldırdı, kıyıya yakın tarafta '+tr(kf.dn,1)+' m indirdi. Kabarma iki yöne ayrılıp yayılıyor; '+tr(S.d0,0)+' m derinlikte saatte '+tn(c*3.6)+' km hızla ilerliyor.';
+  else if(kArr.s<0&&K.t-kArr.t<400&&g<0)s='Deniz çekiliyor! Kıyıya önce dalganın çukuru ulaştı. Bu, ana dalganın birkaç dakika içinde geleceğinin işaretidir: çekilen denize doğru değil, yükseğe kaçmak gerekir.';
+  else if(kRun>0.05&&K.t-kRunT<300)s='Dalga kara üstünde ilerliyor: deniz seviyesinin '+tr(kRun,1)+' m yukarısına, kıyıdan '+(kInund<1000?tn(kInund)+' m':tr(kInund/1000,2)+' km')+' içeriye kadar ulaştı. Sığ suda yavaşladığı için arkadan gelen su öndekine yetişip yükseldi.';
+  else s='Dalgalar kıyıya çarpıp geri yansıyor ve sahanlık üzerinde gidip geliyor. Tsunami tek bir dalga değil, saatlerce süren bir dalga dizisidir; ilk dalga en büyüğü olmayabilir.';
+  $('status').textContent=s;}
+ else{setR(1,'Depremden sonra',mins(Hs.t));setR(2,'Kırılma: uzunluk · genişlik',tn(hf.L)+' km · '+tn(hf.W)+' km');setR(3,'Sismik moment',mo(hf.M0));
+  const ar=hst.map(s=>Hs.arr[s.p]);const lab=[hst[0].n,'Ada','Karşı kıyı'];[0,3,4].forEach((k,q)=>setR(4+q,lab[q]+': varış · en büyük',ar[k]>=0?mins(ar[k])+' · '+tr(Hs.emax[hst[k].p],2)+' m':'–'));
+  let s;const tB=Hs.arr[hst[4].p];
+  if(Hs.t<1800)s='Kırılma '+tn(hf.L)+' km boyunca hendeğe paralel uzanıyor. Kabarma uzun bir sırt gibi iki yana, kıyıya ve açık okyanusa doğru yayılıyor; enerjinin çoğu kırılmaya dik yönde gider.';
+  else if(tB<0)s='Dalga 4000–5000 m derinlikte saatte yaklaşık 750–800 km hızla açık okyanusu geçiyor. Okyanus ortası sırtı ve deniz dağları üzerinde yavaşlayıp kırılıyor; ada çevresinde dalga cepheleri eğiliyor.';
+  else s='Dalga '+mins(tB)+' sonra okyanusun karşı kıyısına ulaştı. Depremi hissetmemiş bir kıyıyı uyarmak için bu süre yeter: Pasifik Tsunami Uyarı Merkezi tam bu amaçla 1949’da kuruldu.';
+  $('status').textContent=s;}}
+// ---------- grafikler ----------
+function thin(d,k=700){if(d.length<=k)return d;const o=[],st=d.length/k;for(let i=0;i<k;i++)o.push(d[Math.floor(i*st)]);o.push(d[d.length-1]);return o;}
+function charts(){if(S.mode==='kesit'){const h=thin(kH);$('t1').textContent='Deniz seviyesi: kıyı ölçeri ve açık deniz şamandırası';$('t2').textContent='Profil boyunca en büyük dalga ve Green yasası';$('t3').textContent='Dalganın hızı derinliğe bağlı';
+  lineChart('c1',[{d:h.map(q=>[q[0]/60,q[1]]),c:col.acc,n:'kıyı ölçeri (5 m derinlik)',w:1.8},{d:h.map(q=>[q[0]/60,q[2]]),c:col.sea,n:'şamandıra (açık deniz)',w:1.2}],'dakika','m',{x0:0,x1:Math.max(10,K.t/60),h:[{y:0,c:col.rule,t:''}]});
+  // Green: sahanlık eteğindeki genlikten
+  const iR=Math.floor((XC-S.sh)/KL*KN);const AR=kEmax[iR],hR=-kB[iR];const am=[],gr=[];
+  for(let i=Math.floor(XT/KL*KN);i<KN;i+=2){const x=(i+0.5)*KL/KN;if(x>XC+Math.max(1,kInund/1000))break;am.push([x,kEmax[i]]);if(kB[i]<-5&&i>=iR&&AR>0.01)gr.push([x,AR*Math.pow(hR/-kB[i],0.25)]);}
+  lineChart('c2',[{d:am,c:col.acc,n:'en büyük dalga yüksekliği',w:1.8},{d:gr,c:col.mute,n:'Green yasası (sahanlık kenarından): A ∝ h^(−¼)',w:1.2}],'km','m',{y0:0,x0:XT,x1:XC+12,v:[{x:XC,c:col.cA,t:'kıyı'},{x:XC-S.sh,c:col.mute,t:'sahanlık'}]});
+  const cs=[];for(let i=0;i<KN;i+=4){const x=(i+0.5)*KL/KN;if(kB[i]<-1)cs.push([x,Math.sqrt(G*-kB[i])*3.6]);}
+  lineChart('c3',[{d:cs,c:col.sea,n:'√(g·h) (km/sa)',w:1.8}],'km','km/sa',{y0:0,v:[{x:XC-S.sh,c:col.cA,t:'sahanlık'}],h:[{y:900,c:col.mute,t:'yolcu uçağı ~900'},{y:50,c:col.mute,t:'koşan insan ~20, araba ~50'}]});}
+ else{const h=thin(hH);$('t1').textContent='İstasyonlarda deniz seviyesi';$('t2').textContent='Varış zamanı ve uzaklık';$('t3').textContent='A kıyısı boyunca en büyük dalga (kıyıya en yakın hücre)';
+  const cc=[col.acc,col.cA,col.sea,col.cC,col.t2];
+  lineChart('c1',hst.map((s,k)=>({d:h.map(q=>[q[0]/3600,q[k+1]*100]),c:cc[k],n:s.n,w:k===0?1.8:1.2})),'saat','cm',{x0:0,x1:Math.max(1,Hs.t/3600)});
+  const pts=[];hst.forEach((s,k)=>{const a=Hs.arr[s.p];if(a<0)return;const X0=trenchX(Math.max(S.y0-hf.L/2,Math.min(S.y0+hf.L/2,s.Y)))-0.3*hf.Wh,Y0=Math.max(S.y0-hf.L/2,Math.min(S.y0+hf.L/2,s.Y));pts.push([Math.hypot(s.X-X0,s.Y-Y0),a/3600,k]);});
+  const ln=[[0,0],[2000,2000e3/Math.sqrt(G*4500)/3600]];
+  lineChart('c2',[{d:ln,c:col.mute,n:'4500 m derinlikte √(gh)',w:1.2},...pts.map(p=>({d:[[p[0],p[1]]],c:cc[p[2]],dots:1}))],'kırılmaya en kısa uzaklık (km)','saat',{x0:0,y0:0});
+  const tc=[];for(let j=0;j<M.ny;j++){let i=0;while(i<M.nx&&M.d[j*M.nx+i]<=0)i++;tc.push([(j+0.5)*M.dk,Hs.emax[j*M.nx+i]]);}
+  lineChart('c3',[{d:tc,c:col.acc,w:1.8}],'kuzeyden uzaklık (km)','m',{y0:0,x0:0,x1:1600,v:[{x:S.y0-hf.L/2,c:col.red,t:'kırılma'},{x:S.y0+hf.L/2,c:col.red,t:''}]});}}
+// ---------- arayüz ----------
+function chips(id,items,cur,on){$(id).innerHTML=items.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===cur}">${n}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(b)on(b.dataset.k);};}
+const fmt={Mw:v=>tr(v,1),D0:v=>tn(v)+' m',Sh:v=>v+' km',Be:v=>'1:'+v,Y0:v=>v+' km'};
+const key={Mw:'Mw',D0:'d0',Sh:'sh',Be:'be',Y0:'y0'};
+function resetCur(){if(S.mode==='kesit')kReset();else hReset();}
+function loadPreset(k){const p=PRE[k];S.pre=k;S.mode=p.m;for(const q of['Mw','d0','sh','be','y0','sp'])if(p[q]!=null)S[q]=p[q];resetCur();S.run=!red.matches;ui();full();}
+const rate=()=>S.mode==='kesit'?10**(S.sp*2+0.8):10**(S.sp*2+2.1);// sn/sn
+function ui(){chips('mode',Object.entries(MODES),S.mode,k=>{if(k!==S.mode)loadPreset(k==='kesit'?'mega':'hmega');});
+ chips('pre',Object.entries(PRE).filter(([,p])=>p.m===S.mode).map(([k,p])=>[k,p.n]),S.pre,loadPreset);
+ $('ctlK').hidden=S.mode!=='kesit';$('ctlH').hidden=S.mode!=='harita';
+ for(const k in key){$('s'+k).value=S[key[k]];$('o'+k).textContent=fmt[k](S[key[k]]);}$('tMax').checked=S.maxMap;$('tIso').checked=S.iso;
+ $('play').textContent=S.run?'Duraklat':'Başlat';$('sSp').value=S.sp;const r=rate();$('oSp').textContent=r<60?tr(r,0)+' kat':tr(r/60,0)+' dk/sn';
+ $('hint').textContent=S.mode==='kesit'?'Üstte hendekten kıyıya 400 km’lik kesit, altta kıyının çevresi gerçek ölçekte. Deprem büyüklüğünü, okyanus derinliğini, sahanlığı ya da kıyı eğimini değiştirince deprem baştan olur.':'Kurgusal bir okyanus havzası: solda dalma-batma kuşağı ve hendek, ortada ada, deniz dağları ve okyanus ortası sırtı, sağda geniş sahanlıklı karşı kıyı. Kırılmanın yerini kaydırabilirsin.';
+ $('leg').innerHTML=S.mode==='kesit'?'<span><i class="ln" style="background:var(--sea)"></i>deniz yüzeyi (büyütülmüş)</span><span><i style="background:var(--land)"></i>deniz tabanı ve kara</span><span><i class="ln" style="background:var(--red)"></i>fay ve en yüksek su</span>':'<span><i style="background:#d72828"></i>kabarma</span><span><i style="background:#1e6eeb"></i>çekilme</span><span><i class="ln" style="background:var(--ink)"></i>saatlik varış çizgisi</span><span><i class="ln" style="background:var(--red)"></i>kırılan fay</span>';}
+function full(){dirty=true;paint();readouts();charts();}
+for(const k in key){$('s'+k).oninput=e=>{S[key[k]]=+e.target.value;$('o'+k).textContent=fmt[k](S[key[k]]);S.pre='';resetCur();ui();full();};}
+$('tMax').onchange=e=>{S.maxMap=e.target.checked;full();};$('tIso').onchange=e=>{S.iso=e.target.checked;full();};
+$('play').onclick=()=>{S.run=!S.run;$('play').textContent=S.run?'Duraklat':'Başlat';};
+$('rst').onclick=()=>{resetCur();full();};
+$('sSp').oninput=e=>{S.sp=+e.target.value;ui();};
+$('cv').addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();$('play').click();}});
+// ---------- dışa aktarma ----------
+function csv(){if(S.mode==='kesit')return'zaman_s,kiyi_olceri_m,samandira_m\n'+kH.map(q=>[q[0].toFixed(0),...q.slice(1).map(v=>isFinite(v)?v.toFixed(4):'')].join(',')).join('\n');
+ return'zaman_s,'+hst.map(s=>s.n.replace(/ /g,'_').toLowerCase()+'_m').join(',')+'\n'+hH.map(q=>[q[0].toFixed(0),...q.slice(1).map(v=>v.toFixed(4))].join(',')).join('\n');}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+const fname=()=>S.mode==='kesit'?'tsunami-kesit':'tsunami-harita';
+$('csvBtn').onclick=()=>save(fname()+'.csv',csv(),$('csvBtn'));$('pngBtn').onclick=()=>$('cv').toBlob(b=>b&&save(fname()+'.png',b,$('pngBtn')),'image/png');
+// ---------- doğrulama ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,1)+' sn).';};
+// ---------- döngü ----------
+let vis=true,last=0,lastUI=0;new IntersectionObserver(es=>{for(const e of es)vis=e.isIntersecting;}).observe($('main'));
+const TMAX={kesit:2*3600,harita:12*3600};
+function loop(ts){const dt=Math.min(0.1,last?(ts-last)/1000:0);last=ts;
+ if(S.run&&vis){const T=dt*rate();if(S.mode==='kesit'){if(K.t<TMAX.kesit)kAdvance(T);else{S.run=false;$('play').textContent='Başlat';}}else{if(Hs.t<TMAX.harita)hAdvance(T);else{S.run=false;$('play').textContent='Başlat';}}dirty=true;}
+ if(dirty&&vis){paint();dirty=false;if(ts-lastUI>200){readouts();charts();lastUI=ts;}}
+ requestAnimationFrame(loop);}
+function redrawAll(){colors();full();}
+const ro=new ResizeObserver(()=>{paint();charts();});for(const id of['main','f1','f2','f3'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){colors();loadPreset('mega');requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

@@ -70,6 +70,7 @@ category: "Uygulama"
 | 35 | Meteoroloji | [Hava cepheleri ve kasırgalar](/posts/bilim-lab-35-hava-cepheleri-kasirgalar/) |
 | 36 | Biyoloji | [Ekosistem ve besin ağı](/posts/bilim-lab-36-ekosistem-besin-agi/) |
 | 37 | Fizik | [Spin ve Bloch küresi](/posts/bilim-lab-37-spin-bloch-kuresi/) |
+| 38 | Jeoloji | [Tsunami](/posts/bilim-lab-38-tsunami/) |
 
 ### Bilim Lab'den önce
 
