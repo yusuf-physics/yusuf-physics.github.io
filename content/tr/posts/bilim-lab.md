@@ -68,6 +68,7 @@ category: "Uygulama"
 | 33 | Kimya | [Etkileşimli periyodik tablo](/posts/bilim-lab-33-periyodik-tablo/) |
 | 34 | Matematik | [Hücresel otomatlar](/posts/bilim-lab-34-hucresel-otomatlar/) |
 | 35 | Meteoroloji | [Hava cepheleri ve kasırgalar](/posts/bilim-lab-35-hava-cepheleri-kasirgalar/) |
+| 36 | Biyoloji | [Ekosistem ve besin ağı](/posts/bilim-lab-36-ekosistem-besin-agi/) |
 
 ### Bilim Lab'den önce
 

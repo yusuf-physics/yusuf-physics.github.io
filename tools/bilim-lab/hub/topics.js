@@ -34,7 +34,7 @@ const T=[
 [33, "Kimya", "Etkileşimli periyodik tablo", "https://claude.ai/artifact/6MX2nxBEBLAZZfTFwDH13f"],
 [34, "Matematik", "Hücresel otomatlar", "https://claude.ai/artifact/GxBjCCa51jTEkboaDM9Mad"],
 [35, "Meteoroloji", "Hava cepheleri ve kasırgalar", "https://claude.ai/artifact/3iU8mJDpszBfD43tRkiZZK"],
-[36, "Biyoloji", "Ekosistem ve besin ağı", null],
+[36, "Biyoloji", "Ekosistem ve besin ağı", "https://claude.ai/artifact/VJRYsbMRtw87upfANqxBLs"],
 [37, "Fizik", "Spin ve Bloch küresi", null],
 [38, "Jeoloji", "Tsunami", null],
 [39, "Kimya", "Reaksiyon-difüzyon desenleri", null],

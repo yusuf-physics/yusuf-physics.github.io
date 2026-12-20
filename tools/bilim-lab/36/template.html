@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 36 · Biyoloji · Ekosistem ve besin ağı</title>
+<meta name="claude:search" content="Etkileşimli ekoloji simülasyonu: Lotka–Volterra av–avcı denklemleri ve faz düzlemi, Rosenzweig–MacArthur modeli, Holling tip II fonksiyonel yanıt, taşıma kapasitesi, sınır döngüsü, zenginleşme paradoksu ve Hopf eşiği, rekabetçi dışlama (Gause, Tilman R*); yedi türlü besin ağı: otlar, çalılar, çekirge, tavşan, karaca, tilki, kurt; beslenme düzeyleri, enerji piramidi ve Lindeman’ın %10 kuralı, besin zinciri çağlayanı (trofik kaskad), kilit taşı tür, kurtların çıkarılması, May (1972) karmaşıklık ve kararlılık.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a field ecologist's notebook, counts over years and arrows of who eats whom
+   IDEA populations are coupled; feeding links carry energy upward and control downward, and enrichment or removal can upset the balance
+   PICTURE a phase plane where prey and predator chase each other in loops; a food web whose nodes swell and shrink as energy flows
+   COLOUR Bilim Lab biology green for header and accents; plants green, herbivores amber and brown, carnivores red and grey
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: stage two thirds with readouts and controls in a ruled side column; phone: title, stage, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#3d7a1f,#2c5a16);--acc:light-dark(#3d7a1f,#8fcf6a);--red:light-dark(#c1121f,#ff6b6b);
+--cA:light-dark(#c8661a,#f0a85a);--cC:light-dark(#0e7c66,#4fc7a8);--cD:light-dark(#2b5fa8,#7fb3ea);--s0:light-dark(#5a9e2f,#8fcf6a);--s1:light-dark(#2f6b1f,#5fae45);--s2:light-dark(#a08a00,#e0c84a);--s3:light-dark(#c8661a,#f0a85a);--s4:light-dark(#7a4a1e,#c99a6a);--s5:light-dark(#c1121f,#ff6b6b);--s6:light-dark(#4a5260,#aab3c0);
+--t1:light-dark(#9a6b00,#e3bf4f);--t2:light-dark(#b02f86,#f08ad0);
+--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:10px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:auto;aspect-ratio:8/5;max-height:640px;min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cv{touch-action:none!important;cursor:pointer}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.leg i.ln{width:16px;height:3px;border-radius:0;vertical-align:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--rule)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.row>.sub{margin:10px 0 0;min-width:72px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+#hint{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px;align-content:start}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:24px;letter-spacing:-.01em;white-space:normal;line-height:1.15}
+#status{font:14px/1.5 Inter,sans-serif;color:var(--ink);margin:0;min-height:4.5em;background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 4px 4px 0}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:280px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.data{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols,.data{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,1fr)}.row>.sub{margin:4px 0 0}}
+[hidden]{display:none!important}
+.sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){#main{aspect-ratio:4/3}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 36 · Biyoloji</p>
+<h1>Bilim Lab 36 · Biyoloji · Ekosistem ve besin ağı</h1>
+<p class="lead">Bir ormanda kimin kimi yediği, kimin ne kadar olacağını belirler. Avcı çoğalınca av azalır, av azalınca avcı aç kalır; bu iki nüfus birbirini döngüler hâlinde kovalar. Daha çok tür birbirine bağlanınca etkiler zincir boyunca aşağı ve yukarı yayılır: kurtları çıkarınca çalılar bile değişir. İki türlü av–avcı sistemini faz düzleminde, yedi türlü bir besin ağını da enerji akışıyla incele.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="row"><p class="sub">Görünüm</p><div class="chips" id="mode" role="group" aria-label="Görünüm"></div></div>
+  <div class="fig" id="main">
+   <canvas id="cv" tabindex="0" aria-label="Simülasyon alanı. Faz düzleminde tıklayarak yeni bir başlangıç noktası seçilir; besin ağında bir türe tıklayınca tür ağdan çıkarılır ya da geri getirilir."></canvas>
+  </div>
+  <div class="bar">
+   <button class="pri" id="play">Başlat</button>
+   <button id="rst">Baştan</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntüyü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <div class="row"><p class="sub">Hazır</p><div class="chips" id="pre" role="group" aria-label="Hazır senaryolar"></div></div>
+  <p id="hint">–</p>
+  <div class="leg" id="leg"></div>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span id="l1">Zaman</span><strong id="v1">0</strong></div>
+   <div><span id="l2">Durum</span><strong id="v2">–</strong></div>
+  </div>
+  <p id="status" aria-live="polite">–</p>
+  <div class="read">
+   <div><span id="l3">–</span><strong id="v3">–</strong></div>
+   <div><span id="l4">–</span><strong id="v4">–</strong></div>
+   <div><span id="l5">–</span><strong id="v5">–</strong></div>
+   <div><span id="l6">–</span><strong id="v6">–</strong></div>
+  </div>
+  <div id="ctlP" class="ctl">
+   <label>Taşıma kapasitesi K (avın en çok olabileceği yoğunluk)<output id="oK"></output><input type="range" id="sK" min="50" max="601" step="1"></label>
+   <label>Avın büyüme hızı r<output id="oR"></output><input type="range" id="sR" min="0.2" max="2" step="0.05"></label>
+   <label>Avlanma başarısı a<output id="oA"></output><input type="range" id="sA" min="0.005" max="0.05" step="0.001"></label>
+   <label>Avı işleme süresi h<output id="oH"></output><input type="range" id="sH" min="0" max="1.5" step="0.05"></label>
+   <label>Dönüşüm verimi e<output id="oE"></output><input type="range" id="sE" min="0.1" max="1" step="0.01"></label>
+   <label>Avcının ölüm hızı m<output id="oM"></output><input type="range" id="sM" min="0.05" max="1" step="0.01"></label>
+  </div>
+  <div id="ctlW" class="ctl" hidden>
+   <div><p class="sub">Türler (tıkla: çıkar ya da geri getir)</p><div class="chips" id="spc" role="group" aria-label="Türler"></div></div>
+   <label>Bitki verimliliği (taşıma kapasitesi çarpanı)<output id="oKm"></output><input type="range" id="sKm" min="0.4" max="3" step="0.05"></label>
+   <label>Karaca avlanması (yıllık oran)<output id="oHk"></output><input type="range" id="sHk" min="0" max="0.5" step="0.01"></label>
+   <label>Tilki avlanması (yıllık oran)<output id="oHt"></output><input type="range" id="sHt" min="0" max="0.5" step="0.01"></label>
+  </div>
+  <div class="ctl">
+   <label>Hız<output id="oSp"></output><input type="range" id="sSp" min="0" max="1" step="0.001"></label>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub" id="t1">–</p><div class="fig" id="f1"><canvas id="c1"></canvas></div></div>
+ <div><p class="sub" id="t2">–</p><div class="fig" id="f2"><canvas id="c2"></canvas></div></div>
+ <div><p class="sub" id="t3">–</p><div class="fig" id="f3"><canvas id="c3"></canvas></div></div>
+</div></section>
+<section class="band" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: kim kimi yer, kim ne kadar olur?</h2>
+  <h3>Lotka–Volterra: birbirini kovalayan iki nüfus</h3>
+  <p>Birinci Dünya Savaşı yıllarında Adriyatik'te balıkçılık azalmıştı. Biyolog Umberto D'Ancona, limanlara getirilen balıklar arasında yırtıcı türlerin payının bu yıllarda arttığını fark etti. Kayınpederi matematikçi Vito Volterra bunu açıklamak için 1926'da bir model yazdı; Alfred Lotka da 1925'te aynı denklemlere ulaşmıştı:</p>
+  <div class="eq">dx/dt = r x − a x y &nbsp;·&nbsp; dy/dt = e a x y − m y</div>
+  <p>x av, y avcı yoğunluğudur. Av kendi başına r hızıyla çoğalır, avcıyla karşılaştıkça (a) azalır. Avcı yediği avın e kadarını yeni bireye çevirir ve m hızıyla ölür. Bu sistemde iki nüfus birbirini döngüler hâlinde kovalar: av çoğalır, ardından avcı çoğalır, av azalır, ardından avcı azalır. Döngüler kapalıdır ve korunan bir büyüklükleri vardır; hangi döngünün izleneceğini başlangıç belirler.</p>
+  <h3>Daha gerçekçi bir avcı: doyma ve taşıma kapasitesi</h3>
+  <p>Gerçek bir av sınırsız çoğalamaz: yiyecek ve alan onu bir <b>taşıma kapasitesine</b> (K) bağlar. Avcı da sınırsız yiyemez: her avı yakalamak, öldürmek ve sindirmek zaman alır. C. S. Holling 1959'da bu <b>işleme süresini</b> (h) hesaba kattı: avcının beslenme hızı av çok olunca 1/h'ye doyar (Holling tip II yanıtı). Bu iki eklemeyle elde edilen Rosenzweig–MacArthur modelinde döngüler artık kapalı değildir: sistem ya bir dengeye sarmal çizerek iner ya da tek bir <b>sınır döngüsüne</b> yerleşir.</p>
+  <h3>Zenginleşme paradoksu</h3>
+  <p>Michael Rosenzweig 1971'de şaşırtıcı bir sonuç gösterdi: avın yaşadığı ortamı zenginleştirmek (K'yi büyütmek) avcının yoğunluğunu artırmaz, yalnızca dalgalanmaları büyütür. K eşiği aşınca (K_H = 2x* + 1/(ah)) denge kararsızlaşır; K büyüdükçe av bazı yıllarda neredeyse sıfıra iner ve küçük bir şanssızlık iki türün de sonu olabilir. Laboratuvar deneylerinde bu her zaman görülmez; paradoks hâlâ tartışılan bir konudur.</p>
+  <h3>Rekabetçi dışlama</h3>
+  <p>Georgy Gause 1934'te iki <i>Paramecium</i> türünü aynı kaba koydu: biri ötekini her seferinde yok etti. Aynı kaynağa bağımlı iki tür sürekli bir arada yaşayamaz. David Tilman bunu 1982'de nicel hâle getirdi: her türün kaynağı ne kadar düşük bir düzeye indirip yine de yaşayabildiğini gösteren bir R* değeri vardır; R*'ı en küçük olan tür kazanır.</p>
+ </div>
+ <div>
+  <h3>Besin ağları ve beslenme düzeyleri</h3>
+  <p>Doğada türler zincirle değil, ağla bağlıdır. Bitkiler (üreticiler) birinci, onları yiyen otçullar ikinci, otçulları yiyen etçiller üçüncü <b>beslenme düzeyindedir</b>. Hem bitki hem et yiyen bir tür arada bir düzeydedir: bu simülasyonda meyve de yiyen tilkinin düzeyi 3'ten küçük, ara sıra tilki de avlayan kurdunki 3'ten büyüktür.</p>
+  <h3>Enerji piramidi</h3>
+  <p>Raymond Lindeman 1942'de Minnesota'daki Cedar Bog gölünü incelerken enerjinin bir düzeyden ötekine geçerken büyük ölçüde kaybolduğunu gösterdi: yenilen besinin çoğu solunumla ısıya döner, bir kısmı hiç yenmez. Kaba bir kurala göre bir düzeyden sonrakine yaklaşık %10 geçer (gerçek değerler kabaca %5 ile %20 arasında değişir). Bu yüzden besin zincirleri kısadır ve büyük etçiller azdır.</p>
+  <h3>Yukarıdan aşağı denetim: besin zinciri çağlayanı</h3>
+  <p>Robert Paine 1960'larda Washington kıyısında kayalıklardan deniz yıldızlarını söküp attı. Birkaç yıl içinde midyeler kayaları kapladı ve türlerin sayısı azaldı. Bir türün etkisi bolluğundan çok büyükse ona <b>kilit taşı tür</b> denir. James Estes ile John Palmisano 1974'te Aleut adalarında deniz samurlarının olduğu ve olmadığı kıyıları karşılaştırdı: samur yoksa deniz kestaneleri çoğalıp yosun ormanlarını yiyip bitiriyordu. Etkinin bir yırtıcıdan bitkilere kadar inmesine <b>besin zinciri çağlayanı</b> (trofik kaskad) denir. Yellowstone'a 1995'te kurtların geri getirilmesinin söğüt ve kavaklar üzerindeki etkisi de böyle açıklanır, ama etkinin büyüklüğü araştırmacılar arasında tartışmalıdır.</p>
+  <h3>Karmaşıklık kararlılık getirir mi?</h3>
+  <p>Ekologlar uzun süre daha çok türün ve bağlantının ekosistemi daha kararlı yaptığını düşündü. Robert May 1972'de rastgele kurulmuş toplulukların tersine davrandığını gösterdi: S tür, her çift arasında C olasılıkla bir etkileşim ve σ büyüklüğünde etkileşimler varsa topluluk ancak σ√(SC) &lt; 1 iken kararlıdır. Gerçek ağlar rastgele değildir; hangi yapıların büyük ağları kararlı tuttuğu bugün de araştırılıyor.</p>
+ </div>
+</div></section>
+
+<section class="band alt" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Av ve avcı:</b> Rosenzweig–MacArthur denklemleri dördüncü mertebe Runge–Kutta yöntemiyle 0,01 zaman adımıyla çözülür. K kaydırıcısı en sağdayken taşıma kapasitesi sınırsızdır; h = 0 ile birlikte bu Lotka–Volterra modelidir. Zenginleşme grafiği her K değeri için sistemi uzun süre çalıştırıp son bölümdeki en küçük ve en büyük av yoğunluğunu kaydeder.</p>
+   <p><b>Besin ağı:</b> Bitkiler lojistik büyür ve birbirleriyle zayıf rekabet eder. Otçullar ve etçiller birden çok avı olan Holling tip II yanıtıyla beslenir; her avcının avlarına verdiği ağırlık sabittir. Parametreler gerçek bir ekosistemden ölçülmedi: yedi türün bir arada yaşadığı bir denge bulunana kadar sayısal olarak arandı. Biyokütle birimleri görelidir; zaman birimi yıl olarak okunabilir. Beslenme düzeyi her türün tükettiği akışlarla ağırlıklandırılmış av düzeylerinin ortalamasına 1 eklenerek bulunur.</p>
+  </div>
+  <div>
+   <p><b>May kararlılığı:</b> Her topluluk için 60 × 60'lık rastgele bir etkileşim matrisi kurulur (köşegen −1, diğer elemanlar C olasılıkla normal dağılımlı). Doğrusal sistem uzun süre çözülüp büyüme hızı ölçülür; bu, matrisin en büyük özdeğerinin gerçel kısmıdır. Negatifse topluluk kararlıdır.</p>
+   <p><b>Kaynaklar:</b> Lotka A. (1925) Elements of Physical Biology; Volterra V. (1926) Nature 118, 558; Holling C. S. (1959) Can. Entomol. 91, 385; Rosenzweig M. L., MacArthur R. H. (1963) Am. Nat. 97, 209; Rosenzweig M. L. (1971) Science 171, 385; Gause G. F. (1934) The Struggle for Existence; Tilman D. (1982) Resource Competition and Community Structure; Lindeman R. L. (1942) Ecology 23, 399; Paine R. T. (1966) Am. Nat. 100, 65; Estes J. A., Palmisano J. F. (1974) Science 185, 1058; May R. M. (1972) Nature 238, 413; Ripple W. J., Beschta R. L. (2012) Biol. Conserv. 145, 205.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Tablodaki sonuçlar sayfa hazırlanırken yapılan çalıştırmadan gelir.</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+ <h3>Basitleştirmeler</h3>
+ <ul>
+  <li>Nüfuslar sürekli sayılarla gösterilir: birey yoktur, rastlantı yoktur. Gerçekte çok küçük bir nüfus şans eseri de yok olabilir; bu modelde bir tür ancak sıfıra çok yaklaşınca yok sayılır.</li>
+  <li>Mekân yoktur: her birey her bireyle karşılaşabilir. Gerçek ekosistemlerde saklanma yerleri, göç ve kümelenme döngüleri sönümleyebilir.</li>
+  <li>Besin ağındaki türler gerçek türlerin sayısal modeli değildir; adlar yalnızca rolleri hatırlatmak içindir. Mevsimler, yaş yapısı, hastalıklar ve ayrıştırıcılar yoktur.</li>
+  <li>Enerji piramidindeki verimler modelin kendi parametrelerinden çıkar; doğadaki yaklaşık %10'luk değerle yalnızca kaba olarak karşılaştırılabilir.</li>
+ </ul>
+</div></section>
+
+<section class="band" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. "Lotka–Volterra" hazırında faz düzleminin farklı yerlerine tıkla. Döngülerin boyu ve süresi değişiyor mu?</summary><p>Değişiyor. Denge (60, 50) çevresindeki küçük döngülerin süresi 8,12 birimdir; bu, doğrusallaştırılmış sistemin verdiği 2π/√(r·m) = 8,11 ile aynıdır. (30, 20)'den başlayan döngüde av 13 ile 163 arasında gidip gelir ve döngü 8,9 birim sürer; (10, 10)'dan başlayınca av 2,3'e kadar iner, 294'e kadar çıkar ve döngü 10,8 birim sürer. Büyük döngüler hem daha geniş hem daha uzundur ve her biri sonsuza kadar kendi yolunda kalır.</p></details>
+  <details><summary>2. "Kararlı denge" hazırında K'yi yavaşça artır. Döngü hangi K değerinde başlıyor? Avcının denge yoğunluğu değişiyor mu?</summary><p>Döngü K yaklaşık 186'yı geçince başlar (K_H = 2x* + 1/(ah) = 2 × 42,86 + 100 = 185,7). Avın denge yoğunluğu x* = 42,86 K'den hiç etkilenmez: avcı avı hep aynı düzeye indirir. Avcının denge yoğunluğu ise K ile artar (K = 100'de 40,8, 150'de 51,0, 400'de 63,8), ama eşiğin üstünde bu denge kararsızdır: avcı bu değerde durmaz, büyüyen döngüler çizer.</p></details>
+  <details><summary>3. "Avcı tutunamaz" hazırında avcının dönüşüm verimini (e) artır. Avcı hangi e değerinden sonra tutunabiliyor?</summary><p>Avcının dengede yaşaması için gereken av yoğunluğu x* = m / (a(e − mh)), taşıma kapasitesinden (150) küçük olmalıdır. Bu e > m/(aK) + mh = 0,1 + 0,15 = 0,25 demektir. e = 0,30'da x* = 100 ve avcı 33,3 yoğunlukta tutunur; e = 0,40'ta x* = 60, avcı 48. Verim arttıkça avcı avı daha düşük bir düzeye indirebilir.</p></details>
+  <details><summary>4. "Kurtları çıkar" hazırını çalıştır. Hangi türler artıyor, hangileri azalıyor? Etki bitkilere kadar iniyor mu?</summary><p>Kurtlar gidince karacalar önce hızla çoğalır: 30 yıl sonra 2,0 katına çıkarlar ve çalılar 0,38 katına düşer. Sonra tavşanlar çoğalır (100. yılda 2,3 kat), tilkiler azalır. 300 yıl sonra yeni bir dengeye oturur: karaca 1,43, tavşan 1,54, tilki 0,78, çalı 0,55, ot 0,99 kat. Etki iki basamak aşağı, çalılara kadar iner; otlar ise neredeyse değişmez, çünkü çekirgelerin azalması tavşanların artışını dengeler.</p></details>
+  <details><summary>5. Besin ağında enerji piramidine bak. Otçullardan etçillere enerjinin yüzde kaçı geçiyor? Gübrelemeyle bu değişiyor mu?</summary><p>Dengede bitkilerin net üretimi yılda yaklaşık 239, otçulların bundan kazandığı 101 (%42), etçillerin kazandığı 2,9 (otçulların %2,9'u) birimdir. Bu model ağında otçullar bitki üretiminin büyük kısmını tüketir, etçiller ise çok az pay alır; doğadaki kaba %10 kuralına uymaz, çünkü parametreler gerçek bir ekosistemden ölçülmedi. Gübreleme (bitki × 2,5) etçillerin payını %12'ye çıkarır ama ağı sarsar: nüfuslar dalgalanmaya başlar ve tavşanlar yok olur. Bu, zenginleşme paradoksunun besin ağındaki bir örneğidir.</p></details>
+ </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/7mBwQqUPBZk8LRcXwz3H8Q"><b>Bilim Lab 28 · Diferansiyel denklemler ve faz uzayı</b><small>Denge noktaları, kararlılık ve sınır döngüleri: av–avcı modelinin matematiği.</small></a>
+  <a href="https://claude.ai/artifact/XDZTLdKjMJrLE6aVGbR3df"><b>Bilim Lab 17 · Salgın modelleri</b><small>Mikrop ile konak arasındaki ilişki de bir av–avcı ilişkisine benzer.</small></a>
+  <a href="https://claude.ai/artifact/7BZHmeyFPZ9xBD1q5ebh6w"><b>Bilim Lab 08 · Doğal seçilim ve evrim</b><small>Av ile avcı arasındaki yarış, iki türün birlikte evrimleşmesini de sürükler.</small></a>
+  <span class="soon"><b>Enzim kinetiği</b><small>Bilim Lab 44 · Michaelis–Menten eğrisi, Holling tip II yanıtıyla aynı biçimdedir, yakında</small></span>
+  <span class="soon"><b>Nüfus ve demografi</b><small>Bilim Lab 41 · lojistik büyüme ve yaş piramitleri, yakında</small></span>
+  <span class="soon"><b>Canlı Orman</b><small>Bilim Lab 100 · bir ormanın 300 yılı, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 36 / Biyoloji. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const STATIC=__STATIC__;
+const tr=(v,d)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const sig=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const tn=v=>Math.round(v).toLocaleString('tr-TR');
+const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+let col={},rgb={},dl=null;
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','panel','cA','cC','cD','red','t1','t2','field','s0','s1','s2','s3','s4','s5','s6'])col[k]=rs('--'+k);el.remove();
+ for(const k in col){const m=col[k].match(/[\d.]+/g);rgb[k]=m?m.slice(0,3).map(Number):[0,0,0];}}
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return{g,W:r.width,H:r.height};}
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9*s;v+=s)o.push(Math.abs(v)<1e-12*s?0:v);return o;}
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}
+ g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='bottom';g.fillText(yl,l+4,t-2);}
+function lineChart(id,series,xl,yl,o={}){const c=$(id),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const l=48,r=W-10,t=34,b=HH-26;
+ let x0=Infinity,x1=-Infinity,y0=o.y0??Infinity,y1=-Infinity;for(const s of series)for(const[x,y]of s.d){if(!isFinite(y))continue;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
+ if(o.y1!=null)y1=Math.max(y1,o.y1);if(o.x0!=null)x0=o.x0;if(o.x1!=null)x1=Math.max(x1,o.x1);if(!isFinite(x0)){x0=0;x1=1;}if(x1<=x0)x1=x0+1;if(!isFinite(y0)){y0=0;y1=1;}if(y1<=y0)y1=y0+1;y1+=(y1-y0)*0.06;
+ const X=x=>l+(x-x0)/(x1-x0)*(r-l),Y=y=>b-(y-y0)/(y1-y0)*(b-t);
+ axes(g,l,r,t,b,ticks(x0,x1,5).map(v=>[X(v),o.xf?o.xf(v):sig(v,3)]),ticks(y0,y1,4).map(v=>[Y(v),o.yf?o.yf(v):sig(v,3)]),xl,yl);
+ for(const h of o.h||[]){g.strokeStyle=h.c;g.setLineDash([4,4]);g.lineWidth=1.2;g.beginPath();g.moveTo(l,Y(h.y));g.lineTo(r,Y(h.y));g.stroke();g.setLineDash([]);g.fillStyle=h.c;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText(h.t,r,Y(h.y)-2);}
+ for(const v of o.v||[]){if(v.x<x0||v.x>x1)continue;g.strokeStyle=v.c;g.setLineDash([4,4]);g.beginPath();g.moveTo(X(v.x),t);g.lineTo(X(v.x),b);g.stroke();g.setLineDash([]);g.fillStyle=v.c;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(v.t,X(v.x)+4,t+2);}
+ for(const s of series){g.strokeStyle=s.c;g.fillStyle=s.c;g.lineWidth=s.w||1.6;if(s.dots){for(const[x,y]of s.d){g.beginPath();g.arc(X(x),Y(y),3,0,7);g.fill();}continue;}g.beginPath();let f=true;for(const[x,y]of s.d){if(!isFinite(y)){f=true;continue;}f?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));f=false;}g.stroke();}
+ if(o.bars){const bm=Math.max(o.bars.min||1,...o.bars.d.map(q=>q[1]));const bw=Math.max(1,(r-l)/Math.max(60,o.bars.d.length));g.fillStyle=o.bars.c;g.globalAlpha=.55;for(const[x,v]of o.bars.d){if(v<=0||x<x0||x>x1)continue;const hh=v/bm*(b-t)*0.35;g.fillRect(X(x)-bw/2,b-hh,bw,hh);}g.globalAlpha=1;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText(o.bars.lab+' (en çok '+sig(bm,2)+')',r,b-(b-t)*0.35-2);}
+ let lx=l;g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';for(const s of series){if(!s.n)continue;g.fillStyle=s.c;g.fillText(s.n,lx,2);lx+=g.measureText(s.n).width+14;}}
+// ---------- sabitler ----------
+const MODES={pp:'Av ve avcı',web:'Besin ağı'};
+const PRE={
+ lv:{n:'Lotka–Volterra',m:'pp',r:1,K:601,a:0.02,h:0,e:0.5,m2:0.6,x0:30,y0:20},
+ kararli:{n:'Kararlı denge',m:'pp',r:1,K:150,a:0.02,h:0.5,e:0.5,m2:0.3,x0:120,y0:10},
+ paradoks:{n:'Zenginleşme paradoksu',m:'pp',r:1,K:400,a:0.02,h:0.5,e:0.5,m2:0.3,x0:60,y0:40},
+ yokolus:{n:'Avcı tutunamaz',m:'pp',r:1,K:150,a:0.02,h:0.5,e:0.2,m2:0.3,x0:60,y0:40},
+ denge:{n:'Dengede ağ',m:'web'},
+ kurtsuz:{n:'Kurtları çıkar',m:'web',off:['kurt']},
+ tilkisiz:{n:'Tilkileri çıkar',m:'web',off:['til']},
+ zengin:{n:'Gübreleme (bitki × 2,5)',m:'web',Km:2.5},
+ avlanma:{n:'Karaca avı',m:'web',hk:0.2}
+};
+const SCOL=['s0','s1','s2','s3','s4','s5','s6'];
+const LEVEL=s=>s.t==='bitki'?0:s.t==='otçul'?1:2;
+let S={mode:'pp',pre:'kararli',run:true,sp:0.5,r:1,K:150,a:0.02,h:0.5,e:0.5,m2:0.3,Km:1,hk:0,ht:0,on:[1,1,1,1,1,1,1]};
+let t=0,V=[120,10],TR=[],H=[],dirty=true,acc=0,box=null,bifC=null,bifT=0,Beq=null,Bw=null,parts=[];
+// ---------- av–avcı ----------
+const Pp=()=>({r:S.r,K:S.K>600?Infinity:S.K,a:S.a,h:S.h,e:S.e,m:S.m2});
+function ppState(){const p=Pp(),q=rmEq(p);if(!q)return{k:'die',q};if(!q.coex)return{k:'die',q};if(p.h===0&&!isFinite(p.K))return{k:'lv',q};if(!isFinite(p.K))return{k:'unb',q};const KH=rmKH(p);if(p.h>0&&p.K>KH)return{k:'cyc',q,KH};return{k:'stab',q,KH};}
+function ppBox(){const p=Pp(),q=rmEq(p);let X=isFinite(p.K)?p.K*1.08:Math.max(200,(q?q.xs:100)*3);let Y=40;if(q&&q.coex)Y=Math.max(Y,q.ys*2.2);if(isFinite(p.K)&&p.h>0){const xp=Math.max(0,(p.K-1/(p.a*p.h))/2);Y=Math.max(Y,p.r/p.a*(1-xp/p.K)*(1+p.a*p.h*xp)*1.15);}
+ for(const[x,y]of TR){X=Math.max(X,x*1.08);Y=Math.max(Y,y*1.08);}box={X,Y};}
+function ppReset(x0,y0){t=0;V=[x0,y0];TR=[[x0,y0]];H=[[0,x0,y0]];ppBox();}
+function ppStep(T){const p=Pp(),F=rmF(p),dt=0.01;let n=Math.ceil(T/dt);if(n>4000)n=4000;for(let i=0;i<n;i++){V=rk4(F,V,dt);t+=dt;if(i%5===0){TR.push([V[0],V[1]]);if(TR.length>6000)TR.shift();}
+ if(Math.floor(t*10)!==Math.floor((t-dt)*10)){H.push([t,V[0],V[1]]);if(H.length>4000)H.shift();}}
+ if(TR.length&&(V[0]>box.X||V[1]>box.Y))ppBox();}
+function bifCalc(){const p=Pp(),out=[];for(let K=40;K<=600;K+=14){const pp={...p,K};const q=rmEq(pp);let v=[q?q.xs*1.05+1:K/2,q&&q.coex?q.ys+1:5];let mn=1e9,mx=0;for(let s=0;s<700;s+=0.05){v=rk4(rmF(pp),v,0.05);if(s>450){mn=Math.min(mn,v[0]);mx=Math.max(mx,v[0]);}}out.push([K,mn,mx]);}bifC=out;}
+// ---------- besin ağı ----------
+const Mw=()=>webParams({on:S.on,Kmul:S.Km,harv:{kar:S.hk,til:S.ht}});
+function webReset(){t=0;Bw=Beq.slice();H=[[0,...Bw]];}
+function webStep(T){const M=Mw(),f=webF(M),dt=0.02;let n=Math.ceil(T/dt);if(n>3000)n=3000;for(let i=0;i<n;i++){Bw=rk4(f,Bw,dt);for(let k=0;k<Bw.length;k++)if(Bw[k]<1e-3)Bw[k]=0;t+=dt;if(Math.floor(t*4)!==Math.floor((t-dt)*4)){H.push([t,...Bw]);if(H.length>6000)H.shift();}}}
+function levels(B){const M=Mw(),Fl=webFlux(M,B);let prod=0,bio=[0,0,0],as=[0,0,0];for(let i=0;i<B.length;i++){const s=M.P[i];bio[LEVEL(s)]+=B[i];}
+ let Bp=0;for(let i=0;i<B.length;i++)if(M.P[i].t==='bitki'&&M.on[i])Bp+=B[i];
+ for(let i=0;i<B.length;i++){const s=M.P[i];if(s.t==='bitki'){if(M.on[i])prod+=Math.max(0,s.r*B[i]*(1-B[i]/s.K-0.3*(Bp-B[i])/s.K));continue;}for(let j=0;j<B.length;j++)as[LEVEL(s)]+=s.e*Fl[i][j]*(LEVEL(M.P[j])===LEVEL(s)-1?1:0);}
+ as[0]=prod;return{bio,as,Fl};}
+// ---------- çizim: faz düzlemi ----------
+function geoP(W,HH){const l=52,r=W-14,tp=26,b=HH-36;return{l,r,tp,b,X:x=>l+x/box.X*(r-l),Y:y=>b-y/box.Y*(b-tp),ix:px=>(px-l)/(r-l)*box.X,iy:py=>(b-py)/(b-tp)*box.Y};}
+function paintP(){const{g,W,H:HH}=fitc($('cv'));g.fillStyle=col.bg;g.fillRect(0,0,W,HH);const G=geoP(W,HH),p=Pp(),F=rmF(p);
+ axes(g,G.l,G.r,G.tp,G.b,ticks(0,box.X,6).map(v=>[G.X(v),sig(v,3)]),ticks(0,box.Y,5).map(v=>[G.Y(v),sig(v,3)]),'av yoğunluğu x','avcı yoğunluğu y');
+ // yön alanı
+ g.strokeStyle=col.mute;g.globalAlpha=.35;g.lineWidth=1;const nx=W<500?10:16,ny=W<500?7:10;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const x=(i+0.5)/nx*box.X,y=(j+0.5)/ny*box.Y,d=F([x,y]);const sx=d[0]/box.X*(G.r-G.l),sy=-d[1]/box.Y*(G.b-G.tp),L=Math.hypot(sx,sy);if(L<1e-9)continue;const ux=sx/L*9,uy=sy/L*9,X=G.X(x),Y=G.Y(y);
+  g.beginPath();g.moveTo(X-ux/2,Y-uy/2);g.lineTo(X+ux/2,Y+uy/2);g.lineTo(X+ux/2-ux*0.35-uy*0.25,Y+uy/2-uy*0.35+ux*0.25);g.stroke();}g.globalAlpha=1;
+ // eş eğim eğrileri
+ g.lineWidth=2;g.strokeStyle=col.s0;g.beginPath();let f=true;for(let px=G.l;px<=G.r;px+=2){const x=G.ix(px);let y=p.r/p.a*(isFinite(p.K)?1-x/p.K:1)*(1+p.a*p.h*x);if(y<0){f=true;continue;}const Y=G.Y(y);if(Y<G.tp){f=true;continue;}f?g.moveTo(px,Y):g.lineTo(px,Y);f=false;}g.stroke();
+ const q=rmEq(p);if(q&&q.xs<box.X){g.strokeStyle=col.s5;g.beginPath();g.moveTo(G.X(q.xs),G.b);g.lineTo(G.X(q.xs),G.tp);g.stroke();}
+ g.font='600 11px Inter,sans-serif';g.textBaseline='bottom';g.fillStyle=col.s0;g.textAlign='right';g.fillText('avın sabit kaldığı eğri (dx/dt = 0)',G.r-4,G.tp+12);if(q&&q.xs<box.X){g.fillStyle=col.s5;g.textAlign=G.X(q.xs)>G.r-150?'right':'left';g.fillText('avcının sabit kaldığı çizgi',G.X(q.xs)+(G.X(q.xs)>G.r-150?-5:5),G.tp+26);}
+ // yörünge
+ g.strokeStyle=col.ink;g.globalAlpha=.75;g.lineWidth=1.5;g.beginPath();TR.forEach(([x,y],i)=>{const X=G.X(x),Y=G.Y(y);i?g.lineTo(X,Y):g.moveTo(X,Y);});g.stroke();g.globalAlpha=1;
+ if(q&&q.coex){g.fillStyle=col.bg;g.strokeStyle=col.ink;g.lineWidth=1.5;g.beginPath();g.arc(G.X(q.xs),G.Y(q.ys),5,0,2*Math.PI);g.fill();g.stroke();}
+ g.fillStyle=col.s3;g.strokeStyle=col.ink;g.lineWidth=1.5;g.beginPath();g.arc(G.X(V[0]),G.Y(V[1]),6,0,2*Math.PI);g.fill();g.stroke();}
+// ---------- çizim: besin ağı ----------
+const NODE=[[0.3,0],[0.7,0],[0.15,1],[0.5,1],[0.85,1],[0.3,2],[0.7,2]];
+function geoW(W,HH){const pad=W<500?34:56,rows=[HH-46,HH/2+4,52];return NODE.map(([fx,lv])=>[pad+fx*(W-2*pad),rows[lv]]);}
+function nodeR(i,B){const ref=Beq[i]||1;return Math.max(4,Math.min(46,(W0()<500?9:13)*Math.sqrt(B/ref)+3));}
+let W0=()=>$('cv').getBoundingClientRect().width;
+function paintW(){const{g,W,H:HH}=fitc($('cv'));g.fillStyle=col.bg;g.fillRect(0,0,W,HH);const P=geoW(W,HH),M=Mw(),{Fl}=levels(Bw);
+ const T=trophic(M,Bw);
+ g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='middle';[[HH-46,'üreticiler'],[HH/2+4,'otçullar'],[52,'etçiller']].forEach(([y,s])=>{g.save();g.translate(10,y);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText(s,0,0);g.restore();});
+ // kenarlar ve akan enerji
+ let fmax=1e-9;for(const r of Fl)for(const v of r)fmax=Math.max(fmax,v);
+ for(let i=0;i<7;i++)for(let j=0;j<7;j++){if(!M.W[i][j])continue;const v=Fl[i][j],[x1,y1]=P[j],[x2,y2]=P[i];const w=v>0?1+5*Math.sqrt(v/fmax):1;g.strokeStyle=v>0?col[SCOL[j]]:col.rule;g.globalAlpha=v>0?0.45:0.6;g.lineWidth=w;if(!(v>0))g.setLineDash([4,4]);
+  g.beginPath();g.moveTo(x1,y1);if(i===6&&j===5){g.quadraticCurveTo((x1+x2)/2,y1-30,x2,y2);}else g.lineTo(x2,y2);g.stroke();g.setLineDash([]);g.globalAlpha=1;}
+ for(const p of parts){const[x1,y1]=P[p.j],[x2,y2]=P[p.i];const u=p.u;let x=x1+(x2-x1)*u,y=y1+(y2-y1)*u;if(p.i===6&&p.j===5){const cx=(x1+x2)/2,cy=y1-30;x=(1-u)*(1-u)*x1+2*(1-u)*u*cx+u*u*x2;y=(1-u)*(1-u)*y1+2*(1-u)*u*cy+u*u*y2;}g.fillStyle=col[SCOL[p.j]];g.beginPath();g.arc(x,y,2.4,0,2*Math.PI);g.fill();}
+ // düğümler
+ for(let i=0;i<7;i++){const[x,y]=P[i],s=M.P[i],on=M.on[i],B=Bw[i];const r=on&&B>0?nodeR(i,B):10;g.fillStyle=on&&B>0?col[SCOL[i]]:col.bg;g.strokeStyle=col[SCOL[i]];g.lineWidth=2;if(!on||B<=0)g.setLineDash([3,3]);g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fill();g.stroke();g.setLineDash([]);
+  g.fillStyle=col.ink;g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';const ly=y+Math.max(r,10)+4;g.fillText(s.n.split(' ')[0],x,ly);g.font='11px Inter,sans-serif';g.fillStyle=col.mute;
+  g.fillText(!on?'çıkarıldı':B<=0?'yok oldu':sig(B,3)+(s.t==='bitki'?'':' · TL '+tr(T[i],2)),x,ly+15);}
+ g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='top';g.fillText('daire alanı: biyokütle · çizgi kalınlığı: yenilen miktar',W-8,6);}
+function paint(){S.mode==='pp'?paintP():paintW();}
+// ---------- okumalar ----------
+function setR(i,l,v){if(l!=null)$('l'+i).textContent=l;$('v'+i).textContent=v;}
+const NAMES={stab:'kararlı denge',cyc:'sınır döngüsü',lv:'kapalı döngüler',die:'avcı yok oluyor',unb:'av sınırsız'};
+function readouts(){if(S.mode==='pp'){const st=ppState(),p=Pp();setR(1,'Zaman',tr(t,1));setR(2,'Durum',NAMES[st.k]);setR(3,'Av x',sig(V[0],3));setR(4,'Avcı y',sig(V[1],3));
+  setR(5,'Denge (x*, y*)',st.q&&st.q.coex?sig(st.q.xs,3)+' , '+sig(st.q.ys,3):'yok');setR(6,'Eşik K_H',p.h>0&&st.q&&st.q.coex?sig(rmKH(p),4):'–');
+  let s='';const den=p.a*(p.e-p.m*p.h),ex=den>0?p.m/den:NaN;
+  if(st.k==='lv')s='İşleme süresi sıfır ve taşıma kapasitesi sınırsız: klasik Lotka–Volterra. Her başlangıç noktası kendi kapalı döngüsünde kalır; döngü ne büyür ne söner. Faz düzlemine tıklayıp başka bir döngü seç.';
+  else if(st.k==='die')s='Avcının dengede tutunması için gereken av yoğunluğu '+(isFinite(ex)&&ex>0?sig(ex,3):'sonsuz')+', taşıma kapasitesi ise '+sig(p.K,3)+'. Avcı, av en kalabalık hâlindeyken bile ölümünü karşılayacak kadar yiyemez ve yok olur; av K’ye yerleşir.';
+  else if(st.k==='stab')s='Denge kararlı: yörünge sarmal çizerek dengeye iner. K, eşik K_H = '+sig(st.KH,4)+' değerini geçerse denge kararsızlaşır ve sınır döngüsü başlar.';
+  else if(st.k==='cyc')s='K = '+sig(p.K,3)+' eşiği ('+sig(st.KH,4)+') aştı: denge kararsız, iki nüfus büyüyen bir döngüye girer. Av daha çok beslendikçe döngü genişler ve av bazı yıllarda neredeyse sıfıra iner: zenginleşme paradoksu (Rosenzweig 1971).';
+  else s='Taşıma kapasitesi sınırsız ve işleme süresi var: av avcının doyabileceğinden hızlı çoğalabilir.';
+  $('status').textContent=s;}
+ else{const L=levels(Bw),M=Mw();setR(1,'Yıl',tr(t,1));const gone=M.P.filter((s,i)=>M.on[i]&&Bw[i]<=0).map(s=>s.n.split(' ')[0]);setR(2,'Durum',gone.length?gone.length+' tür yok oldu':'tüm türler var');
+  setR(3,'Bitki biyokütlesi',tn(L.bio[0]));setR(4,'Otçul biyokütlesi',tn(L.bio[1]));setR(5,'Etçil biyokütlesi',tn(L.bio[2]));setR(6,'Otçul → etçil verimi',L.as[1]>0?'%'+tr(L.as[2]/L.as[1]*100,1):'–');
+  const ch=[];M.P.forEach((s,i)=>{if(!M.on[i])return;const r=Bw[i]/Beq[i];if(Bw[i]<=0)ch.push(s.n.split(' ')[0]+' yok oldu');else if(r>1.1||r<0.9)ch.push(s.n.split(' ')[0]+' × '+tr(r,2));});
+  const off=M.P.filter((s,i)=>!M.on[i]).map(s=>s.n.split(' ')[0]);
+  let s=(off.length?'Ağdan çıkarılanlar: '+off.join(', ')+'. ':'')+(ch.length?'Başlangıç dengesine göre: '+ch.join(', ')+'.':'Türlerin hepsi başlangıç dengesine yakın.');
+  s+=' Bitkilerin net üretimi yılda '+tn(L.as[0])+', otçulların özümsediği '+tn(L.as[1])+' (%'+tr(L.as[1]/Math.max(1e-9,L.as[0])*100,1)+'), etçillerinki '+tn(L.as[2])+'.';
+  $('status').textContent=s;}}
+// ---------- grafikler ----------
+function thin(d,k=700){if(d.length<=k)return d;const o=[],st=d.length/k;for(let i=0;i<k;i++)o.push(d[Math.floor(i*st)]);o.push(d[d.length-1]);return o;}
+function pyramid(id){const c=$(id),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const L=levels(Bw),nm=['üreticiler','otçullar','etçiller'],cl=[col.s0,col.s3,col.s5];const mx=Math.max(...L.as,1),bh=(HH-60)/3;
+ g.font='11px Inter,sans-serif';g.textBaseline='middle';for(let k=0;k<3;k++){const y=HH-30-(k+1)*bh+6,w=Math.max(2,Math.sqrt(L.as[k]/mx)*(W-20));g.fillStyle=cl[k];g.globalAlpha=.75;g.fillRect(W/2-w/2,y,w,bh-12);g.globalAlpha=1;
+  g.fillStyle=col.ink;g.textAlign='center';g.fillText(nm[k]+': '+tn(L.as[k])+' / yıl',W/2,y+(bh-12)/2-(w<150?0:0));if(k>0){g.fillStyle=col.mute;g.textAlign='right';g.fillText('verim %'+tr(L.as[k]/Math.max(1e-9,L.as[k-1])*100,1),W-4,y+bh-4);}}
+ g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='bottom';g.fillText('genişlik ∝ √(yıllık enerji girişi)',4,HH-6);}
+function charts(){if(S.mode==='pp'){const h=thin(H);$('t1').textContent='Nüfuslar zamanla';$('t2').textContent='Zenginleşme: K’ye göre avın uzun süreli en küçük ve en büyük değeri';$('t3').textContent='Avcının beslenme hızı (fonksiyonel yanıt)';
+  lineChart('c1',[{d:h.map(q=>[q[0],q[1]]),c:col.s0,n:'av'},{d:h.map(q=>[q[0],q[2]]),c:col.s5,n:'avcı'}],'zaman','yoğunluk',{y0:0,xf:v=>tr(v,0)});
+  if(bifC){const p=Pp(),KH=p.h>0?rmKH(p):NaN;lineChart('c2',[{d:bifC.map(q=>[q[0],q[1]]),c:col.acc,n:'en küçük'},{d:bifC.map(q=>[q[0],q[2]]),c:col.s3,n:'en büyük'}],'K','av',{y0:0,x0:40,x1:600,v:[...(isFinite(KH)&&KH<600?[{x:KH,c:col.mute,t:'K_H'}]:[]),...(S.K<=600?[{x:S.K,c:col.ink,t:'şimdiki K'}]:[])]});}
+  const p=Pp(),xm=Math.max(50,box?box.X:300),d1=[],d0=[];for(let i=0;i<=120;i++){const x=i/120*xm;d1.push([x,p.a*x/(1+p.a*p.h*x)]);d0.push([x,p.a*x]);}
+  lineChart('c3',[{d:d1,c:col.acc,n:'Holling II (h = '+tr(p.h,2)+')'},{d:d0,c:col.mute,n:'h = 0',w:1}],'av yoğunluğu','av / avcı / zaman',{y0:0,y1:Math.max(...d1.map(q=>q[1]))*1.6,h:p.h>0?[{y:1/p.h,c:col.mute,t:'1/h'}]:[]});}
+ else{const h=thin(H);$('t1').textContent='Biyokütle, başlangıç dengesine oranla';$('t2').textContent='Enerji piramidi: her düzeye yılda giren enerji';$('t3').textContent='May (1972): rastgele toplulukların kararlılığı (S = 60, C = 0,2)';
+  const M=Mw();lineChart('c1',M.P.map((s,i)=>({d:h.map(q=>[q[0],q[i+1]/Beq[i]]),c:col[SCOL[i]],w:1.4})),'yıl','oran',{y0:0,h:[{y:1,c:col.mute,t:'1'}],yf:v=>tr(v,1),xf:v=>tr(v,0)});
+  pyramid('c2');
+  lineChart('c3',[{d:STATIC.may,c:col.acc,n:'kararlı topluluk oranı'}],'σ√(SC)','oran',{y0:0,y1:1,x0:0.3,x1:1.7,v:[{x:1,c:col.s5,t:'May sınırı'}],xf:v=>tr(v,1),yf:v=>tr(v,1)});}}
+// ---------- arayüz ----------
+function chips(id,items,cur,on){$(id).innerHTML=items.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===cur}">${n}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(b)on(b.dataset.k);};}
+const fmt={K:v=>v>600?'∞':tn(v),R:v=>tr(v,2),A:v=>tr(v,3),H:v=>tr(v,2),E:v=>tr(v,2),M:v=>tr(v,2),Km:v=>'× '+tr(v,2),Hk:v=>'%'+tn(v*100),Ht:v=>'%'+tn(v*100)};
+const key={K:'K',R:'r',A:'a',H:'h',E:'e',M:'m2',Km:'Km',Hk:'hk',Ht:'ht'};
+function loadPreset(k){const p=PRE[k];S.pre=k;S.mode=p.m;if(p.m==='pp'){for(const q of['r','K','a','h','e','m2'])S[q]=p[q];ppReset(p.x0,p.y0);bifT=0;bifCalc();}
+ else{S.on=SP.map(s=>p.off&&p.off.includes(s.k)?0:1);S.Km=p.Km||1;S.hk=p.hk||0;S.ht=0;webReset();}S.run=!red.matches;ui();full();}
+function ui(){chips('mode',Object.entries(MODES),S.mode,k=>{if(k!==S.mode)loadPreset(k==='pp'?'kararli':'denge');});
+ chips('pre',Object.entries(PRE).filter(([,p])=>p.m===S.mode).map(([k,p])=>[k,p.n]),S.pre,loadPreset);
+ $('ctlP').hidden=S.mode!=='pp';$('ctlW').hidden=S.mode!=='web';
+ for(const k in key){$('s'+k).value=S[key[k]];$('o'+k).textContent=fmt[k](S[key[k]]);}
+ chips('spc',SP.map((s,i)=>[s.k,s.n.split(' ')[0]]),'',k=>toggle(SP.findIndex(s=>s.k===k)));[...$('spc').children].forEach((b,i)=>b.setAttribute('aria-pressed',S.on[i]?'true':'false'));
+ $('play').textContent=S.run?'Duraklat':'Başlat';$('sSp').value=S.sp;$('oSp').textContent=tr(rate(),1)+(S.mode==='pp'?' birim/sn':' yıl/sn');
+ $('hint').textContent=S.mode==='pp'?'Yatay eksen av, dikey eksen avcı yoğunluğu. Oklar sistemin o noktadan nereye gideceğini gösterir. Faz düzlemine tıklayarak yeni bir başlangıç seç.':'Aşağıda bitkiler, ortada otçullar, yukarıda etçiller. Noktalar yenilen biyokütlenin akışıdır. Bir türe tıklayınca ağdan çıkarılır; yeniden tıklayınca az sayıda birey geri gelir.';
+ $('leg').innerHTML=S.mode==='pp'?'<span><i class="ln" style="background:var(--s0)"></i>avın sabit kaldığı eğri</span><span><i class="ln" style="background:var(--s5)"></i>avcının sabit kaldığı çizgi</span><span><i class="ln" style="background:var(--ink)"></i>yörünge</span><span><i style="background:var(--s3)"></i>şimdiki durum</span><span><i style="background:var(--bg);border:1.5px solid var(--ink)"></i>denge</span>':SP.map((s,i)=>`<span><i style="background:var(--${SCOL[i]})"></i>${s.n}</span>`).join('');}
+function toggle(i){S.on[i]=S.on[i]?0:1;if(S.on[i]&&Bw[i]<=0.01)Bw[i]=Beq[i]*0.05;S.pre='';ui();full();}
+function rate(){return 10**(S.sp*2.2-0.6);}
+function full(){dirty=true;paint();readouts();charts();}
+let bt=null;for(const k in key){$('s'+k).oninput=e=>{S[key[k]]=+e.target.value;$('o'+k).textContent=fmt[k](S[key[k]]);S.pre='';chips('pre',Object.entries(PRE).filter(([,p])=>p.m===S.mode).map(([k2,p])=>[k2,p.n]),'',loadPreset);
+ if(S.mode==='pp'){TR=[[V[0],V[1]]];ppBox();clearTimeout(bt);bt=setTimeout(()=>{bifCalc();charts();},250);}full();};}
+$('play').onclick=()=>{S.run=!S.run;$('play').textContent=S.run?'Duraklat':'Başlat';};
+$('rst').onclick=()=>{if(S.mode==='pp'){const p=PRE[S.pre]||PRE.kararli;ppReset(p.x0||60,p.y0||20);}else webReset();full();};
+$('sSp').oninput=e=>{S.sp=+e.target.value;ui();};
+$('cv').addEventListener('pointerdown',e=>{const r=$('cv').getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+ if(S.mode==='pp'){const G=geoP(r.width,r.height);const x=G.ix(px),y=G.iy(py);if(x>0&&y>0){t=0;V=[x,y];TR=[[x,y]];H=[[0,x,y]];full();}}
+ else{const P=geoW(r.width,r.height);let bi=-1,bd=1e9;P.forEach(([x,y],i)=>{const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;bi=i;}});if(bd<50)toggle(bi);}});
+$('cv').addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();$('play').click();}});
+// ---------- dışa aktarma ----------
+function csv(){if(S.mode==='pp')return'zaman,av,avci\n'+H.map(q=>[q[0].toFixed(2),q[1].toFixed(4),q[2].toFixed(4)].join(',')).join('\n');return'yil,'+SP.map(s=>s.k).join(',')+'\n'+H.map(q=>[q[0].toFixed(2),...q.slice(1).map(v=>v.toFixed(3))].join(',')).join('\n');}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+const fname=()=>S.mode==='pp'?'av-avci':'besin-agi';
+$('csvBtn').onclick=()=>save(fname()+'.csv',csv(),$('csvBtn'));$('pngBtn').onclick=()=>$('cv').toBlob(b=>b&&save(fname()+'.png',b,$('pngBtn')),'image/png');
+// ---------- doğrulama ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,1)+' sn).';};
+// ---------- döngü ----------
+let vis=true,last=0,lastUI=0;new IntersectionObserver(es=>{for(const e of es)vis=e.isIntersecting;}).observe($('main'));
+function loop(ts){const dt=Math.min(0.1,last?(ts-last)/1000:0);last=ts;
+ if(S.run&&vis){const T=dt*rate();if(S.mode==='pp')ppStep(T);else{webStep(T);const{Fl}=levels(Bw);let fm=1e-9;for(const r of Fl)for(const v of r)fm=Math.max(fm,v);
+  for(let i=0;i<7;i++)for(let j=0;j<7;j++){const v=Fl[i][j];if(v>0&&Math.random()<dt*14*Math.sqrt(v/fm))parts.push({i,j,u:0});}for(const p of parts)p.u+=dt*0.7;parts=parts.filter(p=>p.u<1);}dirty=true;}
+ if(dirty&&vis){paint();dirty=false;if(ts-lastUI>200){readouts();charts();lastUI=ts;}}
+ requestAnimationFrame(loop);}
+function redrawAll(){colors();full();}
+const ro=new ResizeObserver(()=>{paint();charts();});for(const id of['main','f1','f2','f3'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){colors();Beq=webRun(webParams(),WEB0,600);Bw=Beq.slice();loadPreset('kararli');requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

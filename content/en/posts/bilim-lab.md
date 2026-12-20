@@ -68,6 +68,7 @@ category: "App"
 | 33 | Chemistry | [Interactive periodic table](/en/posts/bilim-lab-33-periyodik-tablo/) |
 | 34 | Mathematics | [Cellular automata](/en/posts/bilim-lab-34-hucresel-otomatlar/) |
 | 35 | Meteorology | [Weather fronts and hurricanes](/en/posts/bilim-lab-35-hava-cepheleri-kasirgalar/) |
+| 36 | Biology | [Ecosystems and food webs](/en/posts/bilim-lab-36-ekosistem-besin-agi/) |
 
 ### Before Bilim Lab
 
