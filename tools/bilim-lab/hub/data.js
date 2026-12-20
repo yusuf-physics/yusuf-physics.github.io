@@ -33,6 +33,7 @@ const D={
 ,32:{tarih:'20 Aralık 2026',baslik:'Harita projeksiyonları',ozet:'On beş projeksiyon, Tissot daireleri ve bozulma haritaları; ülkeleri sürükleyip gerçek boyutlarını gör, büyük çember ve loksodrom.'}
 ,33:{tarih:'20 Aralık 2026',baslik:'Etkileşimli periyodik tablo',ozet:'118 elementi 13 özelliğe göre renklendir; elektron kabukları ve orbital kutuları, sıcaklık ve keşif yılı sürgüleri, Mendeleev 1869, Slater tahminleri ve mol kütlesi hesaplayıcı.'}
 ,34:{tarih:'21 Aralık 2026',baslik:'Hücresel otomatlar',ozet:'Hayat Oyunu, Wolfram’ın 256 tek boyutlu kuralı ve Langton karıncası; planör tabancası, metuselahlar, kural tablosu, turmitler. R-pentomino 1103. kuşakta 116 hücreyle durulur, karıncanın otoyolu 9977. adımda başlar.'}
+,35:{tarih:'21 Aralık 2026',baslik:'Hava cepheleri ve kasırgalar: bir siklon istasyonun üstünden geçerken',ozet:'Sıcak ve soğuk cephenin dikey kesiti, bulut ailesi, donma seviyesi ve oklüzyon; istasyonda basınç, sıcaklık ve rüzgârın saat yönünde dönüşü. Holland profiliyle kasırga, Saffir–Simpson ve deniz sıcaklığının koyduğu sınır; gradyan dengesi 0,0000 m/s hatayla.'}
 };
 const PREV=[
 ["Atom ve Molekül Orbital Simülatörü","Kuantum · orbitaller","https://claude.ai/artifact/8PhqyS1AKUjDywBJsjnPmE"],

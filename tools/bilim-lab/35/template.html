@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 35 · Meteoroloji · Hava cepheleri ve kasırgalar</title>
+<meta name="claude:search" content="Etkileşimli meteoroloji simülasyonu: sıcak cephe, soğuk cephe ve oklüzyonun dikey kesiti; sirrus, sirrostratus, altostratus, nimbostratus, kümülonimbus bulut ailesi; istasyonda basınç düşüşü, rüzgârın saat yönünde dönmesi, sıcaklık ve çiğ noktası; Margules cephe eğimi, hidrostatik basınç, 1000–500 hPa kalınlığı ve 5400 m kar–yağmur sınırı, Bolton bulut tabanı; tropik siklon, kasırga, tayfun: Holland rüzgâr profili, göz ve göz duvarı, yağış bantları, Saffir–Simpson kategorileri, DeMaria–Kaplan olası en büyük şiddet ve deniz yüzeyi sıcaklığı, Coriolis etkisi, Akdeniz siklonu (medicane).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a weather desk, a forecaster's cross-section and a barograph
+   IDEA weather changes when air masses meet; the meeting surfaces lift air, make clouds and rain; over warm sea a vortex can feed itself
+   PICTURE a vertical slice through two fronts with cloud families riding on them; a station recording the passage; a hurricane seen from above
+   COLOUR Bilim Lab earth-science blue for header and accents; orange warm air, blue cold air, teal cool air
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: section two thirds with readouts and controls in a ruled side column; phone: title, section, sticky readouts, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#0a7ea4,#075a75);--acc:light-dark(#0a7ea4,#5cc3e6);--red:light-dark(#c1121f,#ff6b6b);
+--cA:light-dark(#c8661a,#f0a85a);--cC:light-dark(#0e7c66,#4fc7a8);--cD:light-dark(#2b5fa8,#7fb3ea);--cl:light-dark(#7d8894,#c9d1da);--pu:light-dark(#7a3fa0,#c99be8);
+--t1:light-dark(#9a6b00,#e3bf4f);--t2:light-dark(#b02f86,#f08ad0);
+--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:10px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:auto;aspect-ratio:8/5;max-height:640px;min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cv{touch-action:none!important;cursor:crosshair}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.leg i.ln{width:16px;height:3px;border-radius:0;vertical-align:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--rule)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.row>.sub{margin:10px 0 0;min-width:72px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+#hint{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px;align-content:start}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:24px;letter-spacing:-.01em;white-space:normal;line-height:1.15}
+#status{font:14px/1.5 Inter,sans-serif;color:var(--ink);margin:0;min-height:4.5em;background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 4px 4px 0}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:280px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.data{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols,.data{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,1fr)}.row>.sub{margin:4px 0 0}}
+[hidden]{display:none!important}
+.sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){#main{aspect-ratio:4/3}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 35 · Meteoroloji</p>
+<h1>Bilim Lab 35 · Meteoroloji · Hava cepheleri ve kasırgalar</h1>
+<p class="lead">Hava, farklı sıcaklıktaki hava kütleleri karşılaştığında değişir. Sıcak hava soğuk havanın üstüne tırmanır, soğur, bulut ve yağış yapar; bir istasyon bunu basınç düşüşü, rüzgârın dönmesi ve sıcaklık sıçraması olarak kaydeder. Sıcak denizin üstünde ise hava kendi kendini besleyen bir girdaba dönüşebilir. Bir cephe kesitini ve bir kasırgayı aynı masada incele.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+ <div class="stage">
+  <div class="row"><p class="sub">Görünüm</p><div class="chips" id="mode" role="group" aria-label="Görünüm"></div></div>
+  <div class="fig" id="main">
+   <canvas id="cv" tabindex="0" aria-label="Simülasyon alanı. Cephe kesitinde tıklayarak ya da sol ve sağ ok tuşlarıyla istasyonun yerini değiştirebilirsin."></canvas>
+  </div>
+  <div class="bar">
+   <button class="pri" id="play">Başlat</button>
+   <button id="rst">Baştan</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntüyü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <div class="row"><p class="sub">Hazır</p><div class="chips" id="pre" role="group" aria-label="Hazır senaryolar"></div></div>
+  <p id="hint">–</p>
+  <div class="leg" id="leg"></div>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span id="l1">Saat</span><strong id="v1">0</strong></div>
+   <div><span id="l2">İstasyonda</span><strong id="v2">–</strong></div>
+  </div>
+  <p id="status" aria-live="polite">–</p>
+  <div class="read">
+   <div><span id="l3">–</span><strong id="v3">–</strong></div>
+   <div><span id="l4">–</span><strong id="v4">–</strong></div>
+   <div><span id="l5">–</span><strong id="v5">–</strong></div>
+   <div><span id="l6">–</span><strong id="v6">–</strong></div>
+  </div>
+  <div id="ctlF" class="ctl">
+   <label>Serin hava (önde), yer sıcaklığı<output id="oT0"></output><input type="range" id="sT0" min="-10" max="20" step="1"></label>
+   <label>Sıcak sektör, yer sıcaklığı<output id="oT1"></output><input type="range" id="sT1" min="0" max="30" step="1"></label>
+   <label>Soğuk hava (arkada), yer sıcaklığı<output id="oT2"></output><input type="range" id="sT2" min="-20" max="20" step="1"></label>
+   <label>Sıcak sektörde bağıl nem<output id="oRh"></output><input type="range" id="sRh" min="40" max="100" step="1"></label>
+   <label>Sıcak cephe eğimi<output id="oSw"></output><input type="range" id="sSw" min="100" max="300" step="10"></label>
+   <label>Soğuk cephe eğimi<output id="oSc"></output><input type="range" id="sSc" min="40" max="150" step="5"></label>
+   <label>Sıcak cephenin hızı<output id="oVw"></output><input type="range" id="sVw" min="10" max="50" step="1"></label>
+   <label>Soğuk cephenin hızı<output id="oVc"></output><input type="range" id="sVc" min="15" max="70" step="1"></label>
+  </div>
+  <div id="ctlT" class="ctl" hidden>
+   <label>Merkez basıncı<output id="oPc"></output><input type="range" id="sPc" min="880" max="1005" step="1"></label>
+   <label>En büyük rüzgâr yarıçapı R<output id="oR"></output><input type="range" id="sR" min="10" max="100" step="1"></label>
+   <label>Profil biçimi B (Holland)<output id="oB"></output><input type="range" id="sB" min="1" max="2.5" step="0.05"></label>
+   <label>Enlem<output id="oLat"></output><input type="range" id="sLat" min="-35" max="35" step="1"></label>
+   <label>Deniz yüzeyi sıcaklığı<output id="oSst"></output><input type="range" id="sSst" min="20" max="32" step="0.5"></label>
+  </div>
+  <div class="ctl">
+   <label>Hız<output id="oSp"></output><input type="range" id="sSp" min="0" max="1" step="0.001"></label>
+  </div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub" id="t1">–</p><div class="fig" id="f1"><canvas id="c1"></canvas></div></div>
+ <div><p class="sub" id="t2">–</p><div class="fig" id="f2"><canvas id="c2"></canvas></div></div>
+ <div><p class="sub" id="t3">–</p><div class="fig" id="f3"><canvas id="c3"></canvas></div></div>
+</div></section>
+<section class="band" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: hava kütleleri, cepheler ve girdaplar</h2>
+  <p>Bir <b>hava kütlesi</b>, binlerce kilometre boyunca sıcaklığı ve nemi hemen hemen aynı olan havadır. Kutup bölgelerinde soğuk ve kuru, subtropik denizlerde sıcak ve nemli kütleler oluşur. İki kütlenin buluştuğu dar geçiş bölgesine <b>cephe</b> denir. 1910'lu yıllarda Norveç'te Vilhelm ve Jacob Bjerknes ile arkadaşları (Bergen okulu) orta enlem siklonunu bir cephe çifti olarak tarif etti: önde ilerleyen <b>sıcak cephe</b>, arkadan gelen <b>soğuk cephe</b> ve aralarında sıcak, nemli bir <b>sıcak sektör</b>.</p>
+  <h3>Cephe neden eğiktir?</h3>
+  <p>Soğuk hava daha yoğundur ve sıcak havanın altına bir kama gibi girer. Dönen Dünya'da bu kama düzleşip yayılamaz, çünkü Coriolis etkisi cephe boyunca esen rüzgârları dengeler. Max Margules 1906'da dengedeki eğimi buldu:</p>
+  <div class="eq">tan α ≈ f · T̄ · Δv / (g · ΔT)</div>
+  <p>Burada f = 2Ω sin φ Coriolis parametresi, Δv cephe boyunca rüzgâr farkı, ΔT iki kütlenin sıcaklık farkıdır. Gözlenen eğimler çok küçüktür: sıcak cephe için 1:150–1:300, soğuk cephe için 1:50–1:100. Bu yüzden sıcak cephe gelmeden yüzlerce kilometre önce gökyüzünde ilk ince bulutlar görünür.</p>
+  <h3>Bulut ailesi: hangi bulut neyi haber verir?</h3>
+  <p>Sıcak cephe yaklaşırken sıcak hava eğik yüzey boyunca yavaşça tırmanır. Gözlemci sırayla <b>sirrus</b> (Ci, ince tüy bulutları, 8–10 km), <b>sirrostratus</b> (Cs, Güneş ya da Ay çevresinde hale yapan tül), <b>altostratus</b> (As, Güneş'i buzlu camın ardından gösteren gri örtü) ve <b>nimbostratus</b> (Ns, saatlerce süren düzenli yağmur ya da kar) görür. Soğuk cephede ise soğuk hava sıcak havayı dik biçimde yukarı iter: <b>kümülonimbus</b> (Cb) kuleleri, kısa ama şiddetli sağanaklar, gök gürültüsü ve rüzgâr hamleleri. Arkasında soğuk, kuru havada parçalı <b>kümülüs</b> bulutları kalır.</p>
+  <h3>İstasyon neyi kaydeder?</h3>
+  <p>Kuzey yarıkürede bir siklon geçerken barometre sıcak cephe öncesinde yavaş yavaş düşer, sıcak sektörde durulur, soğuk cephe geçince hızla yükselir. Rüzgâr güneydoğudan güneybatıya, oradan kuzeybatıya, yani saat yönünde döner (İngilizcede <i>veering</i>). Sıcaklık sıcak cephede sıçrar, soğuk cephede düşer. Soğuk cephe genellikle daha hızlı ilerler ve sonunda sıcak cepheye yetişir: sıcak sektörün havası yerden koparılıp yukarı kaldırılır. Buna <b>oklüzyon</b> (kapanma) denir ve siklonun yaşlandığının işaretidir.</p>
+  <h3>Bulut tabanı ve kar–yağmur sınırı</h3>
+  <p>Yükselen hava kuru adyabatik olarak kilometrede yaklaşık 9,8 °C soğur, çiğ noktası ise çok daha yavaş düşer. İkisi buluştuğu yükseklikte (yoğunlaşma seviyesi) bulut başlar. Espy'nin pratik kuralı tabanı 125 m × (T − Td) olarak verir. Kar tanesi 0 °C düzeyinin altına indiğinde erimeye başlar ve tamamen erimesi için genellikle birkaç yüz metre düşmesi gerekir. Kaba bir kurala göre kar, donma seviyesinin yaklaşık 300 m altına kadar inebilir; bu modelde donma seviyesi yerden 300 m'den alçaksa yağış kar olarak gösterilir. Tahminciler ayrıca 1000 ile 500 hPa seviyeleri arasındaki <b>kalınlığa</b> bakar: hipsometrik denkleme göre kalınlık sütunun ortalama sıcaklığıyla orantılıdır ve 5400 m çizgisi kaba bir kar–yağmur sınırı olarak kullanılır. Panelde ikisi de gösterilir; sabit 6,5 °C/km sıcaklık düşüşü kullanıldığı için modelde kalınlık, gerçek kış havasına göre kar sınırını daha sıcak yere taşır.</p>
+ </div>
+ <div>
+  <h3>Tropik siklonlar: sıcak denizin ısı makinesi</h3>
+  <p>Kasırga (Atlantik), tayfun (Kuzeybatı Pasifik) ve siklon (Hint Okyanusu) aynı olgunun bölgesel adlarıdır. Cephesi yoktur; enerjisini sıcak deniz yüzeyinden buharlaşan sudan alır. Nemli hava merkeze doğru akarken yükselir, yoğunlaşan su gizli ısısını havaya verir, ısınan sütunun altında basınç düşer ve bu da daha çok havayı içeri çeker. Bunun sürmesi için genellikle en az 26 °C'lik deniz suyu, zayıf rüzgâr kesmesi ve dönmeyi başlatacak kadar Coriolis etkisi gerekir: ekvatorun 5° yakınında tropik siklon neredeyse hiç oluşmaz.</p>
+  <h3>Holland rüzgâr profili</h3>
+  <p>Greg Holland 1980'de yer basıncının merkezden uzaklıkla değişimini iki parametreyle yazdı:</p>
+  <div class="eq">p(r) = p<sub>c</sub> + Δp · exp(−(R/r)<sup>B</sup>)</div>
+  <p>R en büyük rüzgârın yarıçapına yakındır, B profilin sivriliğini belirler (yaklaşık 1–2,5). Basınç kuvveti, merkezkaç kuvveti ve Coriolis kuvveti dengelenince <b>gradyan rüzgârı</b> çıkar. Coriolis küçük olduğunda en büyük rüzgâr √(B Δp / ρe) olur: rüzgâr basınç farkının karekökü ile büyür. Yüzeyde sürtünme rüzgârı azaltır ve havayı merkeze doğru saptırır; bu yüzden parçacıklar sarmal çizerek içeri akar.</p>
+  <h3>Göz, göz duvarı ve yağış bantları</h3>
+  <p>Merkezde hava yavaşça çöker ve ısınır: bulutsuz, sakin bir <b>göz</b> oluşur. Onu çevreleyen <b>göz duvarı</b> en güçlü rüzgârların ve yağışın olduğu halkadır. Dışarıda <b>yağış bantları</b> merkeze doğru sarmal çizer. Kuzey yarıkürede siklonlar saat yönünün tersine, güney yarıkürede saat yönünde döner.</p>
+  <h3>Bir fırtına ne kadar güçlenebilir?</h3>
+  <p>Kerry Emanuel'in <b>olası en büyük şiddet</b> kuramına göre bir siklon deniz ile üst troposfer arasında çalışan bir ısı makinesidir ve gücünün bir üst sınırı vardır. DeMaria ve Kaplan 1994'te Atlantik kasırgalarının istatistiğinden bu sınır için deniz sıcaklığına bağlı basit bir bağıntı çıkardı:</p>
+  <div class="eq">V<sub>MPI</sub> = 28,2 + 55,8 · exp(0,1813 · (SST − 30 °C)) m/s</div>
+  <p>Fırtınaların çoğu bu sınırın epey altında kalır. Saffir–Simpson ölçeği 1 dakikalık ortalama yüzey rüzgârıyla kasırgayı beş kategoriye ayırır: 33 m/s (119 km/sa) ve üstü kategori 1, 70 m/s (252 km/sa) ve üstü kategori 5'tir.</p>
+ </div>
+</div></section>
+
+<section class="band alt" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Cephe kesiti:</b> Batıdan doğuya 2000 km, yerden 10 km yükseklikte bir dikey kesit. Üç hava kütlesi vardır; her birinin yer sıcaklığı ayrı seçilir ve sıcaklık kilometrede 6,5 °C azalır. Cepheler, verilen eğimlerle düz yüzeylerdir ve sabit hızlarla doğuya ilerler. Soğuk cephe sıcak cepheye yetişince iki yüzeyin kesiştiği yerin altında soğuk kütleler kalır, sıcak hava yukarıda kalır.</p>
+   <p><b>Basınç:</b> 3 km yükseklikteki basınç her yerde 701 hPa (standart atmosfer) kabul edilir ve yer basıncı hidrostatik denklemle aşağı doğru integral alınarak bulunur: soğuk sütunun altında basınç yüksek, sıcak sütunun altında alçaktır. <b>Kalınlık</b> 0–5,5 km sütun ortalama sıcaklığından hipsometrik denklemle hesaplanır. <b>Bulut tabanı</b> Bolton'un (1980) yoğunlaşma sıcaklığı formülüyle bulunur; çiğ noktası bağıl nemden Bolton'un doymuş buhar basıncı formülüyle hesaplanır.</p>
+   <p><b>Bulutlar ve yağış</b> fizikten hesaplanmaz; ders kitaplarındaki Bergen modeli şemasına göre cephelere bağlı bölgeler olarak çizilir. Yoğunlukları sıcak sektörün nemiyle ve kütleler arası sıcaklık farkıyla (kararsızlık) ölçeklenir.</p>
+   <p><b>Tropik siklon:</b> Holland (1980) basınç profili ve tam gradyan rüzgârı denklemi; çevre basıncı 1010 hPa, hava yoğunluğu 1,15 kg/m³. Parçacıklar yüzey rüzgârıyla, 20° içe akış açısıyla taşınır. Şiddet sınırı DeMaria ve Kaplan (1994) bağıntısıdır.</p>
+  </div>
+  <div>
+   <p><b>Kaynaklar:</b> Bjerknes J., Solberg H. (1922) Geofys. Publ. 3(1); Margules M. (1906) Meteorol. Z. 23; Bolton D. (1980) Mon. Weather Rev. 108, 1046; Holland G. (1980) Mon. Weather Rev. 108, 1212; DeMaria M., Kaplan J. (1994) J. Climate 7, 1324; Emanuel K. (1986) J. Atmos. Sci. 43, 585; ICAO standart atmosferi (Doc 7488); Saffir–Simpson ölçeği, NOAA Ulusal Kasırga Merkezi; Wallace J., Hobbs P. (2006) Atmospheric Science, 2. baskı.</p>
+   <p>Tablodaki sonuçlar sayfa hazırlanırken yapılan çalıştırmadan gelir; aşağıdaki düğmeyle aynı kodu tarayıcında yeniden çalıştırabilirsin.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları.</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+ <h3>Basitleştirmeler</h3>
+ <ul>
+  <li>Cephe kesiti iki boyutludur ve cepheler düz, sabit hızlı yüzeylerdir. Gerçek cepheler kıvrılır, hızlanır, yavaşlar; siklonun merkezi de kesitin dışındadır.</li>
+  <li>Bulutların ve yağışın yeri bir şemadan gelir, nem ve hava hareketi hesaplanmaz. İstasyondaki rüzgâr yönleri her hava kütlesi için sabit seçilmiş tipik değerlerdir (GD, GB, KB); bağıl nem serin havada %70, soğuk havada %55, yağış altında %95 kabul edilir.</li>
+  <li>Yer basıncı yalnızca alt 3 km'deki sıcaklık farklarından gelir; gerçek siklonlarda üst seviyelerdeki hava hareketleri de basıncı değiştirir. Kar ile yağmur yalnızca donma seviyesinin yüksekliğine (300 m kuralı) göre ayrılır; karla karışık yağmur ve dondurucu yağmur yoktur. 5400 m kalınlık çizgisi yalnızca bilgi olarak gösterilir.</li>
+  <li>Yüzey rüzgârı gradyan rüzgârının 0,8 katı alınır; bu kaba bir kabuldür, kaynaktan doğrulanmış tek bir değer değildir (gerçek oran yere, sürtünmeye ve fırtınaya göre değişir). İçe akış açısı da sabit 20° seçilmiştir.</li>
+  <li>DeMaria–Kaplan bağıntısı Atlantik verisinden çıkarılmıştır; başka okyanuslarda ve Akdeniz'de yalnızca kaba bir karşılaştırmadır. Siklonun hareketi, rüzgâr kesmesi, kara ile etkileşim ve zamanla güçlenme modelde yoktur.</li>
+ </ul>
+</div></section>
+
+<section class="band" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. "Orta enlem siklonu" hazırını çalıştır. İstasyonda basınç, sıcaklık ve rüzgâr cepheler geçerken nasıl değişiyor?</summary><p>Basınç ilk 16 saatte 1019,0'dan 1011,8 hPa'ya yavaşça iner; sıcak cephe 16. saatte geçer. Sıcak sektörde basınç sabit kalır, 20. saatte soğuk cephe geçince hızla yükselir ve 26. saatte 1022,8 hPa'ya ulaşır. Sıcaklık 10 → 16 → 8 °C olur, rüzgâr GD'den (140°) GB'ye (215°), oradan KB'ye (305°) saat yönünde döner. Yağmur 4. saatten sonra nimbostratus altında hafif başlar ve sıcak cepheye kadar sürer; soğuk cephede kümülonimbus altında kısa ama kuvvetli (en çok yaklaşık 15 mm/sa) bir sağanak olur. Soğuk cephenin arkasında çiğ noktası 13,5 °C'den −0,5 °C'ye düşer: hava kurudur, gökyüzü açılır.</p></details>
+  <details><summary>2. "Kış" hazırında yağış nerede kar, nerede yağmur olarak düşüyor? Donma seviyesine (kesitteki kesikli çizgi) bak.</summary><p>İstasyon 1100 km'de. Başta serin hava 1 °C, donma seviyesi yerden yalnızca 175 m yukarıda: nimbostratus'tan düşen kar erimeden yere ulaşır. 8,5. saatte sıcak cephe 30 km'ye yaklaşınca soğuk hava katmanı 150 m'ye incelir, üstündeki 8 °C'lik sıcak katmanda kar erir ve yağış yağmura döner (gerçekte yer donmuşsa bu yağmur dondurucu yağmur olabilir; model bunu ayırmaz). Sıcak sektörde (10–13,75. saat) donma seviyesi 1250 m'dir. Soğuk cephe 13,75. saatte geçince sıcaklık −6 °C'ye iner ve sağanak kara döner. 1000–500 hPa kalınlığı bu süre boyunca 5300–5350 m arasında, yani hep 5400 m'nin altında kalır: kalınlık kuralı tek başına sıcak katmanı göremez.</p></details>
+  <details><summary>3. "Oklüzyon" hazırında soğuk cephe sıcak cepheye ne zaman yetişiyor? Bunu önceden hesaplayabilir misin?</summary><p>Aradaki uzaklık 800 − 560 = 240 km, soğuk cephe saatte 50 − 20 = 30 km daha hızlı: 240 / 30 = 8 saat. Model kapanmayı 8,0. saatte, yaklaşık 962 km'de gösterir. Sonra sıcak hava yerden kopar ve yükselir: 12. saatte 570 m, 20. saatte yaklaşık 1,7 km yukarıdadır. 1500 km'deki istasyon sıcak sektörü hiç görmez: sıcaklık 6 °C'den 2 °C'ye düşer, rüzgâr GD'den doğrudan KB'ye döner, basınç 1022,6 hPa'ya inip 1031,6 hPa'ya çıkar.</p></details>
+  <details><summary>4. Kategori 1 kasırgada merkez basıncını 970'ten 930 hPa'ya indir. En büyük rüzgâr kaç kat artıyor?</summary><p>Basınç farkı 40'tan 80 hPa'ya, iki katına çıkar. En büyük yüzey rüzgârı 34,3'ten 48,8 m/s'ye, yaklaşık 1,42 kat artar. Bu √2 ≈ 1,41'e çok yakındır: Coriolis küçükken en büyük rüzgâr √(BΔp/ρe) ile, yani basınç farkının karekökü ile büyür. Fırtına kategori 1'den 2'ye çıkar ve fırtına şiddetindeki rüzgârın (17,5 m/s) ulaştığı yarıçap 148 km'den 226 km'ye genişler.</p></details>
+  <details><summary>5. Kategori 5 hazırında deniz sıcaklığını 30 °C'den 26 °C'ye düşür. Fırtına bu suyun üstünde yaşayabilir mi?</summary><p>30 °C'de sınır 84 m/s, fırtınanın yüzey rüzgârı 72 m/s (sınırın %85'i). 28 °C'de sınır 67 m/s'ye iner ve fırtına onu aşar; 26 °C'de sınır 55 m/s'dir. Bu güçteki bir kasırga 26 °C'lik suyun üstünde sürdürülemez ve zayıflar; sınır bu sıcaklıkta en çok kategori 3'e izin verir. Kasırgaların serin sulara ya da karaya geçince hızla zayıflamasının bir nedeni budur.</p></details>
+ </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/AquMcJq95pwU4fSxrBy9ZX"><b>Bilim Lab 06 · Atmosfer dolaşımı</b><small>Hadley, Ferrel ve kutup hücreleri; orta enlem siklonları batı rüzgârları kuşağında doğar.</small></a>
+  <a href="https://claude.ai/artifact/SWsv3Hupe2XkGBF6pQMx1j"><b>Bilim Lab 26 · Okyanus akıntıları ve gelgitler</b><small>Coriolis etkisi denizde de aynı: akıntılar yarıküreye göre sağa ya da sola sapar.</small></a>
+  <a href="https://claude.ai/artifact/4H1t5CmFafpLSoT9uwhGsi"><b>Bilim Lab 20 · Sera etkisi ve enerji dengesi</b><small>Isınan deniz yüzeyi, kasırgaların olası en büyük şiddetini de yükseltir.</small></a>
+  <span class="soon"><b>Yağmur damlası nasıl oluşur?</b><small>Bilim Lab 93 · bulut damlacığından yağmur damlasına, yakında</small></span>
+  <span class="soon"><b>Yıldırımın dallanması</b><small>Bilim Lab 85 · kümülonimbus bulutlarındaki elektrik boşalmaları, yakında</small></span>
+  <span class="soon"><b>Meltemler ve musonlar</b><small>Bilim Lab 126 · kara ile deniz arasındaki sıcaklık farkının rüzgârları, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 35 / Meteoroloji. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const STATIC=__STATIC__;
+const tr=(v,d)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const sig=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const tn=v=>Math.round(v).toLocaleString('tr-TR');
+const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+let col={},rgb={},dl=null;
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','panel','cA','cC','cD','red','t1','t2','field','cl','pu'])col[k]=rs('--'+k);el.remove();
+ for(const k in col){const m=col[k].match(/[\d.]+/g);rgb[k]=m?m.slice(0,3).map(Number):[0,0,0];}}
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return{g,W:r.width,H:r.height};}
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9*s;v+=s)o.push(Math.abs(v)<1e-12*s?0:v);return o;}
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}
+ g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='bottom';g.fillText(yl,l+4,t-2);}
+function lineChart(id,series,xl,yl,o={}){const c=$(id),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const l=48,r=W-10,t=34,b=HH-26;
+ let x0=Infinity,x1=-Infinity,y0=o.y0??Infinity,y1=-Infinity;for(const s of series)for(const[x,y]of s.d){if(!isFinite(y))continue;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
+ if(o.y1!=null)y1=Math.max(y1,o.y1);if(o.x0!=null)x0=o.x0;if(o.x1!=null)x1=Math.max(x1,o.x1);if(!isFinite(x0)){x0=0;x1=1;}if(x1<=x0)x1=x0+1;if(!isFinite(y0)){y0=0;y1=1;}if(y1<=y0)y1=y0+1;y1+=(y1-y0)*0.06;
+ const X=x=>l+(x-x0)/(x1-x0)*(r-l),Y=y=>b-(y-y0)/(y1-y0)*(b-t);
+ axes(g,l,r,t,b,ticks(x0,x1,5).map(v=>[X(v),o.xf?o.xf(v):sig(v,3)]),ticks(y0,y1,4).map(v=>[Y(v),o.yf?o.yf(v):sig(v,3)]),xl,yl);
+ for(const h of o.h||[]){g.strokeStyle=h.c;g.setLineDash([4,4]);g.lineWidth=1.2;g.beginPath();g.moveTo(l,Y(h.y));g.lineTo(r,Y(h.y));g.stroke();g.setLineDash([]);g.fillStyle=h.c;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText(h.t,r,Y(h.y)-2);}
+ for(const v of o.v||[]){if(v.x<x0||v.x>x1)continue;g.strokeStyle=v.c;g.setLineDash([4,4]);g.beginPath();g.moveTo(X(v.x),t);g.lineTo(X(v.x),b);g.stroke();g.setLineDash([]);g.fillStyle=v.c;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(v.t,X(v.x)+4,t+2);}
+ for(const s of series){g.strokeStyle=s.c;g.fillStyle=s.c;g.lineWidth=s.w||1.6;if(s.dots){for(const[x,y]of s.d){g.beginPath();g.arc(X(x),Y(y),3,0,7);g.fill();}continue;}g.beginPath();let f=true;for(const[x,y]of s.d){if(!isFinite(y)){f=true;continue;}f?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));f=false;}g.stroke();}
+ if(o.bars){const bm=Math.max(o.bars.min||1,...o.bars.d.map(q=>q[1]));const bw=Math.max(1,(r-l)/Math.max(60,o.bars.d.length));g.fillStyle=o.bars.c;g.globalAlpha=.55;for(const[x,v]of o.bars.d){if(v<=0||x<x0||x>x1)continue;const hh=v/bm*(b-t)*0.35;g.fillRect(X(x)-bw/2,b-hh,bw,hh);}g.globalAlpha=1;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText(o.bars.lab+' (en çok '+sig(bm,2)+')',r,b-(b-t)*0.35-2);}
+ let lx=l;g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';for(const s of series){if(!s.n)continue;g.fillStyle=s.c;g.fillText(s.n,lx,2);lx+=g.measureText(s.n).width+14;}}
+// ---------- sabitler ----------
+const MODES={front:'Cepheler',tc:'Tropik siklon'};
+const PRE={
+ klasik:{n:'Orta enlem siklonu',m:'front',T:[10,16,8],rh:85,sw:150,sc:70,vw:25,vc:40,xw:900,xc:500,st:1300},
+ kis:{n:'Kış: kar mı yağmur mu?',m:'front',T:[1,8,-6],rh:90,sw:200,sc:60,vw:20,vc:40,xw:900,xc:550,st:1100},
+ okl:{n:'Oklüzyon (kapanma)',m:'front',T:[6,14,2],rh:85,sw:150,sc:60,vw:20,vc:50,xw:800,xc:560,st:1500},
+ kuru:{n:'Kuru soğuk cephe',m:'front',T:[12,22,10],rh:50,sw:150,sc:80,vw:25,vc:40,xw:900,xc:500,st:1300},
+ k1:{n:'Kategori 1 kasırga',m:'tc',pc:970,R:40,B:1.5,lat:20,sst:28},
+ k5:{n:'Kategori 5 kasırga',m:'tc',pc:905,R:15,B:2.4,lat:16,sst:30},
+ gy:{n:'Güney yarıküre',m:'tc',pc:950,R:30,B:1.5,lat:-15,sst:29},
+ med:{n:'Akdeniz siklonu (medicane)',m:'tc',pc:990,R:25,B:1.3,lat:36,sst:21}
+};
+const XD=2000,ZD=10,PN=1010,RHO=1.15,SURF=0.8,INFLOW=20*Math.PI/180;
+const DIRN=['K','KD','D','GD','G','GB','B','KB'];
+const dirName=d=>DIRN[Math.round(((d%360)+360)%360/45)%8];
+let S={mode:'front',pre:'klasik',run:true,sp:0.45,T:[10,16,8],rh:85,sw:150,sc:70,vw:25,vc:40,xw0:900,xc0:500,st:1300,pc:980,R:50,B:1.3,lat:20,sst:28};
+let t=0,H=[],acc=0,dirty=true,stop='',P=[],tcCache=null,phase=0;
+// ---------- cephe modeli (sayfa) ----------
+const Fr=()=>({xw:S.xw0+S.vw*t,xc:S.xc0+S.vc*t,sw:1/S.sw,sc:1/S.sc,T0:S.T,lapse:6.5});
+function occl(F){if(F.xc<F.xw)return null;const x=(F.xw*F.sw+F.xc*F.sc)/(F.sw+F.sc);return{x,z:(x-F.xw)*F.sw};}
+const q=()=>Math.max(0,Math.min(1,(S.rh-50)/40));
+const instab=()=>Math.max(0.3,Math.min(1.6,(S.T[1]-S.T[2])/8));
+// Bulutlar: [ad, kısaltma, x0, x1 (km), alt ve üst (km) fonksiyonları]
+function clouds(F){const o=occl(F),xa=o?o.x:F.xw,za=o?o.z:0,qq=q(),out=[];const zf=x=>Math.max(za,(x-F.xw)*F.sw);
+ if(qq>0.05){
+  out.push({n:'Nimbostratus',k:'Ns',x0:xa-30,x1:xa+280,lo:x=>Math.max(za+0.45,zf(x)+0.25),hi:x=>Math.min(8.5,4.2+za*0.4+zf(x)*0.6),a:0.62*qq});
+  out.push({n:'Altostratus',k:'As',x0:xa+250,x1:xa+580,lo:x=>zf(x)+0.3,hi:x=>Math.min(8.5,zf(x)+2.3),a:0.48*qq});
+  out.push({n:'Sirrostratus',k:'Cs',x0:xa+560,x1:xa+840,lo:x=>Math.max(5.8,zf(x)+0.2),hi:x=>Math.max(5.8,zf(x)+0.2)+1.1,a:0.34*qq});
+  out.push({n:'Sirrus',k:'Ci',x0:xa+820,x1:xa+1080,lo:()=>8.1,hi:()=>9.3,a:0.3*Math.max(qq,0.4),streak:1});}
+ const s=instab(),top=Math.min(10,4+5*s*(0.4+0.6*qq))*(o?0.75:1),xb=F.xc,base=o?Math.max(1,o.z*0.5):Math.max(0.6,lclBolton(S.T[1],dewFromRH(S.T[1],S.rh/100))/1000);
+ if(qq>0.02||s>0.8){const a=0.78*Math.max(0.35,qq),len=60+90*s;
+  out.push({n:'Kümülonimbus',k:'Cb',x0:xb-60,x1:xb+30,lo:()=>base,hi:x=>top-1.6*((x-(xb-15))/45)**2,a,xb,tower:1});
+  if(top>6)out.push({n:'Kümülonimbus örsü',k:'Cb',x0:xb-25,x1:xb+28+len,lo:x=>top-1.5+0.9*Math.max(0,(x-xb)/(28+len)),hi:x=>top-0.05-0.25*Math.max(0,(x-xb)/(28+len)),a:a*0.8,anvil:1});}
+ out.push({n:'Kümülüs',k:'Cu',x0:F.xc-430,x1:F.xc-80,a:0.42,cu:1});
+ return out;}
+const nz=(x,z)=>0.5+0.25*Math.sin(x*0.13+z*2.7)+0.25*Math.sin(x*0.051-z*4.1+1.7);
+const nx=x=>0.5+0.32*Math.sin(x/37)+0.18*Math.sin(x/14+1);
+function dens(c,x,z){if(x<c.x0||x>c.x1)return 0;
+ if(c.cu){const k=Math.round((x-c.x0)/70),cx=c.x0+k*70,h=0.4+0.2*Math.sin(k*2.3);const d=((x-cx)/(24+8*Math.cos(k)))**2+((z-1.45-h*0.6)/h)**2;return d<1&&z>1.25?c.a*Math.sqrt(1-d):0;}
+ const lo=c.lo(x)+(c.tower?0:0.14*nx(x)),hi=c.hi(x)-(c.tower?0.15*nx(x*3):0.2*nx(x+37));if(z<lo||z>hi)return 0;
+ const ex=Math.min(1,Math.min(x-c.x0,c.x1-x)/(c.tower?8:40)),ev=Math.min(1,Math.min(z-lo,hi-z)/(c.tower?0.25:0.4));let d=c.a*Math.pow(Math.min(ex,ev),0.6)*(0.72+0.28*nz(x,z));
+ if(c.streak)d*=Math.max(0,Math.sin(x/5.5+z*6));return d;}
+function cloudAt(C,x,z){for(const c of C){if(dens(c,x,z)>0.04)return c;}return null;}
+function precipAt(F,C,x){const o=occl(F),xa=o?o.x:F.xw,qq=q(),s=instab();let r=0;
+ const d=x-xa;if(qq>0.05&&d>-40&&d<300)r+=3.2*qq*(d<0?1+d/40:1-d/330);
+ const xb=F.xc;r+=(14*qq+3)*s*(o?0.5:1)*Math.exp(-(((x-xb+5)/28)**2))*(qq>0.02||s>0.8?1:0);
+ return Math.max(0,r);}
+function thick(F,x){return thickMean(columnMeanT(F,x));}
+function frz(F,x){for(let z=0;z<10000;z+=25){if(tempAt(F,x,z)<=0)return z;}return 1e4;}
+const isSnow=(F,x)=>frz(F,x)<=300;
+function sfcT(F,x){let s=0;for(let k=-3;k<=3;k++){s+=F.T0[massAt(F,x+k*10,5)];}return s/7;}
+function station(F,C,x){const T=sfcT(F,x),m=massAt(F,x,5),pr=precipAt(F,C,x);let rh=[70,S.rh,55][m];if(pr>0.2)rh=Math.max(rh,95);const Td=dewFromRH(T,rh/100);
+ const wd=[140,215,305][m],ws=[8,11,12][m]+(Math.abs(x-F.xc)<40?8:0);const p=surfP(F,x),th=thick(F,x);
+ let cl=[];for(let z=0.25;z<10;z+=0.25){const c=cloudAt(C,x,z);if(c&&!cl.includes(c.k))cl.push(c.k);}
+ const z0=frz(F,x),snow=z0<=300;return{T,Td,p,pr,wd,ws,th,cl,snow,m,z0};}
+function wx(s){if(s.pr>0.2){const k=s.pr>8?'kuvvetli ':s.pr>2.5?'':'hafif ';return k+(s.snow?'kar':'yağmur')+(s.pr>4&&s.cl.includes('Cb')?', sağanak':'');}if(!s.cl.length)return'açık';const k=s.cl[s.cl.length-1];return{Ci:'ince bulut',Cs:'tül bulut, hale',As:'kapalı, gri',Ns:'kapalı',Cb:'kule bulutu',Cu:'parçalı bulutlu'}[k]||'bulutlu';}
+// ---------- tropik siklon (sayfa) ----------
+const TO=()=>({pc:S.pc,dp:PN-S.pc,R:S.R*1e3,B:S.B,lat:S.lat,rho:RHO});
+function vmaxOf(o){let vm=0,rm=0;for(let r=1e3;r<=300e3;r+=250){const v=hollandV(r,o);if(v>vm){vm=v;rm=r;}}return[vm,rm];}
+function radiusOf(o,v0){const[,rm]=vmaxOf(o);let r=rm;while(r<800e3&&hollandV(r,o)>=v0)r+=500;return r>=800e3||r===rm?NaN:r;}
+function resetP(){P=[];const r=mulberry(7);for(let i=0;i<260;i++)P.push(newPart(r));}
+function newPart(rn){const rr=rn||Math.random,D=domT();const a=rr()*6.283,R=S.R*1e3*0.8+rr()*(D*1.35-S.R*1e3*0.8);return{x:R*Math.cos(a),y:R*Math.sin(a),age:rr()*80};}
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t2=Math.imul(a^a>>>15,1|a);t2=t2+Math.imul(t2^t2>>>7,61|t2)^t2;return((t2^t2>>>14)>>>0)/4294967296;};}
+// ---------- adım ----------
+function rec(){if(S.mode!=='front')return;const F=Fr(),C=clouds(F),s=station(F,C,S.st);H.push([t,s.T,s.Td,s.p,s.pr,s.wd,s.ws,s.th,wx(s)]);}
+function stepFront(dh){const n=Math.ceil(dh/0.25);for(let i=0;i<n;i++){t+=dh/n;if(Math.floor(t*4)!==Math.floor((t-dh/n)*4))rec();}
+ const F=Fr();if(F.xc>XD+150&&!stop){stop='Cepheler alanın dışına çıktı. Baştan başlatabilir ya da istasyonu taşıyabilirsin.';S.run=false;$('play').textContent='Başlat';}}
+function stepTC(ds){const o=TO(),h=Math.sign(S.lat)||1;for(const p of P){const r=Math.hypot(p.x,p.y);const v=hollandV(Math.max(r,1e3),o)*SURF,c=Math.cos(INFLOW),s=Math.sin(INFLOW);
+  const tx=-p.y/r*h,ty=p.x/r*h,rx=-p.x/r,ry=-p.y/r;p.x+=(v*(c*tx+s*rx))*ds;p.y+=(v*(c*ty+s*ry))*ds;p.age++;if(r<S.R*1e3*0.55||r>domT()*1.4||p.age>400){Object.assign(p,newPart());p.age=0;}}
+ phase+=ds*1e-5*h;}
+function rate(){return S.mode==='front'?10**(S.sp*1.8-0.4):10**(S.sp*1.4+2.4);} // saat/sn ya da model sn/sn
+// ---------- çizim: cephe kesiti ----------
+function geoF(W,HH){const l=40,r=W-10,tp=12,b=HH*0.70,sb=HH-24,st=HH*0.77;return{l,r,tp,b,st,sb,X:x=>l+x/XD*(r-l),Z:z=>b-z/ZD*(b-tp),ix:px=>(px-l)/(r-l)*XD};}
+function paintF(){const{g,W,H:HH}=fitc($('cv'));g.fillStyle=col.bg;g.fillRect(0,0,W,HH);const G=geoF(W,HH),F=Fr(),C=clouds(F);
+ const mc=[mix(rgb.bg,rgb.cC,0.22),mix(rgb.bg,rgb.cA,0.26),mix(rgb.bg,rgb.cD,0.28)];const cs=W<500?4:5;
+ for(let py=G.tp;py<G.b;py+=cs){const z=(G.b-py-cs/2)/(G.b-G.tp)*ZD;for(let px=G.l;px<G.r;px+=cs){const x=G.ix(px+cs/2);const m=massAt(F,x,z*1000);const c=mc[m];g.fillStyle=`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;g.fillRect(px,py,cs+0.5,cs+0.5);}}
+ // 0 °C düzeyi
+ g.strokeStyle=col.cD;g.setLineDash([5,4]);g.lineWidth=1.3;g.beginPath();let f=true;for(let px=G.l;px<=G.r;px+=4){const x=G.ix(px);let z0=NaN;for(let z=0;z<10000;z+=50){if(tempAt(F,x,z)<=0){z0=z;break;}}if(!isFinite(z0)){f=true;continue;}const y=G.Z(z0/1000);f?g.moveTo(px,y):g.lineTo(px,y);f=false;}g.stroke();g.setLineDash([]);
+ // yağış
+ for(let px=G.l+3;px<G.r;px+=7){const x=G.ix(px),pr=precipAt(F,C,x);if(pr<0.15)continue;const snow=isSnow(F,x);let top=0.4;for(let z=0.25;z<8;z+=0.25){if(cloudAt(C,x,z)){top=z;break;}}
+  const n=Math.min(9,1+Math.round(pr*0.9)),y0=G.Z(top),y1=G.b;g.strokeStyle=snow?col.mute:col.cD;g.fillStyle=snow?col.ink:col.cD;g.lineWidth=1;
+  for(let k=0;k<n;k++){const yy=y0+((k*37+px*13+t*60*(snow?1:3))%(y1-y0+1));if(snow){g.globalAlpha=.75;g.fillRect(px-1,yy-1,2.2,2.2);}else{g.globalAlpha=.7;g.beginPath();g.moveTo(px,yy);g.lineTo(px-1.5,yy+5);g.stroke();}}g.globalAlpha=1;}
+ // bulutlar
+ const cc=rgb.cl;for(let py=G.tp;py<G.b;py+=3){const z=(G.b-py-1.5)/(G.b-G.tp)*ZD;for(let px=G.l;px<G.r;px+=3){const x=G.ix(px+1.5);let d=0;for(const c of C){d=Math.max(d,dens(c,x,z));}if(d<0.02)continue;g.fillStyle=`rgba(${cc[0]},${cc[1]},${cc[2]},${d.toFixed(3)})`;g.fillRect(px,py,3,3);}}
+ // bulut adları
+ g.font='600 11px Inter,sans-serif';g.textBaseline='middle';g.textAlign='center';const lab=[];for(const c of C){if(c.cu||c.anvil)continue;const xm=c.tower?c.xb-15:(c.x0+c.x1)/2;if(xm<40||xm>XD-40)continue;const zm=(c.lo(xm)+c.hi(xm))/2;const X=G.X(xm),Y=G.Z(zm);if(lab.some(p=>Math.abs(p-X)<58))continue;lab.push(X);g.fillStyle=col.ink;g.fillText(c.k,X,Y);}
+ // hava kütlesi adları
+ g.font='500 12px Inter,sans-serif';const o=occl(F);const nm=[[F.xc-260,'soğuk hava',2],[o?NaN:(F.xc+F.xw)/2,'sıcak sektör',1],[Math.max(F.xw,F.xc)+380,'serin hava',0]];
+ const used=[G.X(S.st)];for(const[x,s]of nm){if(!(x>70&&x<XD-70))continue;const X=G.X(x),w=g.measureText(s).width;if(used.some(u=>Math.abs(u-X)<w/2+30))continue;used.push(X);g.fillStyle=col.mute;g.fillText(s,X,G.Z(0.45));}
+ if(o&&o.x>0&&o.x<XD){g.fillStyle=col.mute;g.fillText('yükselmiş sıcak hava',G.X(o.x),G.Z(Math.min(8.8,o.z+1.6)));}
+ // cephe yüzeyleri: yalnızca iki yanındaki hava kütlesi farklıysa çizilir
+ const surf=(x0,sl,dir,cl)=>{g.strokeStyle=cl;g.lineWidth=2;g.beginPath();let on=false;for(let z=0;z<=ZD;z+=0.05){const x=x0+dir*z/sl;const d=3;const m1=massAt(F,x-d,z*1000),m2=massAt(F,x+d,z*1000);const X=G.X(x),Y=G.Z(z);if(m1!==m2&&x>=0&&x<=XD){on?g.lineTo(X,Y):g.moveTo(X,Y);on=true;}else on=false;}g.stroke();};
+ surf(F.xc,F.sc,-1,col.cD);surf(F.xw,F.sw,1,col.red);
+ // eksenler
+ g.strokeStyle=col.ink;g.lineWidth=1.2;g.beginPath();g.moveTo(G.l,G.b);g.lineTo(G.r,G.b);g.stroke();g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='middle';
+ for(const z of[0,2,4,6,8,10]){g.fillText(z+'',G.l-5,G.Z(z));}g.save();g.translate(11,(G.tp+G.b)/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText('yükseklik (km)',0,0);g.restore();
+ g.textAlign='left';g.textBaseline='top';const ve=((G.r-G.l)/XD)/((G.b-G.tp)/ZD);g.fillText(W<560?'dikey ölçek '+Math.round(1/ve)+'× · batı → doğu':'Dikey ölçek '+Math.round(1/ve)+' kat büyütülmüş · batı ← → doğu',G.l+4,G.tp+2);
+ // cephe sembolleri
+ const sym=(x,kind)=>{if(x<0||x>XD)return;const X=G.X(x),Y=G.b;for(let k=0;k<3;k++){const xx=X-18*k;const ty=kind==='c'||(kind==='o'&&k%2===0)?'c':'w';g.fillStyle=kind==='o'?col.pu:ty==='c'?col.cD:col.red;g.beginPath();if(ty==='c'){g.moveTo(xx-6,Y);g.lineTo(xx+6,Y);g.lineTo(xx,Y-10);}else{g.arc(xx,Y,6,Math.PI,0);}g.fill();}};
+ if(o){sym(F.xc,'o');}else{sym(F.xc,'c');sym(F.xw,'w');}
+ // basınç şeridi
+ const ps=[];for(let px=G.l;px<=G.r;px+=4)ps.push([px,surfP(F,G.ix(px))]);let p0=Math.min(...ps.map(q=>q[1])),p1=Math.max(...ps.map(q=>q[1]));if(p1-p0<6){const m=(p0+p1)/2;p0=m-3;p1=m+3;}
+ const PY=p=>G.sb-(p-p0)/(p1-p0)*(G.sb-G.st-14);g.strokeStyle=col.rule;g.beginPath();g.moveTo(G.l,G.sb);g.lineTo(G.r,G.sb);g.stroke();
+ g.strokeStyle=col.ink;g.lineWidth=1.6;g.beginPath();ps.forEach(([x,p],i)=>i?g.lineTo(x,PY(p)):g.moveTo(x,PY(p)));g.stroke();
+ g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='top';g.fillText('yer basıncı · en yüksek '+tr(p1,0)+' hPa',G.l+4,G.st-2);g.textBaseline='bottom';g.fillText('en düşük '+tr(p0,0)+' hPa',G.l+4,G.sb-2);
+ g.textBaseline='top';g.textAlign='center';for(const x of[0,500,1000,1500,2000]){g.fillText(x+(x===2000?' km':''),Math.min(G.r-18,Math.max(G.l+8,G.X(x))),G.sb+4);}
+ // istasyon
+ const sx=G.X(S.st);g.strokeStyle=col.red;g.lineWidth=1.5;g.setLineDash([3,3]);g.beginPath();g.moveTo(sx,G.tp);g.lineTo(sx,G.sb);g.stroke();g.setLineDash([]);
+ g.fillStyle=col.red;g.beginPath();g.moveTo(sx-6,G.b+12);g.lineTo(sx+6,G.b+12);g.lineTo(sx,G.b+2);g.fill();g.font='600 11px Inter,sans-serif';g.textAlign=sx>G.r-70?'right':'left';g.textBaseline='top';g.fillText('istasyon',sx+(sx>G.r-70?-5:5),G.tp+18);
+ // rüzgâr oku (kuzey yukarıda bir küçük pusula)
+ const s=station(F,C,S.st),a=(s.wd+180)*Math.PI/180,cx=sx+(sx>G.r-70?-22:22),cy=G.b+32,L=11;g.strokeStyle=col.ink;g.lineWidth=1.6;g.beginPath();g.moveTo(cx-L*Math.sin(a),cy+L*Math.cos(a));g.lineTo(cx+L*Math.sin(a),cy-L*Math.cos(a));g.stroke();
+ g.fillStyle=col.ink;g.beginPath();const hx=cx+L*Math.sin(a),hy=cy-L*Math.cos(a);g.moveTo(hx,hy);g.lineTo(hx-6*Math.sin(a)+4*Math.cos(a),hy+6*Math.cos(a)+4*Math.sin(a));g.lineTo(hx-6*Math.sin(a)-4*Math.cos(a),hy+6*Math.cos(a)-4*Math.sin(a));g.fill();g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign=sx>G.r-70?'right':'left';g.textBaseline='middle';g.fillText('rüzgâr '+dirName(s.wd),cx+(sx>G.r-70?-16:16),cy);}
+// ---------- çizim: tropik siklon ----------
+let domK='',domV=0;function domT(){const k=[S.pc,S.R,S.B,S.lat].join();if(k!==domK){const r=radiusOf(TO(),17.5/SURF);domV=Math.max(140e3,Math.min(320e3,isFinite(r)?r*1.7:320e3));domK=k;}return domV;}
+function geoT(W,HH){const D=domT(),s=(HH-24)/(2*D);return{cx:W/2,cy:HH/2,s,D};}
+const TH=[17.5,33.1,42.9,49.6,58.1,70.2];
+function tcBands(){const o=TO(),out=[];for(let k=0;k<6;k++){let a=NaN,b=NaN;for(let r=200;r<=600e3;r+=200){if(hollandV(r,o)*SURF>=TH[k]){if(!isFinite(a))a=r;b=r;}}out.push([a,b]);}return out;}
+function paintT(){const{g,W,H:HH}=fitc($('cv'));const G=geoT(W,HH),o=TO(),h=Math.sign(S.lat)||1;g.fillStyle=col.bg;g.fillRect(0,0,W,HH);
+ const st=[mix(rgb.bg,rgb.acc,0.22),mix(rgb.bg,rgb.acc,0.45),mix(rgb.bg,rgb.t1,0.55),mix(rgb.bg,rgb.cA,0.65),mix(rgb.bg,rgb.red,0.6),mix(rgb.bg,rgb.pu,0.7)];
+ const bands=tcBands();bands.forEach(([a,b],k)=>{if(!isFinite(a))return;const c=st[k];g.fillStyle=`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;g.beginPath();g.arc(G.cx,G.cy,b*G.s,0,2*Math.PI);g.moveTo(G.cx+a*G.s,G.cy);g.arc(G.cx,G.cy,a*G.s,0,2*Math.PI);g.fill('evenodd');});
+ // izobarlar
+ g.strokeStyle=col.mute;g.lineWidth=0.8;g.globalAlpha=.55;for(let p=Math.ceil((S.pc+1)/10)*10;p<PN;p+=10){let lo=100,hi=2e6;for(let i=0;i<50;i++){const m=(lo+hi)/2;hollandP(m,o)<p?lo=m:hi=m;}const rr=lo*G.s;if(rr>Math.hypot(W,HH))continue;g.beginPath();g.arc(G.cx,G.cy,rr,0,2*Math.PI);g.stroke();}g.globalAlpha=1;
+ // yağış bantları (logaritmik sarmal) ve merkezdeki bulut kalkanı
+ const cl=rgb.cl,qq=Math.max(0.25,Math.min(1,(S.sst-24)/5)),bb=Math.tan(INFLOW)*1.3,Rm=S.R*1e3;g.lineCap='round';
+ g.lineCap='butt';g.lineJoin='round';for(let k=0;k<3;k++){const pts=[];for(let th=0;th<6;th+=0.04){const r=Rm*1.8*Math.exp(bb*th);if(r>G.D*1.05)break;const ang=h*(-th)+k*2.094+phase;pts.push([G.cx+r*G.s*Math.cos(ang),G.cy-r*G.s*Math.sin(ang),th,r]);}
+  for(let i=0;i+1<pts.length;i+=12){const seg=pts.slice(i,i+13),[,,th,r]=seg[Math.floor(seg.length/2)];const fade=Math.min(1,th/0.8)*Math.max(0,1-r/(G.D*1.05));const w=Math.max(5,Math.min(40,r*0.16*G.s));
+   for(const[m,al]of[[1,0.16],[0.62,0.22],[0.3,0.3]]){g.strokeStyle=`rgba(${cl[0]},${cl[1]},${cl[2]},${(al*qq*fade).toFixed(3)})`;g.lineWidth=w*m;g.beginPath();seg.forEach(([x,y],j)=>j?g.lineTo(x,y):g.moveTo(x,y));g.stroke();}}}
+ const rg=g.createRadialGradient(G.cx,G.cy,Rm*0.45*G.s,G.cx,G.cy,Rm*3.2*G.s);rg.addColorStop(0,`rgba(${cl[0]},${cl[1]},${cl[2]},0)`);rg.addColorStop(0.12,`rgba(${cl[0]},${cl[1]},${cl[2]},${(0.7*qq).toFixed(2)})`);rg.addColorStop(0.35,`rgba(${cl[0]},${cl[1]},${cl[2]},${(0.45*qq).toFixed(2)})`);rg.addColorStop(1,`rgba(${cl[0]},${cl[1]},${cl[2]},0)`);
+ g.fillStyle=rg;g.beginPath();g.arc(G.cx,G.cy,Rm*3.2*G.s,0,2*Math.PI);g.fill();
+ // parçacıklar
+ g.fillStyle=col.ink;for(const p of P){const x=G.cx+p.x*G.s,y=G.cy-p.y*G.s;if(x<0||y<0||x>W||y>HH)continue;g.globalAlpha=Math.min(1,p.age/20)*0.7;g.fillRect(x-1,y-1,2,2);}g.globalAlpha=1;
+ // ölçek ve etiketler
+ g.fillStyle=col.ink;g.font='600 11px Inter,sans-serif';g.textAlign='left';g.textBaseline='middle';const ex=G.cx+Math.max(Rm*3.2*G.s,30)*0.75,ey=G.cy-Math.max(Rm*3.2*G.s,30)*0.75;g.strokeStyle=col.ink;g.lineWidth=1;g.beginPath();g.moveTo(G.cx+Rm*0.35*G.s,G.cy-Rm*0.35*G.s);g.lineTo(ex,ey);g.stroke();g.fillText('göz',ex+4,ey);
+ g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='top';g.fillText('Kuzey yukarıda · '+(h>0?'kuzey yarıküre: saat yönünün tersine':'güney yarıküre: saat yönünde')+' döner',8,6);
+ const km=G.D>200e3?100:50,sb=km*1e3*G.s;g.strokeStyle=col.ink;g.lineWidth=2;g.beginPath();g.moveTo(8,HH-10);g.lineTo(8+sb,HH-10);g.stroke();g.textBaseline='bottom';g.fillStyle=col.ink;g.fillText(km+' km',8,HH-13);
+ g.textAlign='right';g.fillStyle=col.mute;g.fillText('çizgiler: 10 hPa arayla izobarlar',W-8,HH-6);}
+function paint(){S.mode==='front'?paintF():paintT();}
+// ---------- okumalar ----------
+function setR(i,l,v){if(l!=null)$('l'+i).textContent=l;$('v'+i).textContent=v;}
+function readouts(){if(S.mode==='front'){const F=Fr(),C=clouds(F),s=station(F,C,S.st),o=occl(F);
+  setR(1,'Saat',tr(t,1)+' sa');setR(2,'İstasyonda',wx(s));
+  setR(3,'Sıcaklık / çiğ noktası',tr(s.T,1)+' / '+tr(s.Td,1)+' °C');setR(4,'Yer basıncı',tr(s.p,1)+' hPa');
+  setR(5,'Rüzgâr',dirName(s.wd)+' '+tn(s.ws)+' m/s');setR(6,'Bulut tabanı (Bolton)',s.cl.length?tn(lclBolton(s.T,s.Td))+' m':'bulut yok');
+  const dT=S.T[1]-S.T[2],Tm=C2K((S.T[1]+S.T[2])/2),need=(1/S.sc)*G0*Math.max(0.5,dT)/(fCor(45)*Tm);
+  let st='Bulutlar: '+(s.cl.length?s.cl.join(', '):'yok')+'. Donma seviyesi '+(s.z0<=0?'yerde':tn(s.z0)+' m')+': '+(s.z0<=300?'kar erimeden yere ulaşır':'kar düşerken erir, yağış yağmurdur')+'. 1000–500 hPa kalınlığı '+tn(s.th)+' m. ';
+  st+=o?'Oklüzyon: soğuk cephe sıcak cepheye yetişti, sıcak hava yerden koptu ('+tn(o.z*1000)+' m yukarıda). ':'Cepheler arası '+tn(F.xw-F.xc)+' km'+(S.vc>S.vw?', soğuk cephe '+tr((F.xw-F.xc)/(S.vc-S.vw),1)+' saat sonra yetişecek. ':'. ');
+  st+='Margules: 45° enlemde soğuk cephe eğimi 1:'+S.sc+' için cephe boyunca '+tr(need,1)+' m/s rüzgâr farkı gerekir.';
+  if(S.T[1]<=Math.max(S.T[0],S.T[2]))st='Sıcak sektör diğer hava kütlelerinden sıcak değil; bu bir cephe yapısı değildir. '+st;
+  $('status').textContent=stop||st;}
+ else{const o=TO(),[vm,rm]=vmaxOf(o),vs=vm*SURF,mpi=mpiDK(S.sst),f=fCor(S.lat),r17=radiusOf(o,17.5/SURF);
+  setR(1,'En büyük yüzey rüzgârı',tn(vs)+' m/s · '+tn(vs*3.6)+' km/sa');setR(2,'Sınıf',tsName(vs));
+  setR(3,'Gradyan rüzgârı (en büyük)',tn(vm)+' m/s, '+tn(rm/1000)+' km');setR(4,'Basınç farkı Δp',tn(o.dp)+' hPa');
+  setR(5,'Şiddet sınırı (SST '+tr(S.sst,1)+' °C)',tn(mpi)+' m/s');setR(6,'Fırtına rüzgârı yarıçapı',isFinite(r17)?tn(r17/1000)+' km':'–');
+  let st='Coriolis parametresi f = '+tr(f*1e5,2)+' × 10⁻⁵ s⁻¹. ';
+  if(Math.abs(S.lat)<5)st+='Ekvatora bu kadar yakın f çok küçüktür; dönme başlayamadığından tropik siklonlar 5° enlemin içinde neredeyse hiç oluşmaz. ';
+  st+=vs>mpi?'Rüzgâr bu deniz sıcaklığının izin verdiği sınırın üstünde: fırtına zayıflamaya mahkûm. ':'Rüzgâr sınırın %'+tn(vs/mpi*100)+'’i kadar. ';
+  if(S.sst<26)st+='Deniz 26 °C’nin altında; tropik siklonlar genellikle bundan sıcak sularda gelişir.';
+  if(S.pre==='med')st+=' Akdeniz siklonlarının bir bölümü tropik ve orta enlem özelliklerini birlikte taşır; Atlantik için çıkarılmış sınır burada kaba bir karşılaştırmadır.';
+  $('status').textContent=st;}}
+// ---------- grafikler ----------
+function thin(d,k=700){if(d.length<=k)return d;const o=[],st=d.length/k;for(let i=0;i<k;i++)o.push(d[Math.floor(i*st)]);o.push(d[d.length-1]);return o;}
+function charts(){if(S.mode==='front'){const h=thin(H);
+  $('t1').textContent='İstasyon: sıcaklık ve çiğ noktası';$('t2').textContent='İstasyon: yer basıncı ve yağış';$('t3').textContent='İstasyon: rüzgâr yönü (saat yönünde dönüyor mu?)';
+  lineChart('c1',[{d:h.map(q=>[q[0],q[1]]),c:col.red,n:'sıcaklık'},{d:h.map(q=>[q[0],q[2]]),c:col.cC,n:'çiğ noktası'}],'saat','°C',{x0:0,x1:24,xf:v=>tr(v,0),yf:v=>tr(v,0)});
+  lineChart('c2',[{d:h.map(q=>[q[0],q[3]]),c:col.ink,n:'basınç'}],'saat','hPa',{x0:0,x1:24,xf:v=>tr(v,0),yf:v=>tr(v,0),bars:{d:h.map(q=>[q[0],q[4]]),c:col.cD,lab:'yağış mm/sa',min:1}});
+  lineChart('c3',[{d:h.map(q=>[q[0],q[5]]),c:col.acc,dots:1,n:'rüzgârın estiği yön'}],'saat','derece',{x0:0,x1:24,xf:v=>tr(v,0),y0:90,y1:340,h:[{y:135,c:col.mute,t:'GD'},{y:225,c:col.mute,t:'GB'},{y:315,c:col.mute,t:'KB'}],yf:v=>tr(v,0)});}
+ else{const o=TO(),pts=[];for(let r=2e3;r<=300e3;r+=1500)pts.push([r/1000,hollandV(r,o),hollandP(r,o)]);
+  $('t1').textContent='Merkezden uzaklığa göre rüzgâr (Holland profili)';$('t2').textContent='Merkezden uzaklığa göre yer basıncı';$('t3').textContent='Deniz sıcaklığı ve en büyük olası şiddet';
+  lineChart('c1',[{d:pts.map(q=>[q[0],q[1]]),c:col.mute,n:'gradyan',w:1.3},{d:pts.map(q=>[q[0],q[1]*SURF]),c:col.acc,n:'yüzey ≈ 0,8 ×'}],'km','m/s',{y0:0,x0:0,y1:Math.max(...pts.map(q=>q[1]))*1.12,h:[{y:17.5,c:col.cC,t:'fırtına'},{y:33.1,c:col.cA,t:'kat. 1'},{y:49.6,c:col.cA,t:'kat. 3'},{y:70.2,c:col.red,t:'kat. 5'}].filter(q=>q.y<Math.max(...pts.map(p=>p[1]))*1.05)});
+  lineChart('c2',[{d:pts.map(q=>[q[0],q[2]]),c:col.ink}],'km','hPa',{x0:0,yf:v=>tr(v,0),h:[{y:PN,c:col.mute,t:'çevre '+PN}]});
+  const mp=[];for(let s=20;s<=32.01;s+=0.25)mp.push([s,mpiDK(s)]);const[vm]=vmaxOf(o);
+  lineChart('c3',[{d:mp,c:col.cA,n:'DeMaria–Kaplan sınırı'},{d:[[S.sst,vm*SURF]],c:col.acc,dots:1,n:'bu fırtına'}],'deniz sıcaklığı °C','m/s',{y0:0,x0:20,x1:32,xf:v=>tr(v,0),v:[{x:26,c:col.mute,t:'26 °C'}]});}}
+// ---------- arayüz ----------
+function chips(id,items,cur,on){$(id).innerHTML=items.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===cur}">${n}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(b)on(b.dataset.k);};}
+function loadPreset(k){const p=PRE[k];S.pre=k;S.mode=p.m;if(p.m==='front'){S.T=[...p.T];S.rh=p.rh;S.sw=p.sw;S.sc=p.sc;S.vw=p.vw;S.vc=p.vc;S.xw0=p.xw;S.xc0=p.xc;S.st=p.st;resetF();}else{S.pc=p.pc;S.R=p.R;S.B=p.B;S.lat=p.lat;S.sst=p.sst;resetP();}S.run=!red.matches;ui();full();}
+function resetF(){t=0;H=[];stop='';rec();}
+const fmt={T0:v=>tr(v,0)+' °C',T1:v=>tr(v,0)+' °C',T2:v=>tr(v,0)+' °C',Rh:v=>'%'+v,Sw:v=>'1 : '+v,Sc:v=>'1 : '+v,Vw:v=>v+' km/sa',Vc:v=>v+' km/sa',Pc:v=>v+' hPa',R:v=>v+' km',B:v=>tr(v,2),Lat:v=>(v<0?tr(-v,0)+'° G':tr(v,0)+'° K'),Sst:v=>tr(v,1)+' °C'};
+const get={T0:()=>S.T[0],T1:()=>S.T[1],T2:()=>S.T[2],Rh:()=>S.rh,Sw:()=>S.sw,Sc:()=>S.sc,Vw:()=>S.vw,Vc:()=>S.vc,Pc:()=>S.pc,R:()=>S.R,B:()=>S.B,Lat:()=>S.lat,Sst:()=>S.sst};
+const put={T0:v=>S.T[0]=v,T1:v=>S.T[1]=v,T2:v=>S.T[2]=v,Rh:v=>S.rh=v,Sw:v=>S.sw=v,Sc:v=>S.sc=v,Vw:v=>S.vw=v,Vc:v=>S.vc=v,Pc:v=>S.pc=v,R:v=>S.R=v,B:v=>S.B=v,Lat:v=>S.lat=v,Sst:v=>S.sst=v};
+function ui(){chips('mode',Object.entries(MODES),S.mode,k=>{if(k!==S.mode)loadPreset(k==='front'?'klasik':'k1');});
+ chips('pre',Object.entries(PRE).filter(([,p])=>p.m===S.mode).map(([k,p])=>[k,p.n]),S.pre,loadPreset);
+ $('ctlF').hidden=S.mode!=='front';$('ctlT').hidden=S.mode!=='tc';$('rst').hidden=S.mode!=='front';
+ for(const k in get){$('s'+k).value=get[k]();$('o'+k).textContent=fmt[k](get[k]());}
+ $('play').textContent=S.run?'Duraklat':'Başlat';$('sSp').value=S.sp;const r=rate();$('oSp').textContent=S.mode==='front'?tr(r,1)+' saat/sn':tn(r/60)+' dakika/sn';
+ $('hint').textContent=S.mode==='front'?'Dikey kesit: batıdan doğuya 2000 km, yerden 10 km yüksekliğe. Cepheler doğuya ilerler. Kesite tıklayarak (ya da ← → tuşlarıyla) istasyonu taşı; grafikler istasyonun kaydıdır.':'Yukarıdan bakış: renkler yüzey rüzgârının Saffir–Simpson sınıfını, noktalar rüzgârla taşınan havayı, gri sarmallar yağış bantlarını gösterir.';
+ $('leg').innerHTML=S.mode==='front'?`<span><i style="background:color-mix(in srgb,var(--cD) 40%,var(--bg));border-radius:0"></i>soğuk hava</span><span><i style="background:color-mix(in srgb,var(--cA) 40%,var(--bg));border-radius:0"></i>sıcak sektör</span><span><i style="background:color-mix(in srgb,var(--cC) 36%,var(--bg));border-radius:0"></i>serin hava</span><span><i style="background:var(--cD)"></i>soğuk cephe ▲</span><span><i style="background:var(--red)"></i>sıcak cephe ◗</span><span><i style="background:var(--pu)"></i>kapanmış cephe</span><span><i style="background:var(--cl)"></i>bulut</span><span><i class="ln" style="background:var(--cD)"></i>0 °C düzeyi (kesikli)</span>`
+ :`<span><i style="background:color-mix(in srgb,var(--acc) 22%,var(--bg))"></i>fırtına (17,5 m/s)</span><span><i style="background:color-mix(in srgb,var(--acc) 45%,var(--bg))"></i>kat. 1</span><span><i style="background:color-mix(in srgb,var(--t1) 55%,var(--bg))"></i>kat. 2</span><span><i style="background:color-mix(in srgb,var(--cA) 65%,var(--bg))"></i>kat. 3</span><span><i style="background:color-mix(in srgb,var(--red) 60%,var(--bg))"></i>kat. 4</span><span><i style="background:color-mix(in srgb,var(--pu) 70%,var(--bg))"></i>kat. 5</span>`;}
+function full(){dirty=true;paint();readouts();charts();}
+for(const k in get){$('s'+k).oninput=e=>{put[k](+e.target.value);$('o'+k).textContent=fmt[k](+e.target.value);S.pre='';chips('pre',Object.entries(PRE).filter(([,p])=>p.m===S.mode).map(([k2,p])=>[k2,p.n]),'',loadPreset);if(S.mode==='front'){stop='';H=H.filter(q=>q[0]<t);rec();}full();};}
+$('play').onclick=()=>{if(S.mode==='front'&&stop){resetF();}S.run=!S.run;$('play').textContent=S.run?'Duraklat':'Başlat';full();};
+$('rst').onclick=()=>{resetF();full();};
+$('sSp').oninput=e=>{S.sp=+e.target.value;ui();};
+function moveSt(x){S.st=Math.round(Math.max(20,Math.min(XD-20,x))/10)*10;H=[];const t0=t;for(let k=0;k<=Math.floor(t0*4);k++){t=k/4;rec();}t=t0;full();}
+$('cv').addEventListener('pointerdown',e=>{if(S.mode!=='front')return;const r=$('cv').getBoundingClientRect(),G=geoF(r.width,r.height);moveSt(G.ix(e.clientX-r.left));});
+$('cv').addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();$('play').click();}else if(S.mode==='front'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();moveSt(S.st+(e.key==='ArrowLeft'?-50:50));}});
+// ---------- dışa aktarma ----------
+function csv(){if(S.mode==='front')return'saat,sicaklik_C,ciy_noktasi_C,basinc_hPa,yagis_mm_sa,ruzgar_yonu_derece,ruzgar_m_s,kalinlik_1000_500_m,hava\n'+H.map(q=>[q[0].toFixed(2),q[1].toFixed(2),q[2].toFixed(2),q[3].toFixed(2),q[4].toFixed(2),q[5],q[6],q[7].toFixed(0),q[8]].join(',')).join('\n');
+ const o=TO();let s='uzaklik_km,gradyan_ruzgari_m_s,yuzey_ruzgari_m_s,basinc_hPa\n';for(let r=2e3;r<=300e3;r+=2e3)s+=[r/1000,hollandV(r,o).toFixed(2),(hollandV(r,o)*SURF).toFixed(2),hollandP(r,o).toFixed(2)].join(',')+'\n';return s;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+const fname=()=>S.mode==='front'?'cephe-istasyon':'kasirga-profil';
+$('csvBtn').onclick=()=>save(fname()+'.csv',csv(),$('csvBtn'));$('pngBtn').onclick=()=>$('cv').toBlob(b=>b&&save(fname()+'.png',b,$('pngBtn')),'image/png');
+// ---------- doğrulama ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,1)+' sn).';};
+// ---------- döngü ----------
+let vis=true,last=0,lastUI=0;new IntersectionObserver(es=>{for(const e of es)vis=e.isIntersecting;}).observe($('main'));
+function loop(ts){const dt=Math.min(0.1,last?(ts-last)/1000:0);last=ts;
+ if(S.run&&vis){if(S.mode==='front'){stepFront(dt*rate());if(!S.run)full();}else{stepTC(dt*rate());}dirty=true;}
+ if(dirty&&vis){paint();dirty=false;if(ts-lastUI>(S.mode==='front'?150:500)){readouts();if(S.mode==='front')charts();lastUI=ts;}}
+ requestAnimationFrame(loop);}
+function redrawAll(){colors();full();}
+const ro=new ResizeObserver(()=>{paint();charts();});for(const id of['main','f1','f2','f3'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){colors();resetP();loadPreset('klasik');requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

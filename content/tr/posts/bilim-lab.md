@@ -67,6 +67,7 @@ category: "Uygulama"
 | 32 | Coğrafya | [Harita projeksiyonları](/posts/bilim-lab-32-harita-projeksiyonlari/) |
 | 33 | Kimya | [Etkileşimli periyodik tablo](/posts/bilim-lab-33-periyodik-tablo/) |
 | 34 | Matematik | [Hücresel otomatlar](/posts/bilim-lab-34-hucresel-otomatlar/) |
+| 35 | Meteoroloji | [Hava cepheleri ve kasırgalar](/posts/bilim-lab-35-hava-cepheleri-kasirgalar/) |
 
 ### Bilim Lab'den önce
 

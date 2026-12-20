@@ -33,7 +33,7 @@ const T=[
 [32, "Coğrafya", "Harita projeksiyonları", "https://claude.ai/artifact/YRy9xU5yvc6eqvQg29pFCW"],
 [33, "Kimya", "Etkileşimli periyodik tablo", "https://claude.ai/artifact/6MX2nxBEBLAZZfTFwDH13f"],
 [34, "Matematik", "Hücresel otomatlar", "https://claude.ai/artifact/GxBjCCa51jTEkboaDM9Mad"],
-[35, "Meteoroloji", "Hava cepheleri ve kasırgalar", null],
+[35, "Meteoroloji", "Hava cepheleri ve kasırgalar", "https://claude.ai/artifact/3iU8mJDpszBfD43tRkiZZK"],
 [36, "Biyoloji", "Ekosistem ve besin ağı", null],
 [37, "Fizik", "Spin ve Bloch küresi", null],
 [38, "Jeoloji", "Tsunami", null],

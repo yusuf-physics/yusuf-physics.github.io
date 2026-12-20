@@ -67,6 +67,7 @@ category: "App"
 | 32 | Geography | [Map projections](/en/posts/bilim-lab-32-harita-projeksiyonlari/) |
 | 33 | Chemistry | [Interactive periodic table](/en/posts/bilim-lab-33-periyodik-tablo/) |
 | 34 | Mathematics | [Cellular automata](/en/posts/bilim-lab-34-hucresel-otomatlar/) |
+| 35 | Meteorology | [Weather fronts and hurricanes](/en/posts/bilim-lab-35-hava-cepheleri-kasirgalar/) |
 
 ### Before Bilim Lab
 
