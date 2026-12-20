@@ -121,5 +121,10 @@ const T=[
 [120, "Biyomekanik", "Örümcek ağı laboratuvarı", null],
 [121, "Matematik", "Karmaşık fonksiyonlar laboratuvarı", null],
 [122, "Fizyoloji", "Kış uykusu ve enerji bütçesi", null],
-[123, "Matematik", "Matematiğin zaman haritası", null]
+[123, "Matematik", "Matematiğin zaman haritası", null],
+[124, "Atmosfer optiği", "Gökyüzü neden mavi, gün batımı neden kızıl?", null],
+[125, "Fizik", "Kum yığınları ve kendiliğinden kritiklik", null],
+[126, "Meteoroloji", "Meltemler ve musonlar", null],
+[127, "Coğrafya", "Nehir ağları ve dallanma yasaları", null],
+[128, "Astronomi", "Güneş saati, zaman denklemi ve analemma", null]
 ];

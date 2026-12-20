@@ -1,12 +1,12 @@
 ---
 title: "Bilim Lab: A New Interactive Science Simulation Every Night"
 date: 2026-12-13T17:00:00+03:00
-summary: "A 123-topic simulation series from physics to geology, chemistry and biology. Each page has a live in-browser model, theory, validation against real data, try-it-yourself questions and data export. The series grows by six simulations every night."
+summary: "A 128-topic simulation series from physics to geology, chemistry and biology. Each page has a live in-browser model, theory, validation against real data, try-it-yourself questions and data export. The series grows by six simulations every night."
 tags: ["Bilim Lab", "Simulation", "Physics", "Geology", "Chemistry", "App"]
 category: "App"
 ---
 
-**Bilim Lab** ("Science Lab") turns the core topics of the natural sciences into things you can play with: from quantum tunnelling and plate tectonics to reaction kinetics and glacier flow, 123 topics are planned. The series grows by six simulations every night. The interface is in Turkish.
+**Bilim Lab** ("Science Lab") turns the core topics of the natural sciences into things you can play with: from quantum tunnelling and plate tectonics to reaction kinetics and glacier flow, 128 topics are planned. The series grows by six simulations every night. The interface is in Turkish.
 
 <div class="app-actions">
 <a class="pdf-card" href="/bilim-lab/" target="_blank" rel="noopener">

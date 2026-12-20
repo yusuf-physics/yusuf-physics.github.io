@@ -47,7 +47,7 @@ Raporda yazı bağlantısı yerine Simülasyonlar sayfasını (https://yusuf-phy
 
 Zamanlanmış görevin prompt'undaki sıralı liste 99'da biter. Kullanıcı 18 Aralık 2026'da aşağıdaki 24 konuyu da seriye ekledi
 (doğa ve matematik ağırlıklı; `hub/topics.js` ve `hub/data.js` içinde de var). 99'dan sonra listeyi bunlarla, aynı kurallarla sürdür;
-prompt'taki "listedeki her şey yapıldıysa görevi kapat" adımı ancak 123 de bittiğinde uygulanır. Kullanıcının sonra onayladığı konular 124'ten itibaren eklenir.
+prompt'taki "listedeki her şey yapıldıysa görevi kapat" adımı ancak listenin son konusu (şu an 128) da bittiğinde uygulanır. Kullanıcının sonra onayladığı konular sona eklenir.
 
 100. Ekoloji · Canlı Orman: bir ormanın 300 yılı — boş araziden ot, çalı ve ağaç evresine ardıl süreç (süksesyon); ağaç ağaç orman modeli (ışık rekabeti, büyüme, ölüm, tohum dağılımı), fırtınayla açılan boşluklarda yenilenme, açılıp kapatılabilen mikoriza (mantar) ağı; Karadeniz kayın, Akdeniz kızılçam ve Doğu Anadolu meşe ormanları arasında geçiş (18 Aralık 2026'da onaylandı)
 101. Matematik · Voronoi: zürafanın derisi, bazalt sütunları, yusufçuk kanadı — sürüklenebilir noktalarla Voronoi ve Delaunay bölümlemesi, Lloyd algoritmasıyla düzgün altıgenlere yaklaşma; zürafa deseni, kuruyan çamur çatlakları, bazalt sütunları (Kula), yusufçuk kanadı damarları; hücre kenar sayısı dağılımı (18 Aralık 2026'da onaylandı)
@@ -73,6 +73,17 @@ prompt'taki "listedeki her şey yapıldıysa görevi kapat" adımı ancak 123 de
 121. Matematik · Karmaşık fonksiyonlar laboratuvarı — renk tekerleğiyle fonksiyon boyama (domain coloring), konform dönüşümlerde ızgaranın bükülmesi, kutuplar ve sıfırlar, Riemann zeta fonksiyonunun sıfırları (18 Aralık 2026'da onaylandı)
 122. Fizyoloji · Kış uykusu ve enerji bütçesi — ayı, kirpi ve yarasa için kış boyunca yağ deposunun harcanması (enerji modeli), vücut sıcaklığının düşmesi, ara sıra uyanmanın maliyeti, ılık kışların etkisi (18 Aralık 2026'da onaylandı)
 123. Matematik · Matematiğin zaman haritası — Babil tabletlerinden Gödel'e etkileşimli zaman çizelgesi (Kozmos benzeri), her durakta küçük oynanabilir gösterim (Arşimet'in π'yi çokgenlerle sıkıştırması gibi); Matematik Tarihi kitabıyla bağlantılı (18 Aralık 2026'da onaylandı)
+
+
+## Konu listesinin devamı: 124–128 (20 Aralık 2026, kullanıcının onayıyla)
+
+Kullanıcı 20 Aralık 2026 sabahı beş öneriyi de seriye ekledi ("5 inide koy"). 123'ten sonra bunlar, aynı kurallarla:
+
+124. Atmosfer optiği · Gökyüzü neden mavi, gün batımı neden kızıl? — Rayleigh ve Mie saçılması; ışığın atmosferde aldığı yola göre gökyüzü rengi, mavi saat, volkanik külden sonra kızıllaşan gün batımları, Mars'ta mavi gün batımı, gökyüzü ışığının kutuplanması.
+125. Fizik · Kum yığınları ve kendiliğinden kritiklik — Bak–Tang–Wiesenfeld kum yığını modeli; çığ boyutlarının güç yasası dağılımı, depremlerde Gutenberg–Richter yasası ve orman yangınlarıyla benzerlik.
+126. Meteoroloji · Meltemler ve musonlar — kara ile denizin farklı ısınmasından doğan basınç farkı ve rüzgâr; deniz–kara meltemi, dağ–vadi rüzgârları, mevsimlik musonlar, Coriolis etkisi, Hindistan yağmurları ve Ege'nin etezyen rüzgârları.
+127. Coğrafya · Nehir ağları ve dallanma yasaları — Horton–Strahler sıralaması, çatallanma oranı, Hack yasası, yükselti modelinden drenaj ağı çıkarma; Fırat, Kızılırmak ve Amazon havzalarının karşılaştırılması.
+128. Astronomi · Güneş saati, zaman denklemi ve analemma — yörüngenin basıklığı ve eksen eğikliğinden doğan zaman denklemi, yıl boyunca aynı saatte Güneş'in çizdiği 8 (analemma), farklı enlemler için güneş saati tasarımı.
 
 ## Kullanım sınırı (19 Aralık 2026'da eklendi)
 
