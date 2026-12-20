@@ -6,7 +6,7 @@ Derleme: `latexmk -xelatex kitap.tex`. Tek bölüm sınaması: `test-bolum.tex` 
 
 | Dosya | Durum |
 |---|---|
-| kapak, onsoz-metni | yazılacak |
+| kapak, onsoz-metni | bitti |
 | b01-yuk | bitti (17 s. test) |
 | b02-coulomb | bitti (18 s. test) |
 | b03-alan | bitti (20 s. test) |
@@ -26,7 +26,9 @@ Derleme: `latexmk -xelatex kitap.tex`. Tek bölüm sınaması: `test-bolum.tex` 
 | b17-maxwell | bitti (14 s. test) |
 | b18-dalgalar | bitti (10 s. test) |
 | b19-gorelilik-koprusu | bitti (14 s. test) |
-| ekler (A vektör analizi, B sabitler/birimler, C kronoloji, D kim kimdir, E yanıtlar) | yazılacak |
-| kaynakca | yazılacak |
+| ekler (A vektör çözümlemesi, B sabitler/birimler, C kronoloji, D kim kimdir, E yanıtlar) | bitti |
+| kaynakca | bitti |
 
 Başlangıç: 10 Aralık 2026 (zamanlanmış görev).
+
+20 Aralık 2026: bütün bölümler, ekler ve kaynakça tamam; bütün kitap 340 s. derleniyor. Kronoloji, kim kimdir ve kaynakça `notlar/bNN.md` dosyalarından birleştirildi. Kalan: son denetim ve yayım.
