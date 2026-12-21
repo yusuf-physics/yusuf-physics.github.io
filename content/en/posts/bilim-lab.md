@@ -73,6 +73,7 @@ category: "App"
 | 38 | Geology | [Tsunami](/en/posts/bilim-lab-38-tsunami/) |
 | 39 | Chemistry | [Reaction–diffusion patterns](/en/posts/bilim-lab-39-reaksiyon-difuzyon-desenleri/) |
 | 40 | Mathematics | [Linear algebra](/en/posts/bilim-lab-40-dogrusal-cebir/) |
+| 41 | Geography | [Population and demography](/en/posts/bilim-lab-41-nufus-ve-demografi/) |
 
 ### Before Bilim Lab
 

@@ -73,6 +73,7 @@ category: "Uygulama"
 | 38 | Jeoloji | [Tsunami](/posts/bilim-lab-38-tsunami/) |
 | 39 | Kimya | [Reaksiyon-difüzyon desenleri](/posts/bilim-lab-39-reaksiyon-difuzyon-desenleri/) |
 | 40 | Matematik | [Doğrusal cebir](/posts/bilim-lab-40-dogrusal-cebir/) |
+| 41 | Coğrafya | [Nüfus ve demografi](/posts/bilim-lab-41-nufus-ve-demografi/) |
 
 ### Bilim Lab'den önce
 

@@ -39,6 +39,7 @@ const D={
 ,38:{tarih:'21 Aralık 2026',baslik:'Tsunami',ozet:'Dalma-batma depreminin kabarttığı okyanusu hendekten kasabaya kadar izle: açık denizde jet hızı, önce çekilen deniz, karaya tırmanan su ve okyanusu aşan dalga.'}
 ,39:{tarih:'21 Aralık 2026',baslik:'Reaksiyon-difüzyon desenleri',ozet:'Gray–Scott benekleri, Turing desenleri ve Belousov–Zhabotinsky spiralleri.'}
 ,40:{tarih:'22 Aralık 2026',baslik:'Doğrusal cebir laboratuvarı',ozet:'Taban vektörlerini sürükle, matrisin düzlemi nasıl büktüğünü gör; özvektörler, determinant, tekil değerler, hesap makinesi, 3B, en küçük kareler ve Markov.'}
+,41:{tarih:'22 Aralık 2026',baslik:'Nüfus ve demografi',ozet:'BM verisiyle 17 ülkenin nüfus piramidi; doğurganlık, yaşam süresi ve göçle geleceğe ilerlet, savaş ve bebek patlaması ekle, kuşakları izle.'}
 };
 const PREV=[
 ["Atom ve Molekül Orbital Simülatörü","Kuantum · orbitaller","https://claude.ai/artifact/8PhqyS1AKUjDywBJsjnPmE"],

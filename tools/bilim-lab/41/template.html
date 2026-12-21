@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 41 · Coğrafya · Nüfus ve demografi</title>
+<meta name="claude:search" content="Etkileşimli nüfus ve demografi laboratuvarı: BM Dünya Nüfus Beklentileri 2024 verisiyle 17 ülke ve dünyanın nüfus piramitleri, kohort-bileşen projeksiyonu, toplam doğurganlık hızı, doğumda yaşam süresi, göç, doğumda cinsiyet oranı, demografik dönüşüm, yaşlanma, bağımlılık oranı, medyan yaş, demografik fırsat penceresi, kuşaklar (bebek patlaması, X, Y, Z, Alfa), savaş, salgın, kıtlık, tek çocuk politikası ve göç dalgası senaryoları, nüfus momentumu, Lotka kararlı nüfus, Keyfitz formülü, Brass logit yaşam tablosu, Gompertz, yerine koyma göçü, destek oranı, Malthus üstel ve Verhulst lojistik büyüme, dünya nüfusunun tarihi, Türkiye nüfus sayımları, Japonya, Güney Kore, Nijer, Nijerya, Çin, Hindistan, Almanya, BAE.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a population observatory: real pyramids from the UN, a projection you can steer year by year
+   IDEA a country's age structure is its history written sideways; births, deaths and migration redraw it every year
+   PICTURE a population pyramid that grows, narrows and rises like a column; cohorts climbing it as the years pass
+   COLOUR Bilim Lab geography green for header and accents; men blue, women rose; generations in muted bands
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: pyramid two thirds with scenario controls and readouts in a ruled side column; charts, tools, reference and theory below */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#3d7a1f,#2c5a16);--acc:light-dark(#3d7a1f,#8fcf6a);--mM:light-dark(#2b5fa8,#7fb3ea);--mF:light-dark(#b8325a,#f28aa8);--g0:light-dark(#8c6d9e,#b79bc9);--g1:light-dark(#4f86b8,#86b6e0);--g2:light-dark(#d08a2e,#eab06a);--g3:light-dark(#4f9a6a,#86c99c);--g4:light-dark(#c45a5a,#ea8f8f);--g5:light-dark(#6b7b8c,#a4b2c0);--g6:light-dark(#b5a02a,#ddca5c);--g7:light-dark(#3f9aa0,#77c8cc);--red:light-dark(#c1121f,#ff6b6b);
+--cA:light-dark(#c8661a,#f0a85a);--cC:light-dark(#0e7c66,#4fc7a8);--cD:light-dark(#2b5fa8,#7fb3ea);--s0:light-dark(#5a9e2f,#8fcf6a);--s1:light-dark(#2f6b1f,#5fae45);--s2:light-dark(#a08a00,#e0c84a);--s3:light-dark(#c8661a,#f0a85a);--s4:light-dark(#7a4a1e,#c99a6a);--s5:light-dark(#c1121f,#ff6b6b);--s6:light-dark(#4a5260,#aab3c0);
+--t1:light-dark(#9a6b00,#e3bf4f);--t2:light-dark(#b02f86,#f08ad0);
+--sea:light-dark(#2a6fb0,#4b93d6);--land:light-dark(#c9b48a,#6b5b3e);--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:10px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:auto;aspect-ratio:8/5;max-height:640px;min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cv{touch-action:none!important;cursor:grab}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.leg i.ln{width:16px;height:3px;border-radius:0;vertical-align:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--rule)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.row>.sub{margin:10px 0 0;min-width:72px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+#hint{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px;align-content:start}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:24px;letter-spacing:-.01em;white-space:normal;line-height:1.15}
+#status{font:14px/1.5 Inter,sans-serif;color:var(--ink);margin:0;min-height:4.5em;background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 4px 4px 0}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:280px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.data{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols,.data{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,1fr)}.row>.sub{margin:4px 0 0}}
+[hidden]{display:none!important}
+.sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){#main{aspect-ratio:4/3}}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:0 max(5vw,16px)}
+.nav .wrap{display:flex;gap:4px 18px;flex-wrap:wrap;font:500 14px/1 Inter,sans-serif;padding:12px 0}
+.nav a{color:var(--mute);text-decoration:none;padding:6px 0}.nav a:hover{color:var(--acc)}
+#main{aspect-ratio:4/3;max-height:720px}
+.small{font:13px/1.45 Inter,sans-serif;color:var(--mute);margin:0}
+#log{font:13px/1.45 Inter,sans-serif;max-height:150px;overflow:auto;margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+#log li{padding:5px 0;border-bottom:1px solid var(--rule);margin:0;max-width:none}
+#log b{color:var(--acc);font-weight:600}
+.box{border:1px solid var(--rule);border-radius:6px;padding:12px 14px;display:grid;gap:8px;font-family:Inter,sans-serif}
+.box h3{margin:0;font:600 15px Inter,sans-serif}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font:14px/1.4 Inter,sans-serif}.kv span{color:var(--mute)}.kv b{font-weight:600;font-variant-numeric:tabular-nums}
+.stack{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:13px Inter,sans-serif}
+.stack .it{border:1px solid var(--rule);border-radius:4px;padding:4px 8px;font-variant-numeric:tabular-nums;background:var(--panel)}
+.tool{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+.tool .fig{aspect-ratio:4/3;border:1px solid var(--rule);border-radius:6px;min-height:0}
+.tool .fig.half{aspect-ratio:auto;height:300px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.out{font:14px/1.5 Inter,sans-serif;display:grid;gap:10px;overflow-x:auto}
+.ref{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px}
+.tl{list-style:none;padding:0;margin:0;border-left:2px solid var(--acc)}
+.tl li{padding:0 0 12px 16px;position:relative;max-width:none}.tl li::before{content:'';position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tl b{font-family:Inter,sans-serif}
+@media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}#main{aspect-ratio:1/1}.mgrid{grid-template-columns:repeat(var(--n,2),minmax(0,64px))}}
+
+select{font:500 15px Inter,sans-serif;min-height:40px;padding:0 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);max-width:100%}
+.sel{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font:14px Inter,sans-serif}
+.sel label{display:flex;gap:8px;align-items:center}
+#main{aspect-ratio:auto;height:clamp(420px,62vh,640px);max-height:none}
+#cv{cursor:crosshair}
+#tlw{height:64px;min-height:0;border:1px solid var(--rule);border-radius:6px}
+#tlw canvas{cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{min-height:34px;padding:0 10px;font-size:13px}
+.grp{display:grid;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.grp:last-child{border-bottom:0;padding-bottom:0}
+.grp h4{margin:0;font:600 14px Inter,sans-serif;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.grp h4 output{font-weight:600;font-variant-numeric:tabular-nums}
+.ev{display:grid;gap:4px;font:13px/1.4 Inter,sans-serif;margin:0;padding:0;list-style:none}
+.ev li{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--rule);border-radius:4px;padding:4px 4px 4px 8px;margin:0;max-width:none}
+.ev li button{min-height:30px;padding:0 8px;font-size:13px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font:600 12px/1.6 Inter,sans-serif;background:color-mix(in srgb,var(--acc) 15%,var(--bg));color:var(--ink)}
+.pill.warn{background:color-mix(in srgb,var(--red) 15%,var(--bg))}
+th.sort{cursor:pointer;user-select:none}th.sort:hover{color:var(--acc)}
+.tbl-sm td,.tbl-sm th{padding:5px 8px}
+.read.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){#main{height:auto;aspect-ratio:3/4}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 41 · Coğrafya</p>
+<h1>Bilim Lab 41 · Coğrafya · Nüfus ve demografi laboratuvarı</h1>
+<p class="lead">Bir ülkenin nüfus piramidi, yaşadıklarının yana yatırılmış bir kaydıdır: bebek patlamaları, savaşlar, göç dalgaları ve doğurganlığın düşüşü yıllar boyunca piramidin içinde yukarı tırmanır. Birleşmiş Milletler’in gerçek verileriyle on yedi ülkenin ve dünyanın piramidini aç, doğurganlığı, yaşam süresini ve göçü değiştir, yılları ileri sar. Piramide fırçayla insan ekle, savaş, salgın ya da bebek patlaması yerleştir ve izlerinin onlarca yıl nasıl taşındığını gör.</p>
+</div></header>
+<nav class="nav" aria-label="Bölümler"><div class="wrap"><a href="#lab">Laboratuvar</a><a href="#araclar">Araçlar</a><a href="#basvuru">Başvuru</a><a href="#teori">Teori</a><a href="#yontem">Doğrulama</a><a href="#dene">Kendin dene</a></div></nav>
+<main>
+<section class="band" id="lab"><div class="wrap lab">
+ <div class="stage">
+  <div class="sel">
+   <label>Ülke <select id="cSel" aria-label="Ülke"></select></label>
+   <label>Başlangıç yılı <select id="ySel" aria-label="Başlangıç yılı"></select></label>
+   <label>Karşılaştır <select id="cmpSel" aria-label="Karşılaştırılacak ülke"><option value="">yok</option></select></label>
+  </div>
+  <div class="row"><p class="sub">Fare</p><div class="chips" id="tool" role="group" aria-label="Fareyle ne yapılsın"></div></div>
+  <div class="fig" id="main">
+   <canvas id="cv" tabindex="0" aria-label="Nüfus piramidi. Solda erkekler, sağda kadınlar; her çubuk bir yaş. Bir çubuğa tıklayarak o yıl doğanların kuşağını seçebilirsin."></canvas>
+  </div>
+  <div class="fig" id="tlw"><canvas id="tl" aria-label="Zaman çizelgesi: senaryodaki olaylar ve şu anki yıl. Olay modunda tıklayarak olay eklenir, başka modda tıklayarak o yıla gidilir."></canvas></div>
+  <div class="bar">
+   <button class="pri" id="play">Oynat</button>
+   <button id="st1">+1 yıl</button>
+   <button id="st10">+10 yıl</button>
+   <button id="undo" disabled>Geri al</button>
+   <button id="rst">Başa dön</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntü indir</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <div class="ctl"><label>Hız (yıl / saniye)<output id="oSp">4</output><input type="range" id="sSp" min="1" max="20" step="1" value="4"></label>
+   <label>Gösterilen yıl<output id="oY">2024</output><input type="range" id="sY" min="2024" max="2100" step="1" value="2024"></label></div>
+  <div class="row"><p class="sub">Hazır</p><div class="chips" id="pre" role="group" aria-label="Hazır senaryolar"></div></div>
+  <div class="row"><p class="sub">Katmanlar</p><div class="chips" id="lay" role="group" aria-label="Görünür katmanlar"></div></div>
+  <p id="hint"></p>
+ </div>
+ <aside class="side">
+  <div class="read big"><div><span id="lYear">Yıl</span><strong id="vYear">2024</strong></div><div><span>Nüfus</span><strong id="vPop">–</strong></div></div>
+  <p id="status" aria-live="polite"></p>
+  <div class="read">
+   <div><span>Yıllık büyüme</span><strong id="vGr">–</strong></div>
+   <div><span>Doğum · ölüm hızı (‰)</span><strong id="vBD">–</strong></div>
+   <div><span>Toplam doğurganlık</span><strong id="vTfr">–</strong></div>
+   <div><span>Doğumda yaşam süresi</span><strong id="vE0">–</strong></div>
+   <div><span>Medyan yaş</span><strong id="vMed">–</strong></div>
+   <div><span>65 yaş ve üstü</span><strong id="v65">–</strong></div>
+   <div><span>Genç · yaşlı bağımlılık</span><strong id="vDep">–</strong></div>
+   <div><span>Cinsiyet oranı (E/100 K)</span><strong id="vSr">–</strong></div>
+  </div>
+  <div class="box ctl">
+   <h3>Senaryo</h3>
+   <div class="grp"><h4>Doğurganlık (kadın başına çocuk) <output id="oTfr">–</output></h4>
+    <div class="seg" id="mTfr"></div>
+    <input type="range" id="sTfr" min="0.6" max="8" step="0.01" value="1.6" aria-label="Toplam doğurganlık hızı">
+    <label id="lTfrY" hidden>Hedefe varış süresi<output id="oTfrY">20 yıl</output><input type="range" id="sTfrY" min="1" max="60" step="1" value="20"></label></div>
+   <div class="grp"><h4>Doğumda yaşam süresi <output id="oE0">–</output></h4>
+    <div class="seg" id="mE0"></div>
+    <input type="range" id="sE0" min="25" max="92" step="0.1" value="77" aria-label="Doğumda yaşam süresi">
+    <label>Kadın – erkek farkı<output id="oGap">5,0 yıl</output><input type="range" id="sGap" min="0" max="12" step="0.1" value="5"></label></div>
+   <div class="grp"><h4>Ortalama doğurma yaşı <output id="oMac">–</output></h4>
+    <div class="seg" id="mMac"></div>
+    <input type="range" id="sMac" min="21" max="35" step="0.1" value="29" aria-label="Ortalama doğurma yaşı"></div>
+   <div class="grp"><h4>Net göç <output id="oMig">–</output></h4>
+    <div class="seg" id="mMig"></div>
+    <input type="range" id="sMig" min="-15" max="30" step="0.1" value="0" aria-label="Binde net göç hızı">
+    <div class="seg" id="mMigK" aria-label="Göçün yaş yapısı"></div></div>
+   <div class="grp"><h4>Doğumda cinsiyet oranı <output id="oSrb">–</output></h4>
+    <input type="range" id="sSrb" min="1" max="1.2" step="0.001" value="1.05" aria-label="Doğumda erkek/kız oranı"></div>
+  </div>
+  <div class="box">
+   <h3>Olay ekle</h3>
+   <div class="seg" id="evT"></div>
+   <div class="ctl"><label id="lEvS">Şiddet<output id="oEvS">–</output><input type="range" id="sEvS" min="0" max="1" step="0.01" value="0.5"></label>
+    <label>Süre<output id="oEvD">5 yıl</output><input type="range" id="sEvD" min="1" max="40" step="1" value="5"></label></div>
+   <p class="small" id="evNote"></p>
+   <div class="bar"><button id="evAdd">Gösterilen yıla ekle</button></div>
+   <ul class="ev" id="evList"></ul>
+  </div>
+  <div class="box" id="cohBox">
+   <h3>Seçili kuşak</h3>
+   <div class="kv" id="cohKv"><span>Seçim</span><b>Piramitte bir çubuğa tıkla</b></div>
+   <div class="bar"><button id="cohClr" disabled>Seçimi kaldır</button></div>
+  </div>
+  <div class="box">
+   <h3>Durumu paylaş</h3>
+   <p class="small">Senaryonun tamamını kısa bir koda çevirir. Kodu başka bir sekmeye yapıştırarak aynı senaryoyu açabilirsin.</p>
+   <div class="bar"><button id="shCopy">Kodu kopyala</button><button id="shLoad">Koddan yükle</button></div>
+   <input class="num" id="shIn" style="text-align:left" placeholder="DN41:{…}" aria-label="Paylaşım kodu">
+  </div>
+  <div><p class="sub">Olay günlüğü</p><ul id="log" aria-live="polite"></ul></div>
+ </aside>
+</div>
+<div class="wrap" style="margin-top:28px">
+ <div class="charts">
+  <div><p class="sub" id="t1">Toplam nüfus</p><div class="fig" id="f1"><canvas id="c1" role="img" aria-label="Simülasyondaki ve BM projeksiyonundaki toplam nüfus"></canvas></div></div>
+  <div><p class="sub" id="t2">Doğum ve ölüm hızı: demografik dönüşüm</p><div class="fig" id="f2"><canvas id="c2" role="img" aria-label="Binde kaba doğum ve ölüm hızları"></canvas></div></div>
+  <div><p class="sub" id="t3">Bağımlılık oranları ve medyan yaş</p><div class="fig" id="f3"><canvas id="c3" role="img" aria-label="Genç ve yaşlı bağımlılık oranı, medyan yaş"></canvas></div></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="araclar"><div class="wrap">
+ <h2>Araçlar</h2>
+ <p>Laboratuvarın yanında beş ayrı araç var. Her biri nüfus biliminin başka bir sorusunu ele alıyor.</p>
+ <div class="chips" id="tools" role="tablist" aria-label="Araçlar"></div>
+
+ <div id="tl0" class="tool" hidden>
+  <div><div class="fig" id="fw"><canvas id="cw" role="img" aria-label="Ülkelerin doğurganlık ve yaşam süresi baloncuk grafiği"></canvas></div>
+   <div class="ctl" style="margin-top:10px"><label>Yıl<output id="oWy">2024</output><input type="range" id="sWy" min="1950" max="2100" step="1" value="2024"></label></div></div>
+  <div class="ctl">
+   <p class="small">Her baloncuk bir ülke; yatay eksen kadın başına çocuk sayısı, düşey eksen doğumda yaşam süresi, baloncuğun alanı nüfus, artı işareti dünya ortalaması. 1950’den 2100’e oynat: ülkeler sağ alttan (çok çocuk, kısa ömür) sol üste (az çocuk, uzun ömür) farklı hızlarla göç ediyor. 2024 sonrası BM’nin orta senaryosudur.</p>
+   <div class="bar"><button class="pri" id="wPlay">Oynat</button><button id="wTrail" aria-pressed="true">İzleri göster</button></div>
+   <div class="tg" id="wTg"></div>
+   <div class="kv" id="wKv"></div>
+  </div>
+ </div>
+
+ <div id="tl1" class="tool" hidden>
+  <div><div class="two"><div class="fig half" id="fl1"><canvas id="cl1" role="img" aria-label="Hayatta kalma eğrisi l(x)"></canvas></div><div class="fig half" id="fl2"><canvas id="cl2" role="img" aria-label="Ölüm yaşlarının dağılımı d(x)"></canvas></div></div>
+   <div class="scroll" style="margin-top:12px"><table class="tbl-sm"><thead><tr><th>Yaş x</th><th class="n">q(x) ‰</th><th class="n">l(x)</th><th class="n">d(x)</th><th class="n">e(x)</th><th class="n">q(x) ‰ (B)</th><th class="n">e(x) (B)</th></tr></thead><tbody id="ltBody"></tbody></table></div></div>
+  <div class="ctl">
+   <p class="small">Bir yaşam tablosu, 100 bin bebeğin tek tek yaşlarda ne kadarının hayatta kaldığını izler. A ve B tablolarını karşılaştır: yaşam süresi uzadıkça hayatta kalma eğrisi “dikdörtgenleşir”, ölümler ileri yaşlarda toplanır.</p>
+   <label>A · doğumda yaşam süresi<output id="oLa">45,0 yıl</output><input type="range" id="sLa" min="20" max="92" step="0.1" value="45"></label>
+   <label>B · doğumda yaşam süresi<output id="oLb">80,0 yıl</output><input type="range" id="sLb" min="20" max="92" step="0.1" value="80"></label>
+   <label>Brass β (eğri biçimi)<output id="oLbe">1,00</output><input type="range" id="sLbe" min="0.6" max="1.6" step="0.01" value="1"></label>
+   <div class="chips" id="ltPre"></div>
+   <div class="kv" id="ltKv"></div>
+  </div>
+ </div>
+
+ <div id="tl2" class="tool" hidden>
+  <div><div class="two"><div class="fig half" id="fs1"><canvas id="cs1" role="img" aria-label="Kararlı yaş dağılımı"></canvas></div><div class="fig half" id="fs2"><canvas id="cs2" role="img" aria-label="Doğurganlığa göre içsel büyüme hızı"></canvas></div></div>
+   <div class="fig half" id="fs3" style="margin-top:12px"><canvas id="cs3" role="img" aria-label="Doğurganlık bir anda yerine koyma düzeyine inince nüfusun seyri"></canvas></div></div>
+  <div class="ctl">
+   <p class="small">Doğurganlık ve ölüm oranları uzun süre değişmezse, nüfus hangi yaş yapısından başlarsa başlasın aynı biçime oturur ve sabit bir hızla büyür ya da küçülür. Alfred Lotka bu “kararlı nüfusu” 1907’de tarif etti.</p>
+   <label>Doğurganlık (TFR)<output id="oKt">3,00</output><input type="range" id="sKt" min="0.8" max="8" step="0.01" value="3"></label>
+   <label>Kadınların yaşam süresi<output id="oKe">70,0 yıl</output><input type="range" id="sKe" min="25" max="92" step="0.1" value="70"></label>
+   <label>Ortalama doğurma yaşı<output id="oKm">28,0</output><input type="range" id="sKm" min="21" max="35" step="0.1" value="28"></label>
+   <div class="chips" id="kPre"></div>
+   <div class="kv" id="kKv"></div>
+  </div>
+ </div>
+
+ <div id="tl3" class="tool" hidden>
+  <div><div class="fig half" id="fr1"><canvas id="cr1" role="img" aria-label="Çalışma çağındaki nüfusun üç senaryoda seyri"></canvas></div>
+   <div class="two" style="margin-top:12px"><div class="fig half" id="fr2"><canvas id="cr2" role="img" aria-label="Göçle ve göçsüz hedef yıl piramidi"></canvas></div><div class="fig half" id="fr3"><canvas id="cr3" role="img" aria-label="Destek oranı"></canvas></div></div></div>
+  <div class="ctl">
+   <p class="small">BM 2000 yılında “Yerine koyma göçü” raporunda şunu sordu: Yaşlanan ülkeler çalışma çağındaki nüfuslarını yalnızca göçle sabit tutmak isterse yılda kaç göçmen gerekir? Burada aynı soruyu BM’nin 2024 verileriyle sorabilirsin.</p>
+   <label>Ülke <select id="rC"></select></label>
+   <label>Hedef yıl<output id="oRy">2050</output><input type="range" id="sRy" min="2030" max="2100" step="5" value="2050"></label>
+   <div class="seg" id="rT"></div>
+   <div class="chips" id="rK"></div>
+   <div class="bar"><button class="pri" id="rGo">Hesapla</button></div>
+   <div class="kv" id="rKv"></div>
+  </div>
+ </div>
+
+ <div id="tl4" class="tool" hidden>
+  <div><div class="fig half" id="fh1"><canvas id="ch1" role="img" aria-label="Dünya nüfusunun tarihi, logaritmik ölçek"></canvas></div>
+   <div class="fig half" id="fh2" style="margin-top:12px"><canvas id="ch2" role="img" aria-label="Üstel ve lojistik büyüme modelleri"></canvas></div></div>
+  <div class="ctl">
+   <p class="small">On iki bin yılda dünya nüfusu dört milyondan sekiz milyara çıktı. Üstteki grafik logaritmik ölçektedir: düz bir çizgi sabit hızlı büyüme demektir. Alttaki grafikte Malthus’un üstel modeli ile Verhulst’un lojistik modelini dünya nüfusu verisine uydurabilirsin.</p>
+   <div class="seg" id="hM"></div>
+   <label>Büyüme hızı r<output id="oHr">%2,00</output><input type="range" id="sHr" min="0.1" max="4" step="0.01" value="2"></label>
+   <label>Taşıma kapasitesi K<output id="oHk">11 milyar</output><input type="range" id="sHk" min="6" max="20" step="0.1" value="11"></label>
+   <label>Başlangıç yılı<output id="oH0">1950</output><input type="range" id="sH0" min="1800" max="2000" step="10" value="1950"></label>
+   <div class="bar"><button id="hFit">En iyi uyum</button></div>
+   <div class="kv" id="hKv"></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="basvuru"><div class="wrap">
+ <h2>Başvuru</h2>
+ <h3>Ülkeler, 2024 (BM Dünya Nüfus Beklentileri 2024)</h3>
+ <p class="small">Sütun başlığına tıklayarak sırala. Doğum ve ölüm hızları binde, göç binde net göç; bebek ölümü 1000 canlı doğumda. 2050 ve 2100 BM’nin orta senaryosudur.</p>
+ <div class="scroll"><table class="tbl-sm"><thead id="refHead"><tr><th class="sort" data-k="c">Ülke</th><th class="sort n" data-k="P">Nüfus</th><th class="sort n" data-k="T">Doğurganlık</th><th class="sort n" data-k="E">e₀</th><th class="sort n" data-k="M">Medyan yaş</th><th class="sort n" data-k="B">Doğum · ölüm ‰</th><th class="sort n" data-k="G">Göç ‰</th><th class="sort n" data-k="I">Bebek ölümü ‰</th><th class="sort n" data-k="O">0–14 · 65+</th><th class="sort n" data-k="P100">2050 · 2100</th></tr></thead><tbody id="refBody"></tbody></table></div>
+
+ <div class="ref" style="margin-top:28px">
+  <div>
+   <h3>Kısa formül kartı</h3>
+   <div class="eq">P(t+1) = P(t) + Doğum − Ölüm + Net göç</div>
+   <div class="eq">Kaba doğum hızı = Doğum / Nüfus × 1000</div>
+   <div class="eq">TFR = Σ f(x) (15–49 yaş, yaşa özel doğurganlık)</div>
+   <div class="eq">R₀ = Σ f<sub>kız</sub>(x) · L(x) (net yeniden üretim)</div>
+   <div class="eq">e₀ = T(0) / l(0) = Σ L(x) / l(0)</div>
+   <div class="eq">Bağımlılık = (0–14 + 65+) / (15–64) × 100</div>
+   <div class="eq">İkiye katlanma = ln 2 / r ≈ 70 / (% r)</div>
+   <div class="eq">Lotka: Σ e<sup>−r x</sup> f<sub>kız</sub>(x) L(x) = 1</div>
+   <div class="eq">Keyfitz momentumu: M ≈ b · e₀ · (R₀ − 1) / (r · μ · R₀)</div>
+  </div>
+  <div>
+   <h3>Sık yapılan yanlışlar</h3>
+   <ul>
+    <li><b>“Eskiden yaşam süresi 35’ti, insanlar 35 yaşında ölürdü.”</b> Hayır. Düşük e₀ asıl olarak bebek ve çocuk ölümlerinden gelir. Yaşam tablosu aracında e₀ = 30 seç: beş yaşını geçenlerin ortalama ölüm yaşı yaklaşık 51’dir.</li>
+    <li><b>“Kaba doğum hızı yüksekse kadınlar çok çocuk doğuruyordur.”</b> Kaba hızlar yaş yapısına bağlıdır. Genç göçmenlerle dolu BAE’nin ölüm hızı binde 1 civarındadır, ama bu BAE’nin Japonya’dan sağlıklı olduğunu göstermez.</li>
+    <li><b>“Yerine koyma düzeyi tam 2 çocuktur.”</b> Erkek doğumlar biraz fazladır ve bazı kızlar doğurganlık yaşına ulaşamadan ölür; düşük ölümlülükte eşik 2,1, yüksek ölümlülükte 2,5–3’tür.</li>
+    <li><b>“Doğurganlık düşünce nüfus hemen azalır.”</b> Genç bir nüfusta anne adayları kalabalık olduğu için nüfus onlarca yıl büyümeye devam eder. Buna nüfus momentumu denir.</li>
+    <li><b>“Yaşlanmanın ana nedeni uzayan ömürdür.”</b> Yaş yapısını asıl değiştiren doğurganlıktaki düşüştür: daralan taban piramidin tepesini görece ağırlaştırır.</li>
+    <li><b>“Göç yaşlanmayı çözer.”</b> Göçmenler de yaşlanır. Çalışan sayısını korumak makul bir göçle mümkün olabilir, ama destek oranını sabit tutmak akıl almaz büyüklükte göç gerektirir (Yerine koyma göçü aracı).</li>
+   </ul>
+  </div>
+ </div>
+
+ <div class="ref" style="margin-top:12px">
+  <div>
+   <h3>Türkiye’nin nüfus sayımları</h3>
+   <p class="small">1927–2000 genel nüfus sayımları, 2007’den sonra adrese dayalı nüfus kayıt sistemi (TÜİK). Yıllık artış iki sayım arasındaki ortalamadır.</p>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Yıl</th><th class="n">Nüfus</th><th class="n">Yıllık artış</th></tr></thead><tbody id="sayimBody"></tbody></table></div>
+   <p class="small" style="margin-top:8px">BM, Türkiye’de yaşayan sığınmacıları da saydığı için 2024 nüfusunu TÜİK’ten yaklaşık 2 milyon fazla verir. Simülasyon BM verisini kullanır.</p>
+  </div>
+  <div>
+   <h3>Tarihçe</h3>
+   <ul class="tl">
+    <li><b>1662</b> John Graunt, Londra’nın haftalık ölüm cetvellerinden ilk nüfus istatistiklerini çıkarır.</li>
+    <li><b>1693</b> Edmond Halley, Breslau kentinin kayıtlarıyla ilk yaşam tablosunu kurar ve emeklilik maaşlarının fiyatını hesaplar.</li>
+    <li><b>1798</b> Thomas Malthus: nüfus geometrik, besin aritmetik artar.</li>
+    <li><b>1838</b> Pierre-François Verhulst lojistik büyüme denklemini önerir.</li>
+    <li><b>1907–1911</b> Alfred Lotka kararlı nüfus kuramını kurar.</li>
+    <li><b>1927</b> Türkiye’nin ilk genel nüfus sayımı: 13,6 milyon kişi.</li>
+    <li><b>1929–1945</b> Warren Thompson ve Frank Notestein demografik dönüşüm kuramını geliştirir.</li>
+    <li><b>1945</b> Patrick Leslie nüfus projeksiyonunu bir matris çarpımı olarak yazar.</li>
+    <li><b>1965</b> Türkiye’de Nüfus Planlaması Hakkında Kanun: doğumu artırma politikasından planlamaya geçiş.</li>
+    <li><b>1971</b> Nathan Keyfitz nüfus momentumunun formülünü verir.</li>
+    <li><b>1980–2015</b> Çin’in tek çocuk politikası.</li>
+    <li><b>2000</b> BM “Yerine koyma göçü” raporu.</li>
+    <li><b>2022</b> 15 Kasım: dünya nüfusu 8 milyar. <b>2023</b> Hindistan Çin’i geçerek en kalabalık ülke olur.</li>
+   </ul>
+  </div>
+ </div>
+ <h3 style="margin-top:20px">Nerede kullanılır?</h3>
+ <ul>
+  <li><b>Emeklilik ve sağlık:</b> sosyal güvenlik sistemleri kaç kişinin kaç yıl maaş alacağını yaşam tablolarıyla hesaplar.</li>
+  <li><b>Okul ve hastane planlaması:</b> bugün doğan kuşak 6 yıl sonra ilkokula, 18 yıl sonra üniversiteye gelir; kuşak büyüklükleri yatırım kararlarını belirler.</li>
+  <li><b>İşgücü ve göç politikası:</b> çalışma çağındaki nüfusun seyri ekonomik büyümenin en önemli girdilerinden biridir.</li>
+  <li><b>Seçim bölgeleri ve kaynak dağıtımı:</b> belediye ve il bütçeleri nüfusa göre paylaştırılır.</li>
+  <li><b>Biyoloji ve ekoloji:</b> aynı yaş yapılı modeller hayvan popülasyonları, balıkçılık kotaları ve nesli tükenen türler için kullanılır.</li>
+ </ul>
+</div></section>
+
+<section class="band alt" id="teori"><div class="wrap">
+ <h2>Teori</h2>
+ <div class="cols">
+  <div>
+   <h3>1. Nüfusun muhasebesi</h3>
+   <p>Bir ülkenin nüfusu yalnızca üç yoldan değişir: doğum, ölüm ve göç. Her yıl P(t+1) = P(t) + D − Ö + G eşitliği tam olarak sağlanır. Bu, nüfus biliminin “enerjinin korunumu” gibidir: piramitte bir çubuk ancak bir yaş büyüyerek, ölerek ya da göç ederek değişebilir.</p>
+   <h3>2. Kaba hızlar ve toplam doğurganlık</h3>
+   <p>Kaba doğum hızı yılda doğan bebek sayısının nüfusa oranıdır, ama yaş yapısına bağlıdır: anne adayları kalabalık bir ülkede kadın başına az çocuk olsa bile çok bebek doğar. Bu yüzden demograflar yaşa özel doğurganlık hızlarını f(x) toplar. Toplam doğurganlık hızı (TFR), bir kadının bugünkü hızlarla doğurganlık yaşları boyunca doğuracağı çocuk sayısıdır.</p>
+   <h3>3. Yaşam tablosu</h3>
+   <p>Yaşam tablosu bir yılın ölüm oranlarıyla hayali bir kuşağı doğumdan ölüme kadar izler: l(x) x yaşına ulaşanların payı, q(x) o yaşta ölme olasılığı, e(x) kalan ortalama ömürdür. Doğumda yaşam süresi e₀, bugün doğan bir bebeğin bugünkü ölüm oranları hiç değişmezse yaşayacağı ortalama süredir. Simülasyon tabloyu William Brass’ın logit sistemiyle kurar: standart bir tablonun logitini doğrusal olarak kaydırıp eğerek her yaşam süresi için gerçekçi bir ölüm deseni elde eder.</p>
+   <div class="eq">logit(1 − l(x)) = α + β · logit(1 − l<sub>s</sub>(x))</div>
+   <h3>4. Demografik dönüşüm</h3>
+   <p>Hemen her ülke aynı yoldan geçer. Önce doğum ve ölüm hızları yüksektir ve nüfus yavaş büyür. Sonra temiz su, aşı ve beslenmeyle ölümler düşer, ama doğumlar bir kuşak boyunca yüksek kalır: nüfus patlaması bu aradaki farktır. Ardından kentleşme, eğitim ve kadının iş hayatına katılımıyla doğumlar da düşer. Türkiye’de kadın başına çocuk sayısı 1950’de 6’nın üstündeydi, bugün 1,5–1,6 civarındadır. Bazı ülkeler beşinci bir aşamaya, ölümlerin doğumları geçtiği bir döneme girmiştir.</p>
+  </div>
+  <div>
+   <h3>5. Piramidin biçimi ve kuşakların izi</h3>
+   <p>Geniş tabanlı bir piramit hızlı büyüyen genç bir nüfusu, dik kenarlı bir sütun durağan bir nüfusu, tabanı daralan bir “arı kovanı” yaşlanan bir nüfusu gösterir. Olaylar piramitte kalıcı iz bırakır: savaşta doğmayan çocukların oyuğu yıllar içinde yukarı tırmanır ve bu kuşak doğurganlık çağına geldiğinde, 25–30 yıl sonra, doğumlarda bir “yankı” oyuğu açar. Bebek patlaması kuşakları da tersine bir şişkinlik ve yankı patlaması oluşturur.</p>
+   <h3>6. Nüfus momentumu</h3>
+   <p>Kadın başına çocuk sayısı bir gecede yerine koyma düzeyine inse bile, genç bir ülkenin nüfusu büyümeye devam eder: doğurganlık çağına girecek kızlar zaten doğmuştur. Keyfitz’in formülüne göre geniş tabanlı bir nüfus bu yolla yüzde 50–70 daha büyüyebilir. Nijerya senaryosunda bunu deneyebilirsin.</p>
+   <h3>7. Kararlı nüfus ve Leslie matrisi</h3>
+   <p>Doğurganlık ve ölüm oranları uzun süre değişmezse nüfus, başlangıçtaki yaş yapısını “unutur”: her yaş grubu aynı r hızıyla büyür ve yaş dağılımı sabit bir biçime oturur. Lotka bu hızı bir denklemin tek gerçek kökü olarak buldu. Aynı sonuç, projeksiyonu bir Leslie matrisiyle yazıp baskın özdeğerini bulmakla da elde edilir; matrisler ve özdeğerler için Bilim Lab 40’a bak.</p>
+   <h3>8. Göç</h3>
+   <p>Göçmenler belirli yaşlarda, çoğunlukla 20–35 arasında gelir ya da gider. Bu yüzden göç piramidin belirli bir kesimini şişirir ya da oyar. BAE ve Katar gibi körfez ülkelerinde genç erkek işçiler nüfusun büyük bölümünü oluşturur. Göçmenler de yaşlandığı için göç, yaşlanmayı yavaşlatır ama durdurmaz.</p>
+   <h3>9. Yaşlanma, bağımlılık ve fırsat penceresi</h3>
+   <p>Doğurganlık düştükten sonraki birkaç on yıl boyunca çocuk sayısı azalmış, yaşlı sayısı henüz artmamıştır. Çalışma çağındakilerin oranı en yüksek düzeydedir: bu “demografik fırsat penceresi” Doğu Asya’nın hızlı büyümesine katkı yapmıştır. Pencere kapanınca her çalışana düşen yaşlı sayısı artar ve emeklilik ile sağlık sistemleri zorlanır.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Simülasyonun içi:</b> Nüfus tek yaşlar (0–99 ve 100+) ve iki cinsiyet halinde tutulur, yıllık adımlarla ilerletilir (kohort-bileşen yöntemi). Her yıl herkes bir yaş büyür ve yaşam tablosundan gelen hayatta kalma oranıyla çarpılır. Doğumlar 15–49 yaş kadınlara yaşa özel doğurganlık uygulanarak bulunur ve doğumdaki cinsiyet oranıyla ikiye bölünür. Göç, yaşa göre bir göç profiliyle dağıtılarak eklenir. BM verisi 5 yıllık yaş gruplarındadır; tek yaşlara grup toplamları korunarak bölünür.</p>
+   <p>Ölüm oranları Brass logit sistemiyle kurulur. Standart tablo bir Siler ölüm hızı modelidir (bebeklik + sabit + Gompertz). Her ülkenin β değeri, 2024 ölüm sayısını BM ile aynı yapacak biçimde ayarlanmıştır. Doğurganlık takvimi, ortalaması BM’nin ortalama doğurma yaşına eşit olan kaydırılmış bir gama eğrisidir. BM senaryosu seçilince doğurganlık, yaşam süresi, ortalama doğurma yaşı ve net göç BM’nin yıllık değerlerinden alınır.</p>
+  </div>
+  <div>
+   <p><b>Veri ve kaynaklar:</b> Birleşmiş Milletler, <i>World Population Prospects 2024</i>: 1950–2023 tahminleri ve 2024–2100 orta senaryo; yaş ve cinsiyete göre nüfus ile demografik göstergeler. Türkiye sayımları TÜİK. Tarihsel dünya nüfusu McEvedy ve Jones (1978) ile HYDE tahminleri (yaklaşık).</p>
+   <p><b>Kaynaklar:</b> Preston S., Heuveline P., Guillot M. (2001) <i>Demography: Measuring and Modeling Population Processes</i>; Keyfitz N., Caswell H. (2005) <i>Applied Mathematical Demography</i>; Brass W. (1971); Rogers A., Castro L. (1981) <i>Model Migration Schedules</i>; Lotka A. (1907) Science 26, 21; Keyfitz N. (1971) Demography 8, 71; BM (2000) <i>Replacement Migration</i>.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th class="n">Sonuç</th><th class="n">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <div class="bar" style="margin-top:12px"><button id="runT">Testleri tarayıcıda çalıştır</button><span class="small" id="vnote">Tablo sayfa hazırlanırken çalıştırıldı.</span></div>
+ <h3>Basitleştirmeler</h3>
+ <p>BM projeksiyonu yaşa ve cinsiyete özel ayrıntılı ölüm, doğurganlık ve göç tablolarıyla yapılır. Burada bunlar birkaç parametreli eğrilerle temsil edilir; BM girdileriyle Türkiye’nin 2050 nüfusu BM’ye göre yüzde 0,4 farklı çıkar, ama fark yüzyılın sonuna doğru büyür (2100’de yüzde 5 civarı). Göçün yaş dağılımı bilinmediği için, gelen ve gidenlerin çoğunun genç yetişkin olduğu varsayılır; BAE için genç işçilerin gelip orta yaşta ayrıldığı bir dönüşümlü göç akışı eklenmiştir. Olaylar (savaş, salgın, kıtlık) basit çarpanlarla temsil edilir. Hesaplar binlerce kişilik birimlerle yapılır ve kesirli kişiler içerir.</p>
+</div></section>
+
+<section class="band alt" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. Türkiye’nin nüfusu ne zaman zirve yapar?</summary><p>“Türkiye bugünden 2100’e” senaryosunu oynat ve olay günlüğünü izle. Simülasyon zirveyi 2047 civarında yaklaşık 91,7 milyonda bulur; ölümler doğumları 2049’da geçer. 2100’de nüfus yaklaşık 68 milyon, medyan yaş 53, nüfusun üçte biri 65 yaş üstüdür.</p></details>
+  <details><summary>2. Güney Kore’de doğurganlık 0,72’de kalırsa?</summary><p>Hazır senaryoyu aç. Her yıl doğan bebek sayısı 2024’te yaklaşık 239 bin iken 2100’de 29 bine iner. Nüfus 51,7 milyondan yaklaşık 15,6 milyona düşer ve nüfusun yüzde 61’i 65 yaşın üstünde olur. BM’nin orta senaryosu doğurganlığın biraz toparlanacağını varsayar ve 21,8 milyon bekler.</p></details>
+  <details><summary>3. Doğurganlık bir gecede 2,1’e inse Nijerya ne olur?</summary><p>“Momentum” senaryosunda nüfus yine de büyür: 2075 civarında 318 milyonla zirve yapar, 2100’de bugünkünün 1,25 katıdır (291 milyon). Kararlı nüfus aracında Keyfitz formülüyle karşılaştır: yüksek doğurganlıklı bir kararlı nüfus 1,5 katına çıkabilir. Nijerya’nın nüfusu kararlı değildir, bu yüzden momentum biraz daha küçüktür.</p></details>
+  <details><summary>4. Yerine koyma düzeyi neden 2,1?</summary><p>Kararlı nüfus aracında kadınların yaşam süresini 80 yap ve R₀ = 1 olana kadar doğurganlığı ayarla: 2,11 çıkar. Yaşam süresini 50’ye indir: gereken doğurganlık 2,78’e çıkar, çünkü kızların bir kısmı anne olamadan ölür.</p></details>
+  <details><summary>5. Japonya göç almasa?</summary><p>Senaryo panelinde net göçü “Sıfır” yap. 2050’de Japonya’nın nüfusu yaklaşık 101,4 milyon olur; BM’nin göçlü senaryosundan 4 milyon az. Çalışma çağındakiler 72,7 milyondan 51,0 milyona düşer. Yerine koyma göçü aracıyla, çalışan sayısını 2050’ye kadar sabit tutmak için yılda yaklaşık 820 bin net göçmen gerektiğini gör; BM yılda 150 bin civarı varsayar.</p></details>
+  <details><summary>6. Ortalama ömür 30 yıl olan bir toplumda insanlar kaç yaşında ölür?</summary><p>Yaşam tablosu aracında A’yı 30 yap. Bebeklerin üçte biri ilk yılında, yaklaşık yüzde 42’si beş yaşından önce ölür. Ama beş yaşını görenlerin ortalama ölüm yaşı yaklaşık 51’dir. Ölüm yaşlarının dağılımında bir tepe bebeklikte, bir tepe yaşlılıktadır.</p></details>
+  <details><summary>7. Bir kuşağı sil, yankısını izle</summary><p>Türkiye 2024’te “Fırça: insan çıkar” aracıyla 0–4 yaşları kadın tarafında boşalt. Oynat: oyuk her yıl bir yaş yukarı çıkar ve yaklaşık 25–35 yıl sonra doğumlarda yeni, daha sığ bir oyuk açar. Bu yankı, gerçek piramitlerde savaş yıllarının izinin bir kuşak sonra tekrar görünmesinin nedenidir. Rusya 1950 senaryosunda 1943 doğumluları seç.</p></details>
+  <details><summary>8. Çin tek çocuk politikası uygulamasaydı?</summary><p>“Çin: tek çocuk olmasaydı” senaryosu 1980’den doğurganlığı 2,7’de tutar. 2024’te nüfus BM’nin tahmini 1,42 milyar yerine yaklaşık 1,92 milyar olurdu; 2050’de 2,5 milyarı geçerdi. Doğurganlık politika öncesinde de hızla düşmekteydi, bu yüzden bu bir üst sınırdır.</p></details>
+ </div>
+</div></section>
+
+<section class="band" id="ilgili"><div class="wrap">
+ <h2>İlgili simülasyonlar</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/WmDDd1R12H3dvW9VEyWQae" target="_blank" rel="noopener"><b>Bilim Lab 40 · Doğrusal cebir</b><small>Leslie matrisi ve baskın özdeğer: kararlı nüfusun matris yüzü</small></a>
+  <a href="https://claude.ai/artifact/YRy9xU5yvc6eqvQg29pFCW" target="_blank" rel="noopener"><b>Bilim Lab 32 · Harita projeksiyonları</b><small>Nüfus haritalarının alanları neden yanıltabilir</small></a>
+  <span class="soon"><b>Bilim Lab 57 · Trafik ve kentleşme</b><small>Yakında: kentlere göç ve kent büyümesi</small></span>
+  <span class="soon"><b>Bilim Lab 49 · Biyomlar ve iklim tipleri</b><small>Yakında: insanların yaşadığı iklimler</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 41 / Coğrafya · Veri: BM Dünya Nüfus Beklentileri 2024 · Yapay zekâ (Claude) yardımıyla hazırlandı.</div></footer>
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const STATIC=__STATIC__;const WPP=__WPP__;
+const tr=(v,d)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const sig=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const tn=v=>Math.round(v).toLocaleString('tr-TR');
+const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+let col={},rgb={},dl=null;
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','panel','cA','cC','cD','red','t1','t2','field','s0','s1','s2','s3','s4','s5','s6','sea','land','mM','mF','g0','g1','g2','g3','g4','g5','g6','g7'])col[k]=rs('--'+k);el.remove();
+ for(const k in col){const m=col[k].match(/[\d.]+/g);rgb[k]=m?m.slice(0,3).map(Number):[0,0,0];}}
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return{g,W:r.width,H:r.height};}
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9*s;v+=s)o.push(Math.abs(v)<1e-12*s?0:v);return o;}
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}
+ g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='bottom';g.fillText(yl,l+4,t-2);}
+function lineChart(id,series,xl,yl,o={}){const c=$(id),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const l=o.l??48,r=W-10,t=34,b=HH-26;
+ let x0=Infinity,x1=-Infinity,y0=o.y0??Infinity,y1=-Infinity;for(const s of series)for(const[x,y]of s.d){if(!isFinite(y))continue;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
+ if(o.y1!=null)y1=Math.max(y1,o.y1);if(o.x0!=null)x0=o.x0;if(o.x1!=null)x1=Math.max(x1,o.x1);if(!isFinite(x0)){x0=0;x1=1;}if(x1<=x0)x1=x0+1;if(!isFinite(y0)){y0=0;y1=1;}if(y1<=y0)y1=y0+1;if(o.ySpan&&y1-y0<o.ySpan){const c=(y0+y1)/2;y0=c-o.ySpan/2;y1=c+o.ySpan/2;}y1+=(y1-y0)*0.06;
+ const X=x=>l+(x-x0)/(x1-x0)*(r-l),Y=y=>b-(y-y0)/(y1-y0)*(b-t);
+ axes(g,l,r,t,b,ticks(x0,x1,5).map(v=>[X(v),o.xf?o.xf(v):sig(v,3)]),ticks(y0,y1,4).map(v=>[Y(v),o.yf?o.yf(v):sig(v,3)]),xl,yl);
+ for(const h of o.h||[]){g.strokeStyle=h.c;g.setLineDash([4,4]);g.lineWidth=1.2;g.beginPath();g.moveTo(l,Y(h.y));g.lineTo(r,Y(h.y));g.stroke();g.setLineDash([]);g.fillStyle=h.c;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText(h.t,r,Y(h.y)-2);}
+ for(const v of o.v||[]){if(v.x<x0||v.x>x1)continue;g.strokeStyle=v.c;g.setLineDash([4,4]);g.beginPath();g.moveTo(X(v.x),t);g.lineTo(X(v.x),b);g.stroke();g.setLineDash([]);g.fillStyle=v.c;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(v.t,X(v.x)+4,t+2);}
+ for(const s of series){g.strokeStyle=s.c;g.fillStyle=s.c;g.lineWidth=s.w||1.6;if(s.dots){for(const[x,y]of s.d){g.beginPath();g.arc(X(x),Y(y),3,0,7);g.fill();}continue;}g.beginPath();let f=true;for(const[x,y]of s.d){if(!isFinite(y)){f=true;continue;}f?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));f=false;}g.stroke();}
+ if(o.bars){const bm=Math.max(o.bars.min||1,...o.bars.d.map(q=>q[1]));const bw=Math.max(1,(r-l)/Math.max(60,o.bars.d.length));g.fillStyle=o.bars.c;g.globalAlpha=.55;for(const[x,v]of o.bars.d){if(v<=0||x<x0||x>x1)continue;const hh=v/bm*(b-t)*0.35;g.fillRect(X(x)-bw/2,b-hh,bw,hh);}g.globalAlpha=1;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText(o.bars.lab+' (en çok '+sig(bm,2)+')',r,b-(b-t)*0.35-2);}
+ let lx=l;g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';for(const s of series){if(!s.n)continue;g.fillStyle=s.c;g.fillText(s.n,lx,2);lx+=g.measureText(s.n).width+14;}}
+// ---------- durum ----------
+const D=WPP,NAMES=D.names,ORDER=D.order,BASEY=[1950,1960,1970,1980,1990,2000,2010,2020,2024],Y_END=2100;
+const S0=()=>({c:'TUR',y0:2024,tfrMode:'wpp',tfr:1.6,tfrY:20,e0Mode:'wpp',e0:77,gap:5,e0Up:5,macMode:'wpp',mac:29,migMode:'wpp',migR:0,migK:'genc',srb:1.05,events:[],brush:[]});
+let S=S0();
+const V={yr:2024,tool:'incele',lay:{bm:1,bas:0,kusak:0,bag:0,fazla:0,etiket:1,yuzde:0},cmp:'',sel:null,hover:null,playing:false,spd:4,evT:'savas',evS:0.5,evD:5};
+let H=[],MS=[],scale=1,dirty=true,hist=[],busy=false;
+const fmtP=v=>v>=1e6?tr(v/1e6,2)+' milyar':v>=1000?tr(v/1000,v>=1e5?1:2)+' milyon':tn(v*1000);
+const pct=(v,d=1)=>'%'+tr(v,d);
+const GEN=[[-1e9,1927,'1927 öncesi','g5'],[1928,1945,'Sessiz kuşak','g0'],[1946,1964,'Bebek patlaması','g1'],[1965,1980,'X kuşağı','g2'],[1981,1996,'Y kuşağı','g3'],[1997,2012,'Z kuşağı','g4'],[2013,2024,'Alfa kuşağı','g6'],[2025,1e9,'Beta ve sonrası','g7']];
+const genOf=b=>GEN.find(g=>b>=g[0]&&b<=g[1]);
+// ---------- senaryo koşusu ----------
+function scnObj(){return{c:S.c,y0:S.y0,tfrMode:S.tfrMode,tfr:S.tfr,tfrY:S.tfrY,e0Mode:S.e0Mode,e0:S.e0,gap:S.gap,e0Up:S.e0Up,macMode:S.macMode,mac:S.mac,migMode:S.migMode==='wpp'?'wpp':'sabit',mig:0,migK:S.migK,srb:S.srb,events:S.events};}
+function applyBrush(st){for(const b of S.brush)if(b.y===st.year){const arr=b.s?st.F:st.M;arr[b.a]=Math.max(0,arr[b.a]+b.n);}}
+function run(){const scn=scnObj();let st=initState(D,S.c,S.y0);st.M=st.M.slice();st.F=st.F.slice();applyBrush(st);const base={tfr:indAt(D,S.c,'TFR',S.y0+0.5)};
+ H=[{year:st.year,s:stats(st),M:st.M.slice(),F:st.F.slice()}];
+ for(let y=S.y0;y<Y_END;y++){const P=H[H.length-1].s.P;scn.mig=S.migMode==='sabit'?S.migR*P/1000:0;const prm=paramsAt(D,scn,y,base);if(S.migMode==='sifir')prm.mig=0;
+  const n=step(st,prm);st=n;applyBrush(st);H.push({year:n.year,s:stats(n),B:n.B,Dth:n.Dth,mig:n.mig,prm,M:n.M.slice(),F:n.F.slice()});}
+ // ölçek: tüm koşudaki en geniş çubuk
+ let m=0;for(const h of H)for(let x=0;x<NA;x++)m=Math.max(m,h.M[x],h.F[x]);scale=m;
+ milestones();}
+function hAt(y){return H[Math.max(0,Math.min(H.length-1,y-S.y0))];}
+function rateAt(i,k){const h=H[i+1];if(!h)return NaN;const Pm=(H[i].s.P+h.s.P)/2;return h[k]/Pm*1000;}
+function milestones(){MS=[];let peak=0,pk=-1;for(let i=0;i<H.length;i++)if(H[i].s.P>peak){peak=H[i].s.P;pk=i;}
+ if(pk>0&&pk<H.length-1)MS.push([H[pk].year,'Nüfus zirve yaptı: '+fmtP(peak)+'.']);
+ for(let i=1;i<H.length-1;i++){const a=H[i],b=H[i+1],p=H[i-1];
+  if(p.B!=null&&a.B!=null&&p.B>=p.Dth&&a.B<a.Dth)MS.push([a.year,'Ölümler doğumları geçti: doğal artış eksiye döndü.']);
+  for(const th of[10,15,20,25,30])if(H[i-1].s.s65<th&&a.s.s65>=th)MS.push([a.year,'65 yaş üstünün payı %'+th+'’u geçti.']);
+  for(const th of[30,40,50])if(H[i-1].s.med<th&&a.s.med>=th)MS.push([a.year,'Medyan yaş '+th+'’u geçti.']);
+  if(H[i-1].s.old<H[i-1].s.young&&a.s.old>=a.s.young)MS.push([a.year,'65 yaş üstü sayısı 0–14 yaş sayısını geçti.']);}
+ MS.sort((a,b)=>a[0]-b[0]);}
+// ---------- seçimler ve kontroller ----------
+function chips(id,items,cur,fn,attr='aria-pressed'){const el=$(id);el.innerHTML='';for(const[k,t]of items){const b=document.createElement('button');b.textContent=t;b.dataset.k=k;b.setAttribute(attr,String(k===cur));b.onclick=()=>fn(k,b);el.appendChild(b);}}
+const press=(id,k)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.k===k));};
+for(const c of ORDER){const o=new Option(NAMES[c],c);$('cSel').add(o);$('cmpSel').add(new Option(NAMES[c],c));}
+for(const y of BASEY)$('ySel').add(new Option(String(y),y));
+const TOOLS=[['incele','İncele ve kuşak seç'],['ekle','Fırça: insan ekle'],['sil','Fırça: insan çıkar'],['olay','Olay yerleştir']];
+const LAYS=[['bm','BM piramidi'],['bas','Başlangıç'],['kusak','Kuşaklar'],['bag','Bağımlılık'],['fazla','Kadın/erkek fazlası'],['yuzde','Yüzde'],['etiket','Etiketler']];
+const EVT={savas:{n:'Savaş',s:[0.002,0.05,'yıllık ek ölüm (genç erkek)'],note:'18–45 yaş erkeklerde ölümler artar, doğumlar düşer. Piramitte erkek tarafında bir oyuk ve doğumlarda bir çentik kalır.'},
+ salgin:{n:'Salgın',s:[0.05,1.5,'ölüm artışı'],note:'Ölüm olasılıkları yaşla artan bir oranda yükselir (en çok yaşlılarda). Şiddet 0,3 ≈ COVID-19’un en kötü yılı düzeyi.'},
+ patlama:{n:'Bebek patlaması',s:[0.2,2.5,'ek çocuk / kadın'],note:'Doğurganlık süre boyunca bu kadar artar. Patlama kuşağı yaklaşık 30 yıl sonra kendi “yankı” kuşağını doğurur.'},
+ politika:{n:'Tek çocuk politikası',s:[0.8,2,'doğurganlık tavanı'],note:'Doğurganlık bu değerin üstüne çıkamaz. Çin 1980–2015’te benzer bir sınır uyguladı.'},
+ kitlik:{n:'Kıtlık',s:[0.1,2,'ölüm artışı'],note:'Çocuk ve yaşlı ölümleri artar, doğumlar düşer. 1959–61 Çin kıtlığı doğum çentiği piramitte hâlâ görünür.'},
+ goc:{n:'Göç dalgası',s:[50,5000,'kişi (bin)'],note:'Tek yılda, sığınmacı yaş yapısıyla bu kadar kişi gelir (eksi yönde değil). Türkiye 2011–2020’de yaklaşık 3,6 milyon Suriyeli kabul etti.'}};
+const evVal=()=>{const e=EVT[V.evT];const[a,b]=e.s;return V.evT==='goc'?Math.round(a+(b-a)*V.evS**2):a+(b-a)*V.evS;};
+const evFmt=(t,s)=>t==='goc'?tn(s)+' bin kişi':t==='patlama'?'+'+tr(s,2)+' çocuk':t==='politika'?'en çok '+tr(s,2)+' çocuk':t==='savas'?'+'+tr(s*1000,0)+'‰ / yıl':'×'+tr(1+s,2);
+function srcVal(f,y){return indAt(D,S.c,f,y+0.5);}
+function ctlSync(){const y=V.yr,h=hAt(y),p=h.prm||(H[1]&&H[1].prm);
+ press('mTfr',S.tfrMode);press('mE0',S.e0Mode);press('mMac',S.macMode);press('mMig',S.migMode);press('mMigK',S.migK);
+ $('sTfr').disabled=S.tfrMode==='wpp';$('lTfrY').hidden=S.tfrMode!=='hedef';$('sE0').disabled=S.e0Mode==='wpp';$('sGap').disabled=S.e0Mode==='wpp';$('sMac').disabled=S.macMode==='wpp';$('sMig').disabled=S.migMode!=='sabit';
+ const tf=S.tfrMode==='wpp'?srcVal('TFR',y):S.tfr;$('oTfr').textContent=(S.tfrMode==='wpp'?'BM: ':S.tfrMode==='hedef'?'hedef ':'')+tr(tf,2);if(S.tfrMode==='wpp')$('sTfr').value=tf;else $('sTfr').value=S.tfr;
+ $('oTfrY').textContent=S.tfrY+' yıl';$('sTfrY').value=S.tfrY;
+ const e0=S.e0Mode==='wpp'?(srcVal('LExMale',y)+srcVal('LExFemale',y))/2:S.e0;$('oE0').textContent=(S.e0Mode==='wpp'?'BM: ':S.e0Mode==='artan'?'başta ':'')+tr(e0,1)+' yıl';$('sE0').value=e0;
+ const gp=S.e0Mode==='wpp'?srcVal('LExFemale',y)-srcVal('LExMale',y):S.gap;$('oGap').textContent=tr(gp,1)+' yıl';$('sGap').value=gp;
+ const mc=S.macMode==='wpp'?srcVal('MAC',y):S.mac;$('oMac').textContent=(S.macMode==='wpp'?'BM: ':'')+tr(mc,1);$('sMac').value=mc;
+ const mg=S.migMode==='wpp'?srcVal('NetMigrations',y):S.migMode==='sifir'?0:S.migR*h.s.P/1000;const mr=mg/h.s.P*1000;
+ $('oMig').textContent=(S.migMode==='wpp'?'BM: ':'')+(mg>=0?'+':'−')+fmtP(Math.abs(mg))+' / yıl ('+(mr>=0?'+':'')+tr(mr,1)+'‰)';$('sMig').value=S.migMode==='sabit'?S.migR:Math.max(-15,Math.min(30,mr));
+ $('oSrb').textContent=tr(S.srb*100,1)+' erkek / 100 kız';$('sSrb').value=S.srb;
+ $('oSp').textContent=V.spd;$('sSp').value=V.spd;$('sY').min=S.y0;$('sY').value=V.yr;$('oY').textContent=V.yr;
+ $('cSel').value=S.c;$('ySel').value=S.y0;$('cmpSel').value=V.cmp;
+ press('evT',V.evT);const e=EVT[V.evT];$('oEvS').textContent=evFmt(V.evT,evVal());$('sEvS').value=V.evS;$('oEvD').textContent=V.evD+' yıl';$('sEvD').value=V.evD;$('evNote').textContent=e.note;$('sEvD').disabled=V.evT==='goc';
+ $('evAdd').textContent=V.yr+' yılına ekle';
+ $('evList').innerHTML=S.events.length?S.events.map((e,i)=>`<li><span><b>${EVT[e.t].n}</b> · ${e.y}${e.t==='goc'?'':'–'+(e.y+e.d-1)} · ${evFmt(e.t,e.s)}</span><button data-i="${i}" aria-label="Olayı sil">Sil</button></li>`).join(''):'<li style="border:0;padding:0;color:var(--mute)">Henüz olay yok.</li>';
+ for(const b of $('evList').querySelectorAll('button'))b.onclick=()=>{snapshot();const e=S.events.splice(+b.dataset.i,1)[0];log(EVT[e.t].n+' ('+e.y+') silindi.');recompute();};
+ $('undo').disabled=!undoS.length;$('play').textContent=V.playing?'Durdur':(V.yr>=Y_END?'Baştan oynat':'Oynat');}
+// ---------- geri alma, günlük ----------
+const undoS=[];function snapshot(){undoS.push(JSON.stringify(S));if(undoS.length>60)undoS.shift();}
+function log(t,y){const li=document.createElement('li');li.innerHTML='<b>'+(y??V.yr)+'</b> · '+t;$('log').prepend(li);while($('log').children.length>60)$('log').lastChild.remove();}
+// ---------- hesap ve güncelleme ----------
+let rq=false;function recompute(){if(rq)return;rq=true;requestAnimationFrame(()=>{rq=false;run();V.yr=Math.max(S.y0,Math.min(Y_END,V.yr));sync();});}
+function sync(){ctlSync();readouts();dirty=true;charts();tlDraw();cohort();}
+function readouts(){const i=V.yr-S.y0,h=H[i],s=h.s;const nx=H[i+1];
+ $('vYear').textContent=V.yr;$('lYear').textContent=V.yr<=2023?'Yıl (geçmiş, BM girdileriyle)':'Yıl';
+ $('vPop').textContent=fmtP(s.P);
+ const g=nx?(nx.s.P/s.P-1)*100:(s.P/H[i-1].s.P-1)*100;$('vGr').textContent=(g>=0?'+':'')+tr(g,2)+'%';
+ const ii=nx?i:i-1;$('vBD').textContent=tr(rateAt(ii,'B'),1)+' · '+tr(rateAt(ii,'Dth'),1);
+ const p=(nx||h).prm;$('vTfr').textContent=p?tr(p.tfr*(p.birthMul??1),2):'–';$('vE0').textContent=p?tr((p.e0M+p.e0F)/2,1)+' yıl':'–';
+ $('vMed').textContent=tr(s.med,1);$('v65').textContent=pct(s.s65);$('vDep').textContent=tr(s.dy,0)+' · '+tr(s.dold,0);$('vSr').textContent=tr(s.sr,1);
+ $('status').innerHTML=statusTxt(i);
+ // dönüm noktaları günlüğü (oynatırken)
+ if(V.playing)for(const[y,t]of MS)if(y===V.yr)log(t,y);}
+function shape(s,h){let a=0,b=0,c=0;for(let x=0;x<NA;x++){const v=h.M[x]+h.F[x];if(x<15)a+=v;else if(x<30)b+=v;else if(x<45)c+=v;}const r=a/b;
+ return r>1.25?'genişleyen (geniş tabanlı, piramit biçiminde)':r>0.85?'durağana yakın (yan kenarları dik)':'daralan (tabanı orta kesiminden dar, “arı kovanı” biçiminde)';}
+function statusTxt(i){const h=H[i],s=h.s;const cbr=rateAt(Math.min(i,H.length-2),'B'),cdr=rateAt(Math.min(i,H.length-2),'Dth');let st;
+ if(cbr>35&&cdr>20)st='1. aşama (yüksek doğum, yüksek ölüm)';else if(cbr>28&&cdr<15)st='2. aşama: ölümler düşmüş, doğumlar hâlâ yüksek, nüfus hızla büyüyor';else if(cbr>16)st='3. aşama: doğumlar da düşüyor';else if(cbr>=cdr)st='4. aşama: doğum ve ölüm hızları düşük ve birbirine yakın';else st='5. aşama: ölümler doğumları geçmiş, doğal artış eksi';
+ const win=s.dt<50&&s.dy>s.dold?'<span class="pill">Demografik fırsat penceresi açık</span> çalışma çağındakilerin oranı en yüksek düzeyde.':s.dold>40?'<span class="pill warn">Hızlı yaşlanma</span> her 100 çalışana '+tr(s.dold,0)+' yaşlı düşüyor.':'';
+ return 'Piramit '+shape(s,h)+'. Demografik dönüşümde <b>'+st+'</b>. '+win;}
+// ---------- piramit çizimi ----------
+const PV={l:0,r:0,t:0,b:0,cx:0,bh:0,hw:0,mx:1};
+function paint(){const c=$('cv'),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const lab=V.lay.etiket;
+ const nar=W<520;const t=nar?66:40,b=HH-(lab?34:12),gap=lab?(nar?22:30):6,cx=W/2,hw=cx-gap-10;const bh=(b-t)/NA;Object.assign(PV,{t,b,cx,bh,hw,gap,W});
+ const h=hAt(V.yr),P=h.s.P;const pm=V.lay.yuzde;const mx=pm?Math.max(...H.map(q=>Math.max(...q.M,...q.F)/q.s.P))*100:scale;PV.mx=mx;
+ const val=v=>pm?v/P*100:v;const X=v=>v/mx*hw;
+ // ızgara
+ g.strokeStyle=col.grid;g.lineWidth=1;const tk=ticks(0,mx,4);for(const v of tk){for(const sg of[-1,1]){const x=cx+sg*(gap+X(v));g.beginPath();g.moveTo(x,t);g.lineTo(x,b);g.stroke();}}
+ // bağımlılık bantları
+ if(V.lay.bag&&!V.lay.kusak){g.fillStyle=col.panel;for(const[a,z]of[[0,15],[65,101]]){const y1=b-a*bh,y2=b-z*bh;g.fillRect(0,y2,W,y1-y2);}}
+ for(let x=0;x<NA;x++){const y=b-(x+1)*bh;const by=V.yr-x;let cM=col.mM,cF=col.mF,al=0.85;
+  if(V.lay.kusak){const gg=genOf(by);cM=cF=col[gg[3]];al=(Math.floor(by/5)%2)?0.95:0.75;}
+  else if(V.lay.bag){cM=cF=x<15?col.cC:x<65?col.mute:col.cA;al=x<15||x>=65?0.85:0.45;}
+  const vm=val(h.M[x]),vf=val(h.F[x]);g.globalAlpha=al;g.fillStyle=cM;g.fillRect(cx-gap-X(vm),y+0.5,X(vm),Math.max(0.6,bh-0.6));g.fillStyle=cF;g.fillRect(cx+gap,y+0.5,X(vf),Math.max(0.6,bh-0.6));g.globalAlpha=1;
+  if(V.lay.fazla){const d=vf-vm;g.fillStyle=d>0?col.mF:col.mM;g.globalAlpha=0.95;if(d>0)g.fillRect(cx+gap+X(vm),y+0.5,X(d),Math.max(0.6,bh-0.6));else g.fillRect(cx-gap-X(vm),y+0.5,X(-d),Math.max(0.6,bh-0.6));g.globalAlpha=1;
+   g.strokeStyle=col.ink;g.lineWidth=0.6;}
+  if(V.sel!=null&&by===V.sel){g.strokeStyle=col.ink;g.lineWidth=2;g.strokeRect(cx-gap-X(vm)-1,y,X(vm)+2,bh);g.strokeRect(cx+gap-1,y,X(vf)+2,bh);}}
+ if(V.lay.fazla){g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.fillStyle=col.mute;g.textAlign='center';g.fillText('koyu: karşı cinsten fazla olanlar',cx,b+18);}
+ // çerçeve çizgileri: BM, başlangıç, karşılaştırma
+ const outline=(arrM,arrF,c,dash,per5)=>{g.strokeStyle=c;g.lineWidth=1.6;g.setLineDash(dash);for(const[sg,arr]of[[-1,arrM],[1,arrF]]){g.beginPath();for(let x=0;x<NA;x++){const v=per5?(x>=100?arr[20]:arr[Math.floor(x/5)]/5):arr[x];const xx=cx+sg*(gap+X(v));const y1=b-x*bh,y2=b-(x+1)*bh;if(x===0)g.moveTo(xx,y1);else g.lineTo(xx,y1);g.lineTo(xx,y2);}g.stroke();}g.setLineDash([]);};
+ const leg=[];
+ if(V.lay.bm){const w=pyrAt(D,S.c,V.yr);if(w){const k=pm?100/(sum(w[0])+sum(w[1])):1;outline(w[0].map(v=>v*k),w[1].map(v=>v*k),col.ink,[4,3],true);leg.push(['BM '+(D.pyrYears.includes(V.yr)?'':'(ara değer) ')+V.yr,col.ink,[4,3]]);}}
+ if(V.lay.bas){const h0=H[0];const k=pm?100/h0.s.P:1;outline(h0.M.map(v=>v*k),h0.F.map(v=>v*k),col.t1,[],false);leg.push(['başlangıç '+S.y0,col.t1,[]]);}
+ if(V.cmp){const w=pyrAt(D,V.cmp,Math.min(2100,Math.max(1950,V.yr)));if(w){const k=(pm?100:P)/(sum(w[0])+sum(w[1]));outline(w[0].map(v=>v*k),w[1].map(v=>v*k),col.t2,[2,2],true);leg.push([NAMES[V.cmp]+' (aynı toplama ölçekli)',col.t2,[2,2]]);}}
+ // eksen yazıları
+ g.font='600 '+(nar?24:30)+'px Literata,serif';g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='top';g.fillText(V.yr,8,4);const yw=g.measureText(String(V.yr)).width;
+ if(!nar){g.font='13px Inter,sans-serif';g.fillStyle=col.mute;g.fillText(NAMES[S.c]+' · '+fmtP(P),16+yw,14);}
+ if(lab){g.font='600 13px Inter,sans-serif';g.textBaseline='top';g.fillStyle=col.mM;g.textAlign='right';g.fillText('Erkek '+fmtP(sum(h.M)),cx-gap,t-18);g.fillStyle=col.mF;g.textAlign='left';g.fillText('Kadın '+fmtP(sum(h.F)),cx+gap,t-18);
+  g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='middle';for(let a=0;a<=100;a+=10)g.fillText(a===100?'100+':a,cx,b-(a+0.5)*bh);
+  g.textBaseline='top';for(const v of tk){if(v===0)continue;const s=pm?'%'+tr(v,v<1?2:1):(v>=1000?tr(v/1000,1)+' mn':tr(v,0)+' bin');g.fillText(s,cx-gap-X(v),b+4);g.fillText(s,cx+gap+X(v),b+4);}
+  if(!nar||!V.lay.fazla){g.textAlign='right';g.fillText(pm?'her yaşın toplam içindeki payı':'her tek yaştaki kişi',W-6,b+18);}}
+ // lejant
+ let ly=nar?10:t+4;g.font=(nar?'11px':'12px')+' Inter,sans-serif';g.textBaseline='middle';g.textAlign='left';const lx0=nar?Math.max(16+yw,W-Math.max(0,...leg.map(q=>g.measureText(q[0]).width))-34):W-180;for(const[n,c,d]of leg){g.strokeStyle=c;g.setLineDash(d);g.lineWidth=1.6;g.beginPath();g.moveTo(lx0,ly);g.lineTo(lx0+20,ly);g.stroke();g.setLineDash([]);g.fillStyle=col.ink;g.fillText(n,lx0+26,ly);ly+=15;}
+ if(V.lay.kusak&&!nar){for(const gg of GEN){const a=V.yr-gg[1],z=V.yr-gg[0];if(z<0||a>100)continue;const ym=b-(Math.max(0,a)+Math.min(100,z)+1)/2*bh;const tw=g.measureText(gg[2]).width;g.fillStyle=col.bg;g.globalAlpha=.85;g.fillRect(3,ym-9,tw+22,18);g.globalAlpha=1;g.fillStyle=col[gg[3]];g.fillRect(6,ym-6,10,12);g.fillStyle=col.ink;g.fillText(gg[2],20,ym);}}
+ // olayların izi: olay sırasında doğanlar
+ for(const e of S.events){if(e.t==='goc')continue;const a0=V.yr-(e.y+e.d-1),a1=V.yr-e.y;if(a1<0)continue;const y1=b-(Math.max(0,a0))*bh,y2=b-(Math.min(100,a1)+1)*bh;g.fillStyle=col.red;g.globalAlpha=0.5;g.fillRect(cx-gap+3,y2,gap*2-6,y1-y2);g.globalAlpha=1;}
+ // fırça imleci ve üzerine gelinen yaş
+ if(V.hover){const{x,a,s}=V.hover;const by=V.yr-a;const hm=h.M[a],hf=h.F[a];g.font='12px Inter,sans-serif';const lines=[a+(a===100?'+':'')+' yaş · '+(a===100?'≤ '+by:by)+' doğumlu',(genOf(by)||[])[2]||'','Erkek '+tn(hm*1000)+' · Kadın '+tn(hf*1000)];
+  const tw=Math.max(...lines.map(q=>g.measureText(q).width))+16;let tx=x+14,ty=b-(a+1)*bh-50;if(tx+tw>W)tx=x-tw-14;if(ty<t)ty=t;g.fillStyle=col.bg;g.strokeStyle=col.rule;g.lineWidth=1;g.fillRect(tx,ty,tw,58);g.strokeRect(tx,ty,tw,58);g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='top';lines.forEach((q,j)=>g.fillText(q,tx+8,ty+6+j*16));
+  if(V.tool==='ekle'||V.tool==='sil'){g.strokeStyle=V.tool==='ekle'?col.acc:col.red;g.lineWidth=2;g.beginPath();g.arc(x,V.hover.py,bh*3,0,7);g.stroke();}}}
+// ---------- fare: incele, fırça, olay ----------
+function pick(e){const r=$('cv').getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;const a=Math.floor((PV.b-y)/PV.bh);if(a<0||a>100||y<PV.t-4)return null;return{x,py:y,a,s:x>PV.cx?1:0};}
+let brushing=false,lastBrush=0;
+function brushAt(p,sign){const h=hAt(V.yr);const amt=Math.max(scale*0.025,0.5)*sign;for(let d=-2;d<=2;d++){const a=p.a+d;if(a<0||a>100)continue;const w=Math.exp(-d*d/2);
+  let n=amt*w;if(sign<0)n=Math.max(n,-(p.s?h.F[a]:h.M[a]));let ex=S.brush.find(q=>q.y===V.yr&&q.a===a&&q.s===p.s);if(!ex){ex={y:V.yr,a,s:p.s,n:0};S.brush.push(ex);}ex.n+=n;}
+ recompute();}
+$('cv').addEventListener('pointerdown',e=>{const p=pick(e);if(!p)return;
+ if(V.tool==='incele'){V.sel=V.yr-p.a;dirty=true;cohort();log((V.sel)+' doğumlular seçildi ('+p.a+' yaşında).');}
+ else if(V.tool==='olay'){addEvent(V.yr);}
+ else{snapshot();brushing=true;$('cv').setPointerCapture(e.pointerId);brushAt(p,V.tool==='ekle'?1:-1);lastBrush=performance.now();}});
+$('cv').addEventListener('pointermove',e=>{const p=pick(e);V.hover=p;dirty=true;if(brushing&&p&&performance.now()-lastBrush>40){brushAt(p,V.tool==='ekle'?1:-1);lastBrush=performance.now();}});
+$('cv').addEventListener('pointerup',()=>{if(brushing){brushing=false;const n=S.brush.filter(q=>q.y===V.yr).reduce((s,q)=>s+q.n,0);log('Fırça: '+(n>=0?'+':'−')+fmtP(Math.abs(n))+' ('+V.yr+' piramidinde).');}});
+$('cv').addEventListener('pointerleave',()=>{V.hover=null;dirty=true;});
+$('cv').addEventListener('keydown',e=>{if(e.key==='ArrowRight'){setYr(V.yr+1);e.preventDefault();}if(e.key==='ArrowLeft'){setYr(V.yr-1);e.preventDefault();}if(e.key===' '){togglePlay();e.preventDefault();}});
+function addEvent(y){snapshot();const e={t:V.evT,y,d:V.evT==='goc'?1:V.evD,s:evVal()};if(e.t==='goc')e.k='multeci';S.events.push(e);S.events.sort((a,b)=>a.y-b.y);log(EVT[e.t].n+' eklendi: '+y+(e.t==='goc'?'':'–'+(y+e.d-1))+', '+evFmt(e.t,e.s)+'.');recompute();}
+// ---------- zaman çizelgesi ----------
+function tlDraw(){const c=$('tl'),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const l=12,r=W-12;const X=y=>l+(y-S.y0)/(Y_END-S.y0)*(r-l);
+ g.strokeStyle=col.rule;g.beginPath();g.moveTo(l,HH-20);g.lineTo(r,HH-20);g.stroke();g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';
+ for(let y=Math.ceil(S.y0/10)*10;y<=Y_END;y+=(Y_END-S.y0>80?20:10)){g.fillRect(X(y),HH-23,1,6);g.fillText(y,X(y),HH-15);}
+ if(S.y0<2024){g.fillStyle=col.panel;g.fillRect(X(S.y0),4,X(2024)-X(S.y0),HH-26);g.fillStyle=col.mute;g.textAlign='left';g.fillText('geçmiş (BM tahmini)',X(S.y0)+4,6);}
+ let row=0;for(const e of S.events){const x1=X(e.y),x2=Math.max(x1+4,X(e.y+e.d));g.fillStyle=col.red;g.globalAlpha=.75;g.fillRect(x1,8+row*12,x2-x1,9);g.globalAlpha=1;g.fillStyle=col.ink;g.textAlign='left';g.fillText(EVT[e.t].n,x2+3,6+row*12);row=(row+1)%3;}
+ const bys=[...new Set(S.brush.map(q=>q.y))];g.fillStyle=col.acc;for(const y of bys){g.beginPath();g.arc(X(y),HH-28,3.5,0,7);g.fill();}
+ for(const[y]of MS){g.fillStyle=col.t1;g.fillRect(X(y)-0.5,HH-26,1.5,5);}
+ g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();g.moveTo(X(V.yr),2);g.lineTo(X(V.yr),HH-20);g.stroke();}
+let tlDrag=false;const tlYear=e=>{const r=$('tl').getBoundingClientRect();return Math.round(S.y0+(e.clientX-r.left-12)/(r.width-24)*(Y_END-S.y0));};
+$('tl').addEventListener('pointerdown',e=>{const y=Math.max(S.y0,Math.min(Y_END-1,tlYear(e)));if(V.tool==='olay'){addEvent(y);return;}tlDrag=true;$('tl').setPointerCapture(e.pointerId);setYr(y);});
+$('tl').addEventListener('pointermove',e=>{if(tlDrag)setYr(tlYear(e));});$('tl').addEventListener('pointerup',()=>tlDrag=false);
+function setYr(y){V.yr=Math.max(S.y0,Math.min(Y_END,y));sync();}
+// ---------- seçili kuşak ----------
+function cohort(){const b=V.sel;$('cohClr').disabled=b==null;if(b==null){$('cohKv').innerHTML='<span>Seçim</span><b>Piramitte bir çubuğa tıkla</b>';return;}
+ const a=V.yr-b;const h=hAt(V.yr);const g=genOf(b);let rows=[['Doğum yılı',b+' · '+g[2]]];
+ if(a<0){rows.push(['Durum','henüz doğmadı ('+(-a)+' yıl sonra)']);}else{const aa=Math.min(100,a);rows.push(['Yaşı',aa+(a>=100?'+':'')],['Şu an hayatta',tn((h.M[aa]+h.F[aa])*1000)+' (E '+tn(h.M[aa]*1000)+' · K '+tn(h.F[aa]*1000)+')']);
+  const i0=Math.max(0,b-S.y0);const h0=H[i0];const a0=h0.year-b;if(a0>=0&&a0<=100){const n0=h0.M[a0]+h0.F[a0];rows.push(['Başlangıçta ('+h0.year+', '+a0+' yaşında)',tn(n0*1000)],['Değişim',((h.M[aa]+h.F[aa])/n0*100-100>=0?'+':'')+tr(((h.M[aa]+h.F[aa])/n0-1)*100,1)+'% (ölüm ve göç)']);}
+  rows.push(['Kadın / erkek',tr(h.F[aa]/Math.max(1e-9,h.M[aa]),3)]);
+  const p=(H[V.yr-S.y0+1]||h).prm;if(p){const lt=lifeTable((p.e0M+p.e0F)/2,p.be);rows.push(['Kalan yaşam beklentisi',tr(lt.e[Math.min(100,a)],1)+' yıl (o yılın ölüm oranlarıyla)']);}}
+ const at2100=hAt(2100),a2=2100-b;if(a2>=0&&a2<=100&&V.yr<2100)rows.push(['2100’de hayatta',tn((at2100.M[a2]+at2100.F[a2])*1000)+' ('+a2+' yaşında)']);
+ $('cohKv').innerHTML=rows.map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join('');}
+$('cohClr').onclick=()=>{V.sel=null;dirty=true;cohort();};
+// ---------- grafikler ----------
+function charts(){if(!H.length)return;const ys=H.map(h=>h.year);const wy=D.years;
+ const bm=wy.map((y,i)=>[y,D.ind[S.c].TPopulation1July[i]/1000]);
+ lineChart('c1',[{d:H.map(h=>[h.year,h.s.P/1000]),c:col.acc,n:'simülasyon',w:2.2},{d:bm,c:col.mute,n:'BM (gerçek + orta senaryo)',w:1.2}],'yıl','milyon',{xf:x=>String(Math.round(x)),v:[{x:V.yr,t:'',c:col.acc}],y0:0});
+ const cb=[],cd=[];for(let i=0;i<H.length-1;i++){cb.push([H[i].year,rateAt(i,'B')]);cd.push([H[i].year,rateAt(i,'Dth')]);}
+ lineChart('c2',[{d:cb,c:col.cC,n:'doğum',w:2},{d:cd,c:col.red,n:'ölüm',w:2},{d:wy.map((y,i)=>[y,D.ind[S.c].CBR[i]]),c:col.cC,n:'',w:0.8},{d:wy.map((y,i)=>[y,D.ind[S.c].CDR[i]]),c:col.red,n:'',w:0.8}],'yıl','binde',{xf:x=>String(Math.round(x)),v:[{x:V.yr,t:'',c:col.acc}],y0:0});
+ lineChart('c3',[{d:H.map(h=>[h.year,h.s.dy]),c:col.cC,n:'genç (0–14)',w:2},{d:H.map(h=>[h.year,h.s.dold]),c:col.cA,n:'yaşlı (65+)',w:2},{d:H.map(h=>[h.year,h.s.med]),c:col.ink,n:'medyan yaş',w:1.4}],'yıl','100 çalışana · yaş',{xf:x=>String(Math.round(x)),v:[{x:V.yr,t:'',c:col.acc}],y0:0});}
+// ---------- hazır senaryolar ----------
+const PRE={
+ tur:['Türkiye bugünden 2100’e',{c:'TUR',y0:2024},null,'BM orta senaryosu: doğurganlık 1,6 civarında kalıyor, nüfus 2050’lerde zirve yapıp azalıyor.'],
+ tur50:['Türkiye 1950’den',{c:'TUR',y0:1950},1950,'1950’deki geniş tabanlı piramitten bugünkü arı kovanına. BM’nin geçmiş tahminleri girdi olarak kullanılıyor.'],
+ jpn:['Japonya: yaşlanan toplum',{c:'JPN',y0:2024,},null,'Dünyanın en yaşlı ülkelerinden biri: 65 yaş üstü nüfusun yaklaşık üçte biri.'],
+ ner:['Nijer: en genç nüfus',{c:'NER',y0:2024},null,'Kadın başına 6 çocuk: medyan yaş 15’in altında, piramit geniş tabanlı.'],
+ kor:['Güney Kore: TFR 0,72 kalırsa',{c:'KOR',y0:2024,tfrMode:'sabit',tfr:0.72},null,'Dünyanın en düşük doğurganlığı. Her kuşak bir öncekinin üçte biri kadar.'],
+ chn:['Çin: tek çocuk olmasaydı',{c:'CHN',y0:1980,tfrMode:'sabit',tfr:2.7},1980,'1980’de doğurganlık 2,7 kalsaydı? Kesikli çizgi gerçekte olanı (BM) gösteriyor.'],
+ mom:['Momentum: Nijerya’da TFR = 2,1',{c:'NGA',y0:2024,tfrMode:'hedef',tfr:2.1,tfrY:1},null,'Doğurganlık bir anda yerine koyma düzeyine inse bile nüfus onlarca yıl büyümeye devam eder.'],
+ boom:['ABD: bebek patlaması',{c:'USA',y0:1950},1950,'1946–64 doğumlu kuşak piramitte bir şişkinlik olarak yukarı tırmanıyor; seçili kuşak 1957.'],
+ rus:['Rusya: savaşın izleri',{c:'RUS',y0:1950},1950,'1950 piramidinde savaş yıllarında doğmayanların oyuğu ve erkek kayıpları; oyuk 30 yıl sonra yankı yapıyor.'],
+ are:['BAE: işçi göçü',{c:'ARE',y0:2024},null,'Nüfusun çoğu genç erkek göçmen işçi: piramidin erkek tarafında büyük bir çıkıntı.'],
+ deu:['Almanya: göç olmasa',{c:'DEU',y0:2024,migMode:'sifir'},null,'Göç sıfırlanırsa Almanya’nın nüfusu ve çalışan sayısı nasıl değişir? Kesikli çizgi BM senaryosu.'],
+ ind:['Hindistan: fırsat penceresi',{c:'IND',y0:2024},null,'Çalışma çağındakilerin oranı en yüksek düzeyde: bağımlılık oranı en düşük yıllar.'],
+ olay:['Türkiye: savaş ve salgın',{c:'TUR',y0:2024,events:[{t:'salgin',y:2030,d:2,s:0.4},{t:'savas',y:2040,d:6,s:0.02},{t:'patlama',y:2047,d:8,s:0.6}]},null,'Hayali olaylar: 2030 salgını, 2040 savaşı ve ardından gelen bebek patlaması.'],
+ dur:['Dünya: durağan nüfusa doğru',{c:'WLD',y0:2024,tfrMode:'hedef',tfr:2.06,tfrY:10,e0Mode:'sabit',e0:75,gap:5},null,'Doğurganlık yerine koyma düzeyine, yaşam süresi 75’te sabitlenirse piramit dikdörtgene döner.']};
+const PSEL={boom:1957,rus:1943,chn:null};
+function loadPre(k){snapshot();const p=PRE[k];const c=p[1].c;S=Object.assign(S0(),{srb:D.srb[c]},JSON.parse(JSON.stringify(p[1])));if(S.e0Mode==='sabit'&&p[1].gap==null)S.gap=5;
+ V.yr=p[2]??S.y0;V.sel=PSEL[k]??null;V.pre=k;press('pre',k);run();sync();log(p[0]+' yüklendi. '+p[3]);if(!red.matches&&k!=='olay')play(true);}
+chips('pre',Object.entries(PRE).map(([k,v])=>[k,v[0]]),null,loadPre);
+chips('tool',TOOLS,V.tool,k=>{V.tool=k;press('tool',k);hintTxt();});
+chips('lay',LAYS,null,k=>{V.lay[k]=V.lay[k]?0:1;if(k==='kusak'&&V.lay.kusak)V.lay.bag=0;if(k==='bag'&&V.lay.bag)V.lay.kusak=0;layPress();dirty=true;});
+function layPress(){for(const b of $('lay').children)b.setAttribute('aria-pressed',String(!!V.lay[b.dataset.k]));}
+const HINT={incele:'Bir çubuğun üzerine gel: o yaştaki kadın ve erkek sayısını gör. Tıkla: o yıl doğanların kuşağını seç ve yıllar ilerledikçe piramitte yukarı tırmanışını izle. Ok tuşları yılı değiştirir, boşluk oynatır.',
+ ekle:'Piramidin üzerinde sürükle: o yaşlara gösterilen yılda insan eklenir (solda erkek, sağda kadın). Sonra oynat ve eklediğin kuşağın yaşlanıp çocuk doğurduğunu gör.',
+ sil:'Piramidin üzerinde sürükle: o yaşlardan insan çıkarılır. Bir kuşağı silip ondan 30 yıl sonra doğumlarda açılan “yankı” oyuğunu izle.',
+ olay:'Sağdaki “Olay ekle” kutusundan bir olay türü seç; sonra zaman çizelgesine ya da piramide tıklayarak o yıla yerleştir. Olay sırasında doğanlar piramitte kırmızı şeritle işaretlenir.'};
+function hintTxt(){$('hint').textContent=HINT[V.tool];}
+chips('mTfr',[['wpp','BM'],['sabit','Sabit'],['hedef','Hedefe git']],S.tfrMode,k=>{snapshot();if(k!=='wpp'&&S.tfrMode==='wpp')S.tfr=+(srcVal('TFR',V.yr)).toFixed(2);S.tfrMode=k;recompute();});
+chips('mE0',[['wpp','BM'],['sabit','Sabit'],['artan','Artan']],S.e0Mode,k=>{snapshot();if(k!=='wpp'&&S.e0Mode==='wpp'){S.e0=+((srcVal('LExMale',S.y0)+srcVal('LExFemale',S.y0))/2).toFixed(1);S.gap=+(srcVal('LExFemale',S.y0)-srcVal('LExMale',S.y0)).toFixed(1);}S.e0Mode=k;recompute();});
+chips('mMac',[['wpp','BM'],['sabit','Sabit']],S.macMode,k=>{snapshot();if(k==='sabit'&&S.macMode==='wpp')S.mac=+srcVal('MAC',V.yr).toFixed(1);S.macMode=k;recompute();});
+chips('mMig',[['wpp','BM'],['sabit','Sabit (‰)'],['sifir','Sıfır']],S.migMode,k=>{snapshot();if(k==='sabit'&&S.migMode!=='sabit'){const h=hAt(V.yr);S.migR=+(srcVal('NetMigrations',V.yr)/h.s.P*1000).toFixed(1);}S.migMode=k;recompute();});
+chips('mMigK',Object.entries(MIGP).filter(([k])=>k!=='donus').map(([k,v])=>[k,v.n]),S.migK,k=>{snapshot();S.migK=k;recompute();});
+chips('evT',Object.entries(EVT).map(([k,v])=>[k,v.n]),V.evT,k=>{V.evT=k;ctlSync();});
+let slSnap=false;const sl=(id,fn)=>{$(id).addEventListener('pointerdown',()=>{snapshot();});$(id).addEventListener('keydown',()=>{if(!slSnap){snapshot();slSnap=true;setTimeout(()=>slSnap=false,800);}});$(id).addEventListener('input',()=>{fn(+$(id).value);recompute();});};
+sl('sTfr',v=>{S.tfr=v;});sl('sTfrY',v=>{S.tfrY=v;});sl('sE0',v=>{S.e0=v;});sl('sGap',v=>{S.gap=v;});sl('sMac',v=>{S.mac=v;});sl('sMig',v=>{S.migR=v;});sl('sSrb',v=>{S.srb=v;});
+$('sSp').oninput=()=>{V.spd=+$('sSp').value;$('oSp').textContent=V.spd;};
+$('sY').oninput=()=>{setYr(+$('sY').value);};
+$('sEvS').oninput=()=>{V.evS=+$('sEvS').value;ctlSync();};$('sEvD').oninput=()=>{V.evD=+$('sEvD').value;ctlSync();};
+$('evAdd').onclick=()=>addEvent(Math.min(V.yr,Y_END-1));
+$('cSel').onchange=()=>{snapshot();const keep={...S};S=Object.assign(S0(),{c:$('cSel').value,y0:S.y0,srb:D.srb[$('cSel').value]});V.sel=null;run();V.yr=S.y0;sync();log(NAMES[S.c]+' seçildi; senaryo BM girdilerine döndü.');press('pre',null);};
+$('ySel').onchange=()=>{snapshot();S.y0=+$('ySel').value;S.brush=[];V.yr=S.y0;run();sync();log('Başlangıç yılı '+S.y0+' oldu.');};
+$('cmpSel').onchange=()=>{V.cmp=$('cmpSel').value;dirty=true;if(V.cmp)log(NAMES[V.cmp]+' piramidi karşılaştırma için üste çizildi.');};
+$('undo').onclick=()=>{if(!undoS.length)return;S=JSON.parse(undoS.pop());run();sync();log('Geri alındı.');};
+$('rst').onclick=()=>{V.playing=false;setYr(S.y0);};
+$('st1').onclick=()=>setYr(V.yr+1);$('st10').onclick=()=>setYr(V.yr+10);
+// ---------- oynatma ----------
+let lastT=0,acc=0;function play(fromStart){if(fromStart)V.yr=S.y0;if(V.yr>=Y_END)V.yr=S.y0;V.playing=true;lastT=performance.now();acc=0;ctlSync();}
+function togglePlay(){if(V.playing){V.playing=false;ctlSync();}else play(false);}
+$('play').onclick=togglePlay;
+function tick(ts){if(!V.playing)return;acc+=(ts-lastT)/1000*V.spd;lastT=ts;if(acc>=1){const n=Math.floor(acc);acc-=n;V.yr=Math.min(Y_END,V.yr+n);if(V.yr>=Y_END){V.playing=false;}sync();}}
+// ---------- paylaşma ----------
+$('shCopy').onclick=async()=>{const code='DN41:'+JSON.stringify({...S,brush:S.brush.map(q=>({...q,n:+q.n.toFixed(2)})),yr:V.yr,sel:V.sel});$('shIn').value=code;try{await navigator.clipboard.writeText(code);$('shCopy').textContent='Kopyalandı';}catch(e){$('shCopy').textContent='Kutuya yazıldı';}setTimeout(()=>$('shCopy').textContent='Kodu kopyala',1600);};
+$('shLoad').onclick=()=>{const t=$('shIn').value.trim();try{if(!t.startsWith('DN41:'))throw 0;const o=JSON.parse(t.slice(5));if(!NAMES[o.c]||!BASEY.includes(o.y0))throw 0;snapshot();const yr=o.yr,sel=o.sel;delete o.yr;delete o.sel;S=Object.assign(S0(),o);run();V.yr=Math.max(S.y0,Math.min(Y_END,yr||S.y0));V.sel=sel??null;sync();log('Paylaşım kodundan senaryo yüklendi.');}catch(e){$('shIn').value='';$('shIn').placeholder='Kod okunamadı: DN41: ile başlamalı';}};
+// ---------- dışa aktarma ----------
+function csv(){let o='# Bilim Lab 41 · Nüfus projeksiyonu · '+NAMES[S.c]+' · başlangıç '+S.y0+'\n# kaynak: BM Dünya Nüfus Beklentileri 2024 (girdiler), model: kohort-bileşen projeksiyonu\n';
+ o+='yil,nufus_bin,dogum_bin,olum_bin,net_goc_bin,tfr,e0_erkek,e0_kadin,medyan_yas,genc_bagimlilik,yasli_bagimlilik,yuzde_65_ustu\n';
+ for(let i=0;i<H.length;i++){const h=H[i],n=H[i+1];const p=n&&n.prm;o+=[h.year,h.s.P.toFixed(1),n?n.B.toFixed(1):'',n?n.Dth.toFixed(1):'',n?n.mig.toFixed(1):'',p?p.tfr.toFixed(3):'',p?p.e0M.toFixed(2):'',p?p.e0F.toFixed(2):'',h.s.med.toFixed(2),h.s.dy.toFixed(2),h.s.dold.toFixed(2),h.s.s65.toFixed(2)].join(',')+'\n';}
+ const h=hAt(V.yr);o+='\n# '+V.yr+' piramidi (bin kişi)\nyas,erkek,kadin\n';for(let x=0;x<NA;x++)o+=(x===100?'100+':x)+','+h.M[x].toFixed(3)+','+h.F[x].toFixed(3)+'\n';return o;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>save('nufus-projeksiyonu.csv',csv(),$('csvBtn'));$('pngBtn').onclick=()=>$('cv').toBlob(b=>b&&save('nufus-piramidi-'+V.yr+'.png',b,$('pngBtn')),'image/png');
+// ================= ARAÇLAR =================
+const TL=[['tl0','Dünya karşılaştırması'],['tl1','Yaşam tablosu'],['tl2','Kararlı nüfus ve momentum'],['tl3','Yerine koyma göçü'],['tl4','Dünya nüfusunun tarihi']];
+let curTool='tl0';
+function showTool(k){curTool=k;for(const[t]of TL)$(t).hidden=t!==k;press('tools',k);toolDraw();}
+chips('tools',TL,curTool,showTool,'aria-selected');
+for(const b of $('tools').children)b.setAttribute('role','tab');
+function toolDraw(){if(curTool==='tl0')wDraw();else if(curTool==='tl1')ltDraw();else if(curTool==='tl2')kDraw();else if(curTool==='tl3')rDraw();else hDraw();}
+// ---------- 0 · baloncuk grafiği ----------
+const W0={y:2024,trail:true,hi:new Set(['TUR','KOR','NER','IND','CHN']),play:false};
+const wv=(c,f,y)=>indAt(D,c,f,y);
+function wDraw(){const c=$('cw'),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const l=48,r=W-14,t=30,b=HH-34;const X=v=>l+(v-0.5)/(8-0.5)*(r-l),Y=v=>b-(v-25)/(92-25)*(b-t);
+ axes(g,l,r,t,b,[1,2,3,4,5,6,7,8].map(v=>[X(v),String(v)]),[30,40,50,60,70,80,90].map(v=>[Y(v),String(v)]),'kadın başına çocuk','doğumda yaşam süresi (yıl)');
+ g.strokeStyle=col.acc;g.setLineDash([4,4]);g.beginPath();g.moveTo(X(2.1),t);g.lineTo(X(2.1),b);g.stroke();g.setLineDash([]);g.fillStyle=col.acc;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('yerine koyma ≈ 2,1',X(2.1)+4,t+2);
+ g.font='600 44px Literata,serif';g.fillStyle=col.grid;g.textAlign='right';g.textBaseline='bottom';g.globalAlpha=1;g.fillStyle=col.rule;g.fillText(Math.round(W0.y),r-8,b-6);
+ const Y0=W0.y;const pts=ORDER.map(k=>({k,x:wv(k,'TFR',Y0),y:(wv(k,'LExMale',Y0)+wv(k,'LExFemale',Y0))/2,p:wv(k,'TPopulation1July',Y0)}));
+ const rad=p=>Math.max(3,Math.sqrt(p/1e6)*22);
+ if(W0.trail)for(const k of W0.hi){g.strokeStyle=col.mute;g.lineWidth=1;g.beginPath();let f=true;for(let y=1950;y<=Y0;y+=1){const xx=X(wv(k,'TFR',y)),yy=Y((wv(k,'LExMale',y)+wv(k,'LExFemale',y))/2);f?g.moveTo(xx,yy):g.lineTo(xx,yy);f=false;}g.stroke();}
+ pts.sort((a,b)=>b.p-a.p);for(const q of pts){const hi=W0.hi.has(q.k);g.beginPath();if(q.k!=='WLD')g.arc(X(q.x),Y(q.y),rad(q.p),0,7);if(q.k==='WLD'){const x=X(q.x),y=Y(q.y);g.strokeStyle=col.ink;g.lineWidth=2.5;g.beginPath();g.moveTo(x-7,y);g.lineTo(x+7,y);g.moveTo(x,y-7);g.lineTo(x,y+7);g.stroke();}else{g.fillStyle=hi?col.acc:col.mute;g.globalAlpha=hi?0.55:0.25;g.fill();g.globalAlpha=1;g.strokeStyle=hi?col.acc:col.mute;g.lineWidth=1;g.stroke();}
+  if(hi||q.k==='WLD'||rad(q.p)>14){g.fillStyle=col.ink;g.font=(hi||q.k==='WLD'?'600 ':'')+'12px Inter,sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText(q.k==='WLD'?'Dünya ortalaması':NAMES[q.k],X(q.x)+(q.k==='WLD'?9:rad(q.p)+3),Y(q.y));}}
+ W0.pts=pts.map(q=>({...q,X:X(q.x),Y:Y(q.y),R:q.k==='WLD'?8:rad(q.p)}));
+ const kv=[...W0.hi].filter(k=>k!=='WLD').concat(['WLD']).map(k=>[NAMES[k],tr(wv(k,'TFR',Y0),2)+' çocuk · '+tr((wv(k,'LExMale',Y0)+wv(k,'LExFemale',Y0))/2,1)+' yıl · '+fmtP(wv(k,'TPopulation1July',Y0))]);
+ $('wKv').innerHTML=kv.map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('');$('oWy').textContent=Math.round(Y0)+(Y0>2023?' (BM projeksiyonu)':'');}
+$('cw').addEventListener('pointerdown',e=>{const r=$('cw').getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=1e9;for(const q of W0.pts||[]){const d=Math.hypot(q.X-x,q.Y-y);if(d<Math.max(q.R,10)&&d<bd){bd=d;best=q;}}if(!best||best.k==='WLD')return;if(W0.hi.has(best.k))W0.hi.delete(best.k);else W0.hi.add(best.k);wTg();wDraw();});
+function wTg(){$('wTg').innerHTML=ORDER.filter(k=>k!=='WLD').map(k=>`<label><input type="checkbox" data-k="${k}" ${W0.hi.has(k)?'checked':''}>${NAMES[k]}</label>`).join('');for(const i of $('wTg').querySelectorAll('input'))i.onchange=()=>{i.checked?W0.hi.add(i.dataset.k):W0.hi.delete(i.dataset.k);wDraw();};}
+$('sWy').oninput=()=>{W0.y=+$('sWy').value;wDraw();};
+$('wPlay').onclick=()=>{W0.play=!W0.play;if(W0.play&&W0.y>=2100)W0.y=1950;$('wPlay').textContent=W0.play?'Durdur':'Oynat';W0.lt=performance.now();};
+$('wTrail').onclick=()=>{W0.trail=!W0.trail;$('wTrail').setAttribute('aria-pressed',String(W0.trail));wDraw();};
+function wTick(ts){if(!W0.play)return;W0.y=Math.min(2100,W0.y+(ts-W0.lt)/1000*6);W0.lt=ts;$('sWy').value=W0.y;if(W0.y>=2100){W0.play=false;$('wPlay').textContent='Oynat';}wDraw();}
+// ---------- 1 · yaşam tablosu ----------
+const LT={a:45,b:80,be:1};
+const LTPRE={tr:['Türkiye 1950 · 2024',()=>[(wv('TUR','LExMale',1950)+wv('TUR','LExFemale',1950))/2,(wv('TUR','LExMale',2024)+wv('TUR','LExFemale',2024))/2]],
+ nj:['Nijer · Japonya (2024)',()=>[(wv('NER','LExMale',2024)+wv('NER','LExFemale',2024))/2,(wv('JPN','LExMale',2024)+wv('JPN','LExFemale',2024))/2]],
+ ro:['Antik Roma · bugün',()=>[25,(wv('WLD','LExMale',2024)+wv('WLD','LExFemale',2024))/2]],
+ sx:['Türkiye erkek · kadın',()=>[wv('TUR','LExMale',2024),wv('TUR','LExFemale',2024)]]};
+chips('ltPre',Object.entries(LTPRE).map(([k,v])=>[k,v[0]]),null,k=>{const[a,b]=LTPRE[k][1]();LT.a=+a.toFixed(1);LT.b=+b.toFixed(1);press('ltPre',k);ltDraw();});
+function ltDraw(){const A=lifeTable(LT.a,LT.be),B=lifeTable(LT.b,LT.be);$('sLa').value=LT.a;$('sLb').value=LT.b;$('sLbe').value=LT.be;$('oLa').textContent=tr(LT.a,1)+' yıl';$('oLb').textContent=tr(LT.b,1)+' yıl';$('oLbe').textContent=tr(LT.be,2);
+ const xs=[...Array(111).keys()];
+ lineChart('cl1',[{d:xs.map(x=>[x,A.l[x]*1e5]),c:col.cA,n:'A: l(x)',w:2},{d:xs.map(x=>[x,B.l[x]*1e5]),c:col.cD,n:'B: l(x)',w:2}],'yaş','100 bin doğumdan hayatta',{xf:x=>tr(x,0),y0:0,yf:v=>tn(v)});
+ lineChart('cl2',[{d:xs.map(x=>[x,(A.l[x]-A.l[x+1])*1e5]),c:col.cA,n:'A: d(x)',w:2},{d:xs.map(x=>[x,(B.l[x]-B.l[x+1])*1e5]),c:col.cD,n:'B: d(x)',w:2}],'yaş','o yaşta ölen',{xf:x=>tr(x,0),y0:0,yf:v=>tn(v)});
+ const ages=[0,1,5,10,15,20,30,40,50,60,65,70,80,90,100];
+ $('ltBody').innerHTML=ages.map(x=>`<tr><td>${x}</td><td class="n">${tr(A.q[x]*1000,1)}</td><td class="n">${tn(A.l[x]*1e5)}</td><td class="n">${tn((A.l[x]-A.l[x+1])*1e5)}</td><td class="n">${tr(A.e[x],1)}</td><td class="n">${tr(B.q[x]*1000,1)}</td><td class="n">${tr(B.e[x],1)}</td></tr>`).join('');
+ const mode=lt=>{let m=0,bb=0;for(let x=5;x<120;x++){const d=lt.l[x]-lt.l[x+1];if(d>bb){bb=d;m=x;}}return m;};
+ const k=[['','A · B'],['Bebek ölüm olasılığı q₀',tr(A.q[0]*1000,0)+'‰ · '+tr(B.q[0]*1000,1)+'‰'],['5 yaşını görme',pct(A.l[5]*100,1)+' · '+pct(B.l[5]*100,1)],['65 yaşını görme',pct(A.l[65]*100,1)+' · '+pct(B.l[65]*100,1)],
+  ['5 yaşını geçenin beklenen ölüm yaşı',tr(5+A.e[5],1)+' · '+tr(5+B.e[5],1)],['En sık ölüm yaşı (5 yaş üstü)',mode(A)+' · '+mode(B)],['65 yaşındakinin kalan ömrü',tr(A.e[65],1)+' · '+tr(B.e[65],1)+' yıl']];
+ $('ltKv').innerHTML=k.map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('');}
+const ltS=(id,f)=>$(id).oninput=()=>{LT[f]=+$(id).value;press('ltPre',null);ltDraw();};ltS('sLa','a');ltS('sLb','b');ltS('sLbe','be');
+// ---------- 2 · kararlı nüfus ----------
+const K2={t:3,e:70,m:28};
+const KPRE={ner:['Nijer benzeri',[6.1,62,29]],tr50:['Türkiye 1950',[6.5,48,28.5]],rep:['Yerine koyma',[2.1,80,29]],kor:['Kore benzeri',[0.72,87,33.5]]};
+chips('kPre',Object.entries(KPRE).map(([k,v])=>[k,v[0]]),null,k=>{[K2.t,K2.e,K2.m]=KPRE[k][1];press('kPre',k);kDraw();});
+function repTfr(e,m){let lo=0.8,hi=8;for(let i=0;i<40;i++){const x=(lo+hi)/2;if(lotka(x,m,e,1.05).R0>1)hi=x;else lo=x;}return(lo+hi)/2;}
+let momCache={};
+function kDraw(){const L=lotka(K2.t,K2.m,K2.e,1.05);$('sKt').value=K2.t;$('sKe').value=K2.e;$('sKm').value=K2.m;$('oKt').textContent=tr(K2.t,2);$('oKe').textContent=tr(K2.e,1)+' yıl';$('oKm').textContent=tr(K2.m,1);
+ // kararlı yaş dağılımı
+ {const c=$('cs1'),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const t=24,b=HH-24,cx=W/2,bh=(b-t)/NA;const mx=Math.max(...L.cs);g.fillStyle=col.acc;g.globalAlpha=.75;
+  for(let x=0;x<NA;x++){const w=L.cs[x]/mx*(cx-30);g.fillRect(cx-w,b-(x+1)*bh,w*2,Math.max(.6,bh-.4));}g.globalAlpha=1;g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='middle';for(let a=0;a<=100;a+=20)g.fillText(a===100?'100+':a,4,b-(a+.5)*bh);
+  g.textBaseline='top';g.fillStyle=col.ink;g.font='600 12px Inter,sans-serif';g.fillText('Kararlı yaş dağılımı',4,4);}
+ const es=[45,K2.e,85],cs=[col.cA,col.acc,col.cD];
+ lineChart('cs2',es.map((e,j)=>({d:[...Array(37).keys()].map(i=>{const t=0.8+i*0.2;return[t,lotka(t,K2.m,e,1.05).r*100];}),c:cs[j],n:'e₀ = '+tr(e,0),w:j===1?2.2:1.2})),'kadın başına çocuk','içsel büyüme hızı r (%/yıl)',{h:[{y:0,t:'durağan',c:col.mute}],v:[{x:K2.t,t:'',c:col.acc}]});
+ // momentum: kararlı nüfustan R0 = 1'e iniş
+ const key=[K2.t,K2.e,K2.m].join('|');let mm=momCache[key];if(!mm){const rep=repTfr(K2.e,K2.m);let st={year:0,M:L.cs.map(v=>v*500),F:L.cs.map(v=>v*500)};const prm={tfr:rep,mac:K2.m,e0M:K2.e,e0F:K2.e,srb:1.05,mig:0};const P0=sum(st.F);const d=[[0,1]];
+  for(let i=1;i<=150;i++){st=step(st,prm);d.push([i,sum(st.F)/P0]);}mm={d,rep,fin:d[150][1]};momCache={[key]:mm};}
+ lineChart('cs3',[{d:mm.d,c:col.acc,n:'nüfus / ilk nüfus (doğurganlık bir anda '+tr(mm.rep,2)+'’ye iner)',w:2}],'yıl','',{h:[{y:L.mom,t:'Keyfitz: '+tr(L.mom,3),c:col.t2},{y:1,t:'',c:col.mute}]});
+ const k=[['Net yeniden üretim R₀',tr(L.R0,3)+' kız / kadın'],['İçsel büyüme hızı r',(L.r>=0?'+':'')+tr(L.r*100,2)+'% / yıl'],[L.r>=0?'İkiye katlanma süresi':'Yarıya inme süresi',Math.abs(L.r)<1e-5?'–':tr(Math.log(2)/Math.abs(L.r),1)+' yıl'],['Kuşak uzunluğu T',tr(L.T,1)+' yıl'],
+  ['Kararlı doğum hızı',tr(L.b*1000,1)+'‰'],['Kararlı ölüm hızı',tr((L.b-L.r)*1000,1)+'‰'],['0–14 · 65+ payı',pct(L.cs.slice(0,15).reduce((a,b)=>a+b,0)*100)+' · '+pct(L.cs.slice(65).reduce((a,b)=>a+b,0)*100)],
+  ['Bu yaşam süresinde yerine koyma',tr(mm.rep,2)+' çocuk'],['Momentum (150 yıl sonra)',tr(mm.fin,3)+' kat · Keyfitz '+tr(L.mom,3)]];
+ $('kKv').innerHTML=k.map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('');}
+const kS=(id,f)=>$(id).oninput=()=>{K2[f]=+$(id).value;press('kPre',null);kDraw();};kS('sKt','t');kS('sKe','e');kS('sKm','m');
+// ---------- 3 · yerine koyma göçü ----------
+const R3={c:'JPN',y:2050,t:'work',k:'genc',res:null};
+for(const c of ORDER)$('rC').add(new Option(NAMES[c],c));$('rC').value=R3.c;
+chips('rT',[['work','Çalışma çağındakileri sabit tut'],['ratio','Destek oranını sabit tut']],R3.t,k=>{R3.t=k;press('rT',k);R3.res=null;rDraw();});
+chips('rK',Object.entries(MIGP).filter(([k])=>k!=='donus').map(([k,v])=>[k,v.n]),R3.k,k=>{R3.k=k;press('rK',k);R3.res=null;rDraw();});
+$('rC').onchange=()=>{R3.c=$('rC').value;R3.res=null;rDraw();};$('sRy').oninput=()=>{R3.y=+$('sRy').value;$('oRy').textContent=R3.y;R3.res=null;rDraw();};
+$('rGo').onclick=()=>{$('rGo').disabled=true;$('rGo').textContent='Hesaplanıyor…';setTimeout(()=>{rCalc();$('rGo').disabled=false;$('rGo').textContent='Hesapla';rDraw();},30);};
+function rRun(mode,m){const sc={c:R3.c,y0:2024,tfrMode:'wpp',e0Mode:'wpp',macMode:'wpp',migMode:mode,mig:m,migK:R3.k,srb:D.srb[R3.c],events:[]};return runScn(D,sc,R3.y);}
+function rCalc(){const m=replMig(D,R3.c,2024,R3.y,R3.t==='work'?'work':'ratio',R3.k);const cap=R3.t==='work'?29999:399999;R3.res={m,cap:m>cap,z:rRun('sabit',0),w:rRun('wpp',0),q:rRun('sabit',m)};
+ log(NAMES[R3.c]+': '+(R3.t==='work'?'çalışma çağındakileri':'destek oranını')+' '+R3.y+'’e kadar sabit tutmak için yılda '+fmtP(m)+' net göç gerekir.',2024);}
+function rDraw(){if(!R3.res){const c=$('cr1'),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);g.fillStyle=col.mute;g.font='14px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('“Hesapla” düğmesine bas.',W/2,HH/2);for(const id of['cr2','cr3']){const q=fitc($(id));q.g.clearRect(0,0,q.W,q.H);}$('rKv').innerHTML='';return;}
+ const{z,w,q,m}=R3.res;const sr=h=>h.s.work/h.s.old;
+ lineChart('cr1',[{d:z.map(h=>[h.year,h.s.work/1000]),c:col.red,n:'göçsüz',w:1.6},{d:w.map(h=>[h.year,h.s.work/1000]),c:col.mute,n:'BM göçü',w:1.6},{d:q.map(h=>[h.year,h.s.work/1000]),c:col.acc,n:'gereken göçle',w:2.2}],'yıl','15–64 yaş (milyon)',{xf:x=>String(Math.round(x))});
+ lineChart('cr3',[{d:z.map(h=>[h.year,sr(h)]),c:col.red,n:'göçsüz',w:1.6},{d:q.map(h=>[h.year,sr(h)]),c:col.acc,n:'gereken göçle',w:2.2}],'yıl','çalışan / yaşlı',{xf:x=>String(Math.round(x)),y0:0});
+ {const c=$('cr2'),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const t=22,b=HH-20,cx=W/2,bh=(b-t)/NA;const e1=z[z.length-1],e2=q[q.length-1];const mx=Math.max(...e2.M,...e2.F,...e1.M,...e1.F);
+  for(const[e,cc,al]of[[e2,col.acc,.35],[e1,col.red,.75]]){g.fillStyle=cc;g.globalAlpha=al;for(let x=0;x<NA;x++){const y=b-(x+1)*bh;g.fillRect(cx-e.M[x]/mx*(cx-8),y,e.M[x]/mx*(cx-8),Math.max(.6,bh-.4));g.fillRect(cx,y,e.F[x]/mx*(cx-8),Math.max(.6,bh-.4));}}g.globalAlpha=1;
+  g.font='600 12px Inter,sans-serif';g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='top';g.fillText(R3.y+' piramidi',4,2);g.font='11px Inter,sans-serif';g.fillStyle=col.red;g.fillText('göçsüz',4,HH-16);g.fillStyle=col.acc;g.fillText('gereken göçle',60,HH-16);}
+ const tot=m*(R3.y-2024);const e2=q[q.length-1];const cur=indAt(D,R3.c,'NetMigrations',2024.5);
+ const k=[['Gereken yıllık net göç',(R3.res.cap?'> ':'')+fmtP(m)+' / yıl'],['Bugünkü nüfusa oranı',tr(m/q[0].s.P*1000,1)+'‰ / yıl'],['BM’nin 2024 varsayımı',fmtP(cur)+' / yıl'],['Toplam ('+(R3.y-2024)+' yıl)',fmtP(tot)],
+  [R3.y+' nüfusu',fmtP(e2.s.P)+' (göçsüz '+fmtP(z[z.length-1].s.P)+')'],['Destek oranı '+R3.y,tr(sr(e2),2)+' (bugün '+tr(sr(q[0]),2)+', göçsüz '+tr(sr(z[z.length-1]),2)+')']];
+ $('rKv').innerHTML=k.map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('')+(R3.t==='ratio'?'<span></span><b style="font-weight:400;color:var(--mute)">Göçmenler de yaşlanır: destek oranını sabit tutmak için gereken göç, ülkenin nüfusunu katlayacak kadar büyüktür. BM 2000 raporu Kore için 2050’ye kadar 5 milyardan fazla göçmen hesaplamıştı.</b>':'');}
+// ---------- 4 · dünya nüfusunun tarihi ----------
+const HIST=[[-10000,4],[-8000,5],[-5000,5],[-4000,7],[-3000,14],[-2000,27],[-1000,50],[-500,100],[1,170],[200,190],[400,190],[600,200],[800,220],[1000,265],[1100,320],[1200,360],[1300,360],[1400,350],[1500,425],[1600,545],[1700,610],[1750,720],[1800,990],[1850,1260],[1900,1650],[1920,1860],[1940,2300]];
+const WLD=D.years.map((y,i)=>[y,D.ind.WLD.TPopulation1July[i]/1000]);
+const ALL=HIST.concat(WLD);
+const H4={m:'uzun',r:2,K:11,t0:1950};
+chips('hM',[['uzun','12 000 yıl (log)'],['yakin','1700–2100'],['model','Model uydur']],H4.m,k=>{H4.m=k;press('hM',k);hDraw();});
+const popAt=y=>{if(y<=ALL[0][0])return ALL[0][1];for(let i=1;i<ALL.length;i++)if(ALL[i][0]>=y){const[a,p]=ALL[i-1],[b,q]=ALL[i];return p*Math.pow(q/p,(y-a)/(b-a));}return ALL[ALL.length-1][1];};
+function hFit(){const d=ALL.filter(([y])=>y>=H4.t0&&y<=2023);const P0=popAt(H4.t0);// üstel: log-doğrusal en küçük kareler (P0 sabit)
+ let sxy=0,sxx=0;for(const[y,p]of d){const x=y-H4.t0;sxy+=x*Math.log(p/P0);sxx+=x*x;}H4.r=Math.max(0.1,Math.min(4,sxy/sxx*100));
+ let best=1e99,bK=11;for(let K=6;K<=20;K+=0.05){let rr=0.02,s=0;// K için r: kaba tarama
+  let bs=1e99,br=0.02;for(let r=0.002;r<=0.05;r+=0.0005){s=0;for(const[y,p]of d){const m=logi(P0,r,K*1000,y-H4.t0);s+=(Math.log(m/p))**2;}if(s<bs){bs=s;br=r;}}if(bs<best){best=bs;bK=K;H4.lr=br;}}H4.K=+bK.toFixed(1);H4.r=+(H4.lr*100).toFixed(2);}
+function hDraw(){$('sHr').value=H4.r;$('sHk').value=H4.K;$('sH0').value=H4.t0;$('oHr').textContent='%'+tr(H4.r,2);$('oHk').textContent=tr(H4.K,1)+' milyar';$('oH0').textContent=H4.t0;
+ const ms=[];for(let bn=1;bn<=10;bn++){let y=null;for(let i=1;i<ALL.length;i++)if(ALL[i-1][1]<bn*1000&&ALL[i][1]>=bn*1000){const[a,p]=ALL[i-1],[b,q]=ALL[i];y=a+(b-a)*Math.log(bn*1000/p)/Math.log(q/p);break;}if(y)ms.push([bn,y]);}
+ if(H4.m==='uzun')lineChart('ch1',[{d:ALL.map(([y,p])=>[y,Math.log10(p*1e6)]),c:col.acc,n:'dünya nüfusu',w:2},{d:HIST.map(([y,p])=>[y,Math.log10(p*1e6)]),c:col.acc,dots:1}],'yıl','kişi (logaritmik)',{xf:x=>x<0?'MÖ '+tn(-x):tn(x),yf:v=>v>=9?tr(10**(v-9),0)+' milyar':v>=6?tn(10**(v-6))+' milyon':tn(10**v),l:72,v:[{x:1347,t:'Kara Ölüm',c:col.mute},{x:-8000,t:'tarım',c:col.mute}]});
+ else if(H4.m==='yakin'){const gr=[];for(let i=1;i<ALL.length;i++){const[a,p]=ALL[i-1],[b,q]=ALL[i];if(a>=1700)gr.push([(a+b)/2,Math.log(q/p)/(b-a)*100]);}
+  lineChart('ch1',[{d:ALL.filter(([y])=>y>=1700).map(([y,p])=>[y,p/1000]),c:col.acc,n:'milyar kişi',w:2.2},{d:gr.map(([y,r])=>[y,r*4]),c:col.cA,n:'yıllık büyüme ×4 (%)',w:1.4}],'yıl','',{xf:x=>String(Math.round(x)),y0:0,v:ms.filter(q=>q[1]>1700).map(([bn,y])=>({x:y,t:bn+'',c:col.rule}))});}
+ else{const d=ALL.filter(([y])=>y>=H4.t0);const P0=popAt(H4.t0);const ex=[],lg=[];for(let y=H4.t0;y<=2100;y+=2){ex.push([y,expo(P0,H4.r/100,y-H4.t0)/1000]);lg.push([y,logi(P0,H4.r/100,H4.K*1000,y-H4.t0)/1000]);}
+  lineChart('ch1',[{d:d.map(([y,p])=>[y,p/1000]),c:col.ink,n:'gerçek ve BM',dots:0,w:2},{d:ex,c:col.cA,n:'üstel (Malthus)',w:1.6},{d:lg,c:col.cD,n:'lojistik (Verhulst)',w:1.6}],'yıl','milyar',{xf:x=>String(Math.round(x)),y0:0});}
+ // büyüme hızı ve bağımlı: 2. grafik her zaman yıllık büyüme hızı (1950–2100)
+ const g2=[];for(let i=1;i<WLD.length;i++)g2.push([(WLD[i-1][0]+WLD[i][0])/2,Math.log(WLD[i][1]/WLD[i-1][1])/(WLD[i][0]-WLD[i-1][0])*100]);
+ lineChart('ch2',[{d:g2,c:col.acc,n:'dünya nüfusunun yıllık büyüme hızı (%)',w:2}],'yıl','%',{xf:x=>String(Math.round(x)),h:[{y:0,t:'',c:col.mute}],v:[{x:1963,t:'zirve 1960’lar',c:col.mute}]});
+ const P0=popAt(H4.t0);const k=[['İkiye katlanma (r ile)',tr(70/H4.r,1)+' yıl (70 kuralı) · '+tr(Math.log(2)/(H4.r/100),1)+' yıl (tam)'],['2100 tahmini · üstel',fmtP(expo(P0,H4.r/100,2100-H4.t0)*1000)],['2100 tahmini · lojistik',fmtP(logi(P0,H4.r/100,H4.K*1000,2100-H4.t0)*1000)],['BM 2100 (orta senaryo)',fmtP(WLD[WLD.length-1][1]*1000)]].concat(ms.map(([bn,y])=>[bn+'. milyar',String(Math.round(y))+(y<1950?' (yaklaşık)':'')]));
+ $('hKv').innerHTML=k.map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('');}
+const hS=(id,f)=>$(id).oninput=()=>{H4[f]=+$(id).value;if(H4.m!=='model'){H4.m='model';press('hM','model');}hDraw();};hS('sHr','r');hS('sHk','K');hS('sH0','t0');
+$('hFit').onclick=()=>{hFit();H4.m='model';press('hM','model');hDraw();log('Dünya nüfusu '+H4.t0+'–2023 verisine uyduruldu: r = %'+tr(H4.r,2)+', K = '+tr(H4.K,1)+' milyar.',2024);};
+// ---------- doğrulama ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';setTimeout(()=>{const t0=performance.now();vtable(runTests(D));b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';},30);};
+// ---------- başvuru tablosu ----------
+const RT={k:'P',d:-1};
+function refTable(){const y=2024;const rows=ORDER.map(c=>{const w=D.pyr[c][y];const tot=sum(w[0])+sum(w[1]);const o65=w[0].slice(13).reduce((a,b)=>a+b,0)+w[1].slice(13).reduce((a,b)=>a+b,0);const u15=w[0].slice(0,3).reduce((a,b)=>a+b,0)+w[1].slice(0,3).reduce((a,b)=>a+b,0);
+ return{c,P:indAt(D,c,'TPopulation1July',y),T:indAt(D,c,'TFR',y),E:(indAt(D,c,'LExMale',y)+indAt(D,c,'LExFemale',y))/2,M:indAt(D,c,'MedianAgePop',y),B:indAt(D,c,'CBR',y),Dd:indAt(D,c,'CDR',y),G:indAt(D,c,'NetMigrations',y)/indAt(D,c,'TPopulation1July',y)*1000,O:o65/tot*100,U:u15/tot*100,I:indAt(D,c,'IMR',y),P50:indAt(D,c,'TPopulation1July',2050),P100:indAt(D,c,'TPopulation1July',2100)};});
+ rows.sort((a,b)=>(a[RT.k]-b[RT.k])*RT.d);
+ $('refBody').innerHTML=rows.map(r=>`<tr${r.c==='WLD'?' style="font-weight:600"':''}><td>${NAMES[r.c]}</td><td class="n">${fmtP(r.P)}</td><td class="n">${tr(r.T,2)}</td><td class="n">${tr(r.E,1)}</td><td class="n">${tr(r.M,1)}</td><td class="n">${tr(r.B,1)} · ${tr(r.Dd,1)}</td><td class="n">${(r.G>=0?'+':'')+tr(r.G,1)}</td><td class="n">${tr(r.I,1)}</td><td class="n">${pct(r.U)} · ${pct(r.O)}</td><td class="n">${fmtP(r.P50)} · ${fmtP(r.P100)}</td></tr>`).join('');}
+for(const th of document.querySelectorAll('#refHead th.sort'))th.onclick=()=>{const k=th.dataset.k;RT.d=RT.k===k?-RT.d:-1;RT.k=k;refTable();};
+// ---------- Türkiye sayımları (TÜİK) ----------
+const SAYIM=[[1927,13648270],[1935,16158018],[1940,17820950],[1945,18790174],[1950,20947188],[1955,24064763],[1960,27754820],[1965,31391421],[1970,35605176],[1975,40347719],[1980,44736957],[1985,50664458],[1990,56473035],[2000,67803927],[2007,70586256],[2010,73722988],[2015,78741053],[2020,83614362],[2024,85664944]];
+$('sayimBody').innerHTML=SAYIM.map(([y,p],i)=>`<tr><td>${y}</td><td class="n">${tn(p)}</td><td class="n">${i?'%'+tr(Math.log(p/SAYIM[i-1][1])/(y-SAYIM[i-1][0])*100,2):'–'}</td></tr>`).join('');
+// ---------- döngü ----------
+let vis=true,visT=true;
+new IntersectionObserver(es=>{for(const e of es)vis=e.isIntersecting;}).observe($('main'));
+new IntersectionObserver(es=>{for(const e of es)visT=e.isIntersecting;}).observe($('araclar'));
+function loop(ts){tick(ts);if(curTool==='tl0'&&W0.play)wTick(ts);if(dirty&&vis){paint();dirty=false;}requestAnimationFrame(loop);}
+function redrawAll(){colors();dirty=true;charts();tlDraw();toolDraw();}
+const ro=new ResizeObserver(()=>{dirty=true;charts();tlDraw();toolDraw();});for(const id of['main','tlw','f1','f2','f3','araclar'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){colors();if(d&&d.S){S=d.S;Object.assign(V,d.V||{});}else S.srb=D.srb[S.c];hintTxt();layPress();wTg();refTable();run();showTool('tl0');sync();requestAnimationFrame(loop);
+ log('Türkiye, 2024: BM Dünya Nüfus Beklentileri 2024 verisiyle açıldı.');
+ if(!(d&&d.S)&&!red.matches)setTimeout(()=>{if(!V.playing&&V.yr===S.y0)play(false);},900);}
+hot?.snapshot?.(()=>({S,V:{yr:V.yr,lay:V.lay,tool:V.tool,cmp:V.cmp,sel:V.sel}}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
