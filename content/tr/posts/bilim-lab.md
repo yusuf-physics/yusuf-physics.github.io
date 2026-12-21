@@ -72,6 +72,7 @@ category: "Uygulama"
 | 37 | Fizik | [Spin ve Bloch küresi](/posts/bilim-lab-37-spin-bloch-kuresi/) |
 | 38 | Jeoloji | [Tsunami](/posts/bilim-lab-38-tsunami/) |
 | 39 | Kimya | [Reaksiyon-difüzyon desenleri](/posts/bilim-lab-39-reaksiyon-difuzyon-desenleri/) |
+| 40 | Matematik | [Doğrusal cebir](/posts/bilim-lab-40-dogrusal-cebir/) |
 
 ### Bilim Lab'den önce
 

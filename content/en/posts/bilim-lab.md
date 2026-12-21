@@ -72,6 +72,7 @@ category: "App"
 | 37 | Physics | [Spin and the Bloch sphere](/en/posts/bilim-lab-37-spin-bloch-kuresi/) |
 | 38 | Geology | [Tsunami](/en/posts/bilim-lab-38-tsunami/) |
 | 39 | Chemistry | [Reaction–diffusion patterns](/en/posts/bilim-lab-39-reaksiyon-difuzyon-desenleri/) |
+| 40 | Mathematics | [Linear algebra](/en/posts/bilim-lab-40-dogrusal-cebir/) |
 
 ### Before Bilim Lab
 

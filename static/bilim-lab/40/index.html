@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>if(!window.claude)window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.csv')?'text/csv':'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}}:null};</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 40 · Matematik · Doğrusal cebir görselleştirme</title>
+<meta name="claude:search" content="Etkileşimli doğrusal cebir laboratuvarı: 2×2 matris dönüşümleri, taban vektörlerini sürükleme, ızgaranın bükülmesi, determinant alan çarpanı, yön, özdeğerler ve özvektörler, tekil değer ayrışımı (SVD), birim çemberin elipse dönüşmesi, dönme, yansıma, kayma, izdüşüm, Lorentz hiperbolik dönmesi, bileşke dönüşüm ve matris çarpımının sırası, iz–determinant haritası ve x' = Ax faz portreleri, kuvvet yinelemesi; matris hesap makinesi (determinant, ters, özdeğer, karakteristik polinom, Gauss–Jordan adımları), doğrusal denklem sistemi satır ve sütun görünümü, Cramer kuralı, koşul sayısı, 3B dönüşüm ve hacim, en küçük kareler regresyonu ve ana bileşen analizi (PCA), Kepler’in üçüncü yasası, Markov zincirleri, Fibonacci matrisi ve altın oran, Leslie nüfus matrisi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a drawing board for linear maps: drag the basis, watch the plane bend
+   IDEA a matrix is a machine that moves every point of the plane; its columns say where the two basis arrows go
+   PICTURE a coordinate grid that tilts, stretches and flips; eigen lines that stay put; a unit circle that becomes an ellipse
+   COLOUR Bilim Lab mathematics violet for header and accents; î orange, ĵ blue, eigenvectors magenta, user vectors green
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: plane two thirds with matrix editor, readouts and controls in a ruled side column; tools, reference and theory below */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#5b3a99,#3e2870);--acc:light-dark(#5b3a99,#b39ae6);--red:light-dark(#c1121f,#ff6b6b);
+--cA:light-dark(#c8661a,#f0a85a);--cC:light-dark(#0e7c66,#4fc7a8);--cD:light-dark(#2b5fa8,#7fb3ea);--s0:light-dark(#5a9e2f,#8fcf6a);--s1:light-dark(#2f6b1f,#5fae45);--s2:light-dark(#a08a00,#e0c84a);--s3:light-dark(#c8661a,#f0a85a);--s4:light-dark(#7a4a1e,#c99a6a);--s5:light-dark(#c1121f,#ff6b6b);--s6:light-dark(#4a5260,#aab3c0);
+--t1:light-dark(#9a6b00,#e3bf4f);--t2:light-dark(#b02f86,#f08ad0);
+--sea:light-dark(#2a6fb0,#4b93d6);--land:light-dark(#c9b48a,#6b5b3e);--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:10px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:auto;aspect-ratio:8/5;max-height:640px;min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cv{touch-action:none!important;cursor:grab}
+.gates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.gates button{min-height:40px;padding:0 6px;font-size:15px}
+#seqTxt{font:14px/1.4 Inter,sans-serif;color:var(--mute);margin:0;min-height:1.4em;overflow-wrap:anywhere}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.leg i.ln{width:16px;height:3px;border-radius:0;vertical-align:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--rule)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.row>.sub{margin:10px 0 0;min-width:72px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+#hint{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px;align-content:start}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:24px;letter-spacing:-.01em;white-space:normal;line-height:1.15}
+#status{font:14px/1.5 Inter,sans-serif;color:var(--ink);margin:0;min-height:4.5em;background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 4px 4px 0}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:280px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.data{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols,.data{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,1fr)}.row>.sub{margin:4px 0 0}}
+[hidden]{display:none!important}
+.sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){#main{aspect-ratio:4/3}}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:0 max(5vw,16px)}
+.nav .wrap{display:flex;gap:4px 18px;flex-wrap:wrap;font:500 14px/1 Inter,sans-serif;padding:12px 0}
+.nav a{color:var(--mute);text-decoration:none;padding:6px 0}.nav a:hover{color:var(--acc)}
+#main{aspect-ratio:4/3;max-height:720px}
+.mat{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:center;font-family:Inter,sans-serif}
+.mgrid{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,78px));gap:6px;padding:6px 10px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:4px}
+.mgrid input,.num{font:500 15px Inter,sans-serif;width:100%;min-height:38px;padding:4px 6px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
+.mgrid input.ci{border-left:3px solid var(--cA)}.mgrid input.cj{border-left:3px solid var(--cD)}
+.mlab{font:600 18px Literata,serif}
+.small{font:13px/1.45 Inter,sans-serif;color:var(--mute);margin:0}
+#log{font:13px/1.45 Inter,sans-serif;max-height:150px;overflow:auto;margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+#log li{padding:5px 0;border-bottom:1px solid var(--rule);margin:0;max-width:none}
+#log b{color:var(--acc);font-weight:600}
+.box{border:1px solid var(--rule);border-radius:6px;padding:12px 14px;display:grid;gap:8px;font-family:Inter,sans-serif}
+.box h3{margin:0;font:600 15px Inter,sans-serif}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font:14px/1.4 Inter,sans-serif}.kv span{color:var(--mute)}.kv b{font-weight:600;font-variant-numeric:tabular-nums}
+.stack{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:13px Inter,sans-serif}
+.stack .it{border:1px solid var(--rule);border-radius:4px;padding:4px 8px;font-variant-numeric:tabular-nums;background:var(--panel)}
+.tool{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+.tool .fig{aspect-ratio:4/3;border:1px solid var(--rule);border-radius:6px;min-height:0}
+.tool .fig.half{aspect-ratio:auto;height:300px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.out{font:14px/1.5 Inter,sans-serif;display:grid;gap:10px;overflow-x:auto}
+.mt{display:inline-grid;vertical-align:middle;border-left:2px solid var(--ink);border-right:2px solid var(--ink);margin:2px 6px;padding:0 2px;column-gap:4px}
+.mt>span{padding:1px 6px;text-align:right;font-variant-numeric:tabular-nums}
+.steps{display:grid;gap:8px;max-height:420px;overflow:auto}
+.steps div{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding-bottom:6px}
+.eqrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font:15px Inter,sans-serif}.eqrow .num{width:72px}
+.ref{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px}
+.tl{list-style:none;padding:0;margin:0;border-left:2px solid var(--acc)}
+.tl li{padding:0 0 12px 16px;position:relative;max-width:none}.tl li::before{content:'';position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tl b{font-family:Inter,sans-serif}
+@media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}#main{aspect-ratio:1/1}.mgrid{grid-template-columns:repeat(var(--n,2),minmax(0,64px))}}
+</style>
+</head>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="/bilim-lab/">Bilim Lab</a> · 40 · Matematik</p>
+<h1>Bilim Lab 40 · Matematik · Doğrusal cebir laboratuvarı</h1>
+<p class="lead">Bir matris, düzlemdeki her noktayı başka bir yere taşıyan bir makinedir. Dört sayının ne yaptığını görmenin en kolay yolu ızgaranın nasıl büküldüğüne bakmaktır. Taban vektörlerini sürükle, düzlemi döndür, kaydır, ters çevir ya da bir doğruya ez. Determinantı alan olarak, özvektörleri dönüşümde yönünü değiştirmeyen doğrular olarak gör. Aşağıdaki araçlarla denklem sistemleri çöz, üç boyutlu dönüşümleri incele, verilere doğru uydur ve Fibonacci sayılarının matrisini çalıştır.</p>
+</div></header>
+<nav class="nav" aria-label="Bölümler"><div class="wrap"><a href="#lab">Laboratuvar</a><a href="#araclar">Araçlar</a><a href="#basvuru">Başvuru</a><a href="#teori">Teori</a><a href="#yontem">Doğrulama</a><a href="#dene">Kendin dene</a></div></nav>
+<main>
+<section class="band" id="lab"><div class="wrap lab">
+ <div class="stage">
+  <div class="row"><p class="sub">Fare</p><div class="chips" id="tool" role="group" aria-label="Fareyle ne yapılsın"></div></div>
+  <div class="fig" id="main">
+   <canvas id="cv" tabindex="0" aria-label="Dönüşüm düzlemi. Turuncu ve mavi okların uçlarını sürükleyerek matrisi değiştirebilirsin."></canvas>
+  </div>
+  <div class="bar">
+   <button class="pri" id="play">Dönüşümü oynat</button>
+   <button id="undo" disabled>Geri al</button>
+   <button id="rst">Birim matrise dön</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntüyü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <div class="ctl"><label>Dönüşümün ne kadarı uygulansın (t)<output id="oT"></output><input type="range" id="sT" min="0" max="1" step="0.001" value="1"></label></div>
+  <div class="row"><p class="sub">Hazır</p><div class="chips" id="pre" role="group" aria-label="Hazır dönüşümler"></div></div>
+  <div class="row"><p class="sub">Şekil</p><div class="chips" id="shp" role="group" aria-label="Dönüştürülecek şekil"></div></div>
+  <div class="row"><p class="sub">Katmanlar</p><div class="tg" id="lay"></div></div>
+  <p id="hint">–</p>
+ </div>
+ <aside class="side">
+  <div class="mat"><span class="mlab">A =</span><div class="mgrid" id="mA" style="--n:2"><input class="ci" id="a11" inputmode="decimal" aria-label="A satır 1 sütun 1"><input class="cj" id="a12" inputmode="decimal" aria-label="A satır 1 sütun 2"><input class="ci" id="a21" inputmode="decimal" aria-label="A satır 2 sütun 1"><input class="cj" id="a22" inputmode="decimal" aria-label="A satır 2 sütun 2"></div><p class="small">Turuncu sütun î’nin, mavi sütun ĵ’nin gittiği yer.</p></div>
+  <div class="read big sticky">
+   <div><span>Determinant</span><strong id="vDet">–</strong></div>
+   <div><span>Özdeğerler</span><strong id="vEig">–</strong></div>
+  </div>
+  <p id="status" aria-live="polite">–</p>
+  <div class="read">
+   <div><span>İz (köşegen toplamı)</span><strong id="vTr">–</strong></div>
+   <div><span>Rank</span><strong id="vRk">–</strong></div>
+   <div><span>Tekil değerler σ₁, σ₂</span><strong id="vSv">–</strong></div>
+   <div><span>x′ = Ax için denge</span><strong id="vCl" style="white-space:normal;font-size:15px">–</strong></div>
+  </div>
+  <div class="box" id="selBox"><h3 id="selT">Seçili vektör yok</h3><div class="kv" id="selKv"><span>İpucu</span><b style="font-weight:400">“Vektör ekle” ile düzleme tıkla.</b></div>
+   <div class="bar" id="selBar" hidden><button id="selSnap">Özvektöre yapıştır</button><button id="selDel">Sil</button></div></div>
+  <div class="box"><h3>Bileşke dönüşüm</h3><p class="small">Dönüşümleri sırayla uygula: önce sağdaki. AB ile BA genellikle farklıdır.</p>
+   <div class="stack" id="stack"><span class="small">Yığın boş.</span></div>
+   <div class="bar"><button id="stPush">A’yı yığına ekle</button><button id="stPlay" disabled>Adım adım oynat</button><button id="stLoad" disabled>Çarpımı A yap</button><button id="stRev" disabled>Sırayı ters çevir</button><button id="stClr" disabled>Boşalt</button></div></div>
+  <div class="box"><h3>Paylaş</h3><div class="bar"><button id="shCopy">Durum kodunu kopyala</button></div><div class="sw"><input class="num" id="shIn" style="flex:1;text-align:left" placeholder="Kodu buraya yapıştır" aria-label="Durum kodu"><button id="shLoad">Yükle</button></div></div>
+  <div><p class="sub">Olay günlüğü</p><ul id="log" aria-live="polite"></ul></div>
+ </aside>
+</div></section>
+
+<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
+ <div><p class="sub">İz–determinant haritası (x′ = Ax)</p><div class="fig" id="f1"><canvas id="c1"></canvas></div></div>
+ <div><p class="sub">Birim çemberin görüntüsü: her doğrultuda |Av|</p><div class="fig" id="f2"><canvas id="c2"></canvas></div></div>
+ <div><p class="sub" id="t3">Aⁿv: tekrar tekrar uygulayınca</p><div class="fig" id="f3"><canvas id="c3"></canvas></div></div>
+</div></section>
+
+<section class="band alt" id="araclar"><div class="wrap">
+ <h2>Araçlar</h2>
+ <p>Laboratuvarın yanında beş ayrı araç var. Her biri doğrusal cebirin başka bir yüzünü gösteriyor.</p>
+ <div class="chips" id="tools" role="tablist" aria-label="Araçlar"></div>
+
+ <div class="tool" id="tl0">
+  <div class="out" id="calcOut" aria-live="polite"><p class="small">Bir işlem seç.</p></div>
+  <div class="ctl">
+   <div class="sw"><span class="sub" style="margin:0">Boyut</span><div class="chips" id="cN"></div></div>
+   <div class="mat"><span class="mlab">A =</span><div class="mgrid" id="cA"></div><span></span></div>
+   <div class="mat"><span class="mlab">B =</span><div class="mgrid" id="cB"></div><span></span></div>
+   <div class="sw"><span class="sub" style="margin:0">A’yı doldur</span><div class="chips" id="cFill"></div></div>
+   <div class="chips" id="cOps"></div>
+  </div>
+ </div>
+
+ <div class="tool" id="tl1" hidden>
+  <div class="two"><div><p class="sub">Satır görünümü: iki doğru</p><div class="fig half"><canvas id="eqL"></canvas></div></div><div><p class="sub">Sütun görünümü: b’yi sütunlardan kurmak</p><div class="fig half"><canvas id="eqC"></canvas></div></div></div>
+  <div class="ctl">
+   <div class="eqrow"><input class="num" id="e11"> x + <input class="num" id="e12"> y = <input class="num" id="e1b"></div>
+   <div class="eqrow"><input class="num" id="e21"> x + <input class="num" id="e22"> y = <input class="num" id="e2b"></div>
+   <div class="chips" id="eqPre"></div>
+   <div class="out" id="eqOut"></div>
+  </div>
+ </div>
+
+ <div class="tool" id="tl2" hidden>
+  <div class="fig"><canvas id="c3d" style="touch-action:none;cursor:grab" aria-label="Üç boyutlu görünüm; sürükleyerek döndür"></canvas></div>
+  <div class="ctl">
+   <div class="mat"><span class="mlab">M =</span><div class="mgrid" id="m3" style="--n:3"></div><span></span></div>
+   <div class="chips" id="m3Pre"></div>
+   <label>Dönüşümün ne kadarı uygulansın<output id="o3t"></output><input type="range" id="s3t" min="0" max="1" step="0.001" value="1"></label>
+   <div class="bar"><button id="b3play">Oynat</button><button id="b3spin" aria-pressed="true">Kendi kendine dönsün</button></div>
+   <div class="kv" id="m3Kv"></div>
+   <p class="small">Gri tel kafes birim küp, renkli cisim onun görüntüsü. Görüntünün hacmi |det M|’dir; det negatifse cisim aynadaki görüntüsüne döner.</p>
+  </div>
+ </div>
+
+ <div class="tool" id="tl3" hidden>
+  <div class="fig"><canvas id="cls" style="touch-action:none;cursor:crosshair" aria-label="Veri noktaları; tıklayarak nokta ekle, sürükleyerek taşı"></canvas></div>
+  <div class="ctl">
+   <div class="chips" id="lsPre"></div>
+   <div class="tg"><label><input type="checkbox" id="lsRes" checked>Düşey artıklar ve kareleri</label><label><input type="checkbox" id="lsPca" checked>Ana bileşen ekseni (PCA)</label><label><input type="checkbox" id="lsPerp">Dik uzaklıklar</label></div>
+   <div class="bar"><button id="lsPop">Son noktayı sil</button><button id="lsClr">Temizle</button></div>
+   <div class="kv" id="lsKv"></div>
+   <p class="small">Tıkla: nokta ekle. Sürükle: taşı. En küçük kareler doğrusu düşey artıkların karelerinin toplamını en aza indirir; ana bileşen ekseni ise noktalara dik uzaklıkların karelerinin toplamını.</p>
+  </div>
+ </div>
+
+ <div class="tool" id="tl4" hidden>
+  <div class="two"><div><p class="sub" id="itT1">Durum vektörünün bileşenleri</p><div class="fig half"><canvas id="it1"></canvas></div></div><div><p class="sub" id="itT2">Oranlar ve paylar</p><div class="fig half"><canvas id="it2"></canvas></div></div></div>
+  <div class="ctl">
+   <div class="chips" id="itPre"></div>
+   <div class="mat"><span class="mlab">P =</span><div class="mgrid" id="itM"></div><span></span></div>
+   <div class="mat"><span class="mlab">x₀ =</span><div class="mgrid" id="itX" style="--n:1"></div><span></span></div>
+   <label>Adım sayısı<output id="oItN"></output><input type="range" id="sItN" min="5" max="60" step="1" value="25"></label>
+   <p class="small" id="itNote"></p>
+   <div class="kv" id="itKv"></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="basvuru"><div class="wrap">
+ <h2>Başvuru</h2>
+ <h3>Dönüşüm kataloğu</h3>
+ <div class="scroll"><table><thead><tr><th>Dönüşüm</th><th>Matris</th><th>det</th><th>İz</th><th>Özdeğerler</th><th>Ne yapar?</th></tr></thead><tbody>
+  <tr><td>Birim</td><td>[1 0; 0 1]</td><td class="n">1</td><td class="n">2</td><td>1, 1</td><td>Hiçbir şeyi değiştirmez; her vektör özvektördür.</td></tr>
+  <tr><td>θ açısıyla dönme</td><td>[cos θ −sin θ; sin θ cos θ]</td><td class="n">1</td><td class="n">2 cos θ</td><td>e^(±iθ)</td><td>Boyları ve açıları korur; gerçek özvektör yoktur (θ = 0° ve 180° dışında).</td></tr>
+  <tr><td>Yansıma</td><td>[cos 2α sin 2α; sin 2α −cos 2α]</td><td class="n">−1</td><td class="n">0</td><td>1, −1</td><td>α açılı doğruya göre ayna; yön ters döner.</td></tr>
+  <tr><td>Ölçekleme</td><td>[a 0; 0 d]</td><td class="n">ad</td><td class="n">a + d</td><td>a, d</td><td>Eksenler boyunca uzatır ya da kısaltır.</td></tr>
+  <tr><td>Kayma</td><td>[1 k; 0 1]</td><td class="n">1</td><td class="n">2</td><td>1, 1</td><td>Alanı korur; yalnız bir özvektör doğrultusu var (köşegenleştirilemez).</td></tr>
+  <tr><td>Dik izdüşüm</td><td>[c² cs; cs s²]</td><td class="n">0</td><td class="n">1</td><td>1, 0</td><td>Düzlemi bir doğruya düşürür; P² = P.</td></tr>
+  <tr><td>Hiperbolik dönme</td><td>[cosh φ sinh φ; sinh φ cosh φ]</td><td class="n">1</td><td class="n">2 cosh φ</td><td>e^φ, e^−φ</td><td>Lorentz dönüşümü: x² − y² korunur.</td></tr>
+  <tr><td>Markov (2 durum)</td><td>[1−p q; p 1−q]</td><td class="n">1 − p − q</td><td class="n">2 − p − q</td><td>1, 1 − p − q</td><td>Olasılıkları taşır; özdeğer 1’in özvektörü durağan dağılım.</td></tr>
+  <tr><td>Fibonacci</td><td>[1 1; 1 0]</td><td class="n">−1</td><td class="n">1</td><td>φ, −1/φ</td><td>(Fₙ₊₁, Fₙ) → (Fₙ₊₂, Fₙ₊₁).</td></tr>
+ </tbody></table></div>
+ <div class="ref" style="margin-top:28px">
+  <div>
+   <h3>Kısa formül kartı (2×2, A = [a b; c d])</h3>
+   <div class="eq">det A = ad − bc &nbsp;·&nbsp; iz A = a + d</div>
+   <div class="eq">A⁻¹ = (1/det A) · [d −b; −c a]</div>
+   <div class="eq">λ = iz/2 ± √(iz²/4 − det)</div>
+   <div class="eq">λ₁ + λ₂ = iz &nbsp;·&nbsp; λ₁ λ₂ = det &nbsp;·&nbsp; σ₁ σ₂ = |det|</div>
+   <div class="eq">det(AB) = det A · det B &nbsp;·&nbsp; (AB)⁻¹ = B⁻¹A⁻¹ &nbsp;·&nbsp; (AB)ᵀ = BᵀAᵀ</div>
+  </div>
+  <div>
+   <h3>Sık yapılan yanlışlar</h3>
+   <ul>
+    <li><b>AB = BA sanmak.</b> Önce döndürüp sonra kaydırmak, önce kaydırıp sonra döndürmekle aynı değildir. Laboratuvardaki “Bileşke dönüşüm” kutusunda sırayı ters çevirip dene.</li>
+    <li><b>det(A + B) = det A + det B sanmak.</b> Determinant toplamaya değil, çarpmaya uyar: det(AB) = det A · det B.</li>
+    <li><b>Sıfır vektörünü özvektör saymak.</b> A·0 = λ·0 her λ için doğrudur; bu yüzden özvektörün sıfırdan farklı olması şart koşulur. Özdeğer ise 0 olabilir.</li>
+    <li><b>(AB)⁻¹ = A⁻¹B⁻¹ yazmak.</b> Ters sırada olmalı: çorabı ayakkabıdan önce giyersen, çıkarırken önce ayakkabıyı çıkarırsın.</li>
+    <li><b>Her matrisin iki özvektörü olduğunu sanmak.</b> Kaymada yalnızca bir doğrultu var; dönmede hiç gerçek özvektör yok.</li>
+    <li><b>Regresyon doğrusunu “en iyi doğru” sanmak.</b> Yalnızca düşey hatalara bakar. x ile y yer değiştirince başka bir doğru çıkar; iki değişkene eşit davranan doğru ana bileşen eksenidir.</li>
+   </ul>
+  </div>
+ </div>
+ <div class="ref" style="margin-top:12px">
+  <div>
+   <h3>Kısa tarihçe</h3>
+   <ul class="tl">
+    <li><b>MÖ 200 civarı</b> · Çin’in <i>Dokuz Bölümde Matematik Sanatı</i> kitabı, sayma çubuklarıyla bugünkü Gauss eliminasyonuna denk bir yöntemle doğrusal denklem sistemleri çözüyor.</li>
+    <li><b>1683–1693</b> · Seki Takakazu Japonya’da, Leibniz Almanya’da birbirinden habersiz determinantı buluyor.</li>
+    <li><b>1750</b> · Gabriel Cramer, denklem sistemlerinin determinantlarla çözümünü (Cramer kuralı) yayımlıyor.</li>
+    <li><b>1805–1809</b> · Legendre ve Gauss en küçük kareler yöntemini geliştiriyor; Gauss onunla Ceres cüce gezegeninin yörüngesini buluyor.</li>
+    <li><b>1812</b> · Cauchy ve Binet: det(AB) = det A · det B.</li>
+    <li><b>1850–1858</b> · Sylvester “matris” adını veriyor; Cayley matrisleri toplanıp çarpılan nesneler olarak inceliyor ve Cayley–Hamilton teoremini ortaya koyuyor.</li>
+    <li><b>1888</b> · Peano vektör uzayının aksiyomatik tanımını veriyor.</li>
+    <li><b>1901</b> · Karl Pearson verilere “en yakın doğru ve düzlemleri” bularak ana bileşen analizini başlatıyor.</li>
+    <li><b>1925</b> · Heisenberg, Born ve Jordan’ın matris mekaniği: kuantum fiziğinde ölçülebilir büyüklükler matrislerle, ölçüm sonuçları özdeğerlerle gösteriliyor.</li>
+    <li><b>1965</b> · Golub ve Kahan tekil değer ayrışımını bilgisayarda hızlı ve kararlı hesaplayan algoritmayı yayımlıyor.</li>
+    <li><b>1998</b> · Google’ın PageRank’i: web sayfalarının önemi dev bir Markov matrisinin baskın özvektörüyle bulunuyor.</li>
+   </ul>
+  </div>
+  <div>
+   <h3>Doğrusal cebir nerede kullanılıyor?</h3>
+   <ul>
+    <li><b>Bilgisayar grafiği ve oyunlar:</b> ekrandaki her nokta saniyede onlarca kez 4×4 matrislerle döndürülüp ötelenir ve perspektife izdüşürülür.</li>
+    <li><b>Titreşim ve depreme dayanıklı yapılar:</b> bir binanın ya da köprünün doğal titreşim biçimleri, kütle ve katılık matrislerinin özvektörleri; frekansları özdeğerlerden gelir.</li>
+    <li><b>Kuantum fiziği:</b> bir spinin durumu bir vektör, ölçüm bir matris; ölçülebilecek değerler o matrisin özdeğerleri (Bilim Lab 37).</li>
+    <li><b>Veri ve görüntü:</b> tekil değer ayrışımı bir fotoğrafı birkaç büyük tekil değerle saklar; ana bileşen analizi iklim verilerinde baskın desenleri (ör. El Niño) ayıklar.</li>
+    <li><b>Konum belirleme:</b> GPS alıcısı uydulardan gelen fazla sayıdaki ölçümü en küçük kareler yöntemiyle birleştirir.</li>
+    <li><b>Ekonomi ve ekoloji:</b> Leontief’in girdi–çıktı modelleri ve Leslie nüfus matrisleri.</li>
+   </ul>
+  </div>
+ </div>
+</div></section>
+
+<section class="band alt" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori: matris bir dönüşümdür</h2>
+  <h3>1. Doğrusallık</h3>
+  <p>Bir dönüşüm iki kurala uyuyorsa doğrusaldır: toplamın görüntüsü görüntülerin toplamıdır, iki katın görüntüsü görüntünün iki katıdır. Geometrik olarak: ızgara çizgileri düz ve paralel kalır, aralarındaki uzaklıklar eşit kalır, başlangıç noktası yerinde durur. Laboratuvardaki her şey bu kurala uyar; bu yüzden ızgaranın nasıl büküldüğünü görmek tüm dönüşümü görmek demektir.</p>
+  <h3>2. Sütunlar, taban vektörlerinin gittiği yer</h3>
+  <p>Her vektör î ve ĵ’den kurulur: v = x î + y ĵ. Doğrusallık yüzünden Av = x (Aî) + y (Aĵ). Yani A’yı bilmek için yalnızca î’nin ve ĵ’nin nereye gittiğini bilmek yeter; bu iki vektör matrisin sütunlarıdır. Turuncu ve mavi okları sürüklediğinde sütunları değiştirmiş olursun.</p>
+  <div class="eq">A = [a b; c d] &nbsp;⇒&nbsp; Aî = (a, c), Aĵ = (b, d), A(x, y) = (ax + by, cx + dy)</div>
+  <h3>3. Çarpım, art arda uygulamaktır</h3>
+  <p>ABv, önce B’yi sonra A’yı uygulamaktır. Bu yüzden AB’nin sütunları, B’nin sütunlarına A’nın uygulanmasıyla bulunur. Sıra önemlidir: önce 90° döndürüp sonra x yönünde kaydırmak, önce kaydırıp sonra döndürmekten farklı bir şekil verir.</p>
+  <h3>4. Determinant: alan çarpanı</h3>
+  <p>Birim karenin görüntüsü bir paralelkenardır; alanı |det A|’dır. Her şekil küçük karelere bölünebildiği için tüm alanlar aynı oranda değişir. det A eksiyse düzlem ters yüz olmuş, saat yönü tersine dönmüştür. det A = 0 ise düzlem bir doğruya ya da noktaya ezilmiştir: bilgi kaybolur, geri dönüş yoktur. Üç boyutta det A hacim çarpanıdır.</p>
+  <h3>5. Ters matris ve denklemler</h3>
+  <p>Ax = b denklemi şunu sorar: hangi vektör A ile b’ye gider? A tekil değilse cevap tektir, x = A⁻¹b. Satır görünümünde her denklem bir doğrudur ve çözüm onların kesişimidir; sütun görünümünde b’yi sütunların bir karışımı olarak yazmaya çalışırız. det A küçükse doğrular neredeyse paraleldir. Koşul sayısı σ₁/σ₂ büyükse b’deki küçük bir ölçüm hatası çözümü çok kaydırır.</p>
+ </div>
+ <div>
+  <h3>6. Özdeğerler ve özvektörler</h3>
+  <p>Çoğu vektör dönüşümde yönünü değiştirir. Bazı özel doğrultulardaki vektörler ise yalnızca uzar, kısalır ya da ters döner: Av = λv. Bunlar özvektörler, λ’lar özdeğerlerdir. Özdeğerler det(A − λI) = 0 denkleminden bulunur; 2×2’de bu bir ikinci derece denklemdir, kökleri karmaşık çıkarsa dönüşüm her doğrultuyu döndürüyor demektir. Özvektörler bir dönüşümün iskeletidir: onlardan oluşan bir tabanda matris köşegen olur ve Aⁿ’i hesaplamak çok kolaylaşır.</p>
+  <div class="eq">det(A − λI) = λ² − (iz A) λ + det A = 0</div>
+  <h3>7. Tekil değerler: çember elipse döner</h3>
+  <p>Her matris birim çemberi bir elipse götürür. Elipsin yarı eksenleri tekil değerlerdir, σ₁ ≥ σ₂ ≥ 0. Tekil değer ayrışımı A = UΣVᵀ her dönüşümü üç basit adıma böler: bir dönme (Vᵀ), eksenler boyunca ölçekleme (Σ), bir dönme daha (U). Özdeğerlerden farkı: tekil değerler her zaman gerçek ve sıfır ya da pozitiftir. Simetrik bir matriste ikisi aynı eksenleri gösterir. Harita projeksiyonlarındaki Tissot elipsleri (Bilim Lab 32) tam olarak budur.</p>
+  <h3>8. İz–determinant haritası</h3>
+  <p>x′ = Ax diferansiyel denkleminin çözümleri e^(λt) gibi davranır. Bu yüzden denge noktasının türünü iz ve determinant belirler. det &lt; 0 ise eyer, iz² &lt; 4 det ise sarmal, iz = 0 ise merkez; iz eksiyse kararlı, artıysa kararsız. Bu harita Poincaré’nin sınıflandırmasıdır. Haritaya tıklayıp “Vektör alanı” katmanını açarak her bölgenin akışını görebilirsin.</p>
+  <h3>9. Tekrar tekrar uygulamak</h3>
+  <p>A’yı bir vektöre tekrar tekrar uygulayınca, en büyük özdeğerin doğrultusu öbürlerini bastırır. Vektör o özvektöre döner; her adımda boyu |λ₁| kadar büyür ya da küçülür. Fibonacci sayılarının oranının altın orana gitmesi, Markov zincirinin durağan dağılıma oturması ve bir nüfusun yaş dağılımının sabitlenmesi aynı olaydır. Yakınsamanın hızını |λ₂/λ₁| oranı belirler. Bu “kuvvet yinelemesi” PageRank’in de temelidir.</p>
+ </div>
+</div></section>
+
+<section class="band" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p><b>Simülasyonun içi:</b> Laboratuvarda 2×2 matrisler kapalı formüllerle işlenir: özdeğerler ikinci derece denklemden, tekil değer ayrışımı Blinn’in açısal formülüyle bulunur. Araçlarda n×n matrisler için kısmi pivotlamalı Gauss–Jordan eliminasyonu (ters, rank, denklem çözümü ve adım adım gösterim) kullanılır. Karakteristik polinom Faddeev–LeVerrier yöntemiyle, kökleri Durand–Kerner yinelemesiyle bulunur; gerçek özdeğerlerin özvektörleri sıfır uzayından çıkarılır.</p>
+   <p>“Dönüşümü oynat” düğmesi ara karelerde (1 − t)I + tA matrisini çizer. Bu doğrusal bir geçiştir: dönme oynatılırken ara karelerde şekil biraz küçülüyormuş gibi görünür. Gerçek dönüşüm yalnızca t = 1’dedir.</p>
+  </div>
+  <div>
+   <p><b>Veri ve kaynaklar:</b> Kepler örneğindeki gezegen yörüngeleri NASA’nın gezegen bilgi sayfalarındandır. Markov, Leslie ve göç örneklerindeki oranlar öğretici amaçlı, kurgusal sayılardır.</p>
+   <p><b>Kaynaklar:</b> Strang G. (2016) <i>Introduction to Linear Algebra</i>, 5. baskı; Golub G. H., Van Loan C. F. (2013) <i>Matrix Computations</i>; Blinn J. (1996) “Consider the lowly 2×2 matrix”, IEEE CG&amp;A; Pearson K. (1901) Phil. Mag. 2, 559; Leslie P. H. (1945) Biometrika 33, 183; Brin S., Page L. (1998) WWW7.</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Tablodaki sonuçlar sayfa hazırlanırken yapılan çalıştırmadan gelir.</p>
+ <button id="runT">Testleri tarayıcıda çalıştır</button>
+ <h3>Basitleştirmeler</h3>
+ <ul>
+  <li>Laboratuvar iki boyutludur; üç boyut ayrı bir araçta, 4×4’e kadar matrisler hesap makinesindedir. Ötelemeli (afin) dönüşümler ve homojen koordinatlar yoktur.</li>
+  <li>Sayılar kayan noktalıdır: 10⁻⁹’dan küçük determinantlar sıfır sayılır. Çok kötü koşullu matrislerde (ör. büyük Hilbert matrisleri) yuvarlama hataları büyür.</li>
+  <li>Durand–Kerner yöntemi 4×4’e kadar güvenilirdir; çakışan özdeğerlerde yakınsama yavaşlar ve son basamaklar oynayabilir.</li>
+ </ul>
+</div></section>
+
+<section class="band alt" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. “Kayma”yı yükle ve “A’yı yığına ekle”ye beş kez bas. Çarpım ne çıkıyor? Alan ne oluyor?</summary><p>Çarpım [1 5; 0 1]: beş kayma, bir kez beş birimlik kaymaya eşit. Determinant hep 1, yani F harfi ne kadar yatarsa yatsın alanı değişmiyor. Özvektör doğrusu yalnızca x ekseni; kayma köşegenleştirilemiyor.</p></details>
+  <details><summary>2. “Dönme 90°”yi iki kez, sonra dört kez yığına ekle. Çarpımlar ne?</summary><p>İki kez: [−1 0; 0 −1] = −I, her şey ters yüz değil, 180° dönmüş. Dört kez: birim matris. A² = −I olan bu matris, karmaşık sayılardaki i’nin (i² = −1) birebir karşılığıdır; özdeğerleri de ±i.</p></details>
+  <details><summary>3. “Fibonacci”yi seç ve (1, 0) vektörüne matrisi on kez uygula (Araçlar → Yinelenen sistemler, 10 adım). Ne çıkıyor?</summary><p>(89, 55): ardışık iki Fibonacci sayısı. Oranları 89/55 = 1,61818, altın oran φ = 1,61803’e çok yakın. Fark her adımda yaklaşık 1/φ² = 0,38 katına iniyor, çünkü öbür özdeğer −1/φ.</p></details>
+  <details><summary>4. “Hava durumu” zincirinde bugün yağmurluysa önümüzdeki dört günde güneşli olasılığı nasıl değişir?</summary><p>0,5 → 0,7 → 0,78 → 0,812 ve sonunda 5/6 = 0,833. Durağan değerden fark her gün 0,4 katına iniyor (0,33 → 0,13 → 0,053 → 0,021), çünkü ikinci özdeğer 0,9 + 0,5 − 1 = 0,4. Hava birkaç gün sonra bugünü “unutuyor”.</p></details>
+  <details><summary>5. Denklem sistemi aracında “Neredeyse paralel”i seç ve ikinci denklemin sağ tarafını 2,1’den 2,2’ye çıkar. Çözüm ne kadar değişti?</summary><p>Çözüm (0, 2)’den (−2, 4)’e sıçrıyor: sağ taraftaki %5’lik değişiklik çözümü iki birim kaydırdı. Koşul sayısı 82 olduğu için girdideki göreli hatalar çözümde 80 katına kadar büyüyebilir. Gerçek ölçümlerde bu tür sistemlere “kötü koşullu” denir.</p></details>
+  <details><summary>6. En küçük kareler aracında “Kepler’in 3. yasası”nı aç. Eğim kaç, bu ne anlama geliyor?</summary><p>Eğim 1,4997, R² = 0,99999997. log T = 1,5 · log a, yani T ∝ a^1,5, ya da T² ∝ a³: Kepler’in 1619’da bulduğu yasa. Sekiz gezegen, 80 kat farklı uzaklıklara rağmen neredeyse kusursuz bir doğru üzerinde.</p></details>
+  <details><summary>7. “Aykırı nokta”da sağ alttaki noktayı sil (Son noktayı sil). Eğim ve R² nasıl değişiyor?</summary><p>Aykırı nokta varken eğim 0,22 ve R² 0,14; silince eğim 0,51 ve R² 0,96. Tek bir nokta, karesi alınan büyük artığı yüzünden doğruyu yanına çekiyor. En küçük kareler aykırı noktalara çok duyarlıdır.</p></details>
+  <details><summary>8. Leslie nüfus matrisinde nüfus her adımda kaç kat büyüyor? Yaş dağılımı neye oturuyor?</summary><p>Baskın özdeğer 1,068: nüfus her adımda yaklaşık %6,8 büyüyor. Yaş payları yavru %55, genç %31, yetişkin %14’e oturuyor (özvektörün payları). Başlangıçta yalnızca 100 yavru olsa bile birkaç kuşak sonra bu dağılım ortaya çıkıyor.</p></details>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="/bilim-lab/04/"><b>Bilim Lab 04 · Fourier serileri</b><small>Sinüsler bir vektör uzayının dik tabanıdır; Fourier katsayıları birer izdüşümdür.</small></a>
+  <a href="/bilim-lab/28/"><b>Bilim Lab 28 · Diferansiyel denklemler ve faz uzayı</b><small>İz–determinant haritasının doğrusal olmayan sistemlerdeki karşılığı.</small></a>
+  <a href="/bilim-lab/32/"><b>Bilim Lab 32 · Harita projeksiyonları</b><small>Tissot elipsleri, her noktadaki doğrusal dönüşümün tekil değerleridir.</small></a>
+  <a href="/bilim-lab/37/"><b>Bilim Lab 37 · Spin ve Bloch küresi</b><small>Kuantum kapıları 2×2 karmaşık matrislerdir; ölçüm sonuçları özdeğerlerdir.</small></a>
+  <a href="/bilim-lab/16/"><b>Bilim Lab 16 · Olasılık ve merkezi limit teoremi</b><small>Rastgele süreçler ve olasılık dağılımları; Markov zincirlerinin akrabası.</small></a>
+  <span class="soon"><b>Özel görelilik</b><small>Bilim Lab 61 · Lorentz dönüşümü bir hiperbolik dönmedir, yakında</small></span>
+  <span class="soon"><b>Yapay sinir ağı eğitimi</b><small>Bilim Lab 58 · katmanlar arası matris çarpımları ve gradyan inişi, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 40 / Matematik. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="/bilim-lab/" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE-START*/
+// ---------- 2×2 ----------
+const M2={
+ det:m=>m[0]*m[3]-m[1]*m[2],
+ tr:m=>m[0]+m[3],
+ mul:(a,b)=>[a[0]*b[0]+a[1]*b[2],a[0]*b[1]+a[1]*b[3],a[2]*b[0]+a[3]*b[2],a[2]*b[1]+a[3]*b[3]],
+ app:(m,v)=>[m[0]*v[0]+m[1]*v[1],m[2]*v[0]+m[3]*v[1]],
+ inv:m=>{const d=m[0]*m[3]-m[1]*m[2];if(Math.abs(d)<1e-12)return null;return[m[3]/d,-m[1]/d,-m[2]/d,m[0]/d];},
+ lerp:(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t),
+ I:[1,0,0,1]};
+// özdeğerler ve özvektörler (gerçek ya da karmaşık)
+function eig2(m){const t=m[0]+m[3],d=m[0]*m[3]-m[1]*m[2],D=t*t/4-d;
+ if(D<-1e-14){const re=t/2,im=Math.sqrt(-D);return{real:false,re,im,l:[[re,im],[re,-im]],v:[]};}
+ const s=Math.sqrt(Math.max(0,D)),l1=t/2+s,l2=t/2-s;
+ const vec=l=>{let v;const a=m[0]-l,b=m[1],c=m[2],dd=m[3]-l;
+  if(Math.abs(b)+Math.abs(a)>Math.abs(c)+Math.abs(dd))v=Math.abs(b)>1e-12||Math.abs(a)>1e-12?[b,-a]:[1,0];else v=Math.abs(dd)>1e-12||Math.abs(c)>1e-12?[dd,-c]:[0,1];
+  if(Math.abs(a)<1e-12&&Math.abs(b)<1e-12&&Math.abs(c)<1e-12&&Math.abs(dd)<1e-12)return null; // her vektör özvektör
+  const n=Math.hypot(v[0],v[1]);return[v[0]/n,v[1]/n];};
+ let v1=vec(l1),v2=vec(l2);
+ if(s<1e-9&&v1&&v2&&Math.abs(v1[0]*v2[1]-v1[1]*v2[0])<1e-9)v2=null; // kusurlu: tek doğrultu
+ if(s<1e-9&&!v1){v1=[1,0];v2=[0,1];}
+ return{real:true,l:[l1,l2],v:[v1,v2],rep:s<1e-9};}
+// tekil değer ayrışımı A = U Σ Vᵀ
+function svd2(m){const[a,b,c,d]=m;const E=(a+d)/2,F=(a-d)/2,G=(c+b)/2,H=(c-b)/2;
+ const Q=Math.hypot(E,H),R=Math.hypot(F,G);const s1=Q+R,s2=Q-R;const a1=Math.atan2(G,F),a2=Math.atan2(H,E);
+ const th=(a2-a1)/2,ph=(a2+a1)/2;// V dönme th, U dönme ph
+ return{s:[s1,Math.abs(s2)],sgn:Math.sign(s2)||1,U:ph,V:th};} // A = R(U)·diag(σ₁, sgn·σ₂)·R(V)
+function kind2(m){const d=M2.det(m),t=M2.tr(m),e=1e-9;const[a,b,c,dd]=m;
+ if(Math.abs(a-1)<e&&Math.abs(b)<e&&Math.abs(c)<e&&Math.abs(dd-1)<e)return'birim dönüşüm';
+ if(Math.abs(d)<e)return Math.abs(a)+Math.abs(b)+Math.abs(c)+Math.abs(dd)<e?'sıfır dönüşüm':'tekil: düzlemi bir doğruya ezer';
+ const sym=Math.abs(b-c)<e,orth=Math.abs(a*a+c*c-1)<1e-6&&Math.abs(b*b+dd*dd-1)<1e-6&&Math.abs(a*b+c*dd)<1e-6;
+ if(orth)return d>0?'dönme ('+tr0(Math.atan2(c,a)*180/Math.PI)+'°)':'yansıma';
+ if(Math.abs(b)<e&&Math.abs(c)<e)return Math.abs(a-dd)<e?'düzgün ölçekleme':'eksenler boyunca ölçekleme';
+ if(Math.abs(a-1)<e&&Math.abs(dd-1)<e&&(Math.abs(b)<e||Math.abs(c)<e))return'kayma';
+ if(sym)return d>0?'simetrik: dik eksenler boyunca ölçekleme':'simetrik: bir eksende ters çevirme ve ölçekleme';
+ const D=t*t-4*d;if(D<0)return'dönme ve ölçekleme (karmaşık özdeğerler)';
+ return d>0?'genel dönüşüm (yön korunuyor)':'genel dönüşüm (yön ters dönüyor)';}
+function tr0(v){return(Math.round(v*10)/10).toString().replace('.',',').replace('-','−');}
+// iz–determinant sınıflaması (x' = A x)
+function classify(m){const t=M2.tr(m),d=M2.det(m),D=t*t-4*d,e=1e-9;
+ if(Math.abs(d)<e)return'tekil (bir doğru boyunca denge noktaları)';
+ if(d<0)return'eyer noktası';
+ if(Math.abs(t)<e)return'merkez (kapalı yörüngeler)';
+ if(D<0)return t<0?'kararlı sarmal (içe dolanır)':'kararsız sarmal (dışa dolanır)';
+ if(Math.abs(D)<e)return t<0?'kararlı dejenere düğüm':'kararsız dejenere düğüm';
+ return t<0?'kararlı düğüm':'kararsız düğüm';}
+// ---------- n×n ----------
+const Mn={
+ id:n=>Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>i===j?1:0)),
+ mul:(A,B)=>A.map(r=>B[0].map((_,j)=>r.reduce((s,x,k)=>s+x*B[k][j],0))),
+ add:(A,B,s=1)=>A.map((r,i)=>r.map((x,j)=>x+s*B[i][j])),
+ sc:(A,s)=>A.map(r=>r.map(x=>x*s)),
+ T:A=>A[0].map((_,j)=>A.map(r=>r[j])),
+ tr:A=>A.reduce((s,r,i)=>s+r[i],0),
+ app:(A,v)=>A.map(r=>r.reduce((s,x,k)=>s+x*v[k],0)),
+ norm:A=>Math.sqrt(A.flat().reduce((s,x)=>s+x*x,0)),
+ maxAbs:A=>Math.max(...A.flat().map(Math.abs)),
+ copy:A=>A.map(r=>r.slice())};
+function det(A){const n=A.length,M=Mn.copy(A);let d=1;
+ for(let k=0;k<n;k++){let p=k;for(let i=k+1;i<n;i++)if(Math.abs(M[i][k])>Math.abs(M[p][k]))p=i;
+  if(Math.abs(M[p][k])<1e-14)return 0;if(p!==k){[M[p],M[k]]=[M[k],M[p]];d=-d;}d*=M[k][k];
+  for(let i=k+1;i<n;i++){const f=M[i][k]/M[k][k];for(let j=k;j<n;j++)M[i][j]-=f*M[k][j];}}return d;}
+// Gauss–Jordan; adım adım satır işlemleri
+function gaussJordan(A,B,keep){const n=A.length,m=B[0].length;const M=A.map((r,i)=>r.concat(B[i]));const steps=[];let rank=0;const piv=[];
+ const snap=t=>{if(keep)steps.push({t,M:Mn.copy(M)});};snap('Başlangıç: genişletilmiş matris');
+ for(let c=0,r=0;c<n&&r<n;c++){let p=r;for(let i=r+1;i<n;i++)if(Math.abs(M[i][c])>Math.abs(M[p][c]))p=i;
+  if(Math.abs(M[p][c])<1e-10)continue;
+  if(p!==r){[M[p],M[r]]=[M[r],M[p]];snap('S'+(r+1)+' ↔ S'+(p+1)+' (en büyük öğeyi pivot yap)');}
+  const pv=M[r][c];if(Math.abs(pv-1)>1e-12){for(let j=0;j<n+m;j++)M[r][j]/=pv;snap('S'+(r+1)+' ← S'+(r+1)+' ÷ '+(pv<0?'('+fmt(pv)+')':fmt(pv)));}
+  for(let i=0;i<n;i++){if(i===r)continue;const f=M[i][c];if(Math.abs(f)<1e-14)continue;for(let j=0;j<n+m;j++)M[i][j]-=f*M[r][j];snap('S'+(i+1)+' ← S'+(i+1)+(f<0?' + ':' − ')+(Math.abs(Math.abs(f)-1)<1e-12?'':fmt(Math.abs(f))+'·')+'S'+(r+1));}
+  piv.push(c);r++;rank++;}
+ return{R:M.map(r=>r.slice(0,n)),X:M.map(r=>r.slice(n)),rank,piv,steps};}
+function fmt(v){const r=Math.round(v*1000)/1000;return(Object.is(r,-0)?0:r).toString().replace('.',',').replace('-','−');}
+function inverse(A){const n=A.length;const g=gaussJordan(A,Mn.id(n));return g.rank<n?null:g.X;}
+function rank(A){const n=A.length,m=A[0].length;const M=Mn.copy(A);let r=0;
+ for(let c=0;c<m&&r<n;c++){let p=r;for(let i=r+1;i<n;i++)if(Math.abs(M[i][c])>Math.abs(M[p][c]))p=i;if(Math.abs(M[p][c])<1e-10)continue;[M[p],M[r]]=[M[r],M[p]];
+  for(let i=r+1;i<n;i++){const f=M[i][c]/M[r][c];for(let j=c;j<m;j++)M[i][j]-=f*M[r][j];}r++;}return r;}
+// karakteristik polinom (Faddeev–LeVerrier): det(λI−A)=λⁿ+c1λⁿ⁻¹+...+cn
+function charPoly(A){const n=A.length;let M=Mn.id(n).map(r=>r.map(()=>0));const c=[1];let Mk=Mn.id(n);
+ for(let k=1;k<=n;k++){const AM=Mn.mul(A,k===1?Mn.id(n):Mk);const ck=-Mn.tr(AM)/k;c.push(ck);Mk=Mn.add(AM,Mn.id(n),0);for(let i=0;i<n;i++)Mk[i][i]+=ck;}
+ return c;}
+// polinom kökleri (Durand–Kerner), karmaşık [re,im]
+function roots(c){const n=c.length-1;if(n<1)return[];let z=Array.from({length:n},(_,k)=>[Math.cos(2*Math.PI*k/n+.4)*1.3,Math.sin(2*Math.PI*k/n+.4)*1.3]);
+ const sc=Math.max(1,...c.slice(1).map(Math.abs));z=z.map(([a,b])=>[a*sc,b*sc]);
+ const ev=(x)=>{let r=[1,0];for(let k=1;k<=n;k++)r=[r[0]*x[0]-r[1]*x[1]+c[k],r[0]*x[1]+r[1]*x[0]];return r;};
+ for(let it=0;it<500;it++){let mv=0;for(let i=0;i<n;i++){let den=[1,0];for(let j=0;j<n;j++){if(i===j)continue;const d=[z[i][0]-z[j][0],z[i][1]-z[j][1]];den=[den[0]*d[0]-den[1]*d[1],den[0]*d[1]+den[1]*d[0]];}
+  const p=ev(z[i]);const q=den[0]**2+den[1]**2||1e-300;const w=[(p[0]*den[0]+p[1]*den[1])/q,(p[1]*den[0]-p[0]*den[1])/q];z[i]=[z[i][0]-w[0],z[i][1]-w[1]];mv=Math.max(mv,Math.hypot(w[0],w[1]));}
+  if(mv<1e-14)break;}
+ // katlı kökler DK'da yavaş yakınsar: birbirine çok yakın kökleri kümele, ortalamalarını al (katlı kökün en iyi kestirimi)
+ const tol=1e-4*Math.max(1,...z.map(q=>Math.hypot(q[0],q[1]))),used=new Array(n).fill(false),out=[];
+ for(let i=0;i<n;i++){if(used[i])continue;const g=[i];used[i]=true;for(let j=i+1;j<n;j++)if(!used[j]&&Math.hypot(z[i][0]-z[j][0],z[i][1]-z[j][1])<tol){g.push(j);used[j]=true;}
+  let m=[g.reduce((s,k)=>s+z[k][0],0)/g.length,g.reduce((s,k)=>s+z[k][1],0)/g.length];
+  if(g.length>1){// m katlı kök, p'nin (m−1). türevinin basit köküdür: orada Newton ile cilala
+   let d=c.map((ck,k)=>ck);for(let t=1;t<g.length;t++){const N=d.length-1;d=d.slice(0,N).map((ck,k)=>ck*(N-k));}
+   const evd=(q,x)=>{let r=[0,0];for(const ck of q)r=[r[0]*x[0]-r[1]*x[1]+ck,r[0]*x[1]+r[1]*x[0]];return r;};const N=d.length-1,dd=d.slice(0,N).map((ck,k)=>ck*(N-k));
+   for(let it=0;it<20;it++){const f=evd(d,m),fp=evd(dd,m);const q=fp[0]**2+fp[1]**2;if(q<1e-300)break;const w=[(f[0]*fp[0]+f[1]*fp[1])/q,(f[1]*fp[0]-f[0]*fp[1])/q];m=[m[0]-w[0],m[1]-w[1]];if(Math.hypot(w[0],w[1])<1e-15*Math.max(1,Math.hypot(m[0],m[1])))break;}}
+  for(const k of g)out.push(m.slice());}
+ return out.map(([a,b])=>[a,Math.abs(b)<1e-7*Math.max(1,Math.abs(a))?0:b]).sort((p,q)=>q[0]-p[0]||q[1]-p[1]);}
+// gerçek özdeğer için özvektör (sıfır uzayı)
+function nullVec(A,l){const n=A.length;const M=A.map((r,i)=>r.map((x,j)=>x-(i===j?l:0)));const g=gaussJordan(M,M.map(()=>[0]));
+ const free=[];for(let c=0;c<n;c++)if(!g.piv.includes(c))free.push(c);if(!free.length)return null;const f=free[0];const v=Array(n).fill(0);v[f]=1;
+ g.piv.forEach((c,r)=>{v[c]=-g.R[r][f];});const nn=Math.hypot(...v);return v.map(x=>x/nn);}
+function eigN(A){const r=roots(charPoly(A));return r.map(([re,im])=>({re,im,v:im===0?nullVec(A,re):null}));}
+// simetrik matrisler için Jacobi dönmeleri (karşılaştırma)
+function jacobiEig(S){const n=S.length;let A=Mn.copy(S);for(let sw=0;sw<60;sw++){let off=0;for(let p=0;p<n;p++)for(let q=p+1;q<n;q++)off+=A[p][q]**2;if(off<1e-24)break;
+ for(let p=0;p<n;p++)for(let q=p+1;q<n;q++){if(Math.abs(A[p][q])<1e-300)continue;const th=(A[q][q]-A[p][p])/(2*A[p][q]);const t=Math.sign(th||1)/(Math.abs(th)+Math.sqrt(th*th+1));const c=1/Math.sqrt(t*t+1),s=t*c;
+  for(let k=0;k<n;k++){const akp=A[k][p],akq=A[k][q];A[k][p]=c*akp-s*akq;A[k][q]=s*akp+c*akq;}for(let k=0;k<n;k++){const apk=A[p][k],aqk=A[q][k];A[p][k]=c*apk-s*aqk;A[q][k]=s*apk+c*aqk;}}}
+ return A.map((r,i)=>r[i]).sort((a,b)=>b-a);}
+function powerIter(A,v,k){const hist=[];let x=v.slice();let lam=0;for(let i=0;i<k;i++){const y=Mn.app(A,x);const n=Math.hypot(...y);lam=x.reduce((s,xi,j)=>s+xi*y[j],0)/x.reduce((s,xi)=>s+xi*xi,0);x=y.map(q=>q/n);hist.push({x:x.slice(),lam});}return hist;}
+// en küçük kareler y = a + b x ; ana bileşen ekseni
+function leastSq(P){const n=P.length;if(n<2)return null;let sx=0,sy=0;for(const[x,y]of P){sx+=x;sy+=y;}const mx=sx/n,my=sy/n;let sxx=0,sxy=0,syy=0;for(const[x,y]of P){sxx+=(x-mx)**2;sxy+=(x-mx)*(y-my);syy+=(y-my)**2;}
+ const b=sxx>1e-12?sxy/sxx:NaN,a=my-b*mx;let ss=0;for(const[x,y]of P)ss+=(y-a-b*x)**2;const r2=syy>0?1-ss/syy:1;
+ const C=[sxx/n,sxy/n,sxy/n,syy/n];const e=eig2(C);const pc=e.v[0]||[1,0];
+ return{a,b,r2,ss,mx,my,pc,var:e.l,r:sxy/Math.sqrt(sxx*syy)};}
+function leastSqNormal(P){// AᵀA x = Aᵀy
+ const A=P.map(([x])=>[1,x]),y=P.map(([,y])=>[y]);const At=Mn.T(A);const g=gaussJordan(Mn.mul(At,A),Mn.mul(At,y));return[g.X[0][0],g.X[1][0]];}
+function polyArea(pts){let s=0;for(let i=0;i<pts.length;i++){const[a,b]=pts[i],[c,d]=pts[(i+1)%pts.length];s+=a*d-b*c;}return s/2;}
+function mpow(A,k){let R=Mn.id(A.length),B=Mn.copy(A);while(k>0){if(k&1)R=Mn.mul(R,B);B=Mn.mul(B,B);k>>=1;}return R;}
+function markovStat(P){// sütun-stokastik P: P x = x
+ const n=P.length;const A=P.map((r,i)=>r.map((x,j)=>x-(i===j?1:0)));A[n-1]=Array(n).fill(1);const b=Array(n).fill(0).map((_,i)=>[i===n-1?1:0]);return gaussJordan(A,b).X.map(r=>r[0]);}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+async function runTests(cb){const rows=[];const push=r=>{rows.push(r);cb&&cb(rows.slice());};const f=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');const e=v=>{if(v===0)return'0';const k=Math.floor(Math.log10(Math.abs(v)));return f(v/10**k,1)+'×10'+String(k).replace('-','⁻').replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);};
+ const R=mulberry(7),rnd=n=>Array.from({length:n},()=>Array.from({length:n},()=>R()*2-1));
+ {const A=rnd(4),B=rnd(4);const l=det(Mn.mul(A,B)),r=det(A)*det(B);push(['Çarpımın determinantı','rastgele 4×4 A ve B','det(AB) ve det(A)·det(B)',f(l,6)+' · '+f(r,6),'eşit (göreli fark '+e(Math.abs(l-r)/Math.abs(r)||0)+')']);}
+ {const H=[0,1,2,3].map(i=>[0,1,2,3].map(j=>1/(i+j+1)));const Hi=inverse(H);const E=Mn.add(Mn.mul(H,Hi),Mn.id(4),-1);push(['Ters matris (Gauss–Jordan)','4×4 Hilbert matrisi H (kötü koşullu)','‖H·H⁻¹ − I‖ · H⁻¹’in köşe öğesi',e(Mn.maxAbs(E))+' · '+f(Hi[3][3],4),'0 · 2800 (tam sonuç)']);}
+ {const A=[2,1,1,3];const r=eig2(A);let res=0;for(let k=0;k<2;k++){const v=r.v[k],Av=M2.app(A,v);res=Math.max(res,Math.hypot(Av[0]-r.l[k]*v[0],Av[1]-r.l[k]*v[1]));}push(['Özdeğerler (2×2)','A = [[2, 1], [1, 3]]','λ₁, λ₂ · ‖Av − λv‖',f(r.l[0],6)+', '+f(r.l[1],6)+' · '+e(res||1e-17),'(5 ± √5)/2 = 3,618034, 1,381966']);}
+ {const S=[[4,1,2],[1,3,0],[2,0,5]];const a=eigN(S).map(q=>q.re),b=jacobiEig(S);push(['Özdeğerler (3×3)','simetrik S; karakteristik polinomun kökleri','üç özdeğer',a.map(x=>f(x,5)).join(' · '),'Jacobi dönmeleri: '+b.map(x=>f(x,5)).join(' · ')]);}
+ {const A=[[1,2,0],[3,-1,4],[0,2,2]];const c=charPoly(A);let P=Mn.id(3).map(r=>r.map(()=>0));let Ak=Mn.id(3);for(let k=3;k>=0;k--){P=Mn.add(P,Mn.sc(Ak,c[k]));Ak=Mn.mul(Ak,A);}push(['Cayley–Hamilton','A = [[1,2,0],[3,−1,4],[0,2,2]]','‖p(A)‖ (her matris kendi karakteristik polinomunu sağlar)',e(Mn.maxAbs(P)||1e-17),'0']);}
+ {const A=[1.5,0.8,-0.4,0.9];const s=svd2(A);const rot=t=>[Math.cos(t),-Math.sin(t),Math.sin(t),Math.cos(t)];const Sg=[s.s[0],0,0,s.s[1]*s.sgn];const Rc=M2.mul(M2.mul(rot(s.U),Sg),rot(s.V));
+  const err=Math.max(...Rc.map((x,i)=>Math.abs(x-A[i])));push(['Tekil değer ayrışımı','A = [[1,5, 0,8], [−0,4, 0,9]]','‖UΣVᵀ − A‖ · σ₁σ₂ ile |det A|',e(err||1e-17)+' · '+f(s.s[0]*s.s[1],6),f(Math.abs(M2.det(A)),6)]);}
+ {const F=[[1,1],[1,0]];const P=mpow(F,50);const phi=(1+Math.sqrt(5))/2;const binet=Math.round((phi**50-(-1/phi)**50)/Math.sqrt(5));push(['Fibonacci matrisi','[[1,1],[1,0]]⁵⁰','F₅₀ · F₅₁/F₅₀',P[0][1].toLocaleString('tr-TR')+' · '+f(P[0][0]/P[0][1],12),binet.toLocaleString('tr-TR')+' (Binet) · φ = '+f(phi,12)]);}
+ {const A=[[2,1],[1,3]];const h=powerIter(A,[1,0],20);const l1=(5+Math.sqrt(5))/2,l2=(5-Math.sqrt(5))/2;const v=[1,l1-2];const nv=Math.hypot(...v);const ang=k=>{const x=h[k].x;return Math.acos(Math.min(1,Math.abs(x[0]*v[0]+x[1]*v[1])/nv));};
+  const rate=ang(15)/ang(14);push(['Kuvvet yinelemesi','[[2,1],[1,3]], v₀ = (1, 0), 20 adım','λ tahmini · açısal hatanın adım başına küçülme oranı',f(h[19].lam,9)+' · '+f(rate,4),f(l1,9)+' · λ₂/λ₁ = '+f(l2/l1,4)]);}
+ {const P=[[1,2.1],[2,3.9],[3,6.2],[4,7.8],[5,10.1],[6,12.2]];const L=leastSq(P),N=leastSqNormal(P);push(['En küçük kareler','6 nokta, y = a + b x','normal denklemler AᵀA x = Aᵀy: a, b',f(N[0],6)+', '+f(N[1],6),'kapalı formül: '+f(L.a,6)+', '+f(L.b,6)]);}
+ {const A=[1.2,0.7,-0.5,1.6];const sq=[[0,0],[1,0],[1,1],[0,1]],img=sq.map(p=>M2.app(A,p));const star=[];for(let k=0;k<10;k++){const r=k%2?0.4:1,a=Math.PI*k/5;star.push([r*Math.cos(a),r*Math.sin(a)]);}
+  const rs=polyArea(star.map(p=>M2.app(A,p)))/polyArea(star);push(['Determinant = alan çarpanı','A = [[1,2, 0,7], [−0,5, 1,6]]; kare ve yıldız','görüntü alanı / ilk alan',f(polyArea(img),6)+' · '+f(rs,6),'det A = '+f(M2.det(A),6)]);}
+ {const P=[[0.9,0.5],[0.1,0.5]];const s=markovStat(P);const Pk=mpow(P,60);push(['Markov zinciri','hava: güneşli→güneşli 0,9, yağmurlu→güneşli 0,5','durağan dağılım · P⁶⁰’ın ilk sütunu',f(s[0],6)+', '+f(s[1],6)+' · '+f(Pk[0][0],6)+', '+f(Pk[1][0],6),'5/6 = 0,833333, 1/6 = 0,166667']);}
+ {const A=[[2,1,-1],[-3,-1,2],[-2,1,2]],b=[[8],[-11],[-3]];const g=gaussJordan(A,b);const d=det(A);const cr=[0,1,2].map(k=>det(A.map((r,i)=>r.map((x,j)=>j===k?b[i][0]:x)))/d);push(['Doğrusal denklem sistemi','3 bilinmeyenli klasik örnek','Gauss–Jordan: x, y, z',g.X.map(r=>f(r[0],6)).join(', '),'Cramer: '+cr.map(x=>f(x,6)).join(', ')]);}
+ return rows;}
+
+const $=id=>document.getElementById(id);
+const STATIC={"rows":[["Çarpımın determinantı","rastgele 4×4 A ve B","det(AB) ve det(A)·det(B)","0,078875 · 0,078875","eşit (göreli fark 1,8×10⁻¹⁶)"],["Ters matris (Gauss–Jordan)","4×4 Hilbert matrisi H (kötü koşullu)","‖H·H⁻¹ − I‖ · H⁻¹’in köşe öğesi","3,4×10⁻¹³ · 2800,0000","0 · 2800 (tam sonuç)"],["Özdeğerler (2×2)","A = [[2, 1], [1, 3]]","λ₁, λ₂ · ‖Av − λv‖","3,618034, 1,381966 · 3,1×10⁻¹⁶","(5 ± √5)/2 = 3,618034, 1,381966"],["Özdeğerler (3×3)","simetrik S; karakteristik polinomun kökleri","üç özdeğer","6,66908 · 3,47602 · 1,85490","Jacobi dönmeleri: 6,66908 · 3,47602 · 1,85490"],["Cayley–Hamilton","A = [[1,2,0],[3,−1,4],[0,2,2]]","‖p(A)‖ (her matris kendi karakteristik polinomunu sağlar)","1,0×10⁻¹⁷","0"],["Tekil değer ayrışımı","A = [[1,5, 0,8], [−0,4, 0,9]]","‖UΣVᵀ − A‖ · σ₁σ₂ ile |det A|","2,2×10⁻¹⁶ · 1,670000","1,670000"],["Fibonacci matrisi","[[1,1],[1,0]]⁵⁰","F₅₀ · F₅₁/F₅₀","12.586.269.025 · 1,618033988750","12.586.269.025 (Binet) · φ = 1,618033988750"],["Kuvvet yinelemesi","[[2,1],[1,3]], v₀ = (1, 0), 20 adım","λ tahmini · açısal hatanın adım başına küçülme oranı","3,618033989 · 0,3822","3,618033989 · λ₂/λ₁ = 0,3820"],["En küçük kareler","6 nokta, y = a + b x","normal denklemler AᵀA x = Aᵀy: a, b","−0,020000, 2,020000","kapalı formül: −0,020000, 2,020000"],["Determinant = alan çarpanı","A = [[1,2, 0,7], [−0,5, 1,6]]; kare ve yıldız","görüntü alanı / ilk alan","2,270000 · 2,270000","det A = 2,270000"],["Markov zinciri","hava: güneşli→güneşli 0,9, yağmurlu→güneşli 0,5","durağan dağılım · P⁶⁰’ın ilk sütunu","0,833333, 0,166667 · 0,833333, 0,166667","5/6 = 0,833333, 1/6 = 0,166667"],["Doğrusal denklem sistemi","3 bilinmeyenli klasik örnek","Gauss–Jordan: x, y, z","2,000000, 3,000000, −1,000000","Cramer: 2,000000, 3,000000, −1,000000"]]};
+const tr=(v,d)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const sig=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const tn=v=>Math.round(v).toLocaleString('tr-TR');
+const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+let col={},rgb={},dl=null;
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','panel','cA','cC','cD','red','t1','t2','field','s0','s1','s2','s3','s4','s5','s6','sea','land'])col[k]=rs('--'+k);el.remove();
+ for(const k in col){const m=col[k].match(/[\d.]+/g);rgb[k]=m?m.slice(0,3).map(Number):[0,0,0];}}
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return{g,W:r.width,H:r.height};}
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9*s;v+=s)o.push(Math.abs(v)<1e-12*s?0:v);return o;}
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}
+ g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='bottom';g.fillText(yl,l+4,t-2);}
+function lineChart(id,series,xl,yl,o={}){const c=$(id),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const l=48,r=W-10,t=34,b=HH-26;
+ let x0=Infinity,x1=-Infinity,y0=o.y0??Infinity,y1=-Infinity;for(const s of series)for(const[x,y]of s.d){if(!isFinite(y))continue;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
+ if(o.y1!=null)y1=Math.max(y1,o.y1);if(o.x0!=null)x0=o.x0;if(o.x1!=null)x1=Math.max(x1,o.x1);if(!isFinite(x0)){x0=0;x1=1;}if(x1<=x0)x1=x0+1;if(!isFinite(y0)){y0=0;y1=1;}if(y1<=y0)y1=y0+1;if(o.ySpan&&y1-y0<o.ySpan){const c=(y0+y1)/2;y0=c-o.ySpan/2;y1=c+o.ySpan/2;}y1+=(y1-y0)*0.06;
+ const X=x=>l+(x-x0)/(x1-x0)*(r-l),Y=y=>b-(y-y0)/(y1-y0)*(b-t);
+ axes(g,l,r,t,b,ticks(x0,x1,5).map(v=>[X(v),o.xf?o.xf(v):sig(v,3)]),ticks(y0,y1,4).map(v=>[Y(v),o.yf?o.yf(v):sig(v,3)]),xl,yl);
+ for(const h of o.h||[]){g.strokeStyle=h.c;g.setLineDash([4,4]);g.lineWidth=1.2;g.beginPath();g.moveTo(l,Y(h.y));g.lineTo(r,Y(h.y));g.stroke();g.setLineDash([]);g.fillStyle=h.c;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText(h.t,r,Y(h.y)-2);}
+ for(const v of o.v||[]){if(v.x<x0||v.x>x1)continue;g.strokeStyle=v.c;g.setLineDash([4,4]);g.beginPath();g.moveTo(X(v.x),t);g.lineTo(X(v.x),b);g.stroke();g.setLineDash([]);g.fillStyle=v.c;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(v.t,X(v.x)+4,t+2);}
+ for(const s of series){g.strokeStyle=s.c;g.fillStyle=s.c;g.lineWidth=s.w||1.6;if(s.dots){for(const[x,y]of s.d){g.beginPath();g.arc(X(x),Y(y),3,0,7);g.fill();}continue;}g.beginPath();let f=true;for(const[x,y]of s.d){if(!isFinite(y)){f=true;continue;}f?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));f=false;}g.stroke();}
+ if(o.bars){const bm=Math.max(o.bars.min||1,...o.bars.d.map(q=>q[1]));const bw=Math.max(1,(r-l)/Math.max(60,o.bars.d.length));g.fillStyle=o.bars.c;g.globalAlpha=.55;for(const[x,v]of o.bars.d){if(v<=0||x<x0||x>x1)continue;const hh=v/bm*(b-t)*0.35;g.fillRect(X(x)-bw/2,b-hh,bw,hh);}g.globalAlpha=1;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText(o.bars.lab+' (en çok '+sig(bm,2)+')',r,b-(b-t)*0.35-2);}
+ let lx=l;g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';for(const s of series){if(!s.n)continue;g.fillStyle=s.c;g.fillText(s.n,lx,2);lx+=g.measureText(s.n).width+14;}}
+// ================= Bilim Lab 40 · Doğrusal cebir laboratuvarı =================
+const deg=Math.PI/180,R2=a=>[Math.cos(a),-Math.sin(a),Math.sin(a),Math.cos(a)];
+const num=s=>{const v=parseFloat(String(s).replace(',','.').replace('−','-'));return isFinite(v)?v:0;};
+const f2=v=>sig(v,3),fx=(v,d=2)=>tr(Math.abs(v)<5e-13?0:v,d);
+const PRE={
+ dondur:{n:'Dönme 30°',A:R2(30*deg),s:'Dönme: her vektör aynı açıyla döner, boyu değişmez. Determinant 1 (alan korunur), özdeğerler karmaşık: hiçbir gerçek doğrultu yerinde kalmaz.'},
+ dik:{n:'Dönme 90°',A:[0,-1,1,0],s:'Çeyrek dönüş: î, ĵ’nin yerine geçer, ĵ de −î’ye döner. A² = −I: iki kez uygulayınca her şey ters döner. Bu, karmaşık sayılardaki i’nin matris hâlidir.'},
+ yansima:{n:'Yansıma (y = x)',A:[0,1,1,0],s:'y = x doğrusuna göre ayna: determinant −1, yani alan aynı ama yön ters (F harfi aynadaki gibi görünür). Özdeğerler 1 (aynanın üstü) ve −1 (aynaya dik).'},
+ kayma:{n:'Kayma',A:[1,1,0,1],s:'Kayma: üst satırlar sağa kayar, alan değişmez (det = 1). Tek bir özdeğer var (1) ve yalnızca x ekseni yerinde kalır: köşegenleştirilemeyen, “kusurlu” bir matris.'},
+ olcek:{n:'Sıkıştırma',A:[2,0,0,0.5],s:'x yönünde 2 kat uzatıp y yönünde yarıya indirir: alan korunur (det = 1). Özvektörler eksenlerin kendisi; birim çember yatay bir elipse döner.'},
+ izdusum:{n:'İzdüşüm',A:[Math.cos(30*deg)**2,Math.cos(30*deg)*Math.sin(30*deg),Math.cos(30*deg)*Math.sin(30*deg),Math.sin(30*deg)**2],s:'30°’lik doğruya dik izdüşüm: düzlemin tamamı bir doğruya ezilir. Determinant 0, rank 1; özdeğerler 1 (doğrunun kendisi) ve 0 (ona dik doğrultu, tamamen yok olur). P² = P.'},
+ tekil:{n:'Tekil',A:[1,2,0.5,1],s:'İki sütun aynı doğrultuda (ikincisi birincinin iki katı): düzlem bir doğruya çöker, determinant 0. Bu matrisin tersi yoktur; Ax = b denkleminin ya hiç ya da sonsuz çözümü vardır.'},
+ simetrik:{n:'Simetrik',A:[2,1,1,3],s:'Simetrik matris: özdeğerleri her zaman gerçek, özvektörleri birbirine dik. Birim çemberin görüntüsündeki elipsin eksenleri tam özvektörlerin üstüne oturur.'},
+ sarmal:{n:'Sönen sarmal',A:[0.9*Math.cos(20*deg),-0.9*Math.sin(20*deg),0.9*Math.sin(20*deg),0.9*Math.cos(20*deg)],s:'20° döndürüp 0,9 ile küçültür. Özdeğerler karmaşık ve büyüklükleri 0,9: tekrar tekrar uygulayınca vektör sarmal çizerek merkeze iner.'},
+ fib:{n:'Fibonacci',A:[1,1,1,0],s:'(Fₙ₊₁, Fₙ) çiftini (Fₙ₊₂, Fₙ₊₁)’e taşır. Özdeğerler altın oran φ = 1,618 ve −1/φ; her uygulamada vektör φ katı büyüyüp özvektörün doğrultusuna yaklaşır.'},
+ ters:{n:'Yönü ters',A:[1.5,1,0.5,-1],s:'Determinant −2: alanlar iki katına çıkar ve yön ters döner. Özdeğerlerden biri artı, biri eksi; eksi olanın doğrultusundaki vektörler ters yöne döner.'},
+ boost:{n:'Hiperbolik dönme',A:[Math.cosh(0.6),Math.sinh(0.6),Math.sinh(0.6),Math.cosh(0.6)],s:'Özel görelilikteki Lorentz dönüşümünün biçimi: det = 1, özvektörler y = x ve y = −x (ışık doğruları), özdeğerler e^0,6 ve e^−0,6. Birim çember bir hiperbol boyunca gerilir.'},
+ markov:{n:'Markov',A:[0.9,0.5,0.1,0.5],s:'Sütunları toplamı 1 olan bir olasılık (Markov) matrisi. Özdeğer 1’in özvektörü durağan dağılımdır (5/6, 1/6); öteki özdeğer 0,4 olduğu için her adımda fark 0,4 katına iner.'}
+};
+const SHAPES={
+ F:{n:'F harfi',p:[[[0,0],[0,2],[1.3,2],[1.3,1.6],[0.45,1.6],[0.45,1.15],[1.05,1.15],[1.05,0.75],[0.45,0.75],[0.45,0]]],c:1},
+ kare:{n:'Kare',p:[[[0,0],[2,0],[2,2],[0,2]]],c:1},
+ ev:{n:'Ev',p:[[[-1,0],[1,0],[1,1.2],[0,2],[-1,1.2]],[[-0.3,0],[-0.3,0.7],[0.3,0.7],[0.3,0]]],c:1},
+ yuz:{n:'Yüz',p:null,c:1},
+ daire:{n:'Çember',p:null,c:1},
+ yildiz:{n:'Yıldız',p:null,c:1},
+ cizim:{n:'Kendi çizimim',p:null,c:0},
+ yok:{n:'Yok',p:[],c:0}};
+{const circ=(cx,cy,r,n=72)=>Array.from({length:n},(_,k)=>[cx+r*Math.cos(2*Math.PI*k/n),cy+r*Math.sin(2*Math.PI*k/n)]);
+ SHAPES.daire.p=[circ(0,0,1)];SHAPES.yuz.p=[circ(0,0,1.6),circ(-0.55,0.45,0.22,24),circ(0.55,0.45,0.22,24),Array.from({length:21},(_,k)=>{const a=Math.PI*(1.15+0.7*k/20);return[0.95*Math.cos(a),0.95*Math.sin(a)];})];
+ SHAPES.yildiz.p=[Array.from({length:10},(_,k)=>{const r=k%2?0.8:2,a=Math.PI/2+Math.PI*k/5;return[r*Math.cos(a),r*Math.sin(a)];})];}
+const LAYERS=[['grid','Izgara'],['ghost','İlk ızgara'],['det','Birim kare (alan)'],['circ','Birim çember → elips'],['eig','Özvektör doğruları'],['shape','Şekil'],['field','Vektör alanı (x′ = Ax)'],['lab','Etiketler']];
+const TOOLS=[['taban','Taban vektörlerini sürükle'],['vektor','Vektör ekle / taşı'],['cizim','Şekil çiz'],['kaydir','Kaydır ve yakınlaştır']];
+let S={A:[1,0,0,1],t:1,tool:'taban',shape:'F',lay:{grid:1,ghost:1,det:1,circ:0,eig:1,shape:1,field:0,lab:1},vecs:[[1.5,0.5]],sel:0,custom:[],stack:[],zoom:1,pan:[0,0],pre:null};
+let anim=null,dirty=true,hist=[],drag=null,lastSum=null,eigLogged=-1;
+const curM=()=>anim&&anim.C?anim.C:M2.lerp(M2.I,S.A,S.t);
+function log(msg){const li=document.createElement('li');li.innerHTML=msg;const L=$('log');L.prepend(li);while(L.children.length>40)L.lastChild.remove();}
+function snapshot(){hist.push(JSON.stringify({A:S.A,vecs:S.vecs,custom:S.custom,stack:S.stack,shape:S.shape,sel:S.sel}));if(hist.length>80)hist.shift();$('undo').disabled=false;}
+$('undo').onclick=()=>{const h=hist.pop();if(!h)return;Object.assign(S,JSON.parse(h));S.t=1;anim=null;$('undo').disabled=!hist.length;syncAll();};
+// ---------- matris girişleri ----------
+const AIN=['a11','a12','a21','a22'];
+function writeInputs(){AIN.forEach((id,i)=>{const e=$(id);if(document.activeElement!==e)e.value=fx(S.A[i],3).replace(/,?0+$/,'').replace(/,$/,'')||'0';});}
+AIN.forEach((id,i)=>{$(id).addEventListener('focus',()=>snapshot());$(id).addEventListener('input',()=>{S.A[i]=num($(id).value);S.t=1;anim=null;S.pre=null;chipSel();syncAll(false);});});
+// ---------- düzlem ----------
+let V={cx:0,cy:0,u:40,W:0,H:0};
+const toS=([x,y])=>[V.cx+x*V.u,V.cy-y*V.u],toW=(px,py)=>[(px-V.cx)/V.u,(V.cy-py)/V.u];
+function arrow(g,a,b,c,w=2.2,head=10){const[x0,y0]=toS(a),[x1,y1]=toS(b);const L=Math.hypot(x1-x0,y1-y0);if(L<1)return;const ux=(x1-x0)/L,uy=(y1-y0)/L;const h=Math.min(head,L*0.45);
+ g.strokeStyle=c;g.fillStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1-ux*h*0.8,y1-uy*h*0.8);g.stroke();g.beginPath();g.moveTo(x1,y1);g.lineTo(x1-ux*h-uy*h*0.45,y1-uy*h+ux*h*0.45);g.lineTo(x1-ux*h+uy*h*0.45,y1-uy*h-ux*h*0.45);g.closePath();g.fill();}
+function rgba(k,a){const c=rgb[k];return`rgba(${c[0]},${c[1]},${c[2]},${a})`;}
+function label(g,txt,p,c,dx=6,dy=-6,font='600 14px Inter,sans-serif'){const[x,y]=toS(p);g.font=font;g.lineWidth=4;g.strokeStyle=col.bg;g.textAlign='left';g.textBaseline='bottom';g.strokeText(txt,x+dx,y+dy);g.fillStyle=c;g.fillText(txt,x+dx,y+dy);}
+function paint(){const c=$('cv'),{g,W,H}=fitc(c);V.W=W;V.H=H;const R=(W<520?3.6:5.2)/S.zoom;V.u=Math.min(W,H)/(2*R);V.cx=W/2+S.pan[0]*V.u;V.cy=H/2-S.pan[1]*V.u;
+ g.clearRect(0,0,W,H);const C=curM();const L=40,N=Math.ceil(R+Math.hypot(S.pan[0],S.pan[1]))+2;
+ // ilk ızgara
+ if(S.lay.ghost){g.strokeStyle=col.grid;g.lineWidth=1;g.beginPath();for(let k=-N;k<=N;k++){let[a,b]=[toS([k,-L]),toS([k,L])];g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);[a,b]=[toS([-L,k]),toS([L,k])];g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);}g.stroke();
+  g.strokeStyle=rgba('mute',.35);g.beginPath();let[a,b]=[toS([0,-L]),toS([0,L])];g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);[a,b]=[toS([-L,0]),toS([L,0])];g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();}
+ // dönüşmüş ızgara
+ if(S.lay.grid){const M=Math.min(60,Math.ceil(N*Math.max(1,1/Math.max(0.15,Math.min(...svd2(C).s.map(Math.abs))))));g.lineWidth=1;g.strokeStyle=rgba('acc',.32);g.beginPath();
+  for(let k=-M;k<=M;k++){if(k===0)continue;let a=toS(M2.app(C,[k,-L*3])),b=toS(M2.app(C,[k,L*3]));g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);a=toS(M2.app(C,[-L*3,k]));b=toS(M2.app(C,[L*3,k]));g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);}g.stroke();
+  g.lineWidth=1.6;g.strokeStyle=rgba('cA',.75);g.beginPath();let a=toS(M2.app(C,[-L*3,0])),b=toS(M2.app(C,[L*3,0]));g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();
+  g.strokeStyle=rgba('cD',.75);g.beginPath();a=toS(M2.app(C,[0,-L*3]));b=toS(M2.app(C,[0,L*3]));g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();}
+ // vektör alanı
+ if(S.lay.field){const A=S.A;g.lineWidth=1.2;let mx=0;const pts=[];for(let x=-N;x<=N;x+=0.5)for(let y=-N;y<=N;y+=0.5){const v=M2.app(A,[x,y]);const m=Math.hypot(...v);mx=Math.max(mx,m);pts.push([x,y,v,m]);}
+  for(const[x,y,v,m]of pts){if(m<1e-9)continue;const l=0.38*Math.sqrt(m/mx)/m;arrow(g,[x,y],[x+v[0]*l,y+v[1]*l],rgba('s6',.55),1.1,5);}}
+ // birim çember ve elips
+ if(S.lay.circ){g.strokeStyle=rgba('mute',.6);g.setLineDash([4,4]);g.lineWidth=1.2;g.beginPath();for(let k=0;k<=120;k++){const p=toS([Math.cos(k/60*Math.PI),Math.sin(k/60*Math.PI)]);k?g.lineTo(...p):g.moveTo(...p);}g.stroke();g.setLineDash([]);
+  g.strokeStyle=col.t1;g.lineWidth=2.2;g.beginPath();for(let k=0;k<=120;k++){const p=toS(M2.app(C,[Math.cos(k/60*Math.PI),Math.sin(k/60*Math.PI)]));k?g.lineTo(...p):g.moveTo(...p);}g.stroke();
+  const s=svd2(C);const u1=[Math.cos(s.U),Math.sin(s.U)],u2=[-Math.sin(s.U),Math.cos(s.U)];g.setLineDash([2,3]);arrow(g,[0,0],[u1[0]*s.s[0],u1[1]*s.s[0]],col.t1,1.5,7);arrow(g,[0,0],[u2[0]*s.s[1],u2[1]*s.s[1]],col.t1,1.5,7);g.setLineDash([]);
+  if(S.lay.lab){label(g,'σ₁ = '+f2(s.s[0]),[u1[0]*s.s[0],u1[1]*s.s[0]],col.t1,4,-2,'600 12px Inter,sans-serif');}}
+ // birim kare
+ if(S.lay.det){const d=M2.det(C);const q=[[0,0],[1,0],[1,1],[0,1]].map(p=>toS(M2.app(C,p)));g.fillStyle=d>=0?rgba('t1',.28):rgba('red',.22);g.strokeStyle=d>=0?col.t1:col.red;g.lineWidth=1.5;g.beginPath();q.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fill();g.stroke();
+  if(S.lay.lab&&Math.abs(d)>0.08){const m=M2.app(C,[0.5,0.5]);const[x,y]=toS(m);g.font='600 13px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=col.ink;g.fillText('alan '+f2(d),x,y);}}
+ // şekil
+ if(S.lay.shape){const sh=S.shape==='cizim'?{p:S.custom.length?[S.custom]:[],c:S.custom.length>2}:SHAPES[S.shape];
+  for(const poly of sh.p){if(poly.length<2)continue;g.beginPath();poly.forEach((p,i)=>{const q=toS(M2.app(C,p));i?g.lineTo(...q):g.moveTo(...q);});if(sh.c){g.closePath();g.fillStyle=rgba('s0',.22);g.fill();}g.strokeStyle=col.s0;g.lineWidth=2;g.stroke();
+   if(S.shape==='cizim')for(const p of poly){const q=toS(M2.app(C,p));g.fillStyle=col.s0;g.beginPath();g.arc(q[0],q[1],3,0,7);g.fill();}}}
+ // özvektörler
+ const E=eig2(C);if(S.lay.eig&&E.real){E.v.forEach((v,k)=>{if(!v)return;const a=toS([-v[0]*L,-v[1]*L]),b=toS([v[0]*L,v[1]*L]);g.strokeStyle=col.t2;g.lineWidth=1.8;g.setLineDash([7,5]);g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.setLineDash([]);
+  if(S.lay.lab){const p=[v[0]*R*0.8,v[1]*R*0.8];const sg=p[1]<0?-1:1;label(g,'λ'+(k?'₂':'₁')+' = '+f2(E.l[k]),[p[0]*sg,p[1]*sg],col.t2,6,-4,'600 13px Inter,sans-serif');}});}
+ // kullanıcı vektörleri
+ S.vecs.forEach((v,i)=>{const sel=i===S.sel;if(Math.abs(S.t-1)>1e-6||anim||true){g.setLineDash([4,4]);arrow(g,[0,0],v,rgba('s0',.45),1.4,8);g.setLineDash([]);}
+  const w=M2.app(C,v);arrow(g,[0,0],w,sel?col.s1:col.s0,sel?3:2.2,11);if(S.lay.lab){label(g,(sel?'A':'A')+'v'+(S.vecs.length>1?subs(i+1):''),w,sel?col.s1:col.s0);}});
+ // taban vektörleri
+ const ih=M2.app(C,[1,0]),jh=M2.app(C,[0,1]);arrow(g,[0,0],ih,col.cA,3.2,13);arrow(g,[0,0],jh,col.cD,3.2,13);
+ if(S.tool==='taban')for(const[p,c]of[[ih,'cA'],[jh,'cD']]){const q=toS(p);g.strokeStyle=col[c];g.lineWidth=1.5;g.beginPath();g.arc(q[0],q[1],9,0,7);g.stroke();}
+ if(S.lay.lab){label(g,'î → ('+f2(ih[0])+', '+f2(ih[1])+')',ih,col.cA);label(g,'ĵ → ('+f2(jh[0])+', '+f2(jh[1])+')',jh,col.cD);}
+ g.fillStyle=col.ink;g.beginPath();const o=toS([0,0]);g.arc(o[0],o[1],3,0,7);g.fill();
+ if(anim||S.t<1){g.font='600 13px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillStyle=col.mute;g.fillText(anim&&anim.lbl?anim.lbl:'t = '+tr(S.t,2),10,10);}}
+const subs=n=>String(n).replace(/\d/g,c=>'₀₁₂₃₄₅₆₇₈₉'[c]);
+// ---------- etkileşim ----------
+function pos(e){const r=$('cv').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];}
+$('cv').addEventListener('pointerdown',e=>{const[px,py]=pos(e);const w=toW(px,py);const C=curM();$('cv').setPointerCapture(e.pointerId);
+ if(S.tool==='taban'){const ih=toS(M2.app(C,[1,0])),jh=toS(M2.app(C,[0,1]));const di=Math.hypot(ih[0]-px,ih[1]-py),dj=Math.hypot(jh[0]-px,jh[1]-py);
+  if(Math.min(di,dj)<26){snapshot();S.t=1;anim=null;drag={k:di<=dj?'i':'j'};}else{snapshot();S.t=1;anim=null;drag={k:dj<di?'j':'i'};dragTo(w);}}
+ else if(S.tool==='vektor'){let best=-1,bd=22,out=false;S.vecs.forEach((v,i)=>{const a=toS(M2.app(C,v)),b=toS(v);const da=Math.hypot(a[0]-px,a[1]-py),db=Math.hypot(b[0]-px,b[1]-py);if(da<bd){bd=da;best=i;out=true;}if(db<bd){bd=db;best=i;out=false;}});
+  snapshot();if(best>=0){S.sel=best;drag={k:'v',i:best,out};}else{const Ci=M2.inv(C);const p=Ci?M2.app(Ci,w):w;S.vecs.push([Math.round(p[0]*10)/10,Math.round(p[1]*10)/10]);S.sel=S.vecs.length-1;drag={k:'v',i:S.sel,out:!!Ci};log('Yeni vektör: v'+subs(S.vecs.length)+' = ('+fx(S.vecs[S.sel][0],1)+', '+fx(S.vecs[S.sel][1],1)+')');}}
+ else if(S.tool==='cizim'){snapshot();const Ci=M2.inv(C);const p=Ci?M2.app(Ci,w):w;S.custom.push([Math.round(p[0]*20)/20,Math.round(p[1]*20)/20]);S.shape='cizim';S.lay.shape=1;chipSel();}
+ else drag={k:'pan',p:[px,py],pan:S.pan.slice()};
+ dirty=true;sync();});
+function dragTo(w){const sn=x=>Math.abs(x-Math.round(x*2)/2)<0.06?Math.round(x*2)/2:Math.round(x*100)/100;
+ if(drag.k==='i'){S.A[0]=sn(w[0]);S.A[2]=sn(w[1]);}else{S.A[1]=sn(w[0]);S.A[3]=sn(w[1]);}S.pre=null;chipSel();}
+$('cv').addEventListener('pointermove',e=>{if(!drag)return;const[px,py]=pos(e);const w=toW(px,py);
+ if(drag.k==='i'||drag.k==='j')dragTo(w);
+ else if(drag.k==='v'){const C=curM();let p=w;if(drag.out){const Ci=M2.inv(C);if(Ci)p=M2.app(Ci,w);}S.vecs[drag.i]=[Math.round(p[0]*20)/20,Math.round(p[1]*20)/20];}
+ else if(drag.k==='pan'){S.pan=[drag.pan[0]+(px-drag.p[0])/V.u,drag.pan[1]-(py-drag.p[1])/V.u];}
+ dirty=true;sync(false);});
+const endDrag=()=>{if(drag){drag=null;sync();}};$('cv').addEventListener('pointerup',endDrag);$('cv').addEventListener('pointercancel',endDrag);
+$('cv').addEventListener('wheel',e=>{if(S.tool!=='kaydir')return;e.preventDefault();S.zoom=Math.max(0.25,Math.min(6,S.zoom*Math.exp(-e.deltaY*0.0015)));dirty=true;},{passive:false});
+$('cv').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('play').click();}});
+// ---------- arayüz ----------
+function chips(id,items,cur,fn){const el=$(id);el.innerHTML='';for(const[k,n]of items){const b=document.createElement('button');b.textContent=n;b.dataset.k=k;b.setAttribute('aria-pressed',String(k===cur));b.onclick=()=>fn(k);el.appendChild(b);}}
+function chipSel(){for(const[id,v]of[['pre',S.pre],['shp',S.shape],['tool',S.tool]])for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.k===v));}
+chips('pre',Object.entries(PRE).map(([k,p])=>[k,p.n]),null,k=>{snapshot();S.pre=k;S.A=PRE[k].A.slice();S.t=0;anim={kind:'t',t0:performance.now(),dur:1400};chipSel();log('<b>'+PRE[k].n+'</b> yüklendi.');sync();});
+chips('shp',Object.entries(SHAPES).map(([k,p])=>[k,p.n]),S.shape,k=>{S.shape=k;S.lay.shape=1;$('ly_shape').checked=true;if(k==='cizim'&&!S.custom.length){S.tool='cizim';hintTxt();}chipSel();dirty=true;});
+chips('tool',TOOLS,S.tool,k=>{S.tool=k;chipSel();hintTxt();dirty=true;});
+{const el=$('lay');for(const[k,n]of LAYERS){const l=document.createElement('label');l.innerHTML=`<input type="checkbox" id="ly_${k}"${S.lay[k]?' checked':''}>${n}`;el.appendChild(l);l.querySelector('input').onchange=e=>{S.lay[k]=e.target.checked?1:0;dirty=true;};}}
+function hintTxt(){$('hint').textContent={taban:'Turuncu (î) ve mavi (ĵ) okların uçlarını sürükle: matrisin sütunları onlarla birlikte değişir. Yakın bir tam ya da buçuklu değere bırakırsan oraya oturur.',
+ vektor:'Boş bir yere tıklayınca yeni bir vektör eklenir. Kesikli ok v’nin kendisi, düz yeşil ok onun görüntüsü Av. İkisinin de ucunu sürükleyebilirsin.',
+ cizim:'Tıklayarak kendi şeklinin köşelerini ekle. Noktalar dönüşmeden önceki düzleme yerleşir; “Geri al” son noktayı siler.',
+ kaydir:'Düzlemi sürükleyerek kaydır, fare tekerleğiyle yakınlaştır ya da uzaklaştır.'}[S.tool];}
+$('sT').oninput=()=>{anim=null;S.t=+$('sT').value;sync(false);};
+$('play').onclick=()=>{if(anim){anim=null;S.t=1;sync();return;}S.t=0;anim={kind:'t',t0:performance.now(),dur:1500};};
+$('rst').onclick=()=>{snapshot();S.A=[1,0,0,1];S.t=1;anim=null;S.pre=null;S.pan=[0,0];S.zoom=1;chipSel();log('Birim matrise dönüldü.');sync();};
+$('selDel').onclick=()=>{if(S.sel<0)return;snapshot();S.vecs.splice(S.sel,1);S.sel=S.vecs.length?S.vecs.length-1:-1;sync();};
+$('selSnap').onclick=()=>{const v=S.vecs[S.sel];if(!v)return;const E=eig2(S.A);if(!E.real){log('Karmaşık özdeğerler: yapışacak gerçek özvektör yok.');return;}snapshot();const L=Math.hypot(...v);let best=null,bd=-1;for(const e of E.v){if(!e)continue;const d=Math.abs(e[0]*v[0]+e[1]*v[1]);if(d>bd){bd=d;best=e;}}const s=Math.sign(best[0]*v[0]+best[1]*v[1])||1;S.vecs[S.sel]=[best[0]*L*s,best[1]*L*s];sync();};
+// bileşke
+function stackView(){const el=$('stack');if(!S.stack.length){el.innerHTML='<span class="small">Yığın boş.</span>';}else{el.innerHTML=S.stack.map((m,i)=>`<span class="it">M${subs(i+1)} = [${fx(m[0],2)} ${fx(m[1],2)}; ${fx(m[2],2)} ${fx(m[3],2)}]</span>`).reverse().join(' · ');
+  const P=stackProd();el.innerHTML+=`<span class="small" style="flex-basis:100%">Çarpım M${subs(S.stack.length)}···M₁ = [${fx(P[0],2)} ${fx(P[1],2)}; ${fx(P[2],2)} ${fx(P[3],2)}], det ${f2(M2.det(P))}</span>`;}
+ for(const id of['stPlay','stLoad','stRev','stClr'])$(id).disabled=!S.stack.length;}
+const stackProd=()=>S.stack.reduce((P,m)=>M2.mul(m,P),M2.I);
+$('stPush').onclick=()=>{snapshot();S.stack.push(S.A.slice());log('A yığına eklendi (M'+subs(S.stack.length)+').');stackView();};
+$('stClr').onclick=()=>{snapshot();S.stack=[];stackView();};
+$('stRev').onclick=()=>{snapshot();const a=stackProd();S.stack.reverse();const b=stackProd();const same=a.every((x,i)=>Math.abs(x-b[i])<1e-9);log('Sıra ters çevrildi: çarpım '+(same?'<b>değişmedi</b> (bu matrisler sıra değiştirebiliyor).':'<b>değişti</b> (matris çarpımı sıra değiştirmez).'));stackView();};
+$('stLoad').onclick=()=>{snapshot();S.A=stackProd();S.t=0;S.pre=null;chipSel();anim={kind:'t',t0:performance.now(),dur:1400};log('Yığının çarpımı A oldu.');sync();};
+$('stPlay').onclick=()=>{const ph=[M2.I];for(const m of S.stack)ph.push(M2.mul(m,ph[ph.length-1]));anim={kind:'stack',ph,t0:performance.now(),dur:1300};};
+// paylaş
+$('shCopy').onclick=async()=>{const code='DC40:'+JSON.stringify({A:S.A.map(x=>+x.toFixed(4)),v:S.vecs,s:S.shape,c:S.custom,st:S.stack});try{await navigator.clipboard.writeText(code);$('shCopy').textContent='Kopyalandı';}catch(e){$('shIn').value=code;$('shCopy').textContent='Kutuya yazıldı';}setTimeout(()=>$('shCopy').textContent='Durum kodunu kopyala',1600);};
+$('shLoad').onclick=()=>{try{const o=JSON.parse($('shIn').value.trim().replace(/^DC40:/,''));snapshot();S.A=o.A.map(Number).slice(0,4);S.vecs=o.v||[];S.shape=SHAPES[o.s]?o.s:'F';S.custom=o.c||[];S.stack=o.st||[];S.sel=S.vecs.length-1;S.t=1;anim=null;chipSel();log('Durum kodu yüklendi.');syncAll();}catch(e){$('shLoad').textContent='Geçersiz kod';setTimeout(()=>$('shLoad').textContent='Yükle',1600);}};
+// ---------- okumalar ----------
+function eigTxt(E){if(!E.real)return f2(E.re)+' ± '+f2(E.im)+'i';if(E.rep)return f2(E.l[0])+' (iki kat)';return f2(E.l[0])+' ve '+f2(E.l[1]);}
+function summary(A){const d=M2.det(A),E=eig2(A);const o=Math.abs(A[0]*A[0]+A[2]*A[2]-1)<1e-6&&Math.abs(A[1]*A[1]+A[3]*A[3]-1)<1e-6&&Math.abs(A[0]*A[1]+A[2]*A[3])<1e-6;return{s:Math.abs(d)<1e-9?0:Math.sign(d),c:!E.real,r:E.real&&E.rep,o};}
+function events(){const s=summary(S.A);if(lastSum){
+ if(s.s!==lastSum.s){if(s.s===0)log('<b>Matris tekil oldu:</b> düzlem bir doğruya (ya da noktaya) ezildi, tersi yok.');else if(lastSum.s===0)log('Matris yeniden tersinir oldu.');else log('<b>Determinantın işareti değişti:</b> yön '+(s.s<0?'ters döndü (ayna görüntüsü).':'yeniden korunuyor.'));}
+ if(s.c!==lastSum.c)log(s.c?'<b>Özdeğerler karmaşık oldu:</b> artık hiçbir gerçek doğrultu yerinde kalmıyor, dönme baskın.':'Özdeğerler yeniden gerçek: iki özvektör doğrusu belirdi.');
+ if(s.r&&!lastSum.r)log('Özdeğerler çakıştı (iki kat özdeğer).');
+ if(s.o&&!lastSum.o)log('<b>Dik (ortogonal) matris:</b> boylar ve açılar korunuyor.');}
+ lastSum=s;
+ const v=S.vecs[S.sel];if(v){const w=M2.app(S.A,v);const cr=Math.abs(v[0]*w[1]-v[1]*w[0])/(Math.hypot(...v)*Math.hypot(...w)||1);if(cr<0.009&&Math.hypot(...w)>1e-9){if(eigLogged!==S.sel){log('<b>v'+subs(S.sel+1)+' bir özvektör:</b> Av = '+f2((w[0]*v[0]+w[1]*v[1])/(v[0]**2+v[1]**2))+'·v');eigLogged=S.sel;}}else if(eigLogged===S.sel)eigLogged=-1;}}
+function readouts(){const A=S.A,d=M2.det(A),E=eig2(A),s=svd2(A);
+ $('vDet').textContent=f2(d);$('vEig').textContent=eigTxt(E);$('vTr').textContent=f2(M2.tr(A));
+ $('vRk').textContent=String(Math.abs(d)>1e-9?2:(A.every(x=>Math.abs(x)<1e-9)?0:1));$('vSv').textContent=f2(s.s[0])+', '+f2(s.s[1]);$('vCl').textContent=classify(A);
+ let t=PRE[S.pre]?.s;if(!t){const k=kind2(A);const parts=['Bu bir '+k+'.'];if(Math.abs(d)<1e-9)parts.push('Alanlar sıfıra iner: tersi yoktur.');else parts.push('Alanlar '+f2(Math.abs(d))+' katına '+(Math.abs(d)<1?'iner':'çıkar')+(d<0?', yön ters döner.':', yön korunur.'));
+  if(E.real&&!E.rep)parts.push('λ = '+f2(E.l[0])+' ve '+f2(E.l[1])+' doğrultularındaki vektörler yalnızca uzayıp kısalır.');else if(!E.real)parts.push('Özdeğerler karmaşık: her uygulamada '+tr(Math.atan2(E.im,E.re)/deg,1)+'° dönme ve '+f2(Math.hypot(E.re,E.im))+' kat ölçekleme.');t=parts.join(' ');}
+ $('status').textContent=t;
+ const v=S.vecs[S.sel];if(v){const w=M2.app(curM(),v),wa=M2.app(S.A,v);const ang=Math.atan2(v[0]*wa[1]-v[1]*wa[0],v[0]*wa[0]+v[1]*wa[1])/deg;
+  $('selT').textContent='Seçili vektör v'+subs(S.sel+1);$('selKv').innerHTML=`<span>v</span><b>(${fx(v[0],2)}, ${fx(v[1],2)})</b><span>Av</span><b>(${fx(wa[0],2)}, ${fx(wa[1],2)})</b><span>|v| → |Av|</span><b>${f2(Math.hypot(...v))} → ${f2(Math.hypot(...wa))} (×${f2(Math.hypot(...wa)/(Math.hypot(...v)||1))})</b><span>v ile Av arası açı</span><b>${tr(ang,1)}°</b>`+(M2.inv(S.A)?`<span>A⁻¹v</span><b>(${fx(M2.app(M2.inv(S.A),v)[0],2)}, ${fx(M2.app(M2.inv(S.A),v)[1],2)})</b>`:'<span>A⁻¹v</span><b>yok (A tekil)</b>');$('selBar').hidden=false;}
+ else{$('selT').textContent='Seçili vektör yok';$('selKv').innerHTML='<span>İpucu</span><b style="font-weight:400">“Vektör ekle” ile düzleme tıkla.</b>';$('selBar').hidden=true;}
+ $('oT').textContent=tr(S.t,2);if(document.activeElement!==$('sT'))$('sT').value=S.t;}
+function sync(full=true){dirty=true;writeInputs();readouts();if(full){events();charts();stackView();}else{charts();}}
+function syncAll(){chipSel();sync();}
+// ---------- grafikler ----------
+let c1Map=null;
+function charts(){chartTD();chartCirc();chartPow();}
+function chartTD(){const c=$('c1'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const l=44,r=W-10,t=14,b=H-26;const x0=-4,x1=4,y0=-3,y1=5;const X=x=>l+(x-x0)/(x1-x0)*(r-l),Y=y=>b-(y-y0)/(y1-y0)*(b-t);c1Map={X,Y,l,r,t,b,x0,x1,y0,y1};
+ axes(g,l,r,t,b,ticks(x0,x1,8).map(v=>[X(v),sig(v,2)]),ticks(y0,y1,8).map(v=>[Y(v),sig(v,2)]),'iz τ','det Δ');
+ g.fillStyle=rgba('red',.07);g.fillRect(l,Y(0),r-l,b-Y(0));
+ g.strokeStyle=col.ink;g.lineWidth=1.2;g.beginPath();g.moveTo(l,Y(0));g.lineTo(r,Y(0));g.moveTo(X(0),Y(0));g.lineTo(X(0),t);g.stroke();
+ g.strokeStyle=col.t2;g.lineWidth=1.6;g.beginPath();for(let k=0;k<=100;k++){const x=x0+(x1-x0)*k/100,y=x*x/4;if(y>y1)continue;const px=X(x),py=Y(y);k&&g.lineTo(px,py)||g.moveTo(px,py);}g.stroke();
+ g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='middle';
+ const L=(s,x,y)=>g.fillText(s,X(x),Y(y));L('eyer',0,-1.8);L('kararlı',-2.6,3.4);L('düğüm',-2.6,3.0);L('kararsız',2.6,3.4);L('düğüm',2.6,3.0);L('kararlı',-1.1,4.6);L('sarmal',-1.1,4.25);L('kararsız',1.1,4.6);L('sarmal',1.1,4.25);
+ g.fillStyle=col.t2;g.textAlign='left';g.fillText('Δ = τ²/4',X(2.9),Y(1.75));
+ g.fillStyle=rgba('mute',.6);for(const p of Object.values(PRE)){const tt=M2.tr(p.A),dd=M2.det(p.A);if(tt<x0||tt>x1||dd<y0||dd>y1)continue;g.beginPath();g.arc(X(tt),Y(dd),2.5,0,7);g.fill();}
+ const tt=M2.tr(S.A),dd=M2.det(S.A);const cx=Math.max(l,Math.min(r,X(tt))),cy=Math.max(t,Math.min(b,Y(dd)));g.fillStyle=col.red;g.beginPath();g.arc(cx,cy,6,0,7);g.fill();
+ g.fillStyle=col.ink;g.font='600 11px Inter,sans-serif';g.textAlign=cx>r-90?'right':'left';g.textBaseline='bottom';g.fillText('A · tıkla',cx+(cx>r-90?-8:8),cy-4);}
+$('c1').addEventListener('click',e=>{if(!c1Map)return;const r=$('c1').getBoundingClientRect(),m=c1Map;const px=e.clientX-r.left,py=e.clientY-r.top;if(px<m.l||px>m.r||py<m.t||py>m.b)return;
+ const tt=m.x0+(px-m.l)/(m.r-m.l)*(m.x1-m.x0),dd=m.y0+(m.b-py)/(m.b-m.t)*(m.y1-m.y0);snapshot();const T=Math.round(tt*20)/20,D=Math.round(dd*20)/20;S.A=[0,1,-D,T];S.pre=null;S.t=1;anim=null;chipSel();S.lay.field=1;$('ly_field').checked=true;log('İz–determinant haritasından seçildi: τ = '+f2(T)+', Δ = '+f2(D)+' → '+classify(S.A)+'.');sync();});
+function chartCirc(){const A=S.A,s=svd2(A),E=eig2(A);const d=[];for(let k=0;k<=180;k++){const a=k*deg;d.push([k,Math.hypot(...M2.app(A,[Math.cos(a),Math.sin(a)]))]);}
+ const v=[];if(E.real)E.v.forEach((e,k)=>{if(!e)return;let a=Math.atan2(e[1],e[0])/deg;a=((a%180)+180)%180;v.push({x:a,t:'λ'+(k?'₂':'₁'),c:col.t2});});
+ lineChart('c2',[{d,c:col.acc,n:'|Av|, v birim'}],'v’nin açısı (°)','',{y0:0,h:[{y:s.s[0],t:'σ₁',c:col.t1},{y:s.s[1],t:'σ₂',c:col.t1}],v,x0:0,x1:180,xf:x=>tr(x,0)});}
+function chartPow(){const A=S.A;const v0=S.vecs[S.sel]||[1,0.3];let x=v0.slice();const d=[],ang=[];const E=eig2(A);
+ for(let n=0;n<=24;n++){const m=Math.hypot(...x);d.push([n,m>0?Math.log10(m):NaN]);x=M2.app(A,x);}
+ const ser=[{d,c:col.s0,n:'log₁₀ |Aⁿv|'}];if(E.real){const lm=Math.max(Math.abs(E.l[0]),Math.abs(E.l[1]));if(lm>0){const y0=d[0][1];ser.push({d:d.map(([n])=>[n,y0+n*Math.log10(lm)]),c:col.t2,n:'eğim log₁₀|λ|max',w:1.2});}}
+ else{const m=Math.hypot(E.re,E.im);if(m>0)ser.push({d:d.map(([n])=>[n,d[0][1]+n*Math.log10(m)]),c:col.t2,n:'eğim log₁₀|λ|',w:1.2});}
+ $('t3').textContent='Aⁿv: '+(S.vecs[S.sel]?'seçili vektörü':'(1; 0,3) vektörünü')+' tekrar tekrar dönüştürünce';lineChart('c3',ser,'n','',{xf:x=>tr(x,0),ySpan:1});}
+// ---------- dışa aktarma ----------
+function csv(){const A=S.A,E=eig2(A),C=curM();let o='# Bilim Lab 40 · Doğrusal cebir\n# A = [['+A.join(', ')+']] (satır satır)\n';o+='det,'+M2.det(A)+'\niz,'+M2.tr(A)+'\n';o+=E.real?'ozdegerler,'+E.l.join(',')+'\n':'ozdegerler,'+E.re+'+'+E.im+'i,'+E.re+'-'+E.im+'i\n';
+ o+='vektor,vx,vy,Avx,Avy\n';S.vecs.forEach((v,i)=>{const w=M2.app(A,v);o+=`v${i+1},${v[0]},${v[1]},${w[0]},${w[1]}\n`;});
+ const sh=S.shape==='cizim'?[S.custom]:SHAPES[S.shape].p;o+='sekil_kose,x,y,Ax,Ay\n';sh.forEach((p,j)=>p.forEach((q,i)=>{const w=M2.app(A,q);o+=`${j+1}.${i+1},${q[0].toFixed(4)},${q[1].toFixed(4)},${w[0].toFixed(4)},${w[1].toFixed(4)}\n`;}));return o;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>save('dogrusal-donusum.csv',csv(),$('csvBtn'));$('pngBtn').onclick=()=>$('cv').toBlob(b=>b&&save('dogrusal-donusum.png',b,$('pngBtn')),'image/png');
+// ================= ARAÇLAR =================
+const TL=[['tl0','Matris hesap makinesi'],['tl1','Denklem sistemi'],['tl2','3B dönüşüm'],['tl3','En küçük kareler ve PCA'],['tl4','Yinelenen sistemler']];
+let curTool='tl0';
+function showTool(k){curTool=k;for(const[id]of TL)$(id).hidden=id!==k;for(const b of $('tools').children)b.setAttribute('aria-pressed',String(b.dataset.k===k));toolDraw();}
+chips('tools',TL,curTool,showTool);
+function toolDraw(){if(curTool==='tl1')eqDraw();else if(curTool==='tl2')d3Draw();else if(curTool==='tl3')lsDraw();else if(curTool==='tl4')itDraw();}
+const mt=M=>'<span class="mt" style="grid-template-columns:repeat('+(M[0]||[]).length+',auto)">'+M.map(r=>r.map(x=>'<span>'+fmtN(x)+'</span>').join('')).join('')+'</span>';
+const fmtN=x=>{if(typeof x!=='number')return x;if(Math.abs(x)<5e-10)return'0';const a=Math.abs(x);if(a>=1e5||a<1e-3)return sig(x,4);return fx(x,Math.abs(x-Math.round(x))<5e-10?0:(a<1?4:3)).replace(/(,\d*?)0+$/,'$1').replace(/,$/,'');};
+// ----- 0. hesap makinesi -----
+let cn=3;const CM={A:null,B:null};
+function cGrid(id,M){const el=$(id);el.style.setProperty('--n',cn);el.innerHTML='';M.forEach((r,i)=>r.forEach((x,j)=>{const inp=document.createElement('input');inp.inputMode='decimal';inp.value=fmtN(x);inp.setAttribute('aria-label',id.slice(1)+' satır '+(i+1)+' sütun '+(j+1));inp.oninput=()=>{M[i][j]=num(inp.value);};el.appendChild(inp);}));}
+function cInit(n){cn=n;const R=mulberry(n*11);CM.A=n===2?[[S.A[0],S.A[1]],[S.A[2],S.A[3]]]:Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>Math.round((R()*8-4))));CM.B=Mn.id(n);cGrid('cA',CM.A);cGrid('cB',CM.B);for(const b of $('cN').children)b.setAttribute('aria-pressed',String(+b.dataset.k===n));}
+chips('cN',[['2','2×2'],['3','3×3'],['4','4×4']],'3',k=>cInit(+k));
+const FILL={
+ birim:['Birim',n=>Mn.id(n)],
+ rast:['Rastgele tam sayı',n=>{const R=mulberry(Date.now()%1e6);return Array.from({length:n},()=>Array.from({length:n},()=>Math.round(R()*10-5)));}],
+ hilbert:['Hilbert',n=>Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>1/(i+j+1)))],
+ tekil:['Tekil',n=>Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>i*n+j+1))],
+ donme:['Dönme (z ekseni 30°)',n=>{const M=Mn.id(n);const c=Math.cos(30*deg),s=Math.sin(30*deg);M[0][0]=c;M[0][1]=-s;M[1][0]=s;M[1][1]=c;return M;}],
+ lab:['Laboratuvardaki A',n=>{const M=Mn.id(n);M[0][0]=S.A[0];M[0][1]=S.A[1];M[1][0]=S.A[2];M[1][1]=S.A[3];return M;}]};
+chips('cFill',Object.entries(FILL).map(([k,v])=>[k,v[0]]),null,k=>{CM.A=FILL[k][1](cn);cGrid('cA',CM.A);});
+const OPS={
+ det:['det A',()=>{const d=det(CM.A);return`<p>det A = <b>${fmtN(d)}</b></p><p class="small">${Math.abs(d)<1e-10?'Determinant sıfır: A tekil, sütunları doğrusal bağımlı, tersi yok.':'A’nın birim '+(cn===2?'kareyi':'küpü')+' dönüştürdüğü cismin '+(cn===2?'alanı':'hacmi')+' |det A| = '+fmtN(Math.abs(d))+(d<0?'; işaret eksi: yön ters dönüyor.':'.')}</p>`;}],
+ inv:['A⁻¹',()=>{const I=inverse(CM.A);if(!I)return'<p><b>A tekil:</b> tersi yok (rank '+rank(CM.A)+' < '+cn+').</p>';const E=Mn.add(Mn.mul(CM.A,I),Mn.id(cn),-1);return`<p>A⁻¹ = ${mt(I)}</p><p class="small">Denetim: ‖A·A⁻¹ − I‖ = ${sig(Mn.maxAbs(E)||0,2)}.</p>`;}],
+ T:['Aᵀ',()=>`<p>Aᵀ = ${mt(Mn.T(CM.A))}</p><p class="small">Satırlar sütun olur. det Aᵀ = det A = ${fmtN(det(CM.A))}.</p>`],
+ sq:['A²',()=>`<p>A² = ${mt(Mn.mul(CM.A,CM.A))}</p>`],
+ AB:['A·B',()=>`<p>A·B = ${mt(Mn.mul(CM.A,CM.B))}</p>`],
+ BA:['B·A',()=>{const ab=Mn.mul(CM.A,CM.B),ba=Mn.mul(CM.B,CM.A);const d=Mn.maxAbs(Mn.add(ab,ba,-1));return`<p>B·A = ${mt(ba)}</p><p class="small">${d<1e-10?'Bu iki matris için AB = BA (sıra değiştirebiliyorlar).':'AB ≠ BA: en büyük fark '+fmtN(d)+'. Matris çarpımında sıra önemlidir.'}</p>`;}],
+ sum:['A + B',()=>`<p>A + B = ${mt(Mn.add(CM.A,CM.B))}</p>`],
+ trk:['İz ve rank',()=>`<p>iz A = <b>${fmtN(Mn.tr(CM.A))}</b> · rank A = <b>${rank(CM.A)}</b></p><p class="small">İz, özdeğerlerin toplamına eşittir; rank, sütunların gerdiği uzayın boyutudur.</p>`],
+ eig:['Özdeğerler',()=>{const e=eigN(CM.A);let s=0,p=[1,0];for(const q of e){s+=q.re;p=[p[0]*q.re-p[1]*q.im,p[0]*q.im+p[1]*q.re];}
+  return'<p>'+e.map((q,i)=>'λ'+subs(i+1)+' = <b>'+(q.im?fmtN(q.re)+(q.im>0?' + ':' − ')+fmtN(Math.abs(q.im))+'i':fmtN(q.re))+'</b>'+(q.v?' · özvektör ('+q.v.map(fmtN).join('; ')+')':'')).join('<br>')+`</p><p class="small">Denetim: özdeğerlerin toplamı ${fmtN(s)} (iz ${fmtN(Mn.tr(CM.A))}), çarpımı ${fmtN(p[0])} (det ${fmtN(det(CM.A))}).</p>`;}],
+ cp:['Karakteristik polinom',()=>{const c=charPoly(CM.A);const tm=c.map((x,k)=>{const pw=cn-k;if(Math.abs(x)<1e-12)return null;const s=x<0?' − ':' + ';const a=Math.abs(x);const co=(Math.abs(a-1)<1e-12&&pw>0)?'':fmtN(a);return{s,t:co+(pw>0?'λ'+(pw>1?String(pw).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]):''):'')};}).filter(Boolean);
+  return`<p>det(λI − A) = ${tm.map((q,i)=>(i===0?(q.s.trim()==='−'?'−':''):q.s)+q.t).join('')}</p><p class="small">Kökleri özdeğerlerdir. Cayley–Hamilton teoremi: A bu polinomu kendisi sağlar, p(A) = 0.</p>`;}],
+ gj:['Gauss–Jordan adımları',()=>{const g=gaussJordan(CM.A,Mn.id(cn),true);const st=g.steps.slice(0,40);return`<p class="small">[A | I] matrisini satır işlemleriyle [I | A⁻¹] biçimine indiriyoruz (kısmi pivotlama ile).</p><div class="steps">${st.map(s=>`<div><span style="min-width:220px">${s.t}</span>${mt(s.M.map(r=>r.slice(0,cn)))}<span>|</span>${mt(s.M.map(r=>r.slice(cn)))}</div>`).join('')}</div><p class="small">${g.rank<cn?'Rank '+g.rank+': A tekil, sol taraf birim matrise inemiyor.':'Sol taraf birim matris oldu: sağ taraf A⁻¹.'}</p>`;}],
+ lab:['Laboratuvara gönder',()=>{if(cn!==2)return'<p class="small">Laboratuvar 2×2 çalışır: boyutu 2×2 seç.</p>';snapshot();S.A=[CM.A[0][0],CM.A[0][1],CM.A[1][0],CM.A[1][1]];S.t=0;S.pre=null;chipSel();anim={kind:'t',t0:performance.now(),dur:1400};sync();return'<p>A laboratuvara gönderildi. Yukarı kaydırıp dönüşümü izle.</p>';}]};
+chips('cOps',Object.entries(OPS).map(([k,v])=>[k,v[0]]),null,k=>{for(const b of $('cOps').children)b.setAttribute('aria-pressed',String(b.dataset.k===k));let h;try{h=OPS[k][1]();}catch(e){h='<p>Hesaplanamadı.</p>';}$('calcOut').innerHTML='<p class="sub">'+OPS[k][0]+'</p>'+(k==='lab'?'':'<p>A = '+mt(CM.A)+(['AB','BA','sum'].includes(k)?' B = '+mt(CM.B):'')+'</p>')+h;});
+// ----- 1. denklem sistemi -----
+const EQ={tek:['Tek çözüm',[2,1,5,1,-1,1]],paralel:['Paralel: çözüm yok',[1,2,4,2,4,3]],cakisik:['Çakışık: sonsuz çözüm',[1,2,4,2,4,8]],kotu:['Neredeyse paralel',[1,1,2,1,1.05,2.1]],dik:['Dik doğrular',[1,-1,0,1,1,4]]};
+const EID=['e11','e12','e1b','e21','e22','e2b'];
+function eqSet(v){EID.forEach((id,i)=>$(id).value=fmtN(v[i]));eqDraw();}
+chips('eqPre',Object.entries(EQ).map(([k,v])=>[k,v[0]]),null,k=>{for(const b of $('eqPre').children)b.setAttribute('aria-pressed',String(b.dataset.k===k));eqSet(EQ[k][1]);});
+EID.forEach(id=>$(id).addEventListener('input',eqDraw));
+function eqDraw(){const[a,b,c,d,e,f]=EID.map(id=>num($(id).value));const D=a*e-b*d,Dx=c*e-b*f,Dy=a*f-c*d;const A=[a,b,d,e];
+ let kind,x=NaN,y=NaN;if(Math.abs(D)>1e-12){kind='tek';x=Dx/D;y=Dy/D;}else kind=(Math.abs(Dx)<1e-12&&Math.abs(Dy)<1e-12)?'sonsuz':'yok';
+ // satır görünümü
+ {const cv=$('eqL'),{g,W,H}=fitc(cv);g.clearRect(0,0,W,H);const R=6,u=Math.min(W,H)/(2*R),cx=W/2,cy=H/2;const P=([px,py])=>[cx+px*u,cy-py*u];
+  g.strokeStyle=col.grid;g.lineWidth=1;g.beginPath();for(let k=-R;k<=R;k++){g.moveTo(...P([k,-R*2]));g.lineTo(...P([k,R*2]));g.moveTo(...P([-R*2,k]));g.lineTo(...P([R*2,k]));}g.stroke();
+  g.strokeStyle=rgba('mute',.5);g.beginPath();g.moveTo(...P([-R*2,0]));g.lineTo(...P([R*2,0]));g.moveTo(...P([0,-R*2]));g.lineTo(...P([0,R*2]));g.stroke();
+  const line=(p,q,r,cc)=>{g.strokeStyle=cc;g.lineWidth=2.4;g.beginPath();if(Math.abs(q)>1e-12){g.moveTo(...P([-20,(r+20*p)/q]));g.lineTo(...P([20,(r-20*p)/q]));}else if(Math.abs(p)>1e-12){g.moveTo(...P([r/p,-20]));g.lineTo(...P([r/p,20]));}g.stroke();};
+  line(a,b,c,col.cA);line(d,e,f,kind==='sonsuz'?rgba('cD',.8):col.cD);
+  if(kind==='tek'){const q=P([x,y]);g.fillStyle=col.red;g.beginPath();g.arc(q[0],q[1],6,0,7);g.fill();g.font='600 13px Inter,sans-serif';g.fillStyle=col.ink;g.textAlign='left';g.fillText('('+fmtN(x)+'; '+fmtN(y)+')',q[0]+8,q[1]-8);}}
+ // sütun görünümü
+ {const cv=$('eqC'),{g,W,H}=fitc(cv);g.clearRect(0,0,W,H);const pts=[[0,0],[a,d],[b,e],[c,f]];if(kind==='tek')pts.push([x*a,x*d],[x*a+y*b,x*d+y*e]);const R=Math.max(3,...pts.flat().map(Math.abs))*1.15;const u=Math.min(W,H)/(2*R),cx=W/2,cy=H/2;const P=([px,py])=>[cx+px*u,cy-py*u];
+  g.strokeStyle=col.grid;g.lineWidth=1;const st=nice(R/5);g.beginPath();for(let k=-Math.ceil(R/st)*st;k<=R;k+=st){g.moveTo(...P([k,-R]));g.lineTo(...P([k,R]));g.moveTo(...P([-R,k]));g.lineTo(...P([R,k]));}g.stroke();
+  const ar=(p,q,cc,w=2.4)=>{const[x0,y0]=P(p),[x1,y1]=P(q);const L=Math.hypot(x1-x0,y1-y0);if(L<1)return;const ux=(x1-x0)/L,uy=(y1-y0)/L,h=Math.min(10,L*.4);g.strokeStyle=cc;g.fillStyle=cc;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1-ux*h*.8,y1-uy*h*.8);g.stroke();g.beginPath();g.moveTo(x1,y1);g.lineTo(x1-ux*h-uy*h*.45,y1-uy*h+ux*h*.45);g.lineTo(x1-ux*h+uy*h*.45,y1-uy*h-ux*h*.45);g.fill();};
+  ar([0,0],[a,d],col.cA);ar([0,0],[b,e],col.cD);ar([0,0],[c,f],col.s0,3);
+  if(kind==='tek'){g.setLineDash([5,4]);ar([0,0],[x*a,x*d],rgba('cA',.7),1.6);ar([x*a,x*d],[x*a+y*b,x*d+y*e],rgba('cD',.7),1.6);g.setLineDash([]);}
+  g.font='600 12px Inter,sans-serif';g.textAlign='left';g.fillStyle=col.cA;g.fillText('1. sütun',...P([a,d]));g.fillStyle=col.cD;g.fillText('2. sütun',...P([b,e]));g.fillStyle=col.s0;g.fillText('b',...P([c,f]));}
+ const s=svd2(A);const cond=s.s[1]>1e-12?s.s[0]/s.s[1]:Infinity;
+ $('eqOut').innerHTML=`<div class="kv"><span>det</span><b>${fmtN(D)}</b><span>Sonuç</span><b>${kind==='tek'?'tek çözüm: x = '+fmtN(x)+', y = '+fmtN(y):kind==='yok'?'çözüm yok (doğrular paralel)':'sonsuz çözüm (doğrular çakışık)'}</b>
+ <span>Cramer</span><b style="font-weight:400">${Math.abs(D)>1e-12?'x = det(b, 2. sütun)/det = '+fmtN(Dx)+'/'+fmtN(D)+', y = det(1. sütun, b)/det = '+fmtN(Dy)+'/'+fmtN(D):'det = 0 olduğu için kullanılamaz'}</b>
+ <span>Koşul sayısı σ₁/σ₂</span><b>${isFinite(cond)?fmtN(cond):'∞'}</b></div><p class="small">${isFinite(cond)&&cond>20?'Koşul sayısı büyük: doğrular neredeyse paralel. Sağ taraftaki küçük bir ölçüm hatası çözümü çok kaydırır. Sağ taraftaki 2,1’i 2,2 yapıp dene.':'Satır görünümünde her denklem bir doğru, çözüm kesişim noktası. Sütun görünümünde aynı soru şu: b vektörünü 1. ve 2. sütunun kaç katını toplayarak elde ederiz?'}</p>`;}
+// ----- 2. 3B dönüşüm -----
+let M3=Mn.id(3),M3t=1,yaw=-0.6,pitch=0.45,spin=true,anim3=null,drag3=null;
+const M3P={birim:['Birim',Mn.id(3)],rz:['z çevresinde 45°',[[Math.cos(45*deg),-Math.sin(45*deg),0],[Math.sin(45*deg),Math.cos(45*deg),0],[0,0,1]]],rx:['x çevresinde 60°',[[1,0,0],[0,Math.cos(60*deg),-Math.sin(60*deg)],[0,Math.sin(60*deg),Math.cos(60*deg)]]],
+ olcek:['Ölçekleme 2 · 1 · 0,5',[[2,0,0],[0,1,0],[0,0,0.5]]],kayma:['Kayma',[[1,0.8,0],[0,1,0],[0,0,1]]],ayna:['Ayna (z → −z)',[[1,0,0],[0,1,0],[0,0,-1]]],izd:['xy düzlemine izdüşüm',[[1,0,0],[0,1,0],[0,0,0]]],
+ rank1:['Rank 1: bir doğruya',[[1,1,1],[0.5,0.5,0.5],[0.5,0.5,0.5]]],genel:['Genel',[[1.2,0.4,-0.3],[0.2,0.9,0.5],[-0.4,0.3,1.1]]],ozel:['Simetrik',[[2,1,0],[1,2,1],[0,1,2]]]};
+function m3Grid(){const el=$('m3');el.innerHTML='';M3.forEach((r,i)=>r.forEach((x,j)=>{const inp=document.createElement('input');inp.inputMode='decimal';inp.value=fmtN(x);inp.className=['ci','cj','ck'][j];inp.setAttribute('aria-label','M satır '+(i+1)+' sütun '+(j+1));inp.oninput=()=>{M3[i][j]=num(inp.value);d3Info();};el.appendChild(inp);}));d3Info();}
+chips('m3Pre',Object.entries(M3P).map(([k,v])=>[k,v[0]]),null,k=>{for(const b of $('m3Pre').children)b.setAttribute('aria-pressed',String(b.dataset.k===k));M3=Mn.copy(M3P[k][1]);m3Grid();M3t=0;anim3={t0:performance.now()};});
+$('s3t').oninput=()=>{M3t=+$('s3t').value;anim3=null;};$('b3play').onclick=()=>{M3t=0;anim3={t0:performance.now()};};
+$('b3spin').onclick=()=>{spin=!spin;$('b3spin').setAttribute('aria-pressed',String(spin));};
+function d3Info(){const d=det(M3),e=eigN(M3),r=rank(M3);$('m3Kv').innerHTML=`<span>det M (hacim çarpanı)</span><b>${fmtN(d)}</b><span>Rank</span><b>${r} ${r===3?'(uzay korunur)':r===2?'(her şey bir düzleme ezilir)':r===1?'(her şey bir doğruya ezilir)':''}</b><span>İz</span><b>${fmtN(Mn.tr(M3))}</b><span>Özdeğerler</span><b>${e.map(q=>q.im?fmtN(q.re)+(q.im>0?'+':'−')+fmtN(Math.abs(q.im))+'i':fmtN(q.re)).join(' · ')}</b>`;}
+$('c3d').addEventListener('pointerdown',e=>{drag3={x:e.clientX,y:e.clientY,yaw,pitch};$('c3d').setPointerCapture(e.pointerId);});
+$('c3d').addEventListener('pointermove',e=>{if(!drag3)return;yaw=drag3.yaw+(e.clientX-drag3.x)*0.01;pitch=Math.max(-1.4,Math.min(1.4,drag3.pitch+(e.clientY-drag3.y)*0.01));});
+$('c3d').addEventListener('pointerup',()=>drag3=null);$('c3d').addEventListener('pointercancel',()=>drag3=null);
+function d3Draw(){const cv=$('c3d'),{g,W,H}=fitc(cv);g.clearRect(0,0,W,H);const T=Mn.add(Mn.sc(Mn.id(3),1-M3t),Mn.sc(M3,M3t));
+ const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);const sc=Math.min(W,H)/6.2;
+ const pr=([x,y,z])=>{const X=cy*x-sy*y,Y0=sy*x+cy*y;const Y=cp*z-sp*Y0,Z=sp*z+cp*Y0;return[W/2+X*sc,H/2-Y*sc,Z];};
+ // eksenler
+ const axc=[col.cA,col.cD,col.s0];['x','y','z'].forEach((n,i)=>{const e=[0,0,0];e[i]=2.6;const m=e.map(v=>-v*0.0);const a=pr(m),b=pr(e);g.strokeStyle=rgba('mute',.5);g.lineWidth=1;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.fillStyle=col.mute;g.font='12px Inter,sans-serif';g.fillText(n,b[0]+4,b[1]);});
+ const V8=[];for(let i=0;i<8;i++)V8.push([i&1,(i>>1)&1,(i>>2)&1]);const ED=[];for(let i=0;i<8;i++)for(let k=0;k<3;k++){const j=i^(1<<k);if(j>i)ED.push([i,j]);}
+ g.strokeStyle=rgba('mute',.6);g.lineWidth=1;g.setLineDash([3,3]);g.beginPath();for(const[i,j]of ED){const a=pr(V8[i]),b=pr(V8[j]);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);}g.stroke();g.setLineDash([]);
+ const TV=V8.map(v=>Mn.app(T,v));const F=[[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]];const fc=['cA','cA','cD','cD','s0','s0'];
+ const faces=F.map((f,k)=>({f,k,z:f.reduce((s,i)=>s+pr(TV[i])[2],0)/4})).sort((p,q)=>q.z-p.z);
+ for(const{f,k}of faces){g.beginPath();f.forEach((i,n)=>{const p=pr(TV[i]);n?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);});g.closePath();g.fillStyle=rgba(fc[k],.18);g.fill();g.strokeStyle=rgba(fc[k],.9);g.lineWidth=1.4;g.stroke();}
+ // görüntü taban vektörleri
+ [0,1,2].forEach(i=>{const e=[0,0,0];e[i]=1;const b=pr(Mn.app(T,e)),a=pr([0,0,0]);g.strokeStyle=axc[i];g.lineWidth=3;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.fillStyle=axc[i];g.beginPath();g.arc(b[0],b[1],4,0,7);g.fill();});
+ // özvektör doğruları
+ for(const q of eigN(T)){if(q.im||!q.v)continue;const a=pr(q.v.map(x=>-x*2.4)),b=pr(q.v.map(x=>x*2.4));g.strokeStyle=col.t2;g.lineWidth=1.4;g.setLineDash([6,4]);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.setLineDash([]);}
+ g.fillStyle=col.ink;g.font='600 13px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('hacim '+fmtN(det(T)),10,10);$('o3t').textContent=tr(M3t,2);if(document.activeElement!==$('s3t'))$('s3t').value=M3t;}
+// ----- 3. en küçük kareler -----
+const KEPLER=[['Merkür',0.387,0.241],['Venüs',0.723,0.615],['Dünya',1,1],['Mars',1.524,1.881],['Jüpiter',5.203,11.86],['Satürn',9.537,29.46],['Uranüs',19.19,84.01],['Neptün',30.07,164.8]];
+let LS={pts:[],names:null,xl:'x',yl:'y',box:[0,10,0,10],note:''};
+const LSP={
+ gurultu:['Doğrusal + gürültü',()=>{const R=mulberry(5);return{pts:Array.from({length:14},(_,i)=>{const x=0.5+i*0.65;return[x,1.2+0.75*x+(R()-0.5)*2.2];}),xl:'x',yl:'y',note:'Gerçek ilişki y = 1,2 + 0,75x; noktalara rastgele gürültü eklendi.'};}],
+ kepler:['Kepler’in 3. yasası',()=>({pts:KEPLER.map(([,a,T])=>[Math.log10(a),Math.log10(T)]),names:KEPLER.map(q=>q[0]),xl:'log₁₀ a (AB)',yl:'log₁₀ T (yıl)',note:'Gezegenlerin yörünge yarı büyük ekseni a ve dönemi T (NASA gezegen bilgi sayfaları). Eğim 1,5 çıkıyorsa T² ∝ a³ demektir.'})],
+ aykiri:['Aykırı nokta',()=>{const R=mulberry(9);const p=Array.from({length:10},(_,i)=>{const x=1+i*0.8;return[x,2+0.5*x+(R()-0.5)*0.8];});p.push([8.5,1]);return{pts:p,xl:'x',yl:'y',note:'Tek bir aykırı nokta (sağ altta) eğimi ne kadar etkiliyor? Onu sürükleyip yukarı taşı ya da sil.'};}],
+ bulut:['İlişkisiz bulut',()=>{const R=mulberry(3);return{pts:Array.from({length:30},()=>[2+R()*6,2+R()*6]),xl:'x',yl:'y',note:'İlişki yok: r ≈ 0 ve R² ≈ 0. Regresyon doğrusu neredeyse yatay, ana bileşen ekseni ise keyfi bir yönde.'};}],
+ dik:['Regresyon ≠ PCA',()=>{const R=mulberry(13);return{pts:Array.from({length:30},()=>{const t=(R()-0.5)*8,s=(R()-0.5)*2.5;return[5+t*0.7-s*0.7,5+t*0.7+s*0.7];}),xl:'x',yl:'y',note:'Noktalar 45°’lik bir doğru çevresinde. Ana bileşen ekseni bu doğruya yakın çıkar; düşey hataları küçülten regresyon doğrusu ise daha yatıktır (regresyonun “ortalamaya dönüş” etkisi).'};}],
+ tam:['Tam doğrusal',()=>({pts:[[1,2],[2,3.5],[3,5],[4,6.5],[5,8],[6,9.5]],xl:'x',yl:'y',note:'Noktalar tam olarak y = 0,5 + 1,5x doğrusunun üstünde: artıklar sıfır, R² = 1.'})]};
+chips('lsPre',Object.entries(LSP).map(([k,v])=>[k,v[0]]),null,k=>lsLoad(k));
+function lsLoad(k){for(const b of $('lsPre').children)b.setAttribute('aria-pressed',String(b.dataset.k===k));const o=LSP[k][1]();LS={pts:o.pts,names:o.names||null,xl:o.xl,yl:o.yl,note:o.note,box:null};lsBox();lsDraw();}
+function lsBox(){if(!LS.pts.length){LS.box=[0,10,0,10];return;}const xs=LS.pts.map(p=>p[0]),ys=LS.pts.map(p=>p[1]);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const px=(x1-x0||1)*0.15,py=(y1-y0||1)*0.15;LS.box=[x0-px,x1+px,y0-py,y1+py];}
+let lsMap=null,lsDrag=-1;
+for(const id of['lsRes','lsPca','lsPerp'])$(id).onchange=lsDraw;
+$('lsPop').onclick=()=>{LS.pts.pop();if(LS.names)LS.names.pop();lsDraw();};$('lsClr').onclick=()=>{LS.pts=[];LS.names=null;LS.note='Tıklayarak kendi noktalarını ekle.';LS.box=[0,10,0,10];lsDraw();};
+$('cls').addEventListener('pointerdown',e=>{if(!lsMap)return;const r=$('cls').getBoundingClientRect();const px=e.clientX-r.left,py=e.clientY-r.top;const m=lsMap;let best=-1,bd=14;LS.pts.forEach((p,i)=>{const d=Math.hypot(m.X(p[0])-px,m.Y(p[1])-py);if(d<bd){bd=d;best=i;}});
+ if(best<0){if(px<m.l||px>m.r||py<m.t||py>m.b)return;LS.pts.push([m.ix(px),m.iy(py)]);if(LS.names)LS.names.push('');best=LS.pts.length-1;}lsDrag=best;$('cls').setPointerCapture(e.pointerId);lsDraw();});
+$('cls').addEventListener('pointermove',e=>{if(lsDrag<0||!lsMap)return;const r=$('cls').getBoundingClientRect();LS.pts[lsDrag]=[lsMap.ix(e.clientX-r.left),lsMap.iy(e.clientY-r.top)];lsDraw();});
+const lsUp=()=>{lsDrag=-1;};$('cls').addEventListener('pointerup',lsUp);$('cls').addEventListener('pointercancel',lsUp);
+function lsDraw(){const cv=$('cls'),{g,W,H}=fitc(cv);g.clearRect(0,0,W,H);const[x0,x1,y0,y1]=LS.box;const l=48,r=W-12,t=24,b=H-30;const X=x=>l+(x-x0)/(x1-x0)*(r-l),Y=y=>b-(y-y0)/(y1-y0)*(b-t);
+ lsMap={X,Y,l,r,t,b,ix:px=>x0+(px-l)/(r-l)*(x1-x0),iy:py=>y0+(b-py)/(b-t)*(y1-y0)};
+ axes(g,l,r,t,b,ticks(x0,x1,6).map(v=>[X(v),sig(v,3)]),ticks(y0,y1,5).map(v=>[Y(v),sig(v,3)]),LS.xl,LS.yl);
+ const L=leastSq(LS.pts);g.save();g.beginPath();g.rect(l,t,r-l,b-t);g.clip();
+ if(L&&isFinite(L.b)){if($('lsRes').checked)for(const[x,y]of LS.pts){const yh=L.a+L.b*x;const s=Math.abs(Y(y)-Y(yh));g.fillStyle=rgba('t1',.16);g.fillRect(X(x),Math.min(Y(y),Y(yh)),Math.min(s,r-X(x)),s);g.strokeStyle=col.t1;g.lineWidth=1.2;g.beginPath();g.moveTo(X(x),Y(y));g.lineTo(X(x),Y(yh));g.stroke();}
+  g.strokeStyle=col.acc;g.lineWidth=2.4;g.beginPath();g.moveTo(X(x0),Y(L.a+L.b*x0));g.lineTo(X(x1),Y(L.a+L.b*x1));g.stroke();
+  if($('lsPca').checked||$('lsPerp').checked){const[pcx,pcy]=L.pc;const S0=[L.mx-pcx*100,L.my-pcy*100],S1=[L.mx+pcx*100,L.my+pcy*100];
+   if($('lsPerp').checked)for(const[x,y]of LS.pts){const d=(x-L.mx)*pcx+(y-L.my)*pcy;const fxp=L.mx+d*pcx,fyp=L.my+d*pcy;g.strokeStyle=rgba('t2',.7);g.lineWidth=1;g.beginPath();g.moveTo(X(x),Y(y));g.lineTo(X(fxp),Y(fyp));g.stroke();}
+   if($('lsPca').checked){g.strokeStyle=col.t2;g.lineWidth=2;g.setLineDash([7,5]);g.beginPath();g.moveTo(X(S0[0]),Y(S0[1]));g.lineTo(X(S1[0]),Y(S1[1]));g.stroke();g.setLineDash([]);}}}
+ g.restore();
+ LS.pts.forEach(([x,y],i)=>{g.fillStyle=i===lsDrag?col.red:col.ink;g.beginPath();g.arc(X(x),Y(y),4.5,0,7);g.fill();if(LS.names&&LS.names[i]){g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='bottom';g.fillText(LS.names[i],X(x)+6,Y(y)-3);}});
+ let lg=[['En küçük kareler',col.acc]];if($('lsPca').checked)lg.push(['Ana bileşen',col.t2]);let lx=r;g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.textAlign='right';for(const[n,c]of lg.reverse()){g.fillStyle=c;g.fillText(n,lx,4);lx-=g.measureText(n).width+14;}
+ if(!L||!isFinite(L.b)){$('lsKv').innerHTML='<span>Durum</span><b>En az iki farklı x değeri gerekli.</b>';return;}
+ const N=leastSqNormal(LS.pts);const n=LS.pts.length;const sx=LS.pts.reduce((s,p)=>s+p[0],0),sxx=LS.pts.reduce((s,p)=>s+p[0]*p[0],0),sy=LS.pts.reduce((s,p)=>s+p[1],0),sxy=LS.pts.reduce((s,p)=>s+p[0]*p[1],0);
+ $('lsKv').innerHTML=`<span>Nokta sayısı</span><b>${n}</b><span>Doğru</span><b>y = ${fmtN(L.a)} ${L.b<0?'−':'+'} ${fmtN(Math.abs(L.b))}·x</b><span>Eğim (PCA ekseni)</span><b>${Math.abs(L.pc[0])>1e-9?fmtN(L.pc[1]/L.pc[0]):'dikey'}</b><span>R² · r</span><b>${fmtN(L.r2)} · ${fmtN(L.r)}</b><span>Artık kareler toplamı</span><b>${fmtN(L.ss)}</b>
+ <span>AᵀA</span><b>${mt([[n,sx],[sx,sxx]])}</b><span>Aᵀy</span><b>${mt([[sy],[sxy]])}</b><span>Not</span><b style="font-weight:400">${LS.note}</b>`;}
+// ----- 4. yinelenen sistemler -----
+const ITP={
+ fib:['Fibonacci tavşanları',[[1,1],[1,0]],[1,0],'Yetişkin ve yavru tavşan çiftleri: her ay her yetişkin çift bir yavru çift doğurur, yavrular bir ay sonra yetişkin olur. Bileşenler Fibonacci sayılarıdır; oranları altın orana (φ = 1,618…) gider.',['yetişkin','yavru']],
+ hava:['Hava durumu (Markov)',[[0.9,0.5],[0.1,0.5]],[0,1],'Güneşli bir günü %90 güneşli, yağmurlu bir günü %50 güneşli bir gün izliyor (sütunlar “bugün”, satırlar “yarın”). Bugün yağmurlu; olasılıklar hızla durağan dağılıma (5/6, 1/6) yaklaşıyor.',['güneşli','yağmurlu']],
+ hava3:['Üç durumlu hava',[[0.7,0.3,0.2],[0.2,0.4,0.4],[0.1,0.3,0.4]],[1,0,0],'Güneşli, bulutlu ve yağmurlu günler arasında geçiş olasılıkları (öğretici, kurgusal sayılar). Başlangıç ne olursa olsun uzun vadeli dağılım aynı: özdeğer 1’in özvektörü.',['güneşli','bulutlu','yağmurlu']],
+ goc:['Kent–kır göçü',[[0.97,0.06],[0.03,0.94]],[0.3,0.7],'Her yıl kentlilerin %3’ü kıra, kırsaldakilerin %6’sı kente taşınıyor (kurgusal oranlar). Uzun vadede nüfusun üçte ikisi kentte; ikinci özdeğer 0,91 olduğu için yaklaşma yavaş.',['kent','kır']],
+ leslie:['Leslie nüfus matrisi',[[0,1.2,1.5],[0.6,0,0],[0,0.5,0]],[100,0,0],'Üç yaş sınıflı kurgusal bir balık nüfusu: ilk satır doğurganlık, alt köşegen hayatta kalma oranları. Nüfus baskın özdeğer kadar büyür, yaş dağılımı da onun özvektörüne oturur.',['yavru','genç','yetişkin']],
+ sarmal:['Dönen sistem',[[0.95*Math.cos(25*deg),-0.95*Math.sin(25*deg)],[0.95*Math.sin(25*deg),0.95*Math.cos(25*deg)]],[1,0],'Karmaşık özdeğerler 0,95·e^(±25°i): bileşenler salınırken söner. Gerçek bir özvektör olmadığı için paylar bir değere oturmaz.',['x','y']]};
+let IT={k:'fib',P:null,x:null};
+chips('itPre',Object.entries(ITP).map(([k,v])=>[k,v[0]]),'fib',k=>itLoad(k));
+function itLoad(k){for(const b of $('itPre').children)b.setAttribute('aria-pressed',String(b.dataset.k===k));const p=ITP[k];IT={k,P:Mn.copy(p[1]),x:p[2].slice(),names:p[4]};$('itNote').textContent=p[3];
+ const n=IT.P.length;const g1=$('itM');g1.style.setProperty('--n',n);g1.innerHTML='';IT.P.forEach((r,i)=>r.forEach((x,j)=>{const inp=document.createElement('input');inp.inputMode='decimal';inp.value=fmtN(x);inp.setAttribute('aria-label','P satır '+(i+1)+' sütun '+(j+1));inp.oninput=()=>{IT.P[i][j]=num(inp.value);itDraw();};g1.appendChild(inp);}));
+ const g2=$('itX');g2.innerHTML='';IT.x.forEach((x,i)=>{const inp=document.createElement('input');inp.inputMode='decimal';inp.value=fmtN(x);inp.setAttribute('aria-label','x₀ bileşen '+(i+1));inp.oninput=()=>{IT.x[i]=num(inp.value);itDraw();};g2.appendChild(inp);});itDraw();}
+$('sItN').oninput=()=>itDraw();
+function itDraw(){if(!IT.P)return;const N=+$('sItN').value;$('oItN').textContent=N;const n=IT.P.length;const X=[IT.x.slice()];for(let k=0;k<N;k++)X.push(Mn.app(IT.P,X[k]));
+ const big=Math.max(...X.flat().map(Math.abs))>2000;const pal=[col.cA,col.cD,col.s0];
+ lineChart('it1',IT.names.map((nm,i)=>({d:X.map((x,k)=>[k,big?(x[i]>0?Math.log10(x[i]):NaN):x[i]]),c:pal[i],n:nm})),'adım',big?'log₁₀':'',{xf:v=>tr(v,0)});
+ const e=eigN(IT.P);const dom=e.filter(q=>!q.im).sort((a,b)=>Math.abs(b.re)-Math.abs(a.re))[0];const mags=e.map(q=>Math.hypot(q.re,q.im)).sort((a,b)=>b-a);
+ const sh=X.map(x=>{const s=x.reduce((a,b)=>a+b,0);return s;});let ser,hl=[];
+ if(IT.k==='fib'){ser=[{d:X.slice(1).map((x,k)=>[k+1,x[1]?x[0]/x[1]:NaN]),c:col.acc,n:'yetişkin / yavru'}];hl=[{y:(1+Math.sqrt(5))/2,t:'φ',c:col.t2}];$('itT2').textContent='Oran: yetişkin / yavru';}
+ else{ser=IT.names.map((nm,i)=>({d:X.map((x,k)=>[k,Math.abs(sh[k])>1e-12?x[i]/sh[k]:NaN]),c:pal[i],n:nm+' payı'}));$('itT2').textContent='Payların gidişi (kesikli: özvektörün öngördüğü)';
+  if(dom&&dom.v&&mags[0]-mags[1]>1e-9){const s=dom.v.reduce((a,b)=>a+b,0);dom.v.forEach((v,i)=>hl.push({y:v/s,t:'',c:pal[i]}));}}
+ lineChart('it2',ser,'adım','',{h:hl,xf:v=>tr(v,0)});
+ const conv=mags.length>1&&mags[0]>0?mags[1]/mags[0]:NaN;
+ $('itKv').innerHTML=`<span>Özdeğerler</span><b>${e.map(q=>q.im?fmtN(q.re)+(q.im>0?'+':'−')+fmtN(Math.abs(q.im))+'i':fmtN(q.re)).join(' · ')}</b><span>Baskın özdeğer</span><b>${dom?fmtN(dom.re)+(dom.re>1.0000001?' (her adımda ×'+fmtN(dom.re)+' büyüme)':Math.abs(dom.re-1)<1e-7?' (toplam korunuyor)':' (sönme)'):'yok (karmaşık)'}</b>
+ <span>Uzun vadeli paylar</span><b>${dom&&dom.v&&mags[0]-mags[1]>1e-9?(()=>{const s=dom.v.reduce((a,b)=>a+b,0);return dom.v.map((v,i)=>IT.names[i]+' '+fmtN(v/s)).join(' · ');})():'tek bir değere oturmuyor'}</b><span>Yaklaşma hızı |λ₂|/|λ₁|</span><b>${isFinite(conv)?fmtN(conv)+' (her adımda fark bu kata iner)':'–'}</b><span>${N}. adımda x</span><b>(${X[N].map(fmtN).join('; ')})</b>`;}
+// ---------- doğrulama ----------
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';};
+// ---------- döngü ----------
+const ease=x=>x<0.5?2*x*x:1-(-2*x+2)**2/2;let vis=true,vis3=true,last3=0;
+new IntersectionObserver(es=>{for(const e of es)vis=e.isIntersecting;}).observe($('main'));
+new IntersectionObserver(es=>{for(const e of es)vis3=e.isIntersecting;}).observe($('araclar'));
+function loop(ts){
+ if(anim){const k=(ts-anim.t0)/anim.dur;
+  if(anim.kind==='t'){if(k>=1){anim=null;S.t=1;sync();}else{S.t=ease(Math.max(0,k));$('oT').textContent=tr(S.t,2);$('sT').value=S.t;}dirty=true;}
+  else if(anim.kind==='stack'){const n=anim.ph.length-1;const j=Math.floor(k);if(j>=n){anim=null;S.t=1;dirty=true;}else{const f=ease(k-j);anim.C=M2.lerp(anim.ph[j],anim.ph[j+1],f);anim.lbl='M'+subs(j+1)+' uygulanıyor ('+(j+1)+'/'+n+')';dirty=true;}}}
+ if(dirty&&vis){paint();dirty=false;}
+ if(vis3&&curTool==='tl2'){if(anim3){const k=(ts-anim3.t0)/1500;M3t=k>=1?1:ease(k);if(k>=1)anim3=null;}if(spin&&!drag3&&!red.matches)yaw+=0.004;d3Draw();}
+ requestAnimationFrame(loop);}
+function redrawAll(){colors();dirty=true;charts();toolDraw();}
+const ro=new ResizeObserver(()=>{dirty=true;charts();toolDraw();});for(const id of['main','f1','f2','f3','araclar'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){colors();if(d&&d.S)Object.assign(S,d.S);hintTxt();chipSel();cInit(3);eqSet(EQ.tek[1]);m3Grid();lsLoad('kepler');itLoad('fib');showTool('tl0');lastSum=summary(S.A);sync();requestAnimationFrame(loop);
+ if(!(d&&d.S)){S.A=PRE.kayma.A.slice();S.pre='kayma';S.t=0;chipSel();anim={kind:'t',t0:performance.now()+400,dur:1600};sync();}}
+hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
