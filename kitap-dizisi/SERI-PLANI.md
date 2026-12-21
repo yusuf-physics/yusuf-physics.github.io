@@ -48,7 +48,7 @@ Durum: ✅ yayımlandı · 🔄 yazılıyor · ⏳ sırada
 |---|---|---|---|
 | M0 | Matematiksel Kuram Nasıl Kurulur? | Aksiyom, tanım, teorem, kanıt, karşı örnek, soyutlama (46 s.) | ✅ |
 | M1 | Mantık, Kümeler ve Kanıt | Önermeler mantığı, kümeler, bağıntılar, fonksiyonlar, sonsuzluklar, kanıt yöntemleri (409 s.) | ✅ |
-| M2 | Analiz I — Tek Değişkenli | Reel sayılar, diziler, limit, süreklilik, türev, integral, seriler | ⏳ |
+| M2 | Analiz I — Tek Değişkenli | Reel sayılar, diziler, limit, süreklilik, türev, integral, seriler (257 s.) | ✅ |
 | M3 | Analiz II — Çok Değişkenli ve Vektör Analizi | Çok değişkenli türev, katlı integral, Green, Stokes, Gauss | ⏳ |
 | M4 | Lineer Cebir | Vektör uzayları, matrisler, determinant, özdeğerler, iç çarpım, spektral teorem | ⏳ |
 | M5 | Diferansiyel Denklemler | Adi diferansiyel denklemler, varlık-teklik, sistemler, Laplace, seri çözümleri | ⏳ |

@@ -1,0 +1,346 @@
+% =====================================================================
+\chapter{Fonksiyonlar ve Limit}
+\label{b05:ch}
+% =====================================================================
+
+\epigraph{Değişken bir niceliğin fonksiyonu, o değişken nicelikle sayılardan ya da sabit niceliklerden herhangi bir biçimde oluşturulmuş analitik bir ifadedir.}{--- Leonhard Euler, \textit{Introductio in analysin infinitorum} (1748), §4}
+
+\begin{hikaye}[Titreşen bir tel ve yüz yıllık bir kavga]
+1747'de Jean le Rond d'Alembert, Berlin Akademisi'ne gerilmiş bir telin titreşimleri üzerine bir makale sundu. Telin $t$ anında $x$ noktasındaki yer değiştirmesi $u(x,t)$ ise, Newton yasaları bir kısmi türevli denklem veriyordu (bugün \emph{dalga denklemi} dediğimiz denklem; F3) ve d'Alembert bu denklemin bütün çözümlerinin $u=f(x+ct)+g(x-ct)$ biçiminde olduğunu gösterdi. Ama $f$ ve $g$ ne tür fonksiyonlar olabilirdi? d'Alembert'e göre yalnızca ``analitik ifadelerle'' verilen, tek bir formülle yazılabilen fonksiyonlar.
+
+Euler 1749'da karşı çıktı. Bir müzisyen teli parmağıyla bir noktadan çekip bıraktığında, telin ilk biçimi iki doğru parçasından oluşan bir ``üçgendir''; köşede tek bir formül yoktur. Euler'e göre fizik, ``elle serbestçe çizilebilen'' her eğriyi başlangıç biçimi olarak kabul etmeliydi. Bu, Euler'in kendi 1748 tanımıyla (yukarıdaki epigraf) çelişiyordu ve Euler bunu biliyordu. 1753'te Daniel Bernoulli üçüncü bir görüşle geldi: Telin her hareketi, temel frekansın ve harmoniklerinin sinüs dalgalarının üst üste binmesidir; yani her çözüm bir \emph{trigonometrik seri}dir. Euler ve d'Alembert bunu kabul etmedi: Üçgen biçimli bir eğri, her biri pürüzsüz olan sinüslerin toplamı nasıl olabilirdi?
+
+Tartışma yarım yüzyıl sürdü ve 1807'de Joseph Fourier'nin ısı iletimi üzerine Paris Akademisi'ne sunduğu bir memoirle yeni bir boyut kazandı. Fourier, Bernoulli'den daha da cesurdu: \emph{Her} fonksiyonun, hatta süreksiz olanların bile, bir trigonometrik seriyle temsil edilebileceğini öne sürdü ve katsayıları hesaplamak için bugün onun adını taşıyan integral formüllerini verdi. Lagrange ve Laplace gibi yaşlı ustalar kuşkuyla baktı; Fourier'nin kanıtları gerçekten de kesin değildi. Ama formüller işe yarıyordu ve Fourier'nin 1822'de yayımlanan \textit{Isının Analitik Kuramı} fizik ve mühendisliğin temel kitaplarından biri oldu.
+
+Fourier'nin iddiası bir soruyu kaçınılmaz kıldı: ``Her fonksiyon'' derken neyi kastediyoruz? 1829'da genç Dirichlet, parçalı monoton fonksiyonların Fourier serilerinin gerçekten yakınsadığını ilk kez kesin olarak kanıtladı ve aynı makalede, hiçbir trigonometrik seriyle temsil edilemeyecek kadar ``kötü'' bir fonksiyon önerdi: rasyonel sayılarda bir değeri, irrasyonellerde başka bir değeri alan fonksiyon. 1837'de de fonksiyonun bugünkü tanımına çok yakın bir tanım yazdı: Her $x$'e tek bir $y$ karşılık geliyorsa, bu karşılığın nasıl oluştuğu, bir formülle verilip verilmediği önemsizdir. Fonksiyon artık bir formül değil, bir \emph{karşılık getirme}ydi. Bu bölüm, bu genişlemiş kavramın limitini, yani analizin bir sonraki temel taşını anlatıyor.
+\end{hikaye}
+
+\section{Fonksiyon nedir?}\label{b05:fonksiyon}
+
+M1'in Bölüm~9'unda fonksiyonu küme kuramının diliyle tanımladık: $A$'dan $B$'ye bir fonksiyon, $A\times B$'nin, her $x\in A$ için tam bir $(x,y)$ ikilisi içeren bir altkümesidir. Bu kitapta fonksiyonlarımız çoğunlukla bir $D\subseteq\R$ tanım kümesinden $\R$'ye gidecek; $D$ genellikle bir aralık ya da aralıkların birleşimi olacak. Bir fonksiyonu vermek, $D$'yi ve her $x\in D$ için $f(x)$'i vermektir; bu değerlerin bir formülle yazılabilmesi gerekmez.
+
+Bu tanım, Euler'in ``analitik ifade''sinden kesin bir kopuştur. Ama kopuşun ne kadar büyük olduğu ilk bakışta sanıldığı kadar açık değildir, çünkü analitik ifadeler, limitlere izin verildiğinde, şaşırtıcı derecede güçlüdür.
+
+\begin{ornek}[Dirichlet fonksiyonu bir formüldür]\label{b05:dirichlet-formul}
+\emph{Dirichlet fonksiyonu}
+\[
+D(x)=\begin{cases}1,&x\in\Q\\0,&x\notin\Q\end{cases}
+\]
+ilk bakışta ``kuralsız'' görünür. Oysa
+\[
+D(x)=\lim_{m\to\infty}\,\lim_{n\to\infty}\big(\cos(m!\,\pi x)\big)^{2n}
+\]
+eşitliği her $x$ için doğrudur. Kanıt: İç limiti $m$ sabitken alalım. $c=\cos(m!\pi x)$ olsun. $\abs c=1$ ise $c^{2n}=1$; $\abs c<1$ ise $c^{2n}=(c^2)^n\to0$ (Bölüm~3). $\abs c=1$ olması, $m!x$'in bir tam sayı olması demektir. Şimdi dış limit:
+\begin{itemize}
+\item $x=\frac pq$ rasyonelse ($q\ge1$), her $m\ge q$ için $m!$ sayısı $q$'ya bölünür, $m!x$ tam sayıdır ve iç limit $1$'dir. Dış limit $1$'dir.
+\item $x$ irrasyonelse $m!x$ hiçbir zaman tam sayı değildir; iç limit her $m$ için $0$'dır. Dış limit $0$'dır.
+\end{itemize}
+Demek ki Dirichlet'nin ``canavarı'', iki iç içe limit ve bir kosinüsle yazılabilir. Euler'in tanımı ile Dirichlet'nin tanımı arasındaki sınır, bir formülün olup olmamasında değil, formülde hangi işlemlere izin verildiğindedir. Fransız matematikçi René Baire 1899'daki tezinde, sürekli fonksiyonlardan art arda limitler alarak elde edilebilen fonksiyonları sınıflandırdı; Dirichlet fonksiyonu bu sınıflandırmada ikinci basamaktadır.
+\end{ornek}
+
+\begin{felsefe}[Kural mı, grafik mi?]
+``Fonksiyon nedir?'' sorusunun iki tarihsel yanıtı, felsefedeki \emph{içlem} \eng{intension} ve \emph{kaplam} \eng{extension} ayrımına karşılık gelir. Euler'in fonksiyonu bir içlemdir: bir hesaplama tarifi, bir kural. Dirichlet'nin (ve küme kuramının) fonksiyonu bir kaplamdır: sıralı ikililerin bir kümesi, bir grafik. İki farklı kural aynı grafiği verebilir ($x^2-1$ ile $(x-1)(x+1)$); bir grafik hiçbir ``kurala'' karşılık gelmeyebilir (Bölüm~2'deki sayılabilirlik akıl yürütmesi, $\R\to\R$ fonksiyonlarının neredeyse hiçbirinin sonlu bir tarifle verilemeyeceğini gösterir). Modern matematik kaplamı seçti, çünkü teoremler onunla daha sade ifade edilir. Ama bilgisayar bilimi, ``hesaplanabilir fonksiyon'' kavramıyla (M1, Bölüm~17) içlemi geri getirdi: Bir bilgisayar için fonksiyon, bir programdır.
+\end{felsefe}
+
+\section{Fonksiyonun limiti}\label{b05:limit}
+
+``$x$, $a$'ya yaklaşırken $f(x)$, $L$'ye yaklaşır'' cümlesini kesinleştirmek istiyoruz. Önce, $x$'in $a$'ya ``yaklaşabilmesi'' için $D$'de $a$'ya istendiği kadar yakın noktalar bulunmalıdır.
+
+\begin{tanim}[Yığılma noktası]
+$D\subseteq\R$ ve $a\in\R$ olsun. Her $\delta>0$ için $0<\abs{x-a}<\delta$ koşulunu sağlayan bir $x\in D$ varsa, $a$'ya $D$'nin bir \emph{yığılma noktası} \eng{accumulation point, limit point} denir.
+\end{tanim}
+
+$a$'nın $D$'de olması gerekmez: $0$, $(0,1)$'in bir yığılma noktasıdır. $D$'nin her noktası da yığılma noktası değildir: $D=\{0\}\cup[1,2]$ ise $0$ yığılma noktası değildir (``yalıtılmış nokta''). Bir aralığın her noktası ve uç noktaları onun yığılma noktalarıdır.
+
+\begin{tanim}[Fonksiyon limiti; Cauchy--Weierstrass]\label{b05:limit-tanim}
+$f:D\to\R$, $a$ ise $D$'nin bir yığılma noktası olsun. Her $\eps>0$ için öyle bir $\delta>0$ varsa ki
+\[
+x\in D\ \text{ve}\ 0<\abs{x-a}<\delta\quad\gerek\quad\abs{f(x)-L}<\eps
+\]
+oluyor, $x$, $a$'ya giderken $f(x)$'in limiti $L$'dir deriz ve $\lim_{x\to a}f(x)=L$ ya da ``$x\to a$ iken $f(x)\to L$'' yazarız.
+\end{tanim}
+
+Tanımın iki inceliği vardır. Birincisi, $0<\abs{x-a}$ koşulu: $f$'nin $a$'daki değeri (tanımlıysa bile) limite hiçbir şekilde katılmaz. Limit, $f$'nin $a$'nın \emph{çevresindeki} davranışıyla ilgilidir. İkincisi, oyun yine şüpheciyle oynanır: Şüpheci çıktı tarafında bir hata payı ($\eps$) seçer; biz girdi tarafında bir yakınlık ($\delta$) ile yanıt veririz. Diziler için $N$ ``ne kadar ileride'' sorusunu yanıtlıyordu; burada $\delta$ ``ne kadar yakında'' sorusunu yanıtlıyor.
+
+\begin{ornek}[$\lim_{x\to a}x^2=a^2$]
+Taslak: $\abs{x^2-a^2}=\abs{x-a}\abs{x+a}$. İkinci çarpanı denetim altına almak için önce $\abs{x-a}<1$ olduğunu varsayalım; o zaman $\abs{x+a}\le\abs{x-a}+2\abs a<1+2\abs a$. Öyleyse $\abs{x^2-a^2}<(1+2\abs a)\abs{x-a}$.
+
+Kanıt: $\eps>0$ verilsin. $\delta=\min\big(1,\frac\eps{1+2\abs a}\big)$ seçelim. $0<\abs{x-a}<\delta$ ise yukarıdaki tahminle $\abs{x^2-a^2}<(1+2\abs a)\delta\le\eps$.
+
+``Önce $\delta\le1$ varsay'' hilesi, polinomlar ve kesirli fonksiyonlar için standart yöntemdir: Bir çarpanı sınırlamak için $x$'i $a$'nın sabit bir komşuluğunda tutarız, sonra kalan çarpanı küçültürüz; $\delta$ iki koşulun en küçüğü olur.
+\end{ornek}
+
+\begin{ornek}[Delikli bir grafik]
+$f(x)=\frac{x^2-1}{x-1}$, $D=\R\setminus\{1\}$. $x\ne1$ için $f(x)=x+1$; öyleyse $\abs{f(x)-2}=\abs{x-1}$ ve $\delta=\eps$ yeter: $\lim_{x\to1}f(x)=2$. $f$, $1$'de tanımlı değildir; grafiği $y=x+1$ doğrusunun $(1,2)$ noktası delinmiş hâlidir. Türev kavramı (Bölüm~7) tam olarak bu tür ``$\frac00$ biçimindeki'' limitlerle tanımlanacak: Fark oranı $\frac{f(x)-f(a)}{x-a}$, $x=a$'da anlamsızdır, ama limiti anlamlı olabilir. Berkeley'in ``ölmüş niceliklerin hayaletleri'' itirazına kesin yanıt budur: Hiçbir zaman $x=a$ koymuyoruz; yalnızca $x\ne a$ değerlerinin davranışına bakıyoruz.
+\end{ornek}
+
+\begin{ornek}[Eşleniğe çarpmak]
+$\lim_{x\to0}\frac{\sqrt{1+x}-1}x$'i bulalım ($D=[-1,\infty)\setminus\{0\}$). Pay ve paydayı $\sqrt{1+x}+1$ ile çarparsak, $x\ne0$ için
+\[
+\frac{\sqrt{1+x}-1}x=\frac{(1+x)-1}{x(\sqrt{1+x}+1)}=\frac1{\sqrt{1+x}+1}.
+\]
+Sağ taraf $x=0$'da da anlamlıdır ve $\frac12$ değerini alır. $\Big|\frac1{\sqrt{1+x}+1}-\frac12\Big|=\frac{\abs{1-\sqrt{1+x}}}{2(\sqrt{1+x}+1)}\le\frac{\abs x}{2(\sqrt{1+x}+1)^2}\le\frac{\abs x}2$ (son iki adımda yine eşleniğe çarptık ve paydaların $\ge1$ olduğunu kullandık). Öyleyse $\delta=2\eps$ yeter ve limit $\frac12$'dir. Aynı hile sonsuzdaki limitlerde de işe yarar: $\sqrt{x^2+x}-x=\frac x{\sqrt{x^2+x}+x}=\frac1{\sqrt{1+1/x}+1}\to\frac12$ ($x\to+\infty$).
+\end{ornek}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=10cm,y=4.2cm]
+  \draw[->] (-0.02,0)--(1.05,0) node[right] {$x$};
+  \draw[->] (0,-0.02)--(0,1.1) node[above] {$y$};
+  \foreach \q in {2,...,24} {
+    \foreach \p in {1,...,\q} {
+      \pgfmathtruncatemacro{\g}{gcd(\p,\q)}
+      \pgfmathsetmacro{\rr}{max(0.6,2.4/sqrt(\q))}\ifnum\g=1 \ifnum\p<\q \fill[bordo] ({\p/\q},{1/\q}) circle (\rr pt); \fi\fi
+    }
+  }
+  \fill[bordo] (0,1) circle (2pt); \fill[bordo] (1,1) circle (2pt);
+  \draw[lacivert!60,dashed] (0,0.12)--(1,0.12) node[right,font=\small] {$y=\eps$};
+  \foreach \x/\l in {0.25/\tfrac14,0.5/\tfrac12,0.75/\tfrac34,1/1} \draw (\x,0.01)--(\x,-0.01) node[below,font=\scriptsize] {$\l$};
+\end{tikzpicture}
+\caption{Thomae fonksiyonu: $x=\frac pq$ (en sade biçimde) ise $T(x)=\frac1q$, $x$ irrasyonelse $T(x)=0$. Kesikli çizginin üstünde yalnızca sonlu sayıda nokta vardır; bu yüzden her noktada limit $0$'dır.}
+\label{b05:sekil-thomae}
+\end{figure}
+
+\begin{ornek}[Thomae fonksiyonu: Her yerde limiti sıfır olan bir fonksiyon]\label{b05:thomae}
+Carl Johannes Thomae'nin 1875'te yayımladığı integral kitabında incelediği fonksiyon şudur: $(0,1]$'de $x=\frac pq$ en sade biçimde yazılmış bir rasyonelse $T(x)=\frac1q$, $x$ irrasyonelse $T(x)=0$ (Şekil~\ref{b05:sekil-thomae}). Grafik, ``yağmur damlası'' ya da ``patlamış mısır'' fonksiyonu adlarıyla da bilinir.
+
+\emph{İddia: Her $a\in[0,1]$ için $\lim_{x\to a}T(x)=0$.} $\eps>0$ verilsin. $T(x)\ge\eps$ ise $x=\frac pq$ ve $q\le\frac1\eps$; böyle $x$'ler sonlu sayıdadır (her $q\le\frac1\eps$ için en çok $q$ tane $p$). Bu sonlu kümeden $a$'yı (eğer içindeyse) çıkaralım ve kalan noktaların $a$'ya uzaklıklarının en küçüğüne $\delta$ diyelim (küme boşsa $\delta=1$). $0<\abs{x-a}<\delta$ ise $x$ bu kümede değildir ve $0\le T(x)<\eps$.
+
+Fonksiyonun rasyonel noktalardaki değeri sıfır değildir, ama limit her yerde sıfırdır. Bu, ``limit, fonksiyonun o noktadaki değerini umursamaz'' ilkesinin çarpıcı bir örneğidir. Bölüm~6'da bu fonksiyonun irrasyonel noktalarda sürekli, rasyonel noktalarda süreksiz olduğunu, Bölüm~10'da da Riemann integrallenebilir olduğunu göreceğiz.
+\end{ornek}
+
+\section{Dizisel karakterizasyon}\label{b05:dizisel}
+
+Fonksiyon limitini, Bölüm~3'te ayrıntılı incelediğimiz dizi limitlerine bağlayan bir köprü vardır. Bu köprü, Eduard Heine'nin 1872'deki analiz temelleri makalesinde sistematik olarak kullanıldı; bu yüzden bazen ``Heine tanımı'' diye anılır.
+
+\begin{teorem}[Dizisel karakterizasyon]\label{b05:heine}
+$f:D\to\R$ ve $a$, $D$'nin bir yığılma noktası olsun. Aşağıdakiler denktir:
+\begin{enumerate}[label=(\roman*)]
+\item $\lim_{x\to a}f(x)=L$;
+\item $x_n\in D$, $x_n\ne a$ ve $x_n\to a$ olan \emph{her} $(x_n)$ dizisi için $f(x_n)\to L$.
+\end{enumerate}
+\end{teorem}
+
+\begin{kanit}
+(i)$\gerek$(ii). $(x_n)$ böyle bir dizi ve $\eps>0$ olsun. (i)'den bir $\delta>0$ vardır ki $0<\abs{x-a}<\delta$, $x\in D$ ise $\abs{f(x)-L}<\eps$. $x_n\to a$ olduğundan bir $N$ vardır ki $n\ge N$ için $\abs{x_n-a}<\delta$; ayrıca $x_n\ne a$. Öyleyse $n\ge N$ için $\abs{f(x_n)-L}<\eps$.
+
+(ii)$\gerek$(i). Karşıt tersini kanıtlayalım: (i) yanlışsa (ii) de yanlıştır. (i)'nin olumsuzlaması: Bir $\eps_0>0$ vardır ki her $\delta>0$ için $0<\abs{x-a}<\delta$ ama $\abs{f(x)-L}\ge\eps_0$ olan bir $x\in D$ vardır. $\delta=\frac1n$ alarak her $n$ için böyle bir $x_n$ seçelim. O zaman $x_n\ne a$, $\abs{x_n-a}<\frac1n$ (yani $x_n\to a$), ama her $n$ için $\abs{f(x_n)-L}\ge\eps_0$; $f(x_n)\not\to L$. (ii) yanlıştır.
+\end{kanit}
+
+Kanıtın ikinci yarısında her $n$ için bir $x_n$ \emph{seçtik}: sonsuz çok seçim. Bu, M1'in Bölüm~16'sında gördüğümüz seçim aksiyomunun zayıf bir biçimini, \emph{sayılabilir seçim aksiyomunu} kullanır. Seçim aksiyomu olmadan (ZF'de) dizisel tanımın ve $\eps$--$\delta$ tanımının denk olmadığı modeller vardır. Analizin bu en masum görünen adımı, kümeler kuramının en tartışmalı aksiyomuna dokunur; ama sayılabilir seçim, matematikçilerin neredeyse hepsinin rahatça kabul ettiği bir ilkedir.
+
+\begin{kuramnotu}[İki tanım, bir kavram]
+Bir kavramın birbirine denk iki tanımı olduğunda, her biri farklı işler için daha kullanışlıdır. $\eps$--$\delta$ tanımı \emph{nicel} bilgi verir: ``$x$, $a$'ya $10^{-6}$'dan yakınsa $f(x)$, $L$'ye $10^{-3}$'ten yakındır.'' Dizisel tanım ise Bölüm~3'ün bütün teoremlerini bedavaya kullanmamızı sağlar. Ayrıca limitin \emph{var olmadığını} göstermek için dizisel tanım neredeyse her zaman daha kolaydır: İki farklı limite giden iki dizi bulmak yeter. Kuram kurmada denk tanımları kanıtlamak, kuramın iç bağlantılarını ortaya çıkarır; topolojide (M9) bu iki tanımın denkliği yalnızca ``birinci sayılabilir'' uzaylarda korunur ve genel uzaylarda dizilerin yerini ``ağlar'' ya da ``filtreler'' alır.
+\end{kuramnotu}
+
+\begin{ornek}[$\sin\frac1x$'in $0$'da limiti yoktur]
+$f(x)=\sin\frac1x$, $D=\R\setminus\{0\}$ (Şekil~\ref{b05:sekil-sin}). $x_n=\frac1{2\pi n}\to0$ için $f(x_n)=\sin(2\pi n)=0\to0$; $y_n=\frac1{2\pi n+\pi/2}\to0$ için $f(y_n)=1\to1$. İki farklı limit; dizisel karakterizasyona göre $\lim_{x\to0}f(x)$ yoktur. Fonksiyon sıfıra yaklaştıkça $-1$ ile $1$ arasında giderek hızlanan bir salınım yapar; her $(0,\delta)$ aralığında $[-1,1]$'deki her değeri sonsuz kez alır.
+
+Buna karşılık $g(x)=x\sin\frac1x$ için $\abs{g(x)}\le\abs x$ olduğundan (sıkıştırma ilkesi aşağıda) $\lim_{x\to0}g(x)=0$. Salınım devam eder ama genliği sönümlenir.
+\end{ornek}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12.5cm,height=4.6cm,axis lines=middle,xmin=-0.42,xmax=0.42,ymin=-1.25,ymax=1.25,
+  xtick={-0.3,-0.2,-0.1,0.1,0.2,0.3},ytick={-1,1},tick label style={font=\scriptsize},
+  xticklabel style={/pgf/number format/use comma},xlabel={$x$},ylabel={}]
+  \addplot[bordo,thin,samples=1500,domain=0.004:0.42] {sin(deg(1/x))};
+  \addplot[bordo,thin,samples=1500,domain=-0.42:-0.004] {sin(deg(1/x))};
+  \addplot[lacivert,thick,samples=1200,domain=0.002:0.42] {x*sin(deg(1/x))};
+  \addplot[lacivert,thick,samples=1200,domain=-0.42:-0.002] {x*sin(deg(1/x))};
+  \addplot[gray,dashed,domain=-0.42:0.42] {x};
+  \addplot[gray,dashed,domain=-0.42:0.42] {-x};
+\end{axis}
+\end{tikzpicture}
+\caption{$\sin\frac1x$ (ince çizgi) sıfırın yakınında $-1$ ile $1$ arasında sonsuz kez salınır; limiti yoktur. $x\sin\frac1x$ (kalın çizgi) $\pm x$ doğruları arasına sıkışır ve limiti $0$'dır.}
+\label{b05:sekil-sin}
+\end{figure}
+
+\section{Limit kuralları}\label{b05:kurallar}
+
+Dizisel karakterizasyon sayesinde, Bölüm~3'teki kurallar hemen fonksiyonlara aktarılır.
+
+\begin{teorem}[Limit kuralları]\label{b05:kural}
+$a$, $D$'nin bir yığılma noktası, $\lim_{x\to a}f(x)=L$ ve $\lim_{x\to a}g(x)=M$ olsun. O zaman
+\begin{enumerate}[label=(\alph*)]
+\item $\lim(f+g)=L+M$, $\lim(cf)=cL$, $\lim(fg)=LM$;
+\item $M\ne0$ ise $\lim\frac fg=\frac LM$ (bölüm, $a$'nın yakınında $g\ne0$ olan noktalarda tanımlıdır);
+\item (sıkıştırma) $a$'nın bir komşuluğunda $f(x)\le h(x)\le g(x)$ ve $L=M$ ise $\lim h=L$;
+\item (sıralama) $a$'nın bir komşuluğunda $f(x)\le g(x)$ ise $L\le M$.
+\end{enumerate}
+\end{teorem}
+
+\begin{kanit}
+Hepsi aynı kalıpla kanıtlanır; (a)'daki çarpımı yazalım. $x_n\to a$, $x_n\ne a$ olsun. Teorem~\ref{b05:heine}'ye göre $f(x_n)\to L$ ve $g(x_n)\to M$; Bölüm~3'teki çarpım kuralı $f(x_n)g(x_n)\to LM$ verir. Bu her böyle dizi için doğru olduğundan, Teorem~\ref{b05:heine} yine $\lim fg=LM$ verir. (b)'de ek olarak, $M\ne0$ ise $a$'nın bir komşuluğunda $\abs{g(x)}>\frac{\abs M}2$ olduğu ($\eps=\frac{\abs M}2$ ile tanımdan) ve bu komşulukta bölümün tanımlı olduğu gözlenir.
+\end{kanit}
+
+Bu kurallar ve $\lim_{x\to a}x=a$, $\lim_{x\to a}c=c$ temel limitleri birlikte şunu verir: Her $p$ polinomu için $\lim_{x\to a}p(x)=p(a)$; $q(a)\ne0$ ise $\lim_{x\to a}\frac{p(x)}{q(x)}=\frac{p(a)}{q(a)}$. Bileşkeler için durum daha incedir.
+
+\begin{onerme}[Bileşke]\label{b05:bileske}
+$\lim_{x\to a}g(x)=b$ ve $\lim_{y\to b}f(y)=L$ olsun. $a$'nın bir delikli komşuluğunda $g(x)\ne b$ ise $\lim_{x\to a}f(g(x))=L$.
+\end{onerme}
+
+\begin{kanit}
+$\eps>0$ için $0<\abs{y-b}<\eta$ iken $\abs{f(y)-L}<\eps$ olacak bir $\eta$ vardır. Bu $\eta$ için $0<\abs{x-a}<\delta_1$ iken $\abs{g(x)-b}<\eta$ olacak bir $\delta_1$ vardır. $0<\abs{x-a}<\delta_2$ iken $g(x)\ne b$ olsun. $\delta=\min(\delta_1,\delta_2)$ için $0<\abs{x-a}<\delta$ ise $0<\abs{g(x)-b}<\eta$ ve $\abs{f(g(x))-L}<\eps$.
+\end{kanit}
+
+``$g(x)\ne b$'' koşulu gereksiz bir titizlik değildir. $g(x)=0$ (her $x$ için) ve $f(y)=1$ ($y\ne0$), $f(0)=0$ olsun. $\lim_{x\to0}g(x)=0$ ve $\lim_{y\to0}f(y)=1$, ama $f(g(x))=f(0)=0$ ve limiti $0$'dır, $1$ değil. Koşul, Bölüm~6'da $f$'nin $b$'de sürekli olması koşuluyla değiştirilecek; sürekli fonksiyonlarda bileşke her zaman sorunsuzdur.
+
+\section{Tek yanlı limitler, sonsuz ve sonsuzda limitler}\label{b05:tekyanli}
+
+\begin{tanim}
+$\lim_{x\to a^+}f(x)=L$ (\emph{sağdan limit}), tanımda $0<\abs{x-a}<\delta$ yerine $a<x<a+\delta$ koşulu kullanılarak tanımlanır; \emph{soldan limit} $\lim_{x\to a^-}f(x)$ benzer biçimde $a-\delta<x<a$ ile. $f(a^+)$ ve $f(a^-)$ kısaltmaları da kullanılır.
+\end{tanim}
+
+$a$'nın iki yanında da $D$'nin noktaları varsa, $\lim_{x\to a}f(x)=L$ ancak ve ancak iki tek yanlı limit de var ve $L$'ye eşitse doğrudur (Alıştırma). İşaret fonksiyonu $\sgn x$ için ($x>0$ ise $1$, $x<0$ ise $-1$, $\sgn0=0$) $\sgn(0^+)=1$, $\sgn(0^-)=-1$; iki yanlı limit yoktur.
+
+\begin{teorem}[Monoton fonksiyonların tek yanlı limitleri]\label{b05:monoton}
+$f:(a,b)\to\R$ artan olsun. Her $c\in(a,b)$ için $f(c^-)$ ve $f(c^+)$ vardır ve
+\[
+f(c^-)=\sup_{a<x<c}f(x)\le f(c)\le\inf_{c<x<b}f(x)=f(c^+).
+\]
+\end{teorem}
+
+\begin{kanit}
+$A=\set{f(x)}{a<x<c}$ boş değildir ve $f(c)$ ile üstten sınırlıdır ($f$ artan); $s=\sup A$ vardır ve $s\le f(c)$. $\eps>0$ verilsin; Lemma~2.4'e göre bir $x_0<c$ için $f(x_0)>s-\eps$. $\delta=c-x_0$ alalım. $c-\delta<x<c$ ise $x>x_0$ ve $s-\eps<f(x_0)\le f(x)\le s$; yani $\abs{f(x)-s}<\eps$. Sağdan limit infimum için aynı akıl yürütmeyle elde edilir.
+\end{kanit}
+
+Bu teoremin şaşırtıcı bir sonucunu Bölüm~6'da göreceğiz: Monoton bir fonksiyonun süreksizlik noktaları en çok sayılabilir çoktur. Teorem, monoton yakınsaklık teoreminin (Bölüm~3) fonksiyonlar için bir karşılığıdır ve aynı şekilde doğrudan tamlık aksiyomundan gelir.
+
+\begin{tanim}[Sonsuzda limit ve sonsuz limit]
+$\lim_{x\to+\infty}f(x)=L$: Her $\eps>0$ için bir $M$ vardır ki $x>M$, $x\in D$ iken $\abs{f(x)-L}<\eps$. $\lim_{x\to a}f(x)=+\infty$: Her $K$ için bir $\delta>0$ vardır ki $0<\abs{x-a}<\delta$ iken $f(x)>K$. Öteki birleşimler ($x\to-\infty$, limit $-\infty$, tek yanlı) benzer biçimde tanımlanır.
+\end{tanim}
+
+Örneğin $\lim_{x\to+\infty}\frac1x=0$, $\lim_{x\to0^+}\frac1x=+\infty$, $\lim_{x\to0^-}\frac1x=-\infty$. Dizi limiti, sonsuzdaki limitin tanım kümesi $\N$ olan özel durumudur.
+
+\section{Temel bir trigonometrik limit}\label{b05:sinx}
+
+Türev kuramının ilk adımlarından biri (Bölüm~7) şu limite dayanır:
+\begin{equation}\label{b05:sinx-x}
+\lim_{x\to0}\frac{\sin x}x=1.
+\end{equation}
+Bunun okulda verilen kanıtı, birim çemberdeki alanların karşılaştırılmasına dayanır. Onu verelim, ama sınırlarını da açıkça söyleyelim.
+
+\begin{onerme}\label{b05:sin-esitsizlik}
+$0<x<\frac\pi2$ için $\sin x<x<\tan x$. Dolayısıyla $\cos x<\frac{\sin x}x<1$ ve \eqref{b05:sinx-x} doğrudur.
+\end{onerme}
+
+\begin{kanit}[Geometrik kanıt]
+Birim çemberde merkez $O$, $A=(1,0)$ ve $P=(\cos x,\sin x)$ olsun; $OP$ doğrusu $A$'daki teğeti $T=(1,\tan x)$'te kessin. $OAP$ üçgeninin alanı $\frac12\sin x$, $OAP$ daire diliminin alanı $\frac x2$, $OAT$ üçgeninin alanı $\frac12\tan x$'tir. Üçgen dilimin, dilim büyük üçgenin içinde olduğundan $\sin x<x<\tan x$. $\sin x>0$'a bölerek $1<\frac x{\sin x}<\frac1{\cos x}$; tersini alarak $\cos x<\frac{\sin x}x<1$. $x\to0^+$ iken $\cos x\to1$ (aşağıya bakın); sıkıştırma ilkesi sağdan limiti verir. $\frac{\sin x}x$ çift fonksiyon olduğundan soldan limit de $1$'dir. $\cos x\to1$ için: $0\le1-\cos x=\frac{\sin^2x}{1+\cos x}\le\sin^2x<x^2$.
+\end{kanit}
+
+Bu kanıtta açık bir boşluk vardır: ``Daire diliminin alanı $\frac x2$'dir'' cümlesi, açının radyanla ölçülmesinin ve alanın ne olduğunun önceden bilinmesini gerektirir. Alan kavramının kesin tanımı ise Bölüm~10'daki integraldir; sinüs ve kosinüsün kendilerinin kesin tanımı ise Bölüm~14'teki kuvvet serileridir. Döngüsellik tehlikesi gerçektir: Bazı ders kitapları $\sin x$'in türevini \eqref{b05:sinx-x} ile, \eqref{b05:sinx-x}'i de alanlarla, alanları da integrallerle ve integralleri de $\sin$'in türeviyle kanıtlar. Bu kitapta döngüyü şöyle kıracağız: Bölüm~14'te $\sin$ ve $\cos$'u kuvvet serileriyle tanımlayıp \eqref{b05:sinx-x}'i doğrudan serilerden kanıtlayacağız; o zamana dek bu bölümdeki geometrik kanıtı bir \emph{sezgisel gerekçe} olarak kullanacağız ve hiçbir teoremin kanıtını ona dayandırmayacağız.
+
+\begin{sasirtan}[Radyan neden doğal ölçüdür?]
+\eqref{b05:sinx-x} yalnızca açılar radyanla ölçülürse doğrudur. Açıyı derece cinsinden ölçen bir $\sin^\circ$ fonksiyonu için $\sin^\circ x=\sin\frac{\pi x}{180}$ ve $\lim_{x\to0}\frac{\sin^\circ x}x=\frac\pi{180}\approx0{,}01745$ olur. Radyan, ``tam bir tur $2\pi$'dir'' diye keyfî seçilmiş bir birim değildir; $\sin x\approx x$ yaklaşımının, yani sinüsün sıfırdaki türevinin $1$ olmasının sağlandığı \emph{tek} birimdir. Benzer biçimde $e$ sayısı, $a^x$ fonksiyonlarından türevi sıfırda $1$ olan tektir (Bölüm~14). Analiz, ölçü birimlerini kendisi seçer: radyan ve doğal logaritma.
+\end{sasirtan}
+
+\section{Cauchy'nin sonsuz küçükleri}\label{b05:sonsuzkucuk}
+
+Bugün limit tanımını Weierstrass'ın niceleyicileriyle yazıyoruz; ama Cauchy'nin 1821'deki dili farklıydı ve bu farkın kendisi öğreticidir. Cauchy'nin temel kavramı \emph{değişken nicelik}ti: art arda farklı değerler alan bir nicelik. Bir değişkenin art arda aldığı değerler sayısal olarak sınırsızca azalıp sıfırdan istendiği kadar az farklı hâle geliyorsa, Cauchy ona \emph{sonsuz küçük} \eng{infiniment petit} diyordu. Yani Cauchy'nin sonsuz küçüğü, Leibniz'inki gibi ``sıfır olmayan ama her pozitif sayıdan küçük'' sabit bir nesne değil, \emph{sıfıra giden bir dizi} ya da \emph{sıfıra giden bir fonksiyon}du. Sürekliliği de bu dille tanımladı: $f$ sürekliyse, değişkenin sonsuz küçük bir artışı, fonksiyonun da sonsuz küçük bir artışını doğurur. Bugünün diliyle: $h\to0$ iken $f(x+h)-f(x)\to0$.
+
+Bu dil, Leibniz'in ve Euler'in sezgisel hesaplarını kesin bir zemine taşımanın akıllıca bir yoluydu: ``Sonsuz küçük'' sözcüğü korunuyor, ama anlamı bir limit önermesine çevriliyordu. Ancak bir bedeli vardı. ``Değişken'' kavramı bir hareket imgesi taşıyordu ve iki farklı sonsuz küçüğün ``aynı hızla'' sıfıra gidip gitmediği gibi sorular belirsiz kalıyordu. Bu belirsizlik, Bölüm~13'te göreceğimiz gibi, Cauchy'nin kendi teoremlerinden birinde bir hataya yol açtı. Weierstrass'ın niceleyicileri değişkeni ortadan kaldırarak belirsizliği giderdi: Artık hiçbir şey ``gitmiyordu''; yalnızca her $\eps$ için var olan $\delta$'lar vardı.
+
+Tarihçiler Cauchy'nin ne kadar ``modern'' olduğunu hâlâ tartışır. Judith Grabiner, Cauchy'nin kanıtlarında $\eps$--$\delta$ eşitsizliklerinin fiilen kullanıldığını ve onun asıl katkısının 18.\ yüzyılın yaklaşım hesaplarındaki eşitsizlik tekniklerini temellere taşımak olduğunu gösterdi. Imre Lakatos ve daha sonra standart dışı analizcilerin bir kısmı ise Cauchy'nin sonsuz küçüklerini Robinson'un 1960'lardaki sonsuz küçüklerinin bir öncüsü olarak okudu (Bölüm~15). İki okuma da Cauchy'nin metninde dayanak bulur; bu, büyük matematik metinlerinin geçiş dönemlerinde birden çok geleceğe açık olabildiğini gösterir.
+
+\begin{ornek}[Sonsuz küçüklerin karşılaştırılması]
+Cauchy, iki sonsuz küçüğün oranına bakarak onların ``mertebesini'' karşılaştırdı. $x\to0$ iken $\alpha(x)=1-\cos x$ ve $\beta(x)=x^2$ ikisi de sonsuz küçüktür. Oranları
+\[
+\frac{1-\cos x}{x^2}=\frac{\sin^2x}{x^2(1+\cos x)}=\Big(\frac{\sin x}x\Big)^2\cdot\frac1{1+\cos x}\to1\cdot\frac12=\frac12.
+\]
+Oran sıfırdan farklı sonlu bir sayıya gittiğinden, Cauchy'nin diliyle $1-\cos x$, $x$'e göre ``ikinci mertebeden'' bir sonsuz küçüktür. Bugün aynı bilgiyi bir sonraki kısımdaki sembollerle $1-\cos x=\frac{x^2}2+o(x^2)$ diye yazarız.
+\end{ornek}
+
+\section{Asimptotik gösterim: Landau sembolleri}\label{b05:landau}
+
+Analizin pratiğinde çoğu zaman bir limitin tam değerinden çok, bir fonksiyonun bir noktanın yakınında ``ne kadar hızlı'' küçüldüğü ya da büyüdüğü önemlidir. Bunu kısaca ifade etmenin standart dili, Alman sayılar kuramcısı Paul Bachmann'ın 1894'te kullanmaya başladığı ve Edmund Landau'nun 1909'da asal sayıların dağılımı üzerine yazdığı büyük el kitabında yaygınlaştırdığı sembollerdir.
+
+\begin{tanim}[$O$ ve $o$]
+$a$, $D$'nin bir yığılma noktası (ya da $\pm\infty$) ve $g$, $a$'nın bir delikli komşuluğunda sıfırdan farklı olsun.
+\begin{itemize}
+\item $a$'nın bir delikli komşuluğunda $\abs{f(x)}\le C\abs{g(x)}$ olacak bir $C$ varsa ``$x\to a$ iken $f(x)=O(g(x))$'' yazarız (\emph{büyük O}: $f$, $g$'den hızlı büyümez).
+\item $\lim_{x\to a}\frac{f(x)}{g(x)}=0$ ise ``$x\to a$ iken $f(x)=o(g(x))$'' yazarız (\emph{küçük o}: $f$, $g$'ye göre ihmal edilebilir).
+\end{itemize}
+\end{tanim}
+
+Örneğin $x\to0$ iken $x^2=o(x)$, $3x+x^2=O(x)$, $\sin x=O(x)$; $x\to+\infty$ iken $x=o(x^2)$ ve $100x^3+x=O(x^3)$. ``$f(x)=o(1)$'' yazımı yalnızca ``$f(x)\to0$'' demektir. Bölüm~3'teki hiyerarşi bu dilde $n^k=o(c^n)$ ($c>1$) ve $c^n=o(n!)$ olarak yazılır.
+
+Bu yazımdaki eşittir işareti bir eşitlik değildir; ``$\in$'' anlamındadır ve yalnızca soldan sağa okunur: $x^2=O(x)$ doğrudur ama ``$O(x)=x^2$'' anlamsızdır. Bu kötüye kullanım, sağladığı büyük kolaylık yüzünden yerleşmiştir. Bir ifadenin içinde $O(g)$ yazmak, ``$O(g)$ sınıfından bir fonksiyon'' demektir. Aşağıdaki kurallar tanımlardan birkaç satırda kanıtlanır; birini kanıtlayalım.
+
+\begin{onerme}[Landau sembollerinin cebiri]\label{b05:landau-cebir}
+$x\to a$ iken:
+\begin{enumerate}[label=(\alph*)]
+\item $o(g)+o(g)=o(g)$ ve $O(g)+O(g)=O(g)$;
+\item $O(f)\cdot o(g)=o(fg)$ ve $O(f)\cdot O(g)=O(fg)$;
+\item $o(g)\subseteq O(g)$, yani $o(g)$ olan her fonksiyon $O(g)$'dir;
+\item $f=O(g)$ ve $g=o(h)$ ise $f=o(h)$.
+\end{enumerate}
+\end{onerme}
+
+\begin{kanit}
+(b)'nin ilk kısmı: $\abs{u(x)}\le C\abs{f(x)}$ (bir delikli komşulukta) ve $\frac{v(x)}{g(x)}\to0$ olsun. O komşulukta $\Big|\frac{u(x)v(x)}{f(x)g(x)}\Big|\le C\Big|\frac{v(x)}{g(x)}\Big|\to0$; sıkıştırma ilkesi $uv=o(fg)$ verir (burada $f$ de komşulukta sıfırdan farklı varsayıldı). (c): Limiti $0$ olan bir oran, bir delikli komşulukta $1$ ile sınırlıdır. (d): $\Big|\frac fh\Big|=\Big|\frac fg\Big|\cdot\Big|\frac gh\Big|\le C\Big|\frac gh\Big|\to0$. (a) üçgen eşitsizliğinden çıkar.
+\end{kanit}
+
+\begin{ornek}[Yerel yaklaşımlar]
+$x\to0$ iken:
+\begin{enumerate}[label=(\alph*)]
+\item $\frac1{1-x}=1+x+O(x^2)$. Gerçekten $\frac1{1-x}-1-x=\frac{x^2}{1-x}$ ve $\abs x<\frac12$ için $\le2x^2$.
+\item $\sqrt{1+x}=1+\frac x2+O(x^2)$. $u=\sqrt{1+x}$ dersek $x=u^2-1$ ve $u-1-\frac x2=u-1-\frac{u^2-1}2=-\frac{(u-1)^2}2$. $\abs{u-1}=\frac{\abs x}{u+1}\le\abs x$ olduğundan fark en çok $\frac{x^2}2$'dir.
+\item Geometrik gerekçeyle (Önerme~\ref{b05:sin-esitsizlik}) $0\le x-\sin x\le\tan x-\sin x=\sin x\,\frac{1-\cos x}{\cos x}$ ve $1-\cos x\le x^2$; öyleyse $\sin x=x+O(x^3)$. (Bölüm~9'daki Taylor teoremi daha keskin bir bilgi verecek: $\sin x=x-\frac{x^3}6+O(x^5)$.)
+\end{enumerate}
+Bu tür ``ilk mertebe yaklaşımlar'' fizikte her gün kullanılır: Küçük açılı sarkaçta $\sin\theta\approx\theta$ (F1), göreli enerjide $\sqrt{1+x}\approx1+\frac x2$ ile $mc^2\sqrt{1+(p/mc)^2}\approx mc^2+\frac{p^2}{2m}$ (F4, F11). Landau sembolleri bu ``$\approx$'' işaretlerinin arkasındaki hatayı kesin olarak ölçer: Yaklaşımın ne kadar iyi olduğu, $O(\cdot)$'nın içindeki terimin ne kadar hızlı küçüldüğüyle söylenir.
+\end{ornek}
+
+\begin{etki}[Bilgisayar biliminin dili]
+Bachmann ve Landau sembolleri sayılar kuramı için yaratıldı: Asal sayı teoremi, $x$'ten küçük asalların sayısı $\pi(x)$ için $\pi(x)=\frac x{\ln x}+O\big(\frac x{(\ln x)^2}\big)$ biçiminde ifade edilebilir. 1976'da Donald Knuth, algoritmaların çalışma süresini anlatmak için bu sembolleri sistematik olarak bilgisayar bilimine taşıdı ve onlara $\Omega$ (alttan sınır) ve $\Theta$ (iki yönlü sınır) sembollerini ekledi. Bugün ``sıralama $O(n\log n)$ sürede yapılır'' cümlesi, bir programcının günlük dilidir. Bu cümlenin anlamı, bu bölümdeki tanımın sonsuzdaki biçimidir: $n\to\infty$ iken adım sayısı, bir sabit çarpı $n\log n$'yi aşmaz.
+\end{etki}
+
+\section{Fonksiyonlar için Cauchy ölçütü}\label{b05:cauchy}
+
+Son olarak, limiti bilmeden varlığını kanıtlamanın fonksiyonlar için olan biçimi:
+
+\begin{teorem}[Cauchy ölçütü]\label{b05:cauchy-teorem}
+$a$, $D$'nin bir yığılma noktası olsun. $\lim_{x\to a}f(x)$'in var olması için gerek ve yeter koşul şudur: Her $\eps>0$ için bir $\delta>0$ vardır ki $x,y\in D$, $0<\abs{x-a}<\delta$ ve $0<\abs{y-a}<\delta$ iken $\abs{f(x)-f(y)}<\eps$.
+\end{teorem}
+
+\begin{kanit}
+Gereklilik üçgen eşitsizliğinden çıkar ($\abs{f(x)-f(y)}\le\abs{f(x)-L}+\abs{L-f(y)}$). Yeterlilik: Koşul sağlansın. $x_n\to a$, $x_n\ne a$ olan herhangi bir dizi için $(f(x_n))$ bir Cauchy dizisidir (yeterince büyük $m,n$ için $x_m,x_n$ ikisi de $\delta$ komşuluğundadır); Bölüm~3'e göre bir $L_{(x_n)}$ limiti vardır. Bu limit diziden bağımsızdır: İki dizi $(x_n)$, $(y_n)$ verilirse, onları $x_1,y_1,x_2,y_2,\dots$ biçiminde karıştırarak üçüncü bir dizi elde ederiz; onun $f$-değerleri de yakınsar ve iki altdizisinin limitleri bu limite eşit olmalıdır. Ortak limite $L$ diyelim. Teorem~\ref{b05:heine}'ye göre $\lim_{x\to a}f(x)=L$.
+\end{kanit}
+
+\begin{etki}[Fourier'nin mirası: küme kuramının doğuşu]
+Fourier'nin ``her fonksiyon bir trigonometrik seridir'' iddiası, analizin ötesinde beklenmedik bir sonuç doğurdu. 1870'te Halle'de genç Georg Cantor, Heine'nin önerisiyle şu soruyu inceledi: Bir fonksiyonun trigonometrik seri temsili tek midir? Cantor önce temsilin her yerde yakınsadığı durumda tekliği kanıtladı, sonra şu soruyu sordu: Seri bazı ``istisnai'' noktalarda yakınsamasa da teklik korunur mu? 1872'de, istisnai noktalar kümesi belli bir türden sonsuz bir küme olsa bile tekliğin korunduğunu gösterdi. Bu ``belli tür'', kümenin yığılma noktalarının kümesini, onun yığılma noktalarının kümesini, \dots\ almanın sonlu adımda boşaldığı kümelerdi. Bu yığılma noktası işlemini sonsuz kez yinelemek isteyince Cantor sıra sayılarını icat etti (M1, Bölüm~13). Bu bölümde tanımladığımız masum ``yığılma noktası'' kavramı, sonsuzluklar kuramının ilk tohumudur.
+\end{etki}
+
+\begin{ozet}
+\begin{itemize}
+\item Fonksiyon kavramı, Euler'in ``analitik ifade''sinden (1748), titreşen tel tartışması ve Fourier'nin ısı kuramı üzerinden Dirichlet'nin ``keyfî karşılık getirme'' tanımına (1837) evrildi. Dirichlet fonksiyonu bile iç içe limitlerle bir ``formül'' olarak yazılabilir.
+\item $\lim_{x\to a}f(x)=L$: Her $\eps>0$ için bir $\delta>0$ vardır ki $x\in D$, $0<\abs{x-a}<\delta$ iken $\abs{f(x)-L}<\eps$. $f(a)$'nın değeri limite katılmaz.
+\item Dizisel karakterizasyon: Limit $L$'dir ancak ve ancak $a$'ya giden ($a$'dan farklı) her dizi boyunca $f$, $L$'ye gidiyorsa. Kanıt sayılabilir seçim kullanır. Limitin yokluğu, farklı limitlere giden iki diziyle gösterilir ($\sin\frac1x$).
+\item Limit kuralları (toplam, çarpım, bölüm, sıkıştırma, sıralama) dizilerden aktarılır; bileşke ek bir koşul ister.
+\item Monoton fonksiyonların her noktada tek yanlı limitleri vardır (tamlıktan).
+\item $\lim_{x\to0}\frac{\sin x}x=1$ için geometrik gerekçe alanlara dayanır; kesin kanıt Bölüm~14'te seri tanımıyla verilecek.
+\item Thomae fonksiyonunun her noktada limiti $0$'dır.
+\end{itemize}
+\end{ozet}
+
+\alistirmalar
+\begin{alist}
+\item $\eps$--$\delta$ tanımıyla kanıtlayın: (a) $\lim_{x\to2}(3x-1)=5$; (b) $\lim_{x\to3}x^2=9$; (c) $\lim_{x\to4}\sqrt x=2$; (d) $\lim_{x\to1}\frac1x=1$.
+\item $\lim_{x\to a}x^3=a^3$ olduğunu, $\delta$'yı $a$ ve $\eps$ cinsinden açıkça vererek kanıtlayın.
+\item $\lim_{x\to a}f(x)=L$ ve $L>0$ ise $a$'nın bir delikli komşuluğunda $f(x)>\frac L2$ olduğunu kanıtlayın.
+\item $a$'nın iki yanında $D$'nin noktaları varsa $\lim_{x\to a}f(x)=L$'nin, $f(a^-)=f(a^+)=L$'ye denk olduğunu kanıtlayın.
+\item Aşağıdaki limitleri, varsa, bulun ve kanıtlayın: (a) $\lim_{x\to0}x\floor{\frac1x}$; (b) $\lim_{x\to0}\floor x$; (c) $\lim_{x\to0^+}\frac{\abs x}x$; (d) $\lim_{x\to+\infty}\frac{2x^2+1}{x^2-x}$.
+\item Dirichlet fonksiyonu $D$'nin hiçbir noktada limiti olmadığını kanıtlayın. $xD(x)$ fonksiyonunun hangi noktalarda limiti vardır?
+\item Thomae fonksiyonunda $T(x)\ge\frac15$ olan $x\in(0,1)$ noktalarını listeleyin. $a=\frac{\sqrt2}2$ ve $\eps=\frac15$ için Örnek~\ref{b05:thomae}'teki kanıtın verdiği $\delta$'yı bulun.
+\item $f$, $(a-r,a+r)$'de tanımlı ve sınırlı, $\lim_{x\to a}g(x)=0$ ise $\lim_{x\to a}f(x)g(x)=0$ olduğunu kanıtlayın. Bunu $x\sin\frac1x$'e uygulayın.
+\item $\lim_{x\to0}\frac{\sin3x}{x}$, $\lim_{x\to0}\frac{1-\cos x}{x^2}$ ve $\lim_{x\to0}\frac{\tan x}x$ limitlerini \eqref{b05:sinx-x}'ten türetin.
+\item $\lim_{x\to a}f(x)=L$ ve $\lim_{x\to a}g(x)=M$, $L<M$ ise $a$'nın bir delikli komşuluğunda $f(x)<g(x)$ olduğunu kanıtlayın.
+\item $f(x)=\frac1x\sin\frac1x$ için $x\to0$ iken $f$'nin ne sınırlı olduğunu ne de $\pm\infty$'a gittiğini gösterin.
+\item Teorem~\ref{b05:monoton}'un azalan fonksiyonlar için ifadesini yazın ve kanıtlayın. Monoton bir $f:\R\to\R$ için $\lim_{x\to+\infty}f(x)$'in her zaman $\overline\R$'de var olduğunu gösterin.
+\item $x\to0$ iken $\tan x-\sin x$'in $x$'e göre kaçıncı mertebeden sonsuz küçük olduğunu bulun; yani $\frac{\tan x-\sin x}{x^k}$ oranının sıfırdan farklı sonlu bir limiti olacak $k$'yi ve limiti bulun.
+\item $x\to+\infty$ iken $\sqrt{x+\sqrt x}-\sqrt x\to\frac12$ olduğunu ve $x\to0$ iken $\sqrt[3]{1+x}=1+\frac x3+O(x^2)$ olduğunu kanıtlayın.
+\item\label{b05:al-periyodik} $f:\R\to\R$ periyodik (bir $p>0$ için $f(x+p)=f(x)$) ve $\lim_{x\to+\infty}f(x)=L$ ise $f$'nin sabit olduğunu kanıtlayın.
+\item\zor (Toplamsal fonksiyonlar) $f:\R\to\R$, her $x,y$ için $f(x+y)=f(x)+f(y)$ koşulunu sağlasın. (a) Her rasyonel $r$ için $f(r)=rf(1)$ olduğunu kanıtlayın. (b) $\lim_{x\to0}f(x)=0$ ise her $x$ için $f(x)=xf(1)$ olduğunu kanıtlayın. (Bu \emph{Cauchy fonksiyonel denklemi}dir; Cauchy 1821'de inceledi. Hiçbir düzenlilik koşulu olmadan, seçim aksiyomuyla, doğrusal olmayan ``canavar'' çözümler kurulabilir; 1905'te Georg Hamel bunu bir Hamel tabanıyla yaptı.)
+\item\zor $f(x)=\sum_{n\ge1}\frac{\floor{nx}}{n^3}$ olsun. Serinin her $x$ için yakınsadığını, $f$'nin artan olduğunu ve her rasyonel noktada sağdan ve soldan limitlerinin farklı olduğunu kanıtlayın. (Böylece sayılabilir yoğun bir kümede ``sıçrayan'' monoton bir fonksiyon elde edilir.)
+\end{alist}

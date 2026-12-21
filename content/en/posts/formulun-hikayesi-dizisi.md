@@ -27,12 +27,13 @@ Sources are primary works (Principia, Discorsi, original papers), standard textb
 | F3 | [Physics III — Oscillations, Waves and Optics: The Story of the Wave](/en/posts/fizik-3-dalgalar-optik/) | Published (388 pp.) |
 | M0 | [How to Build a Mathematical Theory](/en/posts/matematiksel-kuram-nasil-kurulur/) | Published (46 pp.) |
 | M1 | [Logic, Sets and Proof: The Story of Certainty](/en/posts/mantik-kumeler-ve-kanit/) | Published (409 pp.) |
+| M2 | [Analysis I: The Story of the Limit](/en/posts/analiz-1-limitin-hikayesi/) | Published (257 pp.) |
 
 ### Planned
 
 **Physics:** F4 Modern Physics · F5 Mathematical Physics · F6 Analytical Mechanics · F7 Electromagnetic Theory · F8 Thermodynamics · F9 Statistical Physics · F10 Quantum Mechanics · F11 Special and General Relativity · F12 Atomic and Molecular Physics · F13 Condensed Matter Physics · F14 Nuclear Physics · F15 Particle Physics · F16 Quantum Field Theory · F17 Optics and Quantum Optics · F18 Astrophysics and Cosmology · F19 Fluid and Continuum Mechanics · F20 Nonlinear Dynamics and Chaos · F21 Quantum Information and Computation · F22 Computational Physics · F23 Space, Time and Philosophy of Physics.
 
-**Mathematics:** M2 Analysis I · M3 Analysis II and Vector Calculus · M4 Linear Algebra · M5 Differential Equations · M6 Abstract Algebra · M7 Real Analysis and Measure Theory · M8 Complex Analysis · M9 Topology · M10 Differential Geometry · M11 Functional Analysis · M12 Partial Differential Equations · M13 Probability and Statistics · M14 Number Theory · M15 Group Theory and Representations · M16 Numerical Analysis · M17 Algebraic Topology · M18 Discrete Mathematics and Combinatorics.
+**Mathematics:** M3 Analysis II and Vector Calculus · M4 Linear Algebra · M5 Differential Equations · M6 Abstract Algebra · M7 Real Analysis and Measure Theory · M8 Complex Analysis · M9 Topology · M10 Differential Geometry · M11 Functional Analysis · M12 Partial Differential Equations · M13 Probability and Statistics · M14 Number Theory · M15 Group Theory and Representations · M16 Numerical Analysis · M17 Algebraic Topology · M18 Discrete Mathematics and Combinatorics.
 
 LaTeX sources, the detailed plan (`SERI-PLANI.md`) and the style guide (`STIL.md`) are in the `kitap-dizisi/` folder of this site's repository.
 

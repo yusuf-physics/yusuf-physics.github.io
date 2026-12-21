@@ -1,0 +1,295 @@
+% =====================================================================
+\chapter{Fonksiyon Dizileri ve Düzgün Yakınsaklık}
+\label{b13:ch}
+% =====================================================================
+
+\epigraph{Bana öyle geliyor ki bu teoremin istisnaları vardır.}{--- Niels Henrik Abel, Cauchy'nin toplam teoremi üzerine (1826)}
+
+\begin{hikaye}[Büyük Cauchy'nin küçük hatası]
+1821'de yayımlanan \textit{Cours d'analyse}, analizi limit kavramı üzerine kurmaya girişen ilk ders kitabıydı ve Cauchy'nin titizliği her sayfasında hissediliyordu. Altıncı bölümün ilk teoremi şuydu: \emph{Terimleri sürekli fonksiyonlar olan yakınsak bir serinin toplamı da süreklidir.} Cauchy'nin kanıtı kısaydı: Toplamı $s(x)=s_n(x)+r_n(x)$ diye kısmi toplam ve kalan olarak yazın; $s_n$ sürekli bir fonksiyonların sonlu toplamıdır, dolayısıyla süreklidir; $r_n$ ise $n$ büyüdükçe ``sonsuz küçük'' olur. Öyleyse $x$'teki küçük bir değişim $s$'de de küçük bir değişim doğurur.
+
+Beş yıl sonra, Paris'te Cauchy'yle görüşmeye çalışıp yüz bulamamış olan yirmi dört yaşındaki Norveçli Niels Henrik Abel, Berlin'de Crelle'in yeni dergisinde yayımlanan binom serisi makalesine bir dipnot ekledi. Dipnotta, Cauchy'nin teoremine hayranlıkla değinip hemen ardından şunu yazdı: ``Bana öyle geliyor ki bu teoremin istisnaları vardır.'' Ve bir örnek verdi:
+\[
+\sin x-\frac{\sin2x}2+\frac{\sin3x}3-\frac{\sin4x}4+\cdots
+\]
+Bu seri her $x$ için yakınsar ve terimlerinin her biri süreklidir. Ama toplamı, $-\pi<x<\pi$ için $\frac x2$'ye eşittir ve $x=\pi$'de sıfırdır; yani $x=\pi$'de toplam, $\frac\pi2$'den $-\frac\pi2$'ye sıçrar. Sürekli fonksiyonların toplamı süreksizdi. Abel, Cauchy'nin hatasının nerede olduğunu açıkça söylemedi; yalnızca teoremin kuvvet serileri için doğru olduğunu kanıtladı (Bölüm~14).
+
+Hatanın kaynağı yirmi yıl sonra, 1847'de, birbirinden habersiz iki kişi tarafından bulundu: Münih'te Philipp Ludwig von Seidel ve Cambridge'de George Gabriel Stokes. İkisi de aynı şeyi gördü: Abel'in serisinde, $x$, $\pi$'ye yaklaştıkça kalan $r_n(x)$'in küçülmesi için gereken $n$ sınırsızca büyür. Cauchy'nin ``$r_n$ sonsuz küçük olur'' cümlesi, her $x$ için ayrı ayrı doğrudur; ama bütün $x$'ler için \emph{aynı hızla} doğru değildir. Seidel buna ``keyfî derecede yavaş yakınsama'' dedi. Weierstrass ise, öğretmeni Christoph Gudermann'ın 1838'de eliptik fonksiyonlar bağlamında kullandığı bir terimi benimseyerek, kavrama bugünkü adını verdi: \emph{düzgün yakınsaklık}. Bu bölüm, Cauchy'nin hatasını ve onun ortaya çıkardığı kavramı anlatıyor: Limitlerin sırasını değiştirmek ne zaman güvenlidir?
+\end{hikaye}
+
+\section{Noktasal yakınsaklık ve tuzakları}\label{b13:noktasal}
+
+\begin{tanim}[Noktasal yakınsaklık]
+$f_n:D\to\R$ fonksiyonlarından oluşan bir dizi verilsin. Her $x\in D$ için $f_n(x)\to f(x)$ ise $(f_n)$, $f$'ye $D$ üzerinde \emph{noktasal yakınsar} \eng{converges pointwise} deriz.
+\end{tanim}
+
+Bu tanım en doğal olanıdır: Her noktada bir sayı dizisi vardır ve o dizi yakınsar. Ama noktasal yakınsaklık, fonksiyonların ``iyi'' özelliklerini korumaz. Analizin üç temel işlemi (limit alma, integral alma, türev alma) noktasal limitle yer değiştirmeyebilir. Her biri için bir örnek:
+
+\begin{ornek}[Sürekli fonksiyonların süreksiz limiti]
+$f_n(x)=x^n$, $[0,1]$'de. $0\le x<1$ ise $x^n\to0$; $x=1$ ise $1^n=1$. Noktasal limit
+\[
+f(x)=\begin{cases}0,&0\le x<1\\1,&x=1\end{cases}
+\]
+süreksizdir (Şekil~\ref{b13:sekil-xn}). Her $f_n$ süreklidir ve $1$'de değeri $1$'dir; ama $x$, $1$'e ne kadar yakınsa $x^n$'in sıfıra yaklaşması o kadar uzun sürer: $x^n<\frac12$ için $n>\frac{\ln2}{-\ln x}$ gerekir ve $x\to1^-$ iken bu sayı sınırsızca büyür. Sorun iki limitin sırasındadır:
+\[
+\lim_{x\to1^-}\lim_{n\to\infty}x^n=0,\qquad\lim_{n\to\infty}\lim_{x\to1^-}x^n=1.
+\]
+\end{ornek}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=8.5cm,height=5.4cm,axis lines=middle,xmin=0,xmax=1.08,ymin=0,ymax=1.12,
+  xtick={0.5,1},ytick={0.5,1},tick label style={font=\scriptsize},xticklabel style={/pgf/number format/use comma},
+  yticklabel style={/pgf/number format/use comma},xlabel={$x$},ylabel={}]
+  \foreach \n/\c in {1/lacivert!35,2/lacivert!50,4/lacivert!65,8/lacivert!80,16/lacivert,32/bordo!70,64/bordo} {
+    \edef\temp{\noexpand\addplot[\c,thick,samples=120,domain=0:1] {x^\n};}
+    \temp
+  }
+  \addplot[turuncu,very thick,domain=0:0.995] {0};
+  \addplot[only marks,mark=*,mark options={turuncu},mark size=2pt] coordinates {(1,1)};
+  \node[font=\scriptsize] at (axis cs:0.33,0.5) {$x$};
+  \node[font=\scriptsize,bordo] at (axis cs:0.86,0.12) {$x^{64}$};
+\end{axis}
+\end{tikzpicture}
+\caption{$f_n(x)=x^n$ ($n=1,2,4,\dots,64$). Noktasal limit, $[0,1)$'de sıfır ve $1$'de bir olan süreksiz fonksiyondur. Grafikler $1$'in yakınında giderek dikleşen bir ``duvar'' oluşturur.}
+\label{b13:sekil-xn}
+\end{figure}
+
+\begin{ornek}[Kaybolan alan]
+Şu ``üçgen'' fonksiyonları düşünelim:
+\[
+f_n(x)=\begin{cases}n^2x,&0\le x\le\frac1n\\2n-n^2x,&\frac1n\le x\le\frac2n\\0,&\frac2n\le x\le1.\end{cases}
+\]
+$f_n$'nin grafiği, tabanı $[0,\frac2n]$ ve tepesi $(\frac1n,n)$ olan bir üçgendir; alanı $\frac12\cdot\frac2n\cdot n=1$'dir. Her $x>0$ için, $n>\frac2x$ olunca $f_n(x)=0$; ayrıca $f_n(0)=0$. Öyleyse noktasal limit $f\equiv0$'dır. Ama
+\[
+\lim_{n\to\infty}\int_0^1f_n=1\ne0=\int_0^1\lim_{n\to\infty}f_n.
+\]
+Üçgenler giderek incelir ve yükselir; alanları sabit kalır ama her noktada eninde sonunda yok olurlar. ``Alan'' sıfıra yakınsamaz; sıfır noktasına ``kaçar''. Fizikçiler bu tür dizilerin limitine Dirac delta fonksiyonu derler (F5); ama bu, bir fonksiyon değildir.
+\end{ornek}
+
+\begin{ornek}[Türevler yakınsamaz]
+$f_n(x)=\frac{\sin(n^2x)}n$. $\abs{f_n(x)}\le\frac1n$ olduğundan $f_n\to0$, hatta (aşağıdaki anlamda) düzgün olarak. Ama $f_n'(x)=n\cos(n^2x)$ ve örneğin $f_n'(0)=n\to\infty$. Limitin türevi $0$'dır; türevlerin limiti yoktur. Küçük genlikli ama hızlı salınımlar, fonksiyonu küçük ama eğimini büyük tutar.
+\end{ornek}
+
+Üç örneğin ortak dersi: ``Limitin limiti'', ``limitin integrali'', ``limitin türevi'' gibi ifadelerde iki limit işlemi iç içedir ve bunların sırasını değiştirmek genel olarak yanlış sonuç verir. 18.\ yüzyıl analizi bu sırayı sorgulamadan değiştirirdi; Taylor'ın serisini sonlu farklardan türetişi (Bölüm~9) ya da Euler'in sonsuz çarpımı (Bölüm~12) bunun örnekleridir. Çoğu zaman sonuç doğruydu; ama bazen değildi ve hangisinin ne zaman olduğunu söyleyecek bir ölçüt yoktu.
+
+\section{Düzgün yakınsaklık}\label{b13:duzgun}
+
+\begin{tanim}[Düzgün yakınsaklık]\label{b13:tanim}
+Her $\eps>0$ için, her $n\ge N$ ve \emph{her} $x\in D$ için $\abs{f_n(x)-f(x)}<\eps$ olacak bir $N$ varsa, $(f_n)$, $f$'ye $D$ üzerinde \emph{düzgün yakınsar} \eng{converges uniformly} deriz ve $f_n\rightrightarrows f$ yazarız.
+\end{tanim}
+
+Fark yine niceleyicilerin sırasındadır:
+\begin{align*}
+\text{noktasal:}&\quad\forall x\ \forall\eps\ \exists N\ \forall n\ge N:\ \abs{f_n(x)-f(x)}<\eps,\\
+\text{düzgün:}&\quad\forall\eps\ \exists N\ \forall x\ \forall n\ge N:\ \abs{f_n(x)-f(x)}<\eps.
+\end{align*}
+Noktasal yakınsaklıkta $N$, $x$'e bağlı olabilir; düzgün yakınsaklıkta tek bir $N$ bütün $x$'ler için iş görmelidir. Geometrik olarak: $f$'nin grafiğinin çevresine dikey genişliği $2\eps$ olan bir ``şerit'' çizin. Düzgün yakınsaklık, bir yerden sonra bütün $f_n$ grafiklerinin \emph{tamamen} bu şeridin içinde kalması demektir. Bölüm~6'daki süreklilik/düzgün süreklilik ayrımıyla, Bölüm~3'teki $\eps$--$N$ oyunuyla akrabalığa dikkat edin: Şüpheci $\eps$ seçer, biz $N$ ile yanıt veririz; ama artık yanıtımız şüphecinin daha sonra seçeceği $x$'ten bağımsız olmalıdır.
+
+Denk ve kullanışlı bir ifade: $\norm{g}_\infty=\sup_{x\in D}\abs{g(x)}$ (\emph{supremum normu}) ile
+\[
+f_n\rightrightarrows f\quad\esdeg\quad\norm{f_n-f}_\infty\to0.
+\]
+
+\begin{ornek}
+(a) $x^n$, $[0,1]$'de düzgün yakınsamaz: $\sup_{0\le x<1}\abs{x^n-0}=1$ her $n$ için. Ama her $0<a<1$ için $[0,a]$'da düzgün yakınsar: $\sup_{[0,a]}x^n=a^n\to0$. Sorun yalnızca $1$'in yakınındadır.
+
+(b) Üçgen örneğinde $\norm{f_n-0}_\infty=n\to\infty$; düzgün yakınsaklıktan çok uzaktır.
+
+(c) $\frac{\sin(n^2x)}n$: $\norm{f_n}_\infty=\frac1n\to0$; düzgün yakınsar. Yani düzgün yakınsaklık bile türevlerin yakınsamasını garanti etmez; türev için ek bir koşul gerekecek.
+\end{ornek}
+
+\begin{teorem}[Düzgün yakınsaklık için Cauchy ölçütü]\label{b13:cauchy}
+$(f_n)$, $D$ üzerinde ancak ve ancak şu koşul sağlanıyorsa düzgün yakınsar: Her $\eps>0$ için bir $N$ vardır ki her $m,n\ge N$ ve her $x\in D$ için $\abs{f_m(x)-f_n(x)}<\eps$.
+\end{teorem}
+
+\begin{kanit}
+($\gerek$) Üçgen eşitsizliği. ($\Leftarrow$) Her $x$ için $(f_n(x))$ bir Cauchy sayı dizisidir; bir $f(x)$ limiti vardır (Bölüm~3). $\eps>0$ için $N$, koşuldaki gibi olsun. $n\ge N$ ve $x\in D$ sabitken $\abs{f_m(x)-f_n(x)}<\eps$ eşitsizliğinde $m\to\infty$ limitini alırsak $\abs{f(x)-f_n(x)}\le\eps$. Bu, her $x$ için aynı $N$ ile geçerlidir.
+\end{kanit}
+
+Seriler için: $\sum u_k$ serisi, kısmi toplamları $s_n=\sum_{k\le n}u_k$ düzgün yakınsıyorsa \emph{düzgün yakınsar}. Bunun en kullanışlı yeterli koşulu Weierstrass'ındır.
+
+\begin{teorem}[Weierstrass M-testi]\label{b13:mtest}
+$\abs{u_k(x)}\le M_k$ (her $x\in D$ için) ve $\sum M_k<\infty$ ise $\sum u_k$, $D$ üzerinde düzgün (ve her noktada mutlak) yakınsar.
+\end{teorem}
+
+\begin{kanit}
+$m>n$ için $\abs{s_m(x)-s_n(x)}\le\sum_{k=n+1}^m\abs{u_k(x)}\le\sum_{k=n+1}^mM_k$. Sağ taraf $x$'ten bağımsızdır ve $\sum M_k$'nın Cauchy koşulundan küçük yapılabilir. Teorem~\ref{b13:cauchy}.
+\end{kanit}
+
+\begin{ornek}
+(a) $\sum_{k\ge1}\frac{\sin kx}{k^2}$, $\R$ üzerinde düzgün yakınsar: $M_k=\frac1{k^2}$. (b) $\sum_{k\ge0}x^k$, $[-a,a]$'da ($0<a<1$) düzgün yakınsar ($M_k=a^k$), ama $(-1,1)$'de düzgün yakınsamaz: Kalan $\frac{x^{n+1}}{1-x}$, $x\to1^-$ iken sınırsızdır. (c) Abel'in serisi $\sum(-1)^{k+1}\frac{\sin kx}k$ için M-testi işlemez ($\sum\frac1k=\infty$); ve gerçekten de seri, $\pi$'nin yakınında düzgün yakınsamaz.
+\end{ornek}
+
+\section{Düzgün limit ve süreklilik}\label{b13:sureklilik}
+
+\begin{teorem}[Düzgün limit süreklidir]\label{b13:surekli}
+$f_n\rightrightarrows f$, $D$ üzerinde ve her $f_n$, $c\in D$'de sürekli ise $f$ de $c$'de süreklidir.
+\end{teorem}
+
+\begin{kanit}
+$\eps>0$ verilsin. Düzgün yakınsaklıktan, her $x\in D$ için $\abs{f_N(x)-f(x)}<\frac\eps3$ olacak bir $N$ vardır. $f_N$, $c$'de sürekli olduğundan, $\abs{x-c}<\delta$ iken $\abs{f_N(x)-f_N(c)}<\frac\eps3$ olacak bir $\delta$ vardır. Bu $x$'ler için
+\[
+\abs{f(x)-f(c)}\le\abs{f(x)-f_N(x)}+\abs{f_N(x)-f_N(c)}+\abs{f_N(c)-f(c)}<\frac\eps3+\frac\eps3+\frac\eps3=\eps.\qedhere
+\]
+\end{kanit}
+
+Bu ``$\eps/3$ kanıtı'', Cauchy'nin 1821'deki kanıtının düzeltilmiş hâlidir. Cauchy'nin kanıtında da üç terim vardı; ama birinci ve üçüncü terimin küçüklüğü için $N$'yi seçerken $x$'e bağlı bir $N$ kullanıyordu. $x$ değişince $N$ de değişebilir ve o zaman ikinci terimdeki $\delta$, $N$'ye bağlı olduğu için, $x$ ile birlikte kayar. Düzgün yakınsaklık, \emph{tek} bir $N$'yi baştan sabitlememize izin verir; ardından $\delta$ yalnızca bu $N$'ye bağlıdır.
+
+\begin{sonuc}
+Sürekli fonksiyonlardan oluşan bir dizi süreksiz bir fonksiyona noktasal yakınsıyorsa, yakınsaklık düzgün olamaz. Örneğin $x^n$, $[0,1]$'de ve Abel'in serisi, $\pi$'nin herhangi bir komşuluğunda.
+\end{sonuc}
+
+\begin{felsefe}[Kanıtlar ve çürütmeler]
+Macar asıllı felsefeci Imre Lakatos, 1976'da ölümünden sonra yayımlanan \textit{Kanıtlar ve Çürütmeler} kitabının bir ekinde, Cauchy'nin toplam teoremini matematiksel bilginin nasıl geliştiğinin bir örnek olayı olarak inceledi. Lakatos'a göre hikâye şöyle okunmalıdır: Bir teorem ve bir kanıt vardır (Cauchy 1821). Bir karşı örnek gelir (Abel 1826). İlk tepki, karşı örneği ``canavar'' sayıp yok saymaktır; Abel'in kendisi bile teoremi kuvvet serileriyle sınırlayarak ``istisna''yı dışarıda bıraktı. Asıl ilerleme, kanıtın \emph{hangi adımının} karşı örnekte çöktüğünü bulmakla gelir (Seidel 1847). Çöken adım, kanıtta gizli olan bir varsayımı ortaya çıkarır ve bu varsayım yeni bir kavram olarak açıkça tanımlanır (düzgün yakınsaklık). Sonunda teorem, gizli varsayım bir koşul olarak eklenerek yeniden yazılır ve hem daha doğru hem de daha anlaşılır hâle gelir. Lakatos'un adını verdiği bu ``kanıt-üretimli kavram'' \eng{proof-generated concept} süreci, Kısım~0'daki kuram kurma döngüsünün en önemli adımlarından biridir. Tarihçiler, Cauchy'nin aslında ne demek istediği konusunda hâlâ tartışır; bazıları onun ``sonsuz küçük'' değişkenlerinin, doğru yorumlandığında, teoremi doğru kıldığını savunur (Bölüm~15).
+\end{felsefe}
+
+\begin{teorem}[Dini, 1878]\label{b13:dini}
+$f_n:[a,b]\to\R$ sürekli, $f$ sürekli, her $x$ için $f_n(x)\to f(x)$ ve dizi monoton olsun (her $x$ için $f_1(x)\le f_2(x)\le\cdots$). O zaman yakınsaklık düzgündür.
+\end{teorem}
+
+\begin{kanit}
+$g_n=f-f_n\ge0$ olsun; $g_n$ sürekli, azalan ve noktasal olarak sıfıra gider. $\norm{g_n}_\infty\to0$ olduğunu göstereceğiz. Değilse bir $\eps>0$ ve sonsuz çok $n$ için $g_n(x_n)\ge\eps$ olan $x_n$'ler vardır. Bolzano--Weierstrass teoremine göre bir altdizi $x_{n_k}\to c\in[a,b]$. Sabit bir $m$ için, $n_k\ge m$ olduğunda dizinin azalan olmasından $g_m(x_{n_k})\ge g_{n_k}(x_{n_k})\ge\eps$. $k\to\infty$ iken $g_m$'nin sürekliliği $g_m(c)\ge\eps$ verir. Bu her $m$ için doğrudur; ama $g_m(c)\to0$. Çelişki.
+\end{kanit}
+
+Ulisse Dini'nin teoremi, düzgün yakınsaklığı ``bedavaya'' veren bir ölçüttür: Sürekli limit, monotonluk ve kapalı aralık yeter. $x^n$ örneği bunun sınırını gösterir: Dizi azalandır ve her terimi süreklidir, ama limit sürekli değildir; Dini teoremi uygulanmaz.
+
+\section{Düzgün limit ve integral}\label{b13:integral}
+
+\begin{teorem}[Limit ve integral yer değiştirir]\label{b13:int}
+$f_n$, $[a,b]$'de integrallenebilir ve $f_n\rightrightarrows f$ olsun. O zaman $f$ integrallenebilirdir ve
+\[
+\int_a^bf=\lim_{n\to\infty}\int_a^bf_n.
+\]
+\end{teorem}
+
+\begin{kanit}
+$\eps_n=\norm{f_n-f}_\infty\to0$ olsun. Her $x$ için $f_n(x)-\eps_n\le f(x)\le f_n(x)+\eps_n$; özellikle $f$ sınırlıdır. Her bölüntüde alt ve üst toplamlar için
+\[
+\AT(f_n,P)-\eps_n(b-a)\le\AT(f,P)\le\UT(f,P)\le\UT(f_n,P)+\eps_n(b-a).
+\]
+Öyleyse $\overline\int f-\underline\int f\le\UT(f_n,P)-\AT(f_n,P)+2\eps_n(b-a)$. $f_n$ integrallenebilir olduğundan sağdaki farkı $P$ ile istediğimiz kadar küçültebiliriz; $\overline\int f-\underline\int f\le2\eps_n(b-a)$ her $n$ için doğrudur ve sıfıra gider. $f$ integrallenebilirdir. Son olarak $\big|\int f-\int f_n\big|\le\int\abs{f-f_n}\le\eps_n(b-a)\to0$.
+\end{kanit}
+
+\begin{sonuc}[Terim terim integral]
+$u_k$ integrallenebilir ve $\sum u_k$, $[a,b]$'de düzgün yakınsıyorsa $\int_a^b\sum_ku_k=\sum_k\int_a^bu_k$.
+\end{sonuc}
+
+\begin{ornek}[$\ln2$ ve $\frac\pi4$, yeniden]
+$[0,x]$'te ($0\le x<1$) geometrik seri $\frac1{1+t}=\sum_{k\ge0}(-1)^kt^k$ düzgün yakınsar (M-testi, $M_k=x^k$). Terim terim integral alırsak
+\[
+\int_0^x\frac{dt}{1+t}=\sum_{k\ge0}(-1)^k\frac{x^{k+1}}{k+1}=x-\frac{x^2}2+\frac{x^3}3-\cdots
+\]
+ve $\frac1{1+t^2}=\sum(-1)^kt^{2k}$ ile
+\[
+\int_0^x\frac{dt}{1+t^2}=x-\frac{x^3}3+\frac{x^5}5-\cdots.
+\]
+Sol taraflar Bölüm~14'te $\ln(1+x)$ ve $\arctan x$ olarak tanınacak. Bu eşitlikler $0\le x<1$ için kanıtlandı; $x=1$ uç noktası, düzgün yakınsaklığın çöktüğü yerdir (geometrik seri $t=1$'de ıraksar). Uç noktada eşitliğin korunduğunu, yani $1-\frac12+\frac13-\cdots=\ln2$ ve $1-\frac13+\frac15-\cdots=\frac\pi4$ olduğunu göstermek için ince bir araca, Bölüm~14'teki Abel teoremine ihtiyacımız olacak.
+\end{ornek}
+
+\begin{sasirtan}[Düzgün yakınsaklık gereksiz derecede güçlü]
+Teorem~\ref{b13:int}, limit ile integralin yer değiştirmesi için yeterli bir koşul verir; ama gerekli değildir. $x^n\to f$ (süreksiz limit) düzgün yakınsamaz, ama $\int_0^1x^n=\frac1{n+1}\to0=\int_0^1f$; yer değiştirme yine geçerlidir. Riemann integrali çerçevesinde ``ne zaman'' sorusuna tam bir yanıt vermek zordur. Lebesgue'in 1902'deki integrali ise çok daha esnek bir ölçüt getirdi: \emph{baskın yakınsaklık teoremi}. Buna göre, $f_n\to f$ (neredeyse her yerde) ve bütün $\abs{f_n}$'ler integrallenebilir tek bir $g$ ile sınırlıysa, limit ve integral yer değiştirir. Üçgen örneğinde böyle bir $g$ yoktur (üçgenlerin tepeleri $\frac1x$ gibi büyür ve $\frac1x$ integrallenemez); $x^n$ örneğinde ise $g=1$ iş görür. Baskın yakınsaklık teoremi, modern analizin ve olasılık kuramının en çok kullanılan aracıdır (M7, M13); Lebesgue integralinin Riemann'ınkine galip gelmesinin asıl nedeni budur.
+\end{sasirtan}
+
+\section{Düzgün limit ve türev}\label{b13:turev}
+
+Son örnekte gördük ki düzgün yakınsaklık türevi korumaz. Gereken, \emph{türevlerin} düzgün yakınsamasıdır.
+
+\begin{teorem}[Limit ve türev yer değiştirir]\label{b13:tur}
+$f_n$, $[a,b]$'de $C^1$ olsun; $(f_n')$ bir $g$ fonksiyonuna düzgün yakınsasın ve bir $x_0\in[a,b]$ için $(f_n(x_0))$ yakınsasın. O zaman $(f_n)$ bir $f$'ye düzgün yakınsar, $f$, $C^1$'dir ve $f'=g$. Yani
+\[
+\Big(\lim_{n\to\infty}f_n\Big)'=\lim_{n\to\infty}f_n'.
+\]
+\end{teorem}
+
+\begin{kanit}
+Teorem~\ref{b13:surekli}'e göre $g$ süreklidir. Temel teoremin ikinci kısmına göre (Bölüm~11) her $x$ için
+\[
+f_n(x)=f_n(x_0)+\int_{x_0}^xf_n'(t)\,dt.
+\]
+$L=\lim f_n(x_0)$ olsun ve $f(x)=L+\int_{x_0}^xg(t)\,dt$ tanımlayalım. O zaman
+\[
+\abs{f_n(x)-f(x)}\le\abs{f_n(x_0)-L}+\Big|\int_{x_0}^x(f_n'-g)\Big|\le\abs{f_n(x_0)-L}+(b-a)\norm{f_n'-g}_\infty.
+\]
+Sağ taraf $x$'ten bağımsızdır ve sıfıra gider: $f_n\rightrightarrows f$. Temel teoremin birinci kısmına göre ($g$ sürekli) $f'=g$.
+\end{kanit}
+
+Teorem, $f_n$'lerin $C^1$ olması gerekmeden, yalnızca türevlenebilir olmalarıyla da (ortalama değer teoremini kullanarak) kanıtlanabilir; ama bu biçim bizim için yeterlidir.
+
+\begin{sonuc}[Terim terim türev]
+$u_k$, $[a,b]$'de $C^1$, $\sum u_k'$ düzgün yakınsak ve $\sum u_k(x_0)$ yakınsaksa, $\sum u_k$ düzgün yakınsar ve $\big(\sum u_k\big)'=\sum u_k'$.
+\end{sonuc}
+
+\begin{ornek}[Bir serinin türevi]
+$F(x)=\sum_{k\ge1}\frac{\cos kx}{k^3}$, $\R$'de. Terimlerin türevleri $-\frac{\sin kx}{k^2}$; $\sum\frac1{k^2}<\infty$ olduğundan M-testiyle $\sum u_k'$ düzgün yakınsar. Sonuç: $F$, $C^1$'dir ve $F'(x)=-\sum\frac{\sin kx}{k^2}$. İkinci türev için aynı şeyi yapmaya kalkarsak $-\sum\frac{\cos kx}k$ serisine ulaşırız; bu seri $x=0$'da ıraksar ve M-testi uygulanamaz. Gerçekten $F$, $C^2$ değildir. Bir trigonometrik serinin katsayıları ne kadar hızlı küçülürse toplam o kadar düzgündür; Fourier analizinin (F5, M12) temel ilkelerinden biri budur.
+\end{ornek}
+
+\section{Bir uygulama: Picard yinelemesi}\label{b13:picard}
+
+Düzgün yakınsaklığın gücünü gösteren klasik bir uygulama, bir diferansiyel denklemin çözümünü bir fonksiyon dizisinin limiti olarak \emph{kurmaktır}. Fikir Joseph Liouville'e kadar gider; genel biçimini Émile Picard 1890'da verdi ve Ernst Lindelöf 1894'te keskinleştirdi. En basit örnekle başlayalım: $y'=y$, $y(0)=1$ başlangıç değer problemi.
+
+Temel teoreme göre, sürekli bir $y$ bu problemi ancak ve ancak
+\[
+y(x)=1+\int_0^xy(t)\,dt
+\]
+\emph{integral denklemini} sağlıyorsa çözer (bir yönde türev alın, öbür yönde integral alın). Bu denklem bir ``sabit nokta'' problemidir: $T(y)(x)=1+\int_0^xy$ işlemcisinin sabit noktasını arıyoruz. Bölüm~6'daki bir boyutlu sabit nokta teoremini ve Bölüm~3'teki Fibonacci yinelemesini hatırlayın; aynı fikri bir \emph{fonksiyonlar} uzayında deneyelim: Herhangi bir başlangıçtan yineleyelim.
+
+\begin{teorem}\label{b13:picard-teorem}
+$y_0(x)=1$ ve $y_{n+1}(x)=1+\int_0^xy_n(t)\,dt$ olsun. Her $a>0$ için $(y_n)$, $[-a,a]$ üzerinde bir $E$ fonksiyonuna düzgün yakınsar; $E$, $C^1$'dir, $E'=E$ ve $E(0)=1$. Üstelik bu özellikleri taşıyan fonksiyon tektir.
+\end{teorem}
+
+\begin{kanit}
+Tümevarımla $y_n(x)=\sum_{k=0}^n\frac{x^k}{k!}$: $y_0=1$ ve $1+\int_0^x\sum_{k\le n}\frac{t^k}{k!}\,dt=1+\sum_{k\le n}\frac{x^{k+1}}{(k+1)!}$. Ardışık farklar $y_{n+1}(x)-y_n(x)=\frac{x^{n+1}}{(n+1)!}$ ve $[-a,a]$'da $\big|\frac{x^{n+1}}{(n+1)!}\big|\le\frac{a^{n+1}}{(n+1)!}=M_{n+1}$. $\sum M_k=\sum\frac{a^k}{k!}$ oran testiyle yakınsar (Bölüm~4). Weierstrass M-testine göre $y_n=\sum_{k\le n}\frac{x^k}{k!}$, $[-a,a]$'da bir $E$'ye düzgün yakınsar; $E$ süreklidir.
+
+Yineleme bağıntısında limit alalım. Sol taraf $E(x)$'e, sağ taraf (Teorem~\ref{b13:int}'e göre, düzgün yakınsaklık integralle yer değiştirdiği için) $1+\int_0^xE$'ye gider. Öyleyse $E(x)=1+\int_0^xE(t)\,dt$. $E$ sürekli olduğundan, temel teoremin birinci kısmına göre $E$ türevlenebilir, $E'=E$ ve $E(0)=1$; $E'$ sürekli olduğundan $E$, $C^1$'dir.
+
+Teklik: $F'=F$, $F(0)=1$ olan başka bir $F$ olsun. $G=F-E$ için $G'=G$ ve $G(0)=0$. $M=\max_{[-a,a]}\abs G$ olsun. $G(x)=\int_0^xG$ olduğundan $\abs{G(x)}\le M\abs x$; bunu yeniden yerine koyarak $\abs{G(x)}\le\int_0^{\abs x}Mt\,dt=M\frac{\abs x^2}2$; tümevarımla $\abs{G(x)}\le M\frac{\abs x^n}{n!}\le M\frac{a^n}{n!}\to0$. Öyleyse $G\equiv0$.
+\end{kanit}
+
+Böylece $\sum\frac{x^k}{k!}$ serisinin toplamının, türevi kendisine eşit olan tek fonksiyon olduğunu, üstel fonksiyon kavramını hiç kullanmadan kanıtlamış olduk. Bölüm~14'te bu fonksiyona $\exp$ diyecek ve üstel fonksiyonun bütün özelliklerini onun üzerine kuracağız. Picard yinelemesinin genel biçimi, $y'=F(x,y)$ denklemleri için, $F$ Lipschitz koşulunu sağladığında yerel bir çözümün varlığını ve tekliğini kanıtlar (M5). Kanıtın ruhu aynıdır: Bir fonksiyonlar uzayında daralan bir yineleme, düzgün yakınsaklık ve tamlık. 1922'de Stefan Banach bu fikri soyut bir teoreme dönüştürdü: Tam bir metrik uzayda her daralma eşlemesinin tek bir sabit noktası vardır.
+
+\begin{derinlik}[Sürekli fonksiyonların limitleri ne kadar kötü olabilir?]
+$x^n$ örneği, sürekli fonksiyonların noktasal limitinin süreksiz olabileceğini gösterdi. Ama ne kadar? René Baire 1899'daki tezinde şu çarpıcı sınırı kanıtladı: \emph{Sürekli fonksiyonların noktasal limitinin süreklilik noktaları her aralıkta vardır} (hatta yoğun bir $G_\delta$ kümesi oluşturur).
+
+\emph{Kanıt.} $f_n\to f$ noktasal, $f_n:\R\to\R$ sürekli olsun. Bir $I$ açık aralığı ve $\eps>0$ verilsin. $F_N=\set{x\in\bar I}{\text{her }m,n\ge N\text{ için }\abs{f_m(x)-f_n(x)}\le\eps}$ kümeleri kapalıdır (sürekli fonksiyonlarla tanımlanan eşitsizliklerin kesişimi) ve noktasal yakınsaklıktan $\bigcup_NF_N=\bar I$'dır. Bölüm~6'daki Baire teoremine göre (tümleyenler açık ve, hiçbir $F_N$ bir aralık içermeseydi, yoğun olurdu; kesişimleri boş olamazdı) bir $F_N$, bir $J\subseteq I$ açık aralığını içerir. $J$ üzerinde her $m\ge N$ için $\abs{f_m-f_N}\le\eps$, limitte $\abs{f-f_N}\le\eps$. $f_N$ sürekli olduğundan $J$'nin içinde, $f_N$'nin salınımının $\eps$'dan küçük olduğu bir $J'$ aralığı vardır; orada $f$'nin salınımı $\le3\eps$'dur. Yani her aralık, $f$'nin salınımının $3\eps$'dan küçük olduğu bir alt aralık içerir. Bunu $\eps=\frac1k$ ($k=1,2,\dots$) için iç içe aralıklarla yineleyerek (Bölüm~2), salınımın sıfır, yani $f$'nin sürekli olduğu bir nokta elde ederiz.
+
+\emph{Sonuç.} Dirichlet fonksiyonu hiçbir yerde sürekli değildir; öyleyse \emph{sürekli fonksiyonların noktasal limiti olamaz}. Oysa Bölüm~5'te onu $\lim_m\lim_n\cos^{2n}(m!\pi x)$ olarak yazmıştık. Çelişki yoktur: İç limit $\lim_n\cos^{2n}(m!\pi x)$ zaten süreksiz bir fonksiyondur (sonlu çok noktada $1$, başka yerde $0$); Dirichlet fonksiyonu ancak \emph{iki} kat limitle elde edilebilir. Baire'in sınıflandırmasında sürekli fonksiyonlar 0'ıncı, onların limitleri 1'inci, 1'inci sınıfın limitleri 2'nci sınıftır; Dirichlet fonksiyonu tam olarak 2'nci sınıftadır. Bu hiyerarşi sayılabilir sıra sayıları boyunca (M1, Bölüm~13) sürer ve her basamakta yeni fonksiyonlar ortaya çıkar.
+\end{derinlik}
+
+\begin{etki}[Limitlerin sırası fizikte]
+``İki limitin sırası değiştirilebilir mi?'' sorusu, fiziğin en derin sorunlarından birçoğunun matematiksel çekirdeğidir. İstatistiksel fizikte, bir mıknatısın kendiliğinden mıknatıslanması, önce parçacık sayısının sonsuza, sonra dış manyetik alanın sıfıra gitmesiyle ortaya çıkar; limitler ters sırada alınırsa mıknatıslanma her zaman sıfırdır (F9). Kuantum alan kuramında ``yeniden normalleştirme'', iki limitin (kesme enerjisinin sonsuza gitmesi ve bağlaşım sabitinin ayarlanması) ustaca bir eş güdümle alınmasıdır (F16). Akışkanlar mekaniğinde, viskozitenin sıfıra gittiği limit ile zamanın sonsuza gittiği limit yer değiştirmez ve bu, türbülansın matematiksel zorluğunun kalbindedir (F19). Bu bölümdeki düzgün yakınsaklık kavramı, ``sıra önemsiz midir?'' sorusuna verilmiş ilk sistematik yanıttır.
+\end{etki}
+
+\begin{kuramnotu}[Bir uzay olarak fonksiyonlar]
+Düzgün yakınsaklık, fonksiyonları tek tek değil, bir \emph{uzayın noktaları} olarak görmeye davet eder. $[a,b]$ üzerindeki sürekli fonksiyonların kümesi $C[a,b]$, supremum normuyla bir ``uzaklık'' kazanır: $d(f,g)=\norm{f-g}_\infty$. Teorem~\ref{b13:cauchy} ve~\ref{b13:surekli} birlikte şunu söyler: Bu uzayda her Cauchy dizisi yakınsar; $C[a,b]$, Bölüm~3'teki anlamda \emph{tamdır}. Bu gözlem, 1906'da Maurice Fréchet'nin soyut metrik uzayları ve 1920'lerde Stefan Banach'ın tam normlu vektör uzaylarını (bugün onun adını taşıyan uzayları) tanımlamasının başlangıç noktalarından biriydi. Kısım~0'daki ``soyutlama'' adımının tipik bir örneği: Somut bir kavram (düzgün yakınsaklık) yeni bir bakış açısıyla (fonksiyonlar uzayı) genelleşir ve bütün bir dalı (fonksiyonel analiz, M11) doğurur.
+\end{kuramnotu}
+
+\begin{ozet}
+\begin{itemize}
+\item Cauchy (1821), sürekli fonksiyonların yakınsak serisinin toplamının sürekli olduğunu ``kanıtladı''; Abel (1826) $\sum(-1)^{k+1}\frac{\sin kx}k$ karşı örneğini verdi; Seidel ve Stokes (1847) hatanın kaynağını buldu; Weierstrass ``düzgün yakınsaklık'' kavramını yerleştirdi.
+\item Noktasal yakınsaklık sürekliliği ($x^n$), integrali (kayan üçgenler) ve türevi ($\frac{\sin n^2x}n$) korumaz.
+\item Düzgün yakınsaklık: $\norm{f_n-f}_\infty\to0$; $N$, $x$'ten bağımsızdır. Cauchy ölçütü ve Weierstrass M-testi.
+\item Düzgün limit süreklidir ($\eps/3$ kanıtı). Dini (1878): Kapalı aralıkta sürekli fonksiyonların sürekli limite monoton yakınsaması düzgündür.
+\item Düzgün limitle integral yer değiştirir; seriler terim terim integrallenebilir.
+\item Türevler düzgün yakınsıyorsa (ve bir noktada fonksiyonlar yakınsıyorsa) limit türevlenebilir ve türev, türevlerin limitidir.
+\item $C[a,b]$, supremum normuyla tam bir uzaydır; fonksiyonel analizin başlangıcı.
+\end{itemize}
+\end{ozet}
+
+\alistirmalar
+\begin{alist}
+\item Aşağıdaki dizilerin noktasal limitlerini bulun ve verilen kümede düzgün yakınsayıp yakınsamadıklarını belirleyin: (a) $\frac{x}{1+nx}$, $[0,\infty)$; (b) $\frac{nx}{1+n^2x^2}$, $[0,1]$ ve $[1,\infty)$; (c) $x^n(1-x)$, $[0,1]$; (d) $\frac{x^n}{1+x^n}$, $[0,2]$.
+\item $f_n\rightrightarrows f$ ve $g_n\rightrightarrows g$ ise $f_n+g_n\rightrightarrows f+g$ olduğunu kanıtlayın. $f_ng_n\rightrightarrows fg$ doğru mudur? (Fonksiyonlar sınırlıysa evet; sınırsızsa $f_n=x+\frac1n$, $g_n=x$, $\R$'de karşı örnektir.)
+\item $f_n\rightrightarrows f$ ve her $f_n$ sınırlıysa $f$'nin sınırlı olduğunu ve $(f_n)$'nin \emph{düzgün sınırlı} (hepsi için ortak bir sınır) olduğunu kanıtlayın.
+\item $\sum_{k\ge1}\frac{x}{k(1+kx^2)}$'nin $\R$ üzerinde düzgün yakınsadığını gösterin. (\emph{İpucu:} $\frac{\abs x}{1+kx^2}$'nin en büyük değerini bulun.)
+\item $f_n(x)=nx(1-x^2)^n$ için $[0,1]$'de noktasal limiti ve $\lim\int_0^1f_n$'yi hesaplayın; limit ile integral yer değiştirir mi?
+\item $\sum_{k\ge1}\frac{1}{k^2+x^2}$'nin $\R$'de sürekli ve türevlenebilir bir fonksiyon tanımladığını kanıtlayın.
+\item Riemann'ın Bölüm~10'daki fonksiyonu $f(x)=\sum\frac{((kx))}{k^2}$'nin düzgün yakınsadığını gösterin. Teorem~\ref{b13:surekli}'yi kullanarak, $f$'nin, $((kx))$ fonksiyonlarının \emph{hepsinin} sürekli olduğu her noktada sürekli olduğunu çıkarın. Hangi noktalar bunlardır?
+\item Dini teoreminin her koşulunun gerekli olduğunu karşı örneklerle gösterin: (a) kapalı aralık yerine $(0,1)$; (b) limit sürekli değil; (c) dizi monoton değil.
+\item $f_n\to f$ noktasal ve her $f_n$ artan ise $f$'nin artan olduğunu kanıtlayın. Ayrıca $f$ sürekli ve aralık kapalıysa yakınsaklığın düzgün olduğunu (Pólya'nın bir teoremi; Dini'ye benzer bir argüman) kanıtlayın.
+\item $\sum_{k\ge1}\frac{\sin kx}{k^3}$'ün $C^1$ olduğunu gösterin ve türevini terim terim hesaplayın.
+\item\zor $f(x)=\sum_{k\ge1}\frac{x^k}{k^2}$ ($\abs x\le1$) fonksiyonunun $[-1,1]$'de sürekli olduğunu, $(-1,1)$'de türevlenebilir olduğunu ve $xf'(x)=-\int_0^x\frac{\ln(1-t)}t\,dt$ ilişkisini (Bölüm~14'teki $\ln$ serisini kullanarak) gösterin. Bu fonksiyon Euler'in \emph{dilogaritması}dır ve $f(1)=\frac{\pi^2}6$.
+\item\zor (Arzelà, 1885) $f_n$, $[a,b]$'de integrallenebilir, düzgün sınırlı ve noktasal olarak integrallenebilir bir $f$'ye yakınsasın. $\int f_n\to\int f$ olduğu bilinmektedir (Arzelà'nın sınırlı yakınsaklık teoremi; baskın yakınsaklığın Riemann için olan öncüsü). Bu teoremin kayan üçgen örneğine neden uygulanamadığını açıklayın.
+\item\zor Abel'in serisi için kısmi toplamların $\pi$'nin yakınında $\frac\pi2$'yi, sıçramanın ($\pi$) yaklaşık yüzde dokuzu kadar aştığı bilinmektedir (\emph{Gibbs olgusu}, 1898--1899). $s_n(x)=\sum_{k=1}^n(-1)^{k+1}\frac{\sin kx}k$ için $s_n'(x)$'i kapalı biçimde hesaplayarak $s_n$'nin $\pi$'ye en yakın kritik noktasını bulun ve bu olguyu sayısal olarak (örneğin $n=50$ için) denetleyin.
+\end{alist}
