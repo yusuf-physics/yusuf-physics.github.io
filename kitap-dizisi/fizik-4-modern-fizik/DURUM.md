@@ -14,7 +14,8 @@ Bir bölüm dosyası var ama burada "bitti" yazmıyorsa yarımdır: sonuna bakı
 | b04 | bitti (11 s. test; yanıt ve notlar yazıldı) |
 | b05 | bitti (13 s. test; yanıt ve notlar yazıldı) |
 | b06 | bitti (11 s. test; yanıt ve notlar yazıldı) |
-| b07–b16 | yazılmadı |
+| b07 | bitti (10 s. test; yanıt ve notlar yazıldı) |
+| b08–b16 | yazılmadı |
 | ekler, kaynakca | yazılmadı |
 
 Başlangıç: 21 Aralık 2026, 22:58 UTC (zamanlanmış görev).
