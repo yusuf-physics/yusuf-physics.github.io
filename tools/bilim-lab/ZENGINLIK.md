@@ -72,7 +72,7 @@ Yeni simülasyonlarda ilk günden bu ölçütle başla. Fizik, matematik ve kimy
 Ağırlık fizik, matematik ve kimyada. Her üç fizik, matematik ya da kimya işinden sonra bir jeoloji ya da coğrafya işi gelir.
 Sıra, sayfaların bugünkü sadeliğine göre belirlendi. Yapılanları işaretle (`[x]`, tarih).
 
-- [ ] 01 · Fizik · Kuantum tünelleme (Schrödinger dalga paketi)
+- [x] 01 · Fizik · Kuantum tünelleme (Schrödinger dalga paketi) — 22 Aralık 2026
 - [ ] 04 · Matematik · Fourier serileri
 - [ ] 03 · Kimya · Reaksiyon kinetiği ve kimyasal denge
 - [ ] 02 · Jeoloji · Levha tektoniği
