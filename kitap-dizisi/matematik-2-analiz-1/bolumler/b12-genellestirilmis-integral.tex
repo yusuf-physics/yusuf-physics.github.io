@@ -1,0 +1,359 @@
+% =====================================================================
+\chapter{Sonsuz Aralıklar, Faktöriyeller ve Basel Problemi}
+\label{b12:ch}
+% =====================================================================
+
+\epigraph{Şimdi ise, hiç beklemediğim bir biçimde, $1+\frac14+\frac19+\frac1{16}+$ vb.\ serisinin toplamı için dairenin kareye dönüştürülmesine bağlı zarif bir ifade buldum.}{--- Leonhard Euler, \textit{De summis serierum reciprocarum} (1735)}
+
+\begin{hikaye}[St.\ Petersburg, 1735: Bir sinüsün kökleri]
+1727'de, yirmi yaşındaki Leonhard Euler, Basel'den yeni kurulan St.\ Petersburg Bilimler Akademisi'ne geldi. Hocası Johann Bernoulli'nin oğulları Daniel ve Nicolaus oradaydı. Basel'den beraberinde, Bernoulli ailesinin kırk yıldır çözemediği bir problemi de getirmişti: Mengoli'nin 1650'de sorduğu, Jakob Bernoulli'nin 1689'da Avrupa'ya duyurduğu $1+\frac14+\frac19+\cdots$ toplamı (Bölüm~4).
+
+Euler önce toplamı \emph{hesaplamaya} girişti. Seri çok yavaş yakınsar: Bin terimin toplamı ancak iki basamak doğrudur. Euler, bugün Euler--Maclaurin formülü dediğimiz bir hızlandırma yöntemi geliştirdi ve 1731'de toplamı $1{,}644934$ olarak altı basamak doğrulukla buldu. Ama bu sayı tanıdık hiçbir şeye benzemiyordu.
+
+Sonra, 1734 civarında, bir esin geldi. Bir polinomun kökleri biliniyorsa, polinom köklerinden kurulan çarpanların çarpımıdır. $\frac{\sin x}x$ fonksiyonu $x=0$'da $1$ değerini alır ve kökleri $\pm\pi,\pm2\pi,\pm3\pi,\dots$'dir. Euler, onu ``sonsuz dereceli bir polinom'' gibi düşünüp çarpanlarına ayırdı:
+\[
+\frac{\sin x}x=\Big(1-\frac{x^2}{\pi^2}\Big)\Big(1-\frac{x^2}{4\pi^2}\Big)\Big(1-\frac{x^2}{9\pi^2}\Big)\cdots
+\]
+Sağ taraf açılınca $x^2$'nin katsayısı $-\frac1{\pi^2}\big(1+\frac14+\frac19+\cdots\big)$ olur. Sol tarafın Taylor serisinde ise (Bölüm~9) $\frac{\sin x}x=1-\frac{x^2}6+\cdots$ ve $x^2$'nin katsayısı $-\frac16$'dır. İkisini eşitleyen Euler,
+\[
+1+\frac14+\frac19+\cdots=\frac{\pi^2}6=1{,}6449340\ldots
+\]
+buldu. Sayı, hesapladığı değerle uyuşuyordu. Aynı yöntemle $x^4$'ün katsayılarından $\sum\frac1{n^4}=\frac{\pi^4}{90}$'ı, sonra $\sum\frac1{n^6}$, $\sum\frac1{n^8}$, \dots\ toplamlarını da buldu.
+
+Sonuç 1735'te Akademi'ye sunuldu ve Euler'i bir anda Avrupa'nın en ünlü matematikçisi yaptı. Ama Daniel Bernoulli ve başkaları itiraz etti: Sonsuz bir ``polinomu'' kökleriyle çarpanlara ayırmak meşru muydu? $\frac{\sin x}x\cdot e^x$ fonksiyonunun da kökleri aynıdır, ama çarpanlara ayrılışı farklı olmalıdır. Euler itirazın haklı olduğunu biliyordu ve sonraki on yılda sonucu başka yollarla da elde etti. Çarpanlara ayrılışın kesin kanıtı ise bir yüzyıl sonra Weierstrass'ın tam fonksiyonlar kuramıyla geldi (M8). Bu bölümde, sonsuz aralıklar üzerindeki integralleri tanımladıktan sonra, Euler'in yanıtının tamamen elementer ve kesin bir kanıtını, Euler'in ve onun çağdaşı Stirling'in faktöriyeller üzerine buluşlarıyla birlikte vereceğiz.
+\end{hikaye}
+
+\section{Genelleştirilmiş integraller}\label{b12:tanim}
+
+Riemann integrali iki varsayıma dayanır: Aralık sınırlıdır ve fonksiyon sınırlıdır. Birçok önemli integral bu varsayımlardan birini ya da ikisini birden çiğner: $\int_1^\infty\frac{dx}{x^2}$, $\int_0^1\frac{dx}{\sqrt x}$. Bunlara bir limitle anlam veririz.
+
+\begin{tanim}[Genelleştirilmiş integral]\label{b12:gen}
+(a) $f$, her $[a,b]$ ($b>a$) aralığında integrallenebilir olsun. $\lim_{b\to\infty}\int_a^bf$ limiti varsa (sonluysa)
+\[
+\int_a^\infty f=\lim_{b\to\infty}\int_a^bf
+\]
+yazarız ve integral \emph{yakınsar} deriz; aksi hâlde \emph{ıraksar}.
+
+(b) $f$, her $[a+\eps,b]$ ($0<\eps<b-a$) aralığında integrallenebilir ama $a$'nın yakınında sınırsız olsun. $\int_a^bf=\lim_{\eps\to0^+}\int_{a+\eps}^bf$, limit varsa.
+
+(c) Birden çok ``sorunlu'' nokta varsa, integral her biri tek sorunlu nokta içeren parçalara bölünür ve hepsi ayrı ayrı yakınsıyorsa toplamları alınır. Örneğin $\int_{-\infty}^\infty f=\int_{-\infty}^0f+\int_0^\infty f$, \emph{iki} integral de yakınsıyorsa.
+\end{tanim}
+
+(c)'deki koşul önemlidir: $\int_{-\infty}^\infty x\,dx$ ıraksaktır, oysa $\lim_{R\to\infty}\int_{-R}^Rx\,dx=0$. Simetrik limit, ``Cauchy esas değeri'' adıyla ayrıca incelenir, ama integralin kendisi değildir.
+
+\begin{onerme}[Temel karşılaştırma integralleri]\label{b12:p}
+(a) $\int_1^\infty\frac{dx}{x^p}$ ancak ve ancak $p>1$ ise yakınsar ve o zaman $\frac1{p-1}$'e eşittir.
+
+(b) $\int_0^1\frac{dx}{x^p}$ ancak ve ancak $p<1$ ise yakınsar ve o zaman $\frac1{1-p}$'ye eşittir.
+\end{onerme}
+
+\begin{kanit}
+$p\ne1$ (rasyonel) için $\int_1^b\frac{dx}{x^p}=\frac{b^{1-p}-1}{1-p}$; $b\to\infty$ iken $p>1$ ise $\frac1{p-1}$'e, $p<1$ ise $+\infty$'a gider. $p=1$ için $\int_1^b\frac{dx}x$ sınırsızdır: Bölüm~10'daki örneğe göre $\int_1^{2^k}\frac{dx}x\ge\sum_{j<k}\frac{2^j}{2^{j+1}}=\frac k2$ (her $[2^j,2^{j+1}]$ parçasında $\frac1x\ge\frac1{2^{j+1}}$); Oresme'nin kanıtının integral biçimi. (b) benzer biçimde.
+\end{kanit}
+
+Sınır durum $p=1$'in her iki yönde de ıraksaması dikkat çekicidir: $\frac1x$, sonsuzda yeterince hızlı küçülmez ve sıfırda yeterince yavaş büyümez.
+
+\begin{teorem}[Karşılaştırma testi]\label{b12:kars}
+$0\le f\le g$ ve her ikisi de her $[a,b]$'de integrallenebilir olsun. $\int_a^\infty g$ yakınsaksa $\int_a^\infty f$ de yakınsar. Ayrıca $\int_a^\infty\abs f$ yakınsaksa $\int_a^\infty f$ yakınsar (\emph{mutlak yakınsaklık}).
+\end{teorem}
+
+\begin{kanit}
+$F(b)=\int_a^bf$ artandır ve $\int_a^\infty g$ ile sınırlıdır; Bölüm~5'teki monoton fonksiyonlar teoremine göre $b\to\infty$ iken limiti vardır. İkinci kısım için Cauchy ölçütü: $\big|\int_b^cf\big|\le\int_b^c\abs f$ ve sağ taraf, $b,c$ yeterince büyükken $\eps$'dan küçüktür (çünkü $\int\abs f$ yakınsar).
+\end{kanit}
+
+\begin{sasirtan}[Torricelli'nin borazanı]
+1643'te Galileo'nun öğrencisi Evangelista Torricelli, Avrupa'nın matematikçilerini şaşkına çeviren bir sonuç açıkladı. $y=\frac1x$ eğrisinin $x\ge1$ kısmı $x$ ekseni etrafında döndürülsün. Ortaya çıkan sonsuz uzunluktaki ``borazanın'' hacmi
+\[
+V=\pi\int_1^\infty\frac{dx}{x^2}=\pi
+\]
+sonludur. Ama yüzey alanı sonsuzdur: Yüzeyin, $x$ ile $x+dx$ arasındaki kuşağının alanı en az $2\pi\frac1x\,dx$'tir (çevre çarpı genişlik; eğik kenar daha uzundur) ve $\int_1^\infty\frac{2\pi}x\,dx=\infty$. Paradoksun sık anlatılan biçimi: Borazanı boyayla \emph{doldurabilirsiniz} ($\pi$ birim boya), ama iç yüzeyini \emph{boyayamazsınız} (sonsuz boya gerekir). Çözüm, ``boya katmanının'' sabit kalınlıkta olmasıdır: Borazanın daralan kısmında sabit kalınlıkta bir katman sığmaz. Torricelli'nin sonucu, Thomas Hobbes ile John Wallis arasında yıllarca süren sert bir felsefi tartışmaya yol açtı: Hobbes'a göre sonsuz bir cismin sonlu hacmi olması saçmaydı ve matematik bunu kanıtlıyorsa matematikte bir yanlışlık vardı.
+\end{sasirtan}
+
+\section{İntegral testi ve Euler sabiti}\label{b12:test}
+
+Pozitif terimli seriler ile pozitif fonksiyonların genelleştirilmiş integralleri arasında sıkı bir bağ vardır.
+
+\begin{teorem}[İntegral testi]\label{b12:integral-test}
+$f:[1,\infty)\to\R$ pozitif ve azalan olsun. O zaman $\sum_{n\ge1}f(n)$ ile $\int_1^\infty f$ ya ikisi birlikte yakınsar ya da ikisi birlikte ıraksar. Ayrıca her $N$ için
+\[
+\int_1^{N+1}f\le\sum_{n=1}^Nf(n)\le f(1)+\int_1^Nf.
+\]
+\end{teorem}
+
+\begin{kanit}
+$f$ azalan olduğundan $[n,n+1]$'de $f(n+1)\le f(x)\le f(n)$; integral alınırsa $f(n+1)\le\int_n^{n+1}f\le f(n)$ (azalan fonksiyonlar integrallenebilirdir; Bölüm~10). $n=1,\dots,N$ için sağdaki eşitsizlikleri toplarsak $\int_1^{N+1}f\le\sum_{n=1}^Nf(n)$; $n=1,\dots,N-1$ için soldakileri toplarsak $\sum_{n=2}^Nf(n)\le\int_1^Nf$. Kısmi toplamların ve integrallerin ikisi de artandır; biri sınırlıysa öbürü de sınırlıdır.
+\end{kanit}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.5cm,y=3.2cm,>=Stealth]
+  \foreach \n in {1,...,6} {
+    \pgfmathsetmacro{\h}{1/\n}
+    \fill[turuncu!25] (\n,0) rectangle (\n+1,\h);
+    \draw[turuncu!70!black] (\n,0) rectangle (\n+1,\h);
+    \pgfmathsetmacro{\hh}{1/(\n+1)}
+    \fill[lacivert!25] (\n,0) rectangle (\n+1,\hh);
+  }
+  \draw[->] (0,0)--(7.6,0) node[right] {$x$};
+  \draw[->] (0,0)--(0,1.15) node[above] {$y$};
+  \draw[bordo,very thick,domain=0.85:7.3,samples=60] plot (\x,{1/\x}) node[right] {$y=\frac1x$};
+  \foreach \n in {1,...,7} \node[below,font=\scriptsize] at (\n,0) {$\n$};
+  \node[font=\scriptsize,anchor=west] at (2.3,0.62) {$\frac1n$ yükseklikli dikdörtgenler: $H_N$};
+\end{tikzpicture}
+\caption{İntegral testi $f(x)=\frac1x$ için: Açık renkli dikdörtgenlerin toplamı $H_6$'dır ve eğrinin altındaki alanı aşar; koyu renkliler ise altında kalır. Aradaki ``hilal'' biçimli parçaların toplamı sonludur ve Euler sabitini verir.}
+\label{b12:sekil-test}
+\end{figure}
+
+Teoremin en ünlü uygulaması, harmonik seriyle logaritma arasındaki ilişkidir. Bölüm~14'te doğal logaritmayı $\ln x=\int_1^x\frac{dt}t$ olarak tanımlayacağız; burada bu integrali yalnızca bir ad olarak kullanıyoruz (onun $\ln$'nin bilinen özelliklerini taşıdığını Bölüm~14'te kanıtlayacağız).
+
+\begin{teorem}[Euler, 1734]\label{b12:euler-gamma}
+$H_n=1+\frac12+\cdots+\frac1n$ ve $\ln n=\int_1^n\frac{dt}t$ olsun. $\gamma_n=H_n-\ln n$ dizisi azalan ve pozitiftir; dolayısıyla bir $\gamma\in[0,1]$ limitine yakınsar.
+\end{teorem}
+
+\begin{kanit}
+\emph{Pozitiflik:} İntegral testindeki sol eşitsizlik $H_n\ge\int_1^{n+1}\frac{dt}t>\int_1^n\frac{dt}t=\ln n$.
+\emph{Azalma:} $\gamma_n-\gamma_{n+1}=\int_n^{n+1}\frac{dt}t-\frac1{n+1}\ge0$, çünkü $[n,n+1]$'de $\frac1t\ge\frac1{n+1}$. Monoton yakınsaklık teoremi limiti verir; $\gamma_1=1$ olduğundan $0\le\gamma\le1$.
+\end{kanit}
+
+$\gamma=0{,}5772156649\ldots$ sayısına \emph{Euler--Mascheroni sabiti} denir. Euler onu 1734'te tanımladı, önce altı, yıllar sonra on altı basamağını hesapladı; İtalyan Lorenzo Mascheroni 1790'da daha fazla basamak verdi (bunların bir kısmı yanlış çıktı). Sonuç, Oresme'nin harmonik serisinin büyüme hızını kesin olarak verir: $H_n=\ln n+\gamma+o(1)$. Bölüm~1'deki ``$100$'ü aşmak için $1{,}5\times10^{43}$ terim'' tahmini, $\ln n+\gamma>100$ eşitsizliğinden gelir.
+
+\begin{sasirtan}[Matematiğin en basit açık sorusu]
+$\gamma$ rasyonel midir? Kimse bilmiyor. $e$'nin irrasyonelliği 1737'den, $\pi$'ninki 1761'den beri biliniyor; $\gamma$ ise, analizin en temel sabitlerinden biri olmasına karşın, üç yüzyıla yakın bir süredir inatla direniyor. Basamaklarının milyarlarcası hesaplanmış ve sürekli kesir açılımı incelenmiş; bunlar, $\gamma$ rasyonelse paydasının astronomik büyüklükte olması gerektiğini gösteriyor; ama bir kanıt yok. G.\,H.~Hardy'nin, $\gamma$'nın irrasyonelliğini kanıtlayan kişiye Oxford'daki kürsüsünü bırakmaya hazır olduğunu söylediği anlatılır. Benzer biçimde, $\zeta(3)=\sum\frac1{n^3}$'ün irrasyonel olduğu ancak 1978'de Roger Apéry tarafından, herkesi şaşırtan bir kanıtla gösterildi; $\zeta(5)$'in irrasyonel olup olmadığı ise hâlâ bilinmiyor.
+\end{sasirtan}
+
+\section{Euler'in hesabı: bir seriyi hızlandırmak}\label{b12:hizlandirma}
+
+Euler, $\sum\frac1{n^2}$'nin değerini tahmin edebilmek için önce onu çok doğru hesaplamak zorundaydı. Yavaş yakınsayan bir seriyi hızlandırmanın fikri, integral testinin ``iki yanlı'' tahminini keskinleştirmektir: Kuyruğu bir integralle değiştirip, aradaki farkı yamuk kuralının hata tahminiyle denetlemek.
+
+\begin{ornek}[On terimle dört basamak]
+$f(x)=\frac1{x^2}$ ve $N=10$ olsun. Her $[k,k+1]$ aralığında yamuk kuralı (Bölüm~11) şunu verir:
+\[
+\int_k^{k+1}\frac{dx}{x^2}=\frac{f(k)+f(k+1)}2-\eps_k,\qquad0\le\eps_k\le\frac{\max\abs{f''}}{12}=\frac{6/k^4}{12}=\frac1{2k^4}
+\]
+($f$ dışbükey olduğundan yamuk eğrinin üstündedir ve $\eps_k\ge0$). $k=N,N+1,\dots$ için toplarsak sol taraf $\int_N^\infty\frac{dx}{x^2}=\frac1N$ olur, sağdaki yamuk toplamı ise $\sum_{k>N}f(k)+\frac{f(N)}2$'dir. Öyleyse
+\[
+\sum_{k=N+1}^\infty\frac1{k^2}=\frac1N-\frac1{2N^2}+\sum_{k\ge N}\eps_k,\qquad0\le\sum_{k\ge N}\eps_k\le\frac1{2N^4}+\int_N^\infty\frac{dx}{2x^4}=\frac1{2N^4}+\frac1{6N^3}.
+\]
+$N=10$ için ilk on terimin toplamı $1{,}5497677$'dir; kuyruk $0{,}1-0{,}005=0{,}095$ artı en çok $0{,}00022$'dir. Öyleyse
+\[
+1{,}64477\le\sum_{n=1}^\infty\frac1{n^2}\le1{,}64499.
+\]
+Yalnızca on terimle, kesin olarak dört basamak! Doğrudan toplamayla aynı doğruluk için yaklaşık on bin terim gerekirdi. Kuyruğun asıl düzeltme terimi $\frac1{6N^3}$ civarındadır (yukarıdaki üst sınırın baş terimi); onu da eklersek $1{,}5497677+0{,}095+0{,}0001667=1{,}6449344$ çıkar ve bu, gerçek değerle altı basamak uyuşur.
+\end{ornek}
+
+Euler bu fikri 1730'larda sonuna dek götürdü; Colin Maclaurin de bağımsız olarak aynı sonuca vardı ve onu 1742'de yayımladı: Bir toplam ile ona karşılık gelen integral arasındaki fark, fonksiyonun uç noktalardaki türevlerinin bir serisiyle ifade edilir:
+\[
+\sum_{k=a}^bf(k)\approx\int_a^bf+\frac{f(a)+f(b)}2+\frac{B_2}{2!}\big(f'(b)-f'(a)\big)+\frac{B_4}{4!}\big(f'''(b)-f'''(a)\big)+\cdots
+\]
+Buradaki $B_2=\frac16$, $B_4=-\frac1{30}$, \dots\ sayıları, Jakob Bernoulli'nin 1713'te kuvvet toplamları $\sum k^p$ için bulduğu \emph{Bernoulli sayıları}dır. Bu \emph{Euler--Maclaurin formülü}, yukarıdaki örneğin sistematik genellemesidir; yukarıda gördüğümüz $\frac1{6N^3}$ terimi, $\frac{B_2}{2!}f'(N)$ katkısından gelir. Formülün kendisi genellikle ıraksak bir seridir, ama uygun yerde kesildiğinde olağanüstü doğru sonuçlar verir. Euler onunla $\sum\frac1{n^2}$'yi yirmi basamağa kadar hesapladı. Aynı Bernoulli sayıları Euler'in $\sum\frac1{n^{2k}}$ formüllerinde de çıkar: $\sum\frac1{n^{2k}}=\frac{(-1)^{k+1}B_{2k}(2\pi)^{2k}}{2(2k)!}$. Bir sayı dizisinin, hem kuvvet toplamlarını, hem integral yaklaşımlarının hatalarını, hem de zeta fonksiyonunun değerlerini yönetmesi, matematiğin derin birliklerinden biridir.
+
+\section{Koşullu yakınsak bir integral}\label{b12:sinx}
+
+Serilerde olduğu gibi, genelleştirilmiş integraller de mutlak yakınsamadan yakınsayabilir.
+
+\begin{onerme}[Dirichlet integrali]\label{b12:dirichlet}
+$\int_0^\infty\frac{\sin x}x\,dx$ yakınsar, ama $\int_0^\infty\frac{\abs{\sin x}}x\,dx$ ıraksar.
+\end{onerme}
+
+\begin{kanit}
+$0$'da sorun yoktur: $\frac{\sin x}x\to1$, fonksiyon $[0,1]$'de sürekli olarak genişletilir. $[1,b]$'de kısmi integrasyon ($u=\frac1x$, $v'=\sin x$):
+\[
+\int_1^b\frac{\sin x}x\,dx=\Big[-\frac{\cos x}x\Big]_1^b-\int_1^b\frac{\cos x}{x^2}\,dx.
+\]
+$b\to\infty$ iken köşeli parantez $\cos1$'e gider; son integral mutlak yakınsar, çünkü $\big|\frac{\cos x}{x^2}\big|\le\frac1{x^2}$. Öyleyse sol taraf yakınsar.
+
+Mutlak değer için: $[k\pi,(k+1)\pi]$'de $\frac1x\ge\frac1{(k+1)\pi}$ ve $\int_{k\pi}^{(k+1)\pi}\abs{\sin x}\,dx=2$; öyleyse $\int_0^{N\pi}\frac{\abs{\sin x}}x\,dx\ge\frac2\pi\sum_{k=1}^N\frac1{k}\to\infty$.
+\end{kanit}
+
+İntegralin değeri $\frac\pi2$'dir. Bu değer 18.\ yüzyıldan beri bilinir ve integral, Dirichlet'nin 1829'daki Fourier makalesinde merkezî rol oynar. Kesin kanıtı ya Fourier analiziyle (F5) ya da kompleks integrasyonla (M8) verilir. Onu burada kanıtlamıyoruz; ama yakınsaklığın kendisinin, Bölüm~4'teki Dirichlet testinin integral biçimi olduğuna dikkat edin.
+
+\section{Gamma fonksiyonu}\label{b12:gamma}
+
+\begin{hikaye}[Faktöriyelleri araya sokmak]
+1729'da Moskova'daki Christian Goldbach, St.\ Petersburg'daki genç dostu Euler'le yazışmalarında bir soruyu gündeme getirdi: $1,2,6,24,120,\dots$ faktöriyel dizisini, tam sayılar arasında da tanımlı ``doğal'' bir fonksiyonla \emph{enterpolasyon} yapmak mümkün müdür? Örneğin $\big(\frac12\big)!$ ne olmalıdır? Daniel Bernoulli de aynı soruyla uğraşıyordu. Euler, 13 Ekim 1729 tarihli mektubunda bir sonsuz çarpımla yanıt verdi; 8 Ocak 1730 tarihli mektubunda ise bugün kullandığımız integral biçimine yakın bir formül buldu. Euler'in ilk şaşırtıcı sonucu şuydu: $\big(\frac12\big)!=\frac{\sqrt\pi}2$. Faktöriyeller dünyasında $\pi$ beklenmedik bir yerden çıkıyordu. Fonksiyonun bugünkü adını ve $\Gamma$ harfini 1811'de Adrien-Marie Legendre verdi.
+\end{hikaye}
+
+Bu kısımda üstel fonksiyonun Bölüm~14'te kanıtlanacak şu özelliklerini kullanacağız: $e^{-t}>0$, $(e^{-t})'=-e^{-t}$ ve her $k$ için $t^ke^{-t}\to0$ ($t\to\infty$), hatta $t^ke^{-t/2}$ sınırlıdır. (Bölüm~14'teki kanıtlar bu kısma dayanmaz; döngü yoktur.)
+
+\begin{tanim}[Gamma fonksiyonu]
+$s>0$ için
+\[
+\Gamma(s)=\int_0^\infty t^{s-1}e^{-t}\,dt.
+\]
+\end{tanim}
+
+İntegral iki uçta da genelleştirilmiştir. $0$'ın yakınında $t^{s-1}e^{-t}\le t^{s-1}$ ve $\int_0^1t^{s-1}dt$, $s-1>-1$ olduğundan yakınsar (Önerme~\ref{b12:p}(b)). Sonsuzda $t^{s-1}e^{-t}=\big(t^{s-1}e^{-t/2}\big)e^{-t/2}\le Ce^{-t/2}$ ve $\int_1^\infty e^{-t/2}dt=2e^{-1/2}$ sonludur. Karşılaştırma testi yakınsaklığı verir. (Burada rasyonel olmayan $s$ için $t^{s-1}$'in tanımı da Bölüm~14'te gelecek.)
+
+\begin{teorem}[Fonksiyonel denklem]\label{b12:gamma-fd}
+Her $s>0$ için $\Gamma(s+1)=s\,\Gamma(s)$. Özellikle her doğal sayı $n$ için $\Gamma(n+1)=n!$.
+\end{teorem}
+
+\begin{kanit}
+$[\eps,R]$ üzerinde kısmi integrasyon, $u=t^s$, $v'=e^{-t}$:
+\[
+\int_\eps^Rt^se^{-t}\,dt=\big[-t^se^{-t}\big]_\eps^R+s\int_\eps^Rt^{s-1}e^{-t}\,dt.
+\]
+$\eps\to0^+$ ve $R\to\infty$ iken köşeli parantez sıfıra gider ($\eps^s\to0$; $R^se^{-R}\to0$). Limitte $\Gamma(s+1)=s\Gamma(s)$. $\Gamma(1)=\int_0^\infty e^{-t}dt=\big[-e^{-t}\big]_0^\infty=1$; tümevarımla $\Gamma(n+1)=n\cdot(n-1)!=n!$.
+\end{kanit}
+
+Böylece Goldbach'ın sorusu yanıtlanmış olur: $\Gamma(s+1)$, faktöriyeli bütün pozitif reel sayılara genişleten fonksiyondur. Ama yanıt tek değildir: $\Gamma(s+1)+\sin(\pi s)$ de tam sayılarda $n!$ değerini alır. 1922'de Harald Bohr ve Johannes Mollerup, ``doğallığı'' kesinleştiren bir teklik teoremi kanıtladı: $\Gamma$, $f(1)=1$, $f(s+1)=sf(s)$ koşullarını sağlayan ve $\ln f$'si dışbükey olan \emph{tek} pozitif fonksiyondur (Alıştırma~\ref{b12:al-bohr}).
+
+\begin{teorem}[Gauss integrali ve $\Gamma(\frac12)$]\label{b12:gauss}
+\[
+\int_0^\infty e^{-x^2}\,dx=\frac{\sqrt\pi}2,\qquad\text{dolayısıyla}\qquad\Gamma\Big(\frac12\Big)=\sqrt\pi.
+\]
+\end{teorem}
+
+\begin{kanit}
+$G=\int_0^\infty e^{-x^2}dx$ olsun (yakınsaklık: $e^{-x^2}\le e^{-x}$, $x\ge1$ için). Bölüm~8'deki teğet eşitsizliği, $e^u$'nun dışbükeyliğinden, her $u$ için $e^u\ge1+u$ verir. $u=-x^2$ ve $u=x^2$ ile:
+\[
+1-x^2\le e^{-x^2}\qquad\text{ve}\qquad e^{x^2}\ge1+x^2,\ \text{yani}\ e^{-x^2}\le\frac1{1+x^2}.
+\]
+Bunların $n$'inci kuvvetlerini alalım ($0\le x\le1$ için ilk eşitsizliğin iki yanı da negatif değildir):
+\[
+(1-x^2)^n\le e^{-nx^2}\ (0\le x\le1),\qquad e^{-nx^2}\le\frac1{(1+x^2)^n}\ (x\ge0).
+\]
+İntegralleri alalım. Ortadaki: $x=\frac y{\sqrt n}$ ile $\int_0^\infty e^{-nx^2}dx=\frac G{\sqrt n}$. Soldaki: $x=\cos t$ ile $\int_0^1(1-x^2)^ndx=\int_0^{\pi/2}\sin^{2n+1}t\,dt=I_{2n+1}$ (Bölüm~11'deki $I_k=\int_0^{\pi/2}\sin^k$). Sağdaki: $x=\cot t$ ile $\int_0^\infty\frac{dx}{(1+x^2)^n}=\int_0^{\pi/2}\sin^{2n-2}t\,dt=I_{2n-2}$. Öyleyse
+\[
+\sqrt n\,I_{2n+1}\le G\le\sqrt n\,I_{2n-2}.
+\]
+Bölüm~11'deki Wallis hesabından $k\to\infty$ iken $k\,I_k^2\to\frac\pi2$ (Alıştırma~\ref{b12:al-wallis}). Buradan $nI_{2n+1}^2\to\frac\pi4$ ve $nI_{2n-2}^2\to\frac\pi4$, yani iki sınır da $\frac{\sqrt\pi}2$'ye gider. Sıkıştırma teoremi $G=\frac{\sqrt\pi}2$ verir. Son olarak $\Gamma(\frac12)=\int_0^\infty t^{-1/2}e^{-t}dt$'de $t=x^2$ koyunca $2\int_0^\infty e^{-x^2}dx=\sqrt\pi$.
+\end{kanit}
+
+Gauss integrali, olasılık kuramının merkezindeki normal dağılımın (``çan eğrisi'') yoğunluğunun $\frac1{\sqrt{2\pi}}e^{-x^2/2}$ biçiminde olmasının nedenidir: $\sqrt{2\pi}$, eğrinin altındaki toplam alanı $1$ yapan sabittir (M13). Laplace onu 1774'te olasılık hesaplarında kullandı; ``Gauss'' adı ise Gauss'un 1809'da ölçüm hataları kuramında normal dağılımı kullanmasından gelir. Ve $\Gamma(\frac12)=\sqrt\pi$, Euler'in $\big(\frac12\big)!=\frac{\sqrt\pi}2$ sonucudur.
+
+\section{Stirling formülü}\label{b12:stirling}
+
+Faktöriyeller korkunç hızla büyür: $70!$ yaklaşık $10^{100}$'dür. Olasılık hesaplarında (binom katsayıları), istatistiksel fizikte (entropi; F9) ve algoritma analizinde büyük $n$ için $n!$'in büyüklüğünü bilmek gerekir. 1730'da Abraham de Moivre, yazı tura olasılıkları üzerine çalışırken $n!\approx C\,n^{n+1/2}e^{-n}$ olduğunu buldu ve $C$'yi sayısal olarak $2{,}5074$ civarında hesapladı. Aynı yıl İskoç James Stirling, \textit{Methodus differentialis}'te sabitin $\sqrt{2\pi}=2{,}50663\ldots$ olduğunu gösterdi.
+
+\begin{teorem}[Stirling formülü]\label{b12:stirling-teorem}
+\[
+\lim_{n\to\infty}\frac{n!}{\sqrt{2\pi n}\,\big(\frac ne\big)^n}=1.
+\]
+\end{teorem}
+
+\begin{kanit}
+\emph{Adım 1: Logaritmaya geçiş.} $\ln n!=\sum_{k=1}^n\ln k$. Bu toplamı $\int_1^n\ln x\,dx=n\ln n-n+1$ ile karşılaştıracağız ($(x\ln x-x)'=\ln x$). Her $[k,k+1]$ aralığında yamuk kuralını kullanalım:
+\[
+\int_k^{k+1}\ln x\,dx=\frac{\ln k+\ln(k+1)}2+\eps_k.
+\]
+$f=\ln$ için $f''(x)=-\frac1{x^2}$; $f$ içbükey olduğundan yamuk eğrinin altındadır ve $\eps_k\ge0$; Bölüm~11'deki yamuk kuralı hata tahminine göre $[k,k+1]$'de $\abs{f''}\le\frac1{k^2}$ olduğundan $\eps_k\le\frac1{12k^2}$.
+
+\emph{Adım 2: Bir yakınsak dizi.} $k=1,\dots,n-1$ için toplarsak
+\[
+n\ln n-n+1=\sum_{k=1}^n\ln k-\frac12\ln n+\sum_{k=1}^{n-1}\eps_k.
+\]
+Yani
+\[
+d_n:=\ln n!-\Big(n+\frac12\Big)\ln n+n=1-\sum_{k=1}^{n-1}\eps_k.
+\]
+$\eps_k\ge0$ ve $\sum\eps_k\le\frac1{12}\sum\frac1{k^2}<\infty$ olduğundan $(d_n)$ azalan ve alttan sınırlıdır; bir $d$ limitine yakınsar. Üstel alırsak
+\[
+\frac{n!}{n^{n+1/2}e^{-n}}\to C:=e^d>0.
+\]
+
+\emph{Adım 3: Sabiti Wallis'ten bulmak.} $a_n=\frac{n!}{n^{n+1/2}e^{-n}}$ ise $a_n\to C$ ve $\frac{a_n^2}{a_{2n}}\to C$. Hesaplayalım:
+\[
+\frac{a_n^2}{a_{2n}}=\frac{(n!)^2\,(2n)^{2n+1/2}e^{-2n}}{n^{2n+1}e^{-2n}\,(2n)!}=\frac{(n!)^2\,2^{2n+1/2}}{\sqrt n\,(2n)!}.
+\]
+Bölüm~11'deki Wallis formülünün bir biçimi (Alıştırma~11.10), $\frac{(n!)^2\,4^n}{(2n)!}\sim\sqrt{\pi n}$ der. Öyleyse $\frac{a_n^2}{a_{2n}}\sim\frac{\sqrt{\pi n}\cdot\sqrt2}{\sqrt n}=\sqrt{2\pi}$. Limitin tekliğinden $C=\sqrt{2\pi}$.
+\end{kanit}
+
+Formülün doğruluğu şaşırtıcıdır: $n=1$ için bile oran $1{,}084$'tür; $n=10$ için $1{,}0084$, $n=100$ için $1{,}00083$. Oran yaklaşık $1+\frac1{12n}$'dir; bu, kanıttaki $\eps_k\approx\frac1{12k^2}$ hatalarının kuyruğunun toplamıdır. $\big(\frac ne\big)^n$ çarpanı ise faktöriyelin ``kaba'' büyümesini verir: $\ln n!\approx n\ln n-n$. Ludwig Boltzmann'ın entropi formülü $S=k\ln W$'de, $W$ bir faktöriyeller oranı olduğunda, Stirling formülünün bu kaba biçimi istatistiksel mekaniğin bütün termodinamiğini doğurur (F9).
+
+\begin{etki}[Yazı tura ve çan eğrisi]
+De Moivre, 1733'te Latince bir kitapçıkta, Stirling formülünü kullanarak şunu gösterdi: $n$ kez yazı tura atıldığında tura sayısının $\frac n2$'den $x\sqrt n$ kadar sapma olasılığı, $n$ büyüdükçe $e^{-2x^2}$ ile orantılı bir eğriye yaklaşır. Bu, \emph{merkezî limit teoreminin} ilk biçimi ve normal dağılımın matematik tarihindeki ilk görünüşüdür. Faktöriyellerin büyüklüğü hakkındaki bir analiz teoremi (Stirling), rastlantının evrensel bir yasasına (Gauss eğrisi) dönüştü. Laplace bunu 1812'de genelleştirdi; bugün istatistiğin neredeyse bütün yöntemleri bu teoreme dayanır (M13).
+\end{etki}
+
+\section{Basel probleminin çözümü}\label{b12:basel}
+
+Şimdi Euler'in sonucunu kesin olarak kanıtlayabiliriz. Aşağıdaki zarif kanıtın kökleri Cauchy'nin 1821 tarihli \textit{Cours d'analyse}'ine uzanır. Lise trigonometrisinin iki gerçeğini kullanacağız: de Moivre formülü $(\cos\theta+i\sin\theta)^n=\cos n\theta+i\sin n\theta$ ve $0<x<\frac\pi2$ için $\sin x<x<\tan x$ eşitsizliği (Bölüm~5'te geometrik olarak gerekçelendirdik; Bölüm~14'te seri tanımından kanıtlanacak).
+
+\begin{lemma}[Kotanjant toplamı]\label{b12:cot}
+Her $m\ge1$ için
+\[
+\sum_{k=1}^m\cot^2\frac{k\pi}{2m+1}=\frac{m(2m-1)}3.
+\]
+\end{lemma}
+
+\begin{kanit}
+$n=2m+1$ ve $0<\theta<\frac\pi2$ olsun. De Moivre formülünü $\sin^n\theta$'ya bölerek yazalım:
+\[
+\frac{\cos n\theta+i\sin n\theta}{\sin^n\theta}=\Big(\frac{\cos\theta+i\sin\theta}{\sin\theta}\Big)^n=(\cot\theta+i)^n=\sum_{j=0}^n\binom nj\cot^{n-j}\theta\;i^j.
+\]
+Sanal kısımları eşitleyelim. Sağda $i^j$ sanal olan terimler tek $j$'lerdir, $j=2l+1$, $i^{2l+1}=(-1)^li$:
+\[
+\frac{\sin n\theta}{\sin^n\theta}=\binom n1\cot^{n-1}\theta-\binom n3\cot^{n-3}\theta+\binom n5\cot^{n-5}\theta-\cdots
+\]
+$n-1=2m$ olduğundan sağ taraf $\cot^2\theta$'nın bir polinomudur:
+\[
+\frac{\sin n\theta}{\sin^n\theta}=P(\cot^2\theta),\qquad P(y)=\binom n1y^m-\binom n3y^{m-1}+\cdots.
+\]
+$\theta_k=\frac{k\pi}{2m+1}$ ($k=1,\dots,m$) için $\sin n\theta_k=\sin k\pi=0$ ve $0<\theta_k<\frac\pi2$; öyleyse $y_k=\cot^2\theta_k$ sayıları $P$'nin kökleridir. Kotanjant $(0,\frac\pi2)$'de kesin azalan ve pozitif olduğundan bu $m$ kök birbirinden farklıdır. $P$'nin derecesi $m$ olduğundan bunlar $P$'nin \emph{bütün} kökleridir. Köklerin toplamı, Vieta formüllerine göre, $-\frac{\text{ikinci katsayı}}{\text{baş katsayı}}$'dır:
+\[
+\sum_{k=1}^my_k=\frac{\binom n3}{\binom n1}=\frac{(2m+1)(2m)(2m-1)}{6(2m+1)}=\frac{m(2m-1)}3.\qedhere
+\]
+\end{kanit}
+
+\begin{teorem}[Euler, 1735]\label{b12:basel-teorem}
+\[
+\sum_{n=1}^\infty\frac1{n^2}=\frac{\pi^2}6.
+\]
+\end{teorem}
+
+\begin{kanit}
+$0<x<\frac\pi2$ için $\sin x<x<\tan x$'ten $\cot x<\frac1x<\frac1{\sin x}$; karelerini alırsak ve $\frac1{\sin^2x}=1+\cot^2x$ kullanırsak
+\[
+\cot^2x<\frac1{x^2}<1+\cot^2x.
+\]
+$x=\theta_k=\frac{k\pi}{2m+1}$ koyup $k=1,\dots,m$ için toplayalım ve Lemma~\ref{b12:cot}'u kullanalım:
+\[
+\frac{m(2m-1)}3<\frac{(2m+1)^2}{\pi^2}\sum_{k=1}^m\frac1{k^2}<m+\frac{m(2m-1)}3.
+\]
+$\frac{\pi^2}{(2m+1)^2}$ ile çarparsak
+\[
+\frac{\pi^2}{3}\cdot\frac{m(2m-1)}{(2m+1)^2}<\sum_{k=1}^m\frac1{k^2}<\frac{\pi^2}{3}\cdot\frac{m(2m+2)}{(2m+1)^2}.
+\]
+$m\to\infty$ iken iki kesir de $\frac{2m^2}{4m^2}=\frac12$'ye gider. Sıkıştırma teoremi $\sum\frac1{k^2}=\frac{\pi^2}6$ verir.
+\end{kanit}
+
+Kanıtın bütün ağırlığı iki satırdadır: Cebir (kotanjantların kareleri bir polinomun kökleridir ve toplamları katsayılardan okunur) ve analiz (kotanjant, $\frac1x$'e yakındır). Euler'in sezgisi de aynı iki şeyi kullanıyordu: köklerden katsayıya geçiş (Vieta) ve sinüsün sıfırlarındaki davranışı. Kanıtımız onun ``sonsuz dereceli polinomunu'', derecesi büyüyen gerçek polinomlarla değiştiriyor ve limiti kesin olarak alıyor. Aynı yöntem, $\cot^4$ toplamıyla, $\sum\frac1{n^4}=\frac{\pi^4}{90}$'ı da verir.
+
+\begin{felsefe}[$\pi$ neden orada?]
+Euler'in sonucu, matematiğin birliğine dair en çarpıcı örneklerden biridir: Tam sayıların karelerinin terslerinin toplamında, dairenin çevresinin çapına oranı ortaya çıkar. ``Neden?'' sorusunun birkaç yanıtı vardır ve her biri farklı bir matematik dalına işaret eder. Kanıtımızda $\pi$, sinüsün sıfırlarından, yani dairesel hareketin periyodundan gelir. Fourier analizinde (F5), $\pi^2/6$, testere dişi dalgasının enerjisinin harmoniklerine dağılımından (Parseval eşitliği) çıkar. Olasılıkta, rastgele seçilmiş iki tam sayının aralarında asal olma olasılığı $\frac6{\pi^2}$'dir (Dirichlet ve Cesàro, 19.\ yüzyıl): Bu, sayılar kuramının aritmetik dünyasına sızmış bir geometrik sabittir. Riemann 1859'da $\zeta(s)=\sum n^{-s}$ fonksiyonunu kompleks düzleme genişleterek asal sayıların dağılımını onun sıfırlarına bağladı; bugün matematiğin en ünlü açık problemi olan \emph{Riemann hipotezi}, Euler'in 1735'teki toplamının yaşamaya devam eden mirasıdır (M14, M8). Bir problemin çözümü, kendisinden çok daha büyük soruların kapısını açtı.
+\end{felsefe}
+
+\begin{kuramnotu}[Sezgisel kanıt, kesin kanıt, doğru sonuç]
+Euler'in 1735 kanıtı, Kısım~0'da anlattığımız ``keşif ve doğrulama'' ayrımının analizdeki en güzel örneğidir. Euler'in yöntemi bir sezgiydi: Sonlu polinomlar hakkında doğru olan bir şeyi (köklerden çarpanlara ayırma), sonsuz ``polinomlara'' genişletmek. Sezgi yanıltıcı olabilirdi ve Daniel Bernoulli'nin $\frac{\sin x}xe^x$ itirazı bunu gösteriyordu. Euler'in güveni ise üç kaynaktan geliyordu: sayısal doğrulama ($1{,}644934$), yöntemin başka bilinen sonuçları yeniden üretmesi (Leibniz'in $\frac\pi4$ serisini de aynı yöntemle elde etti) ve sonuçların birbirleriyle tutarlılığı. Bu, matematikte ``kanıtsız güven''in meşru kaynaklarıdır; ama kanıtın yerini tutmazlar. Bu bölümde verdiğimiz kanıt, Euler'in sezgisini kesin bir akıl yürütmeye dönüştürmenin yollarından yalnızca biridir.
+\end{kuramnotu}
+
+\begin{ozet}
+\begin{itemize}
+\item Genelleştirilmiş integraller limitle tanımlanır: $\int_a^\infty f=\lim_{b\to\infty}\int_a^bf$. $\int_1^\infty x^{-p}$ ancak $p>1$, $\int_0^1x^{-p}$ ancak $p<1$ iken yakınsar. Karşılaştırma testi; mutlak yakınsaklık. Torricelli'nin borazanı (1643): sonlu hacim, sonsuz yüzey.
+\item İntegral testi: Azalan pozitif $f$ için $\sum f(n)$ ve $\int f$ birlikte yakınsar. $H_n-\ln n\to\gamma\approx0{,}5772$ (Euler 1734); $\gamma$'nın irrasyonelliği açık bir problemdir.
+\item $\int_0^\infty\frac{\sin x}x\,dx$ yakınsar ama mutlak yakınsamaz.
+\item Gamma fonksiyonu $\Gamma(s)=\int_0^\infty t^{s-1}e^{-t}dt$ (Euler 1729--30): $\Gamma(s+1)=s\Gamma(s)$, $\Gamma(n+1)=n!$. Gauss integrali $\int_0^\infty e^{-x^2}dx=\frac{\sqrt\pi}2$, Wallis formülünden; $\Gamma(\frac12)=\sqrt\pi$.
+\item \textbf{Stirling formülü} (de Moivre ve Stirling, 1730): $n!\sim\sqrt{2\pi n}(n/e)^n$. Kanıt: yamuk kuralı ve Wallis.
+\item \textbf{Basel problemi} (Euler 1735): $\sum\frac1{n^2}=\frac{\pi^2}6$. Kesin kanıt: kotanjant karelerinin toplamı (Vieta) ve $\cot^2x<\frac1{x^2}<1+\cot^2x$.
+\end{itemize}
+\end{ozet}
+
+\alistirmalar
+\begin{alist}
+\item Yakınsaklığı inceleyin, yakınsayanları hesaplayın: (a) $\int_0^\infty\frac{dx}{1+x^2}$ (değeri Bölüm~14'teki $\arctan$ ile); (b) $\int_0^1\frac{dx}{\sqrt{1-x}}$; (c) $\int_1^\infty\frac{dx}{x\sqrt{x+1}}$; (d) $\int_0^\infty\frac{x\,dx}{1+x^2}$; (e) $\int_0^1\frac{dx}{x^2+\sqrt x}$.
+\item $\int_2^\infty\frac{dx}{x(\ln x)^p}$'nin ancak ve ancak $p>1$ ise yakınsadığını (değişken değiştirmeyle) kanıtlayın; Bölüm~4'teki yoğunlaştırma sonucuyla karşılaştırın.
+\item İntegral testinin tahmininden $\sum_{n=1}^\infty\frac1{n^2}$'nin $1{,}64$ ile $1{,}65$ arasında olduğunu, ilk birkaç terimi açıkça toplayıp kuyruğu integrallerle sınırlayarak gösterin.
+\item $\gamma_n=H_n-\ln n$ için $0<\gamma_n-\gamma<\frac1n$ olduğunu kanıtlayın.
+\item $1-\frac12+\frac13-\cdots-\frac1{2n}=H_{2n}-H_n$ olduğunu gösterin ve Euler sabitini kullanarak bunun $\ln2$'ye yakınsadığını kanıtlayın.
+\item $\int_0^\infty\sin(x^2)\,dx$'in yakınsadığını ($t=x^2$ dönüşümü ve Dirichlet integralindeki yöntemle) kanıtlayın. Fonksiyon sonsuzda sıfıra gitmediği hâlde integralin yakınsadığına dikkat edin.
+\item $\Gamma(\frac32)$, $\Gamma(\frac52)$ ve genel olarak $\Gamma(n+\frac12)=\frac{(2n)!}{4^nn!}\sqrt\pi$ olduğunu kanıtlayın.
+\item $\int_{-\infty}^\infty e^{-x^2/2}\,dx=\sqrt{2\pi}$ olduğunu gösterin.
+\item Stirling formülüyle $\binom{2n}n\sim\frac{4^n}{\sqrt{\pi n}}$'yi yeniden elde edin. $100$ yazı tura atışında tam $50$ tura gelme olasılığını yaklaşık hesaplayın.
+\item $\lim_{n\to\infty}\frac{\sqrt[n]{n!}}n$'yi bulun.
+\item\label{b12:al-wallis} Bölüm~11'deki $I_k$ için $(k+1)I_{k+1}I_k=\frac\pi2$ olduğunu tümevarımla kanıtlayın ve $I_{k+1}\le I_k\le I_{k-1}$ ile birleştirerek $kI_k^2\to\frac\pi2$ olduğunu gösterin.
+\item Lemma~\ref{b12:cot}'u $m=1$ ve $m=2$ için doğrudan denetleyin ($\cot\frac\pi3=\frac1{\sqrt3}$; $\cot^2\frac\pi5+\cot^2\frac{2\pi}5=2$).
+\item Basel sonucundan $\sum_{n\ge1}\frac1{(2n-1)^2}=\frac{\pi^2}8$ ve $\sum_{n\ge1}\frac{(-1)^{n+1}}{n^2}=\frac{\pi^2}{12}$ olduğunu çıkarın.
+\item\zor Lemma~\ref{b12:cot}'un kanıtındaki $P$ polinomunun köklerinin karelerinin toplamını hesaplayarak $\sum_{k=1}^m\cot^4\frac{k\pi}{2m+1}=\frac{m(2m-1)(4m^2+10m-9)}{45}$ olduğunu gösterin ve $\sum\frac1{n^4}=\frac{\pi^4}{90}$'ı kanıtlayın.
+\item\zor\label{b12:al-bohr} (Bohr--Mollerup teoreminin yarısı) $\ln\Gamma$'nın $(0,\infty)$'da dışbükey olduğunu, Cauchy--Schwarz eşitsizliğinin integral biçimini $t^{(s-1)/2}e^{-t/2}$ ve $t^{(u-1)/2}e^{-t/2}$ fonksiyonlarına uygulayarak $\Gamma\big(\frac{s+u}2\big)^2\le\Gamma(s)\Gamma(u)$ eşitsizliğini kanıtlayıp gösterin.
+\item\zor (Torricelli'nin yüzeyi) Bir $y=f(x)\ge0$ eğrisinin $x$ ekseni etrafında dönmesiyle oluşan yüzeyin alanının $2\pi\int f\sqrt{1+f'^2}$ olduğu kabul edilirse, Torricelli borazanının yüzey alanının sonsuz olduğunu karşılaştırma testiyle kanıtlayın. Hacmi sonlu ve yüzeyi sonlu olan sonsuz uzunlukta bir dönel cisim bulabilir misiniz?
+\end{alist}
