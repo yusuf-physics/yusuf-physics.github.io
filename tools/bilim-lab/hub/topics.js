@@ -126,5 +126,14 @@ const T=[
 [125, "Fizik", "Kum yığınları ve kendiliğinden kritiklik", null],
 [126, "Meteoroloji", "Meltemler ve musonlar", null],
 [127, "Coğrafya", "Nehir ağları ve dallanma yasaları", null],
-[128, "Astronomi", "Güneş saati, zaman denklemi ve analemma", null]
+[128, "Astronomi", "Güneş saati, zaman denklemi ve analemma", null],
+[129, "Atmosfer optiği", "Seraplar ve Fata Morgana", null],
+[130, "Akustik", "Doğada sesin bükülmesi: gök gürültüsü ve SOFAR kanalı", null],
+[131, "Hidroloji", "Ani seller ve taşkın hidrografı", null],
+[132, "Gezegen bilimi", "Atmosfer kaçışı: gezegenler havasını nasıl kaybeder?", null],
+[133, "Jeoloji", "Kayaçların yaşı: radyometrik tarihleme", null],
+[134, "Fizik", "Bénard konveksiyonu ve bulut sokakları", null],
+[135, "Gök mekaniği", "Gelgit sürtünmesi: Ay uzaklaşıyor, günler uzuyor", null],
+[136, "Atmosfer kimyası", "Ozon tabakası ve ozon deliği", null],
+[137, "Oşinografi", "Rüzgâr dalgaları: deniz nasıl dalgalanır?", null]
 ];
