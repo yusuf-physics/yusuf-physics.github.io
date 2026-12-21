@@ -1,0 +1,14 @@
+# F4 yazım durumu (oturum notu)
+
+Kitap: **Fizik IV — Modern Fizik: Kuantumun ve Göreliliğin Hikâyesi**. Plan: `notlar/PLAN.md`; yazım kuralları F3'teki
+`../fizik-3-dalgalar-optik/notlar/YAZAR-YONERGESI.md` ile aynıdır (dizin adları F4'e göre).
+Hedef: ≥200 A4 sayfa. Derleme: `latexmk -xelatex kitap.tex`. Tek bölüm sınaması: `test-bolum.tex`.
+Bir bölüm dosyası var ama burada "bitti" yazmıyorsa yarımdır: sonuna bakıp eksik kısımları tamamlayın.
+
+| Dosya | Durum |
+|---|---|
+| kapak, onsoz-metni | yazılmadı |
+| b01–b16 | yazılmadı |
+| ekler, kaynakca | yazılmadı |
+
+Başlangıç: 21 Aralık 2026, 22:58 UTC (zamanlanmış görev).

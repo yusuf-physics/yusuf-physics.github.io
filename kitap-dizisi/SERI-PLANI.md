@@ -21,7 +21,7 @@ Durum: ✅ yayımlandı · 🔄 yazılıyor · ⏳ sırada
 | F1 | Fizik I — Mekanik: Hareketin Hikâyesi | Ölçme, kinematik, Newton, enerji, momentum, dönme, kütleçekim, salınımlar, akışkanlar (210 s.) | ✅ |
 | F2 | Fizik II — Elektrik ve Manyetizma | Coulomb'dan Maxwell'e: alanlar, Gauss, potansiyel, devreler, manyetizma, indüksiyon, Maxwell denklemleri (338 s.) | ✅ |
 | F3 | Fizik III — Titreşimler, Dalgalar ve Optik | Dalga denklemi, ses, girişim, kırınım, geometrik ve dalga optiği, polarizasyon (388 s.) | ✅ |
-| F4 | Fizik IV — Modern Fizik | Özel göreliliğe giriş, kara cisim, fotoelektrik, Bohr, de Broglie, Schrödinger'e giriş, çekirdek | ⏳ |
+| F4 | Fizik IV — Modern Fizik | Özel göreliliğe giriş, kara cisim, fotoelektrik, Bohr, de Broglie, Schrödinger'e giriş, çekirdek | 🔄 |
 | F5 | Matematiksel Fizik | Vektör ve tensör analizi, lineer uzaylar, Fourier, özel fonksiyonlar, Green fonksiyonları, kompleks yöntemler, grup teorisi | ⏳ |
 | F6 | Klasik Mekanik (Analitik Mekanik) | Varyasyon hesabı, Lagrange, Hamilton, Noether, kanonik dönüşümler, Hamilton–Jacobi, katı cisim | ⏳ |
 | F7 | Elektromanyetik Teori | Elektrostatik sınır değer problemleri, çok kutuplar, ortamlarda alanlar, dalga kılavuzları, ışınım, göreli elektrodinamik | ⏳ |

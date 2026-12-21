@@ -5,3 +5,4 @@ Bir oturum, burada başka bir oturuma ait geçerli bir satır görürse o kitaba
 
 | Hat | Kitap | Üstlenen oturum | Başlangıç (UTC) |
 |---|---|---|---|
+| Fizik | F4 — Modern Fizik | https://claude.ai/code/session_01MqEZC2PEirxj9NSVg246H1 | 2026-12-21 22:58 |
