@@ -23,7 +23,7 @@ Her bölümün kaynakça/kronoloji/kim kimdir maddeleri `notlar/bNN.md`'dedir; e
 | b12 | bitti (11 s. test) |
 | b13 | bitti (10 s. test) |
 | b14 | bitti (12 s. test) |
-| b15 | yazılacak |
+| b15 | bitti (10 s. test) |
 | ekler, kaynakca | yazılacak |
 
 Başlangıç: 21 Aralık 2026 (zamanlanmış görev).
