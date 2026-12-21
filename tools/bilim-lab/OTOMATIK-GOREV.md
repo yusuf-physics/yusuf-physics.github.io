@@ -43,6 +43,13 @@ Raporda yazı bağlantısı yerine Simülasyonlar sayfasını (https://yusuf-phy
 - `site.py` yalnızca `links.json`'da yolu olan klasörleri derler; yapımı süren klasöre dokunmaz.
 - Aynı gece yapılan sayfalar birbirine "yakında" kartıyla atıf yaptıysa, gece sonunda bu kartlar gerçek bağlantıya çevrilir.
 
+## Yeni gece düzeni: 2 yeni + 1 zenginleştirme (21 Aralık 2026, kullanıcının isteği)
+
+- Kullanıcı son sayfaları Kütleçekim Laboratuvarı ve Kimya Simülatörü'ne göre sade buldu.
+  Gecelik iş 6 simülasyondan **3 işe** indi: **2 yeni simülasyon** (listedeki sırayla) + **1 eski simülasyonun zenginleştirilmesi**.
+- Ölçüt, yöntem ve zenginleştirme sırası `ZENGINLIK.md`'dedir: her işten önce oku ve uy.
+- Sıra yine tek tek: önce 1. yeni, sonra 2. yeni, sonra zenginleştirme. Her biri bitip yayımlanmadan sıradakine geçilmez.
+
 ## Konu listesinin devamı: 100–123 (18 Aralık 2026, kullanıcının onayıyla)
 
 Zamanlanmış görevin prompt'undaki sıralı liste 99'da biter. Kullanıcı 18 Aralık 2026'da aşağıdaki 24 konuyu da seriye ekledi
@@ -84,6 +91,20 @@ Kullanıcı 20 Aralık 2026 sabahı beş öneriyi de seriye ekledi ("5 inide koy
 126. Meteoroloji · Meltemler ve musonlar — kara ile denizin farklı ısınmasından doğan basınç farkı ve rüzgâr; deniz–kara meltemi, dağ–vadi rüzgârları, mevsimlik musonlar, Coriolis etkisi, Hindistan yağmurları ve Ege'nin etezyen rüzgârları.
 127. Coğrafya · Nehir ağları ve dallanma yasaları — Horton–Strahler sıralaması, çatallanma oranı, Hack yasası, yükselti modelinden drenaj ağı çıkarma; Fırat, Kızılırmak ve Amazon havzalarının karşılaştırılması.
 128. Astronomi · Güneş saati, zaman denklemi ve analemma — yörüngenin basıklığı ve eksen eğikliğinden doğan zaman denklemi, yıl boyunca aynı saatte Güneş'in çizdiği 8 (analemma), farklı enlemler için güneş saati tasarımı.
+
+## Konu listesinin devamı: 129–137 (21 Aralık 2026, kullanıcının onayıyla)
+
+Kullanıcı 21 Aralık 2026 sabahı 19 Aralık'taki beş öneriyi ve 21 Aralık'taki dört öneriyi seriye ekledi ("4 konuyuda koy 19 aralıktakilerinde hepsini koy"):
+
+129. Atmosfer optiği · Seraplar ve Fata Morgana — sıcaklığı yükseklikle değişen hava katmanlarında ışın izleme: sıcak asfaltta alt serap, terselmede üst serap, Fata Morgana ve ufkun yükselmesi.
+130. Akustik · Doğada sesin bükülmesi: gök gürültüsü ve SOFAR kanalı — sıcaklık ve rüzgâr profiline göre ses ışınlarının bükülmesi, gök gürültüsünün duyulma uzaklığı, okyanustaki SOFAR ses kanalı.
+131. Hidroloji · Ani seller ve taşkın hidrografı — havzaya düşen yağmurun sızma ve yüzey akışıyla dere yatağında taşkın dalgası oluşturması (birim hidrograf), şehirleşme ve havza biçiminin etkisi.
+132. Gezegen bilimi · Atmosfer kaçışı: gezegenler havasını nasıl kaybeder? — Maxwell–Boltzmann dağılımının hızlı kuyruğu ve kaçış hızı (Jeans kaçışı), Güneş rüzgârıyla aşınma, Mars, Venüs ve Titan.
+133. Jeoloji · Kayaçların yaşı: radyometrik tarihleme — radyoaktif bozunmayla ana ve ürün izotopların değişimi, U–Pb, K–Ar ve C-14 yöntemleri, izokron çizgisi.
+134. Fizik · Bénard konveksiyonu ve bulut sokakları — Rayleigh sayısı eşiği, altıgen ve rulo konveksiyon hücreleri, hücresel bulutlar, bulut sokakları, Güneş granülasyonu.
+135. Gök mekaniği · Gelgit sürtünmesi: Ay uzaklaşıyor, günler uzuyor — gelgit kabarıklarının Dünya'nın dönüşünü frenlemesi, açısal momentumun Ay'a aktarılması (yılda 3,8 cm), Devoniyen mercanlarında yılda ~400 gün, eş zamanlı dönme.
+136. Atmosfer kimyası · Ozon tabakası ve ozon deliği — Chapman döngüsü, klor ve bromun zincirleme yıkımı, Antarktika kutup bulutları, Montreal Protokolü sonrası iyileşme ve UV dozu.
+137. Oşinografi · Rüzgâr dalgaları: deniz nasıl dalgalanır? — rüzgâr hızı, süresi ve açık deniz mesafesine (fetch) göre dalga yüksekliği ve periyodu, dalga tayfı (Pierson–Moskowitz, JONSWAP), soluğan, dev dalgalar.
 
 ## Kullanım sınırı (19 Aralık 2026'da eklendi)
 
