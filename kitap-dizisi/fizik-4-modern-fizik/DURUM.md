@@ -8,7 +8,8 @@ Bir bölüm dosyası var ama burada "bitti" yazmıyorsa yarımdır: sonuna bakı
 | Dosya | Durum |
 |---|---|
 | kapak, onsoz-metni | yazılmadı |
-| b01–b16 | yazılmadı |
+| b01 | bitti (16 s. test; yanıt ve notlar yazıldı) |
+| b02–b16 | yazılmadı |
 | ekler, kaynakca | yazılmadı |
 
 Başlangıç: 21 Aralık 2026, 22:58 UTC (zamanlanmış görev).
