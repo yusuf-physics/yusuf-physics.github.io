@@ -15,7 +15,9 @@ Durum: ✅ yayımlandı · 🔄 yazılıyor · ⏳ sırada
 
 ## Yeniden ele alınacaklar (kalite, 22 Aralık 2026)
 
-Kullanıcının isteğiyle, F3 ve M1 düzeyinin altında kalan kitaplar yeni kitaplardan önce, aşağıdaki sırayla derinleştirilir
+Kullanıcının isteğiyle, F3 ve M1 düzeyinin altında kalan kitaplar kendi hatlarında yeni kitaplardan önce derinleştirilir;
+hatlar kitap kitap değişmeye devam eder. Fizik hattı: F4 → F1 → F2 (sonra F5). Matematik hattı: M2 (sonra M3). Derinleştirilen
+kitap kendi tablosunda 🔄 olarak işaretlidir; bir derinleştirme bitince o hattın sıradaki derinleştirmesi 🔄 yapılır
 (yöntem ve çıta: `OTOMATIK-GOREV.md`, ölçüm: `araclar/olc.py`). Ölçüm, 22 Aralık: bölüm başına ortalama .tex boyutu /
 çözümlü örnek / şekil (F3: 70 KB / 111 / 47; M1: 69 KB / 136 / 42).
 
@@ -34,7 +36,7 @@ Kullanıcının isteğiyle, F3 ve M1 düzeyinin altında kalan kitaplar yeni kit
 | F1 | Fizik I — Mekanik: Hareketin Hikâyesi | Ölçme, kinematik, Newton, enerji, momentum, dönme, kütleçekim, salınımlar, akışkanlar (210 s.) | ✅ |
 | F2 | Fizik II — Elektrik ve Manyetizma | Coulomb'dan Maxwell'e: alanlar, Gauss, potansiyel, devreler, manyetizma, indüksiyon, Maxwell denklemleri (338 s.) | ✅ |
 | F3 | Fizik III — Titreşimler, Dalgalar ve Optik | Dalga denklemi, ses, girişim, kırınım, geometrik ve dalga optiği, polarizasyon (388 s.) | ✅ |
-| F4 | Fizik IV — Modern Fizik | Görelilik, atomlar, kara cisim, ışık kuantumu, Bohr, madde dalgaları, Schrödinger, tünelleme, belirsizlik ve Bell, hidrojen ve spin, çekirdek, fisyon ve füzyon (242 s.) | ✅ |
+| F4 | Fizik IV — Modern Fizik | Görelilik, atomlar, kara cisim, ışık kuantumu, Bohr, madde dalgaları, Schrödinger, tünelleme, belirsizlik ve Bell, hidrojen ve spin, çekirdek, fisyon ve füzyon (ilk sürüm 242 s. yayında) | 🔄 derinleştiriliyor |
 | F5 | Matematiksel Fizik | Vektör ve tensör analizi, lineer uzaylar, Fourier, özel fonksiyonlar, Green fonksiyonları, kompleks yöntemler, grup teorisi | ⏳ |
 | F6 | Klasik Mekanik (Analitik Mekanik) | Varyasyon hesabı, Lagrange, Hamilton, Noether, kanonik dönüşümler, Hamilton–Jacobi, katı cisim | ⏳ |
 | F7 | Elektromanyetik Teori | Elektrostatik sınır değer problemleri, çok kutuplar, ortamlarda alanlar, dalga kılavuzları, ışınım, göreli elektrodinamik | ⏳ |
@@ -61,7 +63,7 @@ Kullanıcının isteğiyle, F3 ve M1 düzeyinin altında kalan kitaplar yeni kit
 |---|---|---|---|
 | M0 | Matematiksel Kuram Nasıl Kurulur? | Aksiyom, tanım, teorem, kanıt, karşı örnek, soyutlama (46 s.) | ✅ |
 | M1 | Mantık, Kümeler ve Kanıt | Önermeler mantığı, kümeler, bağıntılar, fonksiyonlar, sonsuzluklar, kanıt yöntemleri (409 s.) | ✅ |
-| M2 | Analiz I — Tek Değişkenli | Reel sayılar, diziler, limit, süreklilik, türev, integral, seriler (257 s.) | ✅ |
+| M2 | Analiz I — Tek Değişkenli | Reel sayılar, diziler, limit, süreklilik, türev, integral, seriler (ilk sürüm 257 s. yayında) | 🔄 derinleştiriliyor |
 | M3 | Analiz II — Çok Değişkenli ve Vektör Analizi | Çok değişkenli türev, katlı integral, Green, Stokes, Gauss | ⏳ |
 | M4 | Lineer Cebir | Vektör uzayları, matrisler, determinant, özdeğerler, iç çarpım, spektral teorem | ⏳ |
 | M5 | Diferansiyel Denklemler | Adi diferansiyel denklemler, varlık-teklik, sistemler, Laplace, seri çözümleri | ⏳ |
