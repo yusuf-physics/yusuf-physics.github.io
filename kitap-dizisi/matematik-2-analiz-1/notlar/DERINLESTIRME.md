@@ -1,0 +1,64 @@
+# M2 derinleştirme planı (23 Aralık 2026)
+
+**Neden:** 21 Aralık'ta yayımlanan ilk sürüm (257 s.) M1'in düzeyinin altında kaldı. `araclar/olc.py` (22 Aralık):
+bölüm başına ortalama 36 KB (M1: 69 KB), toplam 69 çözümlü örnek (M1: 136), 15 şekil (M1: 42), 155 kanıt (M1: 229);
+çıtayı geçen bölüm 0/15. b12 ve b14'te birer, b15'te hiç çözümlü örnek yok; b14'te hiç şekil yok; test derlemesinde bölümler
+12–14 sayfa. Kullanıcı (22 Aralık): "Günde tek kitap yapmanın nedeni çıkartabildiğin en kaliteli iş olmasını istemem. ...
+Kaliteyi düşürdüysen kalite düşmüş kitapları tekrar ele al."
+
+**Hedef:** Her bölüm `araclar/olc.py` çıtasını geçecek (≥55 KB, ≥6 örnek, ≥2 şekil, ≥6 kanıt, ≥12 alıştırma, ≥4 kutu) ve test
+derlemesinde **en az 18 sayfa** olacak. Kitap toplamı M1 düzeyine yaklaşmalı (≈350+ s.). Mevcut metin doğrudur; silinmez,
+genişletilir. Her bölümde en az 4 tarih/sayı/anekdot web aramasıyla doğrulanır ve `notlar/bNN.md` sonuna `## Doğrulananlar`
+(iddia — kaynak URL) olarak yazılır. Yeni kaynaklar `## Kaynakça`'ya, yeni olaylar `## Kronoloji`'ye, yeni kişiler `## Kim kimdir`'e eklenir.
+
+**Yöntem:** Bölüm bölüm ilerle: (1) `python3 araclar/olc.py matematik-2-analiz-1` ile eksikleri gör; (2) aşağıdaki ekleri yaz (yeni
+`\section`'lar ya da mevcut bölümlerin içine örnek/kanıt/şekil); (3) test derlemesi (`kitap-dizisi` dizininden; derleme kum havuzu
+yalnızca çalışma dizinini gördüğü için `\input@path` ile):
+```
+xelatex -interaction=nonstopmode -output-directory=/tmp/claude-0/m2test/bNN \
+  "\makeatletter\def\input@path{{matematik-2-analiz-1/}}\makeatother\def\BOLUMNO{N}\def\BOLUMDOSYA{bNN-ad}\input{matematik-2-analiz-1/test-bolum}"
+```
+(iki kez; sayfa sayısı `pdfinfo`, şekilli sayfaları `pdftoppm` ile gözle denetle); (4) yeni alıştırmalar için `yanit-bNN.tex`'e yanıt,
+`notlar/bNN.md`'ye doğrulamalar ve kaynaklar; (5) DURUM.md'deki tabloyu güncelle, commit, push. Bütün bölümler bitince ekleri
+(kronoloji, kim kimdir, kaynakça) notlardan yeniden birleştir, `ek-ozet.tex`'e yeni teoremleri ekle, kitabı derle, PDF'yi ve
+yazıları (sayfa ve kanıt sayıları) güncelleyip main'e yeniden yayımla.
+
+## Bölüm bölüm ekler (öneri; daha iyisi varsa uygulanabilir)
+- **b01 (Zenon–Arşimet):** Hipokrat'ın ayları (ilk eğrisel kuadratür, tam kanıt); Arşimet'in kareler toplamı lemması (Spiraller Üzerine
+  10, kanıt) ve konoit/küre hacmine yolu; Arşimet'in 6-gen→96-gen yinelemesinin tablo hâlinde sayısal izlenmesi; Liu Hui (263) ve
+  Zu Chongzhi (355/113) ile karşılaştırma; Antiphon–Bryson; şekiller: parabol kesmesine iç üçgenler, Hipokrat'ın ayı, Akhilleus
+  uzay-zaman çizgesi; örnekler: Akhilleus'un yetiştiği an, Eudoxus tanımıyla oran karşılaştırması, X.1'in sayısal uygulaması,
+  96-gen hesabı, kareler toplamı, ayın alanı.
+- **b02 (reel sayılar):** Dedekind'in 1858 Zürih notu ve 1872 kitabı; Cantor 1874; Stevin 1585 (*De Thiende*); taban fonksiyonu
+  varlığı (kanıt), ikili açılımlar, eşsizlik teoremi taslağı yerine Arşimet özelliğinin tamlıktan bağımsızlığı (Arşimet-dışı sıralı
+  cisim $\mathbb{Q}(t)$, kanıt); Young eşitsizliği; şekiller: iç içe aralıklar, Cantor'un köşegeni ya da Q'nun yoğunluğu; 4 örnek.
+- **b03 (diziler):** Cesàro ve Stolz–Cesàro teoremleri (kanıt), $n^{1/n}\to1$, $\sqrt{2+\sqrt{2+\cdots}}$, Viète 1593; Bolzano–Weierstrass
+  ikiye bölme şekli, örümcek ağı şekli; daralma (büzülme) yinelemesi; 3–4 örnek.
+- **b04 (seriler):** Dirichlet ve Abel testleri (Abel toplaması, kanıt), Euler'in asal terslerinin ıraksaklığı ve Erdős'ün 1938 kanıtı,
+  Raabe testi; şekiller: harmonik kısmi toplamlar ile $\ln n$, geometrik serinin kare döşemesi; 3–4 örnek.
+- **b05 (fonksiyon limiti):** bileşke limit teoremi (koşulu ve karşı örneği, kanıt), $\sqrt x$ ve $1/x$ için ε–δ, Heine–Cauchy
+  denkliği tarihçesi, Weierstrass'ın 1861 dersleri; şekil: ε–δ şeridi (yoksa); 2 örnek.
+- **b06 (süreklilik):** evrensel kiriş teoremi (Lévy 1934, kanıt ve $1/n$ olmayan uzunluklar için karşı örnek), bir boyutta sabit nokta,
+  daralma dönüşümleri (Banach 1922), düzgün süreklilik şekli; 2–3 örnek.
+- **b07 (türev):** Leibniz'in genel çarpım kuralı (kanıt), ters fonksiyon türevi (kanıt), Newton'un akış hesabı ve Leibniz'in diferansiyel
+  üçgeni şekli, logaritmik türev; 2–3 örnek.
+- **b08 (ortalama değer):** L'Hôpital'in 1696 kitabındaki ünlü örnek ($16a/9$), Jensen, Young, Hölder eşitsizlikleri (kanıt),
+  şekiller: Rolle, dışbükey fonksiyonun kirişi, Newton teğetleri; 3 örnek.
+- **b09 (Taylor):** $e^{-1/x^2}$ şekli, kalan teriminin sayısal denetimi, $e$'nin ikinci dereceden irrasyonel olmadığı (Liouville 1840,
+  kanıt), $\ln2$ ve $\sin10^\circ$ hata sınırları, Euler'in yaklaşımları; 3–4 örnek.
+- **b10 (Riemann integrali):** bileşke ve çarpımın integrallenebilirliği (kanıt), Lebesgue ölçütünün ifadesi ve yarı kanıtı, $\int x^3$ ve
+  $\int e^x$ Riemann toplamlarıyla, Riemann toplam türleri şekli; 1 kutu, 2–3 örnek.
+- **b11 (temel teorem):** $\pi$'nin irrasyonelliği (Niven 1947, tam kanıt), integraller için Cauchy–Schwarz, Simpson kuralı ve hata sınırı;
+  şekiller: yamuk/Simpson, Wallis; 3–4 örnek.
+- **b12 (genelleştirilmiş integral):** **en az 5 yeni örnek** ($\int_0^\infty e^{-x^2}dx$ ve $\Gamma(1/2)=\sqrt\pi$, $p$-integralleri,
+  Frullani, Stirling'in sayısal denetimi, Basel'in sayısal izlenmesi), şekiller: Gamma grafiği, $\sin x/x$; ek kanıtlar.
+- **b13 (düzgün yakınsaklık):** Weierstrass M-testi uygulamaları, Dini teoremi (kanıt), ε-şeridi şekli; 1–2 örnek.
+- **b14 (kuvvet serileri):** **en az 5 yeni örnek** (yakınsaklık yarıçapları, $\sum n x^n$, $\ln 2$ Abel ile, Machin hesabı, $e^{i\pi}$),
+  şekiller: yakınsaklık aralığı ve kısmi toplamlar, birim çember üzerinde $e^{it}$.
+- **b15 (canavarlar):** **en az 6 örnek** ve 1+ kanıt: Cantor fonksiyonu (şeytan merdiveni, kanıtlarla), Bernstein polinomlarıyla $|x|$,
+  Takagi fonksiyonu, Hilbert eğrisi yinelemeleri şekli, Cantor kümesinin ölçüsü sıfır ve sayılamaz; şekiller: Bernstein yaklaşımı,
+  Hilbert eğrisi.
+
+## İlerleme
+| Bölüm | KB | örnek | şekil | kanıt | alıştırma | kutu | test s. | doğrulama | Durum |
+|---|---|---|---|---|---|---|---|---|---|

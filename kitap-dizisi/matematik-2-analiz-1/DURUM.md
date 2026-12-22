@@ -3,7 +3,8 @@
 Kitap: **Analiz I: Limitin Hikâyesi (Tek Değişkenli Analiz)**. Ayrıntılı plan: `notlar/PLAN.md`.
 Derleme: `latexmk -xelatex kitap.tex` (ya da xelatex ×3). Tek bölüm sınaması: `test-bolum.tex` (başındaki yoruma bakın).
 
-**Durum: TAMAM ve yayımlandı (21 Aralık 2026), 257 sayfa (A4, 11 pt).** Derleme temiz: hata yok, tanımsız gönderim yok, taşan kutu yok.
+**Durum: İLK SÜRÜM yayımlandı (21 Aralık 2026, 257 s.); 23 Aralık'tan beri DERİNLEŞTİRİLİYOR (🔄).** Plan ve bölüm bölüm ilerleme: `notlar/DERINLESTIRME.md`.
+İlk sürüm: Derleme temiz: hata yok, tanımsız gönderim yok, taşan kutu yok.
 155 kanıt, 244 alıştırma, 69 çözümlü örnek, 15 şekil.
 
 | Dosya | Durum |
