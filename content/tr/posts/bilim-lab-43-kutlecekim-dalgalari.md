@@ -1,6 +1,6 @@
 ---
 title: "Bilim Lab 43 · Kütleçekim Dalgaları: Kara Deliklerin Cıvıltısı"
-date: 2026-12-23T02:00:00+03:00
+date: 2026-12-23T01:30:00+03:00
 summary: "İki kara deliğin ya da nötron yıldızının sarmalını, birleşmesini ve çınlamasını izleyen bir laboratuvar: uzay-zamanda yayılan dalga, esneyen parçacık halkası, 4 km'lik dedektörün kolu, sinyalin sesi ve gürültünün içinden eşleşik süzgeçle sinyal avı. Hulse–Taylor atarcası ve GW150914 ile sınandı."
 tags: ["Bilim Lab", "Fizik", "Genel görelilik", "Simülasyon"]
 category: "Uygulama"

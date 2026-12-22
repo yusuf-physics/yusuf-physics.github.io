@@ -1,6 +1,6 @@
 ---
 title: "Bilim Lab 43 · Gravitational Waves: the Chirp of Black Holes"
-date: 2026-12-23T02:00:00+03:00
+date: 2026-12-23T01:30:00+03:00
 summary: "A laboratory that follows the inspiral, merger and ringdown of two black holes or neutron stars: the wave spreading through spacetime, a ring of particles being stretched, the arm of a 4 km detector, the sound of the signal and a matched-filter hunt for a signal hidden in noise. Checked against the Hulse–Taylor pulsar and GW150914."
 tags: ["Bilim Lab", "Physics", "General relativity", "Simulation"]
 category: "App"
