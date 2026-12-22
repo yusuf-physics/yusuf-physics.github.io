@@ -40,7 +40,7 @@ const T=[
 [39, "Kimya", "Reaksiyon-difüzyon desenleri", "https://claude.ai/artifact/RvzMS1WxADkprxXqryYHPM"],
 [40, "Matematik", "Doğrusal cebir görselleştirme", "https://claude.ai/artifact/WmDDd1R12H3dvW9VEyWQae"],
 [41, "Coğrafya", "Nüfus ve demografi", "https://claude.ai/artifact/MdSNmuZZmsfwDvN3RHp5Do"],
-[42, "Astronomi", "Ay evreleri, tutulmalar ve mevsimler", null],
+[42, "Astronomi", "Ay evreleri, tutulmalar ve mevsimler", "https://claude.ai/artifact/DcZx4yPHnxcw9asKGzxwxF"],
 [43, "Fizik", "Kütleçekim dalgaları", null],
 [44, "Biyoloji", "Enzim kinetiği", null],
 [45, "Jeoloji", "Karst ve erozyon şekilleri", null],

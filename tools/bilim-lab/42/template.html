@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 42 · Astronomi · Ay evreleri, tutulmalar ve mevsimler</title>
+<meta name="claude:search" content="Etkileşimli Ay ve Güneş laboratuvarı: VSOP87 ve ELP-2000/82 ile gerçek Güneş ve Ay konumları, Ay evreleri, Güneş ve Ay tutulmaları (NASA kataloğuyla sınanmış), tutulma yolları haritası, Türkiye’den görülen tutulmalar, Saros, mevsimler, gün uzunluğu, güneşlenme, yeni hilal görünürlüğü ve eğikliği değiştirilebilen Model Dünya.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a sky observatory: the real Sun and Moon, computed to the second, and a toy Earth you are allowed to bend
+   IDEA phases, eclipses and seasons are one geometry: three bodies, two tilted planes and a line of nodes
+   PICTURE the Moon's shadow sliding across a map of the Earth; a crescent rotating as it sets; a red Moon inside the umbra
+   COLOUR Bilim Lab astronomy indigo for header and accents; sunlight gold, moonlight silver, umbra deep red, sea and land muted
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: view two thirds with time and scenario controls, readouts and observer panel in a ruled side column; charts, tools, reference and theory below */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#2b2f7a,#22265e);--acc:light-dark(#3b40a8,#9ea3f0);
+--sun:light-dark(#b87a00,#f2c14e);--moon:light-dark(#6b7280,#c9ced8);--umb:light-dark(#a3261c,#ff7a6b);--pen:light-dark(#c8661a,#f0a85a);--node:light-dark(#b02f86,#f08ad0);
+--eq:light-dark(#0e7c66,#4fc7a8);--ecl:light-dark(#b87a00,#e3bf4f);--red:light-dark(#c1121f,#ff6b6b);--c3:light-dark(#2b5fa8,#7fb3ea);
+--sea:light-dark(#bcd3ea,#13283f);--land:light-dark(#e2d7bd,#3a3a2e);--border:light-dark(#9a8f75,#6b6a55);--tur:light-dark(#b5302a,#ff8a7a);--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:10px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:auto;aspect-ratio:8/5;max-height:640px;min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cv{touch-action:none!important;cursor:grab}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.leg i.ln{width:16px;height:3px;border-radius:0;vertical-align:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--rule)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.row>.sub{margin:10px 0 0;min-width:72px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+#hint{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px;align-content:start}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:24px;letter-spacing:-.01em;white-space:normal;line-height:1.15}
+#status{font:14px/1.5 Inter,sans-serif;color:var(--ink);margin:0;min-height:4.5em;background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 4px 4px 0}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:280px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.data{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols,.data{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,1fr)}.row>.sub{margin:4px 0 0}}
+[hidden]{display:none!important}
+.sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){#main{aspect-ratio:4/3}}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:0 max(5vw,16px)}
+.nav .wrap{display:flex;gap:4px 18px;flex-wrap:wrap;font:500 14px/1 Inter,sans-serif;padding:12px 0}
+.nav a{color:var(--mute);text-decoration:none;padding:6px 0}.nav a:hover{color:var(--acc)}
+#main{aspect-ratio:4/3;max-height:720px}
+.small{font:13px/1.45 Inter,sans-serif;color:var(--mute);margin:0}
+#log{font:13px/1.45 Inter,sans-serif;max-height:150px;overflow:auto;margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+#log li{padding:5px 0;border-bottom:1px solid var(--rule);margin:0;max-width:none}
+#log b{color:var(--acc);font-weight:600}
+.box{border:1px solid var(--rule);border-radius:6px;padding:12px 14px;display:grid;gap:8px;font-family:Inter,sans-serif}
+.box h3{margin:0;font:600 15px Inter,sans-serif}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font:14px/1.4 Inter,sans-serif}.kv span{color:var(--mute)}.kv b{font-weight:600;font-variant-numeric:tabular-nums}
+.stack{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:13px Inter,sans-serif}
+.stack .it{border:1px solid var(--rule);border-radius:4px;padding:4px 8px;font-variant-numeric:tabular-nums;background:var(--panel)}
+.tool{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+.tool .fig{aspect-ratio:4/3;border:1px solid var(--rule);border-radius:6px;min-height:0}
+.tool .fig.half{aspect-ratio:auto;height:300px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.out{font:14px/1.5 Inter,sans-serif;display:grid;gap:10px;overflow-x:auto}
+.ref{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px}
+.tl{list-style:none;padding:0;margin:0;border-left:2px solid var(--acc)}
+.tl li{padding:0 0 12px 16px;position:relative;max-width:none}.tl li::before{content:'';position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tl b{font-family:Inter,sans-serif}
+@media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}#main{aspect-ratio:1/1}.mgrid{grid-template-columns:repeat(var(--n,2),minmax(0,64px))}}
+
+select{font:500 15px Inter,sans-serif;min-height:40px;padding:0 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);max-width:100%}
+.sel{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font:14px Inter,sans-serif}
+.sel label{display:flex;gap:8px;align-items:center}
+#main{aspect-ratio:auto;height:clamp(420px,62vh,640px);max-height:none}
+#cv{cursor:crosshair}
+#tlw{height:64px;min-height:0;border:1px solid var(--rule);border-radius:6px}
+#tlw canvas{cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{min-height:34px;padding:0 10px;font-size:13px}
+.grp{display:grid;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.grp:last-child{border-bottom:0;padding-bottom:0}
+.grp h4{margin:0;font:600 14px Inter,sans-serif;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.grp h4 output{font-weight:600;font-variant-numeric:tabular-nums}
+.ev{display:grid;gap:4px;font:13px/1.4 Inter,sans-serif;margin:0;padding:0;list-style:none}
+.ev li{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--rule);border-radius:4px;padding:4px 4px 4px 8px;margin:0;max-width:none}
+.ev li button{min-height:30px;padding:0 8px;font-size:13px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font:600 12px/1.6 Inter,sans-serif;background:color-mix(in srgb,var(--acc) 15%,var(--bg));color:var(--ink)}
+.pill.warn{background:color-mix(in srgb,var(--red) 15%,var(--bg))}
+th.sort{cursor:pointer;user-select:none}th.sort:hover{color:var(--acc)}
+.tbl-sm td,.tbl-sm th{padding:5px 8px}
+.read.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){#main{height:auto;aspect-ratio:3/4}}
+.ovl{position:absolute;right:8px;bottom:30px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
+.ovl button{font:500 12px Inter,sans-serif;padding:4px 9px;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:rgba(15,18,30,.72);color:#e6e9ef;cursor:pointer}
+.ovl button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:10px}
+.clock{display:flex;flex-direction:column;min-width:220px}.clock strong{font:600 20px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .ch{font:600 11px Inter,sans-serif;color:var(--mute);text-align:center;padding:2px 0}
+.cal .cd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border:1px solid var(--rule);border-radius:4px;background:var(--panel);cursor:pointer;color:var(--ink);font:500 12px Inter,sans-serif}
+.cal .cd:hover{border-color:var(--acc)}.cal .cd canvas{width:34px;height:34px}
+.ok{color:var(--eq);font-weight:600}.bad{color:var(--red);font-weight:600}
+input.num{width:96px}
+#eBody td:first-child{white-space:nowrap}
+</style>
+</head>
+
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 42 · Astronomi</p>
+<h1>Bilim Lab 42 · Astronomi · Ay evreleri, tutulmalar ve mevsimler</h1>
+<p class="lead">Güneş, Dünya ve Ay’ın hepsi aynı geometriden doğar: eğik bir eksen, birbirine 5 derece eğik iki yörünge düzlemi ve bu düzlemlerin kesiştiği düğüm çizgisi. Bu laboratuvar Güneş’in ve Ay’ın gerçek konumlarını saniye hassasiyetle hesaplar. Ay’ın gölgesinin Dünya’da nereye düştüğünü, İstanbul’dan bu akşam hilalin nasıl göründüğünü ve Türkiye’den geçen tutulmaları gösterir. Sonra eksenin eğikliğini, Ay’ın yörüngesini ya da uzaklığını değiştirip başka bir Dünya’da mevsimlerin ve tutulmaların ne olacağını dene.</p>
+</div></header>
+<nav class="nav" aria-label="Bölümler"><div class="wrap"><a href="#lab">Laboratuvar</a><a href="#araclar">Araçlar</a><a href="#basvuru">Başvuru</a><a href="#teori">Teori</a><a href="#yontem">Doğrulama</a><a href="#dene">Kendin dene</a></div></nav>
+<main>
+<section class="band" id="lab"><div class="wrap lab">
+ <div class="stage">
+  <div class="row"><p class="sub">Görünüm</p><div class="chips" id="views" role="group" aria-label="Görünüm"></div></div>
+  <div class="row"><p class="sub">Fare</p><div class="chips" id="tool" role="group" aria-label="Fareyle ne yapılsın"></div></div>
+  <div class="fig" id="main">
+   <canvas id="cv" tabindex="0" aria-label="Ana görünüm"></canvas>
+   <div class="ovl" id="ovl" aria-hidden="true"></div>
+  </div>
+  <div class="tbar">
+   <div class="clock"><span class="sub" id="lClock">Türkiye saati (UTC+3)</span><strong id="vClock">–</strong></div>
+   <div class="bar">
+    <button class="pri" id="play">Oynat</button>
+    <button id="bD1" aria-label="Bir gün geri">−1 gün</button><button id="bH1" aria-label="Bir saat geri">−1 sa</button><button id="fH1" aria-label="Bir saat ileri">+1 sa</button><button id="fD1" aria-label="Bir gün ileri">+1 gün</button>
+    <button id="now">Şimdi</button>
+   </div>
+  </div>
+  <div class="ctl"><label>Hız<output id="oSp">1 saat / saniye</output><input type="range" id="sSp" min="0" max="9" step="1" value="3" aria-label="Simülasyon hızı"></label></div>
+  <div class="sel">
+   <label>Atla <select id="jSel" aria-label="Atlanacak olay">
+    <option value="0">Yeni ay</option><option value="1">İlk dördün</option><option value="2">Dolunay</option><option value="3">Son dördün</option>
+    <option value="G">Güneş tutulması</option><option value="A">Ay tutulması</option><option value="GL">Buradan görülen Güneş tutulması</option><option value="M">Ekinoks / gündönümü</option><option value="P">Ay en yakında (yerberi)</option><option value="N">Ay düğümde</option><option value="R">Gün doğumu</option><option value="S">Gün batımı</option></select></label>
+   <button id="jPrev" aria-label="Önceki">◀ Önceki</button><button id="jNext" aria-label="Sonraki">Sonraki ▶</button>
+   <label>Tarih <input type="datetime-local" id="dIn" step="60" aria-label="Tarih ve saat"></label>
+   <label>Saat dilimi <select id="tzSel" aria-label="Saat dilimi"><option value="3">Türkiye (UTC+3)</option><option value="0">UT</option><option value="L">Gözlemcinin güneş saati</option></select></label>
+  </div>
+  <div class="row"><p class="sub">Hazır</p><div class="chips" id="pre" role="group" aria-label="Hazır senaryolar"></div></div>
+  <div class="row"><p class="sub">Katmanlar</p><div class="chips" id="lay" role="group" aria-label="Görünür katmanlar"></div></div>
+  <div class="bar">
+   <button id="undo" disabled>Geri al</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntü indir</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <p id="hint"></p>
+ </div>
+ <aside class="side">
+  <div class="read big"><div><span>Ay evresi</span><strong id="vPh">–</strong></div><div><span>Aydınlanan kısım</span><strong id="vK">–</strong></div></div>
+  <p id="status" aria-live="polite"></p>
+  <div class="read">
+   <div><span>Ay’ın yaşı</span><strong id="vAge">–</strong></div>
+   <div><span>Ay uzaklığı</span><strong id="vDist">–</strong></div>
+   <div><span>Ay / Güneş görünür çapı</span><strong id="vRat">–</strong></div>
+   <div><span>Ay’ın ekliptik enlemi</span><strong id="vBeta">–</strong></div>
+   <div><span>Güneş yüksekliği</span><strong id="vSAlt">–</strong></div>
+   <div><span>Ay yüksekliği</span><strong id="vMAlt">–</strong></div>
+   <div><span>Güneş’in dik açısı (δ)</span><strong id="vDec">–</strong></div>
+   <div><span>Gün uzunluğu</span><strong id="vDay">–</strong></div>
+  </div>
+  <div class="box" id="obsBox">
+   <h3>Gözlemci <output id="oObsN" class="pill">İstanbul</output></h3>
+   <div class="sel"><label>Şehir <select id="citySel" aria-label="Şehir kataloğu"></select></label></div>
+   <div class="ctl">
+    <label>Enlem<output id="oLat">–</output><input type="range" id="sLat" min="-90" max="90" step="0.01" value="41.01" aria-label="Enlem"></label>
+    <label>Boylam<output id="oLon">–</output><input type="range" id="sLon" min="-180" max="180" step="0.01" value="28.98" aria-label="Boylam"></label>
+   </div>
+   <div class="kv" id="obsKv"></div>
+   <ul class="ev" id="obsList" aria-label="Gözlemciler"></ul>
+   <div class="bar"><button id="obsAdd">Gözlemci ekle</button><button id="obsCopy">Kopyala</button><button id="obsDel">Sil</button></div>
+  </div>
+  <div class="box" id="eclBox">
+   <h3>Tutulma durumu</h3>
+   <div class="kv" id="eclKv"></div>
+   <div class="bar"><button id="eclLocal">Bu gözlemcinin sıradaki tutulmaları</button></div>
+   <div class="out small" id="eclLocalOut"></div>
+  </div>
+  <div class="box ctl" id="modBox">
+   <h3>Model Dünya: ne olurdu?</h3>
+   <div class="seg" id="mReal" role="group" aria-label="Hesap türü"></div>
+   <p class="small" id="modNote"></p>
+   <div class="grp"><h4>Eksen eğikliği <output id="oEps">–</output></h4><input type="range" id="sEps" min="0" max="90" step="0.1" value="23.44" aria-label="Eksen eğikliği"></div>
+   <div class="grp"><h4>Dünya yörüngesinin dışmerkezliği <output id="oE">–</output></h4><input type="range" id="sE" min="0" max="0.3" step="0.001" value="0.0167" aria-label="Dışmerkezlik"></div>
+   <div class="grp"><h4>Günberi (Güneş’in boylamı) <output id="oPeri">–</output></h4><input type="range" id="sPeri" min="0" max="360" step="1" value="283" aria-label="Günberi boylamı"></div>
+   <div class="grp"><h4>Ay yörüngesinin eğikliği <output id="oMi">–</output></h4><input type="range" id="sMi" min="0" max="20" step="0.01" value="5.145" aria-label="Ay yörünge eğikliği"></div>
+   <div class="grp"><h4>Ay’ın ortalama uzaklığı <output id="oMa">–</output></h4><input type="range" id="sMa" min="200000" max="600000" step="100" value="384400" aria-label="Ay uzaklığı"></div>
+   <div class="grp"><h4>Ay yörüngesinin dışmerkezliği <output id="oMe">–</output></h4><input type="range" id="sMe" min="0" max="0.3" step="0.001" value="0.0549" aria-label="Ay yörüngesinin dışmerkezliği"></div>
+   <div class="tg"><label><input type="checkbox" id="cNode" checked> Düğümler kaysın (18,6 yıl)</label><label><input type="checkbox" id="cAps" checked> Yerberi dönsün (8,85 yıl)</label></div>
+  </div>
+  <div class="box">
+   <h3>Durumu paylaş</h3>
+   <p class="small">Anı, gözlemcileri, görünümü ve model ayarlarını kısa bir koda çevirir. Kodu başka bir sekmeye yapıştırarak aynı durumu açabilirsin.</p>
+   <div class="bar"><button id="shCopy">Kodu kopyala</button><button id="shLoad">Koddan yükle</button></div>
+   <input class="num" id="shIn" style="width:100%;text-align:left" placeholder="AY42:{…}" aria-label="Paylaşım kodu">
+  </div>
+  <div><p class="sub">Olay günlüğü</p><ul id="log" aria-live="polite"></ul></div>
+ </aside>
+</div>
+<div class="wrap" style="margin-top:28px">
+ <div class="charts">
+  <div><p class="sub">Ay’ın aydınlanan kısmı (%) ve uzaklığı, ±15 gün</p><div class="fig" id="f1"><canvas id="c1" role="img" aria-label="Ay’ın aydınlanan oranı ve uzaklığı"></canvas></div></div>
+  <div><p class="sub" id="t2">Gün boyu yükseklik: Güneş ve Ay</p><div class="fig" id="f2"><canvas id="c2" role="img" aria-label="Gözlemcinin gününde Güneş ve Ay yüksekliği"></canvas></div></div>
+  <div><p class="sub" id="t3">Yıl boyu gün uzunluğu</p><div class="fig" id="f3"><canvas id="c3" role="img" aria-label="Gözlemcinin enleminde yıl boyu gün uzunluğu"></canvas></div></div>
+ </div>
+</div>
+</section>
+
+<section class="band alt" id="araclar"><div class="wrap">
+ <h2>Araçlar</h2>
+ <p>Laboratuvardaki ana bağımsız dört araç. Hepsi yukarıdaki modeli kullanır: “Model Dünya” açıkken tutulma bulucu ve takvim de o dünyayı hesaplar.</p>
+ <div class="chips" id="tools" role="tablist" aria-label="Araçlar"></div>
+
+ <div class="tool" id="tl0">
+  <div><div class="fig" id="fe1"><canvas id="ce1" role="img" aria-label="Tutulmaların yıla göre gamma değeri: Saros dizileri"></canvas></div>
+   <p class="small">Her nokta bir tutulma: yatay eksen yıl, dikey eksen gamma (gölge ekseninin Dünya’nın merkezinden ne kadar uzak geçtiği, Dünya yarıçapı cinsinden). Aynı Saros dizisindeki tutulmalar 18 yıl 11 gün arayla yavaşça kayan bir çizgi oluşturur. Bir noktaya tıklarsan laboratuvar o tutulmaya gider.</p></div>
+  <div class="out">
+   <h3>Tutulma bulucu</h3>
+   <div class="sel"><label>Başlangıç <input type="number" class="num" id="eY1" value="2024" min="-1999" max="3000" step="1" aria-label="Başlangıç yılı"></label><label>Bitiş <input type="number" class="num" id="eY2" value="2035" min="-1999" max="3000" step="1" aria-label="Bitiş yılı"></label></div>
+   <div class="tg" id="eTypes"></div>
+   <div class="tg"><label><input type="checkbox" id="eVis"> Yalnızca seçili gözlemciden görünenler</label></div>
+   <div class="bar"><button class="pri" id="eRun">Bul</button><button id="eCsv">Listeyi CSV olarak kopyala</button></div>
+   <p class="small" id="eSum"></p>
+   <div class="scroll" style="max-height:420px"><table class="tbl-sm"><thead><tr><th>Tarih (UT)</th><th>Tür</th><th class="n">Saros</th><th class="n">Gamma</th><th class="n">Büyüklük</th><th>Süre</th><th>Gözlemci</th></tr></thead><tbody id="eBody"></tbody></table></div>
+  </div>
+ </div>
+
+ <div class="tool" id="tl1" hidden>
+  <div><div class="fig" id="fi1"><canvas id="ci1" role="img" aria-label="Enleme ve güne göre günlük ortalama güneşlenme haritası"></canvas></div>
+   <div class="two" style="margin-top:12px"><div class="fig half" id="fi2"><canvas id="ci2" role="img" aria-label="Seçili enlemde günlük güneşlenme"></canvas></div><div class="fig half" id="fi3"><canvas id="ci3" role="img" aria-label="Seçili enlemde gün uzunluğu ve öğle yüksekliği"></canvas></div></div></div>
+  <div class="out ctl">
+   <h3>Mevsimler ve güneşlenme</h3>
+   <p class="small">Atmosferin üstüne düşen günlük ortalama Güneş enerjisi (W/m²). Haritada bir yere tıklayarak enlemi seç. Kaydırıcılar yalnızca bu aracı değiştirir; “Laboratuvardan al” düğmesi Model Dünya ayarlarını getirir.</p>
+   <label>Eksen eğikliği<output id="oIe">23,44°</output><input type="range" id="sIe" min="0" max="90" step="0.1" value="23.44"></label>
+   <label>Dışmerkezlik<output id="oIx">0,0167</output><input type="range" id="sIx" min="0" max="0.3" step="0.001" value="0.0167"></label>
+   <label>Günberi (Güneş’in boylamı)<output id="oIp">283°</output><input type="range" id="sIp" min="0" max="360" step="1" value="283"></label>
+   <label>Enlem<output id="oIl">41°</output><input type="range" id="sIl" min="-90" max="90" step="1" value="41"></label>
+   <div class="seg" id="iPre"></div>
+   <div class="kv" id="iKv"></div>
+  </div>
+ </div>
+
+ <div class="tool" id="tl2" hidden>
+  <div><div class="fig" id="fk1" style="aspect-ratio:auto;height:auto;min-height:0;border:0"><div class="cal" id="calGrid" aria-label="Ay takvimi"></div></div></div>
+  <div class="out">
+   <h3>Ay takvimi ve hilal</h3>
+   <div class="sel"><label>Ay <select id="kM" aria-label="Ay"></select></label><label>Yıl <input type="number" class="num" id="kY" value="2026" min="-1999" max="3000" aria-label="Yıl"></label><button id="kPrev" aria-label="Önceki ay">◀</button><button id="kNext" aria-label="Sonraki ay">▶</button></div>
+   <p class="small">Evreler seçili gözlemcinin akşamı 21:00’deki görünüşle çizilir; saatler laboratuvarda seçili saat dilimindedir. Bir güne tıklarsan laboratuvar o akşama gider.</p>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Olay</th><th>Zaman</th><th>Not</th></tr></thead><tbody id="kBody"></tbody></table></div>
+   <h3>Yeni hilal (Yallop ölçütü)</h3>
+   <p class="small">Yeni aydan sonraki ilk iki akşam, gözlemcinin bulunduğu yerde: gün batımından sonra, Ay batana kadar geçen sürenin 4/9’u kadar sonraki “en iyi an”da Ay’ın yüksekliği, hilalin kalınlığı ve q değeri.</p>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Akşam</th><th class="n">Ay yaşı</th><th class="n">Yay (ARCL)</th><th class="n">Yükseklik farkı</th><th class="n">Genişlik</th><th class="n">q</th><th>Sonuç</th></tr></thead><tbody id="kHil"></tbody></table></div>
+  </div>
+ </div>
+
+ <div class="tool" id="tl3" hidden>
+  <div><div class="fig half" id="fs1"><canvas id="cs1" role="img" aria-label="Yıl boyu Ay’ın ve Güneş’in görünür çapı"></canvas></div>
+   <div class="fig half" id="fs2" style="margin-top:12px;height:200px"><canvas id="cs2" role="img" aria-label="Dünya ve Ay gerçek ölçekte"></canvas></div></div>
+  <div class="out ctl">
+   <h3>Görünür boylar ve gölge konisi</h3>
+   <p class="small">Ay, Güneş’ten yaklaşık 400 kat küçük ve yaklaşık 400 kat yakın; bu yüzden ikisi gökyüzünde neredeyse aynı boyda görünür. Ay uzaktayken Güneş’i tam örtemez: tutulma halkalı olur. Grafikte Ay’ın çapı Güneş’inkinden büyük olduğu günlerde tam tutulma mümkündür.</p>
+   <label>Yıl<output id="oSy">2026</output><input type="range" id="sSy" min="1900" max="2100" step="1" value="2026"></label>
+   <label>Ay’ın uzaklığı<output id="oSd">384 400 km</output><input type="range" id="sSd" min="350000" max="410000" step="100" value="384400"></label>
+   <label>Güneş’in uzaklığı<output id="oSs">1,0000 AU</output><input type="range" id="sSs" min="0.98" max="1.02" step="0.0001" value="1"></label>
+   <div class="kv" id="sKv"></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="basvuru"><div class="wrap">
+ <h2>Başvuru</h2>
+ <div class="ref">
+  <div>
+   <h3>Güneş, Dünya, Ay: gerçek değerler</h3>
+   <div class="scroll"><table class="tbl-sm"><tbody>
+    <tr><td>Güneş yarıçapı</td><td class="n">695 700 km</td></tr>
+    <tr><td>Dünya ekvator / kutup yarıçapı</td><td class="n">6378,1 / 6356,8 km</td></tr>
+    <tr><td>Ay yarıçapı</td><td class="n">1737,4 km (Dünya’nın 0,273’ü)</td></tr>
+    <tr><td>Güneş uzaklığı (en az · ortalama · en çok)</td><td class="n">147,1 · 149,6 · 152,1 milyon km</td></tr>
+    <tr><td>Ay uzaklığı (yaklaşık en az · ortalama · en çok)</td><td class="n">356 500 · 384 400 · 406 700 km</td></tr>
+    <tr><td>Güneş’in görünür çapı</td><td class="n">31,5′ – 32,5′</td></tr>
+    <tr><td>Ay’ın görünür çapı (yer merkezinden)</td><td class="n">29,4′ – 33,5′</td></tr>
+    <tr><td>Ay yörüngesinin ekliptiğe eğikliği</td><td class="n">5,145° (±0,15° salınır)</td></tr>
+    <tr><td>Dünya ekseninin eğikliği (2000)</td><td class="n">23,4393° (41 bin yılda 22,1°–24,5°)</td></tr>
+    <tr><td>Dünya yörüngesinin dışmerkezliği</td><td class="n">0,0167</td></tr>
+    <tr><td>Ay yörüngesinin dışmerkezliği (ortalama)</td><td class="n">0,0549</td></tr>
+    <tr><td>Güneş’e en yakın / en uzak</td><td class="n">~3 Ocak / ~4 Temmuz</td></tr>
+    <tr><td>Ay’ın Dünya’dan uzaklaşma hızı</td><td class="n">yılda 3,8 cm</td></tr>
+    <tr><td>Güneş sabiti (atmosfer üstü)</td><td class="n">1361 W/m²</td></tr>
+   </tbody></table></div>
+   <p class="small">Kaynak: NASA Goddard bilgi sayfaları (Ay, Güneş, Dünya). Ay’ın uzaklığı aydan aya değişir; yukarıdaki uçlar 21. yüzyıldaki yaklaşık değerlerdir.</p>
+  </div>
+  <div>
+   <h3>Beş farklı “ay”</h3>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Ay türü</th><th class="n">Süre (gün)</th><th>Neye göre</th></tr></thead><tbody>
+    <tr><td>Kavuşum ayı (sinodik)</td><td class="n">29,530 589</td><td>Güneş’e göre: yeni aydan yeni aya</td></tr>
+    <tr><td>Yıldız ayı (siderik)</td><td class="n">27,321 662</td><td>Uzak yıldızlara göre bir tur</td></tr>
+    <tr><td>Tropikal ay</td><td class="n">27,321 582</td><td>İlkbahar noktasına göre</td></tr>
+    <tr><td>Anomalistik ay</td><td class="n">27,554 550</td><td>Yerberiden yerberiye</td></tr>
+    <tr><td>Düğüm ayı (drakonik)</td><td class="n">27,212 221</td><td>Çıkış düğümünden çıkış düğümüne</td></tr>
+   </tbody></table></div>
+   <h3>Döngüler</h3>
+   <div class="kv">
+    <span>Saros</span><b>223 kavuşum ayı = 6585,32 gün (18 yıl 11 gün 8 saat)</b>
+    <span>…aynı anda</span><b>242 düğüm ayı = 6585,36 g · 239 anomalistik ay = 6585,54 g</b>
+    <span>Tutulma yılı</span><b>346,62 gün (Güneş aynı düğüme döner)</b>
+    <span>Tutulma mevsimi</span><b>173,3 günde bir, yaklaşık 35 gün sürer</b>
+    <span>Düğümlerin dönüşü</span><b>18,61 yıl (batıya doğru)</b>
+    <span>Yerberinin dönüşü</span><b>8,85 yıl (doğuya doğru)</b>
+    <span>Metonik döngü</span><b>19 yıl ≈ 235 kavuşum ayı (6939,7 gün)</b>
+    <span>Bir yılda tutulma</span><b>en az 4, en çok 7 (Güneş + Ay)</b>
+   </div>
+  </div>
+ </div>
+ <div class="ref" style="margin-top:28px">
+  <div>
+   <h3>Türkiye’den geçen merkezî Güneş tutulmaları (1900–2100)</h3>
+   <p class="small">Bu laboratuvarın modeliyle hesaplandı: tam ya da halkalı gölgenin Türkiye sınırları içinden geçtiği tutulmalar. Süre, Türkiye’deki hat ortasındaki yaklaşık değerdir.</p>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Tarih</th><th>Tür</th><th>Türkiye’de geçtiği yer</th><th class="n">Süre</th></tr></thead><tbody id="turBody">
+    <tr><td>21 Ağustos 1914</td><td>Tam</td><td>Trabzon–Bayburt–Erzurum–Muş–Bitlis–Hakkari</td><td class="n">≈ 2 dk</td></tr>
+    <tr><td>19 Haziran 1936</td><td>Tam</td><td>Balıkesir–Bursa–Sakarya–Zonguldak–Bartın, sabah alçak Güneş</td><td class="n">≈ 1,3 dk</td></tr>
+    <tr><td>20 Mayıs 1966</td><td>Halkalı</td><td>Yalova çevresi (çok ince halka, yolun kenarı)</td><td class="n">≈ 5 sn</td></tr>
+    <tr><td>29 Nisan 1976</td><td>Halkalı</td><td>Isparta–Konya–Nevşehir–Kayseri–Malatya–Elazığ–Muş–Van</td><td class="n">≈ 6,5 dk</td></tr>
+    <tr><td>11 Ağustos 1999</td><td>Tam</td><td>Bartın–Kastamonu–Çorum–Amasya–Tokat–Sivas–Elazığ–Batman</td><td class="n">≈ 2,2 dk</td></tr>
+    <tr><td>29 Mart 2006</td><td>Tam</td><td>Manavgat–Konya–Aksaray–Kırşehir–Yozgat–Tokat–Ordu</td><td class="n">≈ 3,6 dk</td></tr>
+    <tr><td>1 Haziran 2030</td><td>Halkalı</td><td>Çanakkale–Tekirdağ–İstanbul–Sakarya–Zonguldak, sabah</td><td class="n">≈ 4,6 dk</td></tr>
+    <tr><td>30 Nisan 2060</td><td>Tam</td><td>Mersin–Adana–Kahramanmaraş–Adıyaman–Diyarbakır–Muş–Ağrı</td><td class="n">≈ 4,9 dk</td></tr>
+    <tr><td>3 Eylül 2081</td><td>Tam</td><td>İstanbul–Sakarya–Bolu–Ankara–Kırşehir–Kahramanmaraş–Şanlıurfa</td><td class="n">≈ 5 dk</td></tr>
+    <tr><td>21 Nisan 2088</td><td>Tam</td><td>Çanakkale–Bursa–İstanbul–Sakarya–Zonguldak–Sinop</td><td class="n">≈ 3,7 dk</td></tr>
+    <tr><td>23 Temmuz 2093</td><td>Halkalı</td><td>Samsun–Ordu–Trabzon–Erzurum–Muş–Van–Hakkari</td><td class="n">≈ 4,7 dk</td></tr>
+   </tbody></table></div>
+  </div>
+  <div>
+   <h3>Tarihten tutulmalar ve gözlemler</h3>
+   <ol class="tl">
+    <li><b>MÖ 585 · Thales tutulması.</b> Herodot, Lidya ile Med ordularının Halys (Kızılırmak) yakınlarındaki savaşının gündüzün geceye dönmesiyle bittiğini anlatır. Tarihi kesin bilinen en eski olaylardan biridir. Hazır senaryolarda.</li>
+    <li><b>MÖ 3. yüzyıl · Aristarkhos.</b> Ay ilk dördündeyken Güneş–Ay–Dünya üçgenini ölçerek Güneş’in Ay’dan çok daha uzak ve büyük olduğunu gösterdi. Ay tutulmasında Dünya gölgesinin genişliğinden Ay’ın boyunu tahmin etti.</li>
+    <li><b>MÖ 2. yüzyıl · Hipparkhos.</b> Bir Güneş tutulmasının iki ayrı yerden farklı büyüklükte görülmesinden Ay’ın uzaklığını Dünya yarıçapı cinsinden ölçtü; bulduğu 60’lı–70’li değerler gerçeğe (60,3) yakındı. Ekinoksların kaymasını (presesyon) keşfetti.</li>
+    <li><b>MÖ 2.–1. yüzyıl · Antikythera düzeneği.</b> Bronz dişlilerle Ay’ın evresini, düzensiz hızını ve Saros döngüsündeki tutulmaları gösteren bir hesap makinesi.</li>
+    <li><b>1577 · Takiyüddin’in İstanbul rasathanesi.</b> Tophane’de kurulan gözlemevinde Güneş’in yıllık hareketi ve günberi boylamı ölçüldü; aynı yıl büyük kuyruklu yıldız gözlendi.</li>
+    <li><b>1715 · Halley’in haritası.</b> Edmond Halley Londra’dan geçecek tam tutulmanın gölge yolunu önceden haritaya döktü; yolun gerçeğe 30 km kadar yakın çıktı.</li>
+    <li><b>1868 · Helyum.</b> Tam tutulmada Güneş’in kenarındaki çıkıntıların tayfında bilinmeyen sarı bir çizgi görüldü: Dünya’da bulunmadan önce Güneş’te keşfedilen element.</li>
+    <li><b>1919 · Eddington ve görelilik.</b> Tam tutulma sırasında Güneş’in yakınındaki yıldızların konumu, Einstein’ın öngördüğü 1,75 yay saniyelik ışık bükülmesiyle uyumlu çıktı.</li>
+   </ol>
+  </div>
+ </div>
+ <div class="ref" style="margin-top:28px">
+  <div>
+   <h3>Sık yapılan yanlışlar</h3>
+   <ul>
+    <li><b>“Ay’ın evreleri Dünya’nın gölgesinden olur.”</b> Hayır: evreler, Ay’ın Güneş’in aydınlattığı yarısının ne kadarını gördüğümüze bağlıdır. Dünya’nın gölgesi Ay’a yalnızca ay tutulmasında düşer ve o zaman Ay her zaman dolunaydır.</li>
+    <li><b>“Yazın Güneş’e daha yakınız.”</b> Kuzey yarıkürede tersine: Dünya Güneş’e Ocak başında en yakındır. Mevsimleri eksen eğikliği belirler. Uzaklığın etkisi yalnızca mevsimlerin süresini değiştirir: kuzeyin yazı kışından yaklaşık 7,6 gün uzundur.</li>
+    <li><b>“Ay kendi ekseni etrafında dönmez.”</b> Döner: her turunda bir kez. Bu yüzden Dünya’ya hep aynı yüzünü gösterir (eş zamanlı dönme). “Karanlık yüz” yoktur; arka yüz de yeni ayda güneş alır.</li>
+    <li><b>“Ufuktaki Ay daha büyüktür.”</b> Gözümüz öyle algılar; ölçülen çap ufukta biraz daha küçüktür, çünkü Ay bize bir Dünya yarıçapı (yaklaşık 6400 km) daha uzaktadır. Gökyüzü görünümünde “Ay’ı 5× büyüt” katmanını kapatıp dene.</li>
+    <li><b>“Süper ay çok büyük görünür.”</b> Yılın en yakın ve en uzak dolunayları arasındaki çap farkı yaklaşık %14’tür; gökte yan yana olmadıkları için gözle ayırt etmek zordur.</li>
+    <li><b>“Her yeni ayda Güneş tutulması olmalı.”</b> Ay’ın yörüngesi 5° eğik. Yeni ayda Ay genellikle Güneş’in birkaç çap üstünden ya da altından geçer. Tutulma, yeni ay ya da dolunay düğüm çizgisine yakın düştüğünde olur.</li>
+   </ul>
+  </div>
+  <div>
+   <h3>Tutulmaya güvenle bakmak</h3>
+   <ul>
+    <li>Parçalı ya da halkalı tutulmada Güneş’e çıplak gözle, güneş gözlüğüyle, film negatifiyle ya da isli camla <b>bakma</b>. Retina ağrı duymaz; hasar sonradan fark edilir.</li>
+    <li>Yalnızca <b>ISO 12312-2</b> standardına uygun tutulma gözlüğü ya da güneş filtresi kullan. Çizik ya da delik olan filtreyi at.</li>
+    <li>Dürbün, teleskop ya da kamera vizörüyle yalnızca <b>ön tarafına</b> takılmış güneş filtresiyle bak; gözlükle dürbüne bakmak güvenli değildir.</li>
+    <li>Güvenli dolaylı yöntem: karton üzerindeki iğne deliğinden Güneş’in görüntüsünü başka bir kartona düşür; ağaç yapraklarının arasından yere düşen hilaller de aynı ilkeyle oluşur.</li>
+    <li>Yalnızca <b>tam evrede</b> (Güneş’in tamamı örtülüyken) filtre çıkarılabilir; ilk ışık parlaması görünür görünmez filtre geri takılır. Halkalı tutulmada bu an yoktur.</li>
+    <li>Ay tutulması tamamen güvenlidir: çıplak gözle, dürbünle, teleskopla izlenebilir.</li>
+   </ul>
+   <h3>Kısa formül kartı</h3>
+   <div class="eq">Aydınlanan kısım k = (1 + cos i) / 2, i: Güneş–Ay–Dünya açısı</div>
+   <div class="eq">Gün yayı: cos H₀ = (sin h₀ − sin φ sin δ) / (cos φ cos δ), h₀ = −0,833°</div>
+   <div class="eq">Güneş’in dik açısı: sin δ = sin ε · sin λ☉</div>
+   <div class="eq">Günlük güneşlenme Q = (S₀/π)(a/r)² (H₀ sin φ sin δ + cos φ cos δ sin H₀)</div>
+   <div class="eq">Kepler: M = E − e sin E</div>
+   <div class="eq">Tutulma büyüklüğü (yerel) = (L₁ − Δ) / (L₁ + L₂)</div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band alt" id="teori"><div class="wrap">
+ <h2>Teori</h2>
+ <div class="cols">
+  <div>
+   <h3>1. Evreler: yarısı hep aydınlık bir top</h3>
+   <p>Ay kendi ışığını üretmez; Güneş her an onun bir yarısını aydınlatır. Dünya’dan gördüğümüz, bu aydınlık yarının bize dönük kısmıdır. Güneş–Ay–Dünya açısı i ise aydınlık görünen alan k = (1 + cos i)/2 olur. Dolunayda i ≈ 0, yeni ayda i ≈ 180°. Ay’ın Güneş’ten açısal uzaklığına (elongasyon) bakınca: 0° yeni ay, 90° ilk dördün, 180° dolunay, 270° son dördün. Ay doğuya doğru günde yaklaşık 12,2° ilerler; bu yüzden her gün yaklaşık 50 dakika geç doğar.</p>
+   <p>Gökyüzünde hilalin aydınlık kenarı her zaman Güneş’e bakar. Bu yönün ufka göre açısı, parlak kenarın konum açısı (χ) ile paralaktik açının (q) farkıdır. Bu yüzden ekvatorda hilal “sandal” gibi yatık, İstanbul’da eğik, Tromsø’da neredeyse dik görünür. Laboratuvarın gökyüzü görünümü bu yönü her an hesaplar.</p>
+   <h3>2. Neden her ay tutulma olmuyor?</h3>
+   <p>Ay’ın yörüngesi ekliptiğe (Güneş’in yıllık yoluna) 5,145° eğiktir. İki düzlemin kesiştiği doğruya düğüm çizgisi denir. Güneş tutulması için yeni ay, Ay tutulması için dolunay bu çizgiye yakın olmalıdır: Ay’ın ekliptik enlemi Güneş tutulmasında yaklaşık 1,5°’den, Ay tutulmasında yaklaşık 1°’den küçük olmalı. Güneş düğüm çizgisinin hizasından yılda iki kez geçer. Her geçişte açılan yaklaşık 35 günlük pencereye <i>tutulma mevsimi</i> denir; içine en az bir Güneş tutulması sığar. 2026’da bu mevsimler Şubat–Mart ve Ağustos’tadır.</p>
+   <p>Düğüm çizgisi sabit değildir: Güneş’in çekimi onu 18,6 yılda bir tur batıya döndürür. Bu yüzden tutulma mevsimleri her yıl yaklaşık 19 gün erkene kayar. “Düğümler kaysın” kutusunu kapatıp aynı aya birkaç yıl sonra bak.</p>
+   <h3>3. Gölge konileri</h3>
+   <p>Ay’ın tam gölgesi (umbra), Güneş Ay’dan 400 kat büyük ve 400 kat uzak olduğu için Ay’ın arkasında ortalama 374 500 km uzunlukta incelen bir koni oluşturur. Ay’ın uzaklığı 356 500 ile 406 700 km arasında değiştiği için bu koni bazen Dünya’ya ulaşır (tam tutulma, gölge lekesi en çok yaklaşık 270 km), bazen ulaşmaz (halkalı tutulma). Bir tutulma, yolunun bir kısmında tam, bir kısmında halkalı olabilir; buna karma (hibrit) tutulma denir.</p>
+   <p>Hesap, Bessel’in yöntemindeki gibi Güneş–Ay doğrultusuna dik bir “temel düzlem” üzerinde yapılır. Ay’ın bu düzlemdeki konumu (x, y) ile yarıgölge ve tam gölge konilerinin yarıçapları (L₁, L₂) bilinince, Dünya üzerindeki her noktanın tutulma büyüklüğü basit bir uzaklık hesabına dönüşür. Gölge ekseninin Dünya’nın merkezine en yakın geçtiği uzaklığa gamma denir. |γ| &lt; 0,997 ise merkezî hat Dünya’ya değer.</p>
+  </div>
+  <div>
+   <h3>4. Ay tutulması ve kırmızı Ay</h3>
+   <p>Dünya’nın tam gölgesi Ay’ın uzaklığında yaklaşık 2,7 Ay çapı genişliğindedir. Ay bu gölgeye girdiğinde kararır ama kaybolmaz: Dünya atmosferi, gün doğumu ve batımındaki kızıl ışığı kırıp gölgenin içine saçar. Ay’ın rengi o sıradaki atmosferin tozuna ve bulutlarına bağlıdır; büyük volkan patlamalarından sonra Ay neredeyse görünmez olabilir. Gölgenin yarıçapı, NASA kataloğunda olduğu gibi Danjon yöntemiyle, atmosfer için %1 büyütülerek hesaplanır. Ay tutulması, Ay’ın ufkun üstünde olduğu yarıkürenin her yerinden aynı anda görülür.</p>
+   <h3>5. Saros: tutulmaların ritmi</h3>
+   <p>223 kavuşum ayı, 242 düğüm ayı ve 239 anomalistik ay neredeyse aynı süredir: 6585,3 gün. Bu süre sonunda Güneş, Ay ve düğüm hemen hemen aynı geometride buluşur; Ay da yörüngesinde aynı uzaklıktadır. Bu yüzden bir tutulmadan 18 yıl 11 gün 8 saat sonra çok benzer bir tutulma olur. Artan 8 saat yüzünden Dünya üçte bir tur daha döner ve gölge yaklaşık 120° batıda düşer. Örneğin 1999 Elazığ tutulması (Saros 145) 2017’de ABD’de, 2035’te Doğu Asya’da tekrarlanır. Araçlardaki gamma grafiğinde her Saros dizisi yavaşça kayan bir nokta zinciridir.</p>
+   <h3>6. Mevsimler: açı, gün uzunluğu ve uzaklık</h3>
+   <p>Dünya’nın ekseni yörünge düzlemine 23,44° eğiktir ve uzayda hep aynı yöne bakar. Haziranda kuzey yarıküre Güneş’e dönüktür: ışık daha dik gelir, birim alana daha çok enerji düşer ve gündüz uzun sürer. Günlük ortalama enerji Q = (S₀/π)(a/r)²(H₀ sin φ sin δ + cos φ cos δ sin H₀) ile hesaplanır. Yaz gündönümünde Kuzey Kutbu’na atmosferin üstünde ekvatordan daha çok enerji düşer (yaklaşık 1,36 kat), çünkü Güneş 24 saat batmaz.</p>
+   <p>Uzaklığın etkisi küçüktür (en yakın ve en uzak günler arasında %7 ışınım farkı), ama Kepler’in ikinci yasası yüzünden mevsimlerin süresini değiştirir: Dünya Güneş’e yakınken hızlı gider, bu yüzden kuzeyin kışı (89,0 gün) yazından (93,6 gün) kısadır. Günberinin yönü 21 bin yılda bir döner; bu, eğikliğin ve dışmerkezliğin yavaş değişimiyle birlikte buzul çağlarının temposunu belirleyen Milankoviç döngüleridir.</p>
+   <h3>7. Gün doğumu, alacakaranlık ve zaman</h3>
+   <p>Gün doğumu, Güneş’in üst kenarının ufka değdiği andır. Atmosfer ışığı yaklaşık 34′ büker ve Güneş’in yarıçapı 16′tır; bu yüzden hesapta merkezin −0,833°’de olduğu an alınır. Ekinoks günü gündüz bu yüzden 12 saatten biraz uzundur. Güneş −6°’ye kadar sivil, −12°’ye kadar denizci, −18°’ye kadar astronomik alacakaranlık sürer.</p>
+   <p>Gezegenlerin hareketi düzgün akan bir zamanla (TT) hesaplanır; saatlerimiz ise Dünya’nın dönüşüne (UT) bağlıdır. Gelgit sürtünmesi Dünya’yı yavaşlatır; aradaki fark ΔT bugün 69 saniye, 1900’de neredeyse sıfır, MÖ 585’te yaklaşık 5,1 saattir. Eski tutulmaların yeri bu yüzden ΔT’ye çok duyarlıdır: Thales tutulmasının Anadolu’dan geçmesi, Dünya’nın dönüşünün o çağda nasıl olduğuna dair bilgi verir.</p>
+   <h3>8. Simülasyonun içi</h3>
+   <p>Güneş’in konumu VSOP87 kuramının kısaltılmış serisiyle (Meeus, 32. bölüm: L için 125, B için 13, R için 45 terim), nütasyon ve ışık sapmasıyla hesaplanır. Ay’ın konumu ELP-2000/82’nin 60+60 terimlik Meeus sürümüdür. Yıldız zamanı Meeus 12.4, ΔT Espenak–Meeus polinomları ile 1955–2024 gözlemleridir. Gözlemcinin konumu Dünya’nın basıklığıyla (1/298,257) hesaplanır; Ay için paralaks yaklaşık 1°’dir. Tutulmalar her yeni ay ve dolunayda en yakın geçiş anı altın oran aramasıyla bulunarak sınıflandırılır; temas anları ikiye bölme yöntemiyle saniyenin altında çözülür. “Model Dünya” modunda Güneş ve Ay Kepler yörüngelerindedir; Ay’ın ortalama boylamı, düğümü ve yerberisi gerçek değerlerle aynı hızda ilerler, ama evekşın ve varyasyon gibi düzensizlikler yoktur.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="yontem"><div class="wrap">
+ <h2>Doğrulama</h2>
+ <div class="cols">
+  <div>
+   <p>Hesaplar dört tür kaynağa karşı sınanır: Meeus’un <i>Astronomical Algorithms</i> kitabındaki çözülmüş örnekler (Güneş 25.b, Ay 47.a, yıldız zamanı 12.a, aydınlanma 48.a); ABD Deniz Rasathanesi’nin 2026 Ay evresi ve mevsim zamanları; NASA’nın Beş Bin Yıl Tutulma Kataloğu’nun 1901–2100 bölümündeki 452 Güneş ve 457 Ay tutulmasının tamamı; ve analitik sınamalar (eğiksiz Dünya’da 12 saatlik gün, Saros periyotları).</p>
+  </div>
+  <div>
+   <p><b>Kaynaklar:</b> Meeus J. (1998) <i>Astronomical Algorithms</i>, 2. baskı; Bretagnon P., Francou G. (1988) VSOP87; Chapront-Touzé M., Chapront J. (1988) ELP-2000/82; Espenak F., Meeus J. (2006) <i>Five Millennium Canon of Solar Eclipses</i> ve Ay tutulmaları kataloğu (NASA); Yallop B. D. (1997) NAO Technical Note 69; Berger A. (1978) günlük güneşlenme; Natural Earth (kıyı ve sınır çizgileri).</p>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th class="n">Sonuç</th><th class="n">Beklenen</th><th>Durum</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <div class="bar" style="margin-top:12px"><button id="runT">Testleri tarayıcıda çalıştır</button><span class="small" id="vnote">Tablo sayfa hazırlanırken NASA kataloğunun 1901–2100 bölümünün tamamıyla çalıştırıldı.</span></div>
+ <h3>Basitleştirmeler</h3>
+ <p>Güneş ve Ay serileri kısaltılmıştır: Güneş’in konumu birkaç yay saniyesi, Ay’ınki yaklaşık 10 yay saniyesi doğrudur. Bu, tutulma anlarında birkaç saniyelik, merkezî hat sınırlarında birkaç kilometrelik farka karşılık gelir. Ay’ın kenarındaki dağ ve vadiler hesaba katılmaz; gerçek tam evre süresi bu yüzden birkaç saniye farklı olabilir. Ay tutulmasında yarıgölgeye zar zor değen birkaç tutulma (1901–2100 arasında biri) eşik altında kalabilir; 2015 Nisan’daki tutulma NASA’da gölge büyüklüğü 1,0008 ile kıl payı tam, burada 0,9975 ile parçalı çıkar. 2050 sonrasında ΔT tahminidir; uzak gelecekteki ve 1600 öncesindeki tutulmaların yerel saatleri ve yolları bu belirsizliği taşır. Kırılma standart atmosfer içindir. Kıyı çizgileri 1:110 milyon ölçeklidir.</p>
+</div></section>
+
+<section class="band alt" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try">
+  <details><summary>1. 2026’da hangi yeni aylarda tutulma olur?</summary><p>“Atla” menüsünden “Yeni ay”ı seç ve 2026 boyunca ilerle. Yan paneldeki Ay’ın ekliptik enlemine bak: 18 Ocak’ta −3,37°, 17 Şubat’ta −0,93°, 12 Ağustos’ta +0,90°. Enlemi 1,5°’den küçük olan iki yeni ay tutulma verir: 17 Şubat halkalı, 12 Ağustos tam tutulma. Mayıs ve Kasım’da enlem neredeyse 5°’dir: Ay Güneş’in on çap kadar üstünden ya da altından geçer.</p></details>
+  <details><summary>2. Manavgat ve Elazığ’da tam evre ne kadar sürdü?</summary><p>“29 Mart 2006 · Manavgat” senaryosunu aç. Yan panelde tam evre 13:55:10’dan 13:58:54’e kadar, yani 3 dakika 44 saniye sürer. 1999’da Elazığ’da tam evre 14:36:17–14:38:18 arasında 2 dakika 1 saniye sürdü. Aynı tutulmada İstanbul’da Güneş’in %95’i örtüldü ama gün hiç kararmadı: %5’lik ince hilal bile gökyüzünü aydınlık tutar.</p></details>
+  <details><summary>3. 2027 Ağustos tutulması Türkiye’den nasıl görünecek?</summary><p>“2 Ağustos 2027 · Luksor” senaryosunda gözlemci olarak Antalya’yı seç: büyüklük 0,76, Güneş’in %71’i örtülür. Ankara’da büyüklük 0,65, örtme %57; parçalı tutulma 11:34’te başlar, 12:46’da en büyük olur, 13:57’de biter (TSİ). Luksor’da tam evre 6 dakika 20 saniyeyi geçer.</p></details>
+  <details><summary>4. İstanbul’dan görülecek bir sonraki merkezî tutulma ne zaman?</summary><p>Gözlemci İstanbul iken “Bu gözlemcinin sıradaki tutulmaları” düğmesine bas. Liste 1 Haziran 2030’daki halkalı tutulmayı gösterir: sabah saat 8 civarında, Güneş 26° yüksekteyken halka yaklaşık 4,5 dakika sürer. İstanbul’dan görülecek tam tutulma için 3 Eylül 2081’i beklemek gerekir; o gün kent gölge yolunun kuzey kenarındadır (yaklaşık 1,5 dakika), Ankara ise merkeze yakındır (4,6 dakika). Yedi yıl sonra, 21 Nisan 2088’de İstanbul bu kez yolun ortasına yakındır: 3 dakikadan uzun.</p></details>
+  <details><summary>5. Yaz neden kıştan uzun?</summary><p>Mevsimler aracında “Bugünkü Dünya”yı seç: ilkbahar 92,8, yaz 93,6, sonbahar 89,8, kış 89,0 gün. Kuzeyin yaz yarısı kış yarısından 7,6 gün uzundur, çünkü Dünya Temmuz’da Güneş’ten en uzaktadır ve yavaş gider. Dışmerkezliği 0’a çek: dört mevsim de 91,3 gün olur. Günberiyi 103°’ye getir (yaklaşık 11 bin yıl önceki durum): bu kez kuzeyin kışı uzar.</p></details>
+  <details><summary>6. Tromsø’da Güneş ne zaman hiç batmaz, ne zaman hiç doğmaz?</summary><p>Gözlemciyi Tromsø yap ve “Atla: Gün doğumu” ile Mayıs ortasından ilerle. 2026’da Güneş yaklaşık 19 Mayıs’tan 24 Temmuz’a kadar batmaz; 28 Kasım 2026’dan 14 Ocak 2027’ye kadar ise hiç doğmaz. İstanbul’da en uzun gün 15 saat 8 dakika, en kısa gün 9 saat 13 dakikadır.</p></details>
+  <details><summary>7. Eğiklik sıfır olsaydı?</summary><p>“Eksen eğikliği 0°” senaryosunda her enlemde gün yıl boyu yaklaşık 12 saat 13 dakikadır (kırılma yüzünden 12 saatten biraz fazla). Mevsimler aracında aynı ayarla, yalnızca uzaklık farkından kaynaklanan küçük bir yıllık dalgalanma kalır: Güneş’e en yakın ve en uzak günler arasındaki fark yaklaşık %7. Eğikliği 90°’ye çıkar: yaz gündönümünde Kuzey Kutbu’na ekvatorun en yüksek gününün iki katından fazla enerji düşer.</p></details>
+  <details><summary>8. Yılın en büyük ve en küçük dolunayı</summary><p>“Süper ay ve mini ay” senaryosunu aç ve “Atla: Dolunay” ile ilerle. 24 Aralık 2026 dolunayı 356 740 km ile yılın en yakınıdır, görünür çapı 33,5′. 31 Mayıs 2026 dolunayı 406 135 km ile en uzaktır, çapı 29,4′. Görünür boylar aracında fark %14’tür; alana göre ise yaklaşık %30.</p></details>
+ </div>
+</div></section>
+
+<section class="band" id="ilgili"><div class="wrap">
+ <h2>İlgili simülasyonlar</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/74vJ8GNXwa1wjj2DDKdoue" target="_blank" rel="noopener"><b>Bilim Lab 15 · Güneş Sistemi’nin oluşumu</b><small>Ay ve gezegenlerin yörüngeleri nereden geliyor</small></a>
+  <a href="https://claude.ai/artifact/2pH9vmatMYj1iddmczQdum" target="_blank" rel="noopener"><b>Bilim Lab 29 · Buzul çağları</b><small>Eğiklik ve günberi döngüleri: Milankoviç</small></a>
+  <a href="https://claude.ai/artifact/17ZLF8AHSdi9Gs7hX2Emcb" target="_blank" rel="noopener"><b>Bilim Lab 26 · Okyanus akıntıları ve gelgitler</b><small>Ay ve Güneş’in çekimiyle bahar ve ölü gelgitleri</small></a>
+  <a href="https://claude.ai/artifact/4H1t5CmFafpLSoT9uwhGsi" target="_blank" rel="noopener"><b>Bilim Lab 20 · Sera etkisi ve enerji dengesi</b><small>1361 W/m² nereye gidiyor</small></a>
+  <a href="https://claude.ai/artifact/YRy9xU5yvc6eqvQg29pFCW" target="_blank" rel="noopener"><b>Bilim Lab 32 · Harita projeksiyonları</b><small>Tutulma haritasındaki eşdikdörtgen projeksiyon</small></a>
+  <a href="https://claude.ai/artifact/431cevwTWfA6qTYPgFfVqH" target="_blank" rel="noopener"><b>Bilim Lab 19 · Kara delik ışın izleme</b><small>1919 tutulmasının sınadığı ışık bükülmesi</small></a>
+  <span class="soon"><b>Bilim Lab 128 · Güneş saati, zaman denklemi ve analemma</b><small>Yakında: Güneş’in yıl boyu çizdiği sekiz</small></span>
+  <span class="soon"><b>Bilim Lab 72 · Lagrange noktaları</b><small>Yakında: Güneş–Dünya–Ay sisteminin denge noktaları</small></span>
+  <span class="soon"><b>Bilim Lab 95 · Meteor yağmurları</b><small>Yakında: Dünya’nın yıllık yolundaki toz izleri</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 42 / Astronomi · Güneş: VSOP87 · Ay: ELP-2000/82 · Tutulmalar NASA kataloğuyla sınandı · Yapay zekâ (Claude) yardımıyla hazırlandı.</div></footer>
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const tr=(v,d)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const sig=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const tn=v=>Math.round(v).toLocaleString('tr-TR');
+const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+let col={},rgb={},dl=null;
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return{g,W:r.width,H:r.height};}
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9*s;v+=s)o.push(Math.abs(v)<1e-12*s?0:v);return o;}
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}
+ g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='bottom';g.fillText(yl,l+4,t-2);}
+function lineChart(id,series,xl,yl,o={}){const c=$(id),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const l=o.l??48,r=W-10,t=34,b=HH-26;
+ let x0=Infinity,x1=-Infinity,y0=o.y0??Infinity,y1=-Infinity;for(const s of series)for(const[x,y]of s.d){if(!isFinite(y))continue;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
+ if(o.y1!=null)y1=Math.max(y1,o.y1);if(o.x0!=null)x0=o.x0;if(o.x1!=null)x1=Math.max(x1,o.x1);if(!isFinite(x0)){x0=0;x1=1;}if(x1<=x0)x1=x0+1;if(!isFinite(y0)){y0=0;y1=1;}if(y1<=y0)y1=y0+1;if(o.ySpan&&y1-y0<o.ySpan){const c=(y0+y1)/2;y0=c-o.ySpan/2;y1=c+o.ySpan/2;}y1+=(y1-y0)*0.06;
+ const X=x=>l+(x-x0)/(x1-x0)*(r-l),Y=y=>b-(y-y0)/(y1-y0)*(b-t);
+ axes(g,l,r,t,b,ticks(x0,x1,5).map(v=>[X(v),o.xf?o.xf(v):sig(v,3)]),ticks(y0,y1,4).map(v=>[Y(v),o.yf?o.yf(v):sig(v,3)]),xl,yl);
+ for(const h of o.h||[]){g.strokeStyle=h.c;g.setLineDash([4,4]);g.lineWidth=1.2;g.beginPath();g.moveTo(l,Y(h.y));g.lineTo(r,Y(h.y));g.stroke();g.setLineDash([]);g.fillStyle=h.c;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText(h.t,r,Y(h.y)-2);}
+ for(const v of o.v||[]){if(v.x<x0||v.x>x1)continue;g.strokeStyle=v.c;g.setLineDash([4,4]);g.beginPath();g.moveTo(X(v.x),t);g.lineTo(X(v.x),b);g.stroke();g.setLineDash([]);g.fillStyle=v.c;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(v.t,X(v.x)+4,t+2);}
+ for(const s of series){g.strokeStyle=s.c;g.fillStyle=s.c;g.lineWidth=s.w||1.6;if(s.dots){for(const[x,y]of s.d){g.beginPath();g.arc(X(x),Y(y),3,0,7);g.fill();}continue;}g.beginPath();let f=true;for(const[x,y]of s.d){if(!isFinite(y)){f=true;continue;}f?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));f=false;}g.stroke();}
+ if(o.bars){const bm=Math.max(o.bars.min||1,...o.bars.d.map(q=>q[1]));const bw=Math.max(1,(r-l)/Math.max(60,o.bars.d.length));g.fillStyle=o.bars.c;g.globalAlpha=.55;for(const[x,v]of o.bars.d){if(v<=0||x<x0||x>x1)continue;const hh=v/bm*(b-t)*0.35;g.fillRect(X(x)-bw/2,b-hh,bw,hh);}g.globalAlpha=1;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText(o.bars.lab+' (en çok '+sig(bm,2)+')',r,b-(b-t)*0.35-2);}
+ let lx=l;g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';for(const s of series){if(!s.n)continue;g.fillStyle=s.c;g.fillText(s.n,lx,2);lx+=g.measureText(s.n).width+14;}}
+// ---------- yardımcılar ----------
+const STATIC=__STATIC__;
+const deg=v=>tr(v,1)+'°';
+const pad=n=>String(n).padStart(2,'0');
+const AYLAR=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const AYK=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','grid','panel','field','sun','moon','umb','pen','node','eq','ecl','red','c3','sea','land','border','tur'])col[k]=rs('--'+k);el.remove();
+ for(const k in col){const m=col[k].match(/[\d.]+/g);rgb[k]=m?m.slice(0,3).map(Number):[0,0,0];}
+ col.dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';}
+const rgba=(k,a)=>'rgba('+rgb[k].join(',')+','+a+')';
+// ---------- şehir kataloğu ----------
+const CITIES=[['İstanbul',41.01,28.98],['Ankara',39.93,32.86],['İzmir',38.42,27.14],['Antalya',36.89,30.70],['Manavgat (2006 tutulması)',36.787,31.443],['Konya',37.87,32.48],['Elazığ (1999 tutulması)',38.67,39.22],['Erzurum',39.90,41.27],['Van',38.50,43.38],['Trabzon',41.00,39.72],['Diyarbakır',37.91,40.23],['Kars',40.60,43.10],['Edirne',41.68,26.56],['Sinop (Türkiye’nin en kuzeyi)',42.03,35.15],['Hatay',36.20,36.16],
+ ['Luksor, Mısır (2027 tutulması)',25.69,32.64],['Tromsø, Norveç',69.65,18.96],['Reykjavik, İzlanda',64.15,-21.94],['Longyearbyen, Svalbard',78.22,15.65],['Londra',51.51,-0.13],['Madrid',40.42,-3.70],['Kahire',30.04,31.24],['Mekke',21.42,39.83],['Dakar',14.72,-17.47],['Quito, Ekvador (ekvator)',-0.18,-78.47],['Singapur',1.35,103.82],['Tokyo',35.68,139.69],['Pekin',39.90,116.40],['Mumbai',19.08,72.88],['New York',40.71,-74.01],['Dallas (2024 tutulması)',32.78,-96.80],['Rio de Janeiro',-22.91,-43.17],['Sidney',-33.87,151.21],['Cape Town',-33.92,18.42],['Ushuaia, Arjantin',-54.80,-68.30],['McMurdo, Antarktika',-77.85,166.67],['Kuzey Kutbu',90,0],['Güney Kutbu',-90,0]];
+// ---------- durum ----------
+const nowJd=()=>jdOfMs(Date.now());
+const newS=()=>({jd:nowJd(),P:{...MODEL0},obs:[{n:'İstanbul',lat:41.01,lon:28.98}],sel:0});
+let S=newS();
+const V={view:'uzay',tool:'dondur',lay:{yor:1,dug:1,eks:1,gol:1,etk:1,olc:0,yak:1,ekv:1,ekl:1,yol:1,yil:0,buy:1,gece:1,alc:1,golh:1,hat:1,tur:1,ay:1,izg:1},
+ playing:false,spd:3,tz:'3',cam:{az:-60,el:22,zoom:1,focus:'ay'},sky:{az:180,fov:150},ecl:null,eclG:null,eclA:null,hover:null,drag:null};
+const SPD=[[10,'10 saniye'],[60,'1 dakika'],[600,'10 dakika'],[3600,'1 saat'],[6*3600,'6 saat'],[86400,'1 gün'],[3*86400,'3 gün'],[10*86400,'10 gün'],[30*86400,'30 gün'],[91*86400,'3 ay']];
+let E=null,TP=null,dirty=true,undoS=[];
+const obs=()=>S.obs[S.sel]||S.obs[0];
+const LAT=()=>obs().lat*D2R,LON=()=>obs().lon*D2R;
+function tzOff(jd){if(V.tz==='0')return 0;if(V.tz==='L')return obs().lon/15;return 3;}
+const tzName=()=>V.tz==='0'?'UT':V.tz==='L'?'yerel güneş saati':'TSİ';
+function fmtJd(jd,o={}){const c=jdToCal(jd+tzOff(jd)/24);const yr=c.y<=0?'MÖ '+(1-c.y):String(c.y);const t=pad(c.h)+':'+pad(c.mi)+(o.s?':'+pad(c.s):'');if(o.t)return t;return c.d+' '+(o.k?AYK:AYLAR)[c.m-1]+' '+yr+(o.nt?'':' '+t);}
+const fmtUT=jd=>{const c=jdToCal(jd);return(c.y<=0?'MÖ '+(1-c.y):c.y)+' '+AYK[c.m-1]+' '+pad(c.d)+' '+pad(c.h)+':'+pad(c.mi);};
+const fmtDur=s=>s==null?'–':s>=3600?Math.floor(s/3600)+' sa '+pad(Math.floor(s%3600/60))+' dk':Math.floor(s/60)+' dk '+pad(Math.round(s%60))+' sn';
+const fmtH=h=>{if(!isFinite(h))return'–';const m=Math.round(h*60);return Math.floor(m/60)+' sa '+pad(m%60)+' dk';};
+const latS=v=>tr(Math.abs(v),2)+'°'+(v>=0?'K':'G'),lonS=v=>tr(Math.abs(v),2)+'°'+(v>=0?'D':'B');
+const ETN={T:'Tam',A:'Halkalı',H:'Karma',P:'Parçalı',N:'Yarıgölge'};
+const etName=e=>(e.kind==='G'?'Güneş · ':'Ay · ')+ETN[e.type]+(e.sub?' (merkezî değil)':'');
+// ---------- hesap önbelleği ----------
+function compute(){E=eph(S.jd,S.P);TP=topo(E,LAT(),LON());}
+// en yakın tutulmalar (±20 gün) önbelleği
+let eclCache={k:null,list:[]};
+function nearEcl(){const k=Math.round(lunationK(S.jd))+'|'+JSON.stringify(S.P);if(eclCache.k!==k){eclCache.k=k;eclCache.list=eclipsesBetween(S.jd-20,S.jd+20,S.P);eclCache.paths={};}return eclCache.list;}
+function curEcl(kind,win=0.25){let b=null;for(const e of nearEcl())if(e.kind===kind&&Math.abs(e.jd-S.jd)<win&&(!b||Math.abs(e.jd-S.jd)<Math.abs(b.jd-S.jd)))b=e;return b;}
+function pathOf(e){const k=e.jd.toFixed(5);if(!eclCache.paths[k])eclCache.paths[k]=centralPath(e,S.P,1/1440);return eclCache.paths[k];}
+// ---------- geri alma ve günlük ----------
+function snapshot(){undoS.push(JSON.stringify(S));if(undoS.length>60)undoS.shift();$('undo').disabled=false;}
+function log(t){const li=document.createElement('li');li.innerHTML='<b>'+fmtJd(S.jd,{k:1})+'</b> · '+t;$('log').prepend(li);while($('log').children.length>80)$('log').lastChild.remove();}
+// ---------- seçim düğmeleri ----------
+function chips(id,items,cur,fn){const el=$(id);el.innerHTML='';for(const[k,t]of items){const b=document.createElement('button');b.textContent=t;b.dataset.k=k;b.setAttribute('aria-pressed',String(k===cur));b.onclick=()=>fn(k,b);el.appendChild(b);}}
+const press=(id,k)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.k===k));};
+const VIEWS=[['uzay','Uzaydan'],['gok','Gökyüzü'],['harita','Dünya haritası'],['tut','Tutulma yakın planı']];
+const TOOLS={uzay:[['dondur','Döndür ve yakınlaştır'],['ay','Ay’ı yörüngede sürükle'],['dunya','Dünya’yı yörüngede sürükle']],gok:[['kaydir','Gökyüzünü kaydır'],['incele','Cisim incele']],harita:[['tasi','Gözlemciyi taşı'],['ekle','Tıklayarak gözlemci ekle'],['incele','Noktayı incele']],tut:[['incele','İncele']]};
+const LAYS={uzay:[['yor','Yörüngeler'],['dug','Düğüm çizgisi'],['eks','Eksen ve ekvator'],['gol','Gölge konileri'],['etk','Etiketler'],['olc','Gerçek ölçek']],
+ gok:[['ufuk','Ufuk'],['ekv','Gök ekvatoru'],['ekl','Ekliptik'],['yol','Günlük yollar'],['buy','Ay’ı 5× büyüt'],['izg','Izgara'],['etk','Etiketler']],
+ harita:[['gece','Gece'],['alc','Alacakaranlık'],['golh','Tutulma gölgesi'],['hat','Tutulma yolu'],['ay','Ay’ın görüldüğü yer'],['tur','Türkiye'],['etk','Etiketler']],
+ tut:[['etk','Etiketler'],['izg','Ölçek çizgileri']]};
+V.lay.ufuk=1;
+function viewSet(k){V.view=k;press('views',k);const t=TOOLS[k];V.tool=t[0][0];chips('tool',t,V.tool,x=>{V.tool=x;press('tool',x);hintTxt();});chips('lay',LAYS[k].map(([a,b])=>[a,b]),null,(x,b)=>{V.lay[x]=V.lay[x]?0:1;b.setAttribute('aria-pressed',String(!!V.lay[x]));dirty=true;});
+ for(const b of $('lay').children)b.setAttribute('aria-pressed',String(!!V.lay[b.dataset.k]));hintTxt();dirty=true;}
+function hintTxt(){const h={uzay:{dondur:'Boş yeri sürükleyerek sahneyi döndür, tekerlekle ya da iki parmakla yakınlaştır. “Odak” düğmeleri Dünya–Ay sistemiyle Dünya’nın Güneş çevresindeki yörüngesi arasında geçer.',ay:'Ay’ı tutup yörüngesinde sürükle: zaman, Ay o konuma gelene kadar ileri ya da geri akar. Evrelerin ve düğümlerin nasıl değiştiğini izle.',dunya:'Dünya’yı tutup Güneş çevresinde sürükle: tarih değişir, eksen hep aynı yöne bakar. Mevsimlerin nereden geldiğini gör.'},
+ gok:{kaydir:'Gökyüzünü yatay sürükleyerek dön, tekerlekle görüş alanını daralt ya da genişlet. Ay’ın aydınlık kenarı Güneş’e bakar; batarken nasıl döndüğüne dikkat et.',incele:'Güneş’in, Ay’ın ya da bir yıldızın üstüne gel: adı, yüksekliği ve yönü görünür.'},
+ harita:{tasi:'Haritaya tıkla ya da gözlemci iğnesini sürükle: seçili gözlemci oraya taşınır. Gece bölgesi ve tutulma gölgesi canlı hesaplanır.',ekle:'Haritaya tıkladığın her yere yeni bir gözlemci eklenir (en çok 10). Yan panelden birini seçip adlandırabilir, silebilirsin.',incele:'Fareyi gezdir: o noktada Güneş’in ve Ay’ın yüksekliği ile yerel tutulma büyüklüğü görünür.'},
+ tut:{incele:'Solda gözlemcinin gördüğü Güneş ve Ay, sağda Dünya’nın gölgesi ve Ay. Her yeni ayda Ay Güneş’in biraz üstünden ya da altından geçer; tutulma yalnızca düğüm yakınında olur.'}}[V.view][V.tool];$('hint').textContent=h||'';}
+// ---------- zaman ----------
+function setJd(jd,why){S.jd=jd;compute();dirty=true;syncDate();}
+function syncDate(){const c=jdToCal(S.jd+tzOff(S.jd)/24);if(c.y>=1&&c.y<=9999)$('dIn').value=String(c.y).padStart(4,'0')+'-'+pad(c.m)+'-'+pad(c.d)+'T'+pad(c.h)+':'+pad(c.mi);else $('dIn').value='';}
+$('dIn').onchange=()=>{const v=$('dIn').value;if(!v)return;const[d,t]=v.split('T');const[y,m,dd]=d.split('-').map(Number);const[h,mi]=t.split(':').map(Number);snapshot();setJd(calToJD(y,m,dd)+(h+mi/60)/24-tzOff(S.jd)/24);log('Tarih ayarlandı.');};
+$('tzSel').onchange=()=>{V.tz=$('tzSel').value;$('lClock').textContent=V.tz==='0'?'Evrensel zaman (UT)':V.tz==='L'?'Gözlemcinin güneş saati':'Türkiye saati (UTC+3)';syncDate();dirty=true;sideDirty=true;};
+const step=(d)=>{snapshot();setJd(S.jd+d);};
+$('bD1').onclick=()=>step(-1);$('bH1').onclick=()=>step(-1/24);$('fH1').onclick=()=>step(1/24);$('fD1').onclick=()=>step(1);
+$('now').onclick=()=>{snapshot();setJd(nowJd());log('Şimdiki ana dönüldü.');};
+$('sSp').oninput=()=>{V.spd=+$('sSp').value;$('oSp').textContent=SPD[V.spd][1]+' / saniye';};
+function play(on){V.playing=on??!V.playing;$('play').textContent=V.playing?'Durdur':'Oynat';lastT=null;}
+$('play').onclick=()=>play();
+// olaya atlama
+function findEvent(kind,dir){const jd=S.jd,P=S.P;
+ if('0123'.includes(kind))return dir>0?nextPhase(jd,+kind,P):prevPhase(jd,+kind,P);
+ if(kind==='G'||kind==='A'||kind==='GL'){const k2=kind==='GL'?'G':kind;for(let w=0;w<60;w++){const a=dir>0?jd+w*400+1e-4:jd-(w+1)*400,b=dir>0?jd+(w+1)*400:jd-w*400-1e-4;let L=eclipsesBetween(Math.min(a,b),Math.max(a,b),P,k2);
+   if(kind==='GL')L=L.filter(e=>{const r=localSolar(e,LAT(),LON(),P);e.loc=r;return r.vis&&r.alt>-0.01;});
+   L=L.filter(e=>dir>0?e.jd>jd+1e-4:e.jd<jd-1e-4);if(L.length){const e=dir>0?L[0]:L[L.length-1];V.jumpE=e;return kind==='GL'?e.loc.tm:e.jd;}}return NaN;}
+ if(kind==='M'){if(dir>0)return nextSeason(jd,P).jd;let t=jd-100;let r=nextSeason(t,P);let best=NaN;while(r.jd<jd-1e-4){best=r.jd;r=nextSeason(r.jd+0.01,P);}return best;}
+ if(kind==='P'){const f=t=>eph(t,P).moon.dist;let t=jd+dir*0.5;let d0=f(t);for(let i=0;i<80;i++){const t2=t+dir*0.5,d2=f(t2);if(d2>d0&&i>0){return golden(f,Math.min(t,t2)-0.5,Math.max(t,t2)+0.5,1e-5);}t=t2;d0=d2;}return NaN;}
+ if(kind==='N'){const f=t=>eph(t,P).moon.lat;let t=jd+dir*1e-3,v=f(t);for(let i=0;i<120;i++){const t2=t+dir*0.25,v2=f(t2);if((v<0)!==(v2<0))return bisect(x=>f(x)*(v<0?1:-1)*(dir>0?1:-1)*(dir>0?1:1),Math.min(t,t2),Math.max(t,t2),1e-6);t=t2;v=v2;}return NaN;}
+ if(kind==='R'||kind==='S'){for(let d=0;d<370;d++){const j0=Math.floor(jd+0.5+(dir>0?d:-d))-0.5-LON()/TAU;const r=riseSet(j0,LAT(),LON(),'S',P);const t=kind==='R'?r.rise:r.set;if(t!=null&&(dir>0?t>jd+1e-4:t<jd-1e-4))return t;}return NaN;}
+ return NaN;}
+const JN={0:'yeni aya',1:'ilk dördüne',2:'dolunaya',3:'son dördüne',G:'Güneş tutulmasına',A:'Ay tutulmasına',GL:'buradan görülen Güneş tutulmasına',M:'ekinoks/gündönümüne',P:'Ay’ın yerberisine',N:'Ay’ın düğüm geçişine',R:'gün doğumuna',S:'gün batımına'};
+function jump(dir){const k=$('jSel').value;V.jumpE=null;const t=findEvent(k,dir);if(!isFinite(t)){log('Aranan olay bulunamadı (bu model dünyada hiç olmayabilir).');return;}snapshot();play(false);setJd(t);
+ let x='';if(V.jumpE){const e=V.jumpE;x=': '+etName(e)+', Saros '+e.saros+(e.kind==='G'?', büyüklük '+tr(e.mag,3):', gölge büyüklüğü '+tr(e.um,3));if(k!=='GL')viewSet(e.kind==='G'?'harita':'tut');else viewSet('tut');}
+ log((dir>0?'Sonraki ':'Önceki ')+JN[k]+' gidildi'+x+'.');}
+$('jNext').onclick=()=>jump(1);$('jPrev').onclick=()=>jump(-1);
+$('undo').onclick=()=>{if(!undoS.length)return;S=JSON.parse(undoS.pop());compute();obsSync();modSync();syncDate();dirty=true;$('undo').disabled=!undoS.length;log('Geri alındı.');};
+// ---------- gözlemci paneli ----------
+for(const[n]of CITIES)$('citySel').add(new Option(n,n));
+$('citySel').onchange=()=>{const c=CITIES.find(x=>x[0]===$('citySel').value);if(!c)return;snapshot();Object.assign(obs(),{n:c[0].replace(/ \(.*\)/,'').replace(/,.*/,''),lat:c[1],lon:c[2]});compute();obsSync();dirty=true;log('Gözlemci: '+c[0]+'.');};
+$('sLat').oninput=()=>{obs().lat=+$('sLat').value;obs().n='Özel nokta';compute();obsSync(true);dirty=true;};
+$('sLon').oninput=()=>{obs().lon=+$('sLon').value;obs().n='Özel nokta';compute();obsSync(true);dirty=true;};
+for(const id of['sLat','sLon'])$(id).addEventListener('pointerdown',snapshot);
+$('obsAdd').onclick=()=>{if(S.obs.length>=10)return;snapshot();S.obs.push({n:'Gözlemci '+(S.obs.length+1),lat:obs().lat,lon:obs().lon+15>180?obs().lon-345:obs().lon+15});S.sel=S.obs.length-1;compute();obsSync();dirty=true;log('Gözlemci eklendi.');};
+$('obsCopy').onclick=()=>{if(S.obs.length>=10)return;snapshot();S.obs.push({...obs(),n:obs().n+' (kopya)'});S.sel=S.obs.length-1;obsSync();log('Gözlemci kopyalandı.');};
+$('obsDel').onclick=()=>{if(S.obs.length<=1)return;snapshot();S.obs.splice(S.sel,1);S.sel=Math.max(0,S.sel-1);compute();obsSync();dirty=true;log('Gözlemci silindi.');};
+let sideDirty=true;
+function obsSync(keepCity){const o=obs();$('sLat').value=o.lat;$('sLon').value=o.lon;$('oLat').textContent=latS(o.lat);$('oLon').textContent=lonS(o.lon);$('oObsN').textContent=o.n;
+ if(!keepCity){const c=CITIES.find(x=>Math.abs(x[1]-o.lat)<1e-3&&Math.abs(x[2]-o.lon)<1e-3);$('citySel').value=c?c[0]:'';}
+ $('obsList').innerHTML=S.obs.map((q,i)=>`<li><span><b>${i===S.sel?'● ':''}${q.n}</b> · ${latS(q.lat)} ${lonS(q.lon)}</span><button data-i="${i}" aria-label="Seç">${i===S.sel?'Seçili':'Seç'}</button></li>`).join('');
+ for(const b of $('obsList').querySelectorAll('button'))b.onclick=()=>{S.sel=+b.dataset.i;compute();obsSync();dirty=true;};
+ sideDirty=true;$('eclLocalOut').innerHTML='';}
+// ---------- model paneli ----------
+chips('mReal',[['1','Gerçek gökyüzü (efemeris)'],['0','Model Dünya (Kepler)']],'1',k=>{snapshot();S.P.real=k==='1';modSync();compute();dirty=true;log(S.P.real?'Gerçek efemerise dönüldü.':'Model Dünya açıldı: Güneş ve Ay Kepler yörüngelerinde.');});
+const MS=[['sEps','eps','oEps',v=>tr(v,2)+'°'],['sE','e','oE',v=>tr(v,4)],['sPeri','peri','oPeri',v=>tr(v,0)+'°'],['sMi','mi','oMi',v=>tr(v,3)+'°'],['sMa','ma','oMa',v=>tn(v)+' km'],['sMe','me','oMe',v=>tr(v,4)]];
+for(const[id,k]of MS){$(id).addEventListener('pointerdown',snapshot);$(id).oninput=()=>{S.P[k]=+$(id).value;if(S.P.real){S.P.real=false;log('Model Dünya açıldı (bir ayar değişti).');}modSync();compute();dirty=true;};}
+$('cNode').onchange=()=>{snapshot();S.P.node=$('cNode').checked;S.P.real=false;modSync();compute();dirty=true;};
+$('cAps').onchange=()=>{snapshot();S.P.aps=$('cAps').checked;S.P.real=false;modSync();compute();dirty=true;};
+function modSync(){press('mReal',S.P.real?'1':'0');for(const[id,k,o,f]of MS){$(id).value=S.P[k];$(o).textContent=f(S.P[k]);}$('cNode').checked=S.P.node;$('cAps').checked=S.P.aps;
+ $('modNote').textContent=S.P.real?'Şu an gerçek gökyüzü hesaplanıyor (VSOP87 ve ELP-2000/82). Bir kaydırıcıyı oynatınca Model Dünya’ya geçilir: Güneş ve Ay, senin verdiğin eğiklik, uzaklık ve dışmerkezlikle basit Kepler yörüngelerinde döner.':'Model Dünya: Güneş ve Ay Kepler yörüngelerinde. Ay’ın gerçek hareketindeki 1–2 derecelik düzensizlikler (evekşın, varyasyon) yoktur; tutulma tarihleri gerçek olanlardan birkaç saat ya da gün sapabilir.';sideDirty=true;}
+$('modBox').addEventListener('dblclick',e=>{if(e.target.tagName==='INPUT'&&e.target.type==='range'){const m=MS.find(x=>x[0]===e.target.id);if(m){snapshot();S.P[m[1]]=MODEL0[m[1]];modSync();compute();dirty=true;}}});
+// ================= ÇİZİM =================
+// aydınlatılmış küre: (x,y) merkez, r yarıçap, (lx,ly) ışığın ekrandaki yönü, lz ışığın bakana doğru bileşeni (+1 dolunay)
+function litDisc(g,x,y,r,lx,ly,lz,cLit,cDark,dark=true){if(dark){g.fillStyle=cDark;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();}
+ const th=Math.atan2(ly,lx);g.save();g.translate(x,y);g.rotate(th);g.fillStyle=cLit;g.beginPath();g.arc(0,0,r,-Math.PI/2,Math.PI/2,false);
+ const k=Math.max(-1,Math.min(1,lz));g.ellipse(0,0,Math.abs(k)*r+0.01,r,0,Math.PI/2,-Math.PI/2,k<0);g.closePath();g.fill();g.restore();}
+// kamera tabanı
+function camBasis(az,el){const c=[Math.cos(el)*Math.cos(az),Math.cos(el)*Math.sin(az),Math.sin(el)];const f=scl(c,-1);let r=cross(f,[0,0,1]);if(len(r)<1e-6)r=[1,0,0];r=unit(r);const u=cross(r,f);return{c,r,u};}
+const proj=(B,p)=>[dot(p,B.r),dot(p,B.u),dot(p,B.c)];
+// ekliptik koordinatlı birim vektör
+const eclV=(l,b)=>[Math.cos(b)*Math.cos(l),Math.cos(b)*Math.sin(l),Math.sin(b)];
+function eq2ecl(v,eps){return[v[0],v[1]*Math.cos(eps)+v[2]*Math.sin(eps),-v[1]*Math.sin(eps)+v[2]*Math.cos(eps)];}
+// Dünya küresi: kıtalar, gece yarısı, eksen
+let LANDP=null;function landPts(){if(LANDP)return LANDP;LANDP=LANDR.map(enc=>{const a=[];let x=0,y=0;for(let i=0;i<enc.length;i+=2){x+=enc[i];y+=enc[i+1];a.push([x/10*D2R,y/10*D2R]);}return a;});return LANDP;}
+let TURP=null;function turPts(){if(TURP)return TURP;TURP=TURR.map(enc=>{const a=[];let x=0,y=0;for(let i=0;i<enc.length;i+=2){x+=enc[i];y+=enc[i+1];a.push([x/10*D2R,y/10*D2R]);}return a;});return TURP;}
+function drawEarth(g,B,cx,cy,R,sunE,o={}){// sunE: Güneş yönü (ekliptik birim vektör)
+ const eps=E.eps,gst=E.gst;const toS=(la,lo)=>{const v=[Math.cos(la)*Math.cos(lo+gst),Math.cos(la)*Math.sin(lo+gst),Math.sin(la)];return proj(B,eq2ecl(v,eps));};
+ g.save();g.beginPath();g.arc(cx,cy,R,0,TAU);g.fillStyle=rgba('c3',col.dark?0.55:0.75);g.fill();g.clip();
+ if(R>14){g.fillStyle=col.dark?'#7c8a5a':'#b9c48f';for(const ring of landPts()){g.beginPath();let st=false,vis=0;for(const[lo,la]of ring){const p=toS(la,lo);if(p[2]>0)vis++;let x=p[0],y=p[1];if(p[2]<0){const n=Math.hypot(x,y)||1;x/=n;y/=n;}const X=cx+x*R,Y=cy-y*R;if(!st){g.moveTo(X,Y);st=true;}else g.lineTo(X,Y);}if(vis)g.fill();}
+  if(o.tur){g.strokeStyle=col.tur;g.lineWidth=1.2;for(const ring of turPts()){g.beginPath();let st=false,ok=true;for(const[lo,la]of ring){const p=toS(la,lo);if(p[2]<0)ok=false;const X=cx+p[0]*R,Y=cy-p[1]*R;if(!st){g.moveTo(X,Y);st=true;}else g.lineTo(X,Y);}if(ok)g.stroke();}}}
+ // gece
+ const L=proj(B,sunE);g.globalAlpha=col.dark?0.7:0.55;litDisc(g,cx,cy,R+1,-L[0],L[1],-L[2],'#05070c','',false);g.globalAlpha=1;g.restore();
+ g.strokeStyle=col.rule;g.lineWidth=1;g.beginPath();g.arc(cx,cy,R,0,TAU);g.stroke();
+ if(o.axis){const ax=proj(B,[0,Math.sin(eps),Math.cos(eps)]);g.strokeStyle=col.ink;g.lineWidth=1.5;g.beginPath();g.moveTo(cx-ax[0]*R*1.45,cy+ax[1]*R*1.45);g.lineTo(cx+ax[0]*R*1.45,cy-ax[1]*R*1.45);g.stroke();
+  g.fillStyle=col.ink;g.font='600 11px Inter,sans-serif';g.textAlign='center';g.fillText('K',cx+ax[0]*R*1.62,cy-ax[1]*R*1.62+4);
+  // ekvator
+  g.strokeStyle=rgba('eq',0.9);g.lineWidth=1;g.beginPath();let first=true;for(let a=0;a<=TAU+1e-6;a+=TAU/90){const p=toS(0,a-gst);if(p[2]<0){first=true;continue;}const X=cx+p[0]*R,Y=cy-p[1]*R;if(first){g.moveTo(X,Y);first=false;}else g.lineTo(X,Y);}g.stroke();}
+ if(o.obs){for(let i=0;i<S.obs.length;i++){const q=S.obs[i],p=toS(q.lat*D2R,q.lon*D2R);if(p[2]<0)continue;g.fillStyle=i===S.sel?col.red:col.ink;g.beginPath();g.arc(cx+p[0]*R,cy-p[1]*R,i===S.sel?3.5:2.5,0,TAU);g.fill();}}}
+function drawMoonBody(g,B,x,y,r,sunE){const L=proj(B,sunE);litDisc(g,x,y,r,L[0],-L[1],L[2],col.dark?'#d9dde4':'#cfd3da',col.dark?'#2a2f38':'#59606b');g.strokeStyle=rgba('moon',0.5);g.lineWidth=0.7;g.beginPath();g.arc(x,y,r,0,TAU);g.stroke();}
+function arrowTo(g,x0,y0,x1,y1,c,w=1.5){g.strokeStyle=c;g.fillStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();const a=Math.atan2(y1-y0,x1-x0);g.beginPath();g.moveTo(x1,y1);g.lineTo(x1-8*Math.cos(a-0.4),y1-8*Math.sin(a-0.4));g.lineTo(x1-8*Math.cos(a+0.4),y1-8*Math.sin(a+0.4));g.fill();}
+function label(g,t,x,y,c,al='left',bg=true){g.font='600 12px Inter,sans-serif';g.textAlign=al;g.textBaseline='middle';if(bg){const w=g.measureText(t).width;const x0=al==='left'?x:al==='center'?x-w/2:x-w;g.fillStyle=rgba('bg',0.72);g.fillRect(x0-3,y-8,w+6,16);}g.fillStyle=c;g.fillText(t,x,y);}
+// --------- 1) Uzaydan ---------
+let HIT={};
+function drawSpace(g,W,H){const B=camBasis(V.cam.az*D2R,V.cam.el*D2R);const sunE=eclV(E.sun.lon,E.sun.lat||0);const cx=W/2,cy=H/2;HIT={};
+ // arka plan yıldızları
+ g.fillStyle=col.dark?'#070910':'#0d1020';g.fillRect(0,0,W,H);rnd=1;g.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<160;i++){const x=rr()*W,y=rr()*H,s=rr()*1.3;g.fillRect(x,y,s,s);}
+ if(V.cam.focus==='ay'){const Rm=Math.min(W,H)*0.36*V.cam.zoom;const real=V.lay.olc;const Re=real?Rm*RE/S.P.ma:Rm*0.16,Rmo=real?Rm*1737.4/S.P.ma:Rm*0.06;
+  // ekliptik düzlemi
+  g.strokeStyle='rgba(227,191,79,.25)';g.lineWidth=1;g.beginPath();for(let a=0;a<=TAU+0.01;a+=TAU/120){const p=proj(B,[Math.cos(a)*Rm*1.35,Math.sin(a)*Rm*1.35,0]);a?g.lineTo(cx+p[0],cy-p[1]):g.moveTo(cx+p[0],cy-p[1]);}g.stroke();
+  // Güneş yönü
+  const sp=proj(B,scl(sunE,Rm*1.7));const sx=cx+sp[0],sy=cy-sp[1];const grd=g.createRadialGradient(sx,sy,2,sx,sy,40);grd.addColorStop(0,'rgba(255,236,170,1)');grd.addColorStop(0.3,'rgba(255,200,80,.8)');grd.addColorStop(1,'rgba(255,200,80,0)');g.fillStyle=grd;g.beginPath();g.arc(sx,sy,40,0,TAU);g.fill();
+  if(V.lay.etk)label(g,'Güneş’e (≈150 milyon km)',sx,sy+30,'#ffe3a0','center');
+  // güneş ışınları
+  g.strokeStyle='rgba(255,220,140,.12)';g.lineWidth=1;for(let i=-4;i<=4;i++){const off=scl(unit(cross(sunE,[0,0,1])),i*Rm*0.22);const a=proj(B,add3(scl(sunE,Rm*1.5),off)),b=proj(B,add3(scl(sunE,-Rm*1.4),off));g.beginPath();g.moveTo(cx+a[0],cy-a[1]);g.lineTo(cx+b[0],cy-b[1]);g.stroke();}
+  // Ay yörüngesi (anlık elemanlar)
+  const ar=E.moon.args||moonArgs(E.T);const Om=S.P.real||S.P.node?ar.Om:125.0445479*D2R,inc=(S.P.real?5.145:S.P.mi)*D2R;const scaleR=d=>Rm*d/S.P.ma;
+  const orbPt=u=>{const l=Om+Math.atan2(Math.cos(inc)*Math.sin(u),Math.cos(u)),b=Math.asin(Math.sin(inc)*Math.sin(u));return scl(eclV(l,b),Rm);};
+  // Dünya'nın gölge konisi (arkada)
+  const drawShadow=(org,len,r0,taper,c)=>{const d=scl(sunE,-1);const side=unit(cross(d,B.c));const a=proj(B,org),b=proj(B,add3(org,scl(d,len)));const s=[side[0],side[1],side[2]];const sp2=proj(B,s);
+   const n=[sp2[0],sp2[1]];const nl=Math.hypot(n[0],n[1])||1;n[0]/=nl;n[1]/=nl;const r1=Math.max(0,r0*(1-taper));g.fillStyle=c;g.beginPath();g.moveTo(cx+a[0]+n[0]*r0,cy-a[1]-n[1]*r0);g.lineTo(cx+b[0]+n[0]*r1,cy-b[1]-n[1]*r1);g.lineTo(cx+b[0]-n[0]*r1,cy-b[1]+n[1]*r1);g.lineTo(cx+a[0]-n[0]*r0,cy-a[1]+n[1]*r0);g.fill();};
+  if(V.lay.gol){drawShadow([0,0,0],Rm*1.25,Re,real?0.27*1.25:0.3,'rgba(120,20,20,.28)');}
+  // yörünge: arka yarı önce
+  const pts=[];for(let i=0;i<=180;i++){const u=i/180*TAU;pts.push([orbPt(u),Math.sin(u)]);}
+  if(V.lay.yor){for(const front of[false,true]){g.lineWidth=1.4;for(let i=0;i<180;i++){const[p,sb]=pts[i],[q]=pts[i+1];const pp=proj(B,p),qq=proj(B,q);if((pp[2]>0)!==front)continue;g.strokeStyle=sb>=0?'rgba(201,206,216,.85)':'rgba(201,206,216,.4)';g.setLineDash(sb>=0?[]:[4,4]);g.beginPath();g.moveTo(cx+pp[0],cy-pp[1]);g.lineTo(cx+qq[0],cy-qq[1]);g.stroke();}g.setLineDash([]);}}
+  // düğüm çizgisi
+  if(V.lay.dug){const n1=proj(B,scl(eclV(Om,0),Rm*1.15)),n2=proj(B,scl(eclV(Om+Math.PI,0),Rm*1.15));g.strokeStyle=col.node;g.lineWidth=1.3;g.setLineDash([6,4]);g.beginPath();g.moveTo(cx+n1[0],cy-n1[1]);g.lineTo(cx+n2[0],cy-n2[1]);g.stroke();g.setLineDash([]);
+   if(V.lay.etk){label(g,'☊ çıkış düğümü',cx+n1[0]+6,cy-n1[1],col.node);label(g,'☋ iniş düğümü',cx+n2[0]+6,cy-n2[1],col.node);}}
+  // Ay ve Dünya: derinliğe göre sırala
+  const mP=scl(eclV(E.moon.lon,E.moon.lat),scaleR(E.moon.dist));const mp=proj(B,mP);HIT.moon=[cx+mp[0],cy-mp[1],Math.max(Rmo,8)];
+  const earthDraw=()=>drawEarth(g,B,cx,cy,Re,sunE,{axis:V.lay.eks,obs:true,tur:true});
+  const moonDraw=()=>{if(V.lay.gol){drawShadow(mP,Rm*0.6,Rmo,real?0.27*0.6*Rmo/Rmo:0.9,'rgba(20,20,40,.35)');}drawMoonBody(g,B,cx+mp[0],cy-mp[1],Math.max(Rmo,real?1.5:4),sunE);if(V.lay.etk)label(g,'Ay',cx+mp[0]+Math.max(Rmo,4)+6,cy-mp[1],'#e6e9ef',undefined,true);};
+  if(mp[2]<0){moonDraw();earthDraw();}else{earthDraw();moonDraw();}
+  if(V.lay.etk){label(g,'Dünya',cx,cy+Re+14,'#e6e9ef','center');}
+  // ölçek notu
+  g.font='12px Inter,sans-serif';g.fillStyle='rgba(230,233,239,.75)';g.textAlign='left';g.textBaseline='bottom';g.fillText(real?'Gerçek ölçek: Dünya, Ay ve aradaki uzaklık aynı ölçekte.':'Dünya ve Ay 6–10 kat büyütüldü; yörünge ve eğiklik gerçek.',10,H-10);
+ }else{// Güneş merkezli: Dünya'nın yörüngesi ve mevsimler
+  const Ro=Math.min(W,H)*0.38*V.cam.zoom,e=S.P.real?0.0167:S.P.e,peri=(S.P.real?282.94:S.P.peri)*D2R;const rOf=lam=>(1-e*e)/(1+e*Math.cos(lam-peri));
+  const sxy=proj(B,[0,0,0]);const grd=g.createRadialGradient(cx,cy,2,cx,cy,34);grd.addColorStop(0,'rgba(255,240,190,1)');grd.addColorStop(0.45,'rgba(255,196,70,.95)');grd.addColorStop(1,'rgba(255,196,70,0)');g.fillStyle=grd;g.beginPath();g.arc(cx,cy,34,0,TAU);g.fill();
+  // yörünge
+  g.strokeStyle='rgba(227,191,79,.6)';g.lineWidth=1.3;g.beginPath();for(let i=0;i<=240;i++){const lam=i/240*TAU;const p=proj(B,scl(eclV(lam+Math.PI,0),Ro*rOf(lam)));i?g.lineTo(cx+p[0],cy-p[1]):g.moveTo(cx+p[0],cy-p[1]);}g.stroke();
+  // mevsim noktaları
+  const SN=[[0,'İlkbahar ekinoksu · ~20 Mart'],[90,'Yaz gündönümü · ~21 Haziran'],[180,'Sonbahar ekinoksu · ~23 Eylül'],[270,'Kış gündönümü · ~21 Aralık']];
+  for(const[l,t]of SN){const lam=l*D2R,p=proj(B,scl(eclV(lam+Math.PI,0),Ro*rOf(lam)));g.fillStyle='rgba(227,191,79,.9)';g.beginPath();g.arc(cx+p[0],cy-p[1],3,0,TAU);g.fill();if(V.lay.etk)label(g,t,cx+p[0]*1.12,cy-p[1]*1.12,'#ffe3a0',p[0]<0?'right':'left');}
+  if(V.lay.etk){const pp=proj(B,scl(eclV(peri+Math.PI,0),Ro*rOf(peri)*1.0)),ap=proj(B,scl(eclV(peri,0),Ro*rOf(peri+Math.PI)));g.fillStyle='#9ea3f0';g.beginPath();g.arc(cx+pp[0],cy-pp[1],2.5,0,TAU);g.arc(cx+ap[0],cy-ap[1],2.5,0,TAU);g.fill();label(g,'günberi',cx+pp[0]+5,cy-pp[1]+12,'#c9ccf6');label(g,'günöte',cx+ap[0]+5,cy-ap[1]+12,'#c9ccf6');}
+  // Dünya
+  const lamS=E.sun.lon,ep=scl(eclV(lamS+Math.PI,0),Ro*E.sun.R);const p=proj(B,ep);const Re=Math.max(14,Ro*0.11);HIT.earth=[cx+p[0],cy-p[1],Re];
+  if(V.lay.yor){g.strokeStyle='rgba(201,206,216,.5)';g.lineWidth=1;g.beginPath();for(let i=0;i<=60;i++){const a=i/60*TAU;const q=proj(B,add3(ep,[Math.cos(a)*Re*2.2,Math.sin(a)*Re*2.2,0]));i?g.lineTo(cx+q[0],cy-q[1]):g.moveTo(cx+q[0],cy-q[1]);}g.stroke();
+   const mq=proj(B,add3(ep,scl(eclV(E.moon.lon,E.moon.lat*4),Re*2.2)));drawMoonBody(g,B,cx+mq[0],cy-mq[1],4,eclV(lamS,0));}
+  drawEarth(g,B,cx+p[0],cy-p[1],Re,eclV(lamS,0),{axis:true,obs:true,tur:true});
+  if(V.lay.etk){const dec=Math.asin(Math.sin(E.eps)*Math.sin(lamS))*R2D;label(g,'Güneş ışınları '+latS(dec)+' enlemine dik düşüyor',10,20,'#e6e9ef','left');}
+  g.font='12px Inter,sans-serif';g.fillStyle='rgba(230,233,239,.75)';g.textAlign='left';g.textBaseline='bottom';g.fillText('Dünya ve Güneş büyütüldü; yörüngenin biçimi gerçek (dışmerkezlik '+tr(e,4)+').',10,H-10);}
+ // odak düğmeleri metni
+ g.font='12px Inter,sans-serif';g.fillStyle='rgba(230,233,239,.8)';g.textAlign='right';g.textBaseline='top';g.fillText(fmtJd(S.jd)+' '+tzName(),W-10,10);}
+let rnd=1;const rr=()=>{rnd=(rnd*16807)%2147483647;return rnd/2147483647;};
+// --------- 2) Gökyüzü ---------
+const STARS=[['Akyıldız (Sirius)',101.287,-16.716,-1.46],['Canopus',95.988,-52.696,-0.74],['Arcturus',213.915,19.182,-0.05],['Vega',279.234,38.784,0.03],['Capella',79.172,45.998,0.08],['Rigel',78.634,-8.202,0.13],['Procyon',114.825,5.225,0.34],['Betelgeuse',88.793,7.407,0.5],['Achernar',24.429,-57.237,0.46],['Altair',297.696,8.868,0.76],['Aldebaran',68.980,16.509,0.86],['Antares',247.352,-26.432,0.96],['Spika',201.298,-11.161,0.97],['Pollux',116.329,28.026,1.14],['Fomalhaut',344.413,-29.622,1.16],['Deneb',310.358,45.280,1.25],['Regulus',152.093,11.967,1.35],['Kutup Yıldızı',37.955,89.264,1.98],['Kastor',113.650,31.888,1.58],['Bellatrix',81.283,6.350,1.64]];
+// yıldızlar J2000 ekliptiğine çevrilip genel presesyonla (yüzyılda 1,397°) o tarihe taşınır
+const E0=23.4392911*D2R;function starAltAz(ra,dec){const r=ra*D2R,d=dec*D2R;const l=Math.atan2(Math.sin(r)*Math.cos(E0)+Math.tan(d)*Math.sin(E0),Math.cos(r)),b=Math.asin(Math.sin(d)*Math.cos(E0)-Math.cos(d)*Math.sin(E0)*Math.sin(r));const q=ecl2equ(l+1.3969713*E.T*D2R,b,E.eps);return altAzOfEq(q.ra,q.dec);}
+function skyXY(alt,az,W,H){const k=W/V.sky.fov;let d=wrap180((az*R2D)-V.sky.az);return[W/2+d*k,H*0.8-alt*R2D*k];}
+function altAzOfEq(ra,dec){const H=E.gst+LON()-ra;const sa=Math.sin(LAT())*Math.sin(dec)+Math.cos(LAT())*Math.cos(dec)*Math.cos(H);const alt=Math.asin(sa);const az=mod(Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(LAT())-Math.tan(dec)*Math.cos(LAT()))+Math.PI,TAU);return[alt,az];}
+function drawSky(g,W,H){HIT={};const sa=TP.sun.alt*R2D;const k=W/V.sky.fov;const hy=H*0.8;
+ // gökyüzü rengi
+ const day=Math.max(0,Math.min(1,(sa+6)/12)),tw=Math.max(0,1-Math.abs(sa+3)/9);
+ const top=mix([10,14,32],[62,118,200],day),bot=mix([22,28,52],[160,198,236],day);const gr=g.createLinearGradient(0,0,0,hy);gr.addColorStop(0,'rgb('+top.map(Math.round)+')');gr.addColorStop(1,'rgb('+bot.map(Math.round)+')');g.fillStyle=gr;g.fillRect(0,0,W,hy);
+ // tutulma karanlığı
+ const eg=curEcl('G',0.2);let darkK=0;if(eg&&sa>-2){const mag=TP.sep<TP.ss+TP.sm?Math.max(0,overlap(TP.ss,TP.sm,TP.sep)/(Math.PI*TP.ss*TP.ss)):0;darkK=mag>0.999?0.85:Math.max(0,(mag-0.8)/0.2)*0.4;if(darkK>0){g.fillStyle='rgba(5,8,20,'+darkK+')';g.fillRect(0,0,W,hy);}}
+ if(tw>0){const[sx]=skyXY(0,TP.sun.az,W,H);const gg=g.createRadialGradient(sx,hy,4,sx,hy,W*0.5);gg.addColorStop(0,'rgba(255,140,60,'+(0.55*tw)+')');gg.addColorStop(1,'rgba(255,140,60,0)');g.fillStyle=gg;g.fillRect(0,0,W,hy);}
+ // yıldızlar
+ const starA=Math.max(darkK>0.5?0.8:0,Math.min(1,(-sa-4)/8));if(starA>0){for(const[n,ra,dec,mg]of STARS){const[al,az]=starAltAz(ra,dec);if(al<0)continue;const[x,y]=skyXY(al,az,W,H);if(x<-5||x>W+5)continue;const r=Math.max(0.8,2.6-mg*0.7);g.fillStyle='rgba(255,255,255,'+starA+')';g.beginPath();g.arc(x,y,r,0,TAU);g.fill();
+   if(V.lay.etk&&mg<1.2)label(g,n.replace(/ \(.*\)/,''),x+5,y-7,'rgba(220,225,240,'+starA+')','left',false);HIT['*'+n]=[x,y,6,n+' · kadir '+tr(mg,2)+' · yükseklik '+deg(al*R2D)];}}
+ const toS=(ra,dec)=>{const[a,z]=altAzOfEq(ra,dec);return skyXY(a,z,W,H).concat(a);};
+ const curve=(fn,c,dash)=>{g.strokeStyle=c;g.lineWidth=1.3;g.setLineDash(dash||[]);g.beginPath();let pv=null;for(let i=0;i<=360;i+=2){const[x,y,a]=fn(i*D2R);if(pv&&Math.abs(x-pv[0])<W*0.5&&a>-0.5)g.lineTo(x,y);else g.moveTo(x,y);pv=[x,y];}g.stroke();g.setLineDash([]);};
+ if(V.lay.ekv)curve(t=>toS(t,0),rgba('eq',0.8),[5,4]);
+ if(V.lay.ekl)curve(t=>{const q=ecl2equ(t,0,E.eps);return toS(q.ra,q.dec);},rgba('ecl',0.85),[2,3]);
+ // günlük yollar
+ if(V.lay.yol){for(const[body,c]of[['sun','rgba(255,210,110,.75)'],['moon','rgba(220,224,232,.75)']]){g.strokeStyle=c;g.lineWidth=1.2;g.setLineDash([1,4]);g.beginPath();let pv=null;const marks=[];
+   for(let h=-12;h<=12;h+=0.25){const Et=eph(S.jd+h/24,S.P),tp=topo(Et,LAT(),LON());const q=tp[body];const[x,y]=skyXY(q.alt,q.az,W,H);if(pv&&Math.abs(x-pv[0])<W*0.4)g.lineTo(x,y);else g.moveTo(x,y);pv=[x,y];if(Number.isInteger(h)&&h%3===0&&h!==0&&q.alt>0)marks.push([x,y,h]);}
+   g.stroke();g.setLineDash([]);g.fillStyle=c;g.font='10px Inter,sans-serif';g.textAlign='center';for(const[x,y,h]of marks){g.beginPath();g.arc(x,y,2,0,TAU);g.fill();g.fillText((h>0?'+':'')+h+' sa',x,y-8);}}}
+ // Güneş
+ {const[x,y]=skyXY(TP.sun.alt+refr(TP.sun.alt),TP.sun.az,W,H);const r=Math.max(5,TP.ss*R2D*k);HIT.sun=[x,y,Math.max(10,r),'Güneş · yükseklik '+deg(TP.sun.alt*R2D)+' · yön '+azName(TP.sun.az)];
+  const gg=g.createRadialGradient(x,y,r*0.4,x,y,r*4);gg.addColorStop(0,'rgba(255,240,200,.9)');gg.addColorStop(1,'rgba(255,220,120,0)');g.fillStyle=gg;g.beginPath();g.arc(x,y,r*4,0,TAU);g.fill();g.fillStyle='#fff3c4';g.beginPath();g.arc(x,y,r,0,TAU);g.fill();}
+ // Ay: aydınlık kenar Güneş'e bakar (yön ekranda hesaplanır)
+ {const ma=TP.moon.alt+refr(TP.moon.alt);const[x,y]=skyXY(ma,TP.moon.az,W,H);const mag=V.lay.buy?5:1;const r=Math.max(4,TP.sm*R2D*k*mag);
+  const vm=unit(TP.vm),vs=unit(TP.vs);const tdir=unit(sub(vs,scl(vm,dot(vm,vs))));const vm2=add3(vm,scl(tdir,0.01));const al2=altAz(vm2,LAT(),LON(),E.gst);const[x2,y2]=skyXY(al2.alt+refr(al2.alt),al2.az,W,H);
+  const ph=phase(E);const si=Math.sin(ph.i);let lx=x2-x,ly=-(y2-y);const ln=Math.hypot(lx,ly)||1;lx=lx/ln*si;ly=ly/ln*si;
+  // ekranda y aşağı: litDisc'e ekran açısı veriliyor
+  litDisc(g,x,y,r,lx,-ly,Math.cos(ph.i),'#f1f2ee',sa>-3?'rgba(120,135,160,.25)':'rgba(70,80,105,.45)');HIT.moon=[x,y,Math.max(10,r),'Ay · '+phaseName(ph.el)+' · %'+tr(ph.k*100,0)+' aydınlık · yükseklik '+deg(TP.moon.alt*R2D)+' · yön '+azName(TP.moon.az)];
+  if(V.lay.etk&&TP.moon.alt>-0.1)label(g,'Ay'+(mag>1?' (5×)':''),x+r+6,y,'#e6e9ef','left',false);}
+ // zemin
+ if(V.lay.ufuk){g.fillStyle=col.dark?'#141a14':'#3d4a36';g.fillRect(0,hy,W,H-hy);g.strokeStyle='rgba(255,255,255,.35)';g.beginPath();g.moveTo(0,hy);g.lineTo(W,hy);g.stroke();}
+ // ızgara ve yönler
+ g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';const DIR=[[0,'K'],[45,'KD'],[90,'D'],[135,'GD'],[180,'G'],[225,'GB'],[270,'B'],[315,'KB']];
+ for(const[a,n]of DIR){const[x]=skyXY(0,a*D2R,W,H);if(x<0||x>W)continue;g.fillStyle='rgba(255,255,255,.85)';g.fillText(n,x,hy+6);if(V.lay.izg){g.strokeStyle='rgba(255,255,255,.12)';g.beginPath();g.moveTo(x,0);g.lineTo(x,hy);g.stroke();}}
+ if(V.lay.izg){g.textAlign='left';g.textBaseline='middle';for(const a of[30,60]){const y=hy-a*k;if(y<0)continue;g.strokeStyle='rgba(255,255,255,.12)';g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();g.fillStyle='rgba(255,255,255,.6)';g.font='11px Inter,sans-serif';g.fillText(a+'°',4,y-7);}}
+ g.font='12px Inter,sans-serif';g.fillStyle='rgba(255,255,255,.85)';g.textAlign='left';g.textBaseline='top';g.fillText(obs().n+' · '+fmtJd(S.jd)+' '+tzName(),10,10);
+ if(sa<-0.833&&TP.moon.alt<0){g.textAlign='center';g.fillText('Güneş ve Ay ufkun altında',W/2,hy-24);} }
+const azName=a=>{const d=mod(a*R2D,360);return tr(d,0)+'° ('+['K','KKD','KD','DKD','D','DGD','GD','GGD','G','GGB','GB','BGB','B','BKB','KB','KKB'][Math.round(d/22.5)%16]+')';};
+// --------- 3) Dünya haritası ---------
+let nightC=null,eclC=null,eclKey='';
+function mapRect(W,H){let mw=W,mh=W/2;if(mh>H){mh=H;mw=H*2;}return{x0:(W-mw)/2,y0:(H-mh)/2,mw,mh};}
+const mapXY=(R,lat,lon)=>[R.x0+(lon*R2D+180)/360*R.mw,R.y0+(90-lat*R2D)/180*R.mh];
+function drawMap(g,W,H){HIT={};const R=mapRect(W,H);HIT.map=R;g.fillStyle=col.sea;g.fillRect(R.x0,R.y0,R.mw,R.mh);
+ // kara
+ g.fillStyle=col.land;g.strokeStyle=col.border;g.lineWidth=0.5;for(const ring of landPts()){g.beginPath();ring.forEach(([lo,la],i)=>{const x=R.x0+(lo*R2D+180)/360*R.mw,y=R.y0+(90-la*R2D)/180*R.mh;i?g.lineTo(x,y):g.moveTo(x,y);});g.closePath();g.fill();g.stroke();}
+ if(V.lay.tur){g.strokeStyle=col.tur;g.lineWidth=1.4;for(const ring of turPts()){g.beginPath();ring.forEach(([lo,la],i)=>{const x=R.x0+(lo*R2D+180)/360*R.mw,y=R.y0+(90-la*R2D)/180*R.mh;i?g.lineTo(x,y):g.moveTo(x,y);});g.closePath();g.stroke();}}
+ // ızgara
+ g.strokeStyle=col.grid;g.lineWidth=1;for(let l=-60;l<=60;l+=30){const y=R.y0+(90-l)/180*R.mh;g.beginPath();g.moveTo(R.x0,y);g.lineTo(R.x0+R.mw,y);g.stroke();}
+ for(const[l,c]of[[23.44,'ecl'],[-23.44,'ecl'],[66.56,'c3'],[-66.56,'c3']]){const y=R.y0+(90-l)/180*R.mh;g.strokeStyle=rgba(c,0.35);g.setLineDash([3,4]);g.beginPath();g.moveTo(R.x0,y);g.lineTo(R.x0+R.mw,y);g.stroke();g.setLineDash([]);}
+ // gece
+ const sun=subPoint(E.S,E.gst),moon=subPoint(E.M,E.gst);
+ if(V.lay.gece){const nw=360,nh=180;if(!nightC){nightC=document.createElement('canvas');nightC.width=nw;nightC.height=nh;}const ng=nightC.getContext('2d'),id=ng.createImageData(nw,nh),d=id.data;
+  const sd=Math.sin(sun.lat),cd=Math.cos(sun.lat);for(let j=0;j<nh;j++){const la=(90-(j+0.5))*D2R,sl=Math.sin(la),cl=Math.cos(la);for(let i=0;i<nw;i++){const lo=((i+0.5)-180)*D2R;const h=Math.asin(sl*sd+cl*cd*Math.cos(lo-sun.lon))*R2D;
+    let a=0;if(V.lay.alc){a=h>-0.833?0:h>-6?0.22:h>-12?0.36:h>-18?0.48:0.6;}else a=h>-0.833?0:0.55;const o=(j*nw+i)*4;d[o]=4;d[o+1]=8;d[o+2]=28;d[o+3]=a*255;}}
+  ng.putImageData(id,0,0);g.imageSmoothingEnabled=true;g.drawImage(nightC,R.x0,R.y0,R.mw,R.mh);}
+ // Ay'ın görüldüğü yarıküre sınırı
+ if(V.lay.ay){g.strokeStyle='rgba(200,205,215,.85)';g.setLineDash([4,4]);g.lineWidth=1.2;g.beginPath();let pv=null;for(let i=0;i<=360;i++){const lo=(i-180)*D2R;const la=Math.atan(-Math.cos(lo-moon.lon)/Math.tan(moon.lat||1e-9));const[x,y]=mapXY(R,la,lo);if(pv&&Math.abs(x-pv[0])<R.mw/3)g.lineTo(x,y);else g.moveTo(x,y);pv=[x,y];}g.stroke();g.setLineDash([]);}
+ // tutulma gölgesi
+ const eg=curEcl('G',0.3);let G=null;
+ if(eg&&V.lay.golh){G=solarGeom(E);const cw=180,ch=90;if(!eclC){eclC=document.createElement('canvas');eclC.width=cw;eclC.height=ch;}const eg2=eclC.getContext('2d'),id=eg2.createImageData(cw,ch),d=id.data;const[ur,ug,ub]=rgb.umb;
+  for(let j=0;j<ch;j++){const la=(90-(j+0.5)*2)*D2R;for(let i=0;i<cw;i++){const lo=((i+0.5)*2-180)*D2R;const P=obsVec(la,lo,E.gst);const m=localMag(G,P);let a=0;if(m.mag>0){a=m.cen?0.85:0.12+0.5*Math.floor(Math.min(0.999,m.mag)*10)/10;}const o=(j*cw+i)*4;d[o]=m.cen?20:ur;d[o+1]=m.cen?10:ug;d[o+2]=m.cen?30:ub;d[o+3]=a*255;}}
+  eg2.putImageData(id,0,0);g.imageSmoothingEnabled=true;g.drawImage(eclC,R.x0,R.y0,R.mw,R.mh);
+  const h=axisHit(G,E);if(h){const[x,y]=mapXY(R,h.lat,h.lon);g.fillStyle='#000';g.beginPath();g.arc(x,y,4,0,TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();}}
+ // tutulma yolu
+ const ep=nearEcl().filter(e=>e.kind==='G'&&e.type!=='P'&&Math.abs(e.jd-S.jd)<3);if(V.lay.hat)for(const e of ep){const P=pathOf(e);for(const key of['c','n','s']){g.strokeStyle=key==='c'?col.umb:rgba('umb',0.6);g.lineWidth=key==='c'?2:1.2;g.setLineDash(key==='c'?[]:[5,3]);g.beginPath();let pv=null;
+   for(const p of P){const q=key==='c'?p:p[key];if(!q){pv=null;continue;}const[x,y]=mapXY(R,q.lat,q.lon);if(pv&&Math.abs(x-pv[0])<R.mw/4)g.lineTo(x,y);else g.moveTo(x,y);pv=[x,y];}g.stroke();}g.setLineDash([]);
+   if(V.lay.etk&&P.length){const m=P[Math.floor(P.length*0.5)];const[x,y]=mapXY(R,m.lat,m.lon);label(g,ETN[e.type]+' tutulma yolu · '+fmtUT(e.jd).slice(0,11),x+8,y-14,col.umb);}}
+ // Ay tutulması: Ay'ın ufkun üstünde olduğu bölge
+ const ea=curEcl('A',0.2);if(ea&&V.lay.golh){g.fillStyle=rgba('umb',0.13);g.beginPath();for(let i=0;i<=360;i++){const lo=(i-180)*D2R;const la=Math.atan(-Math.cos(lo-moon.lon)/Math.tan(moon.lat||1e-9));const[x,y]=mapXY(R,la,lo);i?g.lineTo(x,y):g.moveTo(x,y);}const[,yP]=mapXY(R,moon.lat>0?Math.PI/2:-Math.PI/2,0);g.lineTo(R.x0+R.mw,yP);g.lineTo(R.x0,yP);g.closePath();g.fill();
+  if(V.lay.etk){const[x,y]=mapXY(R,moon.lat,moon.lon);label(g,'Ay tutulması bu yarıkürede görülür',x,y+22,col.umb,'center');}}
+ // Güneş ve Ay'ın tepede olduğu noktalar
+ {const[x,y]=mapXY(R,sun.lat,sun.lon);g.fillStyle='#ffd24a';g.strokeStyle='#7a5200';g.lineWidth=1;g.beginPath();g.arc(x,y,7,0,TAU);g.fill();g.stroke();if(V.lay.etk)label(g,'Güneş tepede',x+10,y,'#7a5200',undefined,true);HIT.sun=[x,y,10,'Güneş bu noktada tam tepede: '+latS(sun.lat*R2D)+', '+lonS(sun.lon*R2D)];}
+ {const[x,y]=mapXY(R,moon.lat,moon.lon);litDisc(g,x,y,6,...(()=>{const ph=phase(E);const a=-(E.moon.lon-E.sun.lon);return[Math.cos(0)*Math.sin(ph.i)*(ph.el<180?1:-1),0,Math.cos(ph.i)];})(),'#f1f2ee','#555b66');if(V.lay.etk&&Math.hypot(x-mapXY(R,sun.lat,sun.lon)[0],y-mapXY(R,sun.lat,sun.lon)[1])>40)label(g,'Ay tepede',x+10,y,col.ink);HIT.moonp=[x,y,10,'Ay bu noktada tam tepede: '+latS(moon.lat*R2D)+', '+lonS(moon.lon*R2D)];}
+ // gözlemciler
+ for(let i=0;i<S.obs.length;i++){const q=S.obs[i];const[x,y]=mapXY(R,q.lat*D2R,q.lon*D2R);const s=i===S.sel;g.fillStyle=s?col.red:col.ink;g.strokeStyle=col.bg;g.lineWidth=2;g.beginPath();g.arc(x,y,s?6:4.5,0,TAU);g.fill();g.stroke();if(V.lay.etk)label(g,q.n,x+9,y-10,s?col.red:col.ink);HIT['o'+i]=[x,y,10];}
+ g.font='12px Inter,sans-serif';g.fillStyle=col.ink;g.textAlign='right';g.textBaseline='top';label(g,fmtJd(S.jd)+' '+tzName(),R.x0+R.mw-8,R.y0+14,col.ink,'right');
+ if(eg&&V.lay.golh&&V.lay.etk)label(g,'Renk: yerel tutulma büyüklüğü (her ton 0,1); siyah: '+(eg.type==='A'?'halkalı':'tam')+' evre',R.x0+8,R.y0+R.mh-14,col.ink);
+ if(V.hover&&V.tool==='incele'){const{x,y}=V.hover;const lon=((x-R.x0)/R.mw*360-180)*D2R,lat=(90-(y-R.y0)/R.mh*180)*D2R;if(Math.abs(lat)<=Math.PI/2&&Math.abs(lon)<=Math.PI){const tp=topo(E,lat,lon);let t=latS(lat*R2D)+', '+lonS(lon*R2D)+' · Güneş '+deg(tp.sun.alt*R2D)+' · Ay '+deg(tp.moon.alt*R2D);if(G){const m=localMag(G,obsVec(lat,lon,E.gst));if(m.mag>0)t+=' · tutulma '+tr(m.mag,3);}tip(g,t,x,y,W);}}}
+function tip(g,t,x,y,W){g.font='12px Inter,sans-serif';const w=g.measureText(t).width+12;let X=x+12;if(X+w>W)X=x-12-w;g.fillStyle=rgba('bg',0.94);g.strokeStyle=col.rule;g.fillRect(X,y-24,w,22);g.strokeRect(X,y-24,w,22);g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='middle';g.fillText(t,X+6,y-13);}
+// --------- 4) Tutulma yakın planı ---------
+function drawClose(g,W,H){HIT={};const half=W>560?W/2:W,two=W>560;const ph=H;g.fillStyle=col.dark?'#0b0d14':'#eef1f6';g.fillRect(0,0,W,H);
+ // sol: gözlemciden Güneş ve Ay
+ {const w=half,h=two?H:H/2,cx=w/2,cy=h/2;const s=TP.sun,m=TP.moon;const ss=TP.ss*R2D,sm=TP.sm*R2D;const k=Math.min(w,h)*0.16/ss;// px/derece
+  const dx=wrap180((m.az-s.az)*R2D)*Math.cos(s.alt),dy=(m.alt-s.alt)*R2D;const mag=TP.sep<TP.ss+TP.sm?overlap(TP.ss,TP.sm,TP.sep)/(Math.PI*TP.ss*TP.ss):0;const tot=TP.sep<TP.sm-TP.ss;
+  const skyD=tot?0.92:Math.max(0,(mag-0.85)/0.15)*0.5;g.fillStyle=s.alt>0?'rgba(70,120,190,'+(1-skyD)+')':'#0b0d18';g.fillRect(0,0,w,h);if(skyD>0){g.fillStyle='rgba(5,8,20,'+skyD+')';g.fillRect(0,0,w,h);}
+  // iz
+  g.strokeStyle='rgba(220,224,232,.55)';g.setLineDash([2,4]);g.lineWidth=1.2;g.beginPath();const marks=[];for(let t=-3;t<=3;t+=0.05){const Et=eph(S.jd+t/24,S.P),tp=topo(Et,LAT(),LON());const x=cx+wrap180((tp.moon.az-tp.sun.az)*R2D)*Math.cos(tp.sun.alt)*k,y=cy-(tp.moon.alt-tp.sun.alt)*R2D*k;t>-3?g.lineTo(x,y):g.moveTo(x,y);if(Math.abs(t-Math.round(t))<0.025&&Math.round(t)!==0)marks.push([x,y,Math.round(t)]);}g.stroke();g.setLineDash([]);
+  g.fillStyle='rgba(230,233,239,.8)';g.font='10px Inter,sans-serif';g.textAlign='center';for(const[x,y,t]of marks){g.beginPath();g.arc(x,y,2,0,TAU);g.fill();g.fillText((t>0?'+':'')+t+' sa',x,y-8);}
+  // korona
+  if(tot){const cg=g.createRadialGradient(cx,cy,ss*k,cx,cy,ss*k*3.2);cg.addColorStop(0,'rgba(240,244,255,.95)');cg.addColorStop(0.3,'rgba(200,215,255,.35)');cg.addColorStop(1,'rgba(200,215,255,0)');g.fillStyle=cg;g.beginPath();g.arc(cx,cy,ss*k*3.2,0,TAU);g.fill();}
+  else{const sg=g.createRadialGradient(cx,cy,0,cx,cy,ss*k);sg.addColorStop(0,'#fff8d8');sg.addColorStop(0.8,'#ffd860');sg.addColorStop(1,'#f0a830');g.fillStyle=sg;g.beginPath();g.arc(cx,cy,ss*k,0,TAU);g.fill();}
+  const mx=cx+dx*k,my=cy-dy*k;g.fillStyle=tot?'#05060a':'rgba(25,28,38,'+(mag>0?0.98:0.35)+')';g.beginPath();g.arc(mx,my,sm*k,0,TAU);g.fill();if(mag===0){g.strokeStyle='rgba(220,224,232,.6)';g.lineWidth=1;g.stroke();}
+  if(V.lay.izg){g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=1;g.beginPath();g.moveTo(10,h-14);g.lineTo(10+k*0.5,h-14);g.stroke();g.fillStyle='rgba(255,255,255,.8)';g.font='10px Inter,sans-serif';g.textAlign='left';g.fillText('0,5°',12+k*0.5,h-14);}
+  g.font='600 12px Inter,sans-serif';g.fillStyle='#fff';g.textAlign='left';g.textBaseline='top';g.fillText('Gözlemciden: Güneş ve Ay',10,10);g.font='12px Inter,sans-serif';
+  const lines=[obs().n+' · '+fmtJd(S.jd,{s:1})+' '+tzName(),'Merkezler arası '+tr(TP.sep*R2D*60,1)+'′ · Ay/Güneş çapı '+tr(TP.sm/TP.ss,4),mag>0?('Güneş’in örtülen alanı %'+tr(mag*100,1)+(tot?' · TAM EVRE':TP.sep<TP.ss-TP.sm?' · HALKALI EVRE':'')):'Tutulma yok'];if(s.alt<-0.015)lines.push('Güneş ufkun altında');lines.forEach((t,i)=>g.fillText(t,10,28+i*16));
+  if(V.lay.etk){g.textAlign='right';g.fillText('↑ başucu',w-10,10);}}
+ // sağ: Dünya'nın gölgesi
+ {const x0=two?half:0,y0=two?0:H/2,w=two?W-half:W,h=two?H:H/2,cx=x0+w/2,cy=y0+h/2;const L=lunarGeom(E);const k=Math.min(w,h)*0.42/(1.6*D2R);
+  g.fillStyle=col.dark?'#06070c':'#101422';g.fillRect(x0,y0,w,h);
+  g.fillStyle='rgba(150,150,170,.25)';g.beginPath();g.arc(cx,cy,L.Rp*k,0,TAU);g.fill();g.fillStyle='rgba(120,30,25,.55)';g.beginPath();g.arc(cx,cy,L.Ru*k,0,TAU);g.fill();
+  g.strokeStyle='rgba(227,191,79,.5)';g.setLineDash([3,4]);g.beginPath();g.moveTo(x0,cy);g.lineTo(x0+w,cy);g.stroke();g.setLineDash([]);
+  const off=Et=>{const al=Et.sun.lon+Math.PI;const dl=wrapPi(Et.moon.lon-al)*Math.cos(Et.moon.lat);return[-dl,Et.moon.lat];};// doğu solda (gökyüzü gibi)
+  g.strokeStyle='rgba(220,224,232,.5)';g.setLineDash([2,4]);g.beginPath();const marks=[];for(let t=-4;t<=4;t+=0.1){const Et=eph(S.jd+t/24,S.P);const[a,b]=off(Et);const x=cx+a*k,y=cy-b*k;t>-4?g.lineTo(x,y):g.moveTo(x,y);if(Math.abs(t-Math.round(t))<0.05&&Math.round(t)!==0)marks.push([x,y,Math.round(t)]);}g.stroke();g.setLineDash([]);
+  g.fillStyle='rgba(230,233,239,.8)';g.font='10px Inter,sans-serif';g.textAlign='center';for(const[x,y,t]of marks){g.beginPath();g.arc(x,y,1.8,0,TAU);g.fill();g.fillText((t>0?'+':'')+t,x,y-7);}
+  const[a,b]=off(E);const mx=cx+a*k,my=cy-b*k,mr=L.sm*k;const inU=L.um>=1,partU=L.um>0;g.save();g.beginPath();g.arc(mx,my,mr,0,TAU);g.clip();g.fillStyle=inU?'#8a3a22':'#e6e8ee';g.fillRect(mx-mr,my-mr,2*mr,2*mr);
+  if(!inU&&partU){g.fillStyle='rgba(70,22,16,.92)';g.beginPath();g.arc(cx,cy,L.Ru*k,0,TAU);g.fill();}if(!inU&&L.pmag>0){g.fillStyle='rgba(60,60,70,'+(0.35*Math.min(1,L.pmag))+')';g.beginPath();g.arc(cx,cy,L.Rp*k,0,TAU);g.fill();}g.restore();
+  g.font='600 12px Inter,sans-serif';g.fillStyle='#fff';g.textAlign='left';g.textBaseline='top';g.fillText('Dünya’nın gölgesi ve Ay',x0+10,y0+10);g.font='12px Inter,sans-serif';
+  const st=[L.um>0?('Gölge büyüklüğü '+tr(L.um,3)+(L.um>=1?' · TAM':' · parçalı')):L.pmag>0?('Yarıgölge büyüklüğü '+tr(L.pmag,3)):'Ay gölgenin dışında','Gölge merkezine uzaklık '+tr(L.sig*R2D,3)+'° · tam gölge yarıçapı '+tr(L.Ru*R2D,3)+'°'];st.forEach((t,i)=>g.fillText(t,x0+10,y0+28+i*16));
+  if(L.sig>2.2*D2R){g.textAlign='center';g.fillStyle='rgba(255,255,255,.85)';g.font='600 13px Inter,sans-serif';g.fillText('Ay buradan '+tr(L.sig*R2D,0)+'° uzakta',cx,y0+h-46);g.font='12px Inter,sans-serif';g.fillStyle='rgba(255,255,255,.65)';g.fillText(Math.abs(L.sig*R2D-180)<15?'Yeni ay: Ay, Güneş’le aynı yönde. Ay tutulması yalnız dolunayda olur.':'Ay tutulması yalnız dolunayda, Ay bu dairenin içine girince olur.',cx,y0+h-28);}
+  if(V.lay.etk){g.textAlign='center';g.fillStyle='rgba(255,255,255,.6)';g.fillText('tam gölge',cx,cy+L.Ru*k-18);g.fillText('yarıgölge',cx,cy+L.Rp*k-16);g.textAlign='left';g.fillText('ekliptik',x0+10,cy+4);}}}
+// ================= ANA ÇİZİM VE YAN PANEL =================
+function paint(){const c=$('cv'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);if(!E)compute();
+ if(V.view==='uzay')drawSpace(g,W,H);else if(V.view==='gok')drawSky(g,W,H);else if(V.view==='harita')drawMap(g,W,H);else drawClose(g,W,H);
+ if(V.hover&&V.view!=='harita'){for(const k in HIT){const h=HIT[k];if(h&&h[3]&&Math.hypot(V.hover.x-h[0],V.hover.y-h[1])<h[2]){tip(g,h[3],V.hover.x,V.hover.y,W);break;}}}
+ $('vClock').textContent=fmtJd(S.jd,{s:1});ovl();}
+function ovl(){let t='';if(V.view==='uzay')t='<button data-f="ay"'+(V.cam.focus==='ay'?' aria-pressed="true"':'')+'>Dünya–Ay</button><button data-f="gunes"'+(V.cam.focus==='gunes'?' aria-pressed="true"':'')+'>Güneş çevresinde Dünya</button><button data-f="ust">Kuzeyden bak</button><button data-f="yan">Yandan bak</button>';
+ if(V.view==='gok')t='<button data-f="ayb">Ay’a dön</button><button data-f="gub">Güneş’e dön</button>';$('ovl').innerHTML=t;$('ovl').setAttribute('aria-hidden',t?'false':'true');
+ for(const b of $('ovl').children)b.onclick=()=>{const f=b.dataset.f;if(f==='ay'||f==='gunes'){V.cam.focus=f;V.cam.zoom=1;}if(f==='ust'){V.cam.el=88;}if(f==='yan'){V.cam.el=2;}if(f==='ayb')V.sky.az=mod(TP.moon.az*R2D,360);if(f==='gub')V.sky.az=mod(TP.sun.az*R2D,360);dirty=true;};}
+const PHI=['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
+function side(){const ph=phase(E),L=lunarGeom(E);$('vPh').textContent=phaseName(ph.el);$('vK').textContent='%'+tr(ph.k*100,1);
+ $('vAge').textContent=tr(ph.age,1)+' gün';$('vDist').textContent=tn(E.moon.dist)+' km';$('vRat').textContent=tr(TP.sm/TP.ss,3);$('vBeta').textContent=(E.moon.lat>=0?'+':'−')+tr(Math.abs(E.moon.lat*R2D),2)+'°';
+ $('vSAlt').textContent=deg(TP.sun.alt*R2D);$('vMAlt').textContent=deg(TP.moon.alt*R2D);const dec=Math.asin(Math.sin(E.eps)*Math.sin(E.sun.lon))*R2D;$('vDec').textContent=latS(dec);
+ if(sideDirty){sideDirty=false;sideSlow();}
+ // durum cümlesi
+ let st='';const eg=curEcl('G',0.2),ea=curEcl('A',0.2);const mag=TP.sep<TP.ss+TP.sm?overlap(TP.ss,TP.sm,TP.sep)/(Math.PI*TP.ss*TP.ss):0;
+ if(mag>0&&TP.sun.alt>-0.015)st='Gözlemci ('+obs().n+') Güneş tutulması görüyor: Güneş’in %'+tr(mag*100,1)+' kadarı örtülü'+(TP.sep<TP.sm-TP.ss?', TAM EVRE.':TP.sep<TP.ss-TP.sm?', halkalı evre.':'.');
+ else if(L.um>0)st='Ay, Dünya’nın tam gölgesinde: gölge büyüklüğü '+tr(L.um,3)+(L.um>=1?'. Ay bakır kırmızısı görünür':'')+(TP.moon.alt>0?'; seçili gözlemciden görülüyor.':'; seçili gözlemci için Ay ufkun altında.');
+ else if(L.pmag>0)st='Ay, Dünya’nın yarıgölgesinde (büyüklük '+tr(L.pmag,3)+'): hafifçe kararır, gözle zor fark edilir.';
+ else if(eg)st='Ay’ın gölgesi şu an Dünya’ya düşüyor ('+etName(eg).toLowerCase()+'), ama seçili gözlemci gölgenin dışında. Haritada gölgeyi gör.';
+ else{const b=Math.abs(E.moon.lat*R2D);st=ph.el<6||ph.el>354?'Yeni ay: Ay Güneş’le aynı yönde. Ekliptiğin '+tr(b,2)+'° '+(E.moon.lat>0?'kuzeyinden':'güneyinden')+' geçiyor; tutulma için yaklaşık 1,5°’den az olmalı.':Math.abs(ph.el-180)<6?'Dolunay: Ay Güneş’in karşısında. Dünya’nın gölgesinden '+tr(b,2)+'° uzakta; tutulma için yaklaşık 1°’den az olmalı.':
+  'Ay '+(ph.el<180?'büyüyor':'küçülüyor')+': '+phaseName(ph.el).toLowerCase()+', Güneş’ten '+tr(ph.el<=180?ph.el:360-ph.el,0)+'° '+(ph.el<180?'doğuda':'batıda')+'.';}
+ if(!S.P.real)st='[Model Dünya] '+st;$('status').textContent=st;}
+let lastSlowKey='';
+function sideSlow(){const o=obs(),lat=LAT(),lon=LON();const off=tzOff(S.jd)/24;const d0=Math.floor(S.jd+off+0.5)-0.5-off;const key=d0+'|'+lat+'|'+lon+'|'+JSON.stringify(S.P)+V.tz;if(key===lastSlowKey)return;lastSlowKey=key;
+ const rs=riseSet(d0,lat,lon,'S',S.P),rm=riseSet(d0,lat,lon,'M',S.P);const dl=rs.always?(rs.always==='up'?24:0):dayLength(d0,lat,lon,S.P);$('vDay').textContent=fmtH(dl);
+ const tw=riseSetH(d0,lat,lon,-18),tc=riseSetH(d0,lat,lon,-6);
+ const t=x=>x==null?'–':fmtJd(x,{t:1});const rows=[['Gün doğumu · batımı',rs.always?(rs.always==='up'?'Güneş batmıyor (kutup gündüzü)':'Güneş doğmuyor (kutup gecesi)'):t(rs.rise)+' · '+t(rs.set)],['Sivil alacakaranlık',tc.always?'–':t(tc.rise)+' · '+t(tc.set)],['Astronomik gece',tw.always==='up'?'Tam karanlık olmuyor':tw.always==='down'?'Bütün gün karanlık':t(tw.set)+' → '+t(tw.rise)],
+  ['Ay doğumu · batımı',rm.always?(rm.always==='up'?'Ay batmıyor':'Ay doğmuyor'):t(rm.rise)+' · '+t(rm.set)],['Öğle yüksekliği (Güneş)',deg(noonAlt(d0,lat,lon))],['Saat dilimi',tzName()]];
+ $('obsKv').innerHTML=rows.map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('');eclPanel();charts();}
+function riseSetH(jd0,lat,lon,h){// Güneş belirli yükseklikten geçiş (alacakaranlık)
+ const alt=t=>{const Et=eph(t,S.P),tp=topo(Et,lat,lon);return tp.sun.alt-h*D2R;};const out={rise:null,set:null};let tp=jd0,ap=alt(tp),up=ap>0;for(let i=1;i<=48;i++){const t=jd0+i/48,a=alt(t);if(ap<0&&a>=0&&out.rise==null)out.rise=bisect(alt,tp,t,1e-5);if(ap>=0&&a<0&&out.set==null)out.set=bisect(x=>-alt(x),tp,t,1e-5);tp=t;ap=a;}
+ out.always=out.rise==null&&out.set==null?(up?'up':'down'):null;return out;}
+function noonAlt(d0,lat,lon){let best=-99;for(let i=0;i<=48;i++){const Et=eph(d0+i/48,S.P);best=Math.max(best,topo(Et,lat,lon).sun.alt*R2D);}return best;}
+// tutulma paneli: en yakın tutulma ve buradan görünüşü
+function eclPanel(){const L=nearEcl();let e=null;for(const x of L)if(!e||Math.abs(x.jd-S.jd)<Math.abs(e.jd-S.jd))e=x;const k=[];
+ if(!e){k.push(['±20 gün içinde','tutulma yok'],['Neden','Ay yeni ay ya da dolunayda düğümden uzak']);}
+ else{k.push(['En yakın',etName(e)],['Zaman (UT)',fmtUT(e.jd)],['Saros',String(e.saros)],['Gamma',tr(e.gam,4)],[e.kind==='G'?'Büyüklük':'Gölge büyüklüğü',tr(e.kind==='G'?e.mag:e.um,4)]);
+  if(e.kind==='G'){if(e.type!=='P'){const P=pathOf(e);let best=null;for(const p of P)if(!best||Math.abs(p.t-e.jd)<Math.abs(best.t-e.jd))best=p;if(best){const r=localSolar(e,best.lat,best.lon,S.P);if(r.c2)k.push(['Merkezde en uzun süre',fmtDur((r.c3-r.c2)*86400)]);k.push(['En büyük tutulma noktası',latS(best.lat*R2D)+' '+lonS(best.lon*R2D)]);}}
+   const r=localSolar(e,LAT(),LON(),S.P);if(!r.vis)k.push([obs().n,'gölgenin dışında']);else if(r.alt<-0.015)k.push([obs().n,'Güneş ufkun altında']);else{k.push([obs().n+' büyüklük',tr(r.mag,3)+' · örtme %'+tr(r.obsc*100,1)],['Başlangıç · en büyük · bitiş',fmtJd(r.c1,{t:1})+' · '+fmtJd(r.tm,{t:1})+' · '+fmtJd(r.c4,{t:1})]);if(r.c2)k.push([r.type==='T'?'Tam evre':'Halkalı evre',fmtJd(r.c2,{t:1,s:1})+' – '+fmtJd(r.c3,{t:1,s:1})+' ('+fmtDur((r.c3-r.c2)*86400)+')']);k.push(['Güneş’in yüksekliği',deg(r.alt*R2D)]);}}
+  else{const Em=eph(e.jd,S.P),tp=topo(Em,LAT(),LON());k.push(['Tam evre',e.cT?fmtJd(e.cT[0],{t:1})+' – '+fmtJd(e.cT[1],{t:1})+' ('+fmtDur((e.cT[1]-e.cT[0])*86400)+')':'yok'],['Gölgeye giriş · çıkış',e.cU?fmtJd(e.cU[0],{t:1})+' · '+fmtJd(e.cU[1],{t:1}):'–'],[obs().n+' (en büyük anda)',tp.moon.alt>0?'Ay ufkun '+deg(tp.moon.alt*R2D)+' üstünde':'Ay ufkun altında']);}}
+ $('eclKv').innerHTML=k.map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('');}
+$('eclLocal').onclick=()=>{const b=$('eclLocal');b.disabled=true;b.textContent='Aranıyor…';setTimeout(()=>{const out=[];let a=S.jd;for(let w=0;w<40&&out.length<6;w++){const L=eclipsesBetween(a,a+365.25,S.P,'G');for(const e of L){const r=localSolar(e,LAT(),LON(),S.P);if(r.vis&&r.alt>-0.01)out.push([e,r]);}a+=365.25;}
+ $('eclLocalOut').innerHTML=out.length?'<ul class="ev">'+out.slice(0,6).map(([e,r])=>`<li><span><b>${fmtJd(r.tm,{nt:1})}</b> · ${r.c2?(r.type==='T'?'tam':'halkalı'):'parçalı'} · büyüklük ${tr(r.mag,2)}${r.c2?' · '+fmtDur((r.c3-r.c2)*86400):''}</span><button data-j="${r.tm}">Git</button></li>`).join('')+'</ul>':'<p>40 yıl içinde bu noktadan görülen Güneş tutulması bulunamadı.</p>';
+ for(const x of $('eclLocalOut').querySelectorAll('button'))x.onclick=()=>{snapshot();setJd(+x.dataset.j);viewSet('tut');log('Yerel tutulmaya gidildi.');};b.disabled=false;b.textContent='Bu gözlemcinin sıradaki tutulmaları';},20);};
+// ---------- grafikler ----------
+let chartKey='';
+function charts(){if(!E)return;const ser1=[],ser2=[];const ph0=S.jd;for(let d=-15;d<=15;d+=0.25){const Et=eph(ph0+d,S.P);const p=phase(Et);ser1.push([d,p.k*100]);ser2.push([d,Et.moon.dist/1000]);}
+ // ikinci seri uzaklık: ölçeği yüzdeye eşle
+ const dmin=Math.min(...ser2.map(q=>q[1])),dmax=Math.max(...ser2.map(q=>q[1]));const m2=ser2.map(([x,y])=>[x,(y-350)/(410-350)*100]);
+ lineChart('c1',[{n:'aydınlanan %',c:col.sun,d:ser1,w:2},{n:'uzaklık (350–410 bin km)',c:col.c3,d:m2}],'gün (şimdi = 0)','%',{y0:0,y1:100,v:[{x:0,c:col.red,t:'şimdi'}],xf:v=>tr(v,0)});
+ // gün boyu yükseklik
+ const off=tzOff(S.jd)/24;const d0=Math.floor(S.jd+off+0.5)-0.5-off;const sA=[],mA=[];for(let h=0;h<=24;h+=0.25){const Et=eph(d0+h/24,S.P),tp=topo(Et,LAT(),LON());sA.push([h,tp.sun.alt*R2D]);mA.push([h,tp.moon.alt*R2D]);}
+ const now=(S.jd-d0)*24;lineChart('c2',[{n:'Güneş',c:col.sun,d:sA,w:2},{n:'Ay',c:col.moon,d:mA,w:2}],'saat ('+tzName()+')','yükseklik °',{y0:-90,y1:90,h:[{y:0,c:col.mute,t:'ufuk'}],v:[{x:now,c:col.red,t:'şimdi'}],xf:v=>tr(v,0)});
+ $('t2').textContent='Gün boyu yükseklik: '+obs().n+', '+fmtJd(S.jd,{nt:1});
+ // yıl boyu gün uzunluğu: analitik (hızlı), gözlemci enlemi ve bugün çizgisi
+ const key=obs().lat+'|'+JSON.stringify(S.P)+'|'+jdToCal(S.jd).y;if(key!==chartKey||true){const yr=jdToCal(S.jd).y;const j0=calToJD(yr,1,1);const dl=[],nn=[];const eps=E.eps,e=S.P.real?0.0167:S.P.e,peri=(S.P.real?282.94:S.P.peri)*D2R,lat=LAT();
+  for(let d=0;d<=365;d+=2){const lam=lamOfDay(d,e,peri);const dec=Math.asin(Math.sin(eps)*Math.sin(lam));const c=(Math.sin(-0.833*D2R)-Math.sin(lat)*Math.sin(dec))/(Math.cos(lat)*Math.cos(dec));const H0=c>=1?0:c<=-1?Math.PI:Math.acos(c);dl.push([d,H0*2*R2D/15]);nn.push([d,90-Math.abs(lat*R2D-dec*R2D)]);}
+  const today=S.jd-j0;lineChart('c3',[{n:'gün uzunluğu (sa)',c:col.sun,d:dl,w:2},{n:'öğle yüksekliği / 4 (°)',c:col.acc,d:nn.map(([x,y])=>[x,y/4])}],'yılın günü','saat',{y0:0,y1:24,v:[{x:today,c:col.red,t:'bugün'}],h:[{y:12,c:col.mute,t:'12 sa'}],xf:v=>v===0?'1 Oca':AYK[Math.min(11,Math.floor(v/30.44))]});
+  $('t3').textContent='Yıl boyu gün uzunluğu: '+latS(obs().lat)+(S.P.real?'':' (Model Dünya, eğiklik '+tr(S.P.eps,1)+'°)');}}
+// ---------- etkileşim ----------
+const cv=$('cv');let ptr=new Map(),pinch=null;
+function cpos(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const p=cpos(e);ptr.set(e.pointerId,p);if(ptr.size===2){const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:V.view==='uzay'?V.cam.zoom:V.sky.fov};V.drag=null;return;}
+ V.drag={x:p.x,y:p.y,az:V.cam.az,el:V.cam.el,saz:V.sky.az,jd:S.jd,moved:false,mode:null};
+ if(V.view==='uzay'){if(V.tool==='ay'&&V.cam.focus==='ay'){V.drag.mode='ay';snapshot();}else if(V.tool==='dunya'&&V.cam.focus==='gunes'){V.drag.mode='dunya';snapshot();}else if(V.tool==='ay'||V.tool==='dunya'){V.drag.mode=V.tool;snapshot();}else V.drag.mode='rot';}
+ else if(V.view==='gok')V.drag.mode=V.tool==='kaydir'?'pan':null;
+ else if(V.view==='harita'){if(V.tool==='tasi'){snapshot();V.drag.mode='obs';mapObs(p);}else if(V.tool==='ekle'){if(S.obs.length<10){snapshot();const R=HIT.map;const lon=(p.x-R.x0)/R.mw*360-180,lat=90-(p.y-R.y0)/R.mh*180;if(Math.abs(lat)<=90&&Math.abs(lon)<=180){S.obs.push({n:'Nokta '+(S.obs.length+1),lat:+lat.toFixed(2),lon:+lon.toFixed(2)});S.sel=S.obs.length-1;compute();obsSync();dirty=true;log('Haritadan gözlemci eklendi: '+latS(lat)+' '+lonS(lon)+'.');}}}}});
+function mapObs(p){const R=HIT.map;if(!R)return;const lon=(p.x-R.x0)/R.mw*360-180,lat=90-(p.y-R.y0)/R.mh*180;if(Math.abs(lat)>90||Math.abs(lon)>180)return;Object.assign(obs(),{lat:+lat.toFixed(2),lon:+lon.toFixed(2),n:'Haritadan seçilen nokta'});compute();obsSync();dirty=true;}
+// Ay'ı/Dünya'yı yörüngede sürüklemek: ekrandaki açıya karşılık gelen zamanı bul
+function dragOrbit(p,which){const c=cv.getBoundingClientRect(),cx=c.width/2,cy=c.height/2;const B=camBasis(V.cam.az*D2R,V.cam.el*D2R);
+ // ekran noktasını ekliptik düzlemine geri iz düşür
+ const sx=p.x-cx,sy=-(p.y-cy);const dir=add3(add3(scl(B.r,sx),scl(B.u,sy)),scl(B.c,0));// ortografik: düzlemde (x,y,0) bul
+ const M=[[B.r[0],B.r[1]],[B.u[0],B.u[1]]];const det=M[0][0]*M[1][1]-M[0][1]*M[1][0];if(Math.abs(det)<1e-3)return;const ex=(sx*M[1][1]-sy*M[0][1])/det,ey=(-sx*M[1][0]+sy*M[0][0])/det;
+ let ang=Math.atan2(ey,ex);if(which==='dunya')ang+=Math.PI;// Dünya Güneş'in karşı tarafında
+ const cur=which==='ay'?E.moon.lon:E.sun.lon;const d=wrapPi(ang-cur);const rate=which==='ay'?TAU/27.3217:TAU/365.2422;S.jd+=d/rate;compute();syncDate();dirty=true;}
+cv.addEventListener('pointermove',e=>{const p=cpos(e);if(ptr.has(e.pointerId))ptr.set(e.pointerId,p);
+ if(pinch&&ptr.size===2){const[a,b]=[...ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(V.view==='uzay')V.cam.zoom=Math.max(0.3,Math.min(6,pinch.z*d/pinch.d));else if(V.view==='gok')V.sky.fov=Math.max(20,Math.min(220,pinch.z*pinch.d/d));dirty=true;return;}
+ V.hover=p;const D=V.drag;if(D){const dx=p.x-D.x,dy=p.y-D.y;if(Math.hypot(dx,dy)>3)D.moved=true;
+  if(D.mode==='rot'){V.cam.az=D.az-dx*0.4;V.cam.el=Math.max(-89,Math.min(89,D.el+dy*0.4));}
+  else if(D.mode==='ay')dragOrbit(p,'ay');else if(D.mode==='dunya')dragOrbit(p,'dunya');
+  else if(D.mode==='pan'){const k=V.sky.fov/cv.getBoundingClientRect().width;V.sky.az=mod(D.saz-dx*k,360);}
+  else if(D.mode==='obs')mapObs(p);}
+ dirty=true;});
+const endP=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;const D=V.drag;if(D&&D.mode&&D.moved&&(D.mode==='ay'||D.mode==='dunya'))log((D.mode==='ay'?'Ay':'Dünya')+' sürüklendi: '+fmtJd(S.jd)+'.');if(D&&D.mode==='obs')log('Gözlemci taşındı: '+latS(obs().lat)+' '+lonS(obs().lon)+'.');V.drag=null;};
+cv.addEventListener('pointerup',endP);cv.addEventListener('pointercancel',endP);cv.addEventListener('pointerleave',()=>{V.hover=null;dirty=true;});
+cv.addEventListener('wheel',e=>{if(V.view==='uzay'){e.preventDefault();V.cam.zoom=Math.max(0.3,Math.min(6,V.cam.zoom*Math.exp(-e.deltaY*0.0012)));dirty=true;}else if(V.view==='gok'){e.preventDefault();V.sky.fov=Math.max(20,Math.min(220,V.sky.fov*Math.exp(e.deltaY*0.0012)));dirty=true;}},{passive:false});
+cv.addEventListener('keydown',e=>{const k=e.key;if(k==='ArrowRight'){step(e.shiftKey?1:1/24);e.preventDefault();}else if(k==='ArrowLeft'){step(e.shiftKey?-1:-1/24);e.preventDefault();}else if(k===' '){play();e.preventDefault();}
+ else if(k==='ArrowUp'&&V.view==='uzay'){V.cam.el=Math.min(89,V.cam.el+5);dirty=true;e.preventDefault();}else if(k==='ArrowDown'&&V.view==='uzay'){V.cam.el=Math.max(-89,V.cam.el-5);dirty=true;e.preventDefault();}});
+chips('views',VIEWS,'uzay',k=>{viewSet(k);log('Görünüm: '+VIEWS.find(v=>v[0]===k)[1]+'.');});
+// ---------- hazır senaryolar ----------
+const T=(y,m,d,h=0,mi=0)=>calToJD(y,m,d)+(h+mi/60)/24;
+const PRE=[
+ ['bugun','Bugün, İstanbul',()=>{setScene(nowJd(),[['İstanbul',41.01,28.98]],'uzay');return'Şimdiki an, İstanbul. Ay’ın evresi ve Güneş ile Ay’ın gökteki yerleri gerçek zamanlı.';}],
+ ['e1999','11 Ağustos 1999 · Elazığ',()=>{setScene(T(1999,8,11,11,37,18/60),[['Elazığ',38.67,39.22],['Ankara',39.93,32.86],['İstanbul',41.01,28.98]],'tut');return'Yüzyılın son tam güneş tutulması. Tam gölge Elazığ’dan 2 dakika süreyle geçti; Ankara ve İstanbul parçalı tutulma gördü. Haritaya geç ve gölgenin hızını izle.';}],
+ ['e2006','29 Mart 2006 · Manavgat',()=>{setScene(T(2006,3,29,10,57,2/60),[['Manavgat',36.787,31.443],['Konya',37.87,32.48],['İstanbul',41.01,28.98]],'tut');return'Türkiye’den görülen son tam güneş tutulması: Manavgat’ta tam evre 3 dakika 44 saniye sürdü. Saat 13:57 TSİ.';}],
+ ['e2027','2 Ağustos 2027 · Luksor',()=>{setScene(T(2027,8,2,10,7),[['Luksor',25.69,32.64],['Ankara',39.93,32.86],['Antalya',36.89,30.70]],'harita');return'21. yüzyılın karadan görülen en uzun tam tutulmalarından biri: Mısır’da 6 dakika 23 saniye. Türkiye’nin güneyinde Güneş’in yarıdan fazlası örtülür.';}],
+ ['e2026','12 Ağustos 2026 · İspanya ve İzlanda',()=>{setScene(T(2026,8,12,17,46),[['Reykjavik',64.15,-21.94],['Madrid',40.42,-3.70],['İstanbul',41.01,28.98]],'harita');return'Avrupa’nın 1999’dan beri ilk tam tutulması. Gölge Grönland, İzlanda ve İspanya’dan geçer; İstanbul’da Güneş çoktan batmıştır.';}],
+ ['e2024','8 Nisan 2024 · Kuzey Amerika',()=>{setScene(T(2024,4,8,18,17),[['Dallas',32.78,-96.80],['New York',40.71,-74.01]],'harita');return'Meksika’dan Kanada’ya uzanan tam tutulma; Dallas’ta yaklaşık 3 dakika 50 saniye.';}],
+ ['e2023','14 Ekim 2023 · halkalı',()=>{setScene(T(2023,10,14,17,59),[['Brezilya, Natal',-5.79,-35.21],['Albuquerque',35.08,-106.65]],'tut');return'Halkalı tutulma: Ay yerötesine yakın, Güneş’i örtecek kadar büyük görünmüyor. Kenarda ince bir ışık halkası kalıyor.';}],
+ ['a2025','7 Eylül 2025 · Kanlı Ay',()=>{setScene(T(2025,9,7,18,12),[['İstanbul',41.01,28.98]],'tut');return'Tam ay tutulması: Ay 82 dakika Dünya’nın tam gölgesinde kaldı; tam evresi Türkiye’den akşam saatlerinde baştan sona görüldü. Kırmızı renk, atmosferimizin kırdığı gün batımı ışığıdır.';}],
+ ['a2026','3 Mart 2026 · ay tutulması',()=>{setScene(T(2026,3,3,11,34),[['Tokyo',35.68,139.69],['İstanbul',41.01,28.98]],'harita');return'Tam ay tutulması: Asya, Avustralya ve Amerika’dan görülür; İstanbul’da o saatte Ay ufkun altındadır. Haritada Ay’ın görüldüğü yarıküreyi gör.';}],
+ ['yaz','21 Haziran 2026 · yaz gündönümü',()=>{setScene(T(2026,6,21,8,25),[['İstanbul',41.01,28.98],['Tromsø',69.65,18.96],['Quito',-0.18,-78.47],['Sidney',-33.87,151.21]],'harita');return'Güneş Yengeç Dönencesi’nde tepede. İstanbul’da gün 15 saat 8 dakika; Tromsø’da Güneş hiç batmıyor; Sidney’de kış.';}],
+ ['kis','21 Aralık 2026 · kış gündönümü',()=>{setScene(T(2026,12,21,20,50),[['İstanbul',41.01,28.98],['Tromsø',69.65,18.96],['McMurdo',-77.85,166.67]],'uzay');V.cam.focus='gunes';return'Kuzey yarıküre Güneş’ten uzağa eğik. Üstelik Dünya iki hafta sonra Güneş’e en yakın noktaya gelecek: mevsimleri uzaklık değil eğiklik belirler.';}],
+ ['ekinoks','20 Mart 2026 · ekinoks',()=>{setScene(T(2026,3,20,14,46),[['İstanbul',41.01,28.98],['Kuzey Kutbu',90,0],['Quito',-0.18,-78.47]],'harita');return'Gece ile gündüz sınırı kutuptan kutba dümdüz uzanıyor. İstanbul’da gün yaklaşık 12 saat 8 dakika: kırılma ve Güneş’in çapı yüzünden 12 saatten biraz uzun.';}],
+ ['super','Süper ay ve mini ay',()=>{setScene(T(2026,12,24,1,28),[['İstanbul',41.01,28.98]],'gok');V.lay.buy=0;return'24 Aralık 2026 dolunayı yılın en yakını (yaklaşık 357 bin km). Grafikteki uzaklık eğrisini izle; altı ay sonraki dolunay yaklaşık %14 daha küçük görünür.';}],
+ ['hilal','Yeni hilal, İstanbul',()=>{const t=nextPhase(nowJd(),0);let r=null;for(let k=0;k<4;k++){const d0=Math.floor(t+0.5)-0.5-28.98/360+k;r=riseSet(d0,41.01*D2R,28.98*D2R,'S');if(r.set&&r.set>t+1.05)break;}setScene(r.set+25/1440,[['İstanbul',41.01,28.98]],'gok');V.sky.az=262;V.sky.fov=70;V.lay.buy=1;return'Yeni aydan sonra hilalin görülebileceği ilk akşamlardan biri (Ay en az bir günlük), gün batımından 25 dakika sonra batı ufku. Hilalin aydınlık kenarı ufkun altındaki Güneş’e bakar. Araçlar bölümündeki Yallop ölçütü görülebilirliği tahmin eder.';}],
+ ['thales','MÖ 585 · Thales tutulması',()=>{const e=eclipsesBetween(T(-584,5,20),T(-584,6,5),MODEL0,'G')[0];const P=centralPath(e,MODEL0,1/1440);let b=P[0];for(const p of P)if(Math.abs(p.lon*R2D-30)<Math.abs(b.lon*R2D-30))b=p;setScene(b.t,[['Kızılırmak (Halys)',39.8,34.0],['Milet',37.53,27.28],['Sardes',38.49,28.04]],'harita');return'28 Mayıs MÖ 585. Herodot’a göre Lidyalılar ile Medler savaşırken gündüz geceye döndü ve savaş sona erdi; Thales’in bu tutulmayı önceden söylediği anlatılır. Tam gölge Ege’yi geçip batan Güneş’le Anadolu’ya giriyor ve Fırat yakınında bitiyor. O çağda Dünya’nın dönüşü bugünkünden hızlıydı; bu fark (ΔT ≈ 5,1 saat) yolu yaklaşık 77° batıya kaydırır.';}],
+ ['egik0','Eksen eğikliği 0°',()=>{setScene(T(2026,6,21,9),[['İstanbul',41.01,28.98],['Tromsø',69.65,18.96]],'uzay');Object.assign(S.P,{real:false,eps:0});V.cam.focus='gunes';return'Eğikliği sıfır olan bir Dünya: her yerde her gün 12 saat, mevsim yok. Grafikte gün uzunluğu düz bir çizgi; güneşlenme aracında kutuplar sürekli soğuk.';}],
+ ['egik90','Uranüs gibi 90°',()=>{setScene(T(2026,6,21,9),[['İstanbul',41.01,28.98]],'harita');Object.assign(S.P,{real:false,eps:90});return'Eksen yörünge düzleminde yatıyor (Uranüs 98°). Yaz gündönümünde kuzey kutbu Güneş’e dönük; Güneş İstanbul’da da hiç batmıyor. Oynat ve Güneş’in tepede olduğu noktanın yıl boyunca kutuptan kutba gitmesini izle.';}],
+ ['aysiz','Ay yörüngesi eğik değil',()=>{setScene(T(2026,1,18,19,52),[['İstanbul',41.01,28.98]],'uzay');Object.assign(S.P,{real:false,mi:0});return'Ay’ın yörüngesi ekliptikle aynı düzlemde olsaydı her yeni ayda Güneş, her dolunayda Ay tutulurdu. “Sonraki Güneş tutulması” ile atla: 29,5 günde bir.';}]];
+function setScene(jd,obsL,view){play(false);S=newS();S.jd=jd;S.obs=obsL.map(([n,lat,lon])=>({n,lat,lon}));S.sel=0;V.cam={az:-60,el:22,zoom:1,focus:'ay'};V.sky={az:180,fov:150};V.lay.buy=1;viewSet(view);}
+function preApply(k){const p=PRE.find(x=>x[0]===k);if(!p)return;snapshot();const t=p[2]();compute();obsSync();modSync();syncDate();
+ if(V.view==='gok'){V.sky.az=mod((k==='hilal'||TP.moon.alt>0||k==='super'?TP.moon.az:TP.sun.az)*R2D,360);}
+ dirty=true;press('pre',k);log('<b>'+p[1]+'</b>: '+t);}
+chips('pre',PRE.map(p=>[p[0],p[1]]),null,k=>preApply(k));
+// ---------- paylaşım ve indirme ----------
+$('shCopy').onclick=async()=>{const code='AY42:'+JSON.stringify({S,v:V.view,c:V.cam,k:V.sky,tz:V.tz});$('shIn').value=code;try{await navigator.clipboard.writeText(code);$('shCopy').textContent='Kopyalandı';}catch(e){$('shCopy').textContent='Kutudan kopyala';}setTimeout(()=>$('shCopy').textContent='Kodu kopyala',1600);};
+$('shLoad').onclick=()=>{const t=$('shIn').value.trim();try{if(!t.startsWith('AY42:'))throw 0;const o=JSON.parse(t.slice(5));if(!o.S||!isFinite(o.S.jd)||!Array.isArray(o.S.obs)||!o.S.obs.length)throw 0;snapshot();S=Object.assign(newS(),o.S);S.P=Object.assign({...MODEL0},o.S.P);S.obs=S.obs.slice(0,10).map(q=>({n:String(q.n).slice(0,40),lat:Math.max(-90,Math.min(90,+q.lat||0)),lon:Math.max(-180,Math.min(180,+q.lon||0))}));S.sel=Math.min(S.sel|0,S.obs.length-1);
+  if(o.c)V.cam=Object.assign(V.cam,o.c);if(o.k)V.sky=Object.assign(V.sky,o.k);if(o.tz){V.tz=o.tz;$('tzSel').value=o.tz;}compute();obsSync();modSync();syncDate();viewSet(VIEWS.some(v=>v[0]===o.v)?o.v:'uzay');log('Paylaşım kodundan yüklendi.');}catch(e){log('Kod okunamadı: “AY42:” ile başlayan bir kod yapıştır.');}};
+function csv(){const rows=[['tarih_UT','jd','ay_evresi','aydinlanan_yuzde','ay_yasi_gun','ay_uzaklik_km','ay_ekliptik_enlem_derece','gunes_boylam_derece','gozlemci','enlem','boylam','gunes_yukseklik','ay_yukseklik']];
+ for(let d=-15;d<=15;d+=0.5){const t=S.jd+d,Et=eph(t,S.P),p=phase(Et),tp=topo(Et,LAT(),LON());rows.push([fmtUT(t),t.toFixed(5),phaseName(p.el),(p.k*100).toFixed(2),p.age.toFixed(2),Et.moon.dist.toFixed(0),(Et.moon.lat*R2D).toFixed(4),(Et.sun.lon*R2D).toFixed(4),obs().n,obs().lat,obs().lon,(tp.sun.alt*R2D).toFixed(2),(tp.moon.alt*R2D).toFixed(2)]);}
+ return rows.map(r=>r.map(x=>/[,;"]/.test(String(x))?'"'+String(x).replace(/"/g,'""')+'"':x).join(',')).join('\n');}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>save('ay-evreleri-'+fmtUT(S.jd).slice(0,11).replace(/ /g,'-')+'.csv',new Blob([csv()],{type:'text/csv'}),$('csvBtn'));
+$('pngBtn').onclick=()=>{paint();$('cv').toBlob(b=>b&&save('ay-gunes-'+V.view+'.png',b,$('pngBtn')),'image/png');};
+// ================= ARAÇLAR =================
+const TOOLS4=[['tl0','Tutulma bulucu ve Saros'],['tl1','Mevsimler ve güneşlenme'],['tl2','Ay takvimi ve hilal'],['tl3','Görünür boylar']];let curTool='tl0';
+function showTool(k){curTool=k;for(const[t]of TOOLS4)$(t).hidden=t!==k;press('tools',k);toolDraw();}
+chips('tools',TOOLS4,'tl0',k=>showTool(k));
+function toolDraw(){if(!E)return;if(curTool==='tl0')eDraw();else if(curTool==='tl1')iDraw();else if(curTool==='tl2')kDraw();else sDraw();}
+// ---- 1) tutulma bulucu ----
+const ET={G:{T:1,A:1,H:1,P:1},A:{T:1,P:1,N:1}};let eList=[],ePts=[];
+$('eTypes').innerHTML=[['G','T','Güneş · tam'],['G','A','Güneş · halkalı'],['G','H','Güneş · karma'],['G','P','Güneş · parçalı'],['A','T','Ay · tam'],['A','P','Ay · parçalı'],['A','N','Ay · yarıgölge']].map(([k,t,n])=>`<label><input type="checkbox" data-k="${k}" data-t="${t}" checked> ${n}</label>`).join('');
+for(const c of $('eTypes').querySelectorAll('input'))c.onchange=()=>{ET[c.dataset.k][c.dataset.t]=c.checked?1:0;eRun();};
+function eRun(){let y1=Math.round(+$('eY1').value),y2=Math.round(+$('eY2').value);if(!isFinite(y1)||!isFinite(y2))return;if(y2<y1)[y1,y2]=[y2,y1];if(y2-y1>200){y2=y1+200;$('eY2').value=y2;}
+ const t0=performance.now();const all=eclipsesBetween(calToJD(y1,1,1),calToJD(y2+1,1,1),S.P);eList=all.filter(e=>ET[e.kind][e.type]);
+ if($('eVis').checked){eList=eList.filter(e=>{if(e.kind==='G'){const r=localSolar(e,LAT(),LON(),S.P);e.loc=r;return r.vis&&r.alt>-0.01;}const Em=eph(e.jd,S.P);return topo(Em,LAT(),LON()).moon.alt>0;});}
+ const nG=eList.filter(e=>e.kind==='G').length,nA=eList.length-nG;
+ $('eSum').textContent=y1+'–'+y2+': '+nG+' Güneş, '+nA+' Ay tutulması'+($('eVis').checked?' (gözlemciden görülen: '+obs().n+')':'')+(S.P.real?'':' · Model Dünya')+' · '+tr((performance.now()-t0)/1000,2)+' sn.';
+ $('eBody').innerHTML=eList.slice(0,600).map((e,i)=>{let loc='–';if(e.kind==='G'){const r=e.loc||(eList.length<120?localSolar(e,LAT(),LON(),S.P):null);if(r)loc=r.vis&&r.alt>-0.01?tr(r.mag,2)+(r.c2?' ('+(r.type==='T'?'tam':'halkalı')+')':''):'görülmez';}else{const Em=eph(e.jd,S.P);loc=topo(Em,LAT(),LON()).moon.alt>0?'görülür':'Ay batık';}
+  let dur='–';if(e.kind==='A'&&e.cT)dur=fmtDur((e.cT[1]-e.cT[0])*86400);return`<tr data-i="${i}" style="cursor:pointer"><td>${fmtUT(e.jd)}</td><td>${etName(e)}</td><td class="n">${e.saros}</td><td class="n">${tr(e.gam,3)}</td><td class="n">${tr(e.kind==='G'?e.mag:e.um,3)}</td><td>${dur}</td><td>${loc}</td></tr>`;}).join('');
+ for(const r of $('eBody').querySelectorAll('tr'))r.onclick=()=>eGo(eList[+r.dataset.i]);eDraw();}
+function eGo(e){snapshot();play(false);setJd(e.kind==='G'&&e.loc&&e.loc.vis?e.loc.tm:e.jd);viewSet(e.kind==='G'?'harita':'tut');log('Tutulmaya gidildi: '+etName(e)+', '+fmtUT(e.jd)+', Saros '+e.saros+'.');$('lab').scrollIntoView({behavior:red.matches?'auto':'smooth'});}
+function eDraw(){const c=$('ce1'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);ePts=[];if(!eList.length)return;const l=46,r=W-10,t=36,b=H-28;const x0=jdToCal(eList[0].jd).y,x1=jdToCal(eList[eList.length-1].jd).y+1;
+ const X=j=>l+(j-calToJD(x0,1,1))/(calToJD(x1,1,1)-calToJD(x0,1,1))*(r-l),Y=v=>t+(1.6-v)/3.2*(b-t);
+ axes(g,l,r,t,b,ticks(x0,x1,6).map(v=>[X(calToJD(v,1,1)),String(v)]),ticks(-1.6,1.6,6).map(v=>[Y(v),tr(v,1)]),'yıl','gamma');
+ g.fillStyle=rgba('ecl',0.12);g.fillRect(l,Y(1),r-l,Y(-1)-Y(1));
+ g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='right';g.fillText('Dünya’nın diski',r-4,Y(0.9));
+ for(const e of eList){const x=X(e.jd),y=Y(Math.max(-1.6,Math.min(1.6,e.gam)));const cc=e.kind==='G'?(e.type==='T'?col.umb:e.type==='A'||e.type==='H'?col.pen:col.sun):(e.type==='T'?col.red:e.type==='P'?col.c3:col.moon);g.fillStyle=cc;g.beginPath();if(e.kind==='G')g.arc(x,y,3.2,0,TAU);else g.rect(x-2.8,y-2.8,5.6,5.6);g.fill();ePts.push([x,y,e]);}
+ // Saros çizgisi: seçili gözlemciye en yakın Saros
+ let lx=l;g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';for(const[n,cc]of[['● Güneş tam',col.umb],['● halkalı/karma',col.pen],['● parçalı',col.sun],['■ Ay tam',col.red],['■ parçalı',col.c3],['■ yarıgölge',col.moon]]){g.fillStyle=cc;g.fillText(n,lx,2);lx+=g.measureText(n).width+12;}}
+$('ce1').addEventListener('click',ev=>{const r=$('ce1').getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;let best=null,bd=9;for(const[px,py,e]of ePts){const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=e;}}if(best)eGo(best);});
+$('eRun').onclick=eRun;$('eVis').onchange=eRun;
+$('eCsv').onclick=async()=>{const t=[['tarih_UT','tur','saros','gamma','buyukluk','enlem','boylam']].concat(eList.map(e=>[fmtUT(e.jd),etName(e),e.saros,e.gam.toFixed(4),(e.kind==='G'?e.mag:e.um).toFixed(4),(e.lat*R2D).toFixed(2),(e.lon*R2D).toFixed(2)])).map(r=>r.join(',')).join('\n');try{await navigator.clipboard.writeText(t);$('eCsv').textContent='Kopyalandı';}catch(e){$('eCsv').textContent='Kopyalanamadı';}setTimeout(()=>$('eCsv').textContent='Listeyi CSV olarak kopyala',1600);};
+// ---- 2) güneşlenme ----
+const I4={eps:23.44,e:0.0167,peri:283,lat:41};
+const iS=(id,k,o,f)=>{$(id).oninput=()=>{I4[k]=+$(id).value;$(o).textContent=f(I4[k]);iDraw();};};
+iS('sIe','eps','oIe',v=>tr(v,2)+'°');iS('sIx','e','oIx',v=>tr(v,4));iS('sIp','peri','oIp',v=>tr(v,0)+'°');iS('sIl','lat','oIl',v=>tr(v,0)+'°');
+chips('iPre',[['gercek','Bugünkü Dünya'],['lab','Laboratuvardan al'],['m1','Milankoviç: 11 bin yıl önce'],['e0','Eğiklik 0°'],['u98','Uranüs 98°'],['mars','Mars benzeri']],null,k=>{if(k==='gercek')Object.assign(I4,{eps:23.44,e:0.0167,peri:283});if(k==='lab')Object.assign(I4,{eps:E.eps*R2D,e:S.P.real?0.0167:S.P.e,peri:S.P.real?283:S.P.peri});if(k==='m1')Object.assign(I4,{eps:24.2,e:0.0195,peri:93});if(k==='e0')Object.assign(I4,{eps:0});if(k==='u98')Object.assign(I4,{eps:97.8,e:0.046});if(k==='mars')Object.assign(I4,{eps:25.19,e:0.0934,peri:251});
+ for(const[id,kk,o,f]of[['sIe','eps','oIe',v=>tr(v,2)+'°'],['sIx','e','oIx',v=>tr(v,4)],['sIp','peri','oIp',v=>tr(v,0)+'°']]){$(id).value=I4[kk];$(o).textContent=f(I4[kk]);}press('iPre',k);iDraw();});
+let iImg=null;
+function iDraw(){const c=$('ci1'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const l=42,r=W-62,t=18,b=H-26;const eps=I4.eps*D2R,e=I4.e,peri=I4.peri*D2R;
+ const nx=146,ny=90;const v=new Float32Array(nx*ny);let vmax=0;for(let j=0;j<ny;j++){const lat=(90-(j+0.5)*2)*D2R;for(let i=0;i<nx;i++){const lam=lamOfDay(i*2.5,e,peri);const q=insol(lat,lam,eps,e,peri);v[j*nx+i]=q;vmax=Math.max(vmax,q);}}
+ const off=document.createElement('canvas');off.width=nx;off.height=ny;const og=off.getContext('2d'),id=og.createImageData(nx,ny);
+ const ramp=q=>{const s=Math.min(1,q/560);const a=[[0,[24,28,70]],[0.25,[70,50,140]],[0.5,[190,70,90]],[0.75,[240,150,60]],[1,[255,240,170]]];for(let k=1;k<a.length;k++)if(s<=a[k][0]){const u=(s-a[k-1][0])/(a[k][0]-a[k-1][0]);return mix(a[k-1][1],a[k][1],u);}return a[4][1];};
+ for(let k=0;k<nx*ny;k++){const cc=ramp(v[k]);id.data.set([cc[0],cc[1],cc[2],255],k*4);}og.putImageData(id,0,0);g.imageSmoothingEnabled=true;g.drawImage(off,l,t,r-l,b-t);
+ axes(g,l,r,t,b,[0,59,120,181,243,304,365].map(d=>[l+d/365*(r-l),AYK[Math.round(d/30.4)%12]]),[-90,-60,-30,0,30,60,90].map(a=>[t+(90-a)/180*(b-t),String(a)+'°']),'','enlem');
+ // seçili enlem
+ const yl=t+(90-I4.lat)/180*(b-t);g.strokeStyle='#fff';g.setLineDash([4,3]);g.beginPath();g.moveTo(l,yl);g.lineTo(r,yl);g.stroke();g.setLineDash([]);
+ // Güneş'in dik düştüğü enlem
+ g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=1.3;g.beginPath();for(let d=0;d<=365;d+=3){const dec=Math.asin(Math.sin(eps)*Math.sin(lamOfDay(d,e,peri)))*R2D;const x=l+d/365*(r-l),y=t+(90-dec)/180*(b-t);d?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();
+ // renk ölçeği
+ for(let k=0;k<=100;k++){const cc=ramp(k/100*560);g.fillStyle='rgb('+cc.map(Math.round)+')';g.fillRect(r+12,b-(b-t)*k/100,12,(b-t)/100+1);}g.fillStyle=col.mute;g.font='10px Inter,sans-serif';g.textAlign='left';g.textBaseline='middle';for(const q of[0,200,400])g.fillText(String(q),r+28,b-(b-t)*q/560);g.textBaseline='bottom';g.fillText('W/m²',r+8,t-1);
+ // seçili enlem grafikleri
+ const lat=I4.lat*D2R,q=[],dl=[],na=[];for(let d=0;d<=365;d+=2){const lam=lamOfDay(d,e,peri);q.push([d,insol(lat,lam,eps,e,peri)]);const dec=Math.asin(Math.sin(eps)*Math.sin(lam));const cc=(Math.sin(-0.833*D2R)-Math.sin(lat)*Math.sin(dec))/(Math.cos(lat)*Math.cos(dec));dl.push([d,(cc>=1?0:cc<=-1?Math.PI:Math.acos(cc))*2*R2D/15]);na.push([d,90-Math.abs(I4.lat-dec*R2D)]);}
+ const xf=v=>AYK[Math.min(11,Math.floor(v/30.44))];
+ lineChart('ci2',[{n:'günlük ortalama güneşlenme',c:col.sun,d:q,w:2}],'ay','W/m²',{y0:0,xf});
+ lineChart('ci3',[{n:'gün uzunluğu (sa)',c:col.acc,d:dl,w:2},{n:'öğle yüksekliği / 4',c:col.ecl,d:na.map(([x,y])=>[x,Math.max(0,y)/4])}],'ay','saat',{y0:0,y1:24,xf});
+ const SL=seasonLengths(e,peri);const ann=q.reduce((a,p)=>a+p[1],0)/q.length;let glob=0,wsum=0;for(let j=0;j<ny;j++){const la=(90-(j+0.5)*2)*D2R;let s=0;for(let i=0;i<nx;i++)s+=v[j*nx+i];glob+=s/nx*Math.cos(la);wsum+=Math.cos(la);}
+ const pole=Math.max(...Array.from({length:nx},(_,i)=>v[i])),eqm=Math.max(...Array.from({length:nx},(_,i)=>v[44*nx+i]));
+ $('iKv').innerHTML=[['Mevsim uzunlukları (K. yarıküre)','ilkbahar '+tr(SL[0],1)+' · yaz '+tr(SL[1],1)+' · sonbahar '+tr(SL[2],1)+' · kış '+tr(SL[3],1)+' gün'],['Bu enlemde yıllık ortalama',tr(ann,1)+' W/m²'],['Dünya ortalaması',tr(glob/wsum,1)+' W/m² (= S₀/4 = '+tr(1361/4*1/Math.sqrt(1-e*e),1)+')'],['Kuzey kutbunun en yüksek günü',tr(pole,0)+' W/m²'],['Ekvatorun en yüksek günü',tr(eqm,0)+' W/m²'],['Kutup daireleri · dönenceler',tr(90-I4.eps,2)+'° · '+tr(Math.min(I4.eps,90),2)+'°']].map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('');}
+$('ci1').addEventListener('click',ev=>{const r=$('ci1').getBoundingClientRect(),y=ev.clientY-r.top;const lat=Math.round(90-(y-10)/(r.height-36)*180);if(Math.abs(lat)<=90){I4.lat=lat;$('sIl').value=lat;$('oIl').textContent=lat+'°';iDraw();}});
+// ---- 3) Ay takvimi ve hilal ----
+for(let m=0;m<12;m++)$('kM').add(new Option(AYLAR[m],m+1));
+const K4={y:2026,m:12};
+const kSet=()=>{$('kM').value=K4.m;$('kY').value=K4.y;kDraw();};
+$('kM').onchange=()=>{K4.m=+$('kM').value;kDraw();};$('kY').onchange=()=>{K4.y=Math.round(+$('kY').value)||2026;kDraw();};
+$('kPrev').onclick=()=>{K4.m--;if(K4.m<1){K4.m=12;K4.y--;}kSet();};$('kNext').onclick=()=>{K4.m++;if(K4.m>12){K4.m=1;K4.y++;}kSet();};
+function kDraw(){const y=K4.y,m=K4.m,off=tzOff(S.jd)/24;const j1=calToJD(y,m,1)-off,j2=calToJD(m===12?y+1:y,m===12?1:m+1,1)-off;const nd=Math.round(j2-j1);const wd=mod(Math.floor(j1+off+0.5)+0,7);// 0=Pazartesi
+ const head=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];let h=head.map(x=>`<div class="ch">${x}</div>`).join('');for(let i=0;i<wd;i++)h+='<div></div>';
+ for(let d=1;d<=nd;d++)h+=`<button class="cd" data-d="${d}"><canvas width="64" height="64"></canvas><span>${d}</span></button>`;$('calGrid').innerHTML=h;
+ const cells=$('calGrid').querySelectorAll('.cd');const south=obs().lat<0;
+ cells.forEach((c,i)=>{const t=j1+i+21/24;const Et=eph(t,S.P),p=phase(Et);const cg=c.firstChild.getContext('2d');cg.clearRect(0,0,64,64);const dir=(p.el<180?1:-1)*(south?-1:1);litDisc(cg,32,32,24,dir,0,Math.cos(p.i),col.dark?'#eef0f2':'#d8dbe0',col.dark?'#262b33':'#5a606b');
+  c.title=fmtJd(t,{nt:1})+': '+phaseName(p.el)+', %'+tr(p.k*100,0);c.onclick=()=>{snapshot();setJd(t);viewSet('gok');V.sky.az=mod(TP.moon.az*R2D,360);log('Takvimden gidildi: '+fmtJd(t,{nt:1})+', 21:00.');};});
+ // olaylar
+ const ev=[];for(let q=0;q<4;q++){let t=nextPhase(j1-1e-4,q,S.P);while(t<j2){ev.push([t,['Yeni ay','İlk dördün','Dolunay','Son dördün'][q],'']);t=nextPhase(t+1,q,S.P);}}
+ const f=t=>eph(t,S.P).moon.dist;for(let t=j1;t<j2;t+=0.5){const a=f(t-0.5),b=f(t),c2=f(t+0.5);if(b<a&&b<=c2){const tt=golden(f,t-0.5,t+0.5,1e-5);if(tt>=j1&&tt<j2)ev.push([tt,'Yerberi (en yakın)',tn(f(tt))+' km']);}if(b>a&&b>=c2){const tt=golden(x=>-f(x),t-0.5,t+0.5,1e-5);if(tt>=j1&&tt<j2)ev.push([tt,'Yeröte (en uzak)',tn(f(tt))+' km']);}}
+ for(const e of eclipsesBetween(j1,j2,S.P))ev.push([e.jd,etName(e),'Saros '+e.saros]);
+ const sn=nextSeason(j1,S.P);if(sn.jd<j2)ev.push([sn.jd,['İlkbahar ekinoksu','Yaz gündönümü','Sonbahar ekinoksu','Kış gündönümü'][sn.q],'']);
+ ev.sort((a,b)=>a[0]-b[0]);$('kBody').innerHTML=ev.map(([t,n,x])=>`<tr><td>${n}</td><td>${fmtJd(t)}</td><td>${x}</td></tr>`).join('');
+ // Yallop: o aydaki her yeni aydan sonraki iki akşam
+ const rows=[];let nm=nextPhase(j1-2,0,S.P);while(nm<j2){for(let k=0;k<2;k++){const r=yallop(nm,k);if(r)rows.push(r);}nm=nextPhase(nm+1,0,S.P);}
+ $('kHil').innerHTML=rows.map(r=>`<tr><td>${r.day}</td><td class="n">${r.age}</td><td class="n">${r.arcl}</td><td class="n">${r.arcv}</td><td class="n">${r.w}</td><td class="n">${r.q}</td><td>${r.res}</td></tr>`).join('')||'<tr><td colspan="7">Bu ayda yeni ay yok.</td></tr>';}
+const YZ=[[0.216,'A · çıplak gözle kolayca'],[-0.014,'B · iyi koşullarda gözle'],[-0.160,'C · önce dürbünle bulunmalı'],[-0.232,'D · yalnızca dürbün/teleskopla'],[-0.293,'E · teleskopla bile görülmez'],[-99,'F · görülmez (Danjon sınırı altında)']];
+function yallop(nm,k){const lat=LAT(),lon=LON();const d0=Math.floor(nm+lon/TAU+0.5)-0.5-lon/TAU+k;const rs=riseSet(d0,lat,lon,'S',S.P),rm=riseSet(d0,lat,lon,'M',S.P);if(rs.set==null)return null;
+ let ms=rm.set;if(ms!=null&&ms<rs.set){const r2=riseSet(d0+1,lat,lon,'M',S.P);ms=r2.set;}const day=fmtJd(rs.set,{nt:1});if(rs.set<nm)return{day,age:'yeni aydan önce',arcl:'–',arcv:'–',w:'–',q:'–',res:'Ay henüz yeni ay olmadı'};
+ if(ms==null||ms<rs.set)return{day,age:tr((rs.set-nm)*24,1)+' sa',arcl:'–',arcv:'–',w:'–',q:'–',res:'Ay Güneş’ten önce batıyor'};
+ const tb=rs.set+4/9*(ms-rs.set);const Et=eph(tb,S.P);// jeosentrik ARCV ve ARCL, topo yarıçap
+ const s=altAz(Et.S,lat,lon,Et.gst),m=altAz(Et.M,lat,lon,Et.gst);const arcv=(m.alt-s.alt)*R2D;const arcl=Math.acos(dot(unit(Et.S),unit(Et.M)));const tp=topo(Et,lat,lon);const W=tp.sm*R2D*60*(1-Math.cos(arcl));
+ const q=(arcv-(11.8371-6.3226*W+0.7319*W*W-0.1018*W**3))/10;const z=YZ.find(([th])=>q>th);
+ return{day,age:tr((tb-nm)*24,1)+' sa',arcl:tr(arcl*R2D,1)+'°',arcv:tr(arcv,1)+'°',w:tr(W,2)+'′',q:tr(q,3),res:z[1],qv:q};}
+// ---- 4) görünür boylar ----
+const S4={y:2026,dm:384400,ds:1};
+for(const[id,k,o,f]of[['sSy','y','oSy',v=>String(v)],['sSd','dm','oSd',v=>tn(v)+' km'],['sSs','ds','oSs',v=>tr(v,4)+' AU']])$(id).oninput=()=>{S4[k]=+$(id).value;$(o).textContent=f(S4[k]);sDraw();};
+function sDraw(){const y=S4.y,j0=calToJD(y,1,1);const sun=[],moon=[];for(let d=0;d<=365;d+=0.25){const Et=eph(j0+d,S.P);moon.push([d,2*Math.asin(RMP/Et.moon.dist)*R2D*60]);if(Number.isInteger(d))sun.push([d,2*Math.asin(RS/(Et.sun.R*AU))*R2D*60]);}
+ lineChart('cs1',[{n:'Ay',c:col.moon,d:moon,w:1.4},{n:'Güneş',c:col.sun,d:sun,w:2.2}],y+' yılı','çap (yay dakikası)',{xf:v=>AYK[Math.min(11,Math.floor(v/30.44))]});
+ const c=$('cs2'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const umb=S4.ds*AU*RMP/(RS-RMP),eu=S4.ds*AU*RE/(RS-RE);const k=(W-40)/Math.max(S4.dm+RE*2,umb)*0.98;const y0=H/2,x0=20;
+ // Dünya ve gölgesi, Ay ve gölgesi (Güneş solda, uzakta)
+ g.fillStyle=rgba('sun',0.15);g.fillRect(0,0,14,H);g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='left';g.fillText('← Güneş',2,12);
+ const xm=x0+RMP*k,xe=xm+S4.dm*k;g.fillStyle=rgba('umb',0.25);g.beginPath();g.moveTo(xm,y0-RMP*k-1);g.lineTo(xm+umb*k,y0);g.lineTo(xm,y0+RMP*k+1);g.fill();
+ g.strokeStyle=rgba('umb',0.7);g.setLineDash([3,3]);g.beginPath();g.moveTo(xm+umb*k,y0-16);g.lineTo(xm+umb*k,y0+16);g.stroke();g.setLineDash([]);
+ g.fillStyle=col.c3;g.beginPath();g.arc(xe,y0,Math.max(2,RE*k),0,TAU);g.fill();g.fillStyle=col.moon;g.beginPath();g.arc(xm,y0,Math.max(1.5,RMP*k),0,TAU);g.fill();
+ g.fillStyle=col.ink;g.textAlign='center';g.fillText('Ay',xm,y0-14);g.fillText('Dünya',xe,y0-Math.max(10,RE*k)-6);g.fillStyle=col.umb;g.fillText('Ay’ın tam gölgesinin ucu',Math.min(W-80,xm+umb*k),y0+30);
+ const am=2*Math.asin(RMP/(S4.dm-RE))*R2D*60,as=2*Math.asin(RS/(S4.ds*AU))*R2D*60;const reach=umb-(S4.dm-RE);const w=reach>0?2*reach*RMP/umb:0;
+ $('sKv').innerHTML=[['Ay’ın çapı (başucunda)',tr(am,2)+'′'],['Güneş’in çapı',tr(as,2)+'′'],['Oran',tr(am/as,4)+(am>as?' → tam tutulma olabilir':' → yalnız halkalı')],['Ay gölge konisinin boyu',tn(umb)+' km'],['Gölge yüzeye',reach>0?'ulaşıyor: yaklaşık '+tn(w)+' km genişlikte leke':'ulaşmıyor: halkalı tutulma ('+tn(-reach)+' km kısa)'],['Dünya gölgesinin boyu',tn(eu)+' km ('+tr(eu/S4.dm,2)+' × Ay uzaklığı)']].map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('');}
+// ================= DOĞRULAMA =================
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td><td>${r[5]==='geçti'?'<span class="ok">geçti</span>':'<span class="bad">'+r[5]+'</span>'}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';setTimeout(async()=>{const t0=performance.now();const R=await runTests();vtable(R);b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn). Tarayıcı sürümü NASA kataloğunun 1991–2030 bölümünü kullanır; tablo hazırlanırken 1901–2100 kataloğunun tamamıyla çalıştırıldı.';},30);};
+// ================= DÖNGÜ =================
+let vis=true,lastT=null;
+new IntersectionObserver(es=>{for(const e of es)vis=e.isIntersecting;}).observe($('main'));
+function tick(ts){if(!V.playing){lastT=null;return;}if(lastT==null){lastT=ts;return;}const dt=Math.min(0.1,(ts-lastT)/1000);lastT=ts;S.jd+=SPD[V.spd][0]*dt/86400;compute();dirty=true;
+ if(Math.floor(ts/400)!==Math.floor((ts-dt*1000)/400))syncDate();}
+let sideT=0;
+function loop(ts){tick(ts);if(dirty&&vis){paint();side();dirty=false;}
+ if(V.playing&&ts-sideT>700){sideT=ts;sideDirty=true;}requestAnimationFrame(loop);}
+function redrawAll(){colors();dirty=true;lastSlowKey='';sideDirty=true;toolDraw();}
+const ro=new ResizeObserver(()=>{dirty=true;lastSlowKey='';sideDirty=true;toolDraw();});for(const id of['main','f1','f2','f3','araclar'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){colors();if(d&&d.S){S=d.S;Object.assign(V,d.V||{});}compute();obsSync();modSync();syncDate();viewSet(V.view);$('sSp').value=V.spd;$('oSp').textContent=SPD[V.spd][1]+' / saniye';
+ const c=jdToCal(S.jd);K4.y=c.y;K4.m=c.m;$('kM').value=K4.m;$('kY').value=K4.y;showTool('tl0');eRun();
+ log('Laboratuvar açıldı: '+obs().n+', '+fmtJd(S.jd)+' '+tzName()+'. Güneş VSOP87, Ay ELP-2000/82 ile hesaplanıyor.');requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S,V:{view:V.view,cam:V.cam,sky:V.sky,lay:V.lay,tz:V.tz,spd:V.spd}}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

@@ -74,6 +74,7 @@ category: "Uygulama"
 | 39 | Kimya | [Reaksiyon-difüzyon desenleri](/posts/bilim-lab-39-reaksiyon-difuzyon-desenleri/) |
 | 40 | Matematik | [Doğrusal cebir](/posts/bilim-lab-40-dogrusal-cebir/) |
 | 41 | Coğrafya | [Nüfus ve demografi](/posts/bilim-lab-41-nufus-ve-demografi/) |
+| 42 | Astronomi | [Ay evreleri, tutulmalar ve mevsimler](/posts/bilim-lab-42-ay-evreleri-tutulmalar-mevsimler/) |
 
 ### Bilim Lab'den önce
 
