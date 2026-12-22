@@ -23,11 +23,14 @@ kaldığını gösterdi. Bu yüzden:
   (iddia — kaynak URL) olarak yazılır.
 - **Acele yok:** Bir çalışmada kitap bitmezse kalite düşürülmez; kitap 🔄 bırakılır, DURUM.md'ye kalan iş yazılır, sonraki
   çalışma sürdürür. Bitirme hızı hiçbir zaman ölçüt değildir.
-- **Yeniden ele alma sırası (yeni kitaplardan ÖNCE):** F4 (plan: `fizik-4-modern-fizik/notlar/DERINLESTIRME.md`) → M2 → F1 → F2.
+- **Yeniden ele alma sırası (kendi hatlarında yeni kitaplardan ÖNCE; hatlar yine kitap kitap değişir):** Fizik hattı
+  F4 (plan: `fizik-4-modern-fizik/notlar/DERINLESTIRME.md`) → F1 → F2, sonra F5. Matematik hattı M2, sonra M3. Derinleştirilen
+  kitap SERI-PLANI tablosunda 🔄 olarak işaretlidir, dolayısıyla adım 4'teki ``🔄 varsa sürdür'' kuralı onu seçer; bir
+  derinleştirme bitince kitabı yeniden ✅ yap ve aynı hattın sıradaki derinleştirmesini (F1, sonra F2) 🔄 yap.
   Her biri bir ``kitap'' sayılır (çalışma başına tek kitap kuralı geçerli). Mevcut metin silinmez, genişletilir; eksik örnek,
   şekil, kanıt ve doğrulamalar eklenir; bitince PDF ve yazılar (sayfa/kanıt sayıları) güncellenip yeniden yayımlanır.
   M2, F1 ve F2 için çalışma, kendi DERINLESTIRME.md planını olc.py çıktısına göre önce yazar. Sıra `SERI-PLANI.md`'deki
-  ``Yeniden ele alınacaklar'' tablosundadır. Bu dört kitap bitince hatlar yeniden kitap kitap değişir (sıradaki yeni kitap M3).
+  ``Yeniden ele alınacaklar'' tablosundadır. 
 **Paralel yazar (alt ajan) yığını açma:** bölümleri sırayla yaz, aynı anda en çok bir yazar alt ajanı (ya da hiç). Her bölümden sonra commit ve push.
 
 ## Her çalışmada
