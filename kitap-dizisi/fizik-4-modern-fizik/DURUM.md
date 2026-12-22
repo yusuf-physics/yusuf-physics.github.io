@@ -28,4 +28,7 @@ Bir bölüm dosyası var ama burada "bitti" yazmıyorsa yarımdır: sonuna bakı
 
 Başlangıç: 21 Aralık 2026, 22:58 UTC (zamanlanmış görev).
 
-**Tamamlandı ve yayımlandı: 22 Aralık 2026, 242 sayfa** (xelatex ×3; hata, tanımsız gönderim ve 10 pt üstü taşma yok; 115 kanıt, 16 bölüm).
+**İlk sürüm yayımlandı: 22 Aralık 2026, 242 sayfa** (xelatex ×3; hata, tanımsız gönderim ve 10 pt üstü taşma yok; 115 kanıt, 16 bölüm).
+
+**Derinleştirme gerekiyor (22 Aralık 2026):** İlk sürüm F3 çıtasının altında (bkz. `notlar/DERINLESTIRME.md`, `../araclar/olc.py`).
+Sıradaki çalışma bu kitabı bölüm bölüm derinleştirir; bitirilen bölümleri buraya "derinleştirildi (N s. test, olc.py tamam)" diye yazın.

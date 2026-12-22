@@ -13,6 +13,19 @@ Her kitabın sonunda kaynakça bulunur.
 
 Durum: ✅ yayımlandı · 🔄 yazılıyor · ⏳ sırada
 
+## Yeniden ele alınacaklar (kalite, 22 Aralık 2026)
+
+Kullanıcının isteğiyle, F3 ve M1 düzeyinin altında kalan kitaplar yeni kitaplardan önce, aşağıdaki sırayla derinleştirilir
+(yöntem ve çıta: `OTOMATIK-GOREV.md`, ölçüm: `araclar/olc.py`). Ölçüm, 22 Aralık: bölüm başına ortalama .tex boyutu /
+çözümlü örnek / şekil (F3: 70 KB / 111 / 47; M1: 69 KB / 136 / 42).
+
+| Sıra | Kitap | İlk sürüm | Ölçüm | Durum |
+|---|---|---|---|---|
+| 1 | F4 Modern Fizik | 242 s. | 37 KB / 56 / 26; çıtayı geçen bölüm 0/16 | ⏳ (plan: `fizik-4-modern-fizik/notlar/DERINLESTIRME.md`) |
+| 2 | M2 Analiz I | 257 s. | 36 KB / 69 / 15; 0/15 | ⏳ |
+| 3 | F1 Mekanik | 210 s. | 31 KB / 39 / 12; 0/15 | ⏳ |
+| 4 | F2 Elektrik ve Manyetizma | 338 s. | 48 KB / 98 / 51; 3/19 | ⏳ (hafif: çoğunlukla örnek ve uzunluk) |
+
 ## Fizik dizisi (ders sırasıyla)
 
 | No | Kitap | Kapsam | Durum |

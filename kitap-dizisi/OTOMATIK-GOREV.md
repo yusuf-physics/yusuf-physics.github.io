@@ -11,6 +11,23 @@ Hepsi siteye yayımlanacak. Kullanıcı devam yolu olarak bu zamanlanmış göre
 **14 Aralık 2026 ikinci güncelleme (geçerli olan budur):** 16 paralel yazar kullanım sınırını dakikalar içinde bitirdi; kullanıcı "Sen tek kitap tek kitap yap, çok token yiyor" dedi.
 Bu yüzden her çalışma **yalnızca TEK kitap** üzerinde çalışır. Kullanıcı ardından "Önce fiziği bitir, sonra matematik kitabına başla" dedi: **önce F3** (Titreşimler, Dalgalar ve Optik) bitirilip yayımlanır; F3 yayımlanana kadar matematiğe dokunulmaz. Sonra matematik hattına geçilir (önce M0, sonra M1). Ondan sonra hatlar kitap kitap sırayla değişir.
 **16 Aralık 2026 güncellemesi:** Kullanıcı "Fizikte sırada F2, sonra F4 ve devamı sırasıyla gitsin" dedi. Fizik hattı F2, F4, F5, F6, … sırasıyla ilerler; hiçbir fizik kitabı atlanmaz. (F2 o gün kullanıcının isteğiyle canlı oturumda sürdürüldü.)
+**22 Aralık 2026 güncellemesi — KALİTE (geçerli olan budur):** Kullanıcı şunu yazdı: "Günde tek kitap yapmanın nedeni
+çıkartabildiğin en kaliteli iş olmasını istemem. ... Kaliteyi düşürdüysen kalite düşmüş kitapları tekrar ele al." Ölçüm
+(`python3 araclar/olc.py`) F4 ve M2'nin F3/M1 düzeyinin yaklaşık yarısında, F1'in daha da altında, F2'nin biraz altında
+kaldığını gösterdi. Bu yüzden:
+- **Çıta:** Başvuru kitapları F3 ve M1'dir. Her bölüm `araclar/olc.py` çıtasını geçmelidir (≥55 KB .tex, ≥6 çözümlü örnek,
+  ≥2 şekil (fizikte hedef 3), ≥6 kanıt (kanıt içermeyen tarih ağırlıklı bölümler dışında), ≥12 alıştırma, ≥4 kutu) ve test
+  derlemesinde **en az 18 sayfa** olmalıdır. Yayımlamadan önce `araclar/olc.py` çıktısı DURUM.md'ye yazılır; çıtanın altındaki
+  bölüm varsa kitap yayımlanmaz.
+- **Doğrulama:** Her bölümde en az 4 tarih/sayı/anekdot web aramasıyla doğrulanır ve `notlar/bNN.md` sonuna `## Doğrulananlar`
+  (iddia — kaynak URL) olarak yazılır.
+- **Acele yok:** Bir çalışmada kitap bitmezse kalite düşürülmez; kitap 🔄 bırakılır, DURUM.md'ye kalan iş yazılır, sonraki
+  çalışma sürdürür. Bitirme hızı hiçbir zaman ölçüt değildir.
+- **Yeniden ele alma sırası (yeni kitaplardan ÖNCE):** F4 (plan: `fizik-4-modern-fizik/notlar/DERINLESTIRME.md`) → M2 → F1 → F2.
+  Her biri bir ``kitap'' sayılır (çalışma başına tek kitap kuralı geçerli). Mevcut metin silinmez, genişletilir; eksik örnek,
+  şekil, kanıt ve doğrulamalar eklenir; bitince PDF ve yazılar (sayfa/kanıt sayıları) güncellenip yeniden yayımlanır.
+  M2, F1 ve F2 için çalışma, kendi DERINLESTIRME.md planını olc.py çıktısına göre önce yazar. Sıra `SERI-PLANI.md`'deki
+  ``Yeniden ele alınacaklar'' tablosundadır. Bu dört kitap bitince hatlar yeniden kitap kitap değişir (sıradaki yeni kitap M3).
 **Paralel yazar (alt ajan) yığını açma:** bölümleri sırayla yaz, aynı anda en çok bir yazar alt ajanı (ya da hiç). Her bölümden sonra commit ve push.
 
 ## Her çalışmada
