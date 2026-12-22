@@ -73,7 +73,7 @@ Ağırlık fizik, matematik ve kimyada. Her üç fizik, matematik ya da kimya i�
 Sıra, sayfaların bugünkü sadeliğine göre belirlendi. Yapılanları işaretle (`[x]`, tarih).
 
 - [x] 01 · Fizik · Kuantum tünelleme (Schrödinger dalga paketi) — 22 Aralık 2026
-- [ ] 04 · Matematik · Fourier serileri
+- [x] 04 · Matematik · Fourier serileri — 23 Aralık 2026
 - [ ] 03 · Kimya · Reaksiyon kinetiği ve kimyasal denge
 - [ ] 02 · Jeoloji · Levha tektoniği
 - [ ] 13 · Fizik · Çift yarık deneyi

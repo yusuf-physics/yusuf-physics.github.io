@@ -100,6 +100,26 @@ footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--r
 @media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#main{height:360px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:26px}.ov{display:none}table{font-size:13px}th,td{padding:6px 4px}}
 
 .hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);margin:0;font:500 14px/1.4 Inter,sans-serif;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:6px;pointer-events:none;width:max-content;max-width:calc(100% - 28px);text-align:center}
+
+/* Sürüm 2 */
+.tool{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+.tool .fig{aspect-ratio:4/3;border:1px solid var(--rule);border-radius:6px;min-height:0;position:relative}
+.tool canvas{touch-action:none}
+.tool h3{margin:0}
+.out{font:14px/1.5 Inter,sans-serif;min-width:0}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;font:14px/1.4 Inter,sans-serif;border-top:1px solid var(--rule);padding-top:10px}
+.kv span{color:var(--mute)}.kv b{font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{min-height:34px;padding:0 10px;font-size:13px}
+.ref{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px}
+.ref h3{margin-top:18px}.ref h3:first-child{margin-top:0}
+.tbl-sm{font-size:14px}.tbl-sm td,.tbl-sm th{padding:5px 8px;vertical-align:top}
+.small{font:13px/1.45 Inter,sans-serif;color:var(--mute);margin:8px 0 0}
+ul.small li{margin:6px 0}
+#tools2{margin-top:14px}
+.ctl select{font:inherit;padding:6px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);grid-column:1/-1;margin-top:4px;min-height:36px}
+.ver{font:13px/1.5 Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule);padding-top:10px;margin-top:22px}
+@media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tool .fig{aspect-ratio:3/4}}
 </style>
 </head>
 <body>
@@ -189,6 +209,169 @@ footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--r
  </div>
 </div></section>
 
+
+<section class="band" id="araclar"><div class="wrap">
+ <h2>Araçlar</h2>
+ <p>Fourier’nin fikri yalnızca şekil çizmez: sesi frekanslarına ayırır, fotoğrafı sıkıştırır, ısının nasıl yayıldığını ve bir gitar telinin neden o sesi verdiğini açıklar. Dört araç bu uygulamaları birer laboratuvar olarak sunar.</p>
+ <div class="chips" id="tools2" role="tablist" aria-label="Araçlar"></div>
+ <div class="tool" id="tA">
+  <div><div class="fig" id="fTa"><canvas id="cTa" role="img" aria-label="Sinyal ve genlik tayfı"></canvas></div>
+   <p class="small">Üstte örneklenmiş sinyal (noktalar örnekler), altta tek yanlı genlik tayfı. Yatay eksen Nyquist frekansında (fs/2) biter: ondan yüksek bileşenler aşağıya katlanır ve kırmızı etiketle gösterilir. Tayfın üstüne gelince frekansı ve genliği görünür.</p></div>
+  <div class="out ctl">
+   <h3>Tayf çözümleyici</h3>
+   <div class="seg" id="aPre" role="group" aria-label="Hazır sinyaller"></div>
+   <div id="aComp"></div>
+   <div class="bar"><button id="aAdd">Bileşen ekle</button><button id="aPlay">Dinle</button></div>
+   <label>Gürültü (rms)<output id="oAn">–</output><input type="range" id="sAn" min="0" max="1" step="0.01" aria-label="Gürültü düzeyi"></label>
+   <label>Örnekleme hızı fs<output id="oAfs">–</output><input type="range" id="sAfs" min="0" max="1" step="0.001" aria-label="Örnekleme hızı"></label>
+   <label>Örnek sayısı N<output id="oAN">–</output><input type="range" id="sAN" min="7" max="13" step="1" aria-label="Örnek sayısı (2'nin kuvveti)"></label>
+   <div class="seg" id="aWin" role="group" aria-label="Pencere"></div>
+   <div class="tg"><label><input type="checkbox" id="aDb" checked> Desibel ölçeği</label></div>
+   <div class="kv" id="aKv"></div>
+  </div>
+ </div>
+ <div class="tool" id="tB" hidden>
+  <div><div class="fig" id="fTb" style="aspect-ratio:auto;height:clamp(160px,30vw,300px)"><canvas id="cTb" role="img" aria-label="Görüntü, iki boyutlu tayfı ve sıkıştırılmış hâli"></canvas></div>
+   <p class="small">Solda 64 × 64 piksellik görüntü (üstüne çizebilirsin), ortada iki boyutlu Fourier tayfı (merkez sıfır frekans, logaritmik parlaklık; tutulan katsayılar renkli), sağda yalnızca seçilen katsayılarla geri çatılan görüntü.</p></div>
+  <div class="out ctl">
+   <h3>Görüntü sıkıştırma (2B)</h3>
+   <div class="seg" id="bPre" role="group" aria-label="Hazır görüntüler"></div>
+   <div class="seg" id="bMode" role="group" aria-label="Seçme yöntemi"></div>
+   <label>Tutulan katsayı<output id="oBk">–</output><input type="range" id="sBk" min="0" max="1" step="0.001" aria-label="Tutulan katsayı oranı (logaritmik)"></label>
+   <div class="bar"><button id="bClear">Temizle ve çiz</button></div>
+   <div class="kv" id="bKv"></div>
+  </div>
+ </div>
+ <div class="tool" id="tC" hidden>
+  <div><div class="fig" id="fTc"><canvas id="cTc" role="img" aria-label="Çubuktaki sıcaklık dağılımı ve Fourier katsayıları"></canvas></div>
+   <p class="small">Uçları 0 °C’de tutulan bir çubuk. Üstte sıcaklık (kesik çizgi başlangıç), altta sinüs bileşenlerinin genliği (logaritmik). Her bileşen e<sup>−α(kπ/L)²t</sup> hızıyla söner: k’si iki kat olan dört kat hızlı. Başlangıç profilini üst grafiğe çizerek değiştirebilirsin.</p></div>
+  <div class="out ctl">
+   <h3>Isı denklemi: Fourier’nin problemi</h3>
+   <div class="seg" id="cPre" role="group" aria-label="Başlangıç profili"></div>
+   <label>Malzeme<select id="cMat" aria-label="Malzeme"></select></label>
+   <label>Çubuk boyu L<output id="oCL">–</output><input type="range" id="sCL" min="-2" max="0" step="0.01" aria-label="Çubuk boyu"></label>
+   <label>Zaman t<output id="oCt">–</output><input type="range" id="sCt" min="0" max="1000" step="1" aria-label="Zaman (logaritmik)"></label>
+   <label>Terim sayısı K<output id="oCK">–</output><input type="range" id="sCK" min="1" max="200" step="1" aria-label="Terim sayısı"></label>
+   <div class="bar"><button class="pri" id="cPlay">Oynat</button></div>
+   <div class="kv" id="cKv"></div>
+  </div>
+ </div>
+ <div class="tool" id="tD" hidden>
+  <div><div class="fig" id="fTd"><canvas id="cTd" role="img" aria-label="Titreşen telin biçimi ve harmonikleri"></canvas></div>
+   <p class="small">Üstte telin biçimi (çok büyütülmüş, ağır çekim): her harmonik kendi frekansında salınır, toplamları tel boyunca koşan bir kırık oluşturur. Altta harmoniklerin genliği. Çekilen noktada düğümü olan harmonikler hiç duyulmaz.</p></div>
+  <div class="out ctl">
+   <h3>Titreşen tel ve tını</h3>
+   <div class="seg" id="dMode" role="group" aria-label="Uyarma biçimi"></div>
+   <label>Çekme noktası p/L<output id="oDp">–</output><input type="range" id="sDp" min="0.02" max="0.5" step="0.005" aria-label="Çekme noktası"></label>
+   <label>Nota<select id="dNote" aria-label="Nota"></select></label>
+   <label>Harmonik sayısı<output id="oDK">–</output><input type="range" id="sDK" min="1" max="40" step="1" aria-label="Harmonik sayısı"></label>
+   <div class="bar"><button class="pri" id="dPlay">Dinle</button><button id="dRun">Durdur</button></div>
+   <div class="kv" id="dKv"></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band alt" id="basvuru"><div class="wrap">
+ <h2>Başvuru</h2>
+ <div class="ref">
+  <div>
+   <h3>Sık kullanılan seriler (−π &lt; x &lt; π)</h3>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Sinyal</th><th>Seri</th><th>Azalma</th></tr></thead><tbody>
+    <tr><td>Kare dalga sgn x</td><td>(4/π) Σ<sub>tek k</sub> sin kx / k</td><td>1/k</td></tr>
+    <tr><td>Testere dişi x/π</td><td>(2/π) Σ (−1)<sup>k+1</sup> sin kx / k</td><td>1/k</td></tr>
+    <tr><td>Üçgen 1 − 2|x|/π</td><td>(8/π²) Σ<sub>tek k</sub> cos kx / k²</td><td>1/k²</td></tr>
+    <tr><td>|x|</td><td>π/2 − (4/π) Σ<sub>tek k</sub> cos kx / k²</td><td>1/k²</td></tr>
+    <tr><td>x²</td><td>π²/3 + 4 Σ (−1)<sup>k</sup> cos kx / k²</td><td>1/k²</td></tr>
+    <tr><td>Yarım dalga max(0, sin x)</td><td>1/π + ½ sin x − (2/π) Σ<sub>çift k</sub> cos kx/(k²−1)</td><td>1/k²</td></tr>
+    <tr><td>Tam dalga |sin x|</td><td>2/π − (4/π) Σ<sub>çift k</sub> cos kx/(k²−1)</td><td>1/k²</td></tr>
+    <tr><td>Darbe dizisi (genişlik 2a)</td><td>a/π + (2/π) Σ sin(ka) cos kx / k</td><td>1/k</td></tr>
+    <tr><td>Dirac tarağı</td><td>1/(2π) + (1/π) Σ cos kx</td><td>azalmaz</td></tr>
+   </tbody></table></div>
+   <h3>Ünlü toplamlar</h3>
+   <div class="scroll"><table class="tbl-sm"><tbody>
+    <tr><td>Leibniz (kare dalga, x = π/2)</td><td class="n">1 − 1/3 + 1/5 − … = π/4</td></tr>
+    <tr><td>Basel (x² serisi, x = π)</td><td class="n">Σ 1/k² = π²/6</td></tr>
+    <tr><td>Tek terimler (Parseval, kare dalga)</td><td class="n">Σ<sub>tek</sub> 1/k² = π²/8</td></tr>
+    <tr><td>Parseval, x²</td><td class="n">Σ 1/k⁴ = π⁴/90</td></tr>
+    <tr><td>Gibbs tepesi</td><td class="n">(2/π) Si(π) = 1,17898…</td></tr>
+   </tbody></table></div>
+  </div>
+  <div>
+   <h3>Fourier dönüşüm çiftleri</h3>
+   <p class="small">F(f) = ∫ x(t) e<sup>−2πift</sup> dt</p>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Zaman</th><th>Frekans</th></tr></thead><tbody>
+    <tr><td>Gauss e<sup>−πt²</sup></td><td>Gauss e<sup>−πf²</sup> (kendine dönüşür)</td></tr>
+    <tr><td>Kutu (genişlik T)</td><td>T · sinc(fT) = sin(πfT)/(πf)</td></tr>
+    <tr><td>Üstel sönüm e<sup>−t/τ</sup> (t ≥ 0)</td><td>τ/(1 + 2πifτ): Lorentz biçimli çizgi</td></tr>
+    <tr><td>Dirac δ(t)</td><td>1 (bütün frekanslar eşit)</td></tr>
+    <tr><td>Sabit 1</td><td>δ(f)</td></tr>
+    <tr><td>cos 2πf₀t</td><td>[δ(f − f₀) + δ(f + f₀)]/2</td></tr>
+    <tr><td>Tarak (aralık T)</td><td>Tarak (aralık 1/T) / T</td></tr>
+   </tbody></table></div>
+   <h3>Özellikler</h3>
+   <div class="scroll"><table class="tbl-sm"><tbody>
+    <tr><td>Kaydırma x(t − t₀)</td><td>e<sup>−2πift₀</sup> F(f): yalnız faz değişir</td></tr>
+    <tr><td>Ölçekleme x(at)</td><td>F(f/a)/|a|: dar sinyal geniş tayf</td></tr>
+    <tr><td>Türev x′(t)</td><td>2πif · F(f): türev yüksek frekansı büyütür</td></tr>
+    <tr><td>Evrişim x * y</td><td>F · G: süzgeç = çarpma</td></tr>
+    <tr><td>Çarpım x · y</td><td>F * G: genlik modülasyonu yan bantlar yaratır</td></tr>
+    <tr><td>Parseval</td><td>∫|x|² dt = ∫|F|² df: enerji korunur</td></tr>
+    <tr><td>Belirsizlik</td><td>σ<sub>t</sub> σ<sub>f</sub> ≥ 1/(4π); eşitlik yalnız Gauss’ta</td></tr>
+   </tbody></table></div>
+  </div>
+  <div>
+   <h3>Tarihçe</h3>
+   <div class="scroll"><table class="tbl-sm"><tbody>
+    <tr><td>MÖ 2. yy</td><td>Hipparkos ve sonra Batlamyus gezegenleri iç içe çemberlerle (episikl) modeller.</td></tr>
+    <tr><td>1747–1753</td><td>d’Alembert, Euler ve Daniel Bernoulli titreşen tel üzerine tartışır: her eğri sinüslerin toplamı olabilir mi?</td></tr>
+    <tr><td>1805</td><td>Gauss, asteroit yörüngeleri için bugünkü FFT’nin özünü bulur; yayımlamaz.</td></tr>
+    <tr><td>1807</td><td>Fourier ısı yayılımı çalışmasını Paris Akademisi’ne sunar; Lagrange itiraz eder.</td></tr>
+    <tr><td>1822</td><td>Fourier, <i>Théorie analytique de la chaleur</i>.</td></tr>
+    <tr><td>1829</td><td>Dirichlet yakınsama için ilk kesin koşulları verir.</td></tr>
+    <tr><td>1848, 1899</td><td>Wilbraham ve sonra Gibbs sıçramadaki aşmayı tanımlar.</td></tr>
+    <tr><td>1872–1898</td><td>Kelvin ve Michelson mekanik harmonik çözümleyiciler ve gelgit makineleri yapar.</td></tr>
+    <tr><td>1900</td><td>Fejér: ortalama alınırsa her sürekli fonksiyonun serisi düzgün yakınsar.</td></tr>
+    <tr><td>1928–1949</td><td>Nyquist ve Shannon örnekleme kuramını kurar.</td></tr>
+    <tr><td>1965</td><td>Cooley ve Tukey FFT’yi yayımlar: N² işlem N log N’ye iner.</td></tr>
+    <tr><td>1966</td><td>Carleson: kare integrallenebilir fonksiyonların serisi hemen her yerde yakınsar.</td></tr>
+    <tr><td>1992–1993</td><td>JPEG ve MP3 standartları: kosinüs dönüşümüyle sıkıştırma gündelik hayata girer.</td></tr>
+   </tbody></table></div>
+   <h3>Sık yapılan yanlışlar</h3>
+   <ul class="small">
+    <li><b>“Yeterince terimle sıçrama düzgün kapanır.”</b> Kapanmaz: tepe hep %9 taşar (Gibbs). Yalnızca taşmanın genişliği daralır.</li>
+    <li><b>“Tayfta görünen her tepe gerçek bir frekanstır.”</b> fs/2’nin üstündeki bileşen aşağıya katlanır; tepe yanlış yerde görünür. Ses kartları bu yüzden örneklemeden önce süzgeç kullanır.</li>
+    <li><b>“Pencere kullanmak genliği bozar.”</b> Pencere yan lobları bastırır; ortalama kazancı düzeltilirse genlik doğru çıkar. Bedeli ana lobun genişlemesidir.</li>
+    <li><b>“FFT başka bir dönüşümdür.”</b> Aynı ayrık Fourier dönüşümüdür, yalnızca hızlı hesaplanır.</li>
+    <li><b>“Daha uzun kayıt, daha temiz tayf.”</b> Daha uzun kayıt frekans çözünürlüğünü (fs/N) artırır; gürültüyü azaltmaz, gürültü tabanını yalnız çok sayıda kutuya yayar.</li>
+   </ul>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="teori2"><div class="wrap cols">
+ <div>
+  <h2>Teori: katsayılardan uygulamalara</h2>
+  <h3>1. Diklik: katsayılar neden tek tek bulunur?</h3>
+  <p>sin kx ve cos kx fonksiyonları [−π, π] üzerinde birbirine diktir: farklı k’ler için çarpımlarının integrali sıfırdır. Bu yüzden f’yi cos kx ile çarpıp integral alınca, bütün terimler içinde yalnız a<sub>k</sub> kalır: a<sub>k</sub> = (1/π)∫ f cos kx dx. Bu, üç boyutlu bir vektörün bileşenini birim vektörle iç çarpımla bulmanın sonsuz boyutlu hâlidir. Fourier serisi, fonksiyonlar uzayında bir eksen takımıdır.</p>
+  <h3>2. Düzgünlük ve azalma</h3>
+  <p>Kısmi integralle her türev katsayıya bir 1/k çarpanı ekler. Sıçrayan fonksiyonun katsayıları 1/k, sürekli ama köşelinin 1/k², türevi sürekli olanın 1/k³ gibi azalır; sonsuz kez türevlenebilen bir fonksiyonun katsayıları k’nin her kuvvetinden hızlı söner. Tersine, katsayıların azalma hızına bakarak bir sinyalin ne kadar pürüzsüz olduğu anlaşılır. Bu, Doğrulama’daki N<sup>−1/2</sup> ve N<sup>−3/2</sup> eğimlerinin kaynağıdır.</p>
+  <h3>3. Gibbs ve Fejér</h3>
+  <p>Kısmi toplam, f’nin Dirichlet çekirdeği D<sub>N</sub>(x) = sin((N+½)x)/sin(x/2) ile evrişimidir. Bu çekirdek eksi değerler alır ve sıçramada taşma yapar. Fejér, kısmi toplamların ortalamasını almayı önerdi: çekirdeği her yerde pozitif olur ve taşma kaybolur (Doğrulama’da en büyük değer 0,994). Tayf çözümlemedeki pencereler aynı fikrin uygulamasıdır: sert kesmek yerine katsayıları yumuşakça azaltmak.</p>
+  <h3>4. Seriden dönüşüme ve belirsizlik ilkesi</h3>
+  <p>Periyot sonsuza giderken frekanslar sıklaşır ve toplam integrale dönüşür: Fourier dönüşümü. Bir sinyal zamanda ne kadar darsa tayfı o kadar geniştir; σ<sub>t</sub>σ<sub>f</sub> ≥ 1/(4π) ve eşitlik yalnız Gauss biçiminde sağlanır. Kuantum mekaniğindeki Heisenberg ilkesi aynı matematiktir: konum ve momentum dalga fonksiyonları birbirinin Fourier dönüşümüdür.</p>
+ </div>
+ <div>
+  <h3>5. Örnekleme ve Nyquist</h3>
+  <p>Saniyede fs örnek alınan bir sinyalde, f ve f + n·fs frekanslı sinüsler aynı örnekleri verir. Bu yüzden ancak fs/2’nin altındaki frekanslar ayırt edilebilir (Nyquist–Shannon). Daha yüksek bir bileşen tayfta aşağıya katlanır: filmlerde geriye dönen tekerlekler bunun görsel örneğidir. CD’nin 44,1 kHz örnekleme hızı, insan kulağının ~20 kHz üst sınırının iki katının biraz üstündedir.</p>
+  <h3>6. FFT</h3>
+  <p>N noktalı DFT doğrudan N² çarpma ister. Cooley–Tukey algoritması diziyi çift ve tek indisli iki yarıya bölüp her yarının dönüşümünü yeniden kullanır; işlem sayısı N log₂N’ye iner. N = 4096 için bu 16,8 milyon yerine yaklaşık 49 bin işlemdir. Bu sayfadaki tayf çözümleyici, görüntü aracı ve doğrulama testleri FFT ile çalışır.</p>
+  <h3>7. Isı denklemi: Fourier’nin asıl problemi</h3>
+  <p>∂u/∂t = α ∂²u/∂x² denkleminde sin(kπx/L) fonksiyonları kendi biçimini korur, yalnızca genliği e<sup>−α(kπ/L)²t</sup> ile azalır. Başlangıç sıcaklığını sinüslere ayırırsak her birini ayrı ayrı söndürüp toplamamız yeter. Yüksek harmonikler k² hızıyla söndüğü için keskin sıcaklık farkları çabucak yumuşar; uzun sürede yalnız en yavaş kip, tek bir sinüs tepesi kalır. Bakırda 10 cm’lik bir çubuğun bu süresi L²/(π²α) ≈ 9 saniye, camda ise yaklaşık 50 dakikadır.</p>
+  <h3>8. Titreşen tel ve tını</h3>
+  <p>İki ucu bağlı bir telin doğal kipleri de sin(kπx/L)’dir; frekansları temel frekansın tam katlarıdır, bu yüzden tel “müzikal” bir ses verir. Teli p noktasından çekip bırakınca k’ıncı harmoniğin genliği sin(kπp/L)/k² ile orantılıdır. p = L/3’ten çekersen 3., 6., 9. harmonikler hiç yoktur. Gitarcılar köprüye yakın çalarak (küçük p) daha çok yüksek harmonik, yani “parlak” bir ses elde eder; piyano çekiçleri de teli 1/7–1/9 civarından vurur ve uyumsuz duyulan 7. harmoniği zayıflatır.</p>
+ </div>
+</div></section>
+
 <section class="band" id="teori"><div class="wrap cols">
  <div>
   <h2>Teori: dönen oklarla toplama</h2>
@@ -225,6 +408,7 @@ footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--r
    <p><b>Hata ölçüsü:</b> Şekle uzaklık, N çemberli eğri ile örnek noktalar arasındaki rms mesafedir, şeklin rms yarıçapına bölünür. Parseval sayesinde atılan katsayıların |c<sub>k</sub>|² toplamının karekökü olarak tam hesaplanır.</p>
    <p><b>Sinyaller:</b> Beş sinyalin katsayıları analitik formüllerden gelir. Testte bunlar 8192 noktalı orta nokta kuralıyla sayısal olarak da hesaplanıp karşılaştırılır.</p>
    <p><b>Türkiye verisi:</b> Kıyı ve kara sınırı, Natural Earth 1:50 milyon ölçekli ülke sınırlarından (kamu malı) alındı. Anadolu ve Trakya tek bir kapalı eğri olarak, İstanbul Boğazı'nda birleştirildi. Adalar dahil edilmedi. Boylam cos 39° ile kısaltıldı, harita bu yüzden doğal oranlarında görünür.</p>
+   <p><b>Araçlar (Sürüm 2):</b> Tayf çözümleyici ve görüntü aracı kök-2 Cooley–Tukey FFT kullanır (testte doğrudan DFT ile 10<sup>−16</sup> düzeyinde aynı). Genlik tayfı pencerenin ortalama kazancına bölünür; böylece kutuya oturan bir sinüsün genliği her pencerede doğru çıkar. Tepe frekansları komşu üç kutunun logaritmasına parabol oturtularak kutu aralığından daha ince bulunur. Gürültü Box–Muller yöntemiyle üretilen Gauss gürültüsüdür. Isı denkleminde b<sub>k</sub> katsayıları 1600 noktalı orta nokta kuralıyla bulunur ve seri, açık sonlu farklar çözümüyle karşılaştırılır. Tel aracında b<sub>k</sub> = 2hL²/(π²k²p(L−p)) · sin(kπp/L) analitik formülü kullanılır; seste her harmonik k² ile artan bir sönümle çalınır (gerçek tellerde yüksek harmonikler daha hızlı söner). Telin sertliği (uyumsuzluk) ve köprünün etkisi yok sayılır.</p>
    <p><b>Basitleştirmeler:</b> Şekil tek bir kapalı eğri olmalı. Çizimin başı ve sonu arasında düz bir çizgiyle kapatılır. Sesteki harmonikler tarayıcının ses motorunda normalize edilir, bu yüzden ses yüksekliği N'ye göre değişmez.</p>
   </div>
   <div>
@@ -245,6 +429,12 @@ footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--r
   <details><summary>3. Kare dalgada N'yi 5'ten 101'e çıkar. Köşedeki tepe ne oluyor?</summary><p>Tepe 1,18 civarında kalır, daralır ama alçalmaz. Bu Gibbs olayıdır: sıçramanın %9'u kadar (2'lik sıçramanın 0,179'u) taşma. Ortalama hata yine de azalır, çünkü taşmanın genişliği 1/N gibi küçülür.</p></details>
   <details><summary>4. Kare dalgayla üçgen dalgayı N = 3'te dinle. Hangisi daha "yumuşak" duyuluyor?</summary><p>Üçgen dalga. Harmonikleri 1/k² gibi azalır (3. harmonik temelin 1/9'u), kare dalgada 1/k (1/3'ü). Yüksek harmonikler sesi "parlak" ve sert yapar; flüt sesi sinüse, klarnet sesi kare dalgaya daha yakındır.</p></details>
   <details><summary>5. Türkiye'yi 20 çemberle çiz. Hangi ayrıntı önce gelir, hangisi en son?</summary><p>Önce genel dikdörtgen biçim ve Karadeniz kıyısının kavisi gelir. Marmara, Ege'deki girintili çıkıntılı kıyı ve Hatay'ın uzantısı gibi ince ayrıntılar yüksek frekanslıdır ve ancak yüzlerce çemberde belirginleşir. Bu, JPEG'in fotoğrafı sıkıştırırken önce ince ayrıntıları kaybetmesine benzer.</p></details>
+  <details><summary>6. Tayf çözümleyicide “Örtüşme” hazırını seç. 900 Hz’lik ses nerede görünüyor? fs’yi 2000 Hz’e çıkarınca ne oluyor?</summary><p>100 Hz’de görünür: 1000 Hz örneklemede 900 Hz, fs − f = 100 Hz’e katlanır; “Dinle” düğmesi de 100 Hz’lik bir ses çalar. fs = 2000 Hz’de Nyquist 1000 Hz olur ve tepe doğru yere, 900 Hz’e gider. Kural: fs, en yüksek bileşenin iki katından büyük olmalı.</p></details>
+  <details><summary>7. “Güçlünün yanında zayıf ton” hazırında pencereyi Dikdörtgen yap. 1150 Hz’deki zayıf ton (−50 dB) görünüyor mu?</summary><p>Hayır ya da zorlukla: dikdörtgen pencerenin yan lobları −13 dB’den başlayıp yavaş azalır ve 1000 Hz’deki güçlü tonun “sızıntısı” zayıf tonu örter. Blackman’da yan loblar −58 dB’ye iner ve zayıf ton belirgin bir tepe olur. Bedeli: ana lob üç kat geniştir, birbirine çok yakın iki ton ayrılamaz.</p></details>
+  <details><summary>8. “Vuru” hazırında N’yi 2048’e (fs = 4000 Hz) düşür. 440 ve 444 Hz ayrı tepeler mi?</summary><p>Hayır: frekans çözünürlüğü fs/N ≈ 2 Hz olur ve Hann penceresinin ana lobu ~4 kutu geniştir, iki tepe birleşir. N = 8192’de (2 s kayıt) çözünürlük 0,49 Hz olur ve iki tepe ayrılır. Daha ince frekans ayrımı için daha uzun dinlemek gerekir: belirsizlik ilkesi.</p></details>
+  <details><summary>9. Görüntü aracında “Dama tahtası”nı %1 katsayıyla sıkıştır, sonra “Gülen yüz”ü. Hangisi daha iyi korunur?</summary><p>Dama tahtasının enerjisi birkaç tek frekansta toplanır (kare dalganın 2B hâli), az katsayıyla bile tanınır. Gülen yüzün keskin kenarları geniş bir frekans aralığına yayılır; kenarlarda halkalanma (Gibbs) görülür. “Alçak frekanslar” seçiminde bu halkalar daha belirgindir.</p></details>
+  <details><summary>10. Isı denkleminde “Testere” profilini bakırda ve camda karşılaştır. Dişler ne kadar sürede kaybolur?</summary><p>Testerenin dişleri k ≈ 12 ve üstü harmoniklerdir; bunlar τ₁/144 sürede söner. 10 cm’lik bakır çubukta τ₁ ≈ 9 s, yani dişler ~0,1 s’de silinir; camda τ₁ ≈ 50 dk, dişler ~20 s’de kaybolur. Ortalama sıcaklık ise çok daha yavaş, uçlardan kaçarak düşer.</p></details>
+  <details><summary>11. Titreşen telde çekme noktasını 1/2’ye, sonra 1/5’e ve 0,05’e getir. Hangi harmonikler kaybolur, ses nasıl değişir?</summary><p>Ortadan (1/2) çekince bütün çift harmonikler yoktur, ses boğuk ve “klarnet benzeri”dir. 1/5’te 5., 10., 15. harmonikler kaybolur. Köprüye çok yakın (0,05) çekince yüksek harmonikler güçlenir, tayf merkezi yukarı kayar: ses ince ve metalik olur (gitarda “ponticello”).</p></details>
  </div>
 </div></section>
 
@@ -253,11 +443,13 @@ footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--r
  <div class="links">
   <a href="/bilim-lab/01/"><b>Bilim Lab 01 · Kuantum tünelleme</b><small>Dalga paketi, farklı momentumlu düzlem dalgaların Fourier toplamıdır; dar paket geniş bir momentum spektrumu ister.</small></a>
   <a href="/orbital/"><b>Atom ve Molekül Orbital Simülatörü</b><small>Orbitallerin açısal biçimleri küresel harmoniklerdir: Fourier serisinin küre üzerindeki karşılığı.</small></a>
-  <span class="soon"><b>Çift yarık deneyi</b><small>Bilim Lab 13 · kırınım deseni yarığın Fourier dönüşümüdür, yakında</small></span>
+  <a href="/bilim-lab/13/"><b>Bilim Lab 13 · Çift yarık deneyi</b><small>Uzak alandaki kırınım deseni, yarık açıklığının Fourier dönüşümüdür.</small></a>
+  <a href="/bilim-lab/43/"><b>Bilim Lab 43 · Kütleçekim dalgaları</b><small>Gürültüye gömülü cıvıltı, frekans uzayında eşleşmiş süzgeçle (FFT) bulunur; tayf çözümleyicinin gerçek bir uygulaması.</small></a>
   <span class="soon"><b>Dalgalar ve akustik</b><small>Bilim Lab 71 · duran dalgalar ve müzik aletlerinin harmonikleri, yakında</small></span>
   <span class="soon"><b>CMB güç spektrumu</b><small>Bilim Lab 66 · gökyüzünün küresel harmonik ayrışımı, yakında</small></span>
  </div>
 </div></section>
+<section class="band"><div class="wrap"><p class="ver"><b>Sürüm 2 · 23 Aralık 2026.</b> Eklenenler: dört araç (pencereli FFT tayf çözümleyici, 2B Fourier görüntü sıkıştırma, ısı denklemi, titreşen tel ve tını), başvuru tabloları (seriler, dönüşüm çiftleri, özellikler, ünlü toplamlar, tarihçe, sık yanlışlar), sekiz başlıklı ikinci teori bölümü, 12 yeni doğrulama testi ve 6 yeni “Kendin dene” sorusu. Sürüm 1: 14 Aralık 2026.</p></div></section>
 </main>
 <footer class="band"><div class="wrap">Bilim Lab serisi · 04 / Matematik. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. Türkiye sınırı: Natural Earth (kamu malı). <a href="/bilim-lab/" style="color:inherit">Ana sayfaya dön</a></div></footer>
 
@@ -336,10 +528,78 @@ async function runTests(cb,tur){const rows=[],f=v=>v.toPrecision(4).replace('.',
  rows.push(['Yakınsama hızı','Üçgen dalga (kırıklı)','rms hata ∝ N^p, p',f(slope(lx,et.map(Math.log))),'−1,5']);
  // 6. Parseval for the square wave: sum b_k^2 / 2 -> mean f^2 = 1  (pi^2/8 identity)
  let s=0;for(let k=1;k<=401;k+=2)s+=cq.b[k]**2/2;rows.push(['Parseval (kare dalga)','k ≤ 401','Σ bₖ²/2',f(s),'1 (π²/8 = Σ 1/k²)']);
+ cb&&cb(rows.slice());return runTests2(cb,rows);}
+
+// ===================== Sürüm 2: FFT, pencereler, ısı denklemi, titreşen tel, 2B dönüşüm =====================
+// kök-2 hızlı Fourier dönüşümü (yerinde); inv ise 1/n ile böler
+function fftc(re,im,inv){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j|=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t;}}
+ for(let len=2;len<=n;len<<=1){const a=(inv?2:-2)*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let k=0;k<len/2;k++){const p=i+k,q=p+len/2;const xr=re[q]*cr-im[q]*ci,xi=re[q]*ci+im[q]*cr;re[q]=re[p]-xr;im[q]=im[p]-xi;re[p]+=xr;im[p]+=xi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t;}}}
+ if(inv)for(let i=0;i<n;i++){re[i]/=n;im[i]/=n;}}
+// pencere işlevleri (periyodik biçim, uzunluk N)
+const WINS={dik:{n:'Dikdörtgen',w:(i,N)=>1},hann:{n:'Hann',w:(i,N)=>0.5-0.5*Math.cos(TAU*i/N)},hamming:{n:'Hamming',w:(i,N)=>0.54-0.46*Math.cos(TAU*i/N)},blackman:{n:'Blackman',w:(i,N)=>0.42-0.5*Math.cos(TAU*i/N)+0.08*Math.cos(2*TAU*i/N)}};
+// gerçek bir sinyalin tek yanlı genlik tayfı; pencerenin ortalama kazancı düzeltilir (kutuya oturan sinüsün genliği doğru çıkar)
+function ampSpec(x,fs,win){const N=x.length,w=WINS[win||'dik'].w;let g=0;const re=new Float64Array(N),im=new Float64Array(N);for(let i=0;i<N;i++){const v=w(i,N);g+=v;re[i]=x[i]*v;}g/=N;fftc(re,im);
+ const f=[],a=[];for(let k=0;k<=N/2;k++){f.push(k*fs/N);a.push((k===0||k===N/2?1:2)*Math.hypot(re[k],im[k])/(N*g));}return{f,a};}
+// örtüşme: fs ile örneklenen f frekanslı sinüsün görünen frekansı
+function aliasF(f,fs){const r=((f%fs)+fs)%fs;return r>fs/2?fs-r:r;}
+// pencerenin en yüksek yan lob düzeyi (dB) ve kutu arası kayıp (dB)
+function winStats(win,N=64,pad=256){const M=N*pad,re=new Float64Array(M),im=new Float64Array(M),w=WINS[win].w;for(let i=0;i<N;i++)re[i]=w(i,N);fftc(re,im);const m=[];for(let k=0;k<=M/2;k++)m.push(Math.hypot(re[k],im[k]));
+ let k=1;while(k<m.length-1&&m[k+1]<m[k])k++;let s=0;for(;k<m.length;k++)s=Math.max(s,m[k]);return{side:20*Math.log10(s/m[0]),scal:20*Math.log10(m[pad/2]/m[0])};}
+// ---- ısı denklemi: [0, L] çubuk, uçlar 0 sıcaklıkta tutulur ----
+// bₖ = (2/L)∫ f(x) sin(kπx/L) dx  (orta nokta kuralı)
+function heatCoef(f,L,K,M){M=M||2000;const b=new Float64Array(K+1);for(let m=0;m<M;m++){const x=L*(m+0.5)/M,v=f(x);for(let k=1;k<=K;k++)b[k]+=v*Math.sin(k*Math.PI*x/L);}for(let k=1;k<=K;k++)b[k]*=2/M;return b;}
+function heatU(b,L,al,t,x){let s=0;for(let k=1;k<b.length;k++){if(!b[k])continue;s+=b[k]*Math.exp(-al*(k*Math.PI/L)**2*t)*Math.sin(k*Math.PI*x/L);}return s;}
+// sonlu farklar (açık yöntem) ile karşılaştırma çözümü
+function heatFD(f,L,al,T,nx){nx=nx||200;const dx=L/nx,dt0=0.25*dx*dx/al,ns=Math.max(1,Math.ceil(T/dt0)),dt=T/ns,r=al*dt/(dx*dx);let u=new Float64Array(nx+1),v=new Float64Array(nx+1);for(let i=1;i<nx;i++)u[i]=f(i*dx);
+ for(let s=0;s<ns;s++){for(let i=1;i<nx;i++)v[i]=u[i]+r*(u[i+1]-2*u[i]+u[i-1]);v[0]=0;v[nx]=0;const t=u;u=v;v=t;}return u;}
+// ---- titreşen tel: L boyunda, p noktasından h kadar çekilip bırakılan tel ----
+function pluckCoef(p,L,h,K){const b=new Float64Array(K+1);for(let k=1;k<=K;k++)b[k]=2*h*L*L/(Math.PI**2*k*k*p*(L-p))*Math.sin(k*Math.PI*p/L);return b;}
+// dar bir çekiçle vurulan tel: başlangıç hızı p'de yoğun, genlik ∝ sin(kπp/L)/k
+function strikeCoef(p,L,v,K,w){w=w||0.01*L;const b=new Float64Array(K+1);for(let k=1;k<=K;k++){const kk=k*Math.PI/L;const s=Math.sin(kk*w/2)/(kk*w/2||1);b[k]=2*v*w/L*Math.sin(kk*p)*s/(k*Math.PI);}return b;}
+// ---- 2B ayrık Fourier dönüşümü (n × n, n ikinin kuvveti) ----
+function fft2(re,im,n,inv){const r=new Float64Array(n),i_=new Float64Array(n);for(let y=0;y<n;y++){for(let x=0;x<n;x++){r[x]=re[y*n+x];i_[x]=im[y*n+x];}fftc(r,i_,inv);for(let x=0;x<n;x++){re[y*n+x]=r[x];im[y*n+x]=i_[x];}}
+ for(let x=0;x<n;x++){for(let y=0;y<n;y++){r[y]=re[y*n+x];i_[y]=im[y*n+x];}fftc(r,i_,inv);for(let y=0;y<n;y++){re[y*n+x]=r[y];im[y*n+x]=i_[y];}}}
+// en büyük p oranındaki katsayıları tutup geri çat; tutulan enerji payını da döndür
+function compress2(img,n,keep){const re=Float64Array.from(img),im=new Float64Array(n*n);fft2(re,im,n,false);const m=new Float64Array(n*n);let tot=0;for(let i=0;i<n*n;i++){m[i]=re[i]*re[i]+im[i]*im[i];tot+=m[i];}
+ const K=Math.max(1,Math.round(keep*n*n));const s=Float64Array.from(m).sort();const th=s[n*n-K];let kept=0,cnt=0;for(let i=0;i<n*n;i++){if(m[i]>=th&&cnt<K){kept+=m[i];cnt++;}else{re[i]=0;im[i]=0;}}fft2(re,im,n,true);return{rec:re,frac:kept/tot,K:cnt};}
+// Fejér ortalaması (Cesàro): σ_N = Σ (1 − k/(N+1)) (aₖ cos kx + bₖ sin kx)
+function Sfejer(c,N,x){let s=c.a0/2;for(let k=1;k<=N;k++){const w=1-k/(N+1);s+=w*(c.a[k]*Math.cos(k*x)+c.b[k]*Math.sin(k*x));}return s;}
+async function runTests2(cb,rows){const f=v=>v.toPrecision(4).replace('.',',').replace('-','−'),db=v=>v.toFixed(1).replace('.',',').replace('-','−');
+ // FFT ↔ doğrudan DFT
+ {const N=256;let s=12345;const R=()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648-0.5;};const z=[];for(let i=0;i<N;i++)z.push([R(),R()]);const D=dft(z);const re=Float64Array.from(z.map(p=>p[0])),im=Float64Array.from(z.map(p=>p[1]));fftc(re,im);let m=0;for(const c of D){const k=((c.f%N)+N)%N;m=Math.max(m,Math.abs(re[k]/N-c.re),Math.abs(im[k]/N-c.im));}
+  rows.push(['Hızlı Fourier dönüşümü','256 rastgele karmaşık sayı','FFT − doğrudan DFT (en büyük fark)',m.toExponential(1),'< 1e-12']);}
+ // örtüşme
+ {const fs=1000,N=1000*1;const n=1024,x=new Float64Array(n);for(let i=0;i<n;i++)x[i]=Math.sin(TAU*900*i/fs);const sp=ampSpec(x,fs,'hann');let bi=0;for(let k=1;k<sp.a.length;k++)if(sp.a[k]>sp.a[bi])bi=k;
+  rows.push(['Örtüşme (aliasing)','900 Hz sinüs, 1000 Hz örnekleme','tayftaki tepe',tr0(sp.f[bi])+' Hz',tr0(aliasF(900,fs))+' Hz (fs − f)']);}
+ // pencereler
+ {const r=['dik','hann','blackman'].map(w=>winStats(w));rows.push(['Pencere yan lobları','Dikdörtgen / Hann / Blackman','en yüksek yan lob (dB)',r.map(q=>db(q.side)).join(' / '),'−13,3 / −31,5 / −58,1']);
+  rows.push(['Kutu arası kayıp','Dikdörtgen / Hann / Blackman, yarım kutu kayık','genlik kaybı (dB)',r.map(q=>db(q.scal)).join(' / '),'−3,9 / −1,4 / −1,1']);}
+ // genlik kestirimi
+ {const fs=1024,n=1024,x=new Float64Array(n);for(let i=0;i<n;i++)x[i]=0.7*Math.cos(TAU*100*i/fs)+0.3*Math.sin(TAU*250*i/fs);const a=['dik','hann','blackman'].map(w=>{const s=ampSpec(x,fs,w);return s.a[100].toFixed(4)+'·'+s.a[250].toFixed(4);});
+  rows.push(['Genlik kestirimi','0,7 cos(100 Hz) + 0,3 sin(250 Hz), kutuya oturan frekanslar','dik / Hann / Blackman',a.join(' / ').replace(/\./g,','),'0,7000·0,3000 hepsinde']);}
+ cb&&cb(rows.slice());await new Promise(r=>setTimeout(r,0));
+ // belirsizlik ilkesi: Gauss darbesi
+ {const n=4096,fs=1000,sg=0.02,x=new Float64Array(n),im=new Float64Array(n);let st=0,w=0;for(let i=0;i<n;i++){const t=(i-n/2)/fs;x[i]=Math.exp(-t*t/(2*sg*sg));st+=t*t*x[i]**2;w+=x[i]**2;}st=Math.sqrt(st/w);fftc(x,im);let sf=0,wf=0;for(let k=0;k<n;k++){const fk=(k<n/2?k:k-n)*fs/n,p=x[k]**2+im[k]**2;sf+=fk*fk*p;wf+=p;}sf=Math.sqrt(sf/wf);
+  rows.push(['Belirsizlik ilkesi','Gauss darbesi, σ = 20 ms','σ_t · σ_f',f(st*sf),'1/(4π) = 0,07958 (en küçük olası)']);}
+ // ısı denklemi
+ {const L=1,al=1e-2,T=2,F=x=>Math.max(0,1-Math.abs(x-0.45)/0.15);const b=heatCoef(F,L,400,8000),u=heatFD(F,L,al,T,200);let m=0;for(let i=1;i<200;i++)m=Math.max(m,Math.abs(u[i]-heatU(b,L,al,T,i/200)));
+  rows.push(['Isı denklemi','Çatı biçimli profil, α = 0,01, t = 2; 400 terim ↔ 200 aralıklı sonlu farklar','seri − sonlu farklar (en büyük)',m.toExponential(1),'< 1e-5 (ızgara hatası, Δx²)']);
+  const t1=1/(al*Math.PI**2),r=heatU(b.map((v,k)=>k===1?v:0),L,al,t1,0.5)/b[1];rows.push(['Isı: ilk kipin sönümü','τ₁ = L²/(π²α) sonra','b₁(τ₁)/b₁(0)',f(r),'1/e = 0,3679']);}
+ // titreşen tel
+ {const L=0.65,p=L/3,h=0.004,K=12,an=pluckCoef(p,L,h,K),nu=heatCoef(x=>x<p?h*x/p:h*(L-x)/(L-p),L,K,20000);let m=0;for(let k=1;k<=K;k++)m=Math.max(m,Math.abs(an[k]-nu[k]));
+  rows.push(['Çekilen tel','Gitar teli, L/3 noktasından 4 mm','analitik − sayısal katsayı; |b₃| / b₁',m.toExponential(1)+'; '+Math.abs(an[3]/an[1]).toExponential(1),'< 1e-6; 0 (3. harmonik yok)']);}
+ // 2B Parseval
+ {const n=64,img=new Float64Array(n*n);for(let y=0;y<n;y++)for(let x=0;x<n;x++)img[y*n+x]=((x-30)**2+(y-34)**2<300?1:0)+0.3*Math.sin(x*0.4+y*0.2);const re=Float64Array.from(img),im=new Float64Array(n*n);fft2(re,im,n,false);let a=0,b=0;for(let i=0;i<n*n;i++){a+=img[i]**2;b+=(re[i]**2+im[i]**2)/(n*n);}
+  fft2(re,im,n,true);let m=0;for(let i=0;i<n*n;i++)m=Math.max(m,Math.abs(re[i]-img[i]));rows.push(['2B dönüşüm','64 × 64 görüntü','Parseval oranı; ileri + geri hata',f(b/a)+'; '+m.toExponential(1),'1; < 1e-12']);}
+ // Fejér: aşma yok
+ {const c=coefAn(WAVES.kare,401);let m=-1;for(let i=1;i<=4000;i++){const x=Math.PI*i/4000;m=Math.max(m,Sfejer(c,101,x));}rows.push(['Fejér ortalaması','Kare dalga, N = 101','en büyük değer',f(m),'≤ 1 (Gibbs aşması yok)']);}
+ // ünlü toplamlar
+ {let b=0,l=0;for(let k=1;k<=200000;k++){b+=1/(k*k);}const c=coefAn(WAVES.kare,20001);l=S(c,20001,Math.PI/2);rows.push(['Ünlü toplamlar','Σ 1/k² (200 bin terim); kare dalga x = π/2’de','6Σ1/k² ; S_N(π/2)',f(Math.sqrt(6*b))+' ; '+f(l),'π = 3,142 ; 1 (Leibniz: π/4 = 1 − 1/3 + 1/5 …)']);}
  cb&&cb(rows.slice());return rows;}
+const tr0=v=>String(Math.round(v));
 
 const $=id=>document.getElementById(id);
-const STATIC={"rows":[["Tam geri çatma","Kalp, 256 epiçember","En büyük nokta hatası","3.8e-15","0 (yuvarlama)"],["Parseval özdeşliği","Kalp, 256 örnek","Σ|cₖ|² / ortalama |z|²","1,000","1"],["Büyüklüğe göre sıralama","Kalp, 10 epiçember","rms hata: büyüklük / frekans sırası","0,02855 / 0,03883","ilki ≤ ikincisi"],["Türkiye kıyı çizgisi","1024 örnek","rms hata (20 / 60 / 200 epiçember)","%4,0 / %1,4 / %0,3","azalmalı"],["Katsayılar","Kare dalga, k ≤ 15","analitik − sayısal integral (en büyük)","4.7e-7","< 1e-3"],["Katsayılar","Testere dişi, k ≤ 15","analitik − sayısal integral (en büyük)","2.3e-7","< 1e-3"],["Katsayılar","Üçgen dalga, k ≤ 15","analitik − sayısal integral (en büyük)","2.0e-8","< 1e-3"],["Katsayılar","Yarım dalga doğrultucu, k ≤ 15","analitik − sayısal integral (en büyük)","1.6e-8","< 1e-3"],["Katsayılar","Darbe dizisi (%20), k ≤ 15","analitik − sayısal integral (en büyük)","9.8e-5","< 1e-3"],["Gibbs aşması","Kare dalga, N = 25 / 101 / 401","tepe değeri","1,1795 / 1,1790 / 1,1790","1,1790 (2/π·Si(π))"],["Yakınsama hızı","Kare dalga (sıçramalı)","rms hata ∝ N^p, p","−0,5004","−0,5"],["Yakınsama hızı","Üçgen dalga (kırıklı)","rms hata ∝ N^p, p","−1,500","−1,5"],["Parseval (kare dalga)","k ≤ 401","Σ bₖ²/2","0,9990","1 (π²/8 = Σ 1/k²)"]],"tur":[[22.59,-41.102],[22.611,-41.177],[22.652,-41.221],[22.788,-41.228],[23.252,-41.151],[23.582,-41.197],[23.944,-41.085],[24.29,-41.108],[24.361,-41.158],[24.447,-41.32],[24.936,-41.589],[25.107,-41.73],[25.29,-41.806],[25.604,-41.892],[25.867,-42.005],[25.942,-42.018],[26.573,-41.964],[27.006,-41.957],[27.205,-42.063],[27.32,-42.028],[27.31,-41.99],[27.289,-41.957],[27.295,-41.891],[27.363,-41.794],[27.432,-41.729],[27.634,-41.634],[27.915,-41.714],[27.96,-41.705],[28.017,-41.683],[28.117,-41.427],[28.194,-41.336],[28.292,-41.275],[28.373,-41.263],[28.434,-41.327],[28.48,-41.353],[28.582,-41.363],[28.748,-41.275],[28.806,-41.184],[29.089,-41.114],[29.349,-41.079],[29.462,-41.002],[29.828,-40.925],[29.964,-40.937],[30.194,-41.018],[30.64,-41.106],[30.937,-40.983],[31.017,-40.966],[31.086,-40.977],[31.186,-40.943],[31.292,-40.961],[31.62,-41.107],[31.723,-41.19],[31.831,-41.212],[31.928,-41.261],[32.185,-41.424],[32.259,-41.517],[32.311,-41.497],[32.408,-41.472],[32.469,-41.441],[32.503,-41.432],[32.582,-41.496],[32.701,-41.494],[32.804,-41.487],[32.858,-41.475],[32.923,-41.454],[33.003,-41.44],[33.035,-41.47],[33.081,-41.559],[33.099,-41.571],[33.112,-41.579],[33.17,-41.586],[33.226,-41.579],[33.252,-41.564],[33.279,-41.492],[33.345,-41.467],[33.462,-41.353],[33.533,-41.307],[33.55,-41.288],[33.527,-41.265],[33.536,-41.236],[33.577,-41.199],[33.634,-41.185],[33.696,-41.19],[33.73,-41.177],[33.754,-41.156],[33.76,-41.126],[33.759,-41.107],[33.771,-41.065],[33.819,-41.005],[33.877,-40.968],[33.908,-40.929],[33.959,-40.794],[33.979,-40.72],[33.971,-40.648],[33.936,-40.574],[33.86,-40.482],[33.879,-40.444],[33.896,-40.393],[33.89,-40.357],[33.944,-40.239],[33.969,-40.167],[33.948,-40.15],[33.935,-40.126],[34.033,-40.07],[34.149,-40.023],[34.199,-40.014],[34.333,-40.036],[34.419,-40.04],[34.505,-39.996],[34.63,-39.888],[34.765,-39.746],[34.791,-39.704],[34.803,-39.685],[34.829,-39.65],[34.802,-39.651],[34.758,-39.682],[34.651,-39.769],[34.596,-39.731],[34.549,-39.667],[34.497,-39.422],[34.455,-39.396],[34.381,-39.397],[34.291,-39.405],[34.229,-39.393],[34.212,-39.377],[34.221,-39.351],[34.239,-39.311],[34.252,-39.26],[34.256,-39.218],[34.289,-39.181],[34.333,-39.145],[34.335,-39.108],[34.328,-39.056],[34.318,-39.017],[34.307,-38.994],[34.327,-38.934],[34.375,-38.863],[34.406,-38.836],[34.394,-38.701],[34.412,-38.641],[34.426,-38.558],[34.42,-38.42],[34.426,-38.386],[34.443,-38.375],[34.486,-38.37],[34.529,-38.357],[34.544,-38.334],[34.544,-38.318],[34.49,-38.255],[34.484,-38.21],[34.466,-38.146],[34.45,-38.109],[34.403,-38.039],[34.372,-37.967],[34.359,-37.908],[34.368,-37.88],[34.456,-37.872],[34.504,-37.829],[34.631,-37.745],[34.653,-37.71],[34.618,-37.658],[34.619,-37.636],[34.635,-37.609],[34.643,-37.56],[34.64,-37.506],[34.641,-37.435],[34.664,-37.424],[34.75,-37.357],[34.812,-37.29],[34.814,-37.27],[34.784,-37.217],[34.79,-37.156],[34.789,-37.142],[34.762,-37.165],[34.715,-37.174],[34.665,-37.176],[34.634,-37.158],[34.58,-37.111],[34.507,-37.058],[34.447,-37.011],[34.413,-36.978],[34.385,-36.983],[34.363,-37.012],[34.351,-37.052],[34.356,-37.203],[34.343,-37.25],[34.316,-37.283],[34.283,-37.302],[34.245,-37.312],[34.205,-37.314],[34.148,-37.269],[34.067,-37.224],[33.942,-37.227],[33.859,-37.236],[33.818,-37.245],[33.656,-37.315],[33.622,-37.317],[33.561,-37.345],[33.489,-37.367],[33.368,-37.325],[33.316,-37.335],[33.242,-37.372],[33.216,-37.362],[33.134,-37.249],[32.994,-37.129],[32.919,-37.109],[32.883,-37.23],[32.849,-37.277],[32.833,-37.282],[32.798,-37.297],[32.771,-37.289],[32.687,-37.206],[32.552,-37.156],[32.441,-37.126],[32.264,-37.089],[32.127,-37.071],[32.069,-37.069],[31.942,-37.086],[31.831,-37.109],[31.72,-37.108],[31.634,-37.098],[31.436,-37.009],[31.099,-36.826],[30.842,-36.739],[30.698,-36.702],[30.586,-36.682],[30.393,-36.681],[30.236,-36.695],[30.127,-36.693],[30.067,-36.715],[29.981,-36.789],[29.876,-36.862],[29.83,-36.879],[29.769,-36.893],[29.681,-36.902],[29.459,-36.795],[29.39,-36.766],[29.314,-36.744],[29.161,-36.678],[29.093,-36.643],[29.009,-36.647],[28.9,-36.656],[28.806,-36.653],[28.743,-36.702],[28.709,-36.758],[28.581,-36.793],[28.489,-36.803],[28.466,-36.778],[28.441,-36.701],[28.402,-36.506],[28.395,-36.457],[28.476,-36.264],[28.472,-36.234],[28.414,-36.224],[28.348,-36.221],[28.305,-36.203],[28.269,-36.171],[28.247,-36.004],[28.171,-35.973],[28.134,-35.938],[28.097,-35.834],[28.076,-35.831],[27.952,-35.91],[27.894,-35.917],[27.944,-35.998],[27.89,-36.159],[27.83,-36.31],[27.886,-36.406],[28.002,-36.523],[28.124,-36.659],[28.124,-36.743],[28.117,-36.807],[28.082,-36.852],[28.015,-36.911],[27.903,-36.848],[27.823,-36.778],[27.771,-36.764],[27.714,-36.724],[27.686,-36.653],[27.618,-36.597],[27.506,-36.575],[27.337,-36.635],[27.156,-36.726],[27.053,-36.799],[26.97,-36.817],[26.89,-36.784],[26.656,-36.604],[26.441,-36.341],[26.388,-36.295],[26.186,-36.182],[26.052,-36.144],[25.989,-36.153],[25.723,-36.103],[25.591,-36.096],[25.486,-36.036],[25.284,-36.101],[25.162,-36.184],[25.089,-36.268],[24.97,-36.449],[24.886,-36.535],[24.696,-36.613],[24.365,-36.801],[24.279,-36.822],[24.053,-36.849],[23.815,-36.866],[23.767,-36.797],[23.748,-36.526],[23.708,-36.451],[23.69,-36.31],[23.661,-36.27],[23.615,-36.243],[23.544,-36.288],[23.494,-36.307],[23.379,-36.249],[23.151,-36.168],[23.073,-36.157],[22.808,-36.259],[22.711,-36.324],[22.649,-36.397],[22.627,-36.52],[22.588,-36.59],[22.582,-36.638],[22.567,-36.693],[22.514,-36.715],[22.456,-36.674],[22.395,-36.675],[22.318,-36.701],[22.136,-36.804],[21.996,-36.812],[21.912,-36.686],[21.847,-36.646],[21.775,-36.634],[21.771,-36.67],[21.825,-36.751],[21.608,-36.736],[21.493,-36.675],[21.403,-36.684],[21.336,-36.712],[21.346,-36.746],[21.414,-36.759],[21.473,-36.787],[21.709,-36.809],[21.764,-36.832],[21.825,-36.92],[21.934,-36.996],[21.948,-37.029],[21.864,-37.029],[21.502,-37.007],[21.254,-37.02],[21.225,-36.982],[21.187,-36.977],[21.177,-37.079],[21.216,-37.127],[21.269,-37.122],[21.399,-37.164],[21.387,-37.249],[21.294,-37.307],[21.275,-37.341],[21.208,-37.349],[21.153,-37.389],[21.141,-37.491],[21.098,-37.604],[21.036,-37.658],[21.043,-37.688],[21.157,-37.725],[21.181,-37.882],[21.164,-37.979],[21.106,-37.987],[20.939,-38.063],[20.889,-38.055],[20.833,-38.138],[20.736,-38.198],[20.688,-38.176],[20.658,-38.149],[20.614,-38.162],[20.538,-38.214],[20.465,-38.242],[20.432,-38.277],[20.473,-38.37],[20.529,-38.368],[20.54,-38.441],[20.495,-38.562],[20.499,-38.624],[20.549,-38.641],[20.605,-38.629],[20.662,-38.557],[20.68,-38.487],[20.668,-38.419],[20.704,-38.352],[20.73,-38.336],[20.747,-38.405],[20.771,-38.419],[20.804,-38.388],[20.875,-38.373],[21.06,-38.416],[21.095,-38.452],[20.96,-38.448],[20.911,-38.482],[20.857,-38.558],[20.824,-38.626],[20.818,-38.66],[20.799,-38.71],[20.82,-38.736],[20.912,-38.776],[20.994,-38.887],[20.96,-38.919],[20.921,-38.934],[20.879,-38.923],[20.839,-38.961],[20.834,-39.014],[20.866,-39.057],[20.869,-39.116],[20.765,-39.261],[20.736,-39.292],[20.758,-39.34],[20.838,-39.419],[20.914,-39.517],[20.905,-39.55],[20.849,-39.563],[20.582,-39.521],[20.478,-39.484],[20.294,-39.467],[20.28,-39.521],[20.285,-39.569],[20.326,-39.657],[20.322,-39.873],[20.347,-39.99],[20.449,-40.025],[20.575,-40.197],[20.779,-40.4],[20.992,-40.396],[21.078,-40.452],[21.204,-40.456],[21.227,-40.415],[21.241,-40.376],[21.353,-40.32],[21.549,-40.329],[21.596,-40.351],[21.642,-40.382],[21.552,-40.481],[21.581,-40.51],[21.663,-40.513],[21.752,-40.489],[21.756,-40.467],[21.732,-40.435],[21.705,-40.38],[21.731,-40.37],[21.985,-40.403],[22.25,-40.376],[22.334,-40.391],[22.543,-40.39],[22.58,-40.424],[22.517,-40.467],[22.455,-40.482],[22.414,-40.503],[22.372,-40.534],[22.505,-40.631],[22.579,-40.649],[22.932,-40.708],[23.194,-40.738],[23.197,-40.76],[23.159,-40.76],[22.821,-40.809],[22.739,-40.847],[22.626,-40.938],[22.601,-40.963],[22.573,-41.008],[22.59,-41.102],[22.562,-41.14],[22.534,-41.061],[22.503,-41.008],[22.367,-40.974],[21.989,-41.071],[21.894,-41.081],[21.827,-41.061],[21.702,-40.991],[21.564,-41.013],[21.371,-40.973],[21.317,-40.84],[21.183,-40.687],[20.963,-40.564],[20.806,-40.498],[20.569,-40.261],[20.462,-40.123],[20.417,-40.097],[20.363,-40.075],[20.381,-40.142],[20.408,-40.202],[20.402,-40.248],[20.403,-40.315],[20.482,-40.39],[20.554,-40.445],[20.766,-40.544],[20.821,-40.627],[20.655,-40.625],[20.486,-40.606],[20.38,-40.618],[20.288,-40.611],[20.258,-40.683],[20.236,-40.727],[20.26,-40.74],[20.291,-40.75],[20.345,-40.827],[20.393,-40.883],[20.463,-40.954],[20.481,-40.997],[20.481,-41.037],[20.464,-41.064],[20.461,-41.097],[20.459,-41.143],[20.463,-41.239],[20.623,-41.343],[20.674,-41.354],[20.691,-41.402],[20.68,-41.512],[20.658,-41.601],[20.629,-41.607],[20.59,-41.633],[20.565,-41.663],[20.525,-41.696],[20.455,-41.717],[20.453,-41.745],[20.46,-41.773],[20.486,-41.802],[20.603,-41.826],[20.617,-41.847],[20.633,-41.897],[20.656,-41.948],[20.684,-41.965],[20.734,-41.963],[20.828,-41.975],[20.893,-41.992],[20.959,-42.027],[20.992,-42.059],[21.133,-42.077],[21.173,-42.093],[21.212,-42.08],[21.265,-42.025],[21.352,-41.947],[21.399,-41.921],[21.434,-41.933],[21.497,-41.961],[21.557,-41.962],[21.606,-41.957],[21.629,-41.981],[21.666,-41.987],[21.771,-41.969],[21.75,-41.855],[21.799,-41.729],[21.914,-41.554],[22.029,-41.466],[22.496,-41.248],[22.582,-41.23],[22.562,-41.14]]};
+const STATIC={"rows":[["Tam geri çatma","Kalp, 256 epiçember","En büyük nokta hatası","3.8e-15","0 (yuvarlama)"],["Parseval özdeşliği","Kalp, 256 örnek","Σ|cₖ|² / ortalama |z|²","1,000","1"],["Büyüklüğe göre sıralama","Kalp, 10 epiçember","rms hata: büyüklük / frekans sırası","0,02855 / 0,03883","ilki ≤ ikincisi"],["Türkiye kıyı çizgisi","1024 örnek","rms hata (20 / 60 / 200 epiçember)","%4,0 / %1,4 / %0,3","azalmalı"],["Katsayılar","Kare dalga, k ≤ 15","analitik − sayısal integral (en büyük)","4.7e-7","< 1e-3"],["Katsayılar","Testere dişi, k ≤ 15","analitik − sayısal integral (en büyük)","2.3e-7","< 1e-3"],["Katsayılar","Üçgen dalga, k ≤ 15","analitik − sayısal integral (en büyük)","2.0e-8","< 1e-3"],["Katsayılar","Yarım dalga doğrultucu, k ≤ 15","analitik − sayısal integral (en büyük)","1.6e-8","< 1e-3"],["Katsayılar","Darbe dizisi (%20), k ≤ 15","analitik − sayısal integral (en büyük)","9.8e-5","< 1e-3"],["Gibbs aşması","Kare dalga, N = 25 / 101 / 401","tepe değeri","1,1795 / 1,1790 / 1,1790","1,1790 (2/π·Si(π))"],["Yakınsama hızı","Kare dalga (sıçramalı)","rms hata ∝ N^p, p","−0,5004","−0,5"],["Yakınsama hızı","Üçgen dalga (kırıklı)","rms hata ∝ N^p, p","−1,500","−1,5"],["Parseval (kare dalga)","k ≤ 401","Σ bₖ²/2","0,9990","1 (π²/8 = Σ 1/k²)"],["Hızlı Fourier dönüşümü","256 rastgele karmaşık sayı","FFT − doğrudan DFT (en büyük fark)","1.9e-16","< 1e-12"],["Örtüşme (aliasing)","900 Hz sinüs, 1000 Hz örnekleme","tayftaki tepe","100 Hz","100 Hz (fs − f)"],["Pencere yan lobları","Dikdörtgen / Hann / Blackman","en yüksek yan lob (dB)","−13,3 / −31,5 / −58,1","−13,3 / −31,5 / −58,1"],["Kutu arası kayıp","Dikdörtgen / Hann / Blackman, yarım kutu kayık","genlik kaybı (dB)","−3,9 / −1,4 / −1,1","−3,9 / −1,4 / −1,1"],["Genlik kestirimi","0,7 cos(100 Hz) + 0,3 sin(250 Hz), kutuya oturan frekanslar","dik / Hann / Blackman","0,7000·0,3000 / 0,7000·0,3000 / 0,7000·0,3000","0,7000·0,3000 hepsinde"],["Belirsizlik ilkesi","Gauss darbesi, σ = 20 ms","σ_t · σ_f","0,07958","1/(4π) = 0,07958 (en küçük olası)"],["Isı denklemi","Çatı biçimli profil, α = 0,01, t = 2; 400 terim ↔ 200 aralıklı sonlu farklar","seri − sonlu farklar (en büyük)","5.4e-6","< 1e-5 (ızgara hatası, Δx²)"],["Isı: ilk kipin sönümü","τ₁ = L²/(π²α) sonra","b₁(τ₁)/b₁(0)","0,3679","1/e = 0,3679"],["Çekilen tel","Gitar teli, L/3 noktasından 4 mm","analitik − sayısal katsayı; |b₃| / b₁","1.1e-12; 1.6e-17","< 1e-6; 0 (3. harmonik yok)"],["2B dönüşüm","64 × 64 görüntü","Parseval oranı; ileri + geri hata","1,000; 2.0e-15","1; < 1e-12"],["Fejér ortalaması","Kare dalga, N = 101","en büyük değer","0,9938","≤ 1 (Gibbs aşması yok)"],["Ünlü toplamlar","Σ 1/k² (200 bin terim); kare dalga x = π/2’de","6Σ1/k² ; S_N(π/2)","3,142 ; 1,000","π = 3,142 ; 1 (Leibniz: π/4 = 1 − 1/3 + 1/5 …)"]],"tur":[[22.59,-41.102],[22.611,-41.177],[22.652,-41.221],[22.788,-41.228],[23.252,-41.151],[23.582,-41.197],[23.944,-41.085],[24.29,-41.108],[24.361,-41.158],[24.447,-41.32],[24.936,-41.589],[25.107,-41.73],[25.29,-41.806],[25.604,-41.892],[25.867,-42.005],[25.942,-42.018],[26.573,-41.964],[27.006,-41.957],[27.205,-42.063],[27.32,-42.028],[27.31,-41.99],[27.289,-41.957],[27.295,-41.891],[27.363,-41.794],[27.432,-41.729],[27.634,-41.634],[27.915,-41.714],[27.96,-41.705],[28.017,-41.683],[28.117,-41.427],[28.194,-41.336],[28.292,-41.275],[28.373,-41.263],[28.434,-41.327],[28.48,-41.353],[28.582,-41.363],[28.748,-41.275],[28.806,-41.184],[29.089,-41.114],[29.349,-41.079],[29.462,-41.002],[29.828,-40.925],[29.964,-40.937],[30.194,-41.018],[30.64,-41.106],[30.937,-40.983],[31.017,-40.966],[31.086,-40.977],[31.186,-40.943],[31.292,-40.961],[31.62,-41.107],[31.723,-41.19],[31.831,-41.212],[31.928,-41.261],[32.185,-41.424],[32.259,-41.517],[32.311,-41.497],[32.408,-41.472],[32.469,-41.441],[32.503,-41.432],[32.582,-41.496],[32.701,-41.494],[32.804,-41.487],[32.858,-41.475],[32.923,-41.454],[33.003,-41.44],[33.035,-41.47],[33.081,-41.559],[33.099,-41.571],[33.112,-41.579],[33.17,-41.586],[33.226,-41.579],[33.252,-41.564],[33.279,-41.492],[33.345,-41.467],[33.462,-41.353],[33.533,-41.307],[33.55,-41.288],[33.527,-41.265],[33.536,-41.236],[33.577,-41.199],[33.634,-41.185],[33.696,-41.19],[33.73,-41.177],[33.754,-41.156],[33.76,-41.126],[33.759,-41.107],[33.771,-41.065],[33.819,-41.005],[33.877,-40.968],[33.908,-40.929],[33.959,-40.794],[33.979,-40.72],[33.971,-40.648],[33.936,-40.574],[33.86,-40.482],[33.879,-40.444],[33.896,-40.393],[33.89,-40.357],[33.944,-40.239],[33.969,-40.167],[33.948,-40.15],[33.935,-40.126],[34.033,-40.07],[34.149,-40.023],[34.199,-40.014],[34.333,-40.036],[34.419,-40.04],[34.505,-39.996],[34.63,-39.888],[34.765,-39.746],[34.791,-39.704],[34.803,-39.685],[34.829,-39.65],[34.802,-39.651],[34.758,-39.682],[34.651,-39.769],[34.596,-39.731],[34.549,-39.667],[34.497,-39.422],[34.455,-39.396],[34.381,-39.397],[34.291,-39.405],[34.229,-39.393],[34.212,-39.377],[34.221,-39.351],[34.239,-39.311],[34.252,-39.26],[34.256,-39.218],[34.289,-39.181],[34.333,-39.145],[34.335,-39.108],[34.328,-39.056],[34.318,-39.017],[34.307,-38.994],[34.327,-38.934],[34.375,-38.863],[34.406,-38.836],[34.394,-38.701],[34.412,-38.641],[34.426,-38.558],[34.42,-38.42],[34.426,-38.386],[34.443,-38.375],[34.486,-38.37],[34.529,-38.357],[34.544,-38.334],[34.544,-38.318],[34.49,-38.255],[34.484,-38.21],[34.466,-38.146],[34.45,-38.109],[34.403,-38.039],[34.372,-37.967],[34.359,-37.908],[34.368,-37.88],[34.456,-37.872],[34.504,-37.829],[34.631,-37.745],[34.653,-37.71],[34.618,-37.658],[34.619,-37.636],[34.635,-37.609],[34.643,-37.56],[34.64,-37.506],[34.641,-37.435],[34.664,-37.424],[34.75,-37.357],[34.812,-37.29],[34.814,-37.27],[34.784,-37.217],[34.79,-37.156],[34.789,-37.142],[34.762,-37.165],[34.715,-37.174],[34.665,-37.176],[34.634,-37.158],[34.58,-37.111],[34.507,-37.058],[34.447,-37.011],[34.413,-36.978],[34.385,-36.983],[34.363,-37.012],[34.351,-37.052],[34.356,-37.203],[34.343,-37.25],[34.316,-37.283],[34.283,-37.302],[34.245,-37.312],[34.205,-37.314],[34.148,-37.269],[34.067,-37.224],[33.942,-37.227],[33.859,-37.236],[33.818,-37.245],[33.656,-37.315],[33.622,-37.317],[33.561,-37.345],[33.489,-37.367],[33.368,-37.325],[33.316,-37.335],[33.242,-37.372],[33.216,-37.362],[33.134,-37.249],[32.994,-37.129],[32.919,-37.109],[32.883,-37.23],[32.849,-37.277],[32.833,-37.282],[32.798,-37.297],[32.771,-37.289],[32.687,-37.206],[32.552,-37.156],[32.441,-37.126],[32.264,-37.089],[32.127,-37.071],[32.069,-37.069],[31.942,-37.086],[31.831,-37.109],[31.72,-37.108],[31.634,-37.098],[31.436,-37.009],[31.099,-36.826],[30.842,-36.739],[30.698,-36.702],[30.586,-36.682],[30.393,-36.681],[30.236,-36.695],[30.127,-36.693],[30.067,-36.715],[29.981,-36.789],[29.876,-36.862],[29.83,-36.879],[29.769,-36.893],[29.681,-36.902],[29.459,-36.795],[29.39,-36.766],[29.314,-36.744],[29.161,-36.678],[29.093,-36.643],[29.009,-36.647],[28.9,-36.656],[28.806,-36.653],[28.743,-36.702],[28.709,-36.758],[28.581,-36.793],[28.489,-36.803],[28.466,-36.778],[28.441,-36.701],[28.402,-36.506],[28.395,-36.457],[28.476,-36.264],[28.472,-36.234],[28.414,-36.224],[28.348,-36.221],[28.305,-36.203],[28.269,-36.171],[28.247,-36.004],[28.171,-35.973],[28.134,-35.938],[28.097,-35.834],[28.076,-35.831],[27.952,-35.91],[27.894,-35.917],[27.944,-35.998],[27.89,-36.159],[27.83,-36.31],[27.886,-36.406],[28.002,-36.523],[28.124,-36.659],[28.124,-36.743],[28.117,-36.807],[28.082,-36.852],[28.015,-36.911],[27.903,-36.848],[27.823,-36.778],[27.771,-36.764],[27.714,-36.724],[27.686,-36.653],[27.618,-36.597],[27.506,-36.575],[27.337,-36.635],[27.156,-36.726],[27.053,-36.799],[26.97,-36.817],[26.89,-36.784],[26.656,-36.604],[26.441,-36.341],[26.388,-36.295],[26.186,-36.182],[26.052,-36.144],[25.989,-36.153],[25.723,-36.103],[25.591,-36.096],[25.486,-36.036],[25.284,-36.101],[25.162,-36.184],[25.089,-36.268],[24.97,-36.449],[24.886,-36.535],[24.696,-36.613],[24.365,-36.801],[24.279,-36.822],[24.053,-36.849],[23.815,-36.866],[23.767,-36.797],[23.748,-36.526],[23.708,-36.451],[23.69,-36.31],[23.661,-36.27],[23.615,-36.243],[23.544,-36.288],[23.494,-36.307],[23.379,-36.249],[23.151,-36.168],[23.073,-36.157],[22.808,-36.259],[22.711,-36.324],[22.649,-36.397],[22.627,-36.52],[22.588,-36.59],[22.582,-36.638],[22.567,-36.693],[22.514,-36.715],[22.456,-36.674],[22.395,-36.675],[22.318,-36.701],[22.136,-36.804],[21.996,-36.812],[21.912,-36.686],[21.847,-36.646],[21.775,-36.634],[21.771,-36.67],[21.825,-36.751],[21.608,-36.736],[21.493,-36.675],[21.403,-36.684],[21.336,-36.712],[21.346,-36.746],[21.414,-36.759],[21.473,-36.787],[21.709,-36.809],[21.764,-36.832],[21.825,-36.92],[21.934,-36.996],[21.948,-37.029],[21.864,-37.029],[21.502,-37.007],[21.254,-37.02],[21.225,-36.982],[21.187,-36.977],[21.177,-37.079],[21.216,-37.127],[21.269,-37.122],[21.399,-37.164],[21.387,-37.249],[21.294,-37.307],[21.275,-37.341],[21.208,-37.349],[21.153,-37.389],[21.141,-37.491],[21.098,-37.604],[21.036,-37.658],[21.043,-37.688],[21.157,-37.725],[21.181,-37.882],[21.164,-37.979],[21.106,-37.987],[20.939,-38.063],[20.889,-38.055],[20.833,-38.138],[20.736,-38.198],[20.688,-38.176],[20.658,-38.149],[20.614,-38.162],[20.538,-38.214],[20.465,-38.242],[20.432,-38.277],[20.473,-38.37],[20.529,-38.368],[20.54,-38.441],[20.495,-38.562],[20.499,-38.624],[20.549,-38.641],[20.605,-38.629],[20.662,-38.557],[20.68,-38.487],[20.668,-38.419],[20.704,-38.352],[20.73,-38.336],[20.747,-38.405],[20.771,-38.419],[20.804,-38.388],[20.875,-38.373],[21.06,-38.416],[21.095,-38.452],[20.96,-38.448],[20.911,-38.482],[20.857,-38.558],[20.824,-38.626],[20.818,-38.66],[20.799,-38.71],[20.82,-38.736],[20.912,-38.776],[20.994,-38.887],[20.96,-38.919],[20.921,-38.934],[20.879,-38.923],[20.839,-38.961],[20.834,-39.014],[20.866,-39.057],[20.869,-39.116],[20.765,-39.261],[20.736,-39.292],[20.758,-39.34],[20.838,-39.419],[20.914,-39.517],[20.905,-39.55],[20.849,-39.563],[20.582,-39.521],[20.478,-39.484],[20.294,-39.467],[20.28,-39.521],[20.285,-39.569],[20.326,-39.657],[20.322,-39.873],[20.347,-39.99],[20.449,-40.025],[20.575,-40.197],[20.779,-40.4],[20.992,-40.396],[21.078,-40.452],[21.204,-40.456],[21.227,-40.415],[21.241,-40.376],[21.353,-40.32],[21.549,-40.329],[21.596,-40.351],[21.642,-40.382],[21.552,-40.481],[21.581,-40.51],[21.663,-40.513],[21.752,-40.489],[21.756,-40.467],[21.732,-40.435],[21.705,-40.38],[21.731,-40.37],[21.985,-40.403],[22.25,-40.376],[22.334,-40.391],[22.543,-40.39],[22.58,-40.424],[22.517,-40.467],[22.455,-40.482],[22.414,-40.503],[22.372,-40.534],[22.505,-40.631],[22.579,-40.649],[22.932,-40.708],[23.194,-40.738],[23.197,-40.76],[23.159,-40.76],[22.821,-40.809],[22.739,-40.847],[22.626,-40.938],[22.601,-40.963],[22.573,-41.008],[22.59,-41.102],[22.562,-41.14],[22.534,-41.061],[22.503,-41.008],[22.367,-40.974],[21.989,-41.071],[21.894,-41.081],[21.827,-41.061],[21.702,-40.991],[21.564,-41.013],[21.371,-40.973],[21.317,-40.84],[21.183,-40.687],[20.963,-40.564],[20.806,-40.498],[20.569,-40.261],[20.462,-40.123],[20.417,-40.097],[20.363,-40.075],[20.381,-40.142],[20.408,-40.202],[20.402,-40.248],[20.403,-40.315],[20.482,-40.39],[20.554,-40.445],[20.766,-40.544],[20.821,-40.627],[20.655,-40.625],[20.486,-40.606],[20.38,-40.618],[20.288,-40.611],[20.258,-40.683],[20.236,-40.727],[20.26,-40.74],[20.291,-40.75],[20.345,-40.827],[20.393,-40.883],[20.463,-40.954],[20.481,-40.997],[20.481,-41.037],[20.464,-41.064],[20.461,-41.097],[20.459,-41.143],[20.463,-41.239],[20.623,-41.343],[20.674,-41.354],[20.691,-41.402],[20.68,-41.512],[20.658,-41.601],[20.629,-41.607],[20.59,-41.633],[20.565,-41.663],[20.525,-41.696],[20.455,-41.717],[20.453,-41.745],[20.46,-41.773],[20.486,-41.802],[20.603,-41.826],[20.617,-41.847],[20.633,-41.897],[20.656,-41.948],[20.684,-41.965],[20.734,-41.963],[20.828,-41.975],[20.893,-41.992],[20.959,-42.027],[20.992,-42.059],[21.133,-42.077],[21.173,-42.093],[21.212,-42.08],[21.265,-42.025],[21.352,-41.947],[21.399,-41.921],[21.434,-41.933],[21.497,-41.961],[21.557,-41.962],[21.606,-41.957],[21.629,-41.981],[21.666,-41.987],[21.771,-41.969],[21.75,-41.855],[21.799,-41.729],[21.914,-41.554],[22.029,-41.466],[22.496,-41.248],[22.582,-41.23],[22.562,-41.14]]};
 const tr=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
 const pct=v=>'%'+(v<0.001?tr(100*v,3):v<0.1?tr(100*v,2):tr(100*v,1));
 const poly=(n,r0,r1)=>{const p=[];for(let i=0;i<2*n;i++){const a=-Math.PI/2+Math.PI*i/n,r=i%2?r1:r0;p.push([r*Math.cos(a),r*Math.sin(a)]);}return p;};
@@ -506,6 +766,156 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
 new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 function start(d){if(d&&d.P)P=Object.assign(P,d.P);if(d&&d.custom){custom=d.custom;SH.custom={n:'Senin çizimin',M:512,pts:()=>custom,N:40};$('cuBtn').hidden=false;}
  if(!SH[P.sh])P.sh='kalp';colors();const N=P.N;loadPreset(P.sh);P.N=Math.min(N,CO.length-1);ui();recurve();if(red.matches){t=0.999;P.full=true;ui();drawMain();}wset();drawConv();requestAnimationFrame(loop);}
+
+// ===================== Sürüm 2 araçları =====================
+(()=>{
+const nice=v=>{const p=10**Math.floor(Math.log10(v)),m=v/p;return(m<1.5?1:m<3?2:m<7?5:10)*p;};
+const T2=[['tA','Tayf çözümleyici'],['tB','Görüntü sıkıştırma'],['tC','Isı denklemi'],['tD','Titreşen tel']];let cur='tA';
+const chip=(id,items,curk,fn)=>{const el=$(id);el.innerHTML='';for(const[k,t]of items){const b=document.createElement('button');b.textContent=t;b.dataset.k=k;b.setAttribute('aria-pressed',String(k===curk));b.onclick=()=>fn(k,b);el.appendChild(b);}};
+const press=(id,k)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.k===k));};
+const kv=(id,rows)=>{$(id).innerHTML=rows.map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('');};
+const sg=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const tn=v=>Math.round(v).toLocaleString('tr-TR');
+const fmtHz=f=>f>=1000?sg(f/1000,3)+' kHz':sg(f,3)+' Hz';
+function show(k){cur=k;for(const[t]of T2)$(t).hidden=t!==k;press('tools2',k);draw();}
+chip('tools2',T2,cur,show);
+function draw(){({tA:drawA,tB:drawB,tC:drawC,tD:drawD})[cur]();}
+let AC=null;const ac=()=>AC||(AC=new (window.AudioContext||window.webkitAudioContext)());
+function axesL(g,l,r,t,b,xt,yt){g.strokeStyle=col.grid;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x-w/2>px+6&&x+w/2<r+4){g.fillText(s,x,b+4);px=x+w/2;}}g.strokeStyle=col.rule;g.strokeRect(l,t,r-l,b-t);}
+// ---------------- A. tayf çözümleyici ----------------
+const A={comp:[[440,1,0]],noise:0.05,fs:8000,lgN:11,win:'hann',db:true,seed:3,hover:null};
+const APRE=[['tek','Tek ton 440 Hz',{comp:[[440,1,0]],noise:0.05,fs:8000,lgN:11,win:'hann'}],['akor','Do majör akoru',{comp:[[261.63,1,0],[329.63,0.8,0],[392,0.7,0]],noise:0.02,fs:8000,lgN:12,win:'hann'}],['dtmf','Telefon tuşu “5”',{comp:[[770,1,0],[1336,1,0]],noise:0.05,fs:8000,lgN:10,win:'hann'}],['vuru','Vuru: 440 + 444 Hz',{comp:[[440,1,0],[444,1,0]],noise:0,fs:4000,lgN:13,win:'hann'}],['ortus','Örtüşme: 900 Hz, fs = 1000',{comp:[[900,1,0]],noise:0,fs:1000,lgN:10,win:'hann'}],['sizinti','Sızıntı: kutular arası frekans',{comp:[[1000*(100.5/1024),1,0]],noise:0,fs:1000,lgN:10,win:'dik'}],['zayif','Güçlünün yanında zayıf ton',{comp:[[1000,1,0],[1150,0.003,0]],noise:0,fs:8000,lgN:11,win:'blackman'}],['gurultu','Gürültüye gömülü ton',{comp:[[1234,0.1,0]],noise:1,fs:8000,lgN:13,win:'hann'}],['am','Genlik modülasyonu',{comp:[[1000,1,0],[900,0.25,0],[1100,0.25,0]],noise:0.01,fs:8000,lgN:12,win:'hann'}]];
+const fsOf=u=>Math.round(10**(Math.log10(200)+u*(Math.log10(48000)-Math.log10(200))));const uOfFs=fs=>(Math.log10(fs)-Math.log10(200))/(Math.log10(48000)-Math.log10(200));
+function aComp(){const el=$('aComp');el.innerHTML='';A.comp.forEach((c,i)=>{const d=document.createElement('div');d.className='ctl';d.style.cssText='border-left:3px solid var(--cA);padding-left:10px;gap:4px';
+ d.innerHTML=`<label>Bileşen ${i+1} · frekans<output>${fmtHz(c[0])}</output><input type="range" min="0" max="1" step="0.0005" value="${Math.log10(c[0]/20)/Math.log10(1000)}" aria-label="Bileşen ${i+1} frekansı"></label><label>genlik<output>${tr(c[1],3)}</output><input type="range" min="-3" max="0.3" step="0.01" value="${Math.log10(Math.max(c[1],1e-3))}" aria-label="Bileşen ${i+1} genliği"></label>`+(A.comp.length>1?`<button style="min-height:32px;justify-self:start">Bileşeni sil</button>`:'');
+ const[r1,r2]=d.querySelectorAll('input');r1.oninput=()=>{c[0]=+(20*1000**+r1.value).toPrecision(5);d.querySelectorAll('output')[0].textContent=fmtHz(c[0]);drawA();};r2.oninput=()=>{c[1]=+(10**+r2.value).toPrecision(3);d.querySelectorAll('output')[1].textContent=tr(c[1],3);drawA();};
+ const bt=d.querySelector('button');if(bt)bt.onclick=()=>{A.comp.splice(i,1);aComp();drawA();};el.appendChild(d);});$('aAdd').disabled=A.comp.length>=5;}
+function aSync(){$('sAn').value=A.noise;$('oAn').textContent=tr(A.noise,2);$('sAfs').value=uOfFs(A.fs);$('oAfs').textContent=fmtHz(A.fs);$('sAN').value=A.lgN;$('oAN').textContent=tn(2**A.lgN)+' ('+sg(2**A.lgN/A.fs,3)+' s)';press('aWin',A.win);$('aDb').checked=A.db;aComp();}
+chip('aPre',APRE.map(p=>[p[0],p[1]]),'tek',k=>{const p=APRE.find(q=>q[0]===k);Object.assign(A,JSON.parse(JSON.stringify(p[2])));press('aPre',k);aSync();drawA();});
+chip('aWin',Object.entries(WINS).map(([k,v])=>[k,v.n]),A.win,k=>{A.win=k;press('aWin',k);drawA();});
+$('aAdd').onclick=()=>{if(A.comp.length<5){A.comp.push([1000+200*A.comp.length,0.5,0]);aComp();drawA();}};
+$('sAn').oninput=()=>{A.noise=+$('sAn').value;$('oAn').textContent=tr(A.noise,2);drawA();};$('sAfs').oninput=()=>{A.fs=fsOf(+$('sAfs').value);$('oAfs').textContent=fmtHz(A.fs);$('oAN').textContent=tn(2**A.lgN)+' ('+sg(2**A.lgN/A.fs,3)+' s)';drawA();};
+$('sAN').oninput=()=>{A.lgN=+$('sAN').value;$('oAN').textContent=tn(2**A.lgN)+' ('+sg(2**A.lgN/A.fs,3)+' s)';drawA();};$('aDb').onchange=()=>{A.db=$('aDb').checked;drawA();};
+function aSignal(){const N=2**A.lgN,x=new Float64Array(N);let s=A.seed*99991+7;const R=()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648;};
+ for(let i=0;i<N;i++){let v=0;for(const[f,a,p]of A.comp)v+=a*Math.sin(TAU*f*i/A.fs+p);if(A.noise){const u=R()||1e-9,w=R();v+=A.noise*Math.sqrt(-2*Math.log(u))*Math.cos(TAU*w);}x[i]=v;}return x;}
+let AS=null;
+function drawA(){const c=$('cTa'),[g,W,H]=fit(c);const x=aSignal(),sp=ampSpec(x,A.fs,A.win);AS={sp,x};const N=x.length;
+ // zaman paneli: ilk ~ 4 periyot ya da 256 örnek
+ const l=52,r=W-10,t1=16,b1=H*0.36,t2=b1+30,b2=H-26;const f0=Math.min(...A.comp.map(c=>c[0]));const nShow=Math.min(N,Math.max(24,Math.min(400,Math.round(4*A.fs/Math.max(f0,1)))));let mx=1e-9;for(let i=0;i<nShow;i++)mx=Math.max(mx,Math.abs(x[i]));
+ const X1=i=>l+(i/(nShow-1))*(r-l),Y1=v=>(t1+b1)/2-v/mx*(b1-t1)/2*0.92;axesL(g,l,r,t1,b1,[0,0.5,1].map(q=>[l+q*(r-l),sg(q*(nShow-1)/A.fs*1000,3)+' ms']),[[Y1(mx),sg(mx,2)],[Y1(0),'0'],[Y1(-mx),sg(-mx,2)]]);
+ // sürekli (gerçek) sinyal, ince
+ g.strokeStyle=alpha(col.mute,0.5);g.lineWidth=1;g.beginPath();const M=Math.min(2000,nShow*20);for(let j=0;j<=M;j++){const tt=j/M*(nShow-1)/A.fs;let v=0;for(const[f,a,p]of A.comp)v+=a*Math.sin(TAU*f*tt+p);j?g.lineTo(X1(j/M*(nShow-1)),Y1(v)):g.moveTo(X1(0),Y1(v));}g.stroke();
+ g.strokeStyle=col.acc;g.lineWidth=1.4;g.beginPath();for(let i=0;i<nShow;i++)i?g.lineTo(X1(i),Y1(x[i])):g.moveTo(X1(i),Y1(x[i]));g.stroke();if(nShow<=120){g.fillStyle=col.acc;for(let i=0;i<nShow;i++){g.beginPath();g.arc(X1(i),Y1(x[i]),2.4,0,TAU);g.fill();}}
+ g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.fillText(W<560?'örnekler (gri: sürekli sinyal)':'örneklenmiş sinyal (gri: gerçek, sürekli sinyal)',l,t1-2);
+ // tayf
+ const fN=A.fs/2,X2=f=>l+f/fN*(r-l);let am=1e-12;for(const v of sp.a)am=Math.max(am,v);const dbMin=-100;const Y2=v=>A.db?b2-(Math.max(dbMin,20*Math.log10(Math.max(v,1e-12)/1))-dbMin)/(0-dbMin+6)*(b2-t2):b2-v/(am*1.08)*(b2-t2);
+ const yt=A.db?[0,-20,-40,-60,-80,-100].map(d=>[Y2(10**(d/20)),d+' dB']):[0,0.5,1].map(q=>[Y2(q*am),sg(q*am,2)]);const xt=[];const st=nice(fN/5);for(let f=0;f<=fN+1e-9;f+=st)xt.push([X2(f),fmtHz(f)]);axesL(g,l,r,t2,b2,xt,yt);
+ g.strokeStyle=col.acc;g.fillStyle=alpha(col.acc,0.15);g.lineWidth=1.3;g.beginPath();g.moveTo(X2(0),b2);for(let k=0;k<sp.f.length;k++)g.lineTo(X2(sp.f[k]),Y2(sp.a[k]));g.lineTo(X2(fN),b2);g.fill();g.beginPath();for(let k=0;k<sp.f.length;k++)k?g.lineTo(X2(sp.f[k]),Y2(sp.a[k])):g.moveTo(X2(0),Y2(sp.a[0]));g.stroke();
+ // gerçek bileşenler ve katlanmış konumları
+ g.font='11px Inter,sans-serif';for(const[f,a]of A.comp){const fa=aliasF(f,A.fs);g.strokeStyle=f>fN?col.red:col.cA;g.fillStyle=g.strokeStyle;g.beginPath();g.arc(X2(fa),Y2(a),4,0,TAU);g.stroke();if(f>fN){g.textAlign='center';g.textBaseline='bottom';g.fillText(fmtHz(f)+' → '+fmtHz(fa),X2(fa),Y2(a)-6);}}
+ g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='bottom';g.fillText(W<560?'genlik tayfı · '+WINS[A.win].n:'genlik tayfı · '+WINS[A.win].n+' penceresi · turuncu halka: gerçek bileşen',l,t2-2);
+ if(A.hover!=null){const k=Math.max(0,Math.min(sp.f.length-1,Math.round(A.hover/(r-l)*(sp.f.length-1))));g.strokeStyle=col.mute;g.setLineDash([3,3]);g.beginPath();g.moveTo(X2(sp.f[k]),t2);g.lineTo(X2(sp.f[k]),b2);g.stroke();g.setLineDash([]);g.fillStyle=col.ink;g.textAlign=X2(sp.f[k])>r-140?'right':'left';g.textBaseline='top';g.fillText(fmtHz(sp.f[k])+' · '+(A.db?tr(20*Math.log10(sp.a[k]+1e-15),1)+' dB':sg(sp.a[k],3)),X2(sp.f[k])+(g.textAlign==='left'?6:-6),t2+4);}
+ // tepe bulma
+ const pk=[];for(let k=1;k<sp.a.length-1;k++)if(sp.a[k]>sp.a[k-1]&&sp.a[k]>=sp.a[k+1]&&sp.a[k]>am*1e-3)pk.push(k);pk.sort((p,q)=>sp.a[q]-sp.a[p]);const top=pk.slice(0,4).map(k=>{const a=Math.log(sp.a[k-1]),b=Math.log(sp.a[k]),cc=Math.log(sp.a[k+1]);const d=0.5*(a-cc)/(a-2*b+cc||1);return fmtHz((k+d)*A.fs/N)+' ('+sg(sp.a[k],2)+')';});
+ const ws=winStats(A.win);const al=A.comp.filter(c=>c[0]>fN);
+ kv('aKv',[['Frekans çözünürlüğü fs/N',sg(A.fs/N,3)+' Hz'],['Nyquist frekansı',fmtHz(fN)],['Pencere yan lobu · kutu kaybı',tr(ws.side,1)+' dB · '+tr(ws.scal,1)+' dB'],['En büyük tepeler (ara değerlemeli)',top.join(', ')||'–'],['Örtüşme',al.length?al.map(c=>fmtHz(c[0])+' → '+fmtHz(aliasF(c[0],A.fs))).join(', '):'yok']]);}
+$('cTa').addEventListener('pointermove',e=>{const r=$('cTa').getBoundingClientRect();A.hover=e.clientY-r.top>r.height*0.36+30?Math.max(0,e.clientX-r.left-52):null;drawA();});$('cTa').addEventListener('pointerleave',()=>{A.hover=null;drawA();});
+$('aPlay').onclick=()=>{try{const a=ac(),sr=a.sampleRate,n=Math.round(sr*1.5),b=a.createBuffer(1,n,sr),d=b.getChannelData(0);let mx=0;let s=5;const R=()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648;};
+ for(let i=0;i<n;i++){const k=Math.floor(i*A.fs/sr);// örneklenmiş sinyali tut-ve-bırak ile çal: örtüşme de duyulur
+  let v=0;for(const[f,am,p]of A.comp)v+=am*Math.sin(TAU*f*k/A.fs+p);if(A.noise)v+=A.noise*Math.sqrt(-2*Math.log(R()||1e-9))*Math.cos(TAU*R());d[i]=v;mx=Math.max(mx,Math.abs(v));}
+ for(let i=0;i<n;i++)d[i]=d[i]/mx*0.5*Math.min(1,i/2000,(n-i)/2000);const src=a.createBufferSource();src.buffer=b;src.connect(a.destination);src.start();}catch(e){$('aPlay').textContent='Ses açılamadı';}};
+// ---------------- B. görüntü sıkıştırma ----------------
+const n2=64;const B={img:new Float64Array(n2*n2),keep:0.05,mode:'buyuk',pre:'daire'};
+function bMake(k){const im=B.img;im.fill(0);const cv=document.createElement('canvas');cv.width=cv.height=n2;const g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,n2,n2);g.fillStyle='#fff';g.strokeStyle='#fff';
+ if(k==='daire'){g.beginPath();g.arc(32,32,18,0,TAU);g.fill();}else if(k==='cizgi'){g.lineWidth=3;for(let i=-64;i<128;i+=10){g.beginPath();g.moveTo(i,0);g.lineTo(i+40,64);g.stroke();}}else if(k==='dama'){for(let y=0;y<8;y++)for(let x=0;x<8;x++)if((x+y)%2)g.fillRect(x*8,y*8,8,8);}
+ else if(k==='pi'){g.font='bold 52px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText('π',32,30);}else if(k==='yuz'){g.beginPath();g.arc(32,32,24,0,TAU);g.fill();g.fillStyle='#000';g.beginPath();g.arc(23,26,4,0,TAU);g.arc(41,26,4,0,TAU);g.fill();g.lineWidth=3;g.strokeStyle='#000';g.beginPath();g.arc(32,34,12,0.2*Math.PI,0.8*Math.PI);g.stroke();}
+ else if(k==='gauss'){for(let y=0;y<n2;y++)for(let x=0;x<n2;x++)im[y*n2+x]=Math.exp(-((x-32)**2+(y-32)**2)/(2*36));return;}else if(k==='dalga'){for(let y=0;y<n2;y++)for(let x=0;x<n2;x++)im[y*n2+x]=0.5+0.25*Math.sin(TAU*3*x/64)+0.25*Math.cos(TAU*(5*x+8*y)/64);return;}
+ const d=g.getImageData(0,0,n2,n2).data;for(let i=0;i<n2*n2;i++)im[i]=d[i*4]/255;}
+const BPRE=[['daire','Daire'],['yuz','Gülen yüz'],['pi','π harfi'],['dama','Dama tahtası'],['cizgi','Eğik çizgiler'],['gauss','Gauss lekesi'],['dalga','İki düzlem dalga']];
+chip('bPre',BPRE,B.pre,k=>{B.pre=k;press('bPre',k);bMake(k);drawB();});
+chip('bMode',[['buyuk','En büyük katsayılar'],['alcak','Alçak frekanslar']],B.mode,k=>{B.mode=k;press('bMode',k);drawB();});
+const kOf=u=>10**(-3.6+3.6*u);$('sBk').oninput=()=>{B.keep=kOf(+$('sBk').value);drawB();};$('bClear').onclick=()=>{B.img.fill(0);B.pre='';press('bPre','');drawB();};
+let BP=null;
+function bLow(img,frac){const re=Float64Array.from(img),im=new Float64Array(n2*n2);fft2(re,im,n2,false);const ord=[];for(let y=0;y<n2;y++)for(let x=0;x<n2;x++){const fx=x<n2/2?x:x-n2,fy=y<n2/2?y:y-n2;ord.push([fx*fx+fy*fy,y*n2+x]);}ord.sort((a,b)=>a[0]-b[0]);const K=Math.max(1,Math.round(frac*n2*n2));let tot=0,kept=0;const keepS=new Uint8Array(n2*n2);for(let i=0;i<K;i++)keepS[ord[i][1]]=1;
+ for(let i=0;i<n2*n2;i++){const m=re[i]**2+im[i]**2;tot+=m;if(keepS[i])kept+=m;else{re[i]=0;im[i]=0;}}fft2(re,im,n2,true);return{rec:re,frac:kept/tot,K,mask:keepS};}
+function drawB(){const c=$('cTb'),[g,W,H]=fit(c);const gap=10,sz=Math.min((W-4*gap)/3,H-40),y0=22;const ox=(W-3*sz-2*gap)/2,xs=[ox,ox+sz+gap,ox+2*sz+2*gap];
+ const re=Float64Array.from(B.img),im=new Float64Array(n2*n2);fft2(re,im,n2,false);const mag=new Float64Array(n2*n2);let mx=0;for(let i=0;i<n2*n2;i++){mag[i]=Math.log10(1+Math.hypot(re[i],im[i]));mx=Math.max(mx,mag[i]);}
+ let res,mask=new Uint8Array(n2*n2);if(B.mode==='buyuk'){res=compress2(B.img,n2,B.keep);const m=[];for(let i=0;i<n2*n2;i++)m.push(re[i]**2+im[i]**2);const s=m.slice().sort((a,b)=>b-a);const th=s[res.K-1];let cnt=0;for(let i=0;i<n2*n2;i++)if(m[i]>=th&&cnt<res.K){mask[i]=1;cnt++;}}else{res=bLow(B.img,B.keep);mask=res.mask;}
+ const put=(arr,x0,fn)=>{const cv=document.createElement('canvas');cv.width=cv.height=n2;const cg=cv.getContext('2d'),id=cg.createImageData(n2,n2);for(let y=0;y<n2;y++)for(let x=0;x<n2;x++){const [rr,gg,bb]=fn(arr,x,y);const q=(y*n2+x)*4;id.data[q]=rr;id.data[q+1]=gg;id.data[q+2]=bb;id.data[q+3]=255;}cg.putImageData(id,0,0);g.imageSmoothingEnabled=false;g.drawImage(cv,x0,y0,sz,sz);g.strokeStyle=col.rule;g.strokeRect(x0,y0,sz,sz);};
+ const gray=v=>{const q=Math.round(255*Math.max(0,Math.min(1,v)));return[q,q,q];};
+ put(B.img,xs[0],(a,x,y)=>gray(a[y*n2+x]));
+ const acc=col.cA.match(/[\d.]+/g).map(Number);put(mag,xs[1],(a,x,y)=>{const sx=(x+n2/2)%n2,sy=(y+n2/2)%n2,i=sy*n2+sx;const v=a[i]/mx;if(mask[i])return[acc[0]*v+40*(1-v),acc[1]*v+20*(1-v),acc[2]*v+10*(1-v)];const q=Math.round(200*v);return[q,q,q];});
+ put(res.rec,xs[2],(a,x,y)=>gray(a[y*n2+x]));
+ g.fillStyle=col.mute;g.font='12px Inter,sans-serif';g.textAlign='left';g.textBaseline='bottom';const nr=sz<170;g.fillText(nr?'özgün':'özgün (çizebilirsin)',xs[0],y0-4);g.fillText(nr?'2B tayf':'2B tayf (renkli: tutulan)',xs[1],y0-4);g.fillText('geri çatılan',xs[2],y0-4);BP={x0:xs[0],y0,sz};
+ let e=0,p=0;for(let i=0;i<n2*n2;i++){e+=(res.rec[i]-B.img[i])**2;p=Math.max(p,B.img[i]);}e=Math.sqrt(e/(n2*n2));const psnr=e>0?20*Math.log10((p||1)/e):Infinity;
+ $('oBk').textContent=tn(res.K)+' / '+tn(n2*n2)+' (%'+sg(100*res.K/(n2*n2),2)+')';
+ kv('bKv',[['Tutulan enerji','%'+sg(100*res.frac,4)],['rms hata',sg(e,3)],['PSNR',isFinite(psnr)?tr(psnr,1)+' dB':'∞ (kayıpsız)'],['Sıkıştırma oranı (katsayı)',sg(n2*n2/res.K,3)+' : 1'],['Not','Gerçek görüntüde bir katsayı ~2 sayı (gerçek + sanal); simetri sayesinde yarısı yeter. JPEG 8 × 8 bloklarda kosinüs dönüşümü kullanır.']]);}
+$('cTb').addEventListener('pointerdown',e=>{if(!BP)return;const r=$('cTb').getBoundingClientRect();const paint=ev=>{const x=(ev.clientX-r.left-BP.x0)/BP.sz*n2,y=(ev.clientY-r.top-BP.y0)/BP.sz*n2;if(x<0||y<0||x>=n2||y>=n2)return;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const xx=Math.floor(x+dx),yy=Math.floor(y+dy);if(xx>=0&&yy>=0&&xx<n2&&yy<n2&&dx*dx+dy*dy<=5)B.img[yy*n2+xx]=1;}drawB();};
+ if((e.clientX-r.left-BP.x0)>BP.sz)return;e.preventDefault();paint(e);const up=()=>{removeEventListener('pointermove',paint);removeEventListener('pointerup',up);};addEventListener('pointermove',paint);addEventListener('pointerup',up);});
+// ---------------- C. ısı denklemi ----------------
+const MATS=[['bakir','Bakır',1.11e-4],['alum','Alüminyum',9.7e-5],['demir','Demir',2.3e-5],['celik','Paslanmaz çelik',4.2e-6],['granit','Granit',1.1e-6],['cam','Cam',3.4e-7],['su','Su (durgun)',1.43e-7],['mese','Meşe ağacı',1.6e-7],['hava','Hava (durgun)',2.2e-5]];
+const Cs={mat:'bakir',L:0.1,u:0.25,K:80,pre:'orta',prof:null,play:false};
+$('cMat').innerHTML=MATS.map(m=>`<option value="${m[0]}">${m[1]} · α = ${tr(m[2]*1e6,m[2]<1e-6?2:1).replace(/,0$/,'')} mm²/s</option>`).join('');
+const CPRE=[['orta','Ortası sıcak',x=>x>0.4&&x<0.6?100:0],['iki','İki sıcak nokta',x=>Math.exp(-(((x-0.25)/0.04)**2))*100+Math.exp(-(((x-0.7)/0.04)**2))*60],['dogrusal','Bir ucu sıcak',x=>100*x],['ucgen','Üçgen',x=>100*(1-Math.abs(2*x-1))],['duz','Düzgün sıcak',x=>100],['kirpi','Testere (ince ayrıntı)',x=>50+50*Math.sign(Math.sin(TAU*6*x))]];
+const PN=400;function cSet(fn){Cs.prof=new Float64Array(PN);for(let i=0;i<PN;i++)Cs.prof[i]=fn((i+0.5)/PN);}
+chip('cPre',CPRE.map(p=>[p[0],p[1]]),Cs.pre,k=>{Cs.pre=k;press('cPre',k);cSet(CPRE.find(p=>p[0]===k)[2]);drawC();});
+const alOf=()=>MATS.find(m=>m[0]===Cs.mat)[2],tau1=()=>Cs.L**2/(Math.PI**2*alOf());
+const tOfU=u=>u<=0?0:tau1()*10**(-4+5*u);
+$('cMat').onchange=()=>{Cs.mat=$('cMat').value;drawC();};$('sCL').oninput=()=>{Cs.L=+(10**+$('sCL').value).toPrecision(3);drawC();};$('sCt').oninput=()=>{Cs.u=+$('sCt').value/1000;drawC();};$('sCK').oninput=()=>{Cs.K=+$('sCK').value;drawC();};
+const fmtS=s=>s<1e-3?sg(s*1e6,2)+' µs':s<1?sg(s*1000,3)+' ms':s<120?sg(s,3)+' s':s<7200?sg(s/60,3)+' dk':s<172800?sg(s/3600,3)+' sa':sg(s/86400,3)+' gün';
+let CC=null;
+function drawC(){if(!Cs.prof)cSet(CPRE[0][2]);const c=$('cTc'),[g,W,H]=fit(c);const L=Cs.L,al=alOf(),t=tOfU(Cs.u),K=Cs.K;const b=heatCoef(x=>Cs.prof[Math.min(PN-1,Math.floor(x/L*PN))],L,K,PN*4);
+ const l=48,r=W-12,t1=18,b1=H*0.56,t2=b1+52,b2=H-26;const X=x=>l+x/L*(r-l);const Y=v=>b1-(v+5)/115*(b1-t1);
+ axesL(g,l,r,t1,b1,[0,0.25,0.5,0.75,1].map(q=>[l+q*(r-l),sg(q*L*100,3)+' cm']),[0,25,50,75,100].map(v=>[Y(v),v+' °C']));
+ g.strokeStyle=col.mute;g.setLineDash([4,4]);g.lineWidth=1.2;g.beginPath();for(let i=0;i<PN;i++){const x=(i+0.5)/PN*L;i?g.lineTo(X(x),Y(Cs.prof[i])):g.moveTo(X(x),Y(Cs.prof[i]));}g.stroke();g.setLineDash([]);
+ const M=300;let um=0;const pts=[];for(let i=0;i<=M;i++){const x=i/M*L,u=heatU(b,L,al,t,x);pts.push([x,u]);um=Math.max(um,u);}
+ // renkli çubuk
+ for(let i=0;i<M;i++){const v=Math.max(0,Math.min(1,pts[i][1]/100));g.fillStyle=`rgb(${Math.round(40+215*v)},${Math.round(60+60*v*(1-v)*4)},${Math.round(200*(1-v)+30)})`;g.fillRect(X(pts[i][0]),b1+20,X(pts[i+1][0])-X(pts[i][0])+1,9);}
+ g.strokeStyle=col.red;g.lineWidth=2;g.beginPath();pts.forEach(([x,u],i)=>i?g.lineTo(X(x),Y(u)):g.moveTo(X(x),Y(u)));g.stroke();
+ g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.fillText('sıcaklık · t = '+fmtS(t)+(W<560?'':' (kesik: başlangıç; üstüne çizerek değiştir)'),l,t1-2);
+ // katsayılar
+ const Xk=k=>l+(k-0.5)/K*(r-l),lb=-4;const Yk=v=>b2-(Math.max(lb,Math.log10(Math.max(v,1e-9)/100))-lb)/(0.3-lb)*(b2-t2);axesL(g,l,r,t2,b2,[1,Math.round(K/4),Math.round(K/2),K].map(k=>[Xk(k),'k = '+k]),[0,-1,-2,-3,-4].map(e=>[Yk(100*10**e),e?'10'+['','⁻¹','⁻²','⁻³','⁻⁴'][-e]:'1']));
+ const bw=Math.max(1,(r-l)/K-1);for(let k=1;k<=K;k++){const a0=Math.abs(b[k]),a=a0*Math.exp(-al*(k*Math.PI/L)**2*t);g.fillStyle=alpha(col.mute,0.35);g.fillRect(Xk(k)-bw/2,Yk(a0),bw,b2-Yk(a0));g.fillStyle=col.acc;g.fillRect(Xk(k)-bw/2,Yk(a),bw,b2-Yk(a));}
+ g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='bottom';g.fillText(W<560?'|bₖ| · gri: başta, mor: şimdi':'|bₖ| / 100 °C · gri: başlangıç, mor: şimdi',l,t2-2);CC={l,r,t1,b1,X,Y};
+ $('oCL').textContent=sg(L*100,3)+' cm';$('oCt').textContent=fmtS(t);$('oCK').textContent=K;
+ let tot=0,mean=0;for(let i=0;i<PN;i++)mean+=Cs.prof[i]/PN;for(const[x,u]of pts)tot+=u/(M+1);
+ kv('cKv',[['İlk kipin süresi τ₁ = L²/(π²α)',fmtS(tau1())],['k = 10 kipinin süresi',fmtS(tau1()/100)],['En yüksek sıcaklık',tr(um,1)+' °C'],['Ortalama sıcaklık',tr(tot,1)+' °C (başta '+tr(mean,1)+')'],['Isının yayılma uzunluğu √(αt)',sg(Math.sqrt(al*t)*100,3)+' cm']]);}
+$('cTc').addEventListener('pointerdown',e=>{if(!CC)return;const r=$('cTc').getBoundingClientRect();const pt=ev=>[ev.clientX-r.left,ev.clientY-r.top];const p0=pt(e);if(p0[1]>CC.b1)return;e.preventDefault();let last=null;
+ const mv=ev=>{const[x,y]=pt(ev);const i=Math.max(0,Math.min(PN-1,Math.floor((x-CC.l)/(CC.r-CC.l)*PN)));const v=Math.max(0,Math.min(110,(CC.b1-y)/(CC.b1-CC.t1)*115-5));if(last!=null){const a=Math.min(last[0],i),b=Math.max(last[0],i);for(let j=a;j<=b;j++)Cs.prof[j]=last[0]===i?v:last[1]+(v-last[1])*(j-last[0])/(i-last[0]);}else Cs.prof[i]=v;last=[i,v];Cs.u=0;$('sCt').value=0;Cs.pre='';press('cPre','');drawC();};
+ mv(e);const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);};addEventListener('pointermove',mv);addEventListener('pointerup',up);});
+$('cPlay').onclick=()=>{Cs.play=!Cs.play;$('cPlay').textContent=Cs.play?'Duraklat':'Oynat';if(Cs.play&&Cs.u>=0.999)Cs.u=0;};
+// ---------------- D. titreşen tel ----------------
+const NOTES=[['E2','Mi (6. tel) 82,4 Hz',82.41],['A2','La (5. tel) 110 Hz',110],['D3','Re (4. tel) 146,8 Hz',146.83],['G3','Sol (3. tel) 196 Hz',196],['B3','Si (2. tel) 246,9 Hz',246.94],['E4','Mi (1. tel) 329,6 Hz',329.63],['A4','La 440 Hz',440]];
+const D={p:0.2,mode:'cek',note:'A2',K:20,t:0,run:true};
+$('dNote').innerHTML=NOTES.map(n=>`<option value="${n[0]}">${n[1]}</option>`).join('');$('dNote').value=D.note;
+chip('dMode',[['cek','Çekme (gitar, arp)'],['vur','Vurma (piyano çekici)']],D.mode,k=>{D.mode=k;press('dMode',k);drawD();});
+$('sDp').oninput=()=>{D.p=+$('sDp').value;drawD();};$('sDK').oninput=()=>{D.K=+$('sDK').value;drawD();};$('dNote').onchange=()=>{D.note=$('dNote').value;drawD();};$('dRun').onclick=()=>{D.run=!D.run;$('dRun').textContent=D.run?'Durdur':'Devam';};
+const Lg=0.65;const dCoef=()=>D.mode==='cek'?pluckCoef(D.p*Lg,Lg,0.004,D.K):strikeCoef(D.p*Lg,Lg,1,D.K,0.02*Lg);
+function drawD(){const c=$('cTd'),[g,W,H]=fit(c);const b=dCoef(),K=D.K;let bm=0;for(let k=1;k<=K;k++)bm=Math.max(bm,Math.abs(b[k]));
+ const l=48,r=W-12,t1=20,b1=H*0.5,t2=b1+48,b2=H-26;const X=x=>l+x/Lg*(r-l),ym=(t1+b1)/2;
+ // tel biçimi: çekmede y(x,t)=Σ b cos, vurmada Σ b sin
+ const ph=D.t;let mx=0;const pts=[];for(let i=0;i<=300;i++){const x=i/300*Lg;let y=0;for(let k=1;k<=K;k++){const w=k*ph;y+=b[k]*Math.sin(k*Math.PI*x/Lg)*(D.mode==='cek'?Math.cos(w):Math.sin(w));}pts.push([x,y]);}
+ let ymax=0;for(let k=1;k<=K;k++)ymax+=Math.abs(b[k]);const sc=(b1-t1)/2*0.85/Math.max(ymax,1e-12);
+ g.strokeStyle=col.rule;g.beginPath();g.moveTo(l,ym);g.lineTo(r,ym);g.stroke();g.fillStyle=col.ink;g.fillRect(l-4,ym-14,4,28);g.fillRect(r,ym-14,4,28);
+ g.strokeStyle=col.acc;g.lineWidth=2.4;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(X(x),ym-y*sc):g.moveTo(X(x),ym-y*sc));g.stroke();
+ g.fillStyle=col.cA;g.beginPath();g.moveTo(X(D.p*Lg),b1+2);g.lineTo(X(D.p*Lg)-6,b1+12);g.lineTo(X(D.p*Lg)+6,b1+12);g.fill();g.font='11px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';g.fillText(D.mode==='cek'?'çekme noktası':'çekiç',X(D.p*Lg),b1+13);
+ g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='bottom';g.fillText(W<560?'tel (büyütülmüş, ağır çekim)':'tel (65 cm, sapma çok büyütülmüş; zaman çok yavaşlatılmış)',l,t1-4);
+ const Xk=k=>l+(k-0.5)/K*(r-l),Yk=v=>b2-v/bm*(b2-t2);axesL(g,l,r,t2,b2,[1,2,3,4,5,6,8,10,15,20,30,40].filter(k=>k<=K).map(k=>[Xk(k),String(k)]),[[Yk(0),'0'],[Yk(bm),'1']]);
+ const bw=Math.max(2,(r-l)/K-3),miss=[];for(let k=1;k<=K;k++){const a=Math.abs(b[k]);if(a<bm*1e-3)miss.push(k);g.fillStyle=a<bm*1e-3?col.red:col.acc;g.fillRect(Xk(k)-bw/2,Yk(a),bw,Math.max(1,b2-Yk(a)));}
+ g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='bottom';g.fillText(W<560?'harmonikler · kırmızı: duyulmaz':'harmonik genlikleri (en büyüğe göre) · kırmızı: düğümde, duyulmaz',l,t2-4);
+ const f1=NOTES.find(n=>n[0]===D.note)[2];let num=0,den=0;for(let k=1;k<=K;k++){const e=b[k]**2;num+=k*f1*e;den+=e;}
+ kv('dKv',[['Temel frekans',sg(f1,4)+' Hz'],['Eksik harmonikler',miss.length?miss.slice(0,8).join(', ')+(miss.length>8?' …':''):'yok (p/L kesirli değil)'],['Tayf merkezi (parlaklık)',sg(num/den,3)+' Hz = '+tr(num/den/f1,2)+' × temel'],['2. / 1. harmonik',tr(Math.abs(b[2]/b[1]),3)],['Dalga hızı (65 cm tel)',sg(2*Lg*f1,3)+' m/s']]);$('oDp').textContent=tr(D.p,3)+(Math.abs(1/D.p-Math.round(1/D.p))<0.02?' ≈ 1/'+Math.round(1/D.p):'');$('oDK').textContent=K;}
+$('dPlay').onclick=()=>{try{const a=ac(),sr=a.sampleRate,n=Math.round(sr*2.5),buf=a.createBuffer(1,n,sr),d=buf.getChannelData(0);const b=dCoef(),f1=NOTES.find(q=>q[0]===D.note)[2];let mx=0;
+ for(let i=0;i<n;i++){const t=i/sr;let v=0;for(let k=1;k<=D.K;k++){if(k*f1>sr/2.2)break;const amp=b[k];v+=amp*Math.exp(-t*(1.2+0.25*k*k*f1/110))*Math.sin(TAU*k*f1*t);}d[i]=v;mx=Math.max(mx,Math.abs(v));}
+ for(let i=0;i<n;i++)d[i]=d[i]/mx*0.6*Math.min(1,i/80);const s=a.createBufferSource();s.buffer=buf;s.connect(a.destination);s.start();}catch(e){$('dPlay').textContent='Ses açılamadı';}};
+// ---------------- döngü, tema ----------------
+let lt=0;function tick(ts){const dt=lt?Math.min(0.1,(ts-lt)/1000):0;lt=ts;if(!red.matches){if(cur==='tD'&&D.run){D.t+=dt*2.2;drawD();}if(cur==='tC'&&Cs.play){Cs.u=Math.min(1,Cs.u+dt*0.06);$('sCt').value=Math.round(Cs.u*1000);if(Cs.u>=1){Cs.play=false;$('cPlay').textContent='Oynat';}drawC();}}requestAnimationFrame(tick);}
+const ro2=new ResizeObserver(()=>draw());for(const id of['fTa','fTb','fTc','fTd'])ro2.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>setTimeout(draw,30));new MutationObserver(()=>setTimeout(draw,30)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if(!col.acc)colors();aSync();bMake('daire');$('sBk').value=(Math.log10(B.keep)+3.6)/3.6;$('cMat').value=Cs.mat;$('sCL').value=Math.log10(Cs.L);$('sCt').value=Cs.u*1000;$('sCK').value=Cs.K;$('sDp').value=D.p;$('sDK').value=D.K;cSet(CPRE[0][2]);show('tA');requestAnimationFrame(tick);
+})();
+
 hot?.snapshot?.(()=>({P,custom}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
