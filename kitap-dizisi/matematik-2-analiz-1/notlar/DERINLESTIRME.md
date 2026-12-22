@@ -64,3 +64,4 @@ yazıları (sayfa ve kanıt sayıları) güncelleyip main'e yeniden yayımla.
 |---|---|---|---|---|---|---|---|---|---|
 | b01 | 77,7 | 9 | 5 | 15 | 23 | 9 | 22 | 6 | ✅ derinleştirildi (23 Aralık): Hipokrat ayı, Theon sayıları, Arşimet sarmalı ve konoid, Liu Hui eşitsizliği, Oresme merdiveni, Antiphon–Bryson |
 | b02 | 63,4 | 12 | 3 | 17 | 21 | 7 | 18 | 4 | ✅ derinleştirildi (23 Aralık): Bernoulli üst sınırı, Q'nun eksikliği, Dedekind 1858, Arşimet dışı Q(t) ve Zenon, Dirichlet yaklaşımı, taban açılımları, ortalamalar zinciri, tamlığın yedi yüzü |
+| b03 | 60,0 | 15 | 3 | 19 | 21 | 6 | 18 | 4 | ✅ derinleştirildi (23 Aralık): Cauchy ortalama ve Stolz–Cesàro teoremleri, daralma ilkesi ve örümcek ağı, iç içe kökler ve Viète, BW ikiye bölme kanıtı, aritmetik–geometrik ortalama, Kronecker yoğunluğu ve sin n, ∞−∞ |
