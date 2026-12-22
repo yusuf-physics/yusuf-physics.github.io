@@ -62,3 +62,4 @@ yazıları (sayfa ve kanıt sayıları) güncelleyip main'e yeniden yayımla.
 ## İlerleme
 | Bölüm | KB | örnek | şekil | kanıt | alıştırma | kutu | test s. | doğrulama | Durum |
 |---|---|---|---|---|---|---|---|---|---|
+| b01 | 77,7 | 9 | 5 | 15 | 23 | 9 | 22 | 6 | ✅ derinleştirildi (23 Aralık): Hipokrat ayı, Theon sayıları, Arşimet sarmalı ve konoid, Liu Hui eşitsizliği, Oresme merdiveni, Antiphon–Bryson |
