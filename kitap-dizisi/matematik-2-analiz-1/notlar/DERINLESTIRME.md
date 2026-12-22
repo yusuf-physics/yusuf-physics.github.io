@@ -63,3 +63,4 @@ yazıları (sayfa ve kanıt sayıları) güncelleyip main'e yeniden yayımla.
 | Bölüm | KB | örnek | şekil | kanıt | alıştırma | kutu | test s. | doğrulama | Durum |
 |---|---|---|---|---|---|---|---|---|---|
 | b01 | 77,7 | 9 | 5 | 15 | 23 | 9 | 22 | 6 | ✅ derinleştirildi (23 Aralık): Hipokrat ayı, Theon sayıları, Arşimet sarmalı ve konoid, Liu Hui eşitsizliği, Oresme merdiveni, Antiphon–Bryson |
+| b02 | 63,4 | 12 | 3 | 17 | 21 | 7 | 18 | 4 | ✅ derinleştirildi (23 Aralık): Bernoulli üst sınırı, Q'nun eksikliği, Dedekind 1858, Arşimet dışı Q(t) ve Zenon, Dirichlet yaklaşımı, taban açılımları, ortalamalar zinciri, tamlığın yedi yüzü |
