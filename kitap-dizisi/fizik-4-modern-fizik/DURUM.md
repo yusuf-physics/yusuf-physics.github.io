@@ -7,7 +7,7 @@ Bir bölüm dosyası var ama burada "bitti" yazmıyorsa yarımdır: sonuna bakı
 
 | Dosya | Durum |
 |---|---|
-| kapak, onsoz-metni | yazılmadı |
+| kapak, onsoz-metni | bitti |
 | b01 | bitti (16 s. test; yanıt ve notlar yazıldı) |
 | b02 | bitti (14 s. test; yanıt ve notlar yazıldı) |
 | b03 | bitti (12 s. test; yanıt ve notlar yazıldı) |
@@ -24,6 +24,8 @@ Bir bölüm dosyası var ama burada "bitti" yazmıyorsa yarımdır: sonuna bakı
 | b14 | bitti (9 s. test; yanıt ve notlar yazıldı) |
 | b15 | bitti (10 s. test; yanıt ve notlar yazıldı) |
 | b16 | bitti (10 s. test; yanıt ve notlar yazıldı) |
-| ekler, kaynakca | yazılmadı |
+| ekler (A matematik, B sabitler ve tablolar, C kronoloji, D kim kimdir, E yanıtlar), kaynakca | bitti (kronoloji, kim kimdir ve kaynakça notlar/bNN.md'den betikle birleştirildi) |
 
 Başlangıç: 21 Aralık 2026, 22:58 UTC (zamanlanmış görev).
+
+**Tamamlandı ve yayımlandı: 22 Aralık 2026, 242 sayfa** (xelatex ×3; hata, tanımsız gönderim ve 10 pt üstü taşma yok; 115 kanıt, 16 bölüm).
