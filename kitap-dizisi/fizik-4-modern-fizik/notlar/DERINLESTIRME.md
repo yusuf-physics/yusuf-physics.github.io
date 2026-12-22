@@ -1,0 +1,35 @@
+# F4 derinleştirme planı (22 Aralık 2026)
+
+**Neden:** 22 Aralık'ta yayımlanan ilk sürüm (242 s.) F3'ün düzeyinin altında kaldı. Bölüm başına ortalama 37 KB (F3: 70 KB),
+toplam 56 çözümlü örnek (F3: 111), 26 şekil (F3: 47), 115 kanıt (F3: 173). b03 ve b04'te hiç şekil, b14'te hiç çözümlü örnek yok;
+YAZAR-YONERGESI'nin "en az 4 örnek, 2–4 şekil, 12+ sayfa" koşulu çoğu bölümde çiğnendi; web doğrulaması yalnızca bir kez yapıldı.
+Kullanıcı (22 Aralık): "Günde tek kitap yapmanın nedeni çıkartabildiğin en kaliteli iş olmasını istemem. ... Kaliteyi düşürdüysen
+kalite düşmüş kitapları tekrar ele al."
+
+**Hedef:** Her bölüm `araclar/olc.py` çıtasını geçecek (≥55 KB, ≥6 örnek, ≥2 şekil (hedef 3), ≥6 kanıt, ≥12 alıştırma, ≥4 kutu)
+ve test derlemesinde **en az 18 sayfa** olacak. Kitap toplamı F3 düzeyinde (≈350+ s.) çıkmalı. Mevcut metin doğrudur; silinmez,
+genişletilir. Her bölümde belirsiz tarih/sayı/anekdotlar web aramasıyla doğrulanır ve `notlar/bNN.md` sonuna
+`## Doğrulananlar` başlığıyla (iddia — kaynak URL) yazılır (bölüm başına en az 4).
+
+**Yöntem:** Bölüm bölüm ilerle: (1) `python3 araclar/olc.py fizik-4-modern-fizik` ile eksikleri gör; (2) aşağıdaki ekleri yaz;
+(3) test derlemesi, sayfa sayısı, şekilleri gözle denetle; (4) yanit-bNN.tex ve notlar/bNN.md'yi güncelle; (5) DURUM.md + commit + push.
+Bütün bölümler bitince ekleri (kronoloji/kim kimdir/kaynakça betiği: oturum betiği `birlestir.py`'nin benzeri; aynı mantıkla
+yeniden üretilebilir), kitabı derle, PDF'yi ve yazıları (sayfa ve kanıt sayıları) güncelleyip main'e yeniden yayımla.
+
+## Bölüm bölüm ekler (öneri; daha iyisi varsa uygulanabilir)
+- **b01:** 2 yeni örnek (sapınçlama açısı; GPS saat eşleme/radar zamanı), şekil: tren--yıldırım uzay-zaman diyagramı; Maxwell denklemlerinin değişmezliğinin (alan dönüşümleriyle) kısa kanıtı; Michelson--Morley'in Einstein'a etkisi tartışması (belgelerle; Holton).
+- **b02:** Hiperbolik hareket ve sabit ivmeli roket (öz zaman kanıtıyla), Bell'in uzay gemileri paradoksu (1976), Thomas--Wigner dönmesine giriş; şekiller: müon deneyi, garaj--merdiven diyagramı; 2–3 örnek.
+- **b03:** Dört-kuvvet, göreli roket denklemi (kanıt), bileşik sistemin kütlesi örnekleri, Compton'ın dört-vektörle türetimi burada değil b06'da kalsın; şekiller: $E$--$p$ hiperbolü, eşik diyagramı, eşdeğerlik ilkesi asansörü; 2 örnek.
+- **b04:** Maxwell hız dağılımının türetimi (kanıt), ortalama serbest yol kanıtı, Perrin'in yer değiştirme verileri, Rayleigh saçılmasından $N_A$; şekiller: rastgele yürüyüş izleri, Maxwell dağılımı, Millikan düzeneği; 2 örnek.
+- **b05:** Planck'ın salınıcı--alan dengesi ($u=8\pi\nu^2U/c^3$) türetimi, ampulün ışık verimi, yıldız renkleri; şekiller: Wien/Planck/RJ karşılaştırması (log ölçek), adyabatik genleşen kovuk; 4 örnek.
+- **b06:** Millikan 1916 verisi şekli, Compton düzeneği şekli, ışınım basıncı ve Nichols--Hull (1901), foton roketi, çift oluşumu kinematiği; 3 örnek; ek kanıt: fotonun durgun elektronla soğurulamaması.
+- **b07:** Kepler problemi yoluyla hiperbolik yörünge kanıtı, Geiger--Marsden 1913 verisi şekli, tesir kesiti kavramının geniş açıklaması; 3–4 örnek; 2 kanıt.
+- **b08:** Normal Zeeman etkisinin türetimi (Larmor), Sommerfeld ince yapı formülünün ifadesi ve sayısal sonucu, Moseley grafiği şekli, He$^+$ düzey şekli; 3–4 örnek; 2 kanıt.
+- **b09:** Bragg yasası kanıtı (madde dalgaları), elektronlarla çift yarık (Jönsson 1961, Merli--Missiroli--Pozzi 1974, Tonomura 1989; F3 ile örtüşmeden), şekiller: dalga paketi, Thomson halkaları; 2 örnek.
+- **b10:** Süperpozisyon salınımı şekli, Schrödinger'in varyasyon ilkesinden türetimi (tarihsel), zamana bağlı örnekler (kutuda iki durum, düşen paket); 4 örnek; şekil: olasılık akımı.
+- **b11:** Sonlu kuyu dalga fonksiyonları şekli, salınıcının klasik ve kuantum olasılık karşılaştırması şekli, Schrödinger'in eşevreli durumları (1926; kanıt: $\op a\ket\alpha=\alpha\ket\alpha$ ve paketin biçimini koruması), WKB bağlı durumları; 3 örnek.
+- **b12:** Çift engelli rezonans tünelleme diyodu, Geiger--Nuttall verisi şekli, STM şeması, delta engeli; 2–3 örnek; 2 kanıt (basamakta akım korunumu, WKB'nin sezgisel türetimi daha ayrıntılı).
+- **b13:** Ardışık Stern--Gerlach ölçümleriyle iki durumlu sistem ve ölçüm postulatlarının somut uygulaması, kuantum Zeno etkisi (kanıt: kısa zaman $t^2$), Bell deney şeması; 3–4 örnek.
+- **b14:** **En az 6 örnek** (hidrojen beklenen değerleri, Zeeman yarılması, X ışını K kenarı, Li/Na iyonlaşma, helyum temel durumu için varyasyon kestirimi (kanıt), $2s$--$2p$ yozlaşması), orbital biçimleri şekli, iyonlaşma enerjileri grafiği; seçim kuralı $\Delta\ell=\pm1$'in parite kanıtı.
+- **b15:** Doz birimleri (Gy, Sv) ve biyolojik etkiler, U-238 bozunma zinciri şekli, alfa/beta/gama giriciliği şekli, nükleer spin ve manyetik moment; 2–3 örnek; Weizsäcker ile $Q_\alpha$ kestirimi.
+- **b16:** Frisch--Peierls memorandumu (1940) ve kritik kütle kestirimi (kanıt), dört çarpan formülü, Lawson ölçütünün türetimi, üçlü alfa ve Hoyle durumu (B$^2$FH 1957), pp zinciri şekli, reaktör şeması; 4 örnek.
