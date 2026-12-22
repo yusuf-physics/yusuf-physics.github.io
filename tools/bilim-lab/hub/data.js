@@ -41,6 +41,7 @@ const D={
 ,40:{tarih:'22 Aralık 2026',baslik:'Doğrusal cebir laboratuvarı',ozet:'Taban vektörlerini sürükle, matrisin düzlemi nasıl büktüğünü gör; özvektörler, determinant, tekil değerler, hesap makinesi, 3B, en küçük kareler ve Markov.'}
 ,41:{tarih:'22 Aralık 2026',baslik:'Nüfus ve demografi',ozet:'BM verisiyle 17 ülkenin nüfus piramidi; doğurganlık, yaşam süresi ve göçle geleceğe ilerlet, savaş ve bebek patlaması ekle, kuşakları izle.'}
 ,42:{tarih:'23 Aralık 2026',baslik:'Ay evreleri, tutulmalar ve mevsimler',ozet:'Güneş ve Ay saniye hassasiyetle: evreler, tutulma yolları haritası, Türkiye’den geçen tutulmalar, Saros, mevsimler ve eğikliği değiştirilebilen bir Model Dünya.'}
+,43:{tarih:'23 Aralık 2026',baslik:'Kütleçekim dalgaları',ozet:'İki kara deliğin ya da nötron yıldızının sarmalı (2PN), birleşmesi ve çınlaması; uzay-zamanda yayılan dalga, parçacık halkası, girişimölçer ve anten örüntüsü, üç dedektörün gürültü eğrileri ve SNR, sinyali dinleme, eşleşik süzgeçle gürültüde sinyal bulma, Hulse–Taylor atarcası ve 13 olaylık katalog.'}
 };
 const PREV=[
 ["Atom ve Molekül Orbital Simülatörü","Kuantum · orbitaller","https://claude.ai/artifact/8PhqyS1AKUjDywBJsjnPmE"],

@@ -75,6 +75,7 @@ category: "App"
 | 40 | Mathematics | [Linear algebra](/en/posts/bilim-lab-40-dogrusal-cebir/) |
 | 41 | Geography | [Population and demography](/en/posts/bilim-lab-41-nufus-ve-demografi/) |
 | 42 | Astronomy | [Moon phases, eclipses and seasons](/en/posts/bilim-lab-42-ay-evreleri-tutulmalar-mevsimler/) |
+| 43 | Physics | [Gravitational waves](/en/posts/bilim-lab-43-kutlecekim-dalgalari/) |
 
 ### Before Bilim Lab
 
