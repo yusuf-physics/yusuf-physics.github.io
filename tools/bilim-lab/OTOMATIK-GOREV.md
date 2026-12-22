@@ -106,6 +106,15 @@ Kullanıcı 21 Aralık 2026 sabahı 19 Aralık'taki beş öneriyi ve 21 Aralık'
 136. Atmosfer kimyası · Ozon tabakası ve ozon deliği — Chapman döngüsü, klor ve bromun zincirleme yıkımı, Antarktika kutup bulutları, Montreal Protokolü sonrası iyileşme ve UV dozu.
 137. Oşinografi · Rüzgâr dalgaları: deniz nasıl dalgalanır? — rüzgâr hızı, süresi ve açık deniz mesafesine (fetch) göre dalga yüksekliği ve periyodu, dalga tayfı (Pierson–Moskowitz, JONSWAP), soluğan, dev dalgalar.
 
+## Konu listesinin devamı: 138–141 (22 Aralık 2026, kullanıcının onayıyla)
+
+Kullanıcı 22 Aralık 2026 sabahı o günün dört önerisinin hepsini seriye ekledi ("Ekle hepsini"):
+
+138. Fizik · Yalnız dalgalar: solitonlar, Morning Glory bulutu ve gelgit dalgası — sığ suda şeklini bozmadan ilerleyen tek dalga (Korteweg–de Vries denklemi), iki solitonun birbirinin içinden geçip aynı çıkması, uzun dalganın soliton dizisine bölünmesi; John Scott Russell'ın 1834'te kanalda izlediği dalga, Avustralya'daki Morning Glory rulo bulutu, nehirlere geri yürüyen gelgit dalgaları (bor). Dağılma ile dikleşmenin dengesi kaydırıcılarla; rüzgâr dalgaları (137) ve tsunami (38) ile bağlantılı.
+139. Fizik · Yüzey gerilimi: su üstünde yürüyen böcekler, kılcallık ve damlalar — su kayanı böceğinin (Gerris) bacaklarının yüzeyi büküp ağırlığını taşıması, ince borularda suyun yükselmesi (Jurin yasası), damla biçimi ve kılcal uzunluk (suda ≈ 2,7 mm), sabun ve sıcaklığın gerilimi düşürmesi; sabun köpükleri konusunun deneysel tamamlayıcısı.
+140. Kimya · Denizde oksijen: ötrofikasyon ve Marmara müsilajı — suda çözünen oksijenin sıcaklık ve tuzlulukla değişimi (Henry yasası), azot ve fosfor yükünün fitoplankton patlamasına yol açması, ölen organik maddenin ayrışırken oksijeni tüketmesi, tabakalı denizde dipte oksijensiz bölge; 2021 baharındaki Marmara müsilajı ve Karadeniz'in oksijensiz derinlikleri. Atık su arıtımı ve ısınma senaryoları.
+141. Astrofizik · Kuyruklu yıldızların iki kuyruğu — buzun süblimleşip koma oluşturması; iyon kuyruğunun güneş rüzgârıyla Güneş'in tersine düz, toz kuyruğunun ışınım basıncıyla yörünge boyunca kavisli uzaması; tane boyutuna göre ışınım basıncı/çekim oranı (β); Biermann'ın 1951'de iyon kuyruklarından güneş rüzgârını çıkarması; Halley ve Hale–Bopp örnekleri.
+
 ## Kullanım sınırı (19 Aralık 2026'da eklendi)
 
 18/19 Aralık gecesi altı ajan aynı anda çalışırken hesabın 5 saatlik kullanım sınırı doldu ve hepsi yarıda durdu; sınır sıfırlandığında

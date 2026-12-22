@@ -135,5 +135,9 @@ const T=[
 [134, "Fizik", "Bénard konveksiyonu ve bulut sokakları", null],
 [135, "Gök mekaniği", "Gelgit sürtünmesi: Ay uzaklaşıyor, günler uzuyor", null],
 [136, "Atmosfer kimyası", "Ozon tabakası ve ozon deliği", null],
-[137, "Oşinografi", "Rüzgâr dalgaları: deniz nasıl dalgalanır?", null]
+[137, "Oşinografi", "Rüzgâr dalgaları: deniz nasıl dalgalanır?", null],
+[138, "Fizik", "Yalnız dalgalar: solitonlar, Morning Glory bulutu ve gelgit dalgası", null],
+[139, "Fizik", "Yüzey gerilimi: su üstünde yürüyen böcekler, kılcallık ve damlalar", null],
+[140, "Kimya", "Denizde oksijen: ötrofikasyon ve Marmara müsilajı", null],
+[141, "Astrofizik", "Kuyruklu yıldızların iki kuyruğu", null]
 ];
