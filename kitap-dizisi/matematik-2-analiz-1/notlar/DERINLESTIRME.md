@@ -70,3 +70,4 @@ yazıları (sayfa ve kanıt sayıları) güncelleyip main'e yeniden yayımla.
 Kalan: b05--b15 (sırayla), sonra ekler/kaynakça birleştirme, `ek-ozet.tex`, bütün kitap derlemesi ve yeniden yayım. Bütün kitap 23 Aralık
 itibarıyla 285 s. (temiz derleme). Ayrıntılar ve bölümler arası sabit numara listesi: `../DURUM.md`.
 | b05 | 72,7 | 12 | 5 | 13 | 25 | 9 | 21 | 10+ | ✅ derinleştirildi (23 Aralık, canlı oturum, yazar alt ajanı): √x ve 1/x için ε–δ, çarpım kuralının doğrudan kanıtı, Thomae ve ε–δ şekilleri, kaldırılabilir süreksizliklerin sayılabilirliği, Sierpiński (seçimsiz dizisel süreklilik), asimptotlar, Heine tarihi |
+| b06 | 78,2 | 13 | 4 | 23 | 25 | 8 | 22 | 9+ | ✅ derinleştirildi (23 Aralık, canlı oturum, yazar alt ajanı): Lévy evrensel kiriş, Li–Yorke "periyot üç kaos demektir" ve Şarkovski, sabit nokta şekli, ara değer özelliği ≠ süreklilik, Lipschitz/Hölder, Cauchy fonksiyonel denklemi ve Hamel çözümleri, Cauchy–Bolzano tartışması |
