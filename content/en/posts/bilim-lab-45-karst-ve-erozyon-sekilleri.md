@@ -1,6 +1,6 @@
 ---
 title: "Bilim Lab 45 · Karst: The Underground World Water Carves from Rock"
-date: 2026-12-24
+date: 2026-12-24T01:20:00+03:00
 summary: "Groundwater, CO₂-driven dissolution and the “breakthrough” of fractures in a cross-section of a limestone plateau: vanishing streams, swallow holes, stacked cave levels, collapse dolines and the sinkholes opened by over-pumping. Carbonate chemistry and mixing corrosion, a single-fracture model, a stalagmite grower and a denudation calculator. Checked against Plummer–Busenberg constants, Dreybrodt kinetics and published scalings."
 tags: ["Bilim Lab", "Geology", "Geography", "Chemistry", "Simulation"]
 category: "App"

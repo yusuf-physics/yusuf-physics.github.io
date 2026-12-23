@@ -1,6 +1,6 @@
 ---
 title: "Bilim Lab 45 · Karst: Suyun Kayayı Oyduğu Yeraltı Dünyası"
-date: 2026-12-24
+date: 2026-12-24T01:20:00+03:00
 summary: "Bir kireçtaşı platosunun kesitinde yeraltı suyu, CO₂ ile çözünme ve çatlakların “açılması”: yüzeydeki derelerin kaybolması, düdenler, kat kat mağaralar, çökme dolinleri ve aşırı su çekiminin açtığı obruklar. Karbonat kimyası ve karışım korozyonu, tek çatlak modeli, damlataş büyütücü ve aşınma hesaplayıcısı. Plummer–Busenberg sabitleri, Dreybrodt kinetiği ve yayımlanmış ölçeklerle sınandı."
 tags: ["Bilim Lab", "Jeoloji", "Coğrafya", "Kimya", "Simülasyon"]
 category: "Uygulama"
