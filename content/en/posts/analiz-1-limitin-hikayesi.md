@@ -1,17 +1,20 @@
 ---
 title: "Analysis I: The Story of the Limit"
-date: 2026-12-21T03:00:00+03:00
-summary: "The second mathematics textbook of the Story of the Formula series: single-variable analysis from Zeno's paradoxes and Archimedes' method of exhaustion, through the infinitesimals of Newton and Leibniz, to Weierstrass's ε–δ and Robinson's hyperreal numbers. A 257-page textbook with complete proofs, telling who answered which question and how, along with the historical impact and philosophical consequences. (Full text in Turkish.)"
+date: 2026-12-23T15:00:00+03:00
+lastmod: 2026-12-23T15:00:00+03:00
+summary: "The second mathematics textbook of the Story of the Formula series: single-variable analysis from Zeno's paradoxes and Archimedes' method of exhaustion, through the infinitesimals of Newton and Leibniz, to Weierstrass's ε–δ and Robinson's hyperreal numbers. A 435-page textbook (expanded second edition, 23 December 2026) with complete proofs, telling who answered which question and how, along with the historical impact and philosophical consequences. (Full text in Turkish.)"
 tags: ["Mathematics", "Analysis", "Calculus", "Limit", "Derivative", "Integral", "History of Mathematics", "Book", "Story of the Formula"]
 category: "Book"
 pdf: "/Analiz_1_Limitin_Hikayesi.pdf"
-pdfPages: 257
+pdfPages: 435
 math: true
 ---
 
-This is the second mathematics textbook of the **Story of the Formula** (*Formülün Hikâyesi*) series, written for readers moving from popular science to serious study of mathematics ([the whole series](/en/posts/formulun-hikayesi-dizisi/)). It covers the full content of a first-year university "Analysis I" course **with complete proofs** (155 in total, plus 69 worked examples and 244 exercises): the real numbers and the completeness axiom, sequences, series, limits, continuity, the derivative, the mean value theorem, Taylor's theorem, the Riemann integral, the fundamental theorem of calculus, improper integrals, uniform convergence and power series. Even $e^x$, $\ln x$, $\sin x$, $\cos x$ and $\pi$ are constructed from scratch, by power series, near the end of the book. It also tells the story behind each result: who asked the question, what tools they had, how they answered it, and who objected.
+This is the second mathematics textbook of the **Story of the Formula** (*Formülün Hikâyesi*) series, written for readers moving from popular science to serious study of mathematics ([the whole series](/en/posts/formulun-hikayesi-dizisi/)). It covers the full content of a first-year university "Analysis I" course **with complete proofs** (255 in total, plus 179 worked examples, 66 figures and 361 exercises): the real numbers and the completeness axiom, sequences, series, limits, continuity, the derivative, the mean value theorem, Taylor's theorem, the Riemann integral, the fundamental theorem of calculus, improper integrals, uniform convergence and power series. Even $e^x$, $\ln x$, $\sin x$, $\cos x$ and $\pi$ are constructed from scratch, by power series, near the end of the book. It also tells the story behind each result: who asked the question, what tools they had, how they answered it, and who objected.
 
 > **How does it open?** Like every mathematics book in the series, with **Part 0 — How to Build a Mathematical Theory**, also published [as a separate PDF](/en/posts/matematiksel-kuram-nasil-kurulur/). It builds on the previous book of the series, [Logic, Sets and Proof](/en/posts/mantik-kumeler-ve-kanit/).
+
+> **Second edition (23 December 2026).** The first edition (21 December, 257 pages) fell short of the series' quality bar, so every chapter was expanded: the book now has **435 pages**, with proofs up from 155 to 255, worked examples from 69 to 179, figures from 15 to 66 and exercises from 244 to 361. New additions include Hippocrates' lune, Theon's side and diagonal numbers, Liu Hui's inequality, a non-Archimedean field where Zeno wins, Dirichlet's approximation theorem, Stolz–Cesàro and the contraction principle, Gauss's arithmetic–geometric mean, Raabe's test, the Euler product and Erdős's proof on the primes, the universal chord theorem, L'Hôpital's $16a/9$ example, Liouville's proof on $e$, fat Cantor sets, Simpson's rule, Euler–Maclaurin, Tauber's theorem, and Cantor's devil's staircase. At least four dates or figures in every chapter were checked against sources.
 
 ### Contents
 
