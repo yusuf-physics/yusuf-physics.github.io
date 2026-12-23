@@ -31,6 +31,13 @@ kaldığını gösterdi. Bu yüzden:
   şekil, kanıt ve doğrulamalar eklenir; bitince PDF ve yazılar (sayfa/kanıt sayıları) güncellenip yeniden yayımlanır.
   M2, F1 ve F2 için çalışma, kendi DERINLESTIRME.md planını olc.py çıktısına göre önce yazar. Sıra `SERI-PLANI.md`'deki
   ``Yeniden ele alınacaklar'' tablosundadır. 
+**23 Aralık 2026 güncellemesi — HER ÇALIŞMADA BİR DÜZELTME + BİR YENİ KİTAP (geçerli olan budur):** Kullanıcı şunu yazdı:
+"Şöyle yap, her akşam bir düzeltme yap ve her akşam yeni bir kitap yaz. Böylece yeni kitap sekanslarımız da uzamamış olur."
+Bir akşamdaki düzeltme payı olarak da "her akşam bir kitabın tamamı"nı seçti. Bu yüzden her çalışma iki iş yapar:
+(1) **Düzeltme:** ``Yeniden ele alınacaklar'' tablosundaki bitmemiş ilk kitap (sıra: F4 → F1 → F2) o çalışmada baştan sona
+derinleştirilip yeniden yayımlanır. (2) **Yeni kitap:** hatlar kitap kitap değişir; son yeni kitap F4 idi, sıradakiler M3, F5, M4,
+F6, … Kalite çıtası ve doğrulama kuralları aynen geçerlidir; bir iş bitmezse kalite düşürülmez, 🔄 bırakılır. M2'nin düzeltmesi
+23 Aralık'taki canlı oturumda kullanıcının isteğiyle bitirilir. Zamanlanmış görevin istemi de bu kurala göre güncellendi.
 **Paralel yazar (alt ajan) yığını açma:** bölümleri sırayla yaz, aynı anda en çok bir yazar alt ajanı (ya da hiç). Her bölümden sonra commit ve push.
 
 ## Her çalışmada
