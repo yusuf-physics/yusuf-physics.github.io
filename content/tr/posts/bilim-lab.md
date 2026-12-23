@@ -77,6 +77,7 @@ category: "Uygulama"
 | 42 | Astronomi | [Ay evreleri, tutulmalar ve mevsimler](/posts/bilim-lab-42-ay-evreleri-tutulmalar-mevsimler/) |
 | 43 | Fizik | [Kütleçekim dalgaları](/posts/bilim-lab-43-kutlecekim-dalgalari/) |
 | 44 | Biyoloji | [Enzim kinetiği](/posts/bilim-lab-44-enzim-kinetigi/) |
+| 45 | Jeoloji | [Karst ve erozyon şekilleri](/posts/bilim-lab-45-karst-ve-erozyon-sekilleri/) |
 
 ### Bilim Lab'den önce
 

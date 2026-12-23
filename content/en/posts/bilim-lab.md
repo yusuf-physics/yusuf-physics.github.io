@@ -77,6 +77,7 @@ category: "App"
 | 42 | Astronomy | [Moon phases, eclipses and seasons](/en/posts/bilim-lab-42-ay-evreleri-tutulmalar-mevsimler/) |
 | 43 | Physics | [Gravitational waves](/en/posts/bilim-lab-43-kutlecekim-dalgalari/) |
 | 44 | Biology | [Enzyme kinetics](/en/posts/bilim-lab-44-enzim-kinetigi/) |
+| 45 | Geology | [Karst and erosional landforms](/en/posts/bilim-lab-45-karst-ve-erozyon-sekilleri/) |
 
 ### Before Bilim Lab
 
