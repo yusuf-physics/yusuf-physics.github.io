@@ -23,8 +23,8 @@ kitap kendi tablosunda 🔄 olarak işaretlidir; bir derinleştirme bitince o ha
 
 | Sıra | Kitap | İlk sürüm | Ölçüm | Durum |
 |---|---|---|---|---|
-| 1 | F4 Modern Fizik | 242 s. | 37 KB / 56 / 26; çıtayı geçen bölüm 0/16 | ⏳ (plan: `fizik-4-modern-fizik/notlar/DERINLESTIRME.md`) |
-| 2 | M2 Analiz I | 257 s. | 36 KB / 69 / 15; 0/15 | 🔄 (plan: `matematik-2-analiz-1/notlar/DERINLESTIRME.md`; 23 Aralık: b01--b04 bitti, 4/15; kitap şimdilik 285 s.) |
+| 1 | F4 Modern Fizik | 242 s. | 37 KB / 56 / 26; çıtayı geçen bölüm 0/16 | 🔄 sıradaki düzeltme (plan: `fizik-4-modern-fizik/notlar/DERINLESTIRME.md`) |
+| 2 | M2 Analiz I | 257 s. | 36 KB / 69 / 15; 0/15 | ✅ 23 Aralık: 2. sürüm 435 s.; 76 KB / 179 / 66; 15/15 çıtayı geçiyor |
 | 3 | F1 Mekanik | 210 s. | 31 KB / 39 / 12; 0/15 | ⏳ |
 | 4 | F2 Elektrik ve Manyetizma | 338 s. | 48 KB / 98 / 51; 3/19 | ⏳ (hafif: çoğunlukla örnek ve uzunluk) |
 
@@ -63,7 +63,7 @@ kitap kendi tablosunda 🔄 olarak işaretlidir; bir derinleştirme bitince o ha
 |---|---|---|---|
 | M0 | Matematiksel Kuram Nasıl Kurulur? | Aksiyom, tanım, teorem, kanıt, karşı örnek, soyutlama (46 s.) | ✅ |
 | M1 | Mantık, Kümeler ve Kanıt | Önermeler mantığı, kümeler, bağıntılar, fonksiyonlar, sonsuzluklar, kanıt yöntemleri (409 s.) | ✅ |
-| M2 | Analiz I — Tek Değişkenli | Reel sayılar, diziler, limit, süreklilik, türev, integral, seriler (ilk sürüm 257 s. yayında) | 🔄 derinleştiriliyor |
+| M2 | Analiz I — Tek Değişkenli | Reel sayılar, diziler, limit, süreklilik, türev, integral, seriler (2. sürüm 435 s., 23 Aralık 2026; ilk sürüm 257 s.) | ✅ |
 | M3 | Analiz II — Çok Değişkenli ve Vektör Analizi | Çok değişkenli türev, katlı integral, Green, Stokes, Gauss | ⏳ |
 | M4 | Lineer Cebir | Vektör uzayları, matrisler, determinant, özdeğerler, iç çarpım, spektral teorem | ⏳ |
 | M5 | Diferansiyel Denklemler | Adi diferansiyel denklemler, varlık-teklik, sistemler, Laplace, seri çözümleri | ⏳ |

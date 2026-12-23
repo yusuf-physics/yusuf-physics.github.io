@@ -3,7 +3,28 @@
 Kitap: **Analiz I: Limitin Hikâyesi (Tek Değişkenli Analiz)**. Ayrıntılı plan: `notlar/PLAN.md`.
 Derleme: `latexmk -xelatex kitap.tex` (ya da xelatex ×3). Tek bölüm sınaması: `test-bolum.tex` (başındaki yoruma bakın).
 
-**Durum: İLK SÜRÜM yayımlandı (21 Aralık 2026, 257 s.); 23 Aralık'tan beri DERİNLEŞTİRİLİYOR (🔄).** Plan ve bölüm bölüm ilerleme: `notlar/DERINLESTIRME.md`.
+**Durum: 2. SÜRÜM TAMAM ve yayımlandı (23 Aralık 2026), 435 sayfa (A4, 11 pt).** İlk sürüm 21 Aralık'ta 257 sayfaydı. Bütün kitap temiz derleniyor (hata ve tanımsız gönderim yok). Derinleştirme planı ve bölüm tablosu: `notlar/DERINLESTIRME.md`.
+
+`araclar/olc.py` (23 Aralık, yayım öncesi):
+```
+== matematik-2-analiz-1: 15 bölüm; ortalama KB 76.2, kanıt 255, örnek 179, şekil 66, alıştırma 361
+  b01-tuketme.tex                     77.9 KB  kanıt 15  örnek  9  şekil  5  alıştırma 23  kutu  9  tamam
+  b02-reel-sayilar.tex                63.4 KB  kanıt 17  örnek 12  şekil  3  alıştırma 21  kutu  7  tamam
+  b03-diziler.tex                     57.4 KB  kanıt 18  örnek 14  şekil  3  alıştırma 21  kutu  6  tamam
+  b04-seriler.tex                     57.7 KB  kanıt 21  örnek 10  şekil  4  alıştırma 20  kutu  7  tamam
+  b05-fonksiyon-limit.tex             82.6 KB  kanıt 13  örnek 13  şekil  5  alıştırma 28  kutu 10  tamam
+  b06-sureklilik.tex                  78.2 KB  kanıt 23  örnek 13  şekil  4  alıştırma 25  kutu  8  tamam
+  b07-turev.tex                       84.9 KB  kanıt 15  örnek 17  şekil  6  alıştırma 28  kutu  8  tamam
+  b08-ortalama-deger.tex              64.5 KB  kanıt 17  örnek 11  şekil  4  alıştırma 24  kutu  7  tamam
+  b09-taylor.tex                      70.9 KB  kanıt 11  örnek 12  şekil  4  alıştırma 22  kutu  6  tamam
+  b10-riemann-integrali.tex           76.4 KB  kanıt 17  örnek 12  şekil  4  alıştırma 25  kutu  6  tamam
+  b11-temel-teorem.tex                83.5 KB  kanıt 19  örnek 13  şekil  5  alıştırma 27  kutu  8  tamam
+  b12-genellestirilmis-integral.tex   85.0 KB  kanıt 18  örnek 11  şekil  5  alıştırma 27  kutu  7  tamam
+  b13-duzgun-yakinsaklik.tex          71.7 KB  kanıt 15  örnek 14  şekil  4  alıştırma 21  kutu  6  tamam
+  b14-kuvvet-serileri.tex             81.6 KB  kanıt 24  örnek  9  şekil  5  alıştırma 24  kutu  7  tamam
+  b15-canavarlar.tex                 107.1 KB  kanıt 12  örnek  9  şekil  5  alıştırma 25  kutu  8  tamam
+```
+İlk sürümün notu: Plan ve bölüm bölüm ilerleme: `notlar/DERINLESTIRME.md`.
 İlk sürüm: Derleme temiz: hata yok, tanımsız gönderim yok, taşan kutu yok.
 155 kanıt, 244 alıştırma, 69 çözümlü örnek, 15 şekil.
 
@@ -26,7 +47,7 @@ Başlangıç ve bitiş: 21 Aralık 2026 (zamanlanmış görev, tek oturum).
 
 **İlerleme (23 Aralık, zamanlanmış görev):** b01, b02, b03, b04 derinleştirildi; dördü de `araclar/olc.py` çıtasını geçiyor ve test
 derlemesinde 22, 18, 18, 18 sayfa. Bütün kitap temiz derleniyor: **285 sayfa** (ilk sürüm 257), hata, tanımsız gönderim ve taşan kutu yok.
-Henüz YAYIMLANMADI (sitedeki PDF ilk sürümdür); bütün bölümler bitince yeniden yayımlanacak.
+(Bu not 23 Aralık gecesine aittir; kitap aynı gün b05--b15 de derinleştirilerek tamamlandı ve yayımlandı.)
 
 `araclar/olc.py` çıktısı (23 Aralık, derinleştirilen bölümler):
 ```
