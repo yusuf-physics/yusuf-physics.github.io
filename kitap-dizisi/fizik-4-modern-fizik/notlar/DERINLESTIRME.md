@@ -33,3 +33,11 @@ yeniden üretilebilir), kitabı derle, PDF'yi ve yazıları (sayfa ve kanıt say
 - **b14:** **En az 6 örnek** (hidrojen beklenen değerleri, Zeeman yarılması, X ışını K kenarı, Li/Na iyonlaşma, helyum temel durumu için varyasyon kestirimi (kanıt), $2s$--$2p$ yozlaşması), orbital biçimleri şekli, iyonlaşma enerjileri grafiği; seçim kuralı $\Delta\ell=\pm1$'in parite kanıtı.
 - **b15:** Doz birimleri (Gy, Sv) ve biyolojik etkiler, U-238 bozunma zinciri şekli, alfa/beta/gama giriciliği şekli, nükleer spin ve manyetik moment; 2–3 örnek; Weizsäcker ile $Q_\alpha$ kestirimi.
 - **b16:** Frisch--Peierls memorandumu (1940) ve kritik kütle kestirimi (kanıt), dört çarpan formülü, Lawson ölçütünün türetimi, üçlü alfa ve Hoyle durumu (B$^2$FH 1957), pp zinciri şekli, reaktör şeması; 4 örnek.
+
+## İlerleme (24 Aralık 2026'dan beri; zamanlanmış görev, yazar alt ajanı, bölümler sırayla)
+Yazar yönergesi: `notlar/DERINLESTIRME-YONERGESI.md`. Derleme betiği yönergede (`/tmp/claude-0/derle.sh`; yoksa yönergedeki komutla yeniden yazılır).
+
+| Bölüm | KB | örnek | şekil | kanıt | alıştırma | kutu | test s. | doğrulama | Durum |
+|---|---|---|---|---|---|---|---|---|---|
+| b01 | 100,0 | 7 | 4 | 14 | 21 | 9 | 27 | 6+ | ✅ derinleştirildi: tren–yıldırım diyagramı, radar koordinatları ve Bondi k-hesabıyla Lorentz, Sagnac ve GPS (207,4 ns), göreli sapınçlama ve Bradley, Maxwell denklemlerinin alan dönüşümüyle değişmezliği (tam kanıt), 1905 makalesinin yapısı, Michelson–Morley'in Einstein'a etkisi (Holton 1969) |
+| b02 | 82,4 | 10 | 6 | 15 | 21 | 8 | 22 | 6+ | ✅ derinleştirildi: müon şekli (Frisch–Smith), garaj–merdiven diyagramı, hiperbolik hareket ve ufuk, Bell'in gemileri ve Born katılığı, Thomas–Wigner dönmesi (iki kanıt) |

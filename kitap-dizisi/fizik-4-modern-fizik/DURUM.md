@@ -8,8 +8,8 @@ Bir bölüm dosyası var ama burada "bitti" yazmıyorsa yarımdır: sonuna bakı
 | Dosya | Durum |
 |---|---|
 | kapak, onsoz-metni | bitti |
-| b01 | bitti (16 s. test; yanıt ve notlar yazıldı) |
-| b02 | bitti (14 s. test; yanıt ve notlar yazıldı) |
+| b01 | derinleştirildi (27 s. test, olc.py tamam; 24 Aralık) |
+| b02 | derinleştirildi (22 s. test, olc.py tamam; 24 Aralık) |
 | b03 | bitti (12 s. test; yanıt ve notlar yazıldı) |
 | b04 | bitti (11 s. test; yanıt ve notlar yazıldı) |
 | b05 | bitti (13 s. test; yanıt ve notlar yazıldı) |
