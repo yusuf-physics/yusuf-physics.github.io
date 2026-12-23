@@ -74,7 +74,7 @@ Sıra, sayfaların bugünkü sadeliğine göre belirlendi. Yapılanları işaret
 
 - [x] 01 · Fizik · Kuantum tünelleme (Schrödinger dalga paketi) — 22 Aralık 2026
 - [x] 04 · Matematik · Fourier serileri — 23 Aralık 2026
-- [ ] 03 · Kimya · Reaksiyon kinetiği ve kimyasal denge
+- [x] 03 · Kimya · Reaksiyon kinetiği ve kimyasal denge — 24 Aralık 2026
 - [ ] 02 · Jeoloji · Levha tektoniği
 - [ ] 13 · Fizik · Çift yarık deneyi
 - [ ] 10 · Matematik · Fraktallar

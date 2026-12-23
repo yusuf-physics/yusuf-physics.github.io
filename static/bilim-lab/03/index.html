@@ -6,7 +6,7 @@
 <script>if(!window.claude)window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.csv')?'text/csv':'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}}:null};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bilim Lab 03 · Kimya · Reaksiyon kinetiği ve kimyasal denge</title>
-<meta name="claude:search" content="Etkileşimli kimya simülasyonu: iki boyutlu bir gazda yüzlerce molekül çarpışır, yalnızca aktivasyon enerjisini aşan çarpışmalar A + B ⇌ C + D tepkimesine dönüşür. Sıcaklık, aktivasyon enerjisi, tepkime entalpisi ve katalizörle oynanır; derişimler, Maxwell–Boltzmann enerji dağılımı ve enerji profili canlı çizilir. Arrhenius yasası, denge sabiti, Le Chatelier ilkesi, Haber–Bosch amonyak sentezi ve N2O4/NO2 kahverengi gaz dengesi gerçek termodinamik verilerle gösterilir.">
+<meta name="claude:search" content="Sürüm 2: çok basamaklı mekanizmalar (ardışık, paralel, ön denge, zincir, otokataliz, Lotka, Brüsselatör salınımı), hız yasası ve tepkime derecesi bulma, Arrhenius ve Eyring uydurması, Haber, kontakt, su–gaz kayması, metanol, buhar reformlama ve NO dengeleri. Etkileşimli kimya simülasyonu: iki boyutlu bir gazda yüzlerce molekül çarpışır, yalnızca aktivasyon enerjisini aşan çarpışmalar A + B ⇌ C + D tepkimesine dönüşür. Sıcaklık, aktivasyon enerjisi, tepkime entalpisi ve katalizörle oynanır; derişimler, Maxwell–Boltzmann enerji dağılımı ve enerji profili canlı çizilir. Arrhenius yasası, denge sabiti, Le Chatelier ilkesi, Haber–Bosch amonyak sentezi ve N2O4/NO2 kahverengi gaz dengesi gerçek termodinamik verilerle gösterilir.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -98,6 +98,21 @@ footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--r
 @media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.lab,.real,.cols{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
 @media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#main{height:260px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:26px}.ov{display:none}table{font-size:13px}th,td{padding:6px 4px}}
+.small{font:14px/1.5 Inter,sans-serif;color:var(--mute)}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:0 max(5vw,16px)}
+.nav .wrap{display:flex;gap:4px 18px;flex-wrap:wrap;font:500 14px/1 Inter,sans-serif;padding:12px 0}
+.nav a{color:var(--mute);text-decoration:none;padding:6px 0}.nav a:hover{color:var(--acc)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font:14px/1.4 Inter,sans-serif}.kv span{color:var(--mute)}.kv b{font-weight:600;font-variant-numeric:tabular-nums}.kv>div{display:contents}.kv p{grid-column:1/-1;margin:4px 0 0}
+.tool{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+.tool .fig{aspect-ratio:4/3;border:1px solid var(--rule);border-radius:6px;min-height:0;background:var(--bg)}
+.out{font:14px/1.5 Inter,sans-serif;display:grid;gap:10px;overflow-x:auto}.out h3{margin:0}
+.ref{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px}
+.tl{list-style:none;padding:0;margin:0;border-left:2px solid var(--acc)}.tl li{padding:0 0 12px 16px;position:relative;max-width:none;font-size:15px}.tl b{font-family:Inter,sans-serif}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{min-height:34px;padding:0 10px;font-size:13px}
+.tbl-sm td,.tbl-sm th{padding:5px 8px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+#tabs{margin-top:8px}.ver{font:13px/1.4 Inter,sans-serif;color:var(--mute);margin-top:6px}
+@media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#tA .fig:first-child{aspect-ratio:1/1}#tB .fig{aspect-ratio:3/4}}
 </style>
 </head>
 <body>
@@ -106,9 +121,10 @@ footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--r
 <h1>Tepkime hızı ve denge: hangi çarpışma tepkimeye dönüşür?</h1>
 <p class="lead">Kutudaki yüzlerce molekül durmadan çarpışıyor, ama yalnızca yeterince sert olanlar enerji tepesini aşıp yeni bir moleküle dönüşüyor. Sıcaklığı, enerji tepesini ve katalizörü değiştir; tepkimenin nasıl hızlandığını ve neden sonunda bir dengede durduğunu molekül molekül izle.</p>
 </div></header>
+<nav class="nav" aria-label="Bölümler"><div class="wrap"><a href="#lab">Laboratuvar</a><a href="#gercek">Gerçek tepkimeler</a><a href="#araclar">Araçlar</a><a href="#basvuru">Başvuru</a><a href="#teori">Teori</a><a href="#yontem">Doğrulama</a><a href="#dene">Kendin dene</a></div></nav>
 
 <main>
-<section class="band"><div class="wrap lab">
+<section class="band" id="lab"><div class="wrap lab">
  <div class="stage">
   <div class="fig" id="main">
    <canvas id="cv" aria-label="Moleküllerin çarpıştığı kutu"></canvas>
@@ -188,6 +204,126 @@ footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--r
  </div>
 </div></section>
 
+<section class="band" id="araclar"><div class="wrap">
+ <h2>Araçlar</h2>
+ <p>Kutudaki gaz tek bir tepkimeyi molekül molekül gösterir. Bu araçlar konuyu genişletir: çok basamaklı mekanizmalar, ölçümden hız yasası bulma, sıcaklık bağımlılığından aktivasyon enerjisi çıkarma ve gerçek sanayi tepkimelerinin dengesi.</p>
+ <div class="chips" id="tabs" role="tablist" aria-label="Araçlar"></div>
+
+ <div class="tool" id="tA">
+  <div><div class="fig"><canvas id="cMa" role="img" aria-label="Mekanizmadaki türlerin derişimleri zamanla"></canvas></div>
+   <div class="fig" style="margin-top:12px;aspect-ratio:2/1;min-height:180px"><canvas id="cMb" role="img" aria-label="Faz düzlemi ya da hız–derişim grafiği"></canvas></div>
+   <p class="sub" id="mCap2" style="margin-top:6px"></p></div>
+  <div class="out ctl">
+   <h3>Mekanizma laboratuvarı</h3>
+   <div class="seg" id="mPre" role="group" aria-label="Mekanizma"></div>
+   <p class="small" id="mNot"></p>
+   <div id="mK"></div>
+   <label>Başlangıç derişimi<output id="oM0">–</output><input type="range" id="sM0" min="-2" max="0.7" step="0.02" aria-label="İlk türün başlangıç derişimi (logaritmik)"></label>
+   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="mLog"> Derişim eksenini logaritmik çiz</label>
+   <div class="kv" id="mKv"></div>
+  </div>
+ </div>
+
+ <div class="tool" id="tB" hidden>
+  <div><div class="fig"><canvas id="cRd" role="img" aria-label="Üç çizim: derişim, ln derişim ve 1/derişim zamana karşı"></canvas></div><p class="small">Aynı ölçümler üç biçimde çizildi. Hangi çizim düz bir doğru veriyorsa tepkime o derecedendir: [A] doğrusal ise sıfırıncı, ln[A] ise birinci, 1/[A] ise ikinci derece. R² ve artıklar (noktaların doğrudan sapması) karar vermeye yardım eder.</p></div>
+  <div class="out ctl">
+   <h3>Hız yasası dedektifi</h3>
+   <div class="seg" id="rMode" role="group" aria-label="Kip"></div>
+   <div id="rOwn">
+    <div class="seg" id="rN" role="group" aria-label="Tepkime derecesi"></div>
+    <label>Hız sabiti k<output id="oRk">–</output><input type="range" id="sRk" min="-3" max="0" step="0.02" aria-label="Hız sabiti (logaritmik)"></label>
+   </div>
+   <label>Ölçüm gürültüsü<output id="oRn">–</output><input type="range" id="sRn" min="0" max="0.08" step="0.002" aria-label="Göreli ölçüm gürültüsü"></label>
+   <label>Ölçüm süresi (yarılanma süresi cinsinden)<output id="oRt">–</output><input type="range" id="sRt" min="0.3" max="5" step="0.1" aria-label="Ölçüm süresi"></label>
+   <div class="bar"><button id="rNew">Yeni ölçüm</button></div>
+   <div id="rGuess"></div>
+   <div class="kv" id="rKv"></div>
+  </div>
+ </div>
+
+ <div class="tool" id="tC" hidden>
+  <div><div class="fig"><canvas id="cE" role="img" aria-label="Arrhenius grafiği: ln k, 1/T’ye karşı"></canvas></div><p class="small">Arrhenius grafiği: ln k, 1/T’ye karşı. Eğim −Ea/R, kesişim ln A’dır. Gölgeli bant, uydurmanın %95 belirsizliği; ölçüm aralığının dışına uzatınca bant genişler. Dar bir sıcaklık aralığında Ea neredeyse belirlenemez.</p></div>
+  <div class="out ctl">
+   <h3>Arrhenius ve Eyring</h3>
+   <div class="seg" id="ePre" role="group" aria-label="Örnek tepkime"></div>
+   <label>Aktivasyon enerjisi Ea<output id="oEe">–</output><input type="range" id="sEe" min="10" max="300" step="1" aria-label="Aktivasyon enerjisi"></label>
+   <label>Ön çarpan A<output id="oEa2">–</output><input type="range" id="sEa2" min="6" max="18" step="0.1" aria-label="Ön çarpan (logaritmik)"></label>
+   <label>Ölçüm aralığı: en düşük<output id="oE0">–</output><input type="range" id="sE0" min="0" max="150" step="1" aria-label="En düşük ölçüm sıcaklığı"></label>
+   <label>Ölçüm aralığı: en yüksek<output id="oE1">–</output><input type="range" id="sE1" min="5" max="200" step="1" aria-label="En yüksek ölçüm sıcaklığı"></label>
+   <label>Ölçüm sayısı ve gürültü<output id="oEn">–</output><input type="range" id="sEn" min="0" max="0.3" step="0.01" aria-label="Göreli ölçüm gürültüsü"></label>
+   <div class="bar"><button id="eNew">Yeni ölçüm seti</button></div>
+   <div class="kv" id="eKv"></div>
+  </div>
+ </div>
+
+ <div class="tool" id="tD" hidden>
+  <div><div class="fig"><canvas id="cQ" role="img" aria-label="Denge veriminin sıcaklık ve basınca göre değişimi"></canvas></div><p class="small">Denge dönüşümü sıcaklığa karşı, dört basınçta. Nokta seçilen koşul. Kesikli dikey çizgi K = 1 (ΔG° = 0) sıcaklığı. Bu yalnız dengenin ne kadar ileri gideceğini söyler; dengeye ne kadar hızlı varılacağını katalizör ve sıcaklık belirler.</p></div>
+  <div class="out ctl">
+   <h3>Denge hesaplayıcı</h3>
+   <div class="seg" id="qRx" role="group" aria-label="Tepkime"></div>
+   <p class="small" id="qEq"></p>
+   <label>Sıcaklık<output id="oQt">–</output><input type="range" id="sQt" min="250" max="2500" step="5" aria-label="Sıcaklık"></label>
+   <label>Toplam basınç<output id="oQp">–</output><input type="range" id="sQp" min="-1" max="2.6" step="0.02" aria-label="Basınç (logaritmik, bar)"></label>
+   <label>Besleme oranı<output id="oQf">–</output><input type="range" id="sQf" min="0.25" max="4" step="0.05" aria-label="İkinci girenin stokiyometriye göre fazlası"></label>
+   <label>Eklenen inert gaz (Ar)<output id="oQi">–</output><input type="range" id="sQi" min="0" max="5" step="0.1" aria-label="İnert gaz miktarı"></label>
+   <div class="kv" id="qKv"></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band alt" id="basvuru"><div class="wrap">
+ <h2>Başvuru</h2>
+ <div class="ref">
+  <div>
+   <h3>Hız yasaları özeti</h3>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Derece</th><th>Hız</th><th>İntegre yasa</th><th>Doğru veren çizim</th><th>t½</th><th>k birimi</th></tr></thead><tbody>
+    <tr><td>0</td><td>k</td><td>[A] = [A]₀ − kt</td><td>[A]–t</td><td>[A]₀/2k</td><td>mol L⁻¹ s⁻¹</td></tr>
+    <tr><td>1</td><td>k[A]</td><td>ln[A] = ln[A]₀ − kt</td><td>ln[A]–t</td><td>ln2 / k</td><td>s⁻¹</td></tr>
+    <tr><td>2</td><td>k[A]²</td><td>1/[A] = 1/[A]₀ + kt</td><td>1/[A]–t</td><td>1 / (k[A]₀)</td><td>L mol⁻¹ s⁻¹</td></tr>
+   </tbody></table></div>
+   <p class="small">Sıfırıncı derece genellikle doymuş bir yüzey ya da enzimde görülür; radyoaktif bozunma birinci derecedir. Derece, denklemdeki katsayılardan değil deneyden bulunur.</p>
+  </div>
+  <div>
+   <h3>Tarihçe</h3>
+   <ul class="tl">
+    <li><b>1850</b> Ludwig Wilhelmy, şekerin asitle bozunmasının hızını polarimetreyle ölçer: ilk nicel kinetik.</li>
+    <li><b>1864</b> Guldberg ve Waage: kütle etkisi yasası.</li>
+    <li><b>1884</b> van ’t Hoff, <i>Études de dynamique chimique</i>: tepkime derecesi ve K’nin sıcaklıkla değişimi. Le Chatelier ilkesi.</li>
+    <li><b>1889</b> Svante Arrhenius: k = A e^(−Ea/RT).</li>
+    <li><b>1906</b> Bodenstein ve Lind: H₂ + Br₂ tepkimesinin tuhaf hız yasası; zincir mekanizması 1919’da açıklanır.</li>
+    <li><b>1909–1913</b> Haber ve Bosch: amonyak sentezi sanayiye taşınır.</li>
+    <li><b>1922</b> Lindemann: tek moleküllü tepkimeler çarpışmayla nasıl etkinleşir?</li>
+    <li><b>1935</b> Eyring, Evans ve Polanyi: geçiş durumu kuramı.</li>
+    <li><b>1951–1964</b> Belousov ve Zhabotinsky: renk değiştirerek salınan tepkime.</li>
+    <li><b>1968</b> Prigogine ve Lefever: Brüsselatör modeli.</li>
+    <li><b>1999</b> Ahmed Zewail, femtosaniye lazerlerle geçiş durumunu gözlediği için Nobel ödülü alır.</li>
+   </ul>
+  </div>
+  <div>
+   <h3>Sık yapılan yanlışlar</h3>
+   <ul class="small">
+    <li><b>“Tepkime derecesi denklemdeki katsayıdır.”</b> Yalnız temel (tek basamaklı) tepkimelerde. H₂ + Br₂ → 2HBr’nin derecesi kesirlidir.</li>
+    <li><b>“Katalizör dengeyi ürünlere kaydırır.”</b> Kaydırmaz: iki yönü aynı oranda hızlandırır, K değişmez.</li>
+    <li><b>“K büyükse tepkime hızlıdır.”</b> K ne kadar ileri gidileceğini, k ne kadar hızlı gidileceğini söyler. Elmas grafite dönüşmeye termodinamik olarak isteklidir, ama pratikte hiç dönüşmez.</li>
+    <li><b>“Dengede tepkime durur.”</b> İleri ve geri tepkimeler sürer; yalnız net değişim sıfırdır.</li>
+    <li><b>“Sıcaklık her 10 derecede hızı iki katına çıkarır.”</b> Yalnız Ea ≈ 50 kJ/mol civarında ve oda sıcaklığına yakın. Protein denatürasyonu gibi yüksek Ea’lı süreçlerde 10 derece yüzlerce kat fark yaratır.</li>
+    <li><b>“Ara ürün ile geçiş durumu aynıdır.”</b> Ara ürün enerji çukurunda yaşayan gerçek bir moleküldür; geçiş durumu tepedeki, femtosaniyelik bir düzenlemedir.</li>
+   </ul>
+   <h3>Güvenlik</h3>
+   <ul class="small">
+    <li><b>Kaçak tepkime:</b> Ekzotermik bir tepkime soğutulamazsa ısınır, ısındıkça hızlanır ve daha da ısınır. Sanayide en büyük kazaların çoğu bu geri beslemeden doğar. Reaktörlere soğutma, basınç tahliyesi ve acil söndürme konur.</li>
+    <li><b>Gazlar:</b> NO₂ ve NO zehirlidir; amonyak gözü ve solunum yollarını yakar; CO kokusuz ve öldürücüdür. Bu sayfadaki tepkimeler yalnız denetimli sanayi tesislerinde ve uygun laboratuvarlarda yürütülür.</li>
+    <li><b>Basınç:</b> Haber ve metanol sentezi yüzlerce bar’da çalışır; evde ya da okulda denenmez.</li>
+   </ul>
+  </div>
+ </div>
+ <div style="margin-top:24px">
+   <h3>Sanayi dengeleri (NIST-JANAF, 298 K)</h3>
+   <div class="scroll"><table class="tbl-sm" id="eqTab"><thead><tr><th>Tepkime</th><th class="n">ΔH°</th><th class="n">ΔS°</th><th class="n">ΔG°</th><th class="n">K(298 K)</th><th>Koşullar</th></tr></thead><tbody></tbody></table></div>
+   <p class="small">ΔH° ve ΔG° kJ/mol, ΔS° J mol⁻¹ K⁻¹; K, bar cinsinden kısmi basınçlarla. Sanayi koşulları, dengenin verimi ile tepkimenin hızı arasındaki uzlaşmadır.</p>
+ </div>
+</div></section>
+
 <section class="band" id="teori"><div class="wrap cols">
  <div>
   <h2>Teori: çarpışma, enerji tepesi ve denge</h2>
@@ -214,7 +350,27 @@ footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--r
  </div>
 </div></section>
 
-<section class="band alt" id="yontem"><div class="wrap">
+<section class="band alt" id="teori2"><div class="wrap cols">
+ <div>
+  <h2>Teori (devam): mekanizmalar, geçiş durumu ve termodinamik</h2>
+  <p><b>Hız yasası ve derece.</b> Ölçülen hız çoğu zaman v = k[A]<sup>m</sup>[B]<sup>n</sup> biçimindedir. m ve n deneyden bulunur. Bir tür için derece, onu ikiye katlayınca hızın kaç kat arttığından (2<sup>m</sup>) ya da integre yasanın hangi çizimde doğru verdiğinden anlaşılır.</p>
+  <p><b>Mekanizma.</b> Çoğu tepkime birkaç temel basamaktan oluşur. Temel basamakların derecesi molekül sayısına eşittir. En yavaş basamak, darboğaz gibi, toplam hızı belirler. Hızlı bir ön denge varsa görünür hız sabiti k = K·k₂ olur. Kararlı durum yaklaşımında kısa ömürlü ara ürünün derişimi sabit sayılır: d[I]/dt ≈ 0.</p>
+  <div class="eq">A ⇌ I → P: &nbsp; v = k₁k₂[A] / (k₋₁ + k₂)</div>
+  <p><b>Zincir tepkimeleri.</b> Bir radikal bir molekülle tepkimeye girip ürünle birlikte yeni bir radikal üretir. Bu yüzden tek bir başlama olayı binlerce ürün molekülü doğurabilir. Yanma, polimerleşme ve ozon tabakasının klorla yıkımı zincir tepkimesidir.</p>
+  <p><b>Lindemann mekanizması.</b> Tek bir molekülün bozunması da çarpışmayla başlar: A + M ⇌ A* + M, A* → P. Yüksek basınçta birinci derece, düşük basınçta ikinci derece görünür.</p>
+ </div>
+ <div>
+  <p><b>Geçiş durumu kuramı (Eyring).</b> Girenler ile geçiş durumu arasında bir denge varsayılır. Tepenin üstündeki düzenleme kB·T/h sıklığıyla ürüne geçer:</p>
+  <div class="eq">k = (k<sub>B</sub>T/h) · e<sup>ΔS‡/R</sup> · e<sup>−ΔH‡/RT</sup></div>
+  <p>Arrhenius parametreleriyle bağı: ΔH‡ = Ea − RT ve A = (ekT/h) e<sup>ΔS‡/R</sup>. ΔS‡ geçiş durumunun ne kadar düzenli olduğunu söyler.</p>
+  <p><b>Salınan tepkimeler.</b> Kapalı bir kapta tepkime dengeye doğru tek yönlü ilerler. Sürekli beslenen açık bir sistemde ise otokataliz ve gecikmeli geri besleme salınım doğurabilir. Brüsselatörde [B] > 1 + [A]² olunca durağan nokta kararsızlaşır ve sistem bir sınır çevrimine oturur (Hopf çatallanması).</p>
+  <p><b>Denge ve serbest enerji.</b> ΔG = ΔG° + RT ln Q. Q < K iken ΔG < 0 olur ve tepkime ileri gider; dengede Q = K ve ΔG = 0 olur. K’nin sıcaklıkla değişimini van ’t Hoff denklemi verir: d ln K / dT = ΔH°/RT². Basınç K’yi değiştirmez, ama mol sayısı değişen gaz tepkimelerinde dengedeki bileşimi değiştirir.</p>
+  <h3>Simülasyonun içi (sürüm 2)</h3>
+  <p class="small">Mekanizmalar uyarlamalı Dormand–Prince (RK45) yöntemiyle, göreli hata 10⁻⁷ ile çözülür. Hız yasası dedektifinin ölçümleri integre yasalara göreli Gauss gürültüsü eklenerek üretilir. Arrhenius ve Eyring uydurmaları en küçük kareler yöntemiyle yapılır; belirsizlikler Student t (6 serbestlik derecesi) ile %95 düzeyindedir. Denge hesaplayıcı, NIST-JANAF 298 K değerlerinden sabit ΔCp ile ΔG°(T)’yi bulur ve ideal gaz varsayımıyla ilerleme derecesi ξ’yi ikiye bölme yöntemiyle çözer. Yüksek basınçta gerçek gazlar ideal davranmaz.</p>
+ </div>
+</div></section>
+
+<section class="band" id="yontem"><div class="wrap">
  <h2>Yöntem ve doğrulama</h2>
  <div class="cols">
   <div>
@@ -235,7 +391,7 @@ footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--r
  <button id="runT">Testleri tarayıcıda çalıştır</button>
 </div></section>
 
-<section class="band" id="dene"><div class="wrap">
+<section class="band alt" id="dene"><div class="wrap">
  <h2>Kendin dene</h2>
  <div class="try">
   <details><summary>1. Ea = 14 kJ/mol iken sıcaklığı 400 K'den 500 K'ye çıkar. Başlangıç hızı kaç katına çıkar?</summary><p>Yaklaşık 2,6 katına. e<sup>−Ea/RT</sup> çarpanı e<sup>(14/0,008314)(1/400 − 1/500)</sup> ≈ 2,3 kat artar. Moleküller de √(500/400) ≈ 1,12 kat daha hızlı hareket eder. "Sıcaklık 10 derece artınca hız iki katına çıkar" kuralı, Ea ≈ 50 kJ/mol olan oda sıcaklığındaki tepkimeler içindir.</p></details>
@@ -244,22 +400,27 @@ footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--r
   <details><summary>4. "Ekzotermik, ısı banyosu kapalı" senaryosunda sıcaklık neden yükseliyor? Bu verimi nasıl etkiler?</summary><p>Her ileri tepkime 8 kJ/mol enerjiyi moleküllerin hareketine aktarır, yani gazı ısıtır. Isınan bir ekzotermik tepkimede K = e<sup>−ΔH/RT</sup> küçülür ve verim düşer. Haber–Bosch reaktörlerinin katmanlar arasında soğutulmasının sebebi budur.</p></details>
   <details><summary>5. Haber–Bosch'ta 200 °C'de verim %90'ı geçiyor. Fabrikalar neden 450 °C'de çalışıyor?</summary><p>Çünkü 200 °C'de demir katalizör üzerinde bile tepkime pratikte durur. 450 °C bir uzlaşmadır: verim düşer (200 bar'da yaklaşık %30), ama dengeye saniyeler içinde yaklaşılır. Çıkan gazdan amonyak yoğuşturularak ayrılır, kalan N₂ ve H₂ yeniden reaktöre gönderilir.</p></details>
   <details><summary>6. N₂O₄ şırıngasında basıncı aniden 1 bar'dan 4 bar'a çıkar. Renk ne yapıyor?</summary><p>Önce koyulaşır, çünkü aynı NO₂ daha küçük hacme sıkıştı. Sonra biraz açılır: Le Chatelier'e göre denge molekül sayısının azaldığı N₂O₄ tarafına kayar ve kahverengi NO₂'nin bir kısmı renksiz N₂O₄'e döner. Bu, kimya derslerinde gösterilen klasik bir deneydir.</p></details>
+  <details><summary>7. Mekanizma laboratuvarında “Ardışık”ı seç ve k₂’yi k₁’den büyük yap. B’nin tepesi ne olur?</summary><p>Tepe alçalır ve erkene kayar. k₂ ≫ k₁ iken B oluşur oluşmaz tükenir: neredeyse sabit, çok küçük bir derişimde kalır. Kararlı durum yaklaşımı tam olarak bu durumu tarif eder. Hız artık k₁ tarafından belirlenir.</p></details>
+  <details><summary>8. Brüsselatörde k₃’ü en düşüğe çek, sonra yavaşça artır. Salınım hangi değerde başlıyor?</summary><p>Diğer sabitler 1 iken koşul k₃[B] > 1 + [A]² = 2’dir; [B] = 3 olduğu için k₃ ≈ 0,67’de. Altında salınımlar sönümlenir ve faz düzlemindeki eğri kırmızı noktaya sarmal çizerek iner. Üstünde kapalı bir döngüye oturur: başlangıç ne olursa olsun aynı döngü.</p></details>
+  <details><summary>9. Arrhenius aracında ölçüm aralığını 20–25 °C’ye daralt. Ea’nın belirsizliği ne oluyor?</summary><p>Çok büyür. 1/T aralığı dar olunca küçük ölçüm hataları eğimi büyük ölçüde oynatır. Aralığı 20–80 °C’ye genişlet: belirsizlik birkaç kat küçülür. İyi bir kinetik deney, Ea’yı belirleyebilmek için geniş bir sıcaklık aralığında ölçer.</p></details>
+  <details><summary>10. Denge hesaplayıcıda buhar reformlamayı seç ve basıncı 1 bar’dan 25 bar’a çıkar. Sanayi neden yine de yüksek basınçta çalışıyor?</summary><p>Mol sayısı arttığı için basınç dengeyi geri iter ve dönüşüm düşer. Bunu dengelemek için çok yüksek sıcaklık (800–900 °C) ve fazla buhar kullanılır. Yüksek basınç ise daha küçük reaktörler ve sonraki adımlar (amonyak, metanol sentezi) için basınçlı hidrojen sağlar: ekonomik bir uzlaşmadır.</p></details>
  </div>
 </div></section>
 
-<section class="band alt"><div class="wrap">
+<section class="band"><div class="wrap">
  <h2>Bağlantılı konular</h2>
  <div class="links">
   <a href="/orbital/"><b>Atom ve Molekül Orbital Simülatörü</b><small>Tepkimede kopan ve kurulan bağların arkasındaki moleküler orbitaller.</small></a>
   <a href="/bilim-lab/01/"><b>Bilim Lab 01 · Kuantum tünelleme</b><small>Hafif atomlar (H) enerji tepesini aşmadan altından geçebilir; düşük sıcaklıkta tepkimeleri hızlandırır.</small></a>
-  <span class="soon"><b>Gaz yasaları ve moleküler dinamik</b><small>Bilim Lab 21 · Maxwell–Boltzmann dağılımı, yakında</small></span>
-  <span class="soon"><b>Elektrokimya</b><small>Bilim Lab 27 · denge ve hücre potansiyeli, yakında</small></span>
+  <a href="/bilim-lab/21/"><b>Bilim Lab 21 · Gaz yasaları ve moleküler dinamik</b><small>Maxwell–Boltzmann dağılımı ve gaz basıncının mikroskobik kökeni.</small></a>
+  <a href="/bilim-lab/27/"><b>Bilim Lab 27 · Elektrokimya</b><small>Denge ve hücre potansiyeli: ΔG = −nFE.</small></a>
   <a href="/bilim-lab/39/"><b>Bilim Lab 39 · Reaksiyon-difüzyon desenleri</b><small>Tepkime ile difüzyon bir araya gelince benekler, şeritler ve spiraller.</small></a>
-  <span class="soon"><b>Enzim kinetiği</b><small>Bilim Lab 44 · biyolojik katalizörler, yakında</small></span>
+  <a href="/bilim-lab/44/"><b>Bilim Lab 44 · Enzim kinetiği</b><small>Biyolojik katalizörler: Michaelis–Menten, inhibisyon, sıcaklık ve pH.</small></a>
+  <a href="/bilim-lab/45/"><b>Bilim Lab 45 · Karst ve erozyon şekilleri</b><small>Kireçtaşının çözünme kinetiği ve karbonat dengesi doğada.</small></a>
  </div>
 </div></section>
 </main>
-<footer class="band"><div class="wrap">Bilim Lab serisi · 03 / Kimya. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="/bilim-lab/" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 03 / Kimya. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="/bilim-lab/" style="color:inherit">Ana sayfaya dön</a><div class="ver">Sürüm 2 · 24 Aralık 2026: mekanizma laboratuvarı, hız yasası dedektifi, Arrhenius–Eyring uydurması, genel denge hesaplayıcı, başvuru ve genişletilmiş teori eklendi.</div></div></footer>
 
 <script>
 {
@@ -339,9 +500,98 @@ async function runTests(cb){const rows=[],tr=(v,d)=>v.toFixed(d).replace('.',','
   for(let k=0;k<150;k++){M.step(0.2,100);const c=M.counts();s+=c[2];sa+=c[0];n++;if(k%15===0)await tick();}
   rows.push(['Denge sabiti K','T = 400 K, ΔH = −3 kJ/mol (tarayıcı)','⟨C⟩²/⟨A⟩²',tr((s/sa)**2,2),tr(Keq(400,-3),2)]);cb(rows);}
  return rows;}
+// ================= SÜRÜM 2: MEKANİZMALAR, HIZ YASALARI, ARRHENIUS–EYRING, GENEL DENGE =================
+// --- tepkime ağı: kütle etkisi yasası, uyarlamalı Dormand–Prince RK45 ---
+// net = {sp:[adlar], fix:[sabit tutulan türler], rx:[{r:{tür:kat}, p:{tür:kat}, k}]}
+function netRates(net,c,k){const n=net.sp.length,d=new Float64Array(n);for(let q=0;q<net.rx.length;q++){const R=net.rx[q];let v=k[q];for(const s in R.r){const i=net.idx[s];v*=c[i]**R.r[s];}if(!v)continue;for(const s in R.r)d[net.idx[s]]-=R.r[s]*v;for(const s in R.p)d[net.idx[s]]+=R.p[s]*v;}for(const s of net.fix||[])d[net.idx[s]]=0;return d;}
+function prepNet(net){net.idx={};net.sp.forEach((s,i)=>net.idx[s]=i);return net;}
+function simNet(net,k,c0,tEnd,o={}){prepNet(net);const n=net.sp.length,rtol=o.rtol??1e-7,atol=o.atol??1e-12,nOut=o.nOut??400;
+ const A=[[],[1/5],[3/40,9/40],[44/45,-56/15,32/9],[19372/6561,-25360/2187,64448/6561,-212/729],[9017/3168,-355/33,46732/5247,49/176,-5103/18656],[35/384,0,500/1113,125/192,-2187/6784,11/84]];
+ const B5=[35/384,0,500/1113,125/192,-2187/6784,11/84,0],B4=[5179/57600,0,7571/16695,393/640,-92097/339200,187/2100,1/40];
+ let t=0,y=Float64Array.from(c0),h=o.h0??tEnd*1e-6;const T=[0],Y=[Array.from(y)];let next=tEnd/nOut,steps=0,rej=0;const K=new Array(7);
+ while(t<tEnd&&steps<(o.maxSteps??200000)){if(t+h>next)h=next-t;if(t+h>tEnd)h=tEnd-t;K[0]=netRates(net,y,k);
+  for(let s=1;s<7;s++){const ys=new Float64Array(n);for(let i=0;i<n;i++){let v=y[i];for(let j=0;j<s;j++)v+=h*A[s][j]*K[j][i];ys[i]=v;}K[s]=netRates(net,ys,k);}
+  let err=0;const y5=new Float64Array(n);for(let i=0;i<n;i++){let a=y[i],b=y[i];for(let j=0;j<7;j++){a+=h*B5[j]*K[j][i];b+=h*B4[j]*K[j][i];}y5[i]=a;const sc=atol+rtol*Math.max(Math.abs(y[i]),Math.abs(a));err=Math.max(err,Math.abs(a-b)/sc);}
+  if(err<=1||h<1e-14*tEnd){t+=h;y=y5;for(let i=0;i<n;i++)if(y[i]<0&&y[i]>-1e-9)y[i]=0;steps++;while(t>=next-1e-12*tEnd&&next<=tEnd*(1+1e-12)){T.push(t);Y.push(Array.from(y));next+=tEnd/nOut;}}else rej++;
+  h*=Math.min(5,Math.max(0.2,0.9*Math.pow(Math.max(err,1e-10),-0.2)));if(h<=0||!isFinite(h))h=tEnd/nOut;}
+ if(T[T.length-1]<t){T.push(t);Y.push(Array.from(y));}return{t:T,c:Y,steps,rej,y};}
+// --- hazır mekanizmalar (birimler: derişim mol/L, zaman s) ---
+const MECH={
+ bir:{n:'Birinci derece: A → B',sp:['A','B'],rx:[{r:{A:1},p:{B:1}}],k:[0.1],kn:['k'],c0:[1,0],t:50,not:'Hız [A] ile orantılı; yarılanma süresi derişimden bağımsız: t½ = ln2 / k.'},
+ iki:{n:'İkinci derece: 2A → B',sp:['A','B'],rx:[{r:{A:2},p:{B:1}}],k:[0.1],kn:['k'],c0:[1,0],t:60,not:'Hız = k[A]² (tanım: −½ d[A]/dt). Her yarılanma bir öncekinin iki katı sürer.'},
+ ardisik:{n:'Ardışık: A → B → C',sp:['A','B','C'],rx:[{r:{A:1},p:{B:1}},{r:{B:1},p:{C:1}}],k:[0.3,0.1],kn:['k₁','k₂'],c0:[1,0,0],t:40,not:'Ara ürün B önce birikir, sonra tükenir. En yüksek değerine t = ln(k₁/k₂)/(k₁−k₂) anında ulaşır. Yavaş basamak hızı belirler.'},
+ paralel:{n:'Paralel: A → B ve A → C',sp:['A','B','C'],rx:[{r:{A:1},p:{B:1}},{r:{A:1},p:{C:1}}],k:[0.2,0.05],kn:['k₁','k₂'],c0:[1,0,0],t:30,not:'Ürün oranı her an [B]/[C] = k₁/k₂: kinetik kontrol. Sıcaklık, Ea’ları farklı iki yolun oranını değiştirir.'},
+ tersinir:{n:'Tersinir: A ⇌ B',sp:['A','B'],rx:[{r:{A:1},p:{B:1}},{r:{B:1},p:{A:1}}],k:[0.2,0.05],kn:['k₊','k₋'],c0:[1,0,0],t:30,not:'Denge K = k₊/k₋ = [B]/[A]. Dengeye yaklaşım hızı k₊ + k₋’dir, yalnız k₊ değil.'},
+ oncu:{n:'Ön denge: A ⇌ I → P',sp:['A','I','P'],rx:[{r:{A:1},p:{I:1}},{r:{I:1},p:{A:1}},{r:{I:1},p:{P:1}}],k:[5,10,0.2],kn:['k₁','k₋₁','k₂'],c0:[1,0,0],t:40,not:'Hızlı ön denge [I] = (k₁/k₋₁)[A]; görünür hız sabiti k₁k₂/k₋₁. Kararlı durum yaklaşımıyla karşılaştır.'},
+ otokat:{n:'Otokataliz: A + B → 2B',sp:['A','B'],rx:[{r:{A:1,B:1},p:{B:2}}],k:[1],kn:['k'],c0:[1,0.01,0],t:15,not:'Ürün kendi oluşumunu hızlandırır: S biçimli eğri, bekleme süresi ve ani tükeniş. Kandaki pıhtılaşma ve bazı patlamalar bu türdendir.'},
+ zincir:{n:'Zincir tepkimesi: H₂ + Br₂ → 2HBr',sp:['Br2','Br','H2','H','HBr'],rx:[{r:{Br2:1},p:{Br:2}},{r:{Br:1,H2:1},p:{HBr:1,H:1}},{r:{H:1,Br2:1},p:{HBr:1,Br:1}},{r:{H:1,HBr:1},p:{H2:1,Br:1}},{r:{Br:2},p:{Br2:1}}],k:[1e-3,2,500,200,1000],kn:['başlama','ilerleme 1','ilerleme 2','engelleme','sonlanma'],c0:[1,0,1,0,0],t:300,not:'Bir radikal binlerce ürün oluşturur. Kararlı durumda hız = k[H₂][Br₂]^½ / (1 + k′[HBr]/[Br₂]): ürün tepkimeyi yavaşlatır (Bodenstein 1906).'},
+ lotka:{n:'Lotka salınımı',sp:['A','X','Y','P'],fix:['A'],hide:['P'],rx:[{r:{A:1,X:1},p:{X:2}},{r:{X:1,Y:1},p:{Y:2}},{r:{Y:1},p:{P:1}}],k:[1,1,1],kn:['k₁','k₂','k₃'],c0:[1,0.5,0.2,0],t:40,not:'A sabit tutulur (sürekli besleme). X ve Y birbirini izleyerek salınır; genlik başlangıca bağlıdır (kararlı sınır çevrimi yok).'},
+ bruss:{n:'Brüsselatör (kimyasal saat)',sp:['A','B','X','Y','D','E'],fix:['A','B'],hide:['D','E'],rx:[{r:{A:1},p:{X:1}},{r:{X:2,Y:1},p:{X:3}},{r:{B:1,X:1},p:{Y:1,D:1}},{r:{X:1},p:{E:1}}],k:[1,1,1,1],kn:['k₁','k₂','k₃','k₄'],c0:[1,3,1,1,0,0],t:50,not:'[B] > 1 + [A]² olunca durağan nokta kararsızlaşır ve sınır çevrimi doğar: Belousov–Zhabotinsky tepkimesinin basit modeli.'}};
+function mechNet(key){const m=MECH[key];return{sp:m.sp.slice(),fix:(m.fix||[]).slice(),rx:m.rx.map(r=>({r:{...r.r},p:{...r.p}}))};}
+// --- integre hız yasaları (n = 0, 1, 2; tanım −d[A]/dt = k[A]^n) ---
+function concOrder(n,k,A0,t){if(n===0)return Math.max(0,A0-k*t);if(n===1)return A0*Math.exp(-k*t);if(n===2)return A0/(1+k*A0*t);const m=1-n;return Math.pow(Math.max(0,A0**m-m*k*t),1/m);}
+function halfLife(n,k,A0){if(n===0)return A0/(2*k);if(n===1)return Math.LN2/k;if(n===2)return 1/(k*A0);return(2**(n-1)-1)/((n-1)*k*A0**(n-1));}
+function linFit(x,y){const n=x.length;let mx=0,my=0;for(let i=0;i<n;i++){mx+=x[i];my+=y[i];}mx/=n;my/=n;let sxx=0,sxy=0,syy=0;for(let i=0;i<n;i++){sxx+=(x[i]-mx)**2;sxy+=(x[i]-mx)*(y[i]-my);syy+=(y[i]-my)**2;}
+ const b=sxy/sxx,a=my-b*mx;let ss=0;for(let i=0;i<n;i++)ss+=(y[i]-a-b*x[i])**2;const s2=n>2?ss/(n-2):0;return{b,a,r2:syy>0?1-ss/syy:1,sb:Math.sqrt(s2/sxx),sa:Math.sqrt(s2*(1/n+mx*mx/sxx))};}
+// --- Arrhenius ve Eyring ---
+const KB=1.380649e-23,HP=6.62607015e-34,RJ=8.314462618;
+const arrK=(A,Ea,T)=>A*Math.exp(-Ea*1000/(RJ*T));
+function arrFit(T,k){const f=linFit(T.map(t=>1/t),k.map(Math.log));return{Ea:-f.b*RJ/1000,sEa:f.sb*RJ/1000,A:Math.exp(f.a),lnA:f.a,slnA:f.sa,r2:f.r2};}
+function eyrFit(T,k){const f=linFit(T.map(t=>1/t),k.map((v,i)=>Math.log(v/T[i])));return{dH:-f.b*RJ/1000,sdH:f.sb*RJ/1000,dS:(f.a-Math.log(KB/HP))*RJ,sdS:f.sa*RJ,r2:f.r2};}
+// Arrhenius → Eyring (birinci derece): ΔH‡ = Ea − RT, ΔS‡ = R[ln(A h/(kB T)) − 1]
+function arr2eyr(A,Ea,T){return{dH:Ea-RJ*T/1000,dS:RJ*(Math.log(A*HP/(KB*T))-1)};}
+// --- genel gaz fazı dengesi: ideal gaz, sabit ΔCp; NIST-JANAF 298,15 K tepkime değerleri (kJ/mol, J/mol/K) ---
+const EQ={
+ haber:{n:'Amonyak (Haber–Bosch)',eq:'N₂ + 3H₂ ⇌ 2NH₃',sp:['N₂','H₂','NH₃'],nu:[-1,-3,2],dH:-91.80,dS:-198.10,dCp:-45.3,feed:[1,3,0],T:723,P:200,end:'ekzotermik, mol sayısı azalır',ind:'400–500 °C, 150–300 bar, demir katalizör'},
+ so3:{n:'Kükürt trioksit (kontakt yöntemi)',eq:'2SO₂ + O₂ ⇌ 2SO₃',sp:['SO₂','O₂','SO₃'],nu:[-2,-1,2],dH:-197.82,dS:-188.05,dCp:-7.78,feed:[2,1,0],T:723,P:1.5,end:'ekzotermik, mol sayısı azalır',ind:'400–450 °C, 1–2 bar, V₂O₅ katalizör, ara soğutmalı katmanlar'},
+ wgs:{n:'Su–gaz kayması',eq:'CO + H₂O ⇌ CO₂ + H₂',sp:['CO','H₂O','CO₂','H₂'],nu:[-1,-1,1,1],dH:-41.15,dS:-42.03,dCp:3.24,feed:[1,1,0,0],T:500,P:20,end:'hafif ekzotermik, mol sayısı değişmez',ind:'iki kademe: ~350–450 °C demir, ~200 °C bakır katalizör'},
+ meoh:{n:'Metanol sentezi',eq:'CO + 2H₂ ⇌ CH₃OH',sp:['CO','H₂','CH₃OH'],nu:[-1,-2,1],dH:-90.13,dS:-219.21,dCp:-42.76,feed:[1,2,0],T:523,P:80,end:'ekzotermik, mol sayısı azalır',ind:'~250 °C, 50–100 bar, Cu/ZnO katalizör'},
+ ref:{n:'Buhar reformlama',eq:'CH₄ + H₂O ⇌ CO + 3H₂',sp:['CH₄','H₂O','CO','H₂'],nu:[-1,-1,1,3],dH:206.17,dS:214.61,dCp:46.39,feed:[1,3,0,0],T:1100,P:25,end:'endotermik, mol sayısı artar',ind:'700–1000 °C, 20–30 bar, nikel katalizör; hidrojenin çoğu buradan'},
+ no:{n:'Azot monoksit (termal NOx)',eq:'N₂ + O₂ ⇌ 2NO',sp:['N₂','O₂','NO'],nu:[-1,-1,2],dH:180.58,dS:24.76,dCp:1.22,feed:[0.79,0.21,0],T:2000,P:1,end:'endotermik, mol sayısı değişmez',ind:'motor silindiri ve alevde, 1500 °C üstünde; şimşekte'},
+ n2o4:{n:'Diazot tetroksit',eq:'N₂O₄ ⇌ 2NO₂',sp:['N₂O₄','NO₂'],nu:[-1,2],dH:57.12,dS:175.7,dCp:-4.8,feed:[1,0],T:298,P:1,end:'endotermik, mol sayısı artar',ind:'renkli denge: sıcakta kahverengi NO₂'}};
+function thermo(key,T){const R=EQ[key],T0=298.15,h=R.dH+R.dCp*(T-T0)/1000,s=R.dS+R.dCp*Math.log(T/T0),g=h-T*s/1000;return{dH:h,dS:s,dG:g,K:Math.exp(-g/(RK*T)),lnK:-g/(RK*T)};}
+// besleme (mol), inert (mol), T (K), P (bar) → ilerleme ξ ve mol kesirleri
+function eqSolve(key,T,P,feed,inert=0){const R=EQ[key],nu=R.nu,dn=nu.reduce((a,b)=>a+b,0),n0=feed.reduce((a,b)=>a+b,0)+inert;const lnK=thermo(key,T).lnK;
+ let lo=-Infinity,hi=Infinity;nu.forEach((v,i)=>{const lim=-feed[i]/v;if(v<0)hi=Math.min(hi,lim);else lo=Math.max(lo,lim);});if(!isFinite(lo))lo=0;
+ const lnQ=x=>{const tot=n0+dn*x;let s=dn*Math.log(P/tot);nu.forEach((v,i)=>{s+=v*Math.log(Math.max(feed[i]+v*x,1e-300));});return s;};
+ const span=hi-lo;let a=lo+span*1e-15,b=hi-span*1e-15;for(let q=0;q<300;q++){const m=(a+b)/2;lnQ(m)>lnK?b=m:a=m;}const x=(a+b)/2,tot=n0+dn*x;
+ const n=feed.map((f,i)=>f+nu[i]*x);return{xi:x,n,y:n.map(v=>v/tot),yI:inert/tot,tot,K:Math.exp(lnK),lnK,conv:x/Math.max(1e-30,Math.min(...nu.map((v,i)=>v<0?feed[i]/(-v):Infinity)))};}
+// ΔG = ΔG° + RT ln Q (Q basınçlarla, bar)
+function dGrx(key,T,P,nmol){const R=EQ[key];const tot=nmol.reduce((a,b)=>a+b,0);let lnQ=0;R.nu.forEach((v,i)=>{lnQ+=v*Math.log(Math.max(nmol[i],1e-300)/tot*P);});const th=thermo(key,T);return{dG:th.dG+RK*T*lnQ,lnQ,Q:Math.exp(lnQ),K:th.K};}
+// --- Maxwell–Boltzmann: Ea’yı aşan pay (2B: e^(−E/kT); 3B: erfc tabanlı) ---
+function fracAbove(Ea,T,dim=3){const x=Ea/(RK*T);if(dim===2)return Math.exp(-x);return erfc(Math.sqrt(x))+2*Math.sqrt(x/Math.PI)*Math.exp(-x);}
+function erfc(x){const t=1/(1+0.5*Math.abs(x));const y=t*Math.exp(-x*x-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277)))))))));return x>=0?y:2-y;}
+// Lindemann düşüşü: k_uni = k1 k2 [M] / (k−1 [M] + k2)
+const lindK=(k1,km1,k2,M)=>k1*k2*M/(km1*M+k2);
+// --- Sürüm 2 testleri: [ad, koşul, büyüklük, sonuç, beklenen] ---
+function tests2(){const rows=[],f=(v,d)=>{let t=(+v).toFixed(d);if(/^-0\.?0*$/.test(t))t=t.slice(1);return t.replace('.',',').replace('-','−');},ex=v=>{if(!v)return'0';const e=Math.floor(Math.log10(Math.abs(v)));return f(v/10**e,1)+' × 10'+String(e).replace('-','⁻').replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);};
+ {const r=simNet(mechNet('bir'),[0.1],[1,0],50);let m=0;r.t.forEach((t,i)=>m=Math.max(m,Math.abs(r.c[i][0]-Math.exp(-0.1*t))));rows.push(['RK45 tümlevci','A → B, k = 0,1 s⁻¹, 50 s','en büyük hata, e^(−kt)’ye göre',ex(m),'< 10⁻⁶']);}
+ {const r=simNet(mechNet('iki'),[0.1],[1,0],60);let m=0;r.t.forEach((t,i)=>m=Math.max(m,Math.abs(r.c[i][0]-1/(1+2*0.1*t))));rows.push(['İkinci derece','2A → B, k = 0,1 L/(mol·s)','hata, 1/(1+2kA₀t)’ye göre',ex(m),'< 10⁻⁶']);}
+ {const k1=0.3,k2=0.1,r=simNet(mechNet('ardisik'),[k1,k2],[1,0,0],40,{nOut:4000});let im=0;r.c.forEach((c,i)=>{if(c[1]>r.c[im][1])im=i;});const tm=Math.log(k1/k2)/(k1-k2),Bm=(k1/k2)**(k2/(k2-k1));
+  rows.push(['Ardışık tepkime','A → B → C, k₁ = 0,3, k₂ = 0,1 s⁻¹','B’nin en yüksek anı ve değeri',f(r.t[im],2)+' s · '+f(r.c[im][1],4),f(tm,2)+' s · '+f(Bm,4)]);}
+ {const r=simNet(mechNet('zincir'),MECH.zincir.k,[1,0,1,0,0],300);let mass=0;for(let i=0;i<r.c.length;i++){const c=r.c[i];const br=2*c[0]+c[1]+c[4],h=2*c[2]+c[3]+c[4];mass=Math.max(mass,Math.abs(br-2),Math.abs(h-2));}rows.push(['Atom korunumu','H₂ + Br₂ zinciri, 300 s','Br ve H atomlarındaki en büyük sapma',ex(mass),'< 10⁻⁸']);}
+ {// kararlı durum hız yasası: zincirin başında d[HBr]/dt ile k2 √(k1/k5) [H2][Br2]^½ / (1 + (k4/k3)[HBr]/[Br2])
+  const k=MECH.zincir.k,r=simNet(mechNet('zincir'),k,[1,0,1,0,0],300,{nOut:300});const i=150,c=r.c[i];const net=prepNet(mechNet('zincir'));const d=netRates(net,c,k)[4];
+  const ssa=2*k[1]*Math.sqrt(k[0]/k[4])*c[2]*Math.sqrt(c[0])/(1+k[3]/k[2]*c[4]/c[0]);rows.push(['Zincirin hız yasası','t = 150 s, tam mekanizma ile kararlı durum formülü','d[HBr]/dt oranı',f(d/ssa,4),'1']);}
+ {const s=k=>{const r=simNet(mechNet('bruss'),[1,1,1,1],[1,k,1,1,0,0],80,{nOut:800});let mn=1e9,mx=-1e9;for(let i=400;i<r.c.length;i++){mn=Math.min(mn,r.c[i][2]);mx=Math.max(mx,r.c[i][2]);}return mx-mn;};
+  rows.push(['Brüsselatör Hopf sınırı','A = 1; B = 1,8 ve B = 2,2 (sınır B = 1 + A² = 2)','X salınım genliği',f(s(1.8),4)+' · '+f(s(2.2),3),'≈ 0 · > 0']);}
+ {const n=[0,1,2],ok=n.map(q=>{const k=0.05,A0=1,th=halfLife(q,k,A0);return concOrder(q,k,A0,th)/A0;});rows.push(['Yarılanma süreleri','n = 0, 1, 2; formülden t½ anında','[A]/[A]₀',ok.map(v=>f(v,6)).join(' · '),'0,5']);}
+ {const T=[];for(let t=280;t<=360;t+=10)T.push(t);const fit=arrFit(T,T.map(t=>arrK(1e13,100,t)));const ey=eyrFit(T,T.map(t=>arrK(1e13,100,t))),cv=arr2eyr(1e13,100,320);
+  rows.push(['Arrhenius uydurması','gürültüsüz k(T), A = 10¹³ s⁻¹, Ea = 100 kJ/mol','bulunan Ea, ln A',f(fit.Ea,6)+' · '+f(fit.lnA,4),'100 · '+f(Math.log(1e13),4)]);
+  rows.push(['Eyring ile Arrhenius','aynı veri; ΔH‡ = Ea − RT, ΔS‡ = R[ln(Ah/kT) − 1], T = 320 K','ΔH‡ (kJ/mol) · ΔS‡ (J/mol/K)',f(ey.dH,2)+' · '+f(ey.dS,1),f(cv.dH,2)+' · '+f(cv.dS,1)]);}
+ {const g=key=>thermo(key,298.15).dG;rows.push(['ΔG°(298 K), SO₃','2SO₂ + O₂ ⇌ 2SO₃; ΔH° − TΔS°','kJ/mol',f(g('so3'),2),'−141,86 (2·ΔfG°: −371,06 ve −300,13)']);
+  rows.push(['ΔG°(298 K), su–gaz kayması','CO + H₂O ⇌ CO₂ + H₂','kJ/mol',f(g('wgs'),2),'−28,60 (ΔfG°: −394,36; −137,17; −228,59)']);}
+ {const a=eqSolve('haber',723,100*1.01325,[1,3,0]),b=eqComp('haber',723,100*1.01325);rows.push(['Genel denge çözücüsü','Haber, 450 °C, 100 atm: genel çözücü ile özel çözüm','NH₃ mol %',f(100*a.y[2],4),f(100*b.y[2],4)]);
+  const c=eqSolve('n2o4',298.15,1,[1,0]),d=eqComp('n2o4',298.15,1);rows.push(['Genel denge çözücüsü','N₂O₄, 25 °C, 1 bar','ayrışma oranı α',f(c.xi,5),f(d.a,5)]);
+  const e=eqSolve('haber',723,100*1.01325,[1,3,0],1),g=eqSolve('haber',723,100*1.01325,[1,3,0],0);rows.push(['Le Chatelier: inert gaz','Haber, sabit toplam basınçta 1 mol argon eklenir','NH₃ verimi (ξ) azalır',f(e.xi,4)+' < '+f(g.xi,4),'azalır']);
+  const h=dGrx('haber',723,100*1.01325,g.n);rows.push(['Dengede ΔG','Haber, denge bileşiminde ΔG = ΔG° + RT ln Q','ΔG (kJ/mol)',ex(Math.abs(h.dG)),'0']);}
+ {const kk=[1e-3,1e-1,1e1,1e3].map(M=>lindK(1,1,1,M));rows.push(['Lindemann sınırları','k₁ = k₋₁ = k₂ = 1; [M] = 10⁻³ ve 10³','k_uni / (k₁[M]) · k_uni / (k₁k₂/k₋₁)',f(kk[0]/1e-3,4)+' · '+f(kk[3],4),'≈ 1 · ≈ 1']);}
+ {const q=fracAbove(50,300,3),q2=fracAbove(50,310,3);rows.push(['On derece kuralı','Ea = 50 kJ/mol, 300 → 310 K: Ea’yı aşan pay (3B)','oran',f(q2/q,3),f(Math.exp(50/RK*(1/300-1/310))*Math.sqrt(300/310),3)+' (2√(x/π)·e^(−x) yaklaşımı)']);}
+ return rows;}
+function bis(f,a,b){let fa=f(a);for(let i=0;i<200;i++){const m=(a+b)/2,fm=f(m);if((fm>0)===(fa>0)){a=m;fa=fm;}else b=m;}return(a+b)/2;}
 
 const $=id=>document.getElementById(id);
-const STATIC={"rows":[["Enerji korunumu","300 molekül, ısı banyosu ve tepkime kapalı, 20 000 adım","toplam enerjideki göreli değişim","1,6×10⁻¹⁵","0"],["Maxwell–Boltzmann dağılımı","hepsi aynı hızla başlatılan gaz, çarpışmalardan sonra","⟨E²⟩/⟨E⟩²","2,000","2 (2B üstel dağılım)"],["Maxwell–Boltzmann dağılımı","aynı çalıştırma","E > 3kT olan molekül payı","%4,9","%5,0 (e⁻³)"],["Hız sabiti k(T)","Ea = 10 kJ/mol, T = 300 K, 1562 tepkime çarpışması","ölçülen / çarpışma kuramı","0,978","1"],["Hız sabiti k(T)","Ea = 10 kJ/mol, T = 450 K, 3576 tepkime çarpışması","ölçülen / çarpışma kuramı","0,961","1"],["Hız sabiti k(T)","Ea = 10 kJ/mol, T = 700 K, 11596 tepkime çarpışması","ölçülen / çarpışma kuramı","0,962","1"],["Hız sabiti k(T)","Ea = 10 kJ/mol, T = 1000 K, 23543 tepkime çarpışması","ölçülen / çarpışma kuramı","0,976","1"],["Arrhenius eğimi","ln(k/√T) – 1/T doğrusuna en küçük kareler","bulunan Ea","9,98 kJ/mol","10,00 kJ/mol"],["Denge sabiti K","T = 400 K, ΔH = -3 kJ/mol, 400 molekül","ölçülen ⟨C⟩²/⟨A⟩²","2,51","2,46 = e^(−ΔH/RT)"],["Denge sabiti K","T = 400 K, ΔH = -3 kJ/mol, katalizör −4 kJ/mol, 400 molekül","ölçülen ⟨C⟩²/⟨A⟩²","2,41","2,46 = e^(−ΔH/RT)"],["Denge sabiti K","T = 600 K, ΔH = 2 kJ/mol, 400 molekül","ölçülen ⟨C⟩²/⟨A⟩²","0,66","0,67 = e^(−ΔH/RT)"],["Katalizörün etkisi","aynı süre, dengede, katalizörlü/katalizörsüz","tepkime sayısı oranı","3,31","3,33 = e^(4/RT)"],["Haber K(298 K)","NIST-JANAF ΔfH° ve S°","Kp (bar⁻²)","5,4×10⁵","5,8×10⁵ (ΔfG° = −16,45 kJ/mol)"],["N₂O₄ K(298 K)","NIST-JANAF","Kp (bar)","0,148","≈ 0,15 (deneysel)"],["Haber denge verimi","400 °C, 10 atm, N₂:H₂ = 1:3","NH₃ mol %","3,7","3,9 (Larson ve Dodge 1923)"],["Haber denge verimi","400 °C, 100 atm, N₂:H₂ = 1:3","NH₃ mol %","23,4","25,1 (Larson ve Dodge 1923)"],["Haber denge verimi","450 °C, 10 atm, N₂:H₂ = 1:3","NH₃ mol %","1,9","2,0 (Larson ve Dodge 1923)"],["Haber denge verimi","450 °C, 100 atm, N₂:H₂ = 1:3","NH₃ mol %","14,7","16,4 (Larson ve Dodge 1923)"],["Haber denge verimi","450 °C, 300 atm, N₂:H₂ = 1:3","NH₃ mol %","29,9","35,5 (Larson ve Dodge 1923)"]],"arr":[[300,0.037541107999942244,0.03839196227092796,1562],[450,0.17189116800009646,0.17892025061425945,3576],[700,0.5573965280003128,0.5796352682176223,11596],[1000,1.1316649240006351,1.1600164686479388,23543]]};
+const STATIC={"rows":[["Enerji korunumu","300 molekül, ısı banyosu ve tepkime kapalı, 20 000 adım","toplam enerjideki göreli değişim","1,6×10⁻¹⁵","0"],["Maxwell–Boltzmann dağılımı","hepsi aynı hızla başlatılan gaz, çarpışmalardan sonra","⟨E²⟩/⟨E⟩²","2,000","2 (2B üstel dağılım)"],["Maxwell–Boltzmann dağılımı","aynı çalıştırma","E > 3kT olan molekül payı","%4,9","%5,0 (e⁻³)"],["Hız sabiti k(T)","Ea = 10 kJ/mol, T = 300 K, 1562 tepkime çarpışması","ölçülen / çarpışma kuramı","0,978","1"],["Hız sabiti k(T)","Ea = 10 kJ/mol, T = 450 K, 3576 tepkime çarpışması","ölçülen / çarpışma kuramı","0,961","1"],["Hız sabiti k(T)","Ea = 10 kJ/mol, T = 700 K, 11596 tepkime çarpışması","ölçülen / çarpışma kuramı","0,962","1"],["Hız sabiti k(T)","Ea = 10 kJ/mol, T = 1000 K, 23543 tepkime çarpışması","ölçülen / çarpışma kuramı","0,976","1"],["Arrhenius eğimi","ln(k/√T) – 1/T doğrusuna en küçük kareler","bulunan Ea","9,98 kJ/mol","10,00 kJ/mol"],["Denge sabiti K","T = 400 K, ΔH = -3 kJ/mol, 400 molekül","ölçülen ⟨C⟩²/⟨A⟩²","2,51","2,46 = e^(−ΔH/RT)"],["Denge sabiti K","T = 400 K, ΔH = -3 kJ/mol, katalizör −4 kJ/mol, 400 molekül","ölçülen ⟨C⟩²/⟨A⟩²","2,41","2,46 = e^(−ΔH/RT)"],["Denge sabiti K","T = 600 K, ΔH = 2 kJ/mol, 400 molekül","ölçülen ⟨C⟩²/⟨A⟩²","0,66","0,67 = e^(−ΔH/RT)"],["Katalizörün etkisi","aynı süre, dengede, katalizörlü/katalizörsüz","tepkime sayısı oranı","3,31","3,33 = e^(4/RT)"],["Haber K(298 K)","NIST-JANAF ΔfH° ve S°","Kp (bar⁻²)","5,4×10⁵","5,8×10⁵ (ΔfG° = −16,45 kJ/mol)"],["N₂O₄ K(298 K)","NIST-JANAF","Kp (bar)","0,148","≈ 0,15 (deneysel)"],["Haber denge verimi","400 °C, 10 atm, N₂:H₂ = 1:3","NH₃ mol %","3,7","3,9 (Larson ve Dodge 1923)"],["Haber denge verimi","400 °C, 100 atm, N₂:H₂ = 1:3","NH₃ mol %","23,4","25,1 (Larson ve Dodge 1923)"],["Haber denge verimi","450 °C, 10 atm, N₂:H₂ = 1:3","NH₃ mol %","1,9","2,0 (Larson ve Dodge 1923)"],["Haber denge verimi","450 °C, 100 atm, N₂:H₂ = 1:3","NH₃ mol %","14,7","16,4 (Larson ve Dodge 1923)"],["Haber denge verimi","450 °C, 300 atm, N₂:H₂ = 1:3","NH₃ mol %","29,9","35,5 (Larson ve Dodge 1923)"],["RK45 tümlevci","A → B, k = 0,1 s⁻¹, 50 s","en büyük hata, e^(−kt)’ye göre","3,1 × 10⁻¹⁴","< 10⁻⁶"],["İkinci derece","2A → B, k = 0,1 L/(mol·s)","hata, 1/(1+2kA₀t)’ye göre","1,8 × 10⁻¹¹","< 10⁻⁶"],["Ardışık tepkime","A → B → C, k₁ = 0,3, k₂ = 0,1 s⁻¹","B’nin en yüksek anı ve değeri","5,49 s · 0,5774","5,49 s · 0,5774"],["Atom korunumu","H₂ + Br₂ zinciri, 300 s","Br ve H atomlarındaki en büyük sapma","4,7 × 10⁻¹⁴","< 10⁻⁸"],["Zincirin hız yasası","t = 150 s, tam mekanizma ile kararlı durum formülü","d[HBr]/dt oranı","1,0002","1"],["Brüsselatör Hopf sınırı","A = 1; B = 1,8 ve B = 2,2 (sınır B = 1 + A² = 2)","X salınım genliği","0,0141 · 1,128","≈ 0 · > 0"],["Yarılanma süreleri","n = 0, 1, 2; formülden t½ anında","[A]/[A]₀","0,500000 · 0,500000 · 0,500000","0,5"],["Arrhenius uydurması","gürültüsüz k(T), A = 10¹³ s⁻¹, Ea = 100 kJ/mol","bulunan Ea, ln A","100,000000 · 29,9336","100 · 29,9336"],["Eyring ile Arrhenius","aynı veri; ΔH‡ = Ea − RT, ΔS‡ = R[ln(Ah/kT) − 1], T = 320 K","ΔH‡ (kJ/mol) · ΔS‡ (J/mol/K)","97,37 · −4,9","97,34 · −4,9"],["ΔG°(298 K), SO₃","2SO₂ + O₂ ⇌ 2SO₃; ΔH° − TΔS°","kJ/mol","−141,75","−141,86 (2·ΔfG°: −371,06 ve −300,13)"],["ΔG°(298 K), su–gaz kayması","CO + H₂O ⇌ CO₂ + H₂","kJ/mol","−28,62","−28,60 (ΔfG°: −394,36; −137,17; −228,59)"],["Genel denge çözücüsü","Haber, 450 °C, 100 atm: genel çözücü ile özel çözüm","NH₃ mol %","14,7355","14,7355"],["Genel denge çözücüsü","N₂O₄, 25 °C, 1 bar","ayrışma oranı α","0,18893","0,18893"],["Le Chatelier: inert gaz","Haber, sabit toplam basınçta 1 mol argon eklenir","NH₃ verimi (ξ) azalır","0,2175 < 0,2569","azalır"],["Dengede ΔG","Haber, denge bileşiminde ΔG = ΔG° + RT ln Q","ΔG (kJ/mol)","7,1 × 10⁻¹⁵","0"],["Lindemann sınırları","k₁ = k₋₁ = k₂ = 1; [M] = 10⁻³ ve 10³","k_uni / (k₁[M]) · k_uni / (k₁k₂/k₋₁)","0,9990 · 0,9990","≈ 1 · ≈ 1"],["On derece kuralı","Ea = 50 kJ/mol, 300 → 310 K: Ea’yı aşan pay (3B)","oran","1,879","1,878 (2√(x/π)·e^(−x) yaklaşımı)"]],"arr":[[300,0.037541107999942244,0.03839196227092796,1562],[450,0.17189116800009646,0.17892025061425945,3576],[700,0.5573965280003128,0.5796352682176223,11596],[1000,1.1316649240006351,1.1600164686479388,23543]]};
 const tr=(v,d)=>v.toFixed(d).replace('.',',');
 const CAT=6,DT=0.2;
 const PR={
@@ -527,15 +777,140 @@ function drawArr(){const[g,W,H]=fit($('cA'));const l=46,r=W-12,t=10,b=H-30;const
  for(const p of pts){g.fillStyle=C.ink;g.beginPath();g.arc(X(p[0]),Y(p[1]),4.5,0,6.2832);g.fill();}
  g.textAlign='center';g.textBaseline='top';g.fillStyle=C.mute;for(const v of[1,1.5,2,2.5,3,3.5]){g.fillText(tr(v,1),X(v),b+6);}g.fillText('1000 / T (1/K)',(l+r)/2,b+18);
  g.save();g.translate(12,(t+b)/2);g.rotate(-Math.PI/2);g.fillText('ln(k / √T)',0,0);g.restore();}
-$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();const R1=await runTests(rows=>vtable(rows));vtable(R1.concat(tests2()));
  b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,1)+' sn). Kısa çalıştırma olduğu için istatistiksel sapma yayın öncesi sonuçlardan büyüktür.';};
 
-function redrawAll(){colors();drawBox();drawConc();drawDist();drawProf();drawReal();drawArr();}
+// ================= SÜRÜM 2: ARAÇLAR =================
+const t2=(v,d)=>{let s=(+v).toFixed(d);if(/^-0\.?0*$/.test(s))s=s.slice(1);return s.replace('.',',').replace('-','−');};
+const sg=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v);if(a>=1e5||a<1e-3){const e=Math.floor(Math.log10(a));const m=v/10**e;return t2(m,n-1)+' × 10'+String(e).replace('-','⁻').replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);}const d=Math.max(0,n-1-Math.floor(Math.log10(a)));return t2(v,Math.min(d,6));};
+const PAL=()=>[C.cA,C.cC,C.cB,C.cD,C.acc,C.red,C.mute];
+function nice2(x){const e=Math.floor(Math.log10(x)),f=x/10**e;return(f<1.5?1:f<3?2:f<7?5:10)*10**e;}
+function ticks2(a,b,n=5){if(!(b>a))return[a];const s=nice2((b-a)/n),out=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-9;v+=s)out.push(Math.abs(v)<s*1e-9?0:v);return out;}
+// çizim çerçevesi
+function plot(g,box,x0,x1,y0,y1,o={}){const{l,r,t,b}=box;const X=x=>l+(x-x0)/(x1-x0)*(r-l),Y=y=>b-(y-y0)/(y1-y0)*(b-t);g.font='12px Inter,sans-serif';
+ g.strokeStyle=C.grid;g.lineWidth=1;g.fillStyle=C.mute;g.textAlign='right';g.textBaseline='middle';for(const v of(o.yt||ticks2(y0,y1,4))){const y=Y(v);if(y<t-1||y>b+1)continue;g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(o.yf?o.yf(v):sg(v,2),l-5,y);}
+ g.textAlign='center';g.textBaseline='top';for(const v of(o.xt||ticks2(x0,x1,5))){const x=X(v);if(x<l-1||x>r+1)continue;g.fillText(o.xf?o.xf(v):sg(v,2),x,b+5);}
+ g.strokeStyle=C.rule;g.strokeRect(l,t,r-l,b-t);if(o.xl){g.textAlign='right';g.textBaseline='bottom';g.fillText(o.xl,r,b-3);}if(o.yl){g.textAlign='left';g.textBaseline='top';g.fillText(o.yl,l+4,t+3);}
+ const line=(pts,c,w=2,dash)=>{g.save();g.beginPath();g.rect(l,t,r-l,b-t);g.clip();g.strokeStyle=c;g.lineWidth=w;if(dash)g.setLineDash(dash);g.beginPath();let f=true;for(const[x,y]of pts){if(!isFinite(y)||!isFinite(x)){f=true;continue;}f?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));f=false;}g.stroke();g.restore();};
+ const dot=(x,y,c,rr=3.5)=>{if(!isFinite(y))return;g.fillStyle=c;g.beginPath();g.arc(X(x),Y(y),rr,0,6.2832);g.fill();};
+ return{X,Y,line,dot};}
+function legend(g,items,x,y){g.font='600 12px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';let lx=x;for(const[s,c]of items){g.fillStyle=c;g.fillText(s,lx,y);lx+=g.measureText(s).width+14;}}
+function seg(id,items,cur,fn){const el=$(id);el.innerHTML='';for(const[k,t]of items){const b=document.createElement('button');b.textContent=t;b.dataset.k=k;b.setAttribute('aria-pressed',String(k===cur));b.onclick=()=>{for(const x of el.children)x.setAttribute('aria-pressed',String(x===b));fn(k);};el.appendChild(b);}}
+const pressK=(id,k)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.k===k));};
+function rnd2(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const gauss2=R=>{let u=0;while(!u)u=R();return Math.sqrt(-2*Math.log(u))*Math.cos(6.2832*R());};
+const TABS=[['tA','Mekanizma laboratuvarı'],['tB','Hız yasası dedektifi'],['tC','Arrhenius ve Eyring'],['tD','Denge hesaplayıcı']];
+const TS={tab:'tA',m:{key:'ardisik',k:MECH.ardisik.k.slice(),c0:1,log:false},r:{mode:'kendi',n:1,lk:-1,noise:0.02,span:3,seed:1,hidden:null,guess:null},e:{pre:'org',Ea:80,lA:11,T0:20,T1:60,noise:0.05,seed:3},q:{rx:'haber',T:723,lP:Math.log10(200),f:1,inert:0}};
+seg('tabs',TABS,TS.tab,k=>{TS.tab=k;for(const[t]of TABS)$(t).hidden=t!==k;draw2();});
+function draw2(){({tA:drawM,tB:drawR,tC:drawE,tD:drawQ})[TS.tab]();}
+// ---------- A: mekanizma ----------
+let mRes=null,mKey='';
+seg('mPre',Object.keys(MECH).map(k=>[k,MECH[k].n]),TS.m.key,k=>{TS.m.key=k;TS.m.k=MECH[k].k.slice();TS.m.c0=MECH[k].c0[0]||1;mUI();drawM();});
+function mUI(){const m=MECH[TS.m.key];$('mNot').textContent=m.not;$('mK').className='ctl';$('mK').innerHTML=m.kn.map((n,i)=>`<label>${n}<output id="oMk${i}"></output><input type="range" id="sMk${i}" min="${Math.log10(m.k[i])-2}" max="${Math.log10(m.k[i])+2}" step="0.02" value="${Math.log10(TS.m.k[i])}" aria-label="Hız sabiti ${n} (logaritmik)"></label>`).join('');
+ m.kn.forEach((n,i)=>{const s=$('sMk'+i);const o=()=>$('oMk'+i).textContent=sg(TS.m.k[i],3)+' '+kUnit(m,i);o();s.oninput=()=>{TS.m.k[i]=10**+s.value;o();drawM();};});
+ $('sM0').value=Math.log10(TS.m.c0);$('mLog').checked=TS.m.log;mLab();}
+function kUnit(m,i){const ord=Object.values(m.rx[i].r).reduce((a,b)=>a+b,0)-(m.fix||[]).filter(s=>s in m.rx[i].r).length*0;return ord===1?'s⁻¹':ord===2?'L mol⁻¹ s⁻¹':'L² mol⁻² s⁻¹';}
+function mLab(){$('oM0').textContent='['+MECH[TS.m.key].sp[0]+']₀ = '+sg(TS.m.c0,3)+' mol/L';}
+$('sM0').oninput=()=>{TS.m.c0=10**+$('sM0').value;mLab();drawM();};$('mLog').onchange=()=>{TS.m.log=$('mLog').checked;drawM();};
+function drawM(){const m=MECH[TS.m.key];const c0=m.c0.slice();c0[0]=TS.m.c0;const key=JSON.stringify([TS.m.key,TS.m.k,c0]);
+ if(key!==mKey){mKey=key;try{mRes=simNet(mechNet(TS.m.key),TS.m.k,c0,m.t,{nOut:500});}catch(e){mRes=null;}}const r=mRes;if(!r)return;
+ const[g,W,H]=fit($('cMa'));g.clearRect(0,0,W,H);const show=m.sp.map((s,i)=>i).filter(i=>!(m.fix||[]).includes(m.sp[i])&&!(m.hide||[]).includes(m.sp[i]));const pal=PAL();
+ let ym=0,yn=Infinity;for(const c of r.c)for(const i of show){ym=Math.max(ym,c[i]);if(c[i]>0)yn=Math.min(yn,c[i]);}
+ const lg=TS.m.log;const tf=v=>lg?Math.log10(Math.max(v,1e-12)):v;const y0=lg?Math.max(Math.log10(yn),Math.log10(ym)-8):0,y1=lg?Math.log10(ym)+0.2:ym*1.08;
+ const P=plot(g,{l:58,r:W-12,t:30,b:H-28},0,m.t,y0,y1,{xl:'zaman (s)',yl:'derişim (mol/L)',yf:lg?(v=>'10'+String(Math.round(v)).replace('-','⁻').replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c])):null,yt:lg?ticks2(Math.ceil(y0),Math.floor(y1),4).filter(v=>Number.isInteger(v)):null});
+ show.forEach((i,q)=>P.line(r.t.map((t,j)=>[t,tf(r.c[j][i])]),pal[q%pal.length],2));legend(g,show.map((i,q)=>[m.sp[i],pal[q%pal.length]]),58,6);
+ // ikinci grafik
+ const[g2,W2,H2]=fit($('cMb'));g2.clearRect(0,0,W2,H2);const osc=TS.m.key==='lotka'||TS.m.key==='bruss';
+ if(osc){const ix=m.sp.indexOf('X'),iy=m.sp.indexOf('Y');const xs=r.c.map(c=>c[ix]),ys=r.c.map(c=>c[iy]);const P2=plot(g2,{l:58,r:W2-12,t:12,b:H2-26},0,Math.max(...xs)*1.08,0,Math.max(...ys)*1.08,{xl:'[X]',yl:'[Y]'});P2.line(xs.map((x,j)=>[x,ys[j]]),C.acc,1.6);P2.dot(xs[0],ys[0],C.ink,4);
+  if(TS.m.key==='bruss'){const A=r.c[0][0],B=r.c[0][1],xs_=A*TS.m.k[0]/TS.m.k[3];P2.dot(xs_,B*TS.m.k[2]/(TS.m.k[1]*xs_),C.red,4);}
+  $('mCap2').textContent='Faz düzlemi: [X] ile [Y] birlikte. Kapalı bir döngü salınım demektir. Siyah nokta başlangıç'+(TS.m.key==='bruss'?', kırmızı nokta durağan nokta.':'.');}
+ else{// log–log hız–derişim: eğim = tepkime derecesi (ilk tür için)
+  const pts=[];for(let j=1;j<r.t.length-1;j++){const c=r.c[j][0],v=-(r.c[j+1][0]-r.c[j-1][0])/(r.t[j+1]-r.t[j-1]);if(c>1e-9&&v>1e-14)pts.push([Math.log10(c),Math.log10(v)]);}
+  if(pts.length>4){const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const P2=plot(g2,{l:58,r:W2-12,t:12,b:H2-26},Math.min(...xs),Math.max(...xs)+1e-9,Math.min(...ys)-0.1,Math.max(...ys)+0.1,{xl:'log₁₀ ['+m.sp[0]+']',yl:'log₁₀ (−d['+m.sp[0]+']/dt)',xf:v=>t2(v,1),yf:v=>t2(v,1)});P2.line(pts,C.acc,2);
+   const fl=linFit(xs.slice(0,Math.ceil(xs.length*0.3)),ys.slice(0,Math.ceil(ys.length*0.3)));const fe=linFit(xs.slice(-Math.ceil(xs.length*0.3)),ys.slice(-Math.ceil(ys.length*0.3)));
+   $('mCap2').textContent=`Hız–derişim (log–log): eğim tepkimenin ${m.sp[0]}’ya göre derecesidir. Başta (yüksek derişim) eğim ${t2(fe.b,2)}, sonda ${t2(fl.b,2)}.`;}else $('mCap2').textContent='';}
+ // değerler
+ const last=r.c[r.c.length-1];let kv=`<div><span>Adım (reddedilen)</span><b>${r.steps} (${r.rej})</b></div>`;const k=TS.m.k;
+ if(TS.m.key==='bir'||TS.m.key==='iki'){const n=TS.m.key==='bir'?1:2;const th=n===1?Math.LN2/k[0]:1/(2*k[0]*TS.m.c0);kv+=`<div><span>Yarılanma süresi</span><b>${sg(th,3)} s</b></div><div><span>Kalan A</span><b>${sg(last[0],3)} mol/L</b></div>`;}
+ if(TS.m.key==='ardisik'){let im=0;r.c.forEach((c,j)=>{if(c[1]>r.c[im][1])im=j;});const tm=Math.abs(k[0]-k[1])<1e-12?1/k[0]:Math.log(k[0]/k[1])/(k[0]-k[1]);kv+=`<div><span>B’nin tepesi</span><b>${sg(r.t[im],3)} s · ${sg(r.c[im][1],3)} mol/L</b></div><div><span>Formül</span><b>t = ln(k₁/k₂)/(k₁−k₂) = ${sg(tm,3)} s</b></div>`;}
+ if(TS.m.key==='paralel')kv+=`<div><span>[B]/[C]</span><b>${sg(last[1]/last[2],3)} (k₁/k₂ = ${sg(k[0]/k[1],3)})</b></div><div><span>B verimi</span><b>%${t2(100*k[0]/(k[0]+k[1]),1)}</b></div>`;
+ if(TS.m.key==='tersinir')kv+=`<div><span>Son [B]/[A]</span><b>${sg(last[1]/last[0],3)}</b></div><div><span>K = k₊/k₋</span><b>${sg(k[0]/k[1],3)}</b></div><div><span>Yaklaşım süresi 1/(k₊+k₋)</span><b>${sg(1/(k[0]+k[1]),3)} s</b></div>`;
+ if(TS.m.key==='oncu'){const ke=k[0]*k[2]/k[1],kss=k[0]*k[2]/(k[1]+k[2]);kv+=`<div><span>Ön denge: k₁k₂/k₋₁</span><b>${sg(ke,3)} s⁻¹</b></div><div><span>Kararlı durum: k₁k₂/(k₋₁+k₂)</span><b>${sg(kss,3)} s⁻¹</b></div><div><span>Ön denge geçerli mi?</span><b>${k[1]>10*k[2]?'evet (k₋₁ ≫ k₂)':'hayır: k₋₁ ≫ k₂ değil'}</b></div>`;}
+ if(TS.m.key==='otokat'){let j=0;while(j<r.c.length-1&&r.c[j][0]>TS.m.c0*0.5)j++;kv+=`<div><span>Yarı dönüşüm anı</span><b>${sg(r.t[j],3)} s</b></div>`;}
+ if(TS.m.key==='zincir'){const i=Math.floor(r.c.length/2),c=r.c[i];kv+=`<div><span>Zincir uzunluğu (t = ${sg(r.t[i],3)} s)</span><b>${sg(netRates(prepNet(mechNet('zincir')),c,k)[4]/(2*k[0]*c[0]),3)} HBr / başlama</b></div><div><span>[Br] / [Br₂]</span><b>${sg(c[1]/c[0],2)}</b></div>`;}
+ if(TS.m.key==='bruss'){const A=last[0],B=last[1];const thr=1+A*A;kv+=`<div><span>Hopf sınırı (birim k)</span><b>B = 1 + A² = ${sg(thr,3)}</b></div><div><span>Şimdi</span><b>B = ${sg(B,3)}: ${B>thr?'salınım (sınır çevrimi)':'sönümlü, durağan noktaya iner'}</b></div><p class="small">A ve B’yi değiştirmek için k₁ (A’nın etkisi) ve k₃ (B’nin etkisi) kaydırıcılarını kullan.</p>`;}
+ if(TS.m.key==='lotka'){const ix=1,iy=2;let pk=[];for(let j=1;j<r.c.length-1;j++)if(r.c[j][ix]>r.c[j-1][ix]&&r.c[j][ix]>=r.c[j+1][ix])pk.push(r.t[j]);kv+=`<div><span>Salınım periyodu</span><b>${pk.length>1?sg((pk[pk.length-1]-pk[0])/(pk.length-1),3)+' s':'–'}</b></div><div><span>Küçük salınım kuramı</span><b>2π/√(k₁[A]k₃) = ${sg(2*Math.PI/Math.sqrt(k[0]*TS.m.c0*k[2]),3)} s</b></div>`;}
+ const sum=show.reduce((a,i)=>a,0);$('mKv').innerHTML=kv;}
+// ---------- B: hız yasası dedektifi ----------
+seg('rMode',[['kendi','Kendi tepkimen'],['gizli','Gizli tepkime (tahmin et)']],TS.r.mode,k=>{TS.r.mode=k;if(k==='gizli')newHidden();rUI();drawR();});
+seg('rN',[['0','0. derece'],['1','1. derece'],['2','2. derece']],String(TS.r.n),k=>{TS.r.n=+k;drawR();});
+function newHidden(){const R=rnd2((Math.random()*1e9)|0);TS.r.hidden={n:Math.floor(R()*3),lk:-2.5+2*R()};TS.r.guess=null;TS.r.seed=(R()*1e9)|0;}
+function rUI(){$('rOwn').hidden=TS.r.mode!=='kendi';$('sRk').value=TS.r.lk;$('sRn').value=TS.r.noise;$('sRt').value=TS.r.span;rLab();
+ $('rGuess').innerHTML=TS.r.mode==='gizli'?'<p class="sub" style="margin:4px 0">Tahminin: bu tepkime kaçıncı dereceden?</p><div class="seg" id="rGs"></div>':'';if(TS.r.mode==='gizli')seg('rGs',[['0','0'],['1','1'],['2','2']],TS.r.guess==null?'':String(TS.r.guess),k=>{TS.r.guess=+k;drawR();});}
+function rLab(){$('oRk').textContent=sg(10**TS.r.lk,3)+' '+['mol L⁻¹ s⁻¹','s⁻¹','L mol⁻¹ s⁻¹'][TS.r.n];$('oRn').textContent='%'+t2(TS.r.noise*100,1);$('oRt').textContent=t2(TS.r.span,1)+' × t½';}
+$('sRk').oninput=()=>{TS.r.lk=+$('sRk').value;rLab();drawR();};$('sRn').oninput=()=>{TS.r.noise=+$('sRn').value;rLab();drawR();};$('sRt').oninput=()=>{TS.r.span=+$('sRt').value;rLab();drawR();};
+$('rNew').onclick=()=>{if(TS.r.mode==='gizli'){newHidden();rUI();}else TS.r.seed++;drawR();};
+function rData(){const hid=TS.r.mode==='gizli';const n=hid?TS.r.hidden.n:TS.r.n,k=10**(hid?TS.r.hidden.lk:TS.r.lk),A0=1;const th=halfLife(n,k,A0);const tE=Math.min(TS.r.span*th,n===0?A0/k*0.98:Infinity);const R=rnd2(TS.r.seed);const N=14;const pts=[];
+ for(let i=0;i<N;i++){const t=tE*i/(N-1);const c=concOrder(n,k,A0,t);const m=c*(1+TS.r.noise*gauss2(R))+0.002*gauss2(R)*(TS.r.noise>0?1:0);pts.push([t,Math.max(m,1e-4)]);}return{n,k,th,pts,tE};}
+function drawR(){const d=rData();const[g,W,H]=fit($('cRd'));g.clearRect(0,0,W,H);const narrow=W<560;const cols=narrow?1:3,rows=narrow?3:1;const pw=(W-8)/cols,ph=(H-4)/rows;
+ const tf=[[v=>v,'[A]'],[v=>Math.log(v),'ln [A]'],[v=>1/v,'1/[A]']];const fits=[];const ts=d.pts.map(p=>p[0]);
+ tf.forEach(([f,lab],q)=>{const ox=(q%cols)*pw,oy=Math.floor(q/cols)*ph;const ys=d.pts.map(p=>f(p[1]));const fl=linFit(ts,ys);fits.push(fl);const y0=Math.min(...ys),y1=Math.max(...ys),pad=(y1-y0)*0.1||0.1;
+  const P=plot(g,{l:ox+46,r:ox+pw-8,t:oy+30,b:oy+ph-26},0,d.tE,y0-pad,y1+pad,{xl:'t (s)',yf:v=>sg(v,2)});P.line([[0,fl.a],[d.tE,fl.a+fl.b*d.tE]],C.acc,1.6,[5,4]);d.pts.forEach((p,i)=>P.dot(p[0],ys[i],C.ink,3.2));
+  g.font='600 13px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillStyle=C.ink;g.fillText(lab,ox+46,oy+6);g.font='12px Inter,sans-serif';g.fillStyle=C.mute;g.textAlign='right';g.fillText('R² = '+t2(fl.r2,4),ox+pw-8,oy+8);});
+ const best=fits.map(f=>f.r2).indexOf(Math.max(...fits.map(f=>f.r2)));const kfit=[-fits[0].b,-fits[1].b,fits[2].b][best];
+ const hid=TS.r.mode==='gizli';let kv=`<div><span>En iyi doğru</span><b>${['[A]','ln [A]','1/[A]'][best]} → ${best}. derece</b></div><div><span>Eğimden k</span><b>${sg(kfit,3)}</b></div>`;
+ if(!hid)kv+=`<div><span>Gerçek k</span><b>${sg(d.k,3)}</b></div><div><span>Yarılanma süresi</span><b>${sg(d.th,3)} s</b></div>`;
+ else if(TS.r.guess!=null)kv+=`<div><span>Sonuç</span><b>${TS.r.guess===d.n?'Doğru! ':'Yanlış: '} gerçek derece ${d.n}, k = ${sg(d.k,3)}</b></div>`;else kv+='<p class="small">Grafiklere bakıp bir derece seç; cevap seçince görünür. Gürültü yüksek ve ölçüm süresi kısaysa üç çizim de neredeyse düz görünür: yarılanma süresinin birkaç katı boyunca ölçmek gerekir.</p>';
+ $('rKv').innerHTML=kv;}
+// ---------- C: Arrhenius ve Eyring ----------
+const EPRE={rad:['Radikal tepkimesi',15,9,-20,60],org:['Tipik organik tepkime',80,11,20,60],uni:['Tek moleküllü bozunma',170,14,250,350],den:['Protein denatürasyonu',350,55,50,75]};
+seg('ePre',Object.keys(EPRE).map(k=>[k,EPRE[k][0]]),TS.e.pre,k=>{const p=EPRE[k];Object.assign(TS.e,{pre:k,Ea:p[1],lA:p[2],T0:p[3],T1:p[4]});eUI();drawE();});
+function eUI(){$('sEe').value=TS.e.Ea;$('sEa2').max=Math.max(18,TS.e.lA);$('sEa2').value=TS.e.lA;$('sE0').min=-50;$('sE0').max=400;$('sE1').min=-40;$('sE1').max=450;$('sE0').value=TS.e.T0;$('sE1').value=TS.e.T1;$('sEn').value=TS.e.noise;eLab();}
+function eLab(){$('oEe').textContent=TS.e.Ea+' kJ/mol';$('oEa2').textContent='10^'+t2(TS.e.lA,1)+' s⁻¹';$('oE0').textContent=TS.e.T0+' °C';$('oE1').textContent=TS.e.T1+' °C';$('oEn').textContent='8 nokta · %'+t2(TS.e.noise*100,0);}
+for(const[id,key]of[['sEe','Ea'],['sEa2','lA'],['sE0','T0'],['sE1','T1'],['sEn','noise']])$(id).oninput=()=>{TS.e[key]=+$(id).value;if(TS.e.T1<=TS.e.T0+1){if(key==='T0')TS.e.T1=TS.e.T0+2;else TS.e.T0=TS.e.T1-2;$('sE0').value=TS.e.T0;$('sE1').value=TS.e.T1;}TS.e.pre='';pressK('ePre','');eLab();drawE();};
+$('eNew').onclick=()=>{TS.e.seed++;drawE();};
+function drawE(){const R=rnd2(TS.e.seed),A=10**TS.e.lA,N=8;const T=[],k=[];for(let i=0;i<N;i++){const Tk=273.15+TS.e.T0+(TS.e.T1-TS.e.T0)*i/(N-1);T.push(Tk);k.push(arrK(A,TS.e.Ea,Tk)*Math.exp(TS.e.noise*gauss2(R)));}
+ const fa=arrFit(T,k),fe=eyrFit(T,k);const xs=T.map(t=>1000/t),ys=k.map(Math.log);const Tm=T.reduce((a,b)=>a+b)/N;
+ // görüntü aralığı: ölçüm aralığından biraz geniş + 25 °C
+ const xA=Math.min(...xs,1000/298.15)-0.05,xB=Math.max(...xs,1000/298.15)+0.05;const lnk=x=>fa.lnA-fa.Ea*1000/RJ*x/1000;const yv=[...ys,lnk(xA),lnk(xB)];const y0=Math.min(...yv)-0.5,y1=Math.max(...yv)+0.5;
+ const[g,W,H]=fit($('cE'));g.clearRect(0,0,W,H);const P=plot(g,{l:52,r:W-12,t:30,b:H-28},xA,xB,y0,y1,{xl:'1000 / T (K⁻¹)',yl:'ln k',xf:v=>t2(v,2),yf:v=>t2(v,0)});
+ // %95 bant: ln k = a + b x, var = sa² ... yaklaşık: kovaryans hesabı
+ const X=T.map(t=>1/t),mx=X.reduce((a,b)=>a+b)/N;let sxx=0;X.forEach(x=>sxx+=(x-mx)**2);let ss=0;X.forEach((x,i)=>ss+=(ys[i]-(fa.lnA-fa.Ea*1000/RJ*x))**2);const s=Math.sqrt(ss/(N-2));const tq=2.447;
+ const band=[];for(let q=0;q<=60;q++){const x=xA+(xB-xA)*q/60,xi=x/1000;const se=s*Math.sqrt(1/N+(xi-mx)**2/sxx);band.push([x,lnk(x),tq*se]);}
+ g.save();g.beginPath();band.forEach(([x,y,e],q)=>q?g.lineTo(P.X(x),P.Y(y+e)):g.moveTo(P.X(x),P.Y(y+e)));for(let q=band.length-1;q>=0;q--)g.lineTo(P.X(band[q][0]),P.Y(band[q][1]-band[q][2]));g.closePath();g.fillStyle=C.grid;g.globalAlpha=1;g.fill();g.restore();
+ P.line(band.map(b=>[b[0],b[1]]),C.acc,2);P.line([[xA,Math.log(A)-TS.e.Ea*1000/RJ*xA/1000],[xB,Math.log(A)-TS.e.Ea*1000/RJ*xB/1000]],C.mute,1.2,[4,4]);xs.forEach((x,i)=>P.dot(x,ys[i],C.ink,4));
+ const x25=1000/298.15;g.strokeStyle=C.red;g.setLineDash([3,3]);g.beginPath();g.moveTo(P.X(x25),30);g.lineTo(P.X(x25),H-28);g.stroke();g.setLineDash([]);g.fillStyle=C.red;g.font='12px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('25 °C',P.X(x25)+4,32);
+ legend(g,[['ölçüm',C.ink],['uydurma ve %95 bandı',C.acc],['gerçek',C.mute]],52,6);
+ const se25=s*Math.sqrt(1/N+(1/298.15-mx)**2/sxx);const k25=Math.exp(lnk(x25));const f10=Math.exp(fa.Ea*1000/RJ*(1/298.15-1/308.15));
+ $('eKv').innerHTML=`<div><span>Bulunan Ea</span><b>${t2(fa.Ea,1)} ± ${t2(2.447*fa.sEa,1)} kJ/mol (gerçek ${TS.e.Ea})</b></div><div><span>Bulunan ln A</span><b>${t2(fa.lnA,2)} ± ${t2(2.447*fa.slnA,2)} (gerçek ${t2(Math.log(A),2)})</b></div><div><span>ΔH‡ (Eyring)</span><b>${t2(fe.dH,1)} ± ${t2(2.447*fe.sdH,1)} kJ/mol</b></div><div><span>ΔS‡ (Eyring)</span><b>${t2(fe.dS,0)} ± ${t2(2.447*fe.sdS,0)} J mol⁻¹ K⁻¹</b></div><div><span>25 °C’de k (tahmin)</span><b>${sg(k25,3)} s⁻¹ (×/÷ ${sg(Math.exp(2.447*se25),3)})</b></div><div><span>25 → 35 °C hız artışı</span><b>${t2(f10,2)} kat</b></div><div><span>25 °C’de yarılanma</span><b>${fmtT(Math.LN2/k25)}</b></div>`+(fe.dS<-40?'<p class="small">Büyük negatif ΔS‡: geçiş durumu girenlerden düzenli (iki molekülün birleşmesi ya da sıkı halka).</p>':fe.dS>40?'<p class="small">Büyük pozitif ΔS‡: geçiş durumu gevşek; bağ kopması ya da proteinin açılması gibi düzen kaybı.</p>':'');}
+function fmtT(s){if(!isFinite(s))return'–';if(s<1e-3)return sg(s*1e6,3)+' µs';if(s<1)return sg(s*1000,3)+' ms';if(s<120)return sg(s,3)+' s';if(s<7200)return sg(s/60,3)+' dk';if(s<172800)return sg(s/3600,3)+' saat';if(s<6.3e7)return sg(s/86400,3)+' gün';return sg(s/3.156e7,3)+' yıl';}
+// ---------- D: denge hesaplayıcı ----------
+seg('qRx',Object.keys(EQ).map(k=>[k,EQ[k].n]),TS.q.rx,k=>{TS.q.rx=k;TS.q.T=EQ[k].T;TS.q.lP=Math.log10(EQ[k].P);TS.q.f=1;TS.q.inert=0;qUI();drawQ();});
+function qUI(){$('sQt').value=TS.q.T;$('sQp').value=TS.q.lP;$('sQf').value=TS.q.f;$('sQi').value=TS.q.inert;const R=EQ[TS.q.rx];$('qEq').innerHTML=`<b>${R.eq}</b> · ${R.end}. Sanayide: ${R.ind}.`;$('sQf').disabled=R.sp.length<3||R.nu.filter(v=>v<0).length<2;qLab();}
+function qLab(){$('oQt').textContent=TS.q.T+' K ('+Math.round(TS.q.T-273.15)+' °C)';$('oQp').textContent=sg(10**TS.q.lP,3)+' bar';const R=EQ[TS.q.rx];const re=R.sp.filter((s,i)=>R.nu[i]<0);$('oQf').textContent=re.length>1?re[1]+' × '+t2(TS.q.f,2):'–';$('oQi').textContent=t2(TS.q.inert,1)+' mol';}
+for(const[id,key]of[['sQt','T'],['sQp','lP'],['sQf','f'],['sQi','inert']])$(id).oninput=()=>{TS.q[key]=+$(id).value;qLab();drawQ();};
+function qFeed(){const R=EQ[TS.q.rx];const f=R.feed.slice();let seen=0;R.nu.forEach((v,i)=>{if(v<0){seen++;if(seen===2)f[i]*=TS.q.f;}});return f;}
+function drawQ(){const key=TS.q.rx,R=EQ[key],feed=qFeed(),P=10**TS.q.lP;const Tl=Math.max(250,TS.q.T-700),Th=Math.min(2500,Math.max(TS.q.T+700,Tl+600));
+ const[g,W,H]=fit($('cQ'));g.clearRect(0,0,W,H);const Pp=plot(g,{l:52,r:W-12,t:30,b:H-28},Tl,Th,0,108,{xl:'sıcaklık (K)',yl:'dönüşüm (%)',yf:v=>t2(v,0),xf:v=>t2(v,0),yt:[0,20,40,60,80,100]});
+ const Ps=[1,10,100,P];const cols=[C.cA,C.cC,C.cB,C.ink];Ps.forEach((pp,q)=>{const pts=[];for(let i=0;i<=80;i++){const T=Tl+(Th-Tl)*i/80;pts.push([T,100*eqSolve(key,T,pp,feed,TS.q.inert).conv]);}Pp.line(pts,cols[q],q===3?2.4:1.4,q===3?null:[5,4]);});
+ const e=eqSolve(key,TS.q.T,P,feed,TS.q.inert);Pp.dot(TS.q.T,100*e.conv,C.red,5);
+ const T1=bisT(key);if(T1&&T1>Tl&&T1<Th){g.strokeStyle=C.mute;g.setLineDash([2,4]);g.beginPath();g.moveTo(Pp.X(T1),30);g.lineTo(Pp.X(T1),H-28);g.stroke();g.setLineDash([]);g.fillStyle=C.mute;g.font='12px Inter,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.fillText('K = 1',Pp.X(T1)+4,H-32);}
+ legend(g,[['1 bar',cols[0]],['10 bar',cols[1]],['100 bar',cols[2]],['seçilen: '+sg(P,3)+' bar',cols[3]]],52,6);
+ const th=thermo(key,TS.q.T);const dn=R.nu.reduce((a,b)=>a+b,0);const Kun=dn===0?'':dn===1?' bar':' bar'+(dn<0?'⁻':'')+String(Math.abs(dn)).replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+ $('qKv').innerHTML=`<div><span>ΔH° (T)</span><b>${t2(th.dH,1)} kJ/mol</b></div><div><span>ΔS° (T)</span><b>${t2(th.dS,1)} J mol⁻¹ K⁻¹</b></div><div><span>ΔG° = ΔH° − TΔS°</span><b>${t2(th.dG,1)} kJ/mol</b></div><div><span>K</span><b>${sg(th.K,3)}${Kun}</b></div><div><span>Dönüşüm</span><b>%${t2(100*e.conv,2)}</b></div>`+R.sp.map((s,i)=>`<div><span>${s}</span><b>%${t2(100*e.y[i],2)} (mol kesri)</b></div>`).join('')+(TS.q.inert?`<div><span>Ar</span><b>%${t2(100*e.yI,2)}</b></div>`:'')+(T1?`<div><span>K = 1 sıcaklığı</span><b>${t2(T1,0)} K (${t2(T1-273.15,0)} °C)</b></div>`:'')+
+ `<p class="small">${R.dH<0?'Ekzotermik: ısıtmak dengeyi girenlere kaydırır.':'Endotermik: ısıtmak dengeyi ürünlere kaydırır.'} ${dn<0?'Mol sayısı azaldığı için basınç verimi artırır; inert gaz (sabit basınçta) azaltır.':dn>0?'Mol sayısı arttığı için basınç verimi düşürür; inert gaz (sabit basınçta) artırır.':'Mol sayısı değişmediği için basınç ve inert gaz verimi değiştirmez.'}</p>`;}
+function bisT(key){let a=200,b=3000;const f=T=>thermo(key,T).dG;if(f(a)*f(b)>0)return null;for(let i=0;i<80;i++){const m=(a+b)/2;f(m)*f(a)>0?a=m:b=m;}return(a+b)/2;}
+mUI();rUI();eUI();qUI();
+new ResizeObserver(()=>draw2()).observe($('araclar'));
+// başvuru tablosu
+$('eqTab').querySelector('tbody').innerHTML=Object.keys(EQ).map(k=>{const R=EQ[k],th=thermo(k,298.15);return`<tr><td>${R.eq}</td><td class="n">${t2(R.dH,1)}</td><td class="n">${t2(R.dS,1)}</td><td class="n">${t2(th.dG,1)}</td><td class="n">${sg(th.K,2)}</td><td>${R.ind}</td></tr>`;}).join('');
+
+function redrawAll(){colors();drawBox();drawConc();drawDist();drawProf();drawReal();drawArr();draw2();}
 const ro=new ResizeObserver(()=>{if(M){drawBox();drawConc();drawDist();drawProf();}drawReal();drawArr();});
 for(const id of['main','fC','fD','fP','fV'])ro.observe($(id));ro.observe($('cR'));ro.observe($('cA'));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
 new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-function start(d){if(d&&d.P)P=Object.assign(P,d.P);if(d&&d.RQ)Object.assign(RQ,d.RQ,{y:null,last:0});colors();reset();realUI();realSet(true);drawArr();requestAnimationFrame(loop);}
+function start(d){if(d&&d.P)P=Object.assign(P,d.P);if(d&&d.RQ)Object.assign(RQ,d.RQ,{y:null,last:0});colors();reset();realUI();realSet(true);drawArr();draw2();requestAnimationFrame(loop);}
 hot?.snapshot?.(()=>({P,RQ:{rx:RQ.rx,T:RQ.T,P:RQ.P}}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }

@@ -22,4 +22,5 @@ rows.push(['Haber K(298 K)','NIST-JANAF ΔfH° ve S°','Kp (bar⁻²)',sci(C.Kp(
 rows.push(['N₂O₄ K(298 K)','NIST-JANAF','Kp (bar)',tr(C.Kp('n2o4',298.15).K,3),'≈ 0,15 (deneysel)']);
 const LD=[[673,10,3.85],[673,100,25.12],[723,10,2.04],[723,100,16.36],[723,300,35.5]];
 for(const[T,P,y]of LD){const e=C.eqComp('haber',T,P*1.01325);rows.push(['Haber denge verimi',(T-273)+' °C, '+P+' atm, N₂:H₂ = 1:3','NH₃ mol %',tr(100*e.y[2],1),tr(y,1)+' (Larson ve Dodge 1923)']);}
+for(const r of C.tests2())rows.push(r);
 require('fs').writeFileSync('static.json',JSON.stringify({rows,arr}));console.log(rows.map(r=>r.slice(2).join(' | ')).join('\n'));
