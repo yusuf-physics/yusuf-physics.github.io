@@ -65,7 +65,7 @@ yazıları (sayfa ve kanıt sayıları) güncelleyip main'e yeniden yayımla.
 | b01 | 77,7 | 9 | 5 | 15 | 23 | 9 | 22 | 6 | ✅ derinleştirildi (23 Aralık): Hipokrat ayı, Theon sayıları, Arşimet sarmalı ve konoid, Liu Hui eşitsizliği, Oresme merdiveni, Antiphon–Bryson |
 | b02 | 63,4 | 12 | 3 | 17 | 21 | 7 | 18 | 4 | ✅ derinleştirildi (23 Aralık): Bernoulli üst sınırı, Q'nun eksikliği, Dedekind 1858, Arşimet dışı Q(t) ve Zenon, Dirichlet yaklaşımı, taban açılımları, ortalamalar zinciri, tamlığın yedi yüzü |
 | b03 | 57,4 | 14 | 3 | 18 | 21 | 6 | 18 | 4 | ✅ derinleştirildi (23 Aralık): Cauchy ortalama ve Stolz–Cesàro teoremleri, daralma ilkesi ve örümcek ağı, iç içe kökler ve Viète, BW ikiye bölme kanıtı, aritmetik–geometrik ortalama, Kronecker yoğunluğu ve sin n, ∞−∞ |
-| b04 | 57,7 | 10 | 4 | 21 | 20 | 7 | 18 | 2 web + hesap (Euler/Raabe/Erdős sayfaları açılamadı; sonraki oturum denetlesin) | ✅ derinleştirildi (23 Aralık): kare döşemesi ve yoğunlaştırma şekilleri, Basel kuşatması, Raabe testi, Euler çarpımı, Erdős'ün asal kanıtı, açgözlü yeniden düzenleme şekli, Leibniz ortalaması, geometrik serinin karesi, sonsuz çarpımlar |
+| b04 | 57,7 | 10 | 4 | 21 | 20 | 7 | 18 | 5 (Basel, Euler 1737, Mertens 1874, Erdős 1938, Raabe 1834) | ✅ derinleştirildi (23 Aralık): kare döşemesi ve yoğunlaştırma şekilleri, Basel kuşatması, Raabe testi, Euler çarpımı, Erdős'ün asal kanıtı, açgözlü yeniden düzenleme şekli, Leibniz ortalaması, geometrik serinin karesi, sonsuz çarpımlar |
 
 Kalan: b05--b15 (sırayla), sonra ekler/kaynakça birleştirme, `ek-ozet.tex`, bütün kitap derlemesi ve yeniden yayım. Bütün kitap 23 Aralık
 itibarıyla 285 s. (temiz derleme). Ayrıntılar ve bölümler arası sabit numara listesi: `../DURUM.md`.

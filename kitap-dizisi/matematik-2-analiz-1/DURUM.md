@@ -39,8 +39,7 @@ b04-seriler.tex        57.7 KB  kanıt 21  örnek 10  şekil 4  alıştırma 20 
 **Kalan iş (sıradaki çalışma buradan sürdürür):**
 1. b05--b15'i `notlar/DERINLESTIRME.md`'deki öneriler ve çıtaya göre derinleştir (her biri ≥55 KB, ≥6 örnek, ≥2 şekil, ≥6 kanıt,
    ≥12 alıştırma, ≥4 kutu, test derlemesinde ≥18 s., ≥4 web doğrulaması). b05 için yalnızca uzunluk eksik (örnek/şekil/kanıt yeterli).
-2. b04'ün web doğrulamaları eksik kaldı: Euler 1737, Raabe 1832, Erdős 1938 (Mathematica Zutphen B 7), Mertens 1874 için Wikipedia
-   sayfaları bu oturumda izin bekleyen bir istek yüzünden açılamadı; sonraki oturum doğrulayıp `notlar/b04.md`'ye eklemeli.
+2. (Tamamlandı, 23 Aralık canlı oturum: b04'ün doğrulamaları yapıldı; Raabe testinin tarihi 1834 olarak düzeltildi.)
 3. Bütün bölümler bitince: kronoloji, kim kimdir ve kaynakçayı `notlar/bNN.md`'lerden (her birinin sonundaki ``Ek kronoloji'', ``Ek kim kimdir''
    ve kaynakça eklemeleri dâhil) yeniden birleştir; `ek-ozet.tex`'e yeni teoremleri (Theon, sarmal, Liu Hui, Dirichlet yaklaşımı, Q(t),
    Cauchy ortalama, Stolz--Cesàro, daralma ilkesi, AGM, Kronecker, Raabe, Euler çarpımı, Erdős, sonsuz çarpımlar\dots) ekle; önsözdeki
