@@ -38,14 +38,6 @@ Bir akşamdaki düzeltme payı olarak da "her akşam bir kitabın tamamı"nı se
 derinleştirilip yeniden yayımlanır. (2) **Yeni kitap:** hatlar kitap kitap değişir; son yeni kitap F4 idi, sıradakiler M3, F5, M4,
 F6, … Kalite çıtası ve doğrulama kuralları aynen geçerlidir; bir iş bitmezse kalite düşürülmez, 🔄 bırakılır. M2'nin düzeltmesi
 23 Aralık'taki canlı oturumda kullanıcının isteğiyle bitirilir. Zamanlanmış görevin istemi de bu kurala göre güncellendi.
-**23 Aralık 2026 güncellemesi — İKİ İŞ (geçerli olan budur; zamanlanmış görevin istemi de buna göre güncellendi):** Kullanıcı
-``Her akşam bir düzeltme yap ve her akşam yeni bir kitap yaz. Böylece yeni kitap sekanslarımız da uzamamış olur. ... zaten çok uzatma.''
-dedi ve bir akşamdaki düzeltme payı olarak bir kitabın tamamını seçti. Her çalışma: (1) **Düzeltme:** ``Yeniden ele alınacaklar''
-tablosundaki bitmemiş ilk kitabı baştan sona derinleştirip yeniden yayımlar (M2 23 Aralık'ta bitirildi; sıra F4 → F1 → F2);
-(2) **Yeni kitap:** hatlar kitap kitap değişerek sıradaki yeni kitabı yazıp yayımlar (son yeni kitap F4; sıra M3, F5, M4, F6, …).
-Yeniden ele alma artık yeni kitapları bekletmez. Kalite çıtası aynen geçerlidir; bir çalışmada iş bitmezse biten yayımlanır,
-bitmeyen 🔄 bırakılır. Bölüm derinleştirmeleri sırayla, aynı anda en çok bir yazar alt ajanıyla yapılabilir
-(örnek yönerge: `matematik-2-analiz-1/notlar/DERINLESTIRME-YONERGESI.md`).
 **Paralel yazar (alt ajan) yığını açma:** bölümleri sırayla yaz, aynı anda en çok bir yazar alt ajanı (ya da hiç). Her bölümden sonra commit ve push.
 
 ## Her çalışmada
