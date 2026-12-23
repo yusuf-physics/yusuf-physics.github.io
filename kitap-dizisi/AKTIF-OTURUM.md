@@ -5,3 +5,4 @@ Bir oturum, burada başka bir oturuma ait geçerli bir satır görürse o kitaba
 
 | Hat | Kitap | Üstlenen oturum | Başlangıç (UTC) |
 |---|---|---|---|
+| Matematik | M2 (derinleştirme, canlı oturum) | https://claude.ai/code/session_01MqEZC1eHJbSys2xiB4vcyC | 2026-12-23 03:40 |
