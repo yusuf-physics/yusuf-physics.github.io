@@ -139,5 +139,9 @@ const T=[
 [138, "Fizik", "Yalnız dalgalar: solitonlar, Morning Glory bulutu ve gelgit dalgası", null],
 [139, "Fizik", "Yüzey gerilimi: su üstünde yürüyen böcekler, kılcallık ve damlalar", null],
 [140, "Kimya", "Denizde oksijen: ötrofikasyon ve Marmara müsilajı", null],
-[141, "Astrofizik", "Kuyruklu yıldızların iki kuyruğu", null]
+[141, "Astrofizik", "Kuyruklu yıldızların iki kuyruğu", null],
+[142, "Fizik", "Foucault sarkacı ve Coriolis", null],
+[143, "Jeoloji", "Akdeniz’in kuruması: Messiniyen tuzluluk krizi", null],
+[144, "Matematik", "Bilardo matematiği: elips, stadyum ve periyodik yörüngeler", null],
+[145, "Fizik", "Sürtünme ve yapış-kay: keman yayı, gıcırdayan kapı ve fay", null]
 ];

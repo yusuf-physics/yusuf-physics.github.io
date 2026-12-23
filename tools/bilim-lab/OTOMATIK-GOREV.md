@@ -115,6 +115,15 @@ Kullanıcı 22 Aralık 2026 sabahı o günün dört önerisinin hepsini seriye e
 140. Kimya · Denizde oksijen: ötrofikasyon ve Marmara müsilajı — suda çözünen oksijenin sıcaklık ve tuzlulukla değişimi (Henry yasası), azot ve fosfor yükünün fitoplankton patlamasına yol açması, ölen organik maddenin ayrışırken oksijeni tüketmesi, tabakalı denizde dipte oksijensiz bölge; 2021 baharındaki Marmara müsilajı ve Karadeniz'in oksijensiz derinlikleri. Atık su arıtımı ve ısınma senaryoları.
 141. Astrofizik · Kuyruklu yıldızların iki kuyruğu — buzun süblimleşip koma oluşturması; iyon kuyruğunun güneş rüzgârıyla Güneş'in tersine düz, toz kuyruğunun ışınım basıncıyla yörünge boyunca kavisli uzaması; tane boyutuna göre ışınım basıncı/çekim oranı (β); Biermann'ın 1951'de iyon kuyruklarından güneş rüzgârını çıkarması; Halley ve Hale–Bopp örnekleri.
 
+## Konu listesinin devamı: 142–145 (23 Aralık 2026, kullanıcının onayıyla)
+
+Kullanıcı 23 Aralık 2026 sabahı o günün dört önerisinin hepsini seriye ekledi ("4 ünüde koy"):
+
+142. Fizik · Foucault sarkacı ve Coriolis: Dünya'nın dönüşünü görmek — uzun bir sarkacın salınım düzleminin enleme bağlı dönmesi (ω sin φ: kutupta 24 saatte, İstanbul'da yaklaşık 36 saatte bir tur, ekvatorda hiç); dönen sahnede Coriolis kuvvetiyle sapan toplar; siklonların dönüş yönü ve lavabo efsanesinin neden yanlış olduğu; sarkacı farklı şehirlere taşıyıp periyodu ölçme; 1851 Panthéon deneyi.
+143. Jeoloji · Akdeniz'in kuruması: Messiniyen tuzluluk krizi — yaklaşık 5,9–5,3 milyon yıl önce Cebelitarık geçidinin daralmasıyla Akdeniz'in buharlaşıp kilometrelerce alçalması; dipte kilometre kalınlığında tuz ve jips birikmesi; nehirlerin (Nil, Rhône) derin kanyonlar kazması; Zanclean taşkınıyla denizin yeniden dolması; su bütçesi (buharlaşma, nehir, boğaz akışı) modeli ve tuz katmanlarının sırası.
+144. Matematik · Bilardo matematiği: elips, stadyum ve periyodik yörüngeler — farklı biçimli masalarda yansıyan top: dairede düzenli, elipste odaktan geçen yollar ve korunan büyüklük (fısıltı galerisi), stadyumda kaos; faz uzayı (Birkhoff kesiti), periyodik yörüngeler, kare masada rasyonel ve irrasyonel eğim.
+145. Fizik · Sürtünme ve yapış-kay: keman yayı, gıcırdayan kapı ve fay — statik ve kinetik sürtünme, eğik düzlemde kayma açısı, yayla çekilen bloğun yapış-kay hareketi; keman telinin Helmholtz hareketi, kapı gıcırtısı ve fayların depremler arasında enerji biriktirmesi; yay–blok zincirinde (Burridge–Knopoff) deprem büyüklüklerinin dağılımı.
+
 ## Kullanım sınırı (19 Aralık 2026'da eklendi)
 
 18/19 Aralık gecesi altı ajan aynı anda çalışırken hesabın 5 saatlik kullanım sınırı doldu ve hepsi yarıda durdu; sınır sıfırlandığında
