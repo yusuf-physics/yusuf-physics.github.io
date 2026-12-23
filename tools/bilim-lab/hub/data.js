@@ -42,6 +42,7 @@ const D={
 ,41:{tarih:'22 Aralık 2026',baslik:'Nüfus ve demografi',ozet:'BM verisiyle 17 ülkenin nüfus piramidi; doğurganlık, yaşam süresi ve göçle geleceğe ilerlet, savaş ve bebek patlaması ekle, kuşakları izle.'}
 ,42:{tarih:'23 Aralık 2026',baslik:'Ay evreleri, tutulmalar ve mevsimler',ozet:'Güneş ve Ay saniye hassasiyetle: evreler, tutulma yolları haritası, Türkiye’den geçen tutulmalar, Saros, mevsimler ve eğikliği değiştirilebilen bir Model Dünya.'}
 ,43:{tarih:'23 Aralık 2026',baslik:'Kütleçekim dalgaları',ozet:'İki kara deliğin ya da nötron yıldızının sarmalı (2PN), birleşmesi ve çınlaması; uzay-zamanda yayılan dalga, parçacık halkası, girişimölçer ve anten örüntüsü, üç dedektörün gürültü eğrileri ve SNR, sinyali dinleme, eşleşik süzgeçle gürültüde sinyal bulma, Hulse–Taylor atarcası ve 13 olaylık katalog.'}
+,44:{tarih:'24 Aralık 2026',baslik:'Enzim kinetiği',ozet:'Tek tek moleküllerle (Gillespie) enzim, substrat, ürün ve inhibitör; Michaelis–Menten ve Lineweaver–Burk, dört inhibisyon türü, sıcaklık ve pH, uydurma yöntemlerinin Monte Carlo karşılaştırması, IC50 ve Cheng–Prusoff, hemoglobin ve Hill kooperatifliği, 15 enzimlik katalog. Tam kütle etkisi modeli 10⁻⁶ ile, SSA ortalaması %3 ile, kcat/Km Stryer tablosuyla %10 içinde.'}
 };
 const PREV=[
 ["Atom ve Molekül Orbital Simülatörü","Kuantum · orbitaller","https://claude.ai/artifact/8PhqyS1AKUjDywBJsjnPmE"],

@@ -42,7 +42,7 @@ const T=[
 [41, "Coğrafya", "Nüfus ve demografi", "https://claude.ai/artifact/MdSNmuZZmsfwDvN3RHp5Do"],
 [42, "Astronomi", "Ay evreleri, tutulmalar ve mevsimler", "https://claude.ai/artifact/DcZx4yPHnxcw9asKGzxwxF"],
 [43, "Fizik", "Kütleçekim dalgaları", "https://claude.ai/artifact/6powQztk679rcXygrU4xef"],
-[44, "Biyoloji", "Enzim kinetiği", null],
+[44, "Biyoloji", "Enzim kinetiği", "https://claude.ai/artifact/Ybv8DkiSKYXqvoCXYgLaFj"],
 [45, "Jeoloji", "Karst ve erozyon şekilleri", null],
 [46, "Kimya", "Atomik spektrumlar", null],
 [47, "Matematik", "Asal sayılar", null],

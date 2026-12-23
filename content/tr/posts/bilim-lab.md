@@ -76,6 +76,7 @@ category: "Uygulama"
 | 41 | Coğrafya | [Nüfus ve demografi](/posts/bilim-lab-41-nufus-ve-demografi/) |
 | 42 | Astronomi | [Ay evreleri, tutulmalar ve mevsimler](/posts/bilim-lab-42-ay-evreleri-tutulmalar-mevsimler/) |
 | 43 | Fizik | [Kütleçekim dalgaları](/posts/bilim-lab-43-kutlecekim-dalgalari/) |
+| 44 | Biyoloji | [Enzim kinetiği](/posts/bilim-lab-44-enzim-kinetigi/) |
 
 ### Bilim Lab'den önce
 

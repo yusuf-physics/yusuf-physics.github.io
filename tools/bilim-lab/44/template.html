@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 44 · Biyoloji · Enzim kinetiği</title>
+<meta name="claude:search" content="Etkileşimli enzim kinetiği laboratuvarı: tek tek moleküllerle (Gillespie) enzim, substrat, ürün ve inhibitör; Michaelis–Menten eğrisi ve Lineweaver–Burk çizimi, rekabetçi, yarışmasız, karışık ve geri dönüşsüz inhibisyon, sıcaklık ve pH etkisi, Km ve Vmax uydurma yöntemlerinin karşılaştırması, IC50 ve Cheng–Prusoff, hemoglobin ve Hill kooperatifliği, gerçek enzim kataloğu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a bench in a biochemistry lab: drop substrate into a drop of enzyme and watch molecules meet, bind and turn over
+   IDEA rate saturates because enzymes are finite; Km is where half of them are busy; inhibitors change Km, Vmax or both
+   PICTURE a well of water seen from above with enzymes as notched discs, substrate grains, products and red inhibitors
+   COLOUR Bilim Lab biology green; substrate amber, product blue, inhibitor red, enzyme green
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: vessel two thirds with controls and log in a ruled side column; three charts; tools in tabs; reference and theory below */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#3d7a1f,#2c5a16);--acc:light-dark(#3d7a1f,#8fcf6a);
+--cS:light-dark(#b87a00,#f2c14e);--cP:light-dark(#1d5fb8,#6aa8f0);--cE:light-dark(#3d7a1f,#8fcf6a);--cI:light-dark(#c1121f,#ff6b6b);--cES:light-dark(#7a4bb0,#c39af0);--well:light-dark(#f3f8ef,#121a10);
+--sun:light-dark(#b87a00,#f2c14e);--moon:light-dark(#6b7280,#c9ced8);--umb:light-dark(#a3261c,#ff7a6b);--pen:light-dark(#c8661a,#f0a85a);--node:light-dark(#b02f86,#f08ad0);
+--eq:light-dark(#0e7c66,#4fc7a8);--ecl:light-dark(#b87a00,#e3bf4f);--red:light-dark(#c1121f,#ff6b6b);--c3:light-dark(#2b5fa8,#7fb3ea);
+--sea:light-dark(#bcd3ea,#13283f);--land:light-dark(#e2d7bd,#3a3a2e);--border:light-dark(#9a8f75,#6b6a55);--tur:light-dark(#b5302a,#ff8a7a);
+--hp:light-dark(#c8661a,#f0a85a);--hx:light-dark(#0e7c66,#4fc7a8);--noise:light-dark(#8a929d,#5b6470);--bh:light-dark(#10131a,#000000);--pos:light-dark(#c1121f,#ff6b6b);--neg:light-dark(#1d5fb8,#5aa2f0);--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:10px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:auto;aspect-ratio:8/5;max-height:640px;min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cv{touch-action:none!important;cursor:grab}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.leg i.ln{width:16px;height:3px;border-radius:0;vertical-align:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--rule)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.row>.sub{margin:10px 0 0;min-width:72px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+#hint{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px;align-content:start}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:24px;letter-spacing:-.01em;white-space:normal;line-height:1.15}
+#status{font:14px/1.5 Inter,sans-serif;color:var(--ink);margin:0;min-height:4.5em;background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 4px 4px 0}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:280px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.data{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols,.data{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,1fr)}.row>.sub{margin:4px 0 0}}
+[hidden]{display:none!important}
+.sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){#main{aspect-ratio:4/3}}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:0 max(5vw,16px)}
+.nav .wrap{display:flex;gap:4px 18px;flex-wrap:wrap;font:500 14px/1 Inter,sans-serif;padding:12px 0}
+.nav a{color:var(--mute);text-decoration:none;padding:6px 0}.nav a:hover{color:var(--acc)}
+#main{aspect-ratio:4/3;max-height:720px}
+.small{font:13px/1.45 Inter,sans-serif;color:var(--mute);margin:0}
+#log{font:13px/1.45 Inter,sans-serif;max-height:150px;overflow:auto;margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+#log li{padding:5px 0;border-bottom:1px solid var(--rule);margin:0;max-width:none}
+#log b{color:var(--acc);font-weight:600}
+.box{border:1px solid var(--rule);border-radius:6px;padding:12px 14px;display:grid;gap:8px;font-family:Inter,sans-serif}
+.box h3{margin:0;font:600 15px Inter,sans-serif}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font:14px/1.4 Inter,sans-serif}.kv span{color:var(--mute)}.kv b{font-weight:600;font-variant-numeric:tabular-nums}
+.stack{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:13px Inter,sans-serif}
+.stack .it{border:1px solid var(--rule);border-radius:4px;padding:4px 8px;font-variant-numeric:tabular-nums;background:var(--panel)}
+.tool{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+.tool .fig{aspect-ratio:4/3;border:1px solid var(--rule);border-radius:6px;min-height:0}
+.tool .fig.half{aspect-ratio:auto;height:300px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.out{font:14px/1.5 Inter,sans-serif;display:grid;gap:10px;overflow-x:auto}
+.ref{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px}
+.tl{list-style:none;padding:0;margin:0;border-left:2px solid var(--acc)}
+.tl li{padding:0 0 12px 16px;position:relative;max-width:none}.tl li::before{content:'';position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tl b{font-family:Inter,sans-serif}
+@media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}#main{aspect-ratio:1/1}.mgrid{grid-template-columns:repeat(var(--n,2),minmax(0,64px))}}
+
+select{font:500 15px Inter,sans-serif;min-height:40px;padding:0 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);max-width:100%}
+.sel{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font:14px Inter,sans-serif}
+.sel label{display:flex;gap:8px;align-items:center}
+#main{aspect-ratio:auto;height:clamp(420px,62vh,640px);max-height:none}
+#cv{cursor:crosshair}
+#tlw{height:64px;min-height:0;border:1px solid var(--rule);border-radius:6px}
+#tlw canvas{cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{min-height:34px;padding:0 10px;font-size:13px}
+.grp{display:grid;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.grp:last-child{border-bottom:0;padding-bottom:0}
+.grp h4{margin:0;font:600 14px Inter,sans-serif;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.grp h4 output{font-weight:600;font-variant-numeric:tabular-nums}
+.ev{display:grid;gap:4px;font:13px/1.4 Inter,sans-serif;margin:0;padding:0;list-style:none}
+.ev li{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--rule);border-radius:4px;padding:4px 4px 4px 8px;margin:0;max-width:none}
+.ev li button{min-height:30px;padding:0 8px;font-size:13px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font:600 12px/1.6 Inter,sans-serif;background:color-mix(in srgb,var(--acc) 15%,var(--bg));color:var(--ink)}
+.pill.warn{background:color-mix(in srgb,var(--red) 15%,var(--bg))}
+th.sort{cursor:pointer;user-select:none}th.sort:hover{color:var(--acc)}
+.tbl-sm td,.tbl-sm th{padding:5px 8px}
+.read.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){#main{height:auto;aspect-ratio:3/4}}
+.ovl{position:absolute;right:8px;bottom:30px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
+.ovl button{font:500 12px Inter,sans-serif;padding:4px 9px;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:rgba(15,18,30,.72);color:#e6e9ef;cursor:pointer}
+.ovl button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:10px}
+.clock{display:flex;flex-direction:column;min-width:220px}.clock strong{font:600 20px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .ch{font:600 11px Inter,sans-serif;color:var(--mute);text-align:center;padding:2px 0}
+.cal .cd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border:1px solid var(--rule);border-radius:4px;background:var(--panel);cursor:pointer;color:var(--ink);font:500 12px Inter,sans-serif}
+.cal .cd:hover{border-color:var(--acc)}.cal .cd canvas{width:34px;height:34px}
+.ok{color:var(--eq);font-weight:600}.bad{color:var(--red);font-weight:600}
+input.num{width:96px}
+#eBody td:first-child{white-space:nowrap}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:14px;align-items:start}
+@media (max-width:700px){.cols2{grid-template-columns:1fr}}
+/* 44 */
+#main{aspect-ratio:auto;height:clamp(380px,58vh,600px);max-height:none;background:var(--well)}
+@media(max-width:600px){#main{height:auto;aspect-ratio:1/1}}
+.ovl.tl2{left:8px;top:8px;right:auto;bottom:auto;display:block;font:12px/1.5 Inter,sans-serif;color:var(--mute);background:color-mix(in srgb,var(--bg) 80%,transparent);padding:4px 8px;border-radius:4px;pointer-events:none}
+.ovl.tl2 b{color:var(--ink);font-variant-numeric:tabular-nums}
+.ctl select{font:inherit;padding:6px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);grid-column:1/-1;margin-top:4px;min-height:36px}
+#selp{font:14px/1.5 Inter,sans-serif;border:1px solid var(--rule);border-radius:6px;padding:10px 12px;display:grid;gap:8px}
+#selp .bar{gap:6px}#selp button{min-height:32px;padding:0 10px;font-size:13px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:baseline}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font:13px Inter,sans-serif;color:var(--mute)}
+.tool .fig.hist{aspect-ratio:auto;height:160px;width:100%}
+td.k{white-space:nowrap}
+.kv>div{display:contents}.kv p{grid-column:1/-1;margin:4px 0 0}
+.tool select[multiple]{min-height:110px}
+</style>
+</head>
+
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 44 · Biyoloji ve Kimya</p>
+<h1>Enzim kinetiği: moleküller buluşur, bağlanır, dönüşür</h1>
+<p class="lead">Bir damla enzim çözeltisine substrat damlat ve molekülleri tek tek izle: enzim substratı yakalar, bir süre tutar, ürüne çevirip bırakır. Substrat çoğaldıkça hız artar ama bir yerde doyar, çünkü enzim sayısı sınırlıdır. İnhibitör ekle, sıcaklığı ve pH’ı değiştir; sonra aynı yasayı gerçek enzimlerle, ilaçlarla ve hemoglobinle sına.</p>
+</div></header>
+<nav class="nav" aria-label="Bölümler"><div class="wrap"><a href="#lab">Laboratuvar</a><a href="#araclar">Araçlar</a><a href="#basvuru">Başvuru</a><a href="#teori">Teori</a><a href="#yontem">Doğrulama</a><a href="#dene">Kendin dene</a><a href="#ilgili">Bağlantılar</a></div></nav>
+<main>
+<section class="band" id="lab"><div class="wrap lab">
+ <div class="stage">
+  <div class="fig" id="main">
+   <canvas id="cv" tabindex="0" aria-label="Tepkime kabı: enzim, substrat, ürün ve inhibitör molekülleri"></canvas>
+   <div class="ovl tl2" id="ovl" aria-hidden="true"></div>
+  </div>
+  <div class="leg" aria-hidden="true"><span><i class="sw" style="background:var(--cE)"></i>serbest enzim</span><span><i class="sw" style="background:var(--cES)"></i>enzim–substrat kompleksi</span><span><i class="sw" style="background:var(--cS)"></i>substrat</span><span><i class="sw" style="background:var(--cP)"></i>ürün</span><span><i class="sw" style="background:var(--cI)"></i>inhibitör</span></div>
+  <div class="tbar">
+   <div class="clock"><span class="sub">Geçen süre (gerçek ölçek)</span><strong id="vClock">–</strong></div>
+   <div class="bar">
+    <button class="pri" id="play">Duraklat</button>
+    <button id="reset">⟲ Baştan</button>
+    <button id="step">Tek olay</button>
+   </div>
+  </div>
+  <div class="ctl"><label>Oynatma hızı<output id="oSp">–</output><input type="range" id="sSp" min="-1.5" max="2.5" step="0.05" value="0.3" aria-label="Oynatma hızı (saniyede enzim başına dönüşüm)"></label></div>
+  <div class="row"><p class="sub">Hazır</p><div class="chips" id="pre" role="group" aria-label="Hazır senaryolar"></div></div>
+  <div class="row"><p class="sub">Tıklayınca</p><div class="chips" id="tools" role="group" aria-label="Kaba tıklayınca ne olsun"></div></div>
+  <div class="row"><p class="sub">Katmanlar</p><div class="chips" id="lay" role="group" aria-label="Görünür katmanlar"></div></div>
+  <div class="bar">
+   <button id="undo" disabled>Geri al</button>
+   <button id="clr">Kabı boşalt</button>
+   <span style="flex:1"></span>
+   <button id="csvBtn" hidden>CSV indir</button>
+   <button id="pngBtn" hidden>Görüntü kaydet</button>
+   <button id="copyBtn">CSV'yi kopyala</button>
+  </div>
+  <details class="sh"><summary>Durumu paylaş</summary><div class="bar" style="margin-top:8px"><input id="shIn" aria-label="Paylaşım kodu" style="flex:1;min-width:0;font:13px Inter,sans-serif;padding:6px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)"><button id="shCopy">Kodu kopyala</button><button id="shLoad">Koddan yükle</button></div></details>
+ </div>
+ <aside class="side">
+  <div class="read big sticky">
+   <div><span>Ürün oluşma hızı</span><strong id="vV">–</strong></div>
+   <div><span>Meşgul enzim payı</span><strong id="vB">–</strong></div>
+  </div>
+  <p id="status">–</p>
+  <div class="read">
+   <div><span>[S] / Km</span><strong id="vS">–</strong></div>
+   <div><span>Dönüşen substrat</span><strong id="vX">–</strong></div>
+   <div><span>kcat (etkin)</span><strong id="vK">–</strong></div>
+   <div><span>kcat / Km</span><strong id="vE">–</strong></div>
+  </div>
+  <div class="ctl">
+   <label>Enzim<select id="enz" aria-label="Enzim"></select></label>
+   <p class="small" id="enzNot"></p>
+   <label>Enzim molekülü<output id="oNE">–</output><input type="range" id="sNE" min="1" max="40" step="1" aria-label="Enzim molekülü sayısı"></label>
+   <label>Başlangıç substratı [S]₀<output id="oS0">–</output><input type="range" id="sS0" min="-1" max="1.4" step="0.02" aria-label="Başlangıç substrat derişimi (Km cinsinden, logaritmik)"></label>
+   <p class="sub" style="margin:4px 0 0">İnhibitör</p>
+   <div class="seg" id="itip" role="group" aria-label="İnhibitör türü"></div>
+   <label>[I] / Ki<output id="oI">–</output><input type="range" id="sI" min="0" max="8" step="0.1" aria-label="İnhibitör derişimi (Ki cinsinden)"></label>
+   <label id="lA">α (karışık)<output id="oA">–</output><input type="range" id="sA" min="-1" max="1" step="0.05" aria-label="Karışık inhibisyonda α (logaritmik)"></label>
+   <label>Sıcaklık<output id="oT">–</output><input type="range" id="sT" min="0" max="100" step="1" aria-label="Sıcaklık"></label>
+   <label>pH<output id="oPH">–</output><input type="range" id="sPH" min="0" max="14" step="0.1" aria-label="pH"></label>
+  </div>
+  <div id="selp" aria-live="polite"><span class="sub">Seçili molekül</span><span id="selTxt">Seçmek için “İncele” kipinde bir enzime tıkla.</span>
+   <div class="bar"><button id="selPin" disabled>Sabitle</button><button id="selDup" disabled>Kopyala</button><button id="selDel" disabled>Sil</button></div></div>
+  <div><p class="sub" style="margin:0 0 4px">Olay günlüğü</p><ul id="log" aria-live="off"></ul></div>
+ </aside>
+</div>
+<div class="wrap charts" style="margin-top:26px">
+ <div><div class="fig" id="fT"><canvas id="cT" aria-label="Molekül sayıları zamanla"></canvas></div><p class="small">Kaptaki substrat, ürün ve enzim–substrat kompleksi sayısı. İnce açık çizgiler aynı başlangıçtan çözülen ortalama (ODE) davranış; kalın çizgilerin onun çevresinde oynaması tek tek moleküllerin rastgeleliğidir.</p></div>
+ <div><div class="fig" id="fV"><canvas id="cVv" aria-label="Hız ve substrat derişimi"></canvas></div><p class="small">Michaelis–Menten eğrisi: v = Vmax[S]/(Km + [S]). Gri: inhibitörsüz; renkli: şimdiki koşul; nokta: kabın anlık ölçülen hızı.</p></div>
+ <div><div class="fig" id="fL"><canvas id="cL" aria-label="Lineweaver–Burk grafiği"></canvas></div><p class="small">Lineweaver–Burk: 1/v ile 1/[S] doğrusal. Dikey eksen kesişimi 1/Vmax, yatay eksen kesişimi −1/Km.</p></div>
+</div></section>
+
+<section class="band alt" id="araclar"><div class="wrap">
+ <h2>Araçlar</h2>
+ <p>Laboratuvardaki kap tek tek molekülleri gösterir. Bu araçlar aynı yasayı deney tasarımı, ilaç, vücut ısısı ve kan üzerinden inceler.</p>
+ <div class="chips" id="tabs" role="tablist" aria-label="Araçlar"></div>
+
+ <div class="tool" id="tA">
+  <div><div class="fig"><canvas id="cA" role="img" aria-label="Ölçülen hızlar ve uydurulan eğriler"></canvas></div>
+   <div class="fig hist" style="margin-top:12px"><canvas id="cA2" role="img" aria-label="Tekrarlanan deneylerde Km kestirimlerinin dağılımı"></canvas></div>
+   <p class="small">Üstte sanal deneyin ölçümleri ve dört yöntemin uydurduğu eğri, seçtiğin çizim biçiminde. Altta “1000 kez tekrarla” düğmesinin sonucu: her yöntemin Km kestirimlerinin dağılımı (dikey çizgi gerçek değer).</p></div>
+  <div class="out ctl">
+   <h3>Hız ölçümü ve uydurma</h3>
+   <p class="small">Bir enzimin Km ve Vmax değerini deneyle bulmak: farklı [S] değerlerinde başlangıç hızını ölç, sonra bir yöntemle uydur. Gerçek değerler: Km = 1, Vmax = 1 (birimsiz).</p>
+   <label>Ölçüm aralığı (Km cinsinden)<output id="oAr">–</output><input type="range" id="sAr" min="0" max="1" step="0.01" aria-label="Ölçüm aralığı"></label>
+   <label>Nokta sayısı<output id="oAn">–</output><input type="range" id="sAn" min="4" max="16" step="1" aria-label="Nokta sayısı"></label>
+   <label>Gürültü<output id="oAe">–</output><input type="range" id="sAe" min="0" max="0.15" step="0.005" aria-label="Gürültü düzeyi"></label>
+   <div class="seg" id="aNoise" role="group" aria-label="Gürültü türü"></div>
+   <div class="seg" id="aPlot" role="group" aria-label="Çizim biçimi"></div>
+   <div class="bar"><button id="aNew" class="pri">Yeni deney</button><button id="aMC">1000 kez tekrarla</button></div>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Yöntem</th><th class="n">Km</th><th class="n">Vmax</th></tr></thead><tbody id="aTb"></tbody></table></div>
+   <p class="small" id="aMsg"></p>
+  </div>
+ </div>
+
+ <div class="tool" id="tB" hidden>
+  <div><div class="fig"><canvas id="cB" role="img" aria-label="İnhibitör derişimine göre hız eğrileri"></canvas></div><p class="small">Aynı enzim, dört inhibitör derişiminde (0, 1, 2, 4 × Ki). Doğrusal çizimlerde doğruların kesiştiği yer inhibisyon türünü ele verir.</p></div>
+  <div class="out ctl">
+   <h3>İnhibisyon karşılaştırıcı</h3>
+   <div class="seg" id="bTip" role="group" aria-label="İnhibisyon türü"></div>
+   <div class="seg" id="bPlot" role="group" aria-label="Çizim"></div>
+   <label id="lBa">α<output id="oBa">–</output><input type="range" id="sBa" min="-1" max="1" step="0.05" aria-label="α"></label>
+   <label>Ölçümdeki [S] (IC50 için)<output id="oBs">–</output><input type="range" id="sBs" min="-1" max="1.3" step="0.05" aria-label="IC50 ölçümündeki substrat derişimi"></label>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>[I]/Ki</th><th class="n">Km görünür</th><th class="n">Vmax görünür</th></tr></thead><tbody id="bTb"></tbody></table></div>
+   <div class="kv" id="bKv"></div>
+  </div>
+ </div>
+
+ <div class="tool" id="tC" hidden>
+  <div><div class="fig"><canvas id="cC" role="img" aria-label="Sıcaklık ve pH etkinlik eğrileri"></canvas></div><p class="small">Üstte sıcaklık: ısı tepkimeyi hızlandırır (Arrhenius), ama bir noktadan sonra enzim katlanmasını yitirir. Altta pH: etkin bölgedeki iyonlaşan grupların doğru yükte olma payı. Dikey çizgiler seçili koşul.</p></div>
+  <div class="out ctl">
+   <h3>Sıcaklık ve pH</h3>
+   <label>Enzimler<select id="cEnz" aria-label="Karşılaştırılacak enzim" multiple size="5"></select></label>
+   <p class="small">Birden çok seçmek için Ctrl (Mac’te ⌘) tuşuyla tıkla.</p>
+   <label>Sıcaklık<output id="oCt">–</output><input type="range" id="sCt" min="0" max="100" step="1" aria-label="Sıcaklık"></label>
+   <label>pH<output id="oCp">–</output><input type="range" id="sCp" min="0" max="14" step="0.1" aria-label="pH"></label>
+   <label>Aktivasyon enerjisi Ea<output id="oCe">–</output><input type="range" id="sCe" min="20" max="100" step="1" aria-label="Aktivasyon enerjisi"></label>
+   <div class="kv" id="cKv"></div>
+  </div>
+ </div>
+
+ <div class="tool" id="tD" hidden>
+  <div><div class="fig"><canvas id="cD" role="img" aria-label="Oksijen bağlama eğrileri"></canvas></div><p class="small">Kooperatif bağlanma: hemoglobinin dört alt birimi birbirine haber verir, eğri S biçimini alır. Miyoglobin tek alt birimlidir, eğrisi Michaelis–Menten gibi hiperboliktir. Gölgeli alan akciğerle doku arasında bırakılan oksijen.</p></div>
+  <div class="out ctl">
+   <h3>Hemoglobin ve kooperatiflik (Hill)</h3>
+   <div class="seg" id="dPre" role="group" aria-label="Hazır durumlar"></div>
+   <label>Hill katsayısı n<output id="oDn">–</output><input type="range" id="sDn" min="0.5" max="4" step="0.05" aria-label="Hill katsayısı"></label>
+   <label>P₅₀<output id="oDp">–</output><input type="range" id="sDp" min="5" max="60" step="0.2" aria-label="Yarı doyma basıncı"></label>
+   <label>Doku pO₂<output id="oDt">–</output><input type="range" id="sDt" min="5" max="60" step="1" aria-label="Doku oksijen kısmi basıncı"></label>
+   <label>Akciğer pO₂<output id="oDl">–</output><input type="range" id="sDl" min="40" max="110" step="1" aria-label="Akciğer oksijen kısmi basıncı (yükseklik)"></label>
+   <div class="kv" id="dKv"></div>
+  </div>
+ </div>
+
+ <div class="tool" id="tE" hidden>
+  <div><div class="fig"><canvas id="cE" role="img" aria-label="Substratın zamanla tükenişi"></canvas></div><p class="small">Bir tüpte substratın tükenişi, integre Michaelis–Menten denkleminden (Lambert W çözümü). Kesikli çizgi aynı başlangıç hızıyla sabit giden “düz” tahmin.</p></div>
+  <div class="out ctl">
+   <h3>Dönüşüm hesap makinesi</h3>
+   <label>Enzim<select id="eEnz" aria-label="Enzim"></select></label>
+   <label>Enzim derişimi [E]₀<output id="oEe">–</output><input type="range" id="sEe" min="-12" max="-5" step="0.05" aria-label="Enzim derişimi (log mol/L)"></label>
+   <label>Substrat [S]₀<output id="oEs">–</output><input type="range" id="sEs" min="-7" max="0" step="0.05" aria-label="Substrat derişimi (log mol/L)"></label>
+   <div class="kv" id="eKv"></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="basvuru"><div class="wrap">
+ <h2>Başvuru</h2>
+ <h3>Enzim kataloğu</h3>
+ <p class="small">Başlığa tıklayarak sırala. ✓ işaretli satırlarda Km ve kcat, Stryer’in <i>Biochemistry</i> tablolarını aktaran ders sayfalarından (<a href="https://employees.csbsju.edu/hjakubowski/classes/ch331/transkinetics/tablediffcontrol.htm">CSB/SJU</a>, <a href="https://bionumbers.hms.harvard.edu/bionumber.aspx?id=105087">BioNumbers</a>) alındı. Diğerlerinde Km kaynaklıdır (<a href="https://employees.csbsju.edu/hjakubowski/classes/ch331/transkinetics/TK_6B7_Meaning_Kin_Constants.html">CSB/SJU</a>), kcat ve sıcaklık davranışı temsilîdir ve kaynaktan kontrol edilmedi. En uygun pH değerleri <a href="https://liverpool.ac.uk/~agmclen/Medpracs/practical_3/theory_3.html">Liverpool Üniversitesi</a> ve <a href="https://www.worthington-biochem.com/introbiochem/effectspH.html">Worthington</a> tablolarındandır.</p>
+ <div class="scroll"><table class="tbl-sm" id="catT"><thead><tr><th class="sort" data-k="n">Enzim</th><th>Substrat</th><th class="sort n" data-k="km">Km</th><th class="sort n" data-k="kcat">kcat (s⁻¹)</th><th class="sort n" data-k="eff">kcat/Km (M⁻¹s⁻¹)</th><th class="sort n" data-k="ph">pH en uygun</th><th>Kaynak</th></tr></thead><tbody></tbody></table></div>
+ <div class="ref" style="margin-top:24px">
+  <div>
+   <h3>İnhibisyon türleri</h3>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Tür</th><th>Nereye bağlanır</th><th>Km</th><th>Vmax</th><th>Lineweaver–Burk</th></tr></thead><tbody>
+    <tr><td>Rekabetçi</td><td>Serbest enzim (etkin bölge)</td><td>artar</td><td>aynı</td><td>Doğrular dikey eksende kesişir</td></tr>
+    <tr><td>Yarışmasız</td><td>Yalnız ES kompleksi</td><td>azalır</td><td>azalır</td><td>Paralel doğrular</td></tr>
+    <tr><td>Karışık</td><td>İkisine de, farklı güçle (α)</td><td>değişir</td><td>azalır</td><td>Eksenlerin dışında kesişir</td></tr>
+    <tr><td>Klasik yarışmasız olmayan (α = 1)</td><td>İkisine de eşit güçle</td><td>aynı</td><td>azalır</td><td>Yatay eksende kesişir</td></tr>
+    <tr><td>Geri dönüşsüz</td><td>Kovalent bağ, enzimi öldürür</td><td>aynı</td><td>zamanla düşer</td><td>Zamana bağlı; dengeye gelmez</td></tr>
+   </tbody></table></div>
+   <h3>İlaçlar ve zehirler: hangi tür?</h3>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Madde</th><th>Hedef enzim</th><th>Tür</th></tr></thead><tbody>
+    <tr><td>Statinler (kolesterol ilacı)</td><td>HMG-KoA redüktaz</td><td>rekabetçi</td></tr>
+    <tr><td>Metotreksat (kanser ilacı)</td><td>Dihidrofolat redüktaz</td><td>rekabetçi, çok sıkı bağlanan</td></tr>
+    <tr><td>Etanol ve fomepizol (metanol zehirlenmesinde)</td><td>Alkol dehidrogenaz</td><td>rekabetçi: metanolun zehirli formaldehite dönüşmesini yavaşlatır</td></tr>
+    <tr><td>Kaptopril (tansiyon ilacı)</td><td>Anjiyotensin dönüştürücü enzim</td><td>rekabetçi</td></tr>
+    <tr><td>Aspirin</td><td>Siklooksijenaz (COX)</td><td>geri dönüşsüz (asetilleme)</td></tr>
+    <tr><td>Penisilin</td><td>Bakteri transpeptidazı</td><td>geri dönüşsüz</td></tr>
+    <tr><td>Organofosfatlı böcek ilaçları, sinir gazları</td><td>Asetilkolinesteraz</td><td>geri dönüşsüz</td></tr>
+    <tr><td>Allopurinol (gut ilacı)</td><td>Ksantin oksidaz</td><td>önce substrat gibi, sonra sıkı bağlanan ürünüyle</td></tr>
+   </tbody></table></div>
+  </div>
+  <div>
+   <h3>Doğrusallaştırmalar</h3>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Ad</th><th>Eksenler</th><th>Eğim · kesişim</th></tr></thead><tbody>
+    <tr><td>Lineweaver–Burk (1934)</td><td>1/v – 1/[S]</td><td>Km/Vmax · 1/Vmax</td></tr>
+    <tr><td>Eadie–Hofstee</td><td>v – v/[S]</td><td>−Km · Vmax</td></tr>
+    <tr><td>Hanes–Woolf</td><td>[S]/v – [S]</td><td>1/Vmax · Km/Vmax</td></tr>
+    <tr><td>Dixon</td><td>1/v – [I]</td><td>inhibitör türüne göre; kesişim −Ki</td></tr>
+    <tr><td>Hill</td><td>log(θ/(1−θ)) – log[S]</td><td>n · −n log K</td></tr>
+   </tbody></table></div>
+   <h3>Birimler ve sabitler</h3>
+   <div class="scroll"><table class="tbl-sm"><tbody>
+    <tr><td>Km</td><td>mol/L (M); yarı doyma derişimi</td></tr>
+    <tr><td>kcat</td><td>s⁻¹; bir enzimin saniyedeki dönüşüm sayısı</td></tr>
+    <tr><td>kcat/Km</td><td>M⁻¹s⁻¹; özgüllük sabiti, düşük [S]’de hız sabiti</td></tr>
+    <tr><td>Vmax</td><td>= kcat [E]₀; M/s</td></tr>
+    <tr><td>Enzim birimi (U)</td><td>dakikada 1 µmol substrat; 1 katal = 1 mol/s</td></tr>
+    <tr><td>Difüzyon sınırı</td><td>≈ 10⁸–10⁹ M⁻¹s⁻¹</td></tr>
+    <tr><td>R</td><td>8,314 J/(mol·K)</td></tr>
+   </tbody></table></div>
+  </div>
+  <div>
+   <h3>Tarihçe</h3>
+   <ul class="tl">
+    <li><b>1833</b> Payen ve Persoz arpa özütünden nişastayı parçalayan “diastaz”ı ayırır: ilk enzim.</li>
+    <li><b>1878</b> Kühne “enzim” (mayada) sözcüğünü önerir.</li>
+    <li><b>1894</b> Emil Fischer: kilit ve anahtar benzetmesi.</li>
+    <li><b>1902–1903</b> Brown ve Henri: hız bir değere doyar, enzim–substrat kompleksi fikri.</li>
+    <li><b>1913</b> Leonor Michaelis ve Maud Menten invertazla başlangıç hızlarını ölçüp denklemi yayımlar.</li>
+    <li><b>1925</b> Briggs ve Haldane: kararlı durum varsayımıyla genel türetme.</li>
+    <li><b>1926</b> Sumner üreazı kristalleştirir: enzimler proteindir.</li>
+    <li><b>1934</b> Lineweaver ve Burk çift ters çizimini yayımlar.</li>
+    <li><b>1958</b> Koshland: uyarılmış uyum.</li>
+    <li><b>1965–1966</b> Monod–Wyman–Changeux ve Koshland–Némethy–Filmer allosteri modelleri.</li>
+    <li><b>1982</b> Cech ve Altman: RNA da enzim olabilir (ribozim).</li>
+    <li><b>2018</b> Frances Arnold’a yönlendirilmiş evrimle enzim tasarımı için Nobel.</li>
+   </ul>
+   <h3>Sık yapılan yanlışlar</h3>
+   <ul class="small">
+    <li><b>“Km enzimin bağlanma gücüdür.”</b> Km = (k₋₁ + kcat)/k₁. Yalnız kcat ≪ k₋₁ ise ayrışma sabitine eşittir.</li>
+    <li><b>“Vmax enzimin özelliğidir.”</b> Vmax = kcat [E]₀: enzim miktarıyla artar. Enzimin özelliği kcat’tir.</li>
+    <li><b>“Daha fazla substrat her zaman daha hızlı.”</b> Doygunlukta hız artmaz; bazı enzimlerde çok yüksek [S] hızı düşürür (substrat inhibisyonu).</li>
+    <li><b>“Lineweaver–Burk en iyi yöntem.”</b> Düşük [S]’deki küçük hızların hatasını büyütür. Doğrusal olmayan uydurma daha güvenilirdir (Araçlar’da dene).</li>
+    <li><b>“Isıtınca enzim hep hızlanır.”</b> Bir noktadan sonra katlanma bozulur ve etkinlik hızla düşer; yumurta akı pişince geri dönmez.</li>
+   </ul>
+  </div>
+ </div>
+</div></section>
+
+<section class="band alt" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori</h2>
+  <h3>1. Enzim ne yapar?</h3>
+  <p>Enzim, tepkimenin dengesini değil hızını değiştirir. Geçiş durumunu kararlı kılıp aktivasyon enerjisini düşürür; 40 kJ/mol’lük bir düşüş 37 °C’de hızı yaklaşık on milyon kat artırır (e<sup>40000/(8,314·310)</sup> ≈ 5 × 10⁶). Karbonik anhidraz olmasa kandaki CO₂ ile su dakikalar içinde tepkimeye girerdi; enzimle saniyede milyon kez.</p>
+  <h3>2. Enzim–substrat kompleksi</h3>
+  <div class="eq">E + S ⇌ ES → E + P &nbsp; (k₁, k₋₁, kcat)</div>
+  <p>Substrat enzimle karşılaşır (k₁), bazen dönüşmeden ayrılır (k₋₁), bazen ürüne çevrilir (kcat). Laboratuvardaki kap tam olarak bu üç olayı tek tek molekül düzeyinde oynatır.</p>
+  <h3>3. Michaelis–Menten denklemi</h3>
+  <p>Substrat bolken ES miktarı hızla sabitlenir (Briggs–Haldane kararlı durum varsayımı): d[ES]/dt ≈ 0. Toplam enzim korunduğu için</p>
+  <div class="eq">v = kcat [E]₀ [S] / (Km + [S]), &nbsp; Km = (k₋₁ + kcat)/k₁</div>
+  <p>[S] = Km iken enzimlerin yarısı meşguldür ve hız Vmax’ın yarısıdır. [S] ≪ Km iken v ≈ (kcat/Km)[E][S] birinci mertebedir; [S] ≫ Km iken v ≈ Vmax sıfırıncı mertebedir: enzimler tam kapasite çalışır, kuyruk uzar ama gişe sayısı aynıdır.</p>
+  <h3>4. kcat/Km ve “kusursuz” enzimler</h3>
+  <p>kcat/Km, enzimin düşük derişimde substratı ne kadar verimli yakaladığını söyler. Bunun bir üst sınırı vardır: substratın enzime difüzyonla ulaşma hızı, Smoluchowski’ye göre 4πDR·N_A ≈ 10⁹ M⁻¹s⁻¹. Trioz fosfat izomeraz, fumaraz ve asetilkolinesteraz bu sınıra yakındır: her karşılaşmayı neredeyse değerlendirirler.</p>
+  <h3>5. İlerleme eğrisi</h3>
+  <p>Hız substrat azaldıkça düşer. Denklem integre edilince [S]₀ − [S] + Km ln([S]₀/[S]) = Vmax t çıkar; [S] için kapalı çözüm Lambert W fonksiyonuyla yazılır. “Dönüşüm hesap makinesi” bu çözümü kullanır.</p>
+ </div>
+ <div>
+  <h3>6. İnhibisyon</h3>
+  <p>Rekabetçi inhibitör etkin bölge için substratla yarışır: yeterince substrat onu yener, Vmax değişmez, görünür Km (1 + [I]/Ki) katına çıkar. Yarışmasız inhibitör yalnız ES’e bağlanır: Km ve Vmax aynı oranda düşer. Karışık inhibitör ikisine de farklı güçle bağlanır. Geri dönüşsüz inhibitör ise enzimi kalıcı olarak saf dışı bırakır, etkisi zamanla birikir.</p>
+  <div class="eq">v = Vmax[S] / (α_E Km + α_ES [S]), &nbsp; α_E = 1 + [I]/Ki, &nbsp; α_ES = 1 + [I]/(αKi)</div>
+  <h3>7. Kooperatiflik ve allosteri</h3>
+  <p>Birden çok bağlanma yeri birbirini etkilerse eğri S biçimini alır. Hill denklemi θ = [S]ⁿ/(K₀,₅ⁿ + [S]ⁿ) bunu özetler: n > 1 olumlu kooperatiflik. Hemoglobin (n ≈ 2,7) akciğerde dolar, dokuda bol oksijen bırakır; miyoglobin (n = 1) kasta oksijeni sıkı tutar. Monod–Wyman–Changeux modeli bunu proteinin iki biçim (gergin ve gevşek) arasında toplu geçişiyle açıklar.</p>
+  <h3>8. Sıcaklık ve pH</h3>
+  <p>Sıcaklık arttıkça kcat Arrhenius yasasıyla artar: Ea = 50 kJ/mol için her 10 °C’de yaklaşık iki kat. Ama protein, katlanmamış hâle geçiş sıcaklığına (Tm) yaklaşınca çözülür. Bu geçiş çok keskindir, çünkü katlanmanın entalpisi yüzlerce kJ/mol’dür. pH ise etkin bölgedeki asit ve baz gruplarının yükünü belirler; iki grup için etkinlik çan biçimlidir: 1/(1 + 10<sup>pKa₁−pH</sup> + 10<sup>pH−pKa₂</sup>).</p>
+  <h3>9. Simülasyonun içi</h3>
+  <p>Kap, Gillespie’nin (1977) doğrudan yöntemiyle çözülür: her an olası olayların (bağlanma, ayrılma, dönüşüm, inhibitör bağlanması) olasılık hızları hesaplanır, sıradaki olayın zamanı üstel dağılımdan, türü hızlarla orantılı seçilir. Kabın hacmi, Km derişimi 60 moleküle karşılık gelecek biçimde seçilir; inhibitörde Ki = Km alınır. Km ve kcat katalog değeridir; k₁, ön-kararlı evreyi gösterebilmek için k₋₁ en çok 20 kcat olacak biçimde ve difüzyon sınırını aşmadan seçilir. Moleküllerin yerleri yalnız görseldir (rastgele yürüyüş): olaylar iyi karışmış çözelti varsayar. Eğrilerdeki kesikli ortalama, aynı tepkimelerin kütle etkisi denklemlerinin RK4 çözümüdür.</p>
+ </div>
+</div></section>
+
+<section class="band" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <p>Testler tarayıcında aynı kodla çalışır. Tam kütle etkisi modeli (E, S, ES, P, I, EI, ESI) dördüncü mertebe Runge–Kutta ile, kap Gillespie algoritmasıyla, uydurmalar Levenberg–Marquardt ve en küçük karelerle yapılır.</p>
+ <div class="scroll"><table class="tbl-sm"><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th class="n">Sonuç</th><th class="n">Beklenen</th><th>Durum</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="small" id="vnote" style="margin-top:8px">Yayın öncesi çalıştırmanın sonuçları.</p>
+ <div class="bar" style="margin-top:10px"><button id="runT">Testleri tarayıcıda çalıştır</button></div>
+ <h3>Basitleştirmeler</h3>
+ <p class="small">Moleküller iyi karışmış kabul edilir; konumlar yalnızca görseldir. Km sıcaklık ve pH ile değişmez, yalnız kcat değişir. Ürün inhibisyonu, geri tepkime ve substrat inhibisyonu yoktur. Sıcaklık eğrisi iki durumlu (katlanmış/çözülmüş) denge modelidir; zamanla geri dönüşsüz bozunma yoktur. Katalogda ✓ olmayan kcat değerleri ve tüm Tm değerleri temsilîdir. Hill denklemi hemoglobin için %20–98 doyma aralığında iyi uyar (<a href="https://www.imagwiki.nibib.nih.gov/sites/default/files/Dash2010_5.pdf">Dash ve Bassingthwaighte 2010</a>).</p>
+</div></section>
+
+<section class="band alt" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try" id="tryBox"></div>
+</div></section>
+
+<section class="band" id="ilgili"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/VVX2m3TdxZoAtntavFJJbD"><b>Bilim Lab 03 · Reaksiyon kinetiği ve kimyasal denge</b><small>Arrhenius, aktivasyon enerjisi ve katalizörün genel kimyası; enzim bunun biyolojik hâli.</small></a>
+  <a href="https://claude.ai/artifact/V8duiRkEre35tZFDLMhN7M"><b>Bilim Lab 30 · Sinir hücresi</b><small>Asetilkolinesteraz sinapsta sinyali bitirir; burada onu ve geri dönüşsüz zehirlerini sına.</small></a>
+  <a href="https://claude.ai/artifact/BG6maN2V9KMxrx3xvAvagZ"><b>Bilim Lab 24 · DNA’dan proteine</b><small>Enzimler proteindir; dizilimdeki bir mutasyon etkin bölgeyi değiştirebilir.</small></a>
+  <a href="https://claude.ai/artifact/1yj7GkfCfrDMGVgFumNtvg"><b>Bilim Lab 14 · Asit–baz titrasyonu</b><small>pH, pKa ve tamponlar: enzimin pH eğrisinin arkasındaki kimya.</small></a>
+  <a href="https://claude.ai/artifact/3DERu7otyD2yyVe1iAkGUw"><b>Bilim Lab 21 · Gaz yasaları ve moleküler dinamik</b><small>Maxwell–Boltzmann dağılımı: sıcaklık neden hızı artırır.</small></a>
+  <span class="soon"><b>Kalp ve dolaşım</b><small>Bilim Lab 51 · hemoglobinin taşıdığı oksijenin yolculuğu, yakında</small></span>
+  <span class="soon"><b>Fotosentez ve yaprağın gaz alışverişi</b><small>Bilim Lab 80 · dünyanın en bol enzimi Rubisco, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 44 / Biyoloji ve Kimya · Tüm hesaplar tarayıcında yapılır, veri gönderilmez · Yapay zekâ (Claude) yardımıyla hazırlandı · <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const tr=(v,d)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const sig=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const tn=v=>Math.round(v).toLocaleString('tr-TR');
+const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+let col={},rgb={},dl=null;
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return{g,W:r.width,H:r.height};}
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9*s;v+=s)o.push(Math.abs(v)<1e-12*s?0:v);return o;}
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}
+ g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='bottom';g.fillText(yl,l+4,t-2);}
+function lineChart(id,series,xl,yl,o={}){const c=$(id),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const l=o.l??48,r=W-10,t=34,b=HH-26;
+ let x0=Infinity,x1=-Infinity,y0=o.y0??Infinity,y1=-Infinity;for(const s of series)for(const[x,y]of s.d){if(!isFinite(y))continue;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
+ if(o.y1!=null)y1=Math.max(y1,o.y1);if(o.x0!=null)x0=o.x0;if(o.x1!=null)x1=Math.max(x1,o.x1);if(!isFinite(x0)){x0=0;x1=1;}if(x1<=x0)x1=x0+1;if(!isFinite(y0)){y0=0;y1=1;}if(y1<=y0)y1=y0+1;if(o.ySpan&&y1-y0<o.ySpan){const c=(y0+y1)/2;y0=c-o.ySpan/2;y1=c+o.ySpan/2;}y1+=(y1-y0)*0.06;
+ const X=x=>l+(x-x0)/(x1-x0)*(r-l),Y=y=>b-(y-y0)/(y1-y0)*(b-t);
+ axes(g,l,r,t,b,ticks(x0,x1,5).map(v=>[X(v),o.xf?o.xf(v):sig(v,3)]),ticks(y0,y1,4).map(v=>[Y(v),o.yf?o.yf(v):sig(v,3)]),xl,yl);
+ for(const h of o.h||[]){g.strokeStyle=h.c;g.setLineDash([4,4]);g.lineWidth=1.2;g.beginPath();g.moveTo(l,Y(h.y));g.lineTo(r,Y(h.y));g.stroke();g.setLineDash([]);g.fillStyle=h.c;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText(h.t,r,Y(h.y)-2);}
+ for(const v of o.v||[]){if(v.x<x0||v.x>x1)continue;g.strokeStyle=v.c;g.setLineDash([4,4]);g.beginPath();g.moveTo(X(v.x),t);g.lineTo(X(v.x),b);g.stroke();g.setLineDash([]);g.fillStyle=v.c;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(v.t,X(v.x)+4,t+2);}
+ for(const s of series){g.strokeStyle=s.c;g.fillStyle=s.c;g.lineWidth=s.w||1.6;if(s.dots){for(const[x,y]of s.d){g.beginPath();g.arc(X(x),Y(y),3,0,7);g.fill();}continue;}g.beginPath();let f=true;for(const[x,y]of s.d){if(!isFinite(y)){f=true;continue;}f?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));f=false;}g.stroke();}
+ if(o.bars){const bm=Math.max(o.bars.min||1,...o.bars.d.map(q=>q[1]));const bw=Math.max(1,(r-l)/Math.max(60,o.bars.d.length));g.fillStyle=o.bars.c;g.globalAlpha=.55;for(const[x,v]of o.bars.d){if(v<=0||x<x0||x>x1)continue;const hh=v/bm*(b-t)*0.35;g.fillRect(X(x)-bw/2,b-hh,bw,hh);}g.globalAlpha=1;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText(o.bars.lab+' (en çok '+sig(bm,2)+')',r,b-(b-t)*0.35-2);}
+ let lx=l;g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';for(const s of series){if(!s.n)continue;g.fillStyle=s.c;g.fillText(s.n,lx,2);lx+=g.measureText(s.n).width+14;}}
+const STATIC=__STATIC__;
+
+// ---------- renk ----------
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','red','grid','panel','cS','cP','cE','cI','cES','well','eq'])col[k]=rs('--'+k);el.remove();
+ for(const k in col){const m=col[k].match(/[\d.]+/g);rgb[k]=m?m.slice(0,3).map(Number):[0,0,0];}}
+const rgba=(k,a)=>'rgba('+rgb[k].join(',')+','+a+')';
+function chips(id,items,cur,fn){const el=$(id);el.innerHTML='';for(const[k,t]of items){const b=document.createElement('button');b.textContent=t;b.dataset.k=k;b.setAttribute('aria-pressed',String(k===cur));b.onclick=()=>fn(k,b);el.appendChild(b);}}
+const press=(id,k)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.k===k));};
+const fmtM=v=>{if(!isFinite(v))return'–';const a=Math.abs(v);if(a===0)return'0';if(a>=0.1)return sig(v,3)+' M';if(a>=1e-4)return sig(v*1e3,3)+' mM';if(a>=1e-7)return sig(v*1e6,3)+' µM';if(a>=1e-10)return sig(v*1e9,3)+' nM';return sig(v*1e12,3)+' pM';};
+const fmtT=s=>{if(!isFinite(s))return'–';const a=Math.abs(s);if(a<1e-6)return sig(s*1e9,3)+' ns';if(a<1e-3)return sig(s*1e6,3)+' µs';if(a<1)return sig(s*1e3,3)+' ms';if(a<120)return sig(s,3)+' s';if(a<7200)return sig(s/60,3)+' dk';if(a<172800)return sig(s/3600,3)+' sa';return sig(s/86400,3)+' gün';};
+const ex10=(v,d=2)=>{if(!isFinite(v)||v===0)return'–';const e=Math.floor(Math.log10(Math.abs(v)));if(e>=-2&&e<=4)return sig(v,d+1);return tr(v/10**e,d-1>0?d-1:1)+' × 10'+String(e).replace('-','⁻').replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);};
+const ITIP=[['0','Yok'],['c','Rekabetçi'],['u','Yarışmasız'],['m','Karışık'],['irr','Geri dönüşsüz']];
+const ITN={'0':'yok',c:'rekabetçi',u:'yarışmasız',m:'karışık',n:'klasik karışık',irr:'geri dönüşsüz'};
+// ---------- durum ----------
+const KM_N=60; // Km derişimi = 60 molekül
+const newS=()=>({enz:'kim',NE:10,s0:5,itip:'0',ir:0,al:1,T:37,pH:8,name:'klasik'});
+let S=newS();
+const V={spd:0.3,tool:'S',lay:{ode:true,etk:false,bag:true,iz:false},run:true};
+let M=null; // moleküller
+let H=[]; // zaman serisi
+let LOG=[],undoSt=[],sel=null,simT=0,evN=0,prodTimes=[],lastP=0;
+const EZ=()=>ENZ.find(e=>e.id===S.enz)||ENZ[0];
+function kEff(){const e=EZ();return e.kcat*fT(S.T,e)*fpH(S.pH,e);}
+function params(){const e=EZ(),kc=Math.max(kEff(),e.kcat*1e-12);const p=Object.assign(rates(e.km,kc),{tip:S.itip==='0'?'none':S.itip,Ki:e.km,a:S.al});p.kon=p.k1;p.kin=p.k1*0.05;return p;}
+const Vbox=()=>KM_N/(EZ().km*NA);
+let C=null;function consts(){C=ssaConst(params(),Vbox());}
+// ---------- moleküller ----------
+let uid=1;
+function rnd(a,b){return a+(b-a)*Math.random();}
+function mol(k,x,y){return{id:uid++,k,x:x??Math.random(),y:y??Math.random(),st:'f',pin:false,n:0,b:null,flash:0,tr:[]};}
+// k: 'E','S','P','I'; E.st: 'f' serbest, 'ES', 'EI', 'ESI', 'EX'; S/I.st: 'f' veya 'b' (bağlı)
+function fill(){M=[];uid=1;for(let i=0;i<S.NE;i++)M.push(mol('E',rnd(.08,.92),rnd(.08,.92)));
+ const nS=Math.round(S.s0*KM_N);for(let i=0;i<nS;i++)M.push(mol('S'));const nI=S.itip==='0'?0:Math.round(S.ir*KM_N);for(let i=0;i<nI;i++)M.push(mol('I'));
+ simT=0;evN=0;H=[];prodTimes=[];lastP=0;sel=null;consts();sample(true);odeInit();}
+function lists(){const L={Ef:[],ES:[],EI:[],ESI:[],EX:[],Sf:[],If:[],P:[]};for(const m of M){if(m.k==='E'){(m.st==='f'?L.Ef:m.st==='ES'?L.ES:m.st==='EI'?L.EI:m.st==='ESI'?L.ESI:L.EX).push(m);}else if(m.k==='S'){if(m.st==='f')L.Sf.push(m);}else if(m.k==='I'){if(m.st==='f')L.If.push(m);}else L.P.push(m);}return L;}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function nearest(arr,e){let b=null,d=1e9;for(const m of arr){const q=(m.x-e.x)**2+(m.y-e.y)**2;if(q<d){d=q;b=m;}}return b;}
+function bindTo(e,m){m.st='b';m.hx=m.x;m.hy=m.y;m.t0=0;e.b=e.b||[];e.b.push(m);m.host=e;}
+function release(e,m,asP){e.b=e.b.filter(q=>q!==m);m.st='f';m.host=null;const a=Math.random()*TAU0;m.x=e.x+0.025*Math.cos(a);m.y=e.y+0.025*Math.sin(a);if(asP){m.k='P';}}
+const TAU0=Math.PI*2;
+function event(L){// tek Gillespie olayı nesneler üzerinde; döner: olay türü ya da -1
+ const r=[C.b*L.Ef.length*L.Sf.length,C.u*L.ES.length+C.u*L.ESI.length*0,C.cat*L.ES.length,C.bi*L.Ef.length*L.If.length,C.ui*L.EI.length,C.bj*L.ES.length*L.If.length,C.uj*L.ESI.length,C.irr*L.Ef.length*L.If.length];
+ let a0=0;for(const v of r)a0+=v;if(a0<=0)return{dt:Infinity};const dt=-Math.log(1-Math.random())/a0;let u=Math.random()*a0,k=0;while(k<7&&u>r[k]){u-=r[k];k++;}return{dt,k};}
+function apply(k,L){let e,m;
+ if(k===0){e=pick(L.Ef);m=nearest(L.Sf,e);bindTo(e,m);e.st='ES';e.flash=1;}
+ else if(k===1){e=pick(L.ES);m=e.b.find(q=>q.k==='S');release(e,m,false);e.st='f';}
+ else if(k===2){e=pick(L.ES);m=e.b.find(q=>q.k==='S');release(e,m,true);e.st='f';e.n++;e.flash=1;prodTimes.push(simT);evN++;}
+ else if(k===3){e=pick(L.Ef);m=nearest(L.If,e);bindTo(e,m);e.st='EI';}
+ else if(k===4){e=pick(L.EI);m=e.b.find(q=>q.k==='I');release(e,m,false);e.st='f';}
+ else if(k===5){e=pick(L.ES);m=nearest(L.If,e);bindTo(e,m);e.st='ESI';}
+ else if(k===6){e=pick(L.ESI);m=e.b.find(q=>q.k==='I');release(e,m,false);e.st='ES';}
+ else if(k===7){e=pick(L.Ef);m=nearest(L.If,e);bindTo(e,m);e.st='EX';logE('Bir enzim geri dönüşsüz olarak <b>öldü</b> (inhibitör kovalent bağlandı).');}
+ if(e===sel)selShow();}
+// verilen benzetim süresi kadar ilerle (en çok maxEv olay)
+function advance(dtSim,maxEv=5000){const tEnd=simT+dtSim;let n=0;let L=lists();
+ while(n<maxEv){const ev=event(L);if(simT+ev.dt>tEnd){simT=tEnd;break;}simT+=ev.dt;apply(ev.k,L);n++;L=lists();}
+ if(n>=maxEv)simT=Math.min(simT,tEnd);return n;}
+// Brown hareketi (yalnız görsel)
+function jiggle(dt){const s=Math.sqrt(dt)*0.06;for(const m of M){if(m.st==='b')continue;if(m.k==='E'){if(m.pin)continue;m.x+=gaussB()*s*0.35;m.y+=gaussB()*s*0.35;}else{m.x+=gaussB()*s;m.y+=gaussB()*s;}
+  if(m.x<.02)m.x=.04-m.x;if(m.x>.98)m.x=1.96-m.x;if(m.y<.02)m.y=.04-m.y;if(m.y>.98)m.y=1.96-m.y;if(V.lay.iz&&m.k==='E'){m.tr.push([m.x,m.y]);if(m.tr.length>80)m.tr.shift();}
+  if(m.flash>0)m.flash=Math.max(0,m.flash-dt*3);}
+ for(const m of M)if(m.k==='E'&&m.flash>0)m.flash=Math.max(0,m.flash-dt*3);}
+function gaussB(){return Math.sqrt(-2*Math.log(Math.random()||1e-9))*Math.cos(TAU0*Math.random());}
+// ---------- ODE (ortalama davranış) ----------
+let OD=null;
+function odeInit(){const vb=Vbox(),c=n=>n/(NA*vb);const L=lists();OD={y:[c(L.Ef.length),c(L.Sf.length),c(L.ES.length),c(L.P.length),c(L.If.length),c(L.EI.length),c(L.ESI.length),c(L.EX.length)],t:simT,pts:[]};odeRec();}
+function odeRec(){const k=NA*Vbox();OD.pts.push([OD.t,OD.y[1]*k,OD.y[3]*k,OD.y[2]*k+OD.y[6]*k]);}
+function odeTo(t){const p=params();if(p.tip==='none')p.tip='0';const tau=1/(p.k1*Math.max(OD.y[1],1e-30)+p.km1+p.kcat+(p.kon||0)*(OD.y[4]||0)+1e-30);let guard=0;
+ while(OD.t<t&&guard++<4000){const h=Math.min(t-OD.t,0.3*tau,(t-OD.t));OD.y=rk4(rhsFull,OD.y,p,h);OD.t+=h;}odeRec();if(OD.pts.length>1500)OD.pts.splice(0,OD.pts.length-1500);}
+function sample(force){const L=lists();const busy=L.ES.length+L.ESI.length;H.push([simT,L.Sf.length,L.P.length,busy,L.Ef.length+L.ES.length+L.EI.length+L.ESI.length]);if(H.length>1500)H.splice(0,H.length-1500);}
+// anlık ölçülen hız: son penceredeki ürün sayısı / süre
+function rateNow(){const w=Math.max(4/Math.max(kEff(),1e-30),simT*0.08);const t0=simT-w;let n=0;for(let i=prodTimes.length-1;i>=0&&prodTimes[i]>t0;i--)n++;if(prodTimes.length>4000)prodTimes.splice(0,prodTimes.length-4000);return simT>0?n/Math.min(w,simT):0;}
+// ---------- çizim ----------
+let VW={x:0,y:0,s:1};
+function drawMain(){const c=$('cv'),{g,W,H:HH}=fitc(c);g.fillStyle=col.well;g.fillRect(0,0,W,HH);const sw=W-16,sh=HH-16,ox=8,oy=8,s=Math.min(sw,sh);VW={x:ox,y:oy,sw,sh};
+ g.strokeStyle=col.rule;g.lineWidth=2;g.beginPath();g.roundRect?g.roundRect(ox,oy,sw,sh,14):g.rect(ox,oy,sw,sh);g.stroke();
+ const X=x=>ox+x*sw,Y=y=>oy+y*sh;const rE=Math.max(7,s*0.024),rM=Math.max(2.2,s*0.0068);
+ if(V.lay.iz){g.strokeStyle=rgba('cE',.25);g.lineWidth=1;for(const m of M){if(m.k!=='E'||m.tr.length<2)continue;g.beginPath();m.tr.forEach(([x,y],i)=>i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.stroke();}}
+ for(const m of M){if(m.k==='E'||m.st==='b')continue;g.fillStyle=m.k==='S'?col.cS:m.k==='P'?col.cP:col.cI;g.beginPath();if(m.k==='I'){const r=rM*1.3;g.rect(X(m.x)-r,Y(m.y)-r,2*r,2*r);}else g.arc(X(m.x),Y(m.y),m.k==='P'?rM*0.9:rM,0,TAU0);g.fill();}
+ g.font='600 10px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';
+ for(const m of M){if(m.k!=='E')continue;const x=X(m.x),y=Y(m.y);const stc=m.st==='f'?col.cE:m.st==='ES'?col.cES:m.st==='EX'?col.mute:m.st==='EI'?col.cI:col.cI;
+  if(m.flash>0&&V.lay.bag){g.strokeStyle=rgba(m.st==='ES'?'cES':'cP',m.flash*0.8);g.lineWidth=1.5;g.beginPath();g.arc(x,y,rE*(1.2+0.9*(1-m.flash)),0,TAU0);g.stroke();}
+  g.fillStyle=stc;g.beginPath();g.moveTo(x,y);g.arc(x,y,rE,0.45,TAU0-0.45);g.closePath();g.fill();
+  if(m.st==='EX'){g.strokeStyle=col.bg;g.lineWidth=2;g.beginPath();g.moveTo(x-rE*.5,y-rE*.5);g.lineTo(x+rE*.5,y+rE*.5);g.moveTo(x+rE*.5,y-rE*.5);g.lineTo(x-rE*.5,y+rE*.5);g.stroke();}
+  for(const b of m.b||[]){if(b.k==='S'){g.fillStyle=col.cS;g.beginPath();g.arc(x+rE*0.55,y,rM*1.15,0,TAU0);g.fill();}else{g.fillStyle=col.cI;const r=rM*1.3,yy=b.host&&m.st==='ESI'?y-rE*0.75:y,xx=m.st==='ESI'?x-rE*0.2:x+rE*0.55;g.fillRect(xx-r,yy-r,2*r,2*r);}}
+  if(m.pin){g.strokeStyle=col.ink;g.lineWidth=1;g.beginPath();g.arc(x,y,rE+3,0,TAU0);g.stroke();}
+  if(m===sel){g.strokeStyle=col.acc;g.lineWidth=2.5;g.setLineDash([4,3]);g.beginPath();g.arc(x,y,rE+7,0,TAU0);g.stroke();g.setLineDash([]);}
+  if(V.lay.etk){g.fillStyle=col.ink;g.fillText(String(m.n),x,y+rE+2);}}
+ const L=lists();$('ovl').innerHTML=`substrat <b>${L.Sf.length}</b> · ürün <b>${L.P.length}</b> · ES <b>${L.ES.length+L.ESI.length}</b>`+(S.itip!=='0'?` · inhibitör <b>${L.If.length}</b> serbest`:'')+(L.EX.length?` · ölü enzim <b>${L.EX.length}</b>`:'');}
+
+// ---------- grafikler ----------
+function drawCharts(){const k=NA*Vbox(),wnd=H.length?H[H.length-1][0]:1;
+ const ser=[{d:H.map(h=>[h[0],h[1]]),c:col.cS,n:'substrat'},{d:H.map(h=>[h[0],h[2]]),c:col.cP,n:'ürün'},{d:H.map(h=>[h[0],h[3]]),c:col.cES,n:'ES'}];
+ if(V.lay.ode&&OD)ser.push({d:OD.pts.map(p=>[p[0],p[1]]),c:rgba('cS',.6),w:1.2,dash:1},{d:OD.pts.map(p=>[p[0],p[2]]),c:rgba('cP',.6),w:1.2});
+ const tu=wnd<1e-3?[1e6,'µs']:wnd<1?[1e3,'ms']:[1,'s'];
+ lineChart('cT',ser.map(s=>({...s,d:s.d.map(([x,y])=>[x*tu[0],y])})),'süre ('+tu[1]+')','molekül',{y0:0});
+ // v–S
+ const e=EZ(),Km=KM_N,Vm=kEff()*(H.length?H[H.length-1][4]:S.NE);const xmax=Math.max(4,S.s0*1.2);const xs=[];for(let i=0;i<=120;i++)xs.push(xmax*Km*i/120);
+ const p=params();const tip=S.itip==='0'||S.itip==='irr'?'0':S.itip;const Vm0=kEff()*S.NE;
+ const s1=[{d:xs.map(x=>[x/Km,vMM(x,Vm0,Km)]),c:col.mute,n:'inhibitörsüz'}];if(tip!=='0')s1.push({d:xs.map(x=>[x/Km,vMM(x,Vm,Km,S.ir*Km,Km,tip,S.al)]),c:col.cI,n:ITN[tip]});
+ const L=lists();s1.push({d:[[L.Sf.length/Km,rateNow()]],c:col.acc,dots:true,n:'kap'});
+ lineChart('cVv',s1,'[S] / Km','v (ürün/s)',{y0:0,h:[{y:Vm0,c:col.mute,t:'Vmax'}],v:[{x:1,c:col.mute,t:'Km'}],yf:v=>sig(v,2)});
+ // LB
+ const s2=[];const ix=[];for(let i=0;i<=60;i++)ix.push(-1.5+i*(5.5/60));
+ s2.push({d:ix.map(u=>[u,(1+u)/Vm0]),c:col.mute,n:'inhibitörsüz'});if(tip!=='0'){const a=appKV(Vm,1,S.ir,1,tip,S.al);s2.push({d:ix.map(u=>[u,(1+a.Km*u)/a.Vm]),c:col.cI,n:ITN[tip]});}
+ lineChart('cL',s2.map(s=>({...s,d:s.d.filter(q=>q[1]>-0.5/Vm0)})),'1/[S]  (Km⁻¹)','1/v',{v:[{x:0,c:col.mute,t:''}],h:[{y:0,c:col.mute,t:''}],yf:v=>sig(v,2)});}
+// ---------- okumalar ----------
+function readouts(){const L=lists(),e=EZ(),tot=L.Ef.length+L.ES.length+L.EI.length+L.ESI.length+L.EX.length;const r=rateNow();
+ $('vClock').textContent=fmtT(simT);$('vV').textContent=(r>=1e4?ex10(r,2):sig(r,3))+' /s';$('vB').textContent=tot?'%'+tr(100*(L.ES.length+L.ESI.length)/tot,0):'–';
+ $('vS').textContent=sig(L.Sf.length/KM_N,3);const s0=L.Sf.length+L.ES.length+L.ESI.length+L.P.length;$('vX').textContent=s0?'%'+tr(100*L.P.length/s0,1):'–';
+ $('vK').textContent=ex10(kEff(),2)+' s⁻¹';$('vE').textContent=ex10(kEff()/e.km,2)+' M⁻¹s⁻¹';
+ const sat=L.Sf.length/KM_N;const act=fT(S.T,e)*fpH(S.pH,e);let st='';
+ if(!tot)st='Kapta enzim yok: “Enzim ekle” kipinde kaba tıkla.';else if(!L.Sf.length&&!L.ES.length)st='Substrat bitti. “Substrat damlat” kipinde kaba tıklayarak yeniden besle.';
+ else if(act<0.05)st=`${e.n} bu koşulda neredeyse durdu (etkinlik inhibitörsüz en iyi değerin %${sig(100*act,2)} kadarı): ${S.T>e.tm-8?'sıcaklık katlanmayı bozdu':'pH en uygun değerden ('+tr(e.ph,1)+') çok uzak'}.`;
+ else if(L.EX.length&&L.EX.length===tot)st='Bütün enzimler geri dönüşsüz inhibitörle saf dışı kaldı: tepkime durdu.';
+ else if(sat>3)st=`Doygunluk: [S] ≈ ${tr(sat,1)} Km. Enzimlerin çoğu meşgul, hız Vmax’a yakın; substrat eklemek hızı pek artırmaz.`;
+ else if(sat<0.3)st=`Seyreltik: [S] ≈ ${tr(sat,2)} Km. Enzimler çoğunlukla boşta bekliyor; hız [S] ile orantılı (birinci mertebe).`;
+ else{const ti=S.itip==='0'||S.itip==='irr'?'0':S.itip;const fr=vMM(L.Sf.length,1,KM_N,L.If.length,KM_N,ti,S.al);st=`Ara bölge: [S] ≈ ${tr(sat,2)} Km. Hız Vmax’ın yaklaşık %${tr(fr*100,0)} kadarı olmalı${ti!=='0'?' (inhibitör hesaba katılarak)':''}.`;}
+ if(S.itip!=='0'&&S.ir>0&&tot&&L.EX.length<tot)st+=' '+({c:'Rekabetçi inhibitör boş enzimin etkin bölgesini tutuyor; bol substrat onu yener.',u:'Yarışmasız inhibitör yalnız substrat bağlı enzimi kilitliyor.',m:'Karışık inhibitör hem boş hem dolu enzime bağlanıyor.',irr:'Geri dönüşsüz inhibitör enzimleri tek tek öldürüyor.'})[S.itip];
+ $('status').textContent=st;}
+function logE(s){LOG.unshift(`<li><b>${fmtT(simT)}</b> ${s}</li>`);if(LOG.length>60)LOG.pop();$('log').innerHTML=LOG.join('');}
+// ---------- kontroller ----------
+function ctlSync(){const e=EZ();$('enz').value=S.enz;$('enzNot').textContent=e.not;$('sNE').value=S.NE;$('oNE').textContent=S.NE;$('sS0').value=Math.log10(S.s0);$('oS0').textContent=tr(S.s0,S.s0<1?2:1)+' Km = '+fmtM(S.s0*e.km);
+ press('itip',S.itip);$('sI').value=S.ir;$('oI').textContent=tr(S.ir,1);$('sI').disabled=S.itip==='0';$('lA').hidden=S.itip!=='m';$('sA').value=Math.log10(S.al);$('oA').textContent=tr(S.al,2);
+ $('sT').value=S.T;$('oT').textContent=S.T+' °C';$('sPH').value=S.pH;$('oPH').textContent=tr(S.pH,1);spdTxt();}
+function spdTxt(){$('oSp').textContent=sig(10**V.spd,2)+' dönüşüm/s';}
+function pushUndo(){undoSt.push(JSON.stringify({S,M:M.map(m=>({...m,b:null,host:null,hostId:m.host?m.host.id:0,tr:[]})),simT}));if(undoSt.length>20)undoSt.shift();$('undo').disabled=false;}
+$('undo').onclick=()=>{const u=undoSt.pop();if(!u)return;const o=JSON.parse(u);S=o.S;M=o.M;simT=o.simT;// bağları yeniden kur
+ const byId={};for(const m of M){byId[m.id]=m;if(m.k==='E')m.b=[];}for(const m of M)if(m.hostId&&byId[m.hostId]){const e=byId[m.hostId];e.b=e.b||[];e.b.push(m);m.host=e;}uid=Math.max(...M.map(m=>m.id),0)+1;H=[];prodTimes=[];consts();odeInit();sample();ctlSync();$('undo').disabled=!undoSt.length;logE('Geri alındı.');draw();};
+function draw(){drawMain();drawCharts();readouts();}
+function restart(msg){fill();ctlSync();LOG=[];logE(msg||'Kap hazırlandı.');draw();}
+$('enz').innerHTML=ENZ.map(e=>`<option value="${e.id}">${e.n}${e.ok?' ✓':''}</option>`).join('');
+$('enz').onchange=()=>{S.enz=$('enz').value;const e=EZ();S.pH=e.ph;S.T=e.id==='taq'?72:37;S.name='';press('pre','');restart(e.n+' seçildi. pH ve sıcaklık en uygun değere getirildi.');};
+$('sNE').oninput=()=>{S.NE=+$('sNE').value;$('oNE').textContent=S.NE;};$('sNE').onchange=()=>restart();
+$('sS0').oninput=()=>{S.s0=+(10**+$('sS0').value).toPrecision(2);ctlSync();};$('sS0').onchange=()=>restart();
+chips('itip',ITIP,S.itip,k=>{S.itip=k;if(k!=='0'&&!S.ir)S.ir=2;restart(k==='0'?'İnhibitörsüz kap.':ITN[k]+' inhibitörlü kap.');});
+$('sI').oninput=()=>{S.ir=+$('sI').value;$('oI').textContent=tr(S.ir,1);};$('sI').onchange=()=>restart();
+$('sA').oninput=()=>{S.al=+(10**+$('sA').value).toPrecision(3);$('oA').textContent=tr(S.al,2);consts();};
+$('sT').oninput=()=>{S.T=+$('sT').value;$('oT').textContent=S.T+' °C';consts();OD&&odeInit();readouts();drawCharts();};
+$('sPH').oninput=()=>{S.pH=+$('sPH').value;$('oPH').textContent=tr(S.pH,1);consts();OD&&odeInit();readouts();drawCharts();};
+$('sSp').oninput=()=>{V.spd=+$('sSp').value;spdTxt();};
+$('play').onclick=()=>{V.run=!V.run;$('play').textContent=V.run?'Duraklat':'Oynat';};
+$('reset').onclick=()=>restart('Baştan başlatıldı.');
+$('step').onclick=()=>{V.run=false;$('play').textContent='Oynat';const L=lists();const ev=event(L);if(ev.dt===Infinity){logE('Olası olay kalmadı.');return;}simT+=ev.dt;apply(ev.k,L);
+ logE(['Bir substrat enzime <b>bağlandı</b>.','Bir substrat dönüşmeden <b>ayrıldı</b>.','Bir enzim substratı <b>ürüne çevirdi</b>.','İnhibitör boş enzime bağlandı.','İnhibitör boş enzimden ayrıldı.','İnhibitör ES kompleksine bağlandı.','İnhibitör ES kompleksinden ayrıldı.','Geri dönüşsüz bağlanma.'][ev.k]+` (bekleme ${fmtT(ev.dt)})`);sample();draw();};
+$('clr').onclick=()=>{pushUndo();M=M.filter(m=>m.k==='E');for(const m of M){m.st='f';m.b=null;}S.name='';H=[];prodTimes=[];odeInit();logE('Kap boşaltıldı; yalnız enzimler kaldı.');draw();};
+// hazır senaryolar
+const PRE=[['klasik','Klasik',{enz:'kim',NE:10,s0:5,itip:'0',T:37,pH:8},'Kimotripsin, [S]₀ = 5 Km: hız önce yüksek, substrat azaldıkça düşüyor.'],
+ ['doy','Doygunluk',{enz:'kim',NE:6,s0:20,itip:'0',T:37,pH:8},'[S]₀ = 20 Km: enzimlerin hemen hepsi meşgul, ürün çizgisi uzun süre düz (sıfırıncı mertebe).'],
+ ['seyrek','Seyreltik',{enz:'kim',NE:10,s0:0.25,itip:'0',T:37,pH:8},'[S]₀ = 0,25 Km: enzimler çoğunlukla boşta, substrat üstel azalıyor (birinci mertebe).'],
+ ['rek','Rekabetçi',{enz:'ache',NE:10,s0:3,itip:'c',ir:3,T:37,pH:8},'Rekabetçi inhibitör, [I] = 3 Ki: görünür Km dört katına çıkar, Vmax değişmez.'],
+ ['yar','Yarışmasız',{enz:'ache',NE:10,s0:3,itip:'u',ir:2,T:37,pH:8},'Yarışmasız inhibitör, [I] = 2 Ki: Km ve Vmax aynı oranda (üçte bire) düşer.'],
+ ['kar','Karışık',{enz:'ache',NE:10,s0:3,itip:'m',ir:2,al:4,T:37,pH:8},'Karışık inhibitör, α = 4: boş enzime ES’ten dört kat sıkı bağlanır.'],
+ ['zehir','Sinir gazı',{enz:'ache',NE:12,s0:6,itip:'irr',ir:1.5,T:37,pH:8},'Asetilkolinesteraz ve geri dönüşsüz inhibitör (organofosfat benzeri): enzimler tek tek ölür, hız düşer ve geri gelmez.'],
+ ['pepsin','Pepsin, yanlış pH',{enz:'pep',NE:10,s0:4,itip:'0',T:37,pH:7.5},'Pepsin midede pH ≈ 2’de çalışır. pH 7,5’te etkinlik %1’in altında: pH’ı 2’ye çek ve farkı gör.'],
+ ['ates','Yüksek ateş',{enz:'kim',NE:10,s0:5,itip:'0',T:47,pH:8},'47 °C: kimotripsin (temsilî Tm = 50 °C) katlanmasını yitirmeye başladı. Sıcaklığı 37’ye indir.'],
+ ['taq','Taq, 72 °C',{enz:'taq',NE:10,s0:4,itip:'0',T:72,pH:8.5},'Kaplıca bakterisinin polimerazı 72 °C’de rahat çalışır; insan enzimleri bu sıcaklıkta çoktan çözülür.'],
+ ['ka','Hız rekoru',{enz:'ka',NE:8,s0:3,itip:'0',T:37,pH:7.5},'Karbonik anhidraz: saniyede bir milyon dönüşüm. Saat mikrosaniyeyle ilerliyor.'],
+ ['tek','Tek molekül',{enz:'gal',NE:1,s0:8,itip:'0',T:37,pH:7},'Tek bir enzim: dönüşümler rastgele aralıklarla gelir. Ortalama hız yine Michaelis–Menten’e uyar.']];
+chips('pre',PRE.map(p=>[p[0],p[1]]),S.name,k=>{const p=PRE.find(q=>q[0]===k);pushUndo();S=Object.assign(newS(),{ir:0,al:1},p[2],{name:k});press('pre',k);restart(p[3]);});
+// tıklama araçları
+const TOOLS=[['S','Substrat damlat'],['E','Enzim ekle'],['I','İnhibitör damlat'],['sel','İncele']];
+chips('tools',TOOLS,V.tool,k=>{V.tool=k;press('tools',k);});
+chips('lay',[['ode','Ortalama (ODE)'],['bag','Bağlanma parlaması'],['etk','Dönüşüm sayısı'],['iz','Enzim izleri']].map(x=>x),'',k=>{V.lay[k]=!V.lay[k];layP();draw();});
+function layP(){for(const b of $('lay').children)b.setAttribute('aria-pressed',String(!!V.lay[b.dataset.k]));}
+function toBox(ev){const r=$('cv').getBoundingClientRect();return[(ev.clientX-r.left-VW.x)/VW.sw,(ev.clientY-r.top-VW.y)/VW.sh];}
+$('cv').addEventListener('pointerdown',ev=>{const[x,y]=toBox(ev);if(x<0||y<0||x>1||y>1)return;
+ if(V.tool==='sel'){let b=null,d=1e9;for(const m of M){if(m.k!=='E')continue;const q=((m.x-x)*VW.sw)**2+((m.y-y)*VW.sh)**2;if(q<d){d=q;b=m;}}sel=d<900?b:null;selShow();draw();return;}
+ pushUndo();if(V.tool==='E'){if(M.filter(m=>m.k==='E').length>=60){logE('En çok 60 enzim.');return;}M.push(mol('E',x,y));logE('Enzim eklendi.');}
+ else{const n=Math.round(KM_N*0.5);for(let i=0;i<n;i++){const a=Math.random()*TAU0,r=0.05*Math.sqrt(Math.random());M.push(mol(V.tool,Math.min(.97,Math.max(.03,x+r*Math.cos(a))),Math.min(.97,Math.max(.03,y+r*Math.sin(a)))));}
+  if(V.tool==='I'&&S.itip==='0'){S.itip='c';ctlSync();}logE(V.tool==='S'?`${n} substrat molekülü (0,5 Km) damlatıldı.`:`${n} inhibitör molekülü (0,5 Ki, ${ITN[S.itip]}) damlatıldı.`);}
+ consts();odeInit();draw();});
+function selShow(){const m=sel;for(const id of['selPin','selDup','selDel'])$(id).disabled=!m;if(!m||!M.includes(m)){sel=null;$('selTxt').textContent='Seçmek için “İncele” kipinde bir enzime tıkla.';return;}
+ $('selTxt').innerHTML=`Enzim #${m.id} · durum: <b>${({f:'serbest',ES:'substrat bağlı',EI:'inhibitör bağlı',ESI:'substrat + inhibitör',EX:'geri dönüşsüz kilitli'})[m.st]}</b> · ${m.n} dönüşüm${m.n&&simT>0?` (ortalama ${sig(m.n/simT,3)}/s)`:''}${m.pin?' · sabitlenmiş':''}`;$('selPin').textContent=m.pin?'Serbest bırak':'Sabitle';}
+$('selPin').onclick=()=>{if(sel){sel.pin=!sel.pin;selShow();logE(sel.pin?'Enzim yüzeye sabitlendi (immobilize enzim).':'Enzim serbest bırakıldı.');}};
+$('selDup').onclick=()=>{if(sel){pushUndo();M.push(mol('E',Math.min(.95,sel.x+.04),sel.y));consts();odeInit();logE('Enzim kopyalandı.');draw();}};
+$('selDel').onclick=()=>{if(sel){pushUndo();for(const b of sel.b||[]){b.st='f';b.host=null;}M=M.filter(m=>m!==sel);sel=null;selShow();consts();odeInit();logE('Enzim silindi.');draw();}};
+// indirme, paylaşma
+function csv(){const k=NA*Vbox();let s='# Bilim Lab 44 · Enzim kinetiği\n# enzim: '+EZ().n+', Km = '+EZ().km+' M, kcat(etkin) = '+kEff()+' 1/s, kap hacmi = '+Vbox()+' L\nt_s,substrat,urun,ES,enzim_toplam\n';for(const h of H)s+=h.map(v=>+v.toPrecision(6)).join(',')+'\n';return s;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;for(const id of['csvBtn','pngBtn'])$(id).hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>dl&&save('enzim-kinetigi.csv',csv(),$('csvBtn'));
+$('pngBtn').onclick=()=>{if(!dl)return;$('cv').toBlob(b=>b&&save('enzim-kabi.png',b,$('pngBtn')),'image/png');};
+$('shCopy').onclick=async()=>{const code='EK44:'+JSON.stringify(S);$('shIn').value=code;try{await navigator.clipboard.writeText(code);$('shCopy').textContent='Kopyalandı';}catch(e){$('shCopy').textContent='Kutudan kopyala';}setTimeout(()=>$('shCopy').textContent='Kodu kopyala',1600);};
+$('shLoad').onclick=()=>{const t=$('shIn').value.trim();try{if(!t.startsWith('EK44:'))throw 0;const o=Object.assign(newS(),JSON.parse(t.slice(5)));if(!ENZ.find(e=>e.id===o.enz))throw 0;for(const k of['NE','s0','ir','al','T','pH'])if(o[k]!=null&&!isFinite(o[k]))throw 0;
+ o.NE=Math.max(1,Math.min(40,Math.round(o.NE)));o.s0=Math.max(0.05,Math.min(30,o.s0));pushUndo();S=o;restart('Paylaşım kodundan yüklendi.');}catch(e){$('shLoad').textContent='Kod geçersiz';setTimeout(()=>$('shLoad').textContent='Koddan yükle',1600);}};
+// ---------- döngü ----------
+let lastF=0,acc=0,chartT=0;
+function loop(ts){try{step1(ts);}catch(e){console.error(e);}requestAnimationFrame(loop);}
+function step1(ts){const dt=lastF?Math.min(0.1,(ts-lastF)/1000):0;lastF=ts;
+ if(V.run&&M&&!red.matches){const ke=Math.max(kEff(),1e-12);const dSim=dt*10**V.spd/ke;const n0=simT;advance(dSim);if(OD)odeTo(simT);jiggle(dt);sample();
+  const L2=lists(),Lp=L2.P.length,tot=Lp+L2.Sf.length+L2.ES.length+L2.ESI.length;if(lastP<tot/2&&Lp>=tot/2&&tot>0)logE(`Substratın yarısı dönüştü (t½ = ${fmtT(simT)}).`);lastP=Lp;
+  if(lists().Sf.length===0&&H.length>2&&H[H.length-2][1]>0)logE('Serbest substrat bitti.');
+  drawMain();chartT+=dt;if(chartT>0.12){chartT=0;drawCharts();readouts();if(sel)selShow();}}}
+
+// ================= ARAÇLAR =================
+const TABS=[['tA','Hız ölçümü ve uydurma'],['tB','İnhibisyon karşılaştırıcı'],['tC','Sıcaklık ve pH'],['tD','Hemoglobin (Hill)'],['tE','Dönüşüm hesap makinesi']];
+let curTool='tA';
+chips('tabs',TABS,curTool,k=>showTool(k));
+function showTool(k){curTool=k;press('tabs',k);for(const[t]of TABS)$(t).hidden=t!==k;toolDraw();}
+function toolDraw(){if(!col.acc)colors();({tA:drawA,tB:drawB,tC:drawC,tD:drawD,tE:drawE})[curTool]();}
+// genel küçük çizici: eksenler ve dönüşüm
+function frame(id,x0,x1,y0,y1,xl,yl,o={}){const c=$(id),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const l=o.l??52,r=W-12,t=o.t??30,b=HH-28;
+ const X=x=>l+(x-x0)/(x1-x0)*(r-l),Y=y=>b-(y-y0)/(y1-y0)*(b-t);axes(g,l,r,t,b,(o.xt||ticks(x0,x1,5)).map(v=>[X(v),o.xf?o.xf(v):sig(v,3)]),(o.yt||ticks(y0,y1,4)).map(v=>[Y(v),o.yf?o.yf(v):sig(v,3)]),xl,yl);
+ const line=(pts,c,w=1.8,dash)=>{g.strokeStyle=c;g.lineWidth=w;if(dash)g.setLineDash(dash);g.beginPath();let f=true;for(const[x,y]of pts){if(!isFinite(y)||y<y0-(y1-y0)*2||y>y1+(y1-y0)*2){f=true;continue;}f?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));f=false;}g.stroke();g.setLineDash([]);};
+ const dot=(x,y,c,r=3.5)=>{g.fillStyle=c;g.beginPath();g.arc(X(x),Y(y),r,0,TAU0);g.fill();};
+ const leg=items=>{let lx=l;g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';for(const[s,c]of items){g.fillStyle=c;g.fillText(s,lx,4);lx+=g.measureText(s).width+14;}};
+ g.save();g.beginPath();g.rect(l,t-2,r-l,b-t+4);g.clip();return{g,X,Y,l,r,t,b,W,H:HH,line,dot,leg,done:()=>g.restore()};}
+// ---- A: uydurma ----
+const A={lo:0.2,hi:5,n:8,e:0.05,nt:'sabit',plot:'mm',S:[],v:[],mc:null,seed:1};
+const FCOL=()=>({nl:col.acc,lb:col.cI,eh:col.cS,hw:col.cP});
+const FN={nl:'Doğrusal olmayan',lb:'Lineweaver–Burk',eh:'Eadie–Hofstee',hw:'Hanes–Woolf'};
+function aGen(){const rng=mkRng(A.seed);A.S=[];A.v=[];for(let i=0;i<A.n;i++){const s=A.lo*(A.hi/A.lo)**(A.n>1?i/(A.n-1):0);const v0=vMM(s,1,1);const e=A.nt==='sabit'?A.e*gauss(rng):A.e*v0*gauss(rng);A.S.push(s);A.v.push(Math.max(1e-4,v0+e));}}
+function aFits(S,v){return{nl:fitNL(S,v,{Vm:1,Km:1}),lb:fitLB(S,v),eh:fitEH(S,v),hw:fitHW(S,v)};}
+function drawA(){const F=aFits(A.S,A.v),C=FCOL();
+ $('aTb').innerHTML=Object.keys(FN).map(k=>`<tr><td><i class="sw" style="background:${C[k]}"></i>${FN[k]}</td><td class="n">${okv(F[k].Km)}</td><td class="n">${okv(F[k].Vm)}</td></tr>`).join('')+'<tr><td>Gerçek</td><td class="n">1</td><td class="n">1</td></tr>';
+ let o;if(A.plot==='mm'){const xm=A.hi*1.1;o=frame('cA',0,xm,0,1.3,'[S] / Km','v / Vmax');for(const k in F)o.line(Array.from({length:121},(_,i)=>{const s=xm*i/120;return[s,vMM(s,F[k].Vm,F[k].Km)];}),C[k],1.6);o.line(Array.from({length:121},(_,i)=>{const s=xm*i/120;return[s,vMM(s,1,1)];}),col.mute,1,[4,4]);A.S.forEach((s,i)=>o.dot(s,A.v[i],col.ink));}
+ else if(A.plot==='lb'){const xs=A.S.map(s=>1/s),ys=A.v.map(v=>1/v);const x1=Math.max(...xs)*1.1,y1=Math.min(Math.max(...ys)*1.15,40);o=frame('cA',-1.2,x1,0,y1,'1/[S]','1/v');for(const k in F)o.line([[-1.2,(1-1.2*F[k].Km)/F[k].Vm],[x1,(1+x1*F[k].Km)/F[k].Vm]],C[k],1.6);xs.forEach((x,i)=>o.dot(x,ys[i],col.ink));}
+ else if(A.plot==='eh'){const xs=A.v.map((v,i)=>v/A.S[i]);const x1=Math.max(...xs)*1.15;o=frame('cA',0,x1,0,1.3,'v/[S]','v');for(const k in F)o.line([[0,F[k].Vm],[x1,F[k].Vm-F[k].Km*x1]],C[k],1.6);xs.forEach((x,i)=>o.dot(x,A.v[i],col.ink));}
+ else{const ys=A.S.map((s,i)=>s/A.v[i]);const x1=A.hi*1.1;o=frame('cA',0,x1,0,Math.max(...ys)*1.2,'[S]','[S]/v');for(const k in F)o.line([[0,F[k].Km/F[k].Vm],[x1,(F[k].Km+x1)/F[k].Vm]],C[k],1.6);A.S.forEach((s,i)=>o.dot(s,ys[i],col.ink));}
+ o.done();o.leg(Object.keys(FN).map(k=>[FN[k],C[k]]));
+ // histogram
+ const h=frame('cA2',0,3,0,1,'Km kestirimi (gerçek = 1)','',{t:22,yt:[],l:20});if(A.mc){const bins=60,mx=3;let top=1;const Hh={};for(const k in A.mc){const c=new Array(bins).fill(0);for(const v of A.mc[k])if(v>0&&v<mx)c[Math.floor(v/mx*bins)]++;Hh[k]=c;top=Math.max(top,...c);}
+  for(const k of['lb','nl']){const c=Hh[k];h.g.strokeStyle=C[k];h.g.lineWidth=1.6;h.g.beginPath();c.forEach((n,i)=>{const x0=h.X(i*mx/bins),x1=h.X((i+1)*mx/bins),y=h.Y(n/top);i?h.g.lineTo(x0,y):h.g.moveTo(x0,y);h.g.lineTo(x1,y);});h.g.stroke();}}
+ h.g.strokeStyle=col.ink;h.g.setLineDash([3,3]);h.g.beginPath();h.g.moveTo(h.X(1),h.t);h.g.lineTo(h.X(1),h.b);h.g.stroke();h.g.setLineDash([]);h.done();
+ if(A.mc)h.leg([['Doğrusal olmayan',C.nl],['Lineweaver–Burk',C.lb]]);else{h.g.fillStyle=col.mute;h.g.font='12px Inter,sans-serif';h.g.textAlign='center';h.g.fillText('“1000 kez tekrarla” ile dağılımı gör',(h.l+h.r)/2,(h.t+h.b)/2);}
+ aSync();}
+const okv=v=>isFinite(v)&&v>0&&v<1e3?tr(v,3):'<span class="bad">anlamsız</span>';
+function aSync(){$('oAr').textContent=sig(A.lo,2)+' – '+sig(A.hi,2);$('oAn').textContent=A.n;$('oAe').textContent=A.nt==='sabit'?'σ = '+tr(A.e,3)+' Vmax':'%'+tr(A.e*100,1);}
+$('sAr').oninput=()=>{const u=+$('sAr').value;A.lo=+(0.02*10**(u*1.4)).toPrecision(2);A.hi=+(0.5*10**(u*1.7)).toPrecision(2);A.mc=null;aGen();drawA();};
+$('sAn').oninput=()=>{A.n=+$('sAn').value;A.mc=null;aGen();drawA();};
+$('sAe').oninput=()=>{A.e=+$('sAe').value;A.mc=null;aGen();drawA();};
+chips('aNoise',[['sabit','Sabit gürültü'],['oran','Orantılı gürültü']],A.nt,k=>{A.nt=k;press('aNoise',k);A.mc=null;aGen();drawA();});
+chips('aPlot',[['mm','v–[S]'],['lb','Lineweaver–Burk'],['eh','Eadie–Hofstee'],['hw','Hanes–Woolf']],A.plot,k=>{A.plot=k;press('aPlot',k);drawA();});
+$('aNew').onclick=()=>{A.seed++;aGen();drawA();};
+$('aMC').onclick=()=>{const rng=mkRng(99+A.seed);const out={nl:[],lb:[],eh:[],hw:[]};const S=A.S;for(let r=0;r<1000;r++){const v=S.map(s=>{const v0=vMM(s,1,1);return Math.max(1e-4,v0+(A.nt==='sabit'?A.e:A.e*v0)*gauss(rng));});const F=aFits(S,v);for(const k in F)out[k].push(F[k].Km);}
+ A.mc=out;const st=a=>{const b=a.filter(x=>isFinite(x)&&x>0&&x<100).sort((x,y)=>x-y);const q=p=>b[Math.floor(p*(b.length-1))];return{med:q(.5),lo:q(.16),hi:q(.84),bad:1000-b.length};};
+ const s=Object.fromEntries(Object.keys(out).map(k=>[k,st(out[k])]));
+ $('aMsg').innerHTML='1000 tekrar, Km kestiriminin ortanca değeri ve %68 aralığı: '+Object.keys(FN).map(k=>`<b>${FN[k]}</b> ${tr(s[k].med,2)} (${tr(s[k].lo,2)}–${tr(s[k].hi,2)})${s[k].bad?', '+s[k].bad+' anlamsız':''}`).join('; ')+'. '+(s.lb.hi-s.lb.lo>1.3*(s.nl.hi-s.nl.lo)?'Lineweaver–Burk düşük [S] noktalarının gürültüsünü büyüttüğü için daha geniş dağılıyor.':'Bu ayarda yöntemler birbirine yakın; düşük [S] noktası ekleyip sabit gürültüye geçince fark açılır.');drawA();};
+// ---- B: inhibisyon karşılaştırıcı ----
+const B={tip:'c',plot:'mm',a:3,s:1};
+const BTN={c:'Rekabetçi',u:'Yarışmasız',m:'Karışık',n:'Klasik karışık (α = 1)'};
+const IL=[0,1,2,4];
+function drawB(){const C=[col.mute,col.cS,col.cI,col.cES];let o;const a=B.tip==='n'?1:B.a;
+ if(B.plot==='mm'){o=frame('cB',0,8,0,1.1,'[S] / Km','v / Vmax');IL.forEach((i,j)=>o.line(Array.from({length:161},(_,q)=>{const s=8*q/160;return[s,vMM(s,1,1,i,1,B.tip,a)];}),C[j],1.8));}
+ else if(B.plot==='lb'){o=frame('cB',-2,4,-1,12,'1/[S]  (Km⁻¹)','1/v  (Vmax⁻¹)');IL.forEach((i,j)=>{const p=appKV(1,1,i,1,B.tip,a);o.line([[-2,(1-2*p.Km)/p.Vm],[4,(1+4*p.Km)/p.Vm]],C[j],1.8);});o.line([[0,-1],[0,12]],col.rule,1);o.line([[-2,0],[4,0]],col.rule,1);}
+ else{// Dixon: 1/v – [I], üç [S]
+  const Ss=[0.5,1,3];o=frame('cB',-3,4,0,8,'[I] / Ki','1/v  (Vmax⁻¹)');Ss.forEach((s,j)=>o.line(Array.from({length:71},(_,q)=>{const I=-3+7*q/70;const v=vMM(s,1,1,I,1,B.tip,a);return[I,v>0?1/v:NaN];}),[col.cS,col.cI,col.cES][j],1.8));o.line([[0,0],[0,8]],col.rule,1);}
+ o.done();o.leg(B.plot==='dx'?[['[S] = 0,5 Km',col.cS],['[S] = Km',col.cI],['[S] = 3 Km',col.cES]]:IL.map((i,j)=>['[I] = '+i+' Ki',C[j]]));
+ $('bTb').innerHTML=IL.map(i=>{const p=appKV(1,1,i,1,B.tip,a);return`<tr><td>${i}</td><td class="n">${tr(p.Km,3)}</td><td class="n">${tr(p.Vm,3)}</td></tr>`;}).join('');
+ const S0=B.s,ic=ic50(S0,1,1,B.tip,a);const cp=B.tip==='c'?1+S0:B.tip==='u'?1+1/S0:null;
+ $('bKv').innerHTML=`<div><span>IC50 ([S] = ${sig(S0,2)} Km)</span><b>${tr(ic,3)} Ki</b></div>`+(cp?`<div><span>Cheng–Prusoff</span><b>${tr(cp,3)} Ki</b></div>`:'')+`<p class="small"><b>Desen:</b> ${({c:'Vmax aynı, Km büyür. LB doğruları dikey eksende kesişir; Dixon doğruları [I] = −Ki’de, x ekseninin üstünde.',u:'Km/Vmax oranı aynı: LB doğruları paralel. Bol substrat inhibisyonu yenemez, tersine artırır.',m:'Doğrular iki eksenin dışında kesişir; α > 1 ise ikinci çeyrekte, α < 1 ise üçüncü çeyrekte.',n:'Km aynı, Vmax düşer: LB doğruları yatay eksende −1/Km’de kesişir.'})[B.tip]}</p>`;
+ $('lBa').hidden=B.tip!=='m';$('oBa').textContent=tr(B.a,2);$('oBs').textContent=sig(B.s,2)+' Km';}
+chips('bTip',Object.entries(BTN),B.tip,k=>{B.tip=k;press('bTip',k);drawB();});
+chips('bPlot',[['mm','v–[S]'],['lb','Lineweaver–Burk'],['dx','Dixon']],B.plot,k=>{B.plot=k;press('bPlot',k);drawB();});
+$('sBa').oninput=()=>{B.a=+(10**+$('sBa').value).toPrecision(3);drawB();};$('sBs').oninput=()=>{B.s=+(10**+$('sBs').value).toPrecision(3);drawB();};
+// ---- C: sıcaklık ve pH ----
+const Cc={sel:['kim','pep','taq','arj'],T:37,pH:7.4,ea:50};
+function drawC(){const c=$('cC'),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const pal=[col.acc,col.cI,col.cS,col.cP,col.cES,col.ink];
+ const es=Cc.sel.map(id=>ENZ.find(e=>e.id===id)).filter(Boolean);const l=52,r=W-12,h1=HH*0.5;
+ // sıcaklık
+ {const t=30,b=h1-24;const X=x=>l+x/100*(r-l);const fs=es.map(e=>{const ee={...e,ea:Cc.ea*1e3};const a=[];for(let T=0;T<=100;T+=0.5)a.push([T,fT(T,ee)]);const mx=Math.max(...a.map(p=>p[1]));return a.map(([x,y])=>[x,y/mx]);});const ym=1.1;const Y=y=>b-y/ym*(b-t);
+  axes(g,l,r,t,b,ticks(0,100,5).map(v=>[X(v),v+' °C']),ticks(0,ym,3).map(v=>[Y(v),sig(v,2)]),'sıcaklık','etkinlik (her enzimin en yükseği = 1)');
+  fs.forEach((a,i)=>{g.strokeStyle=pal[i%6];g.lineWidth=1.8;g.beginPath();a.forEach(([x,y],j)=>j?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.stroke();});
+  g.strokeStyle=col.ink;g.setLineDash([3,3]);g.beginPath();g.moveTo(X(Cc.T),t);g.lineTo(X(Cc.T),b);g.stroke();g.setLineDash([]);}
+ {const t=h1+30,b=HH-26;const X=x=>l+x/14*(r-l),Y=y=>b-y/1.1*(b-t);axes(g,l,r,t,b,ticks(0,14,7).map(v=>[X(v),String(v)]),[0,0.5,1].map(v=>[Y(v),tr(v,1)]),'pH','etkinlik');
+  es.forEach((e,i)=>{g.strokeStyle=pal[i%6];g.lineWidth=1.8;g.beginPath();for(let p=0;p<=14;p+=0.05){const y=fpH(p,e);p?g.lineTo(X(p),Y(y)):g.moveTo(X(p),Y(y));}g.stroke();});
+  g.strokeStyle=col.ink;g.setLineDash([3,3]);g.beginPath();g.moveTo(X(Cc.pH),t);g.lineTo(X(Cc.pH),b);g.stroke();g.setLineDash([]);}
+ let lx=l;g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';es.forEach((e,i)=>{const s=e.n.split(' (')[0];g.fillStyle=pal[i%6];if(lx+g.measureText(s).width>r){return;}g.fillText(s,lx,4);lx+=g.measureText(s).width+14;});
+ const q10=Math.exp(Cc.ea*1e3/RG*(1/298.15-1/308.15));
+ $('cKv').innerHTML=`<div><span>Q₁₀ (Ea = ${Cc.ea} kJ/mol)</span><b>${tr(q10,2)}</b></div>`+es.map(e=>{const ee={...e,ea:Cc.ea*1e3};let best=0,bt=0;for(let T=0;T<=100;T+=0.25){const v=fT(T,ee);if(v>best){best=v;bt=T;}}return`<div><span>${e.n.split(' (')[0]}</span><b>%${tr(fT(Cc.T,ee)/best*fpH(Cc.pH,e)*100,1)} · en uygun ${tr(bt,0)} °C, pH ${tr(e.ph,1)}</b></div>`;}).join('');
+ $('oCt').textContent=Cc.T+' °C';$('oCp').textContent=tr(Cc.pH,1);$('oCe').textContent=Cc.ea+' kJ/mol';}
+$('cEnz').innerHTML=ENZ.map(e=>`<option value="${e.id}">${e.n}</option>`).join('');for(const o of $('cEnz').options)o.selected=Cc.sel.includes(o.value);
+$('cEnz').onchange=()=>{Cc.sel=[...$('cEnz').selectedOptions].map(o=>o.value).slice(0,6);drawC();};
+$('sCt').oninput=()=>{Cc.T=+$('sCt').value;drawC();};$('sCp').oninput=()=>{Cc.pH=+$('sCp').value;drawC();};$('sCe').oninput=()=>{Cc.ea=+$('sCe').value;drawC();};
+// ---- D: hemoglobin ----
+const D={n:2.7,p:26.8,tis:40,lung:100,pre:'hb'};
+const DPRE=[['hb','Hemoglobin'],['egz','Egzersiz (Bohr)'],['fet','Cenin Hb'],['dag','4000 m'],['co','CO zehirlenmesi']];
+function drawD(){const o=frame('cD',0,120,0,1.05,'pO₂ (mmHg)','O₂ doyması',{yf:v=>'%'+tr(v*100,0)});
+ const hb=x=>hill(x,D.p,D.n),mb=x=>hill(x,2.8,1);const cap=D.pre==='co'?0.5:1;const f=x=>cap*hb(x);
+ // gölge
+ o.g.fillStyle=rgba('cI',.14);o.g.beginPath();o.g.moveTo(o.X(D.tis),o.Y(f(D.tis)));for(let x=D.tis;x<=D.lung;x+=0.5)o.g.lineTo(o.X(x),o.Y(f(x)));o.g.lineTo(o.X(D.lung),o.Y(f(D.tis)));o.g.closePath();o.g.fill();
+ o.line(Array.from({length:241},(_,i)=>[i/2,mb(i/2)]),col.cP,1.6);o.line(Array.from({length:241},(_,i)=>[i/2,hill(i/2,26.8,2.7)]),col.mute,1,[4,4]);o.line(Array.from({length:241},(_,i)=>[i/2,f(i/2)]),col.cI,2.2);
+ o.dot(D.lung,f(D.lung),col.cI);o.dot(D.tis,f(D.tis),col.cI);o.done();o.leg([['hemoglobin (şimdiki)',col.cI],['normal Hb',col.mute],['miyoglobin',col.cP]]);
+ const del=f(D.lung)-f(D.tis),mdel=mb(D.lung)-mb(D.tis);
+ $('dKv').innerHTML=`<div><span>Akciğerde doyma</span><b>%${tr(f(D.lung)*100,1)}</b></div><div><span>Dokuda doyma</span><b>%${tr(f(D.tis)*100,1)}</b></div><div><span>Bırakılan oksijen</span><b>kapasitenin %${tr(del*100,1)}</b></div><div><span>Miyoglobin olsaydı</span><b>%${tr(mdel*100,1)}</b></div><div><span>Kan başına (Hb 15 g/dL)</span><b>${tr(del*15*1.34*10,0)} mL O₂ / L kan</b></div>`+
+  (({egz:'<p class="small">Çalışan kasta CO₂ ve asit artar, 2,3-BPG ile birlikte eğri sağa kayar (Bohr etkisi): aynı dokuda daha çok oksijen bırakılır.</p>',fet:'<p class="small">Cenin hemoglobini (HbF) 2,3-BPG’yi zayıf bağlar, P₅₀ ≈ 19 mmHg: annenin kanından oksijeni çekebilir.</p>',dag:'<p class="small">4000 m’de alveol pO₂ ≈ 55 mmHg. S biçimli eğrinin üst düzlüğü sayesinde doyma hâlâ %80’in üstünde.</p>',co:'<p class="small">Karbon monoksit hemoglobine oksijenden ~200 kat sıkı bağlanır. Burada bölmelerin yarısı CO ile dolu: kapasite yarıya iner, üstelik kalan bölmeler oksijeni daha sıkı tutar (eğri sola kayar).</p>'})[D.pre]||'');
+ $('oDn').textContent=tr(D.n,2);$('oDp').textContent=tr(D.p,1)+' mmHg';$('oDt').textContent=D.tis+' mmHg';$('oDl').textContent=D.lung+' mmHg';$('sDn').value=D.n;$('sDp').value=D.p;$('sDt').value=D.tis;$('sDl').value=D.lung;}
+chips('dPre',DPRE,D.pre,k=>{D.pre=k;press('dPre',k);Object.assign(D,{hb:{n:2.7,p:26.8,tis:40,lung:100},egz:{n:2.7,p:32,tis:20,lung:100},fet:{n:2.7,p:19,tis:30,lung:100},dag:{n:2.7,p:26.8,tis:35,lung:55},co:{n:1.6,p:12,tis:40,lung:100}}[k]);drawD();});
+for(const[id,k]of[['sDn','n'],['sDp','p'],['sDt','tis'],['sDl','lung']])$(id).oninput=()=>{D[k]=+$(id).value;D.pre='';press('dPre','');drawD();};
+// ---- E: hesap makinesi ----
+const E5={enz:'kim',e:-8,s:-3};
+function drawE(){const e=ENZ.find(q=>q.id===E5.enz);const E0=10**E5.e,S0=10**E5.s,Vm=e.kcat*E0,Km=e.km;const t90=tOfConv(S0,Vm,Km,0.9),t50=tOfConv(S0,Vm,Km,0.5),tmax=t90*1.3;
+ const tu=tmax<1e-3?[1e6,'µs']:tmax<1?[1e3,'ms']:tmax<120?[1,'s']:tmax<7200?[1/60,'dk']:tmax<172800?[1/3600,'sa']:[1/86400,'gün'];
+ const o=frame('cE',0,tmax*tu[0],0,1.05,'süre ('+tu[1]+')','[S] / [S]₀',{yf:v=>tr(v,1)});o.line(Array.from({length:201},(_,i)=>{const t=tmax*i/200;return[t*tu[0],Sint(S0,Vm,Km,t)/S0];}),col.cS,2.2);
+ const v0=vMM(S0,Vm,Km);o.line([[0,1],[S0/v0*tu[0],0]],col.mute,1.2,[4,4]);o.line(Array.from({length:201},(_,i)=>{const t=tmax*i/200;return[t*tu[0],1-Sint(S0,Vm,Km,t)/S0];}),col.cP,1.8);o.done();o.leg([['substrat',col.cS],['ürün',col.cP],['sabit hız tahmini',col.mute]]);
+ $('eKv').innerHTML=`<div><span>Vmax</span><b>${fmtM(Vm)}/s</b></div><div><span>Başlangıç hızı</span><b>${fmtM(v0)}/s</b></div><div><span>[S]₀ / Km</span><b>${sig(S0/Km,3)}</b></div><div><span>Yarı dönüşüm</span><b>${fmtT(t50)}</b></div><div><span>%90 dönüşüm</span><b>${fmtT(t90)}</b></div><div><span>Enzim birimi</span><b>${sig(Vm*6e4,3)} U/mL</b></div>`;
+ $('oEe').textContent=fmtM(E0);$('oEs').textContent=fmtM(S0);}
+$('eEnz').innerHTML=ENZ.map(e=>`<option value="${e.id}">${e.n}</option>`).join('');$('eEnz').value=E5.enz;$('eEnz').onchange=()=>{E5.enz=$('eEnz').value;drawE();};
+$('sEe').value=E5.e;$('sEs').value=E5.s;$('sEe').oninput=()=>{E5.e=+$('sEe').value;drawE();};$('sEs').oninput=()=>{E5.s=+$('sEs').value;drawE();};
+// ================= BAŞVURU, SORULAR, TESTLER =================
+let catK='eff',catD=-1;
+function catDraw(){const rows=ENZ.map(e=>({...e,eff:e.kcat/e.km}));rows.sort((a,b)=>{const x=a[catK],y=b[catK];return(typeof x==='string'?x.localeCompare(y,'tr'):x-y)*catD;});
+ $('catT').querySelector('tbody').innerHTML=rows.map(e=>`<tr tabindex="0" data-id="${e.id}" style="cursor:pointer"><td>${e.n}</td><td>${e.s}</td><td class="n">${fmtM(e.km)}</td><td class="n">${ex10(e.kcat,2)}</td><td class="n">${ex10(e.eff,2)}</td><td class="n">${tr(e.ph,1)}</td><td>${e.ok?'✓ Stryer':'<span class="small">temsilî kcat</span>'}</td></tr>`).join('');
+ for(const r of $('catT').querySelectorAll('tbody tr')){const go=()=>{pushUndo();S=Object.assign(newS(),{enz:r.dataset.id,pH:ENZ.find(e=>e.id===r.dataset.id).ph,T:r.dataset.id==='taq'?72:37,name:''});press('pre','');restart(ENZ.find(e=>e.id===r.dataset.id).n+' katalogdan yüklendi.');document.getElementById('lab').scrollIntoView({behavior:red.matches?'auto':'smooth'});};r.onclick=go;r.onkeydown=ev=>{if(ev.key==='Enter')go();};}}
+for(const th of $('catT').querySelectorAll('th.sort')){th.style.cursor='pointer';th.onclick=()=>{const k=th.dataset.k;if(catK===k)catD=-catD;else{catK=k;catD=k==='n'?1:-1;}catDraw();};}
+const TRY=[
+ ['1. Hız neden doyar?','“Seyreltik” senaryosuyla başla ve “Ürün oluşma hızı”na bak. Sonra “Substrat damlat” kipinde kaba birkaç kez tıkla. Hız önce substratla neredeyse orantılı artar, sonra artış yavaşlar. “Doygunluk” senaryosunda meşgul enzim payı %90’ın üstündedir: substrat eklemek bir şey değiştirmez, çünkü boş enzim kalmamıştır. Hızı artırmanın tek yolu enzim eklemektir (Vmax = kcat [E]₀).'],
+ ['2. Km’yi gözle ölç','“Klasik” senaryosunda v–[S] grafiğindeki nokta tepkime ilerledikçe eğri üzerinde sola kayar. [S] = Km olduğu anda “Meşgul enzim payı” %50 civarındadır. Rastgelelik yüzünden değer oynar; enzim sayısını 40’a çıkarınca dalgalanma küçülür (√N kuralı).'],
+ ['3. Tek molekülde rastgelelik','“Tek molekül” senaryosunu aç, hızı düşür ve “Tek olay” düğmesiyle ilerle. Günlükteki bekleme süreleri çok farklıdır: üstel dağılımdan gelirler. Ama yüzlerce dönüşümün ortalaması Michaelis–Menten hızını verir. Bu, 2005’te tek molekül deneylerinin (English ve ark., β-galaktozidaz) gösterdiği şeydir.'],
+ ['4. Rekabetçi ile yarışmasızı ayırt et','Araçlar → “İnhibisyon karşılaştırıcı”. Lineweaver–Burk çiziminde rekabetçi inhibitörün doğruları dikey eksende buluşur, yarışmasızınki paraleldir. Laboratuvarda “Rekabetçi” senaryosunda substrat damlatarak inhibisyonu yenebilirsin; “Yarışmasız”da yenemezsin.'],
+ ['5. Lineweaver–Burk’e güvenme','Araçlar → “Hız ölçümü”. Ölçüm aralığını küçült (düşük [S]) ve sabit gürültüye geç; “1000 kez tekrarla”ya bas. Çift ters çizim en küçük hızların hatasını büyütür, Km dağılımı genişler ve kayar. Doğrusal olmayan uydurma aynı veriden çok daha dar sonuç verir.'],
+ ['6. Ateş ve pişen yumurta','“Yüksek ateş” senaryosunda sıcaklığı 37 °C’den adım adım artır. Önce hız artar (her 10 °C’de yaklaşık 2 kat), Tm’ye yaklaşınca birden çöker. Sıcaklık–pH aracında Taq polimerazı insan enzimiyle karşılaştır: kaplıca bakterisinin enzimi 72 °C’de rahattır. PCR bu yüzden mümkündür.'],
+ ['7. Mide ile bağırsak','“Pepsin, yanlış pH” senaryosunda pH’ı 7,5’ten 2’ye indir. Sonra Tripsin’i seç: pH 2’de durur, 8’de çalışır. Sindirim sırası bu yüzden önemlidir: midede pepsin, ince bağırsakta (pankreas bikarbonatıyla nötrlenmiş ortamda) tripsin.'],
+ ['8. Yüksek dağda nefes','Araçlar → “Hemoglobin”. “4000 m” durumunda akciğer pO₂ 55 mmHg’dir ama doyma hâlâ %80’in üstündedir. Hill katsayısını 1’e indir (kooperatiflik yok): aynı P₅₀ ile dokuya bırakılan oksijen belirgin azalır. S biçimli eğri, akciğerde dolup dokuda boşalmanın sırrıdır.']];
+$('tryBox').innerHTML=TRY.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td><td>${r[5]==='geçti'?'<span class="ok">geçti</span>':'<span class="bad">'+r[5]+'</span>'}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';setTimeout(async()=>{const t0=performance.now();const R=await runTests();vtable(R);b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn); '+R.filter(r=>r[5]==='geçti').length+' / '+R.length+' geçti.';},30);};
+function redrawAll(){colors();draw();toolDraw();}
+const ro=new ResizeObserver(()=>{if(M){drawMain();drawCharts();}toolDraw();});for(const id of['main','fT','fV','fL','araclar'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+red.addEventListener?.('change',()=>{if(red.matches){V.run=false;$('play').textContent='Oynat';}});
+function start(d){colors();if(d&&d.S){S=Object.assign(newS(),d.S);Object.assign(V,d.V||{});}
+ if(red.matches)V.run=false;$('play').textContent=V.run?'Duraklat':'Oynat';$('sSp').value=V.spd;layP();press('tools',V.tool);press('pre',S.name);
+ aGen();catDraw();restart('Laboratuvar açıldı: '+EZ().n+', [S]₀ = '+tr(S.s0,1)+' Km. Yeşil diskler enzim, sarı noktalar substrat. Kaba tıklayarak substrat damlat.');showTool(curTool);requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S,V:{spd:V.spd,tool:V.tool,lay:V.lay,run:V.run}}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
