@@ -15,6 +15,7 @@ Durum: ✅ yayımlandı · 🔄 yazılıyor · ⏳ sırada
 
 ## Yeniden ele alınacaklar (kalite, 22 Aralık 2026)
 
+(24 Aralık: her çalışma yine tek kitap; sıra F4 düzeltmesi → M3 → F1 düzeltmesi → M4 → F2 düzeltmesi → M5 → F5 …)
 Kullanıcının isteğiyle, F3 ve M1 düzeyinin altında kalan kitaplar kendi hatlarında yeni kitaplardan önce derinleştirilir;
 hatlar kitap kitap değişmeye devam eder. Fizik hattı: F4 → F1 → F2 (sonra F5). Matematik hattı: M2 (sonra M3). Derinleştirilen
 kitap kendi tablosunda 🔄 olarak işaretlidir; bir derinleştirme bitince o hattın sıradaki derinleştirmesi 🔄 yapılır

@@ -38,6 +38,13 @@ Bir akşamdaki düzeltme payı olarak da "her akşam bir kitabın tamamı"nı se
 derinleştirilip yeniden yayımlanır. (2) **Yeni kitap:** hatlar kitap kitap değişir; son yeni kitap F4 idi, sıradakiler M3, F5, M4,
 F6, … Kalite çıtası ve doğrulama kuralları aynen geçerlidir; bir iş bitmezse kalite düşürülmez, 🔄 bırakılır. M2'nin düzeltmesi
 23 Aralık'taki canlı oturumda kullanıcının isteğiyle bitirilir. Zamanlanmış görevin istemi de bu kurala göre güncellendi.
+**24 Aralık 2026 güncellemesi — YENİDEN TEK KİTAP (geçerli olan budur; 23 Aralık kuralının yerini alır):** 24 Aralık çalışması
+(F4 düzeltmesi + M3) kullanım sınırına takılınca kullanıcı "Bir önceki şekilde yap böyle çok token harcıyor" dedi. Bu yüzden her
+çalışma yeniden **yalnızca TEK kitap** üzerinde çalışır (14 ve 22 Aralık kuralları): önce yarım kalan (🔄) kitap sürdürülür; yoksa
+hatlar kitap kitap değişir ve derinleştirmeler kendi hatlarında yeni kitaplardan önce gelir. Sıra: F4 düzeltmesi (24 Aralık'ta
+sürüyor) → M3 (yeni) → F1 düzeltmesi → M4 → F2 düzeltmesi → M5 → F5 → M6 → F6 … Token tasarrufu: bir yazar alt ajanına **tek bölüm**
+verilir (iki bölüm verilince bağlam şişip çok token harcıyor), hedef çıtanın hemen üstüdür (≈60–70 KB, test derlemesinde 18–20 s.;
+şişirme yok), bölüm başına web araması 6–8 ile sınırlıdır; kalite çıtası ve doğrulama kuralı aynen geçerlidir.
 **Paralel yazar (alt ajan) yığını açma:** bölümleri sırayla yaz, aynı anda en çok bir yazar alt ajanı (ya da hiç). Her bölümden sonra commit ve push.
 
 ## Her çalışmada
