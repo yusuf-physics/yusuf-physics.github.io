@@ -45,7 +45,7 @@ const T=[
 [44, "Biyoloji", "Enzim kinetiği", "https://claude.ai/artifact/Ybv8DkiSKYXqvoCXYgLaFj"],
 [45, "Jeoloji", "Karst ve erozyon şekilleri", "https://claude.ai/artifact/SzuBF6iit3BaVZja3kqvB9"],
 [46, "Kimya", "Atomik spektrumlar", "https://claude.ai/artifact/8KqERgVTQrdqP46cVkmYGS"],
-[47, "Matematik", "Asal sayılar", null],
+[47, "Matematik", "Asal sayılar", "https://claude.ai/artifact/2Sw2QFKi1jpRxdU9A7D5mK"],
 [48, "Fizik", "Hadron sınıflandırıcı", null],
 [49, "Coğrafya", "Biyomlar ve iklim tipleri", null],
 [50, "Bilgisayar", "Sıralama ve arama algoritmaları", null],

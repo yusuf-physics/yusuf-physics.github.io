@@ -79,6 +79,7 @@ category: "App"
 | 44 | Biology | [Enzyme kinetics](/en/posts/bilim-lab-44-enzim-kinetigi/) |
 | 45 | Geology | [Karst and erosional landforms](/en/posts/bilim-lab-45-karst-ve-erozyon-sekilleri/) |
 | 46 | Chemistry | [Atomic spectra](/en/posts/bilim-lab-46-atomik-spektrumlar/) |
+| 47 | Mathematics | [Prime numbers](/en/posts/bilim-lab-47-asal-sayilar/) |
 
 ### Before Bilim Lab
 

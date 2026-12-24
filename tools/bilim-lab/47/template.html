@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 47 · Matematik · Asal sayılar</title>
+<meta name="claude:search" content="Etkileşimli asal sayılar laboratuvarı: Eratosthenes kalburu, Ulam ve Sacks sarmalları, Gauss asalları; asal sayma fonksiyonu π(x), li(x), Riemann R(x) ve 1000 zeta sıfırıyla Riemann’ın açık formülü; Miller–Rabin ve Fermat testleri, Carmichael sayıları, Pollard ro ile çarpanlara ayırma, RSA şifreleme oyuncağı; Goldbach kuyrukluyıldızı, ikiz asallar, asal aralıkları ve Chebyshev yarışı; Mersenne asalları ve “Asal mı?” oyunu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a number theorist's notebook: sieve, spiral and count, then ask why the pattern is there
+   IDEA primes look random one by one but obey precise laws in bulk; the gaps, the races and the zeta zeros are the same story told three ways
+   PICTURE a big field of integers (grid or spiral) with primes lit, a hover that factorises anything, and the π(x) staircase beside smooth guesses
+   COLOUR Bilim Lab mathematics violet for interface; primes in accent, special families in the chart palette
+   TYPE Literata for titles and prose, Inter for controls and figures
+   LAYOUT laptop: number field two thirds with view, highlight and a factoriser in a ruled side column; three charts; tools in tabs; reference and theory below */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#5b3a99,#3e2870);--acc:light-dark(#5b3a99,#b39ae6);--red:light-dark(#c1121f,#ff6b6b);--eq:light-dark(#0e7c66,#4fc7a8);
+--c2:light-dark(#1d5fb8,#6aa8f0);--c3:light-dark(#b87a00,#f2c14e);--c4:light-dark(#0e7c66,#4fc7a8);--c5:light-dark(#c1121f,#ff6b6b);--grid:light-dark(#eef0f3,#1b2028)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:10px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:auto;aspect-ratio:8/5;max-height:640px;min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cv{touch-action:none!important;cursor:grab}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.leg i.ln{width:16px;height:3px;border-radius:0;vertical-align:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--rule)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.row>.sub{margin:10px 0 0;min-width:72px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+#hint{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px;align-content:start}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:24px;letter-spacing:-.01em;white-space:normal;line-height:1.15}
+#status{font:14px/1.5 Inter,sans-serif;color:var(--ink);margin:0;min-height:4.5em;background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 4px 4px 0}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:280px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.data{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols,.data{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,1fr)}.row>.sub{margin:4px 0 0}}
+[hidden]{display:none!important}
+.sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){#main{aspect-ratio:4/3}}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:0 max(5vw,16px)}
+.nav .wrap{display:flex;gap:4px 18px;flex-wrap:wrap;font:500 14px/1 Inter,sans-serif;padding:12px 0}
+.nav a{color:var(--mute);text-decoration:none;padding:6px 0}.nav a:hover{color:var(--acc)}
+#main{aspect-ratio:4/3;max-height:720px}
+.small{font:13px/1.45 Inter,sans-serif;color:var(--mute);margin:0}
+#log{font:13px/1.45 Inter,sans-serif;max-height:150px;overflow:auto;margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+#log li{padding:5px 0;border-bottom:1px solid var(--rule);margin:0;max-width:none}
+#log b{color:var(--acc);font-weight:600}
+.box{border:1px solid var(--rule);border-radius:6px;padding:12px 14px;display:grid;gap:8px;font-family:Inter,sans-serif}
+.box h3{margin:0;font:600 15px Inter,sans-serif}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font:14px/1.4 Inter,sans-serif}.kv span{color:var(--mute)}.kv b{font-weight:600;font-variant-numeric:tabular-nums}
+.stack{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:13px Inter,sans-serif}
+.stack .it{border:1px solid var(--rule);border-radius:4px;padding:4px 8px;font-variant-numeric:tabular-nums;background:var(--panel)}
+.tool{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+.tool .fig{aspect-ratio:4/3;border:1px solid var(--rule);border-radius:6px;min-height:0}
+.tool .fig.half{aspect-ratio:auto;height:300px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.out{font:14px/1.5 Inter,sans-serif;display:grid;gap:10px;overflow-x:auto}
+.ref{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px}
+.tl{list-style:none;padding:0;margin:0;border-left:2px solid var(--acc)}
+.tl li{padding:0 0 12px 16px;position:relative;max-width:none}.tl li::before{content:'';position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tl b{font-family:Inter,sans-serif}
+@media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}#main{aspect-ratio:1/1}.mgrid{grid-template-columns:repeat(var(--n,2),minmax(0,64px))}}
+
+select{font:500 15px Inter,sans-serif;min-height:40px;padding:0 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);max-width:100%}
+.sel{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font:14px Inter,sans-serif}
+.sel label{display:flex;gap:8px;align-items:center}
+#main{aspect-ratio:auto;height:clamp(420px,62vh,640px);max-height:none}
+#cv{cursor:crosshair}
+#tlw{height:64px;min-height:0;border:1px solid var(--rule);border-radius:6px}
+#tlw canvas{cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{min-height:34px;padding:0 10px;font-size:13px}
+.grp{display:grid;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.grp:last-child{border-bottom:0;padding-bottom:0}
+.grp h4{margin:0;font:600 14px Inter,sans-serif;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.grp h4 output{font-weight:600;font-variant-numeric:tabular-nums}
+.ev{display:grid;gap:4px;font:13px/1.4 Inter,sans-serif;margin:0;padding:0;list-style:none}
+.ev li{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--rule);border-radius:4px;padding:4px 4px 4px 8px;margin:0;max-width:none}
+.ev li button{min-height:30px;padding:0 8px;font-size:13px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font:600 12px/1.6 Inter,sans-serif;background:color-mix(in srgb,var(--acc) 15%,var(--bg));color:var(--ink)}
+.pill.warn{background:color-mix(in srgb,var(--red) 15%,var(--bg))}
+th.sort{cursor:pointer;user-select:none}th.sort:hover{color:var(--acc)}
+.tbl-sm td,.tbl-sm th{padding:5px 8px}
+.read.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){#main{height:auto;aspect-ratio:3/4}}
+.ovl{position:absolute;right:8px;bottom:30px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
+.ovl button{font:500 12px Inter,sans-serif;padding:4px 9px;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:rgba(15,18,30,.72);color:#e6e9ef;cursor:pointer}
+.ovl button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:10px}
+.clock{display:flex;flex-direction:column;min-width:220px}.clock strong{font:600 20px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .ch{font:600 11px Inter,sans-serif;color:var(--mute);text-align:center;padding:2px 0}
+.cal .cd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border:1px solid var(--rule);border-radius:4px;background:var(--panel);cursor:pointer;color:var(--ink);font:500 12px Inter,sans-serif}
+.cal .cd:hover{border-color:var(--acc)}.cal .cd canvas{width:34px;height:34px}
+.ok{color:var(--eq);font-weight:600}.bad{color:var(--red);font-weight:600}
+input.num{width:96px}
+#eBody td:first-child{white-space:nowrap}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:14px;align-items:start}
+@media (max-width:700px){.cols2{grid-template-columns:1fr}}
+/* 47 */
+#mainW{height:clamp(360px,62vh,600px);min-height:0;border:1px solid var(--rule);border-radius:6px}
+#mainW canvas{cursor:crosshair;touch-action:none}
+.hov2{position:absolute;right:8px;top:6px;font:12px/1.45 Inter,sans-serif;color:var(--mute);background:color-mix(in srgb,var(--bg) 88%,transparent);padding:3px 7px;border-radius:4px;pointer-events:none;text-align:right;font-variant-numeric:tabular-nums;max-width:60%}
+.hov2 b{color:var(--ink)}
+.numin{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.numin input,.cvt input,.cvt textarea{min-height:38px;font:14px Inter,sans-serif;padding:0 8px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:100%;font-variant-numeric:tabular-nums}
+.cvt textarea{min-height:64px;padding:6px 8px;resize:vertical}
+.cvt{display:grid;gap:8px;font:13px Inter,sans-serif}.cvt label{display:grid;gap:4px}
+.bign{word-break:break-all;font:13px/1.45 Inter,sans-serif;font-variant-numeric:tabular-nums}
+.quiz{display:grid;gap:8px;font:14px/1.45 Inter,sans-serif}
+.quiz .q{font:600 34px/1.1 Literata,serif;text-align:center;padding:8px 0;font-variant-numeric:tabular-nums}
+.quiz .ans{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ok2{color:var(--eq);font-weight:600}.bad,.no2{color:var(--red);font-weight:600}
+.tbl-sm td.w{white-space:normal}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap}
+.kv>p{grid-column:1/-1;margin:2px 0 0}
+</style>
+</head>
+
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 47 · Matematik</p>
+<h1>Asal sayılar: tek tek rastgele, toplu hâlde kurallı</h1>
+<p class="lead">Asallar, kendisinden ve 1’den başka böleni olmayan sayılardır; her tam sayı onların çarpımıdır. Tek tek bakınca düzensiz görünürler: bir sonraki asalın nerede olduğunu söyleyen basit bir formül yok. Ama milyonlarcasını birlikte sayınca şaşırtıcı derecede kesin yasalar ortaya çıkar. Burada asalları kalburla ayıkla, sarmallara diz, say ve tahmin et; Riemann’ın 1000 zeta sıfırıyla asal merdivenini yeniden kur; büyük sayıları çarpanlarına ayır, bir RSA anahtarı üret ve kır.</p>
+</div></header>
+<nav class="nav" aria-label="Bölümler"><div class="wrap"><a href="#lab">Laboratuvar</a><a href="#araclar">Araçlar</a><a href="#basvuru">Başvuru</a><a href="#teori">Teori</a><a href="#yontem">Doğrulama</a><a href="#dene">Kendin dene</a><a href="#ilgili">Bağlantılar</a></div></nav>
+<main>
+<section class="band" id="lab"><div class="wrap lab">
+ <div class="stage">
+  <div class="sel" style="justify-content:space-between"><div class="seg" id="view" role="group" aria-label="Görünüm"></div></div>
+  <div class="fig" id="mainW"><canvas id="cv" tabindex="0" aria-label="Sayı alanı: asallar vurgulu. Üzerine gel: sayının çarpanları; tıkla: sayıyı seç."></canvas><div class="hov2" id="hov2"></div></div>
+  <div class="row"><p class="sub">Vurgu</p><div class="chips" id="hl"></div></div>
+  <div class="row"><p class="sub">Hazır</p><div class="chips" id="pre"></div></div>
+  <div class="bar"><button id="play" class="pri">Kalburu oynat</button><button id="step">Bir asal ilerle</button>
+   <label class="sel">Hız <input id="spd" type="range" min="0.2" max="4" step="0.1" value="1" style="width:110px;grid-column:auto"></label><button id="reset">Sıfırla</button><button id="undo" disabled>Geri al</button>
+   <button id="csvBtn" hidden>CSV indir</button><button id="pngBtn" hidden>Görüntü indir</button><button id="copyBtn">CSV’yi kopyala</button></div>
+  <p id="hint" class="small">Bir sayının üzerine gel: çarpanları görünür. Tıkla: sayı seçilir, katları ve ayrıntıları yan panelde açılır. Kalburu oynat: Eratosthenes’in yöntemiyle her asalın katları sırayla elenir, geriye yalnız asallar kalır.</p>
+  <div class="charts">
+   <div><p class="sub">Asal sayma fonksiyonu π(x)</p><div class="fig"><canvas id="fA" aria-label="π(x) ve yaklaşımları"></canvas></div><div class="seg" id="fAx" style="margin-top:6px"></div></div>
+   <div><p class="sub">Ardışık asallar arası boşluk</p><div class="fig"><canvas id="fG" aria-label="Asal aralıkları"></canvas></div></div>
+   <div><p class="sub">Chebyshev yarışı: 4k+3 ile 4k+1</p><div class="fig"><canvas id="fR" aria-label="Chebyshev yarışı"></canvas></div></div>
+  </div>
+ </div>
+ <aside class="side">
+  <div class="read sticky">
+   <div><span>Gösterilen sayılar</span><strong id="oN">–</strong></div>
+   <div><span>İçlerindeki asal sayısı</span><strong id="oP">–</strong></div>
+   <div><span>Asal yoğunluğu</span><strong id="oD">–</strong></div>
+   <div><span>1 / ln N</span><strong id="oL">–</strong></div>
+  </div>
+  <p id="status" aria-live="polite"></p>
+  <div class="grp ctl"><h4>Sayı alanı</h4>
+   <label>Gösterilecek en büyük sayı <output id="oNmax"></output><input id="sN" type="range" min="2" max="6" step="0.01" value="4"></label>
+   <label id="lCols">Izgaranın sütun sayısı <output id="oCols"></output><input id="sCols" type="range" min="2" max="60" step="1" value="10"></label>
+   <label id="lMod" hidden>Kutup grafiğinde ölçek <output id="oMod"></output><input id="sMod" type="range" min="0" max="1" step="0.01" value="0.3"></label>
+  </div>
+  <div class="grp"><h4>Seçili sayı</h4><div id="selTxt" class="small">Alanda bir sayıya tıkla.</div></div>
+  <div class="grp"><h4>Çarpanlarına ayır</h4>
+   <div class="numin"><input id="nIn" inputmode="numeric" aria-label="Bir tam sayı" value="2147483647"><button id="nGo">Ayır</button></div>
+   <div class="bar" style="gap:6px;margin-top:6px"><button id="nRnd">Rastgele 24 basamak</button><button id="nM">2⁶⁷ − 1</button><button id="nF">2³² + 1</button></div>
+   <div id="nOut" class="kv" style="margin-top:8px"></div>
+  </div>
+  <div class="grp"><h4>Asal mı, değil mi?</h4>
+   <div class="quiz"><div class="seg" id="qLvl"></div><div class="q" id="qN">–</div><div class="ans"><button id="qY">Asal</button><button id="qN2">Asal değil</button></div><p class="small" id="qTxt">Bir zorluk seç ve başla. Hesap makinesi yok: bölünebilme kurallarını kullan.</p></div></div>
+  <div class="grp"><h4>Olay günlüğü</h4><ul id="log"></ul></div>
+  <div class="grp"><h4>Durumu paylaş</h4>
+   <div class="bar" style="gap:6px"><button id="shCopy">Kodu kopyala</button><button id="shLoad">Koddan yükle</button></div>
+   <input id="shIn" aria-label="Paylaşım kodu" style="min-height:36px;font:13px Inter,sans-serif;padding:0 8px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:100%">
+  </div>
+ </aside>
+</div></section>
+
+<section class="band alt" id="araclar"><div class="wrap">
+ <h2>Araçlar</h2>
+ <p>Asalların altı yüzü: Riemann’ın formülü, asallık testleri, çarpanlara ayırma, şifreleme, Goldbach ve ikizler, aralıklar ve yarışlar.</p>
+ <div class="chips" id="tabs" role="tablist" aria-label="Araçlar"></div>
+
+ <div id="tA" class="tool">
+  <div><div class="fig"><canvas id="cA" aria-label="Riemann’ın açık formülü"></canvas></div>
+   <div class="fig" style="aspect-ratio:auto;height:120px;margin-top:8px"><canvas id="cA2" aria-label="Zeta sıfırları"></canvas></div></div>
+  <div class="out">
+   <p><b>Riemann’ın müziği.</b> Riemann 1859’da asal sayma merdiveninin, zeta fonksiyonunun sıfırlarından gelen dalgaların toplamı olduğunu gösterdi. Her sıfır, frekansı γ olan bir “nota”dır. Sıfır ekledikçe pürüzsüz eğri asalların tam olduğu yerlerde basamaklara dönüşür.</p>
+   <div class="seg" id="aFn"></div>
+   <div class="ctl"><label>Kullanılan zeta sıfırı sayısı <output id="oAK"></output><input id="aK" type="range" min="0" max="1000" step="1" value="10"></label>
+    <label>x aralığı <output id="oAX"></output><input id="aX" type="range" min="1.5" max="3.3" step="0.01" value="2"></label></div>
+   <div class="bar"><button id="aPlay">Sıfırları tek tek ekle</button></div>
+   <div class="kv" id="aOut"></div>
+  </div>
+ </div>
+
+ <div id="tB" class="tool" hidden>
+  <div class="scroll"><table class="tbl-sm"><thead><tr><th class="n">Taban a</th><th class="n">a^(n−1) mod n</th><th>Fermat</th><th>Miller–Rabin</th></tr></thead><tbody id="bTab"></tbody></table></div>
+  <div class="out">
+   <p><b>Asallık testleri.</b> Fermat’nın küçük teoremi: p asalsa her a için a^(p−1) ≡ 1 (mod p). Tersi her zaman doğru değildir: bazı bileşik sayılar testi “kandırır”. Miller–Rabin testi 1’in karekökünü de denetler; her bileşik sayı tabanların en az dörtte üçünde yakalanır.</p>
+   <div class="numin"><input id="bIn" inputmode="numeric" value="561" aria-label="Test edilecek sayı"><button id="bGo">Test et</button></div>
+   <div class="chip-row" id="bPre"></div>
+   <div class="kv" id="bOut"></div>
+   <p class="small" id="bCnt"></p><div class="bar"><button id="bCount">10⁵’e kadar yalancıları say</button></div>
+  </div>
+ </div>
+
+ <div id="tC" class="tool" hidden>
+  <div class="fig"><canvas id="cC" aria-label="Çarpanlara ayırma süresi"></canvas></div>
+  <div class="out">
+   <p><b>Çarpanlara ayırma yarışı.</b> İki asalın çarpımını hesaplamak kolaydır; çarpımdan asalları geri bulmak zordur. Deneme bölmesi √n’ye kadar her sayıyı dener: basamak sayısıyla üstel büyür. Pollard’ın ro yöntemi (1975) “doğum günü paradoksu” sayesinde yaklaşık ⁴√n adımda bir çarpan bulur.</p>
+   <div class="ctl"><label>Çarpımın basamak sayısı <output id="oCd"></output><input id="cD" type="range" min="6" max="34" step="1" value="14"></label></div>
+   <div class="bar"><button id="cGo" class="pri">Yeni sayı üret ve ayır</button><button id="cClr">Grafiği temizle</button></div>
+   <div class="kv" id="cOut"></div>
+  </div>
+ </div>
+
+ <div id="tD" class="tool" hidden>
+  <div class="cvt">
+   <label>Gizli mesaj<textarea id="dMsg">Asallar sırları saklar.</textarea></label>
+   <label>Şifreli metin (sayı)<div class="bign" id="dC">–</div></label>
+   <label>Çözülen mesaj<div class="bign" id="dP">–</div></label>
+   <div class="kv" id="dKey"></div>
+  </div>
+  <div class="out">
+   <p><b>RSA oyuncağı.</b> Rivest, Shamir ve Adleman (1977): iki büyük asal p ve q seç, n = p·q’yu herkese ver. Şifrelemek için c = mᵉ mod n; çözmek için m = cᵈ mod n, burada d·e ≡ 1 mod (p−1)(q−1). d’yi bulmak için p ve q gerekir: güvenlik, n’yi çarpanlarına ayırmanın zorluğuna dayanır.</p>
+   <div class="seg" id="dBits"></div>
+   <div class="bar"><button id="dGen" class="pri">Yeni anahtar üret</button><button id="dEnc">Şifrele ve çöz</button><button id="dBreak">Anahtarı kırmayı dene</button></div>
+   <div class="kv" id="dOut"></div>
+   <p class="small">Burada mesaj doğrudan sayıya çevrilir (“ders kitabı RSA”). Gerçek sistemler dolgu (OAEP) kullanır ve anahtarlar en az 2048 bittir. Bu oyuncak gerçek gizli bilgi için kullanılmamalı.</p>
+  </div>
+ </div>
+
+ <div id="tE" class="tool" hidden>
+  <div><div class="fig"><canvas id="cE" aria-label="Goldbach kuyrukluyıldızı"></canvas></div></div>
+  <div class="out">
+   <p><b>Goldbach ve ikiz asallar.</b> Goldbach (1742): 2’den büyük her çift sayı iki asalın toplamıdır. 4 × 10¹⁸’e kadar denendi, kanıtı yok. Yazılış sayısı g(n) büyüdükçe dağılır ve bir “kuyrukluyıldız” çizer; Hardy ve Littlewood’un formülü onun biçimini tahmin eder.</p>
+   <div class="seg" id="eMode"></div>
+   <div class="ctl"><label>En büyük n <output id="oEN"></output><input id="eN" type="range" min="2" max="5" step="0.01" value="4"></label></div>
+   <div class="numin"><input id="eIn" inputmode="numeric" value="100" aria-label="Çift sayı"><button id="eGo">Yazılışları göster</button></div>
+   <div class="kv" id="eOut"></div>
+  </div>
+ </div>
+
+ <div id="tF" class="tool" hidden>
+  <div><div class="fig"><canvas id="cF" aria-label="Kalan sınıfları yarışı"></canvas></div></div>
+  <div class="out">
+   <p><b>Aralıklar ve yarışlar.</b> Dirichlet (1837): a ile m ortak böleni yoksa a, a+m, a+2m, … dizisinde sonsuz asal vardır ve uzun vadede her uygun sınıf eşit pay alır. Ama yarış kısa vadede adil değildir: 4k+3 asalları neredeyse her zaman öndedir (Chebyshev, 1853).</p>
+   <div class="seg" id="fM"></div>
+   <div class="ctl"><label>x üst sınırı <output id="oFX"></output><input id="fX" type="range" min="3" max="7" step="0.01" value="6"></label></div>
+   <div class="kv" id="fOut"></div>
+   <h3>Rekor aralıklar (bu kalburda)</h3>
+   <div class="scroll" style="max-height:260px"><table class="tbl-sm"><thead><tr><th class="n">Aralık</th><th class="n">Başlayan asal</th><th class="n">(ln p)²</th><th class="n">Oran</th></tr></thead><tbody id="gapT"></tbody></table></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="basvuru"><div class="wrap">
+ <h2>Başvuru</h2>
+ <div class="ref">
+  <div><h3>Kaç asal var? π(10ⁿ)</h3>
+   <p class="small">10⁷’ye kadar değerler bu sayfadaki kalburdan, daha büyükleri yayımlanmış hesaplardan (OEIS A006880; 10²⁴ için Büthe, Franke, Jost ve Kleinjung 2013, Platt ile doğrulandı). li ve R tarayıcında hesaplanır. Riemann’ın R(x)’i li(x)’ten çok daha iyidir; ama li(x) − π(x) 10²⁴’e kadar hep pozitif olsa da Littlewood (1914) bir gün negatife döneceğini kanıtladı.</p>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>x</th><th class="n">π(x)</th><th class="n">li(x) − π(x)</th><th class="n">R(x) − π(x)</th><th class="n">x / π(x)</th></tr></thead><tbody id="piT"></tbody></table></div></div>
+  <div><h3>Bölünebilme kuralları</h3>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Bölen</th><th>Kural</th><th>Örnek</th></tr></thead><tbody>
+    <tr><td>2</td><td class="w">Son basamak çift.</td><td>3 458</td></tr>
+    <tr><td>3</td><td class="w">Basamakların toplamı 3’ün katı.</td><td>8 251: 8+2+5+1 = 16, değil</td></tr>
+    <tr><td>4</td><td class="w">Son iki basamak 4’ün katı.</td><td>7 316: 16 ✓</td></tr>
+    <tr><td>5</td><td class="w">Son basamak 0 ya da 5.</td><td>1 235</td></tr>
+    <tr><td>7</td><td class="w">Son basamağın iki katını kalan sayıdan çıkar; sonuç 7’nin katıysa sayı da öyledir.</td><td>203: 20 − 6 = 14 ✓</td></tr>
+    <tr><td>9</td><td class="w">Basamakların toplamı 9’un katı.</td><td>4 581: 18 ✓</td></tr>
+    <tr><td>11</td><td class="w">Basamakları sırayla + ve − ile topla; sonuç 11’in katı.</td><td>2 728: 2−7+2−8 = −11 ✓</td></tr>
+    <tr><td>13</td><td class="w">Son basamağın 4 katını kalan sayıya ekle.</td><td>286: 28 + 24 = 52 ✓</td></tr>
+    <tr><td>√n kuralı</td><td class="w">n’yi bölen bir asal varsa en küçüğü √n’den büyük olamaz. 97’nin asal olduğunu görmek için yalnızca 2, 3, 5, 7’ye bakmak yeter.</td><td>√97 ≈ 9,8</td></tr>
+   </tbody></table></div></div>
+ </div>
+ <div class="ref" style="margin-top:24px">
+  <div><h3>Mersenne asalları (2ᵖ − 1)</h3>
+   <p class="small">Bilinen 52 Mersenne asalından seçmeler. 2ᵖ − 1 asalsa 2ᵖ⁻¹(2ᵖ − 1) mükemmel sayıdır (Öklid–Euler). 1996’dan beri yenileri gönüllülerin bilgisayarlarıyla GIMPS projesinde bulunuyor.</p>
+   <div class="scroll" style="max-height:420px"><table class="tbl-sm"><thead><tr><th class="n">p</th><th class="n">Basamak</th><th>Yıl</th><th>Bulan</th></tr></thead><tbody id="merT"></tbody></table></div></div>
+  <div><h3>Asal aileleri ve rekorlar</h3>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Ad</th><th>Tanım ve örnek</th></tr></thead><tbody>
+    <tr><td>İkiz asallar</td><td class="w">p ve p + 2: (11, 13), (17, 19). Bilinen en büyük çift 2 996 863 034 895 · 2¹²⁹⁰⁰⁰⁰ ± 1 (388 342 basamak, 2016).</td></tr>
+    <tr><td>Sophie Germain</td><td class="w">p ve 2p + 1 ikisi de asal: 2, 3, 5, 11, 23. Fermat’nın son teoreminin bir durumunun kanıtında kullanıldı.</td></tr>
+    <tr><td>Fermat asalları</td><td class="w">2^(2ⁿ) + 1: yalnız 3, 5, 17, 257, 65 537 biliniyor. Gauss: düzgün n-gen pergel ve cetvelle ancak n bunların çarpımı (ve 2’nin kuvveti) ise çizilebilir; 17-gen 1796.</td></tr>
+    <tr><td>Asal aritmetik diziler</td><td class="w">Green ve Tao (2004): asallarda istenen uzunlukta eşit aralıklı dizi vardır. Örnek: 7, 37, 67, 97, 127, 157.</td></tr>
+    <tr><td>Palindrom asallar</td><td class="w">Tersten de aynı okunan asallar: 101, 131, 151, 181, 191, 313, 353.</td></tr>
+    <tr><td>Bertrand</td><td class="w">Her n &gt; 1 için n ile 2n arasında en az bir asal var (Chebyshev, 1852).</td></tr>
+    <tr><td>Asal sayma rekoru</td><td class="w">π(10²⁹) hesaplandı (Baugh ve Walisch, 2022): 1 520 698 109 714 272 166 094 258 063.</td></tr>
+    <tr><td>Kırılan RSA</td><td class="w">RSA-250 (250 basamak, 829 bit) 2020’de yaklaşık 2700 çekirdek-yılı hesapla çarpanlarına ayrıldı.</td></tr>
+   </tbody></table></div></div>
+ </div>
+ <div class="ref" style="margin-top:24px">
+  <div><h3>Tarihçe</h3>
+   <ul class="tl">
+    <li><b>MÖ ~300</b> Öklid, <i>Elemanlar</i>: asallar sonsuzdur; her sayı asalların çarpımına ayrılır.</li>
+    <li><b>MÖ ~240</b> Eratosthenes kalburunu tanımlar (Nikomakhos’un aktarımıyla).</li>
+    <li><b>1640</b> Fermat’nın küçük teoremi; ayrıca 2^(2ⁿ) + 1’lerin hepsinin asal olduğunu sanar.</li>
+    <li><b>1732</b> Euler, 2³² + 1 = 641 · 6 700 417 ile Fermat’yı yanıltır. 1737’de asalların terslerinin toplamının sonsuz olduğunu gösterir.</li>
+    <li><b>1792–1798</b> Gauss (15 yaşında) ve Legendre asal yoğunluğunun yaklaşık 1/ln x olduğunu tahmin eder.</li>
+    <li><b>1837</b> Dirichlet: aritmetik dizilerde sonsuz asal vardır.</li>
+    <li><b>1859</b> Riemann’ın 8 sayfalık makalesi: zeta fonksiyonu, açık formül ve Riemann hipotezi.</li>
+    <li><b>1896</b> Hadamard ve de la Vallée Poussin, birbirinden bağımsız olarak Asal Sayı Teoremi’ni kanıtlar: π(x) ~ x / ln x.</li>
+    <li><b>1903</b> Cole, Amerikan Matematik Derneği’nde tek söz etmeden 2⁶⁷ − 1’in çarpanlarını tahtaya yazar.</li>
+    <li><b>1963</b> Ulam sıkıcı bir konferansta sayıları sarmal yazar ve asalların köşegenlerde toplandığını görür.</li>
+    <li><b>1977</b> RSA şifrelemesi; Scientific American’daki 129 basamaklı bulmaca ancak 1994’te çözülür.</li>
+    <li><b>2002</b> Agrawal, Kayal ve Saxena (AKS): asallık polinom zamanda kesin olarak sınanabilir.</li>
+    <li><b>2013</b> Yitang Zhang: aralarındaki fark 70 milyonu geçmeyen sonsuz asal çifti vardır. Maynard ve Polymath sınırı 246’ya indirir.</li>
+    <li><b>2024</b> Luke Durant bulut GPU’larıyla 2¹³⁶ ²⁷⁹ ⁸⁴¹ − 1’i bulur: 41 024 320 basamak.</li>
+   </ul></div>
+  <div><h3>Sık yapılan yanlışlar</h3>
+   <ul>
+    <li><b>“1 asaldır.”</b> Değildir. Öyle olsaydı çarpanlara ayırma tek türlü olmazdı (6 = 2·3 = 1·2·3 = …).</li>
+    <li><b>“Öklid’in kanıtında p₁·p₂·…·pₙ + 1 asaldır.”</b> Her zaman değil: 2·3·5·7·11·13 + 1 = 30 031 = 59 · 509. Kanıt yalnız bu sayının listede olmayan bir asal böleni olduğunu söyler.</li>
+    <li><b>“Asal üreten bir formül yok.”</b> Var ama işe yaramaz (Wilson teoremi, Mills sabiti). Asalları hızlı veren basit bir polinom yoktur: n² + n + 41 n = 40’ta bozulur.</li>
+    <li><b>“Büyük asallar çok seyrektir.”</b> 100 basamaklı sayıların yaklaşık 230’da biri asaldır. RSA anahtarı üretmek bu yüzden hızlıdır.</li>
+    <li><b>“Bir sayının asal olduğunu kanıtlamak için çarpanlarına ayırmak gerekir.”</b> Hayır: Miller–Rabin ya da AKS, çarpan bulmadan sayının asal olup olmadığını söyler. Asallık kolay, çarpanlara ayırma zordur.</li>
+    <li><b>“Ulam sarmalındaki çizgiler gizemli bir düzendir.”</b> Köşegenler ikinci dereceden polinomlardır (4n² + bn + c); bazı polinomlar küçük asallara bölünmediği için daha çok asal içerir (Hardy–Littlewood F sanısı).</li>
+   </ul></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori</h2>
+  <h3>1. Aritmetiğin temel teoremi</h3>
+  <p>1’den büyük her tam sayı, sıra dışında tek bir biçimde asalların çarpımıdır: 360 = 2³ · 3² · 5. Asallar çarpmanın “atomları”dır. Bölen sayısı, bölenlerin toplamı σ(n) ve Euler’in φ(n) fonksiyonu bu ayrışımdan okunur:</p>
+  <div class="eq">n = ∏ pᵢ^aᵢ &nbsp;⟹&nbsp; d(n) = ∏ (aᵢ + 1), &nbsp; φ(n) = n ∏ (1 − 1/pᵢ)</div>
+  <h3>2. Asallar sonsuzdur</h3>
+  <p>Öklid: sonlu sayıda asal olsaydı, hepsinin çarpımına 1 eklenen sayı hiçbirine bölünmezdi; o hâlde listede olmayan bir asal böleni olurdu. Euler daha fazlasını gösterdi: asalların tersleri toplamı sonsuzdur ve ln ln x gibi büyür (Mertens):</p>
+  <div class="eq">Σ_{p ≤ x} 1/p = ln ln x + M + o(1), &nbsp; M = 0,261 497…</div>
+  <h3>3. Eratosthenes kalburu</h3>
+  <p>2’den x’e kadar sayıları yaz; 2’nin katlarını sil, sonra silinmemiş ilk sayının (3) katlarını, sonra 5’inkileri… √x’e gelince durursun: kalanların hepsi asaldır. Bir asalın katlarını silmeye p²’den başlamak yeter. Toplam iş yaklaşık x · ln ln x’tir.</p>
+  <h3>4. Asal Sayı Teoremi</h3>
+  <p>x civarındaki bir sayının asal olma olasılığı yaklaşık 1/ln x’tir. Gauss bu yüzden π(x)’i logaritmik integralle tahmin etti; Riemann daha iyi bir R(x) önerdi:</p>
+  <div class="eq">π(x) ~ x / ln x, &nbsp; li(x) = ∫₂ˣ dt / ln t, &nbsp; R(x) = Σ μ(n)/n · li(x^(1/n))</div>
+  <p>Teorem 1896’da kanıtlandı. Hata terimi, zeta fonksiyonunun sıfırlarına bağlıdır.</p>
+  <h3>5. Zeta fonksiyonu ve Euler çarpımı</h3>
+  <p>Euler’in buluşu: her sayının tek türlü ayrışması, toplamla asallar üzerinden çarpımı eşitler. Riemann bunu karmaşık s’ye genişletti:</p>
+  <div class="eq">ζ(s) = Σ 1/nˢ = ∏_p 1 / (1 − p⁻ˢ), &nbsp; ζ(2) = π²/6</div>
+  <p>ζ’nin “önemsiz olmayan” sıfırları ρ = ½ + iγ biçiminde görünür: 14,1347…; 21,0220…; 25,0109… Hepsinin gerçel kısmının ½ olduğu iddiası Riemann hipotezidir: bir milyon dolarlık Milenyum problemlerinden biri. İlk 10¹³ sıfır için doğrulandı.</p>
+  <h3>6. Açık formül</h3>
+  <p>Her asal kuvvetine ln p ağırlığı veren Chebyshev fonksiyonu ψ(x) için Riemann–von Mangoldt formülü tamdır:</p>
+  <div class="eq">ψ(x) = x − Σ_ρ x^ρ / ρ − ln 2π − ½ ln(1 − x⁻²)</div>
+  <p>Her sıfır çifti, genliği √x ile büyüyen ve frekansı γ olan bir kosinüs dalgası ekler. Riemann hipotezi, hata teriminin √x · ln² x’ten hızlı büyümediği anlamına gelir.</p>
+ </div>
+ <div>
+  <h3>7. Modüler aritmetik ve Fermat</h3>
+  <p>a ≡ b (mod m), a ile b’nin m’ye bölümünden kalanların aynı olmasıdır: saat aritmetiği. Fermat’nın küçük teoremi ve Euler’in genellemesi:</p>
+  <div class="eq">p asal, p ∤ a &nbsp;⟹&nbsp; a^(p−1) ≡ 1 (mod p); &nbsp; ebob(a, n) = 1 &nbsp;⟹&nbsp; a^φ(n) ≡ 1 (mod n)</div>
+  <p>Büyük kuvvetler “kare al ve çarp” yöntemiyle log₂ e adımda hesaplanır.</p>
+  <h3>8. Asallık testleri</h3>
+  <p>Fermat testini geçen bileşik sayılara sözde asal denir; 561, 1105, 1729 gibi Carmichael sayıları aralarında asal olan bütün tabanları kandırır (Alford, Granville ve Pomerance 1994: sonsuz tane vardır). Miller–Rabin testinde n − 1 = 2ˢ·d yazılır; n asalsa a^d ≡ 1 olmalı ya da a^(2ʳd) ≡ −1 olan bir r bulunmalıdır. Bileşik bir sayı tabanların en çok dörtte birinde geçer. İlk 13 asal taban 3,3 × 10²⁴’e kadar kesin sonuç verir.</p>
+  <h3>9. Çarpanlara ayırma ve RSA</h3>
+  <p>Pollard ro yöntemi x → x² + c (mod n) dizisini izler. Dizi mod p’de yaklaşık √p adımda kendini tekrarlar (doğum günü paradoksu); tekrar ebob(xᵢ − xⱼ, n) ile yakalanır. RSA’da açık anahtar (n, e), gizli anahtar d’dir:</p>
+  <div class="eq">c = mᵉ mod n, &nbsp; m = cᵈ mod n, &nbsp; e·d ≡ 1 (mod (p−1)(q−1))</div>
+  <p>Euler’in teoremi çözmenin işe yaradığını gösterir. Bugünkü en iyi yöntem (genel sayı cismi kalburu) bile 2048 bitlik n için gerçek zamanda çalışamaz. Shor algoritması büyük bir kuantum bilgisayarında bunu değiştirebilir; bu yüzden “kuantuma dayanıklı” şifreler standartlaştırılıyor (NIST, 2024).</p>
+  <h3>10. Açık sorular</h3>
+  <p><b>Goldbach:</b> 2’den büyük her çift sayı iki asalın toplamı mı? Zayıf (tek sayılar için üç asal) biçimi Helfgott 2013’te kanıtladı. <b>İkiz asallar:</b> sonsuz tane mi? Hardy–Littlewood tahmini π₂(x) ≈ 2C₂ ∫ dt / ln²t, C₂ = 0,6601… <b>Aralıklar:</b> Cramér, ardışık asallar arası boşluğun (ln p)² mertebesini aşmayacağını tahmin etti. <b>Chebyshev yarışı:</b> Rubinstein ve Sarnak (1994), Riemann hipotezinin genellemesi doğruysa 4k+3 asallarının zamanın %99,59’unda önde olduğunu hesapladı.</p>
+  <h3>11. Simülasyonun içi</h3>
+  <p>Sayfa açılırken 10⁷’ye kadar çift sayıları atlayan bir Eratosthenes kalburu çalışır (yaklaşık 0,1 saniye). li(x) Ramanujan serisiyle, R(x) Gram serisiyle hesaplanır; ζ(k) değerleri Euler–Maclaurin toplamından gelir. Açık formülde ilk 1000 zeta sıfırı mpmath ile 6 ondalık basamağa kadar önceden hesaplandı; π(x) yaklaşımında li(x^ρ) asimptotik açılımla yaklaşıklanır. Büyük sayılar JavaScript BigInt ile işlenir: asallık için 13 tabanlı Miller–Rabin, çarpanlar için deneme bölmesi ve Brent’in Pollard ro sürümü. Rastgele sayılar tarayıcının Math.random üretecinden gelir; bu yüzden RSA oyuncağı kriptografik olarak güvenli değildir.</p>
+ </div>
+</div></section>
+
+<section class="band" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <p>Testler tarayıcında aynı kodla çalışır. Beklenen değerler: OEIS (A006880 π(10ⁿ), A007508 ikiz asallar, A002386 rekor aralıklar), Cole (1903), Euler (1732), Jaeschke (1993, güçlü sözde asallar), Leech (1957, Chebyshev yarışı), Riemann zeta sıfırları (LMFDB ile aynı).</p>
+ <div class="scroll"><table class="tbl-sm"><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th class="n">Sonuç</th><th class="n">Beklenen</th><th>Durum</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="small" id="vnote" style="margin-top:8px">Yayın öncesi çalıştırmanın sonuçları.</p>
+ <div class="bar" style="margin-top:10px"><button id="runT">Testleri tarayıcıda çalıştır</button></div>
+ <h3>Basitleştirmeler</h3>
+ <p class="small">Kalbur 10⁷’de durur; daha büyük sayılar için π(x) değerleri tablodan alınır, tek sayılar ise BigInt ile sınanır. 3,3 × 10²⁴’ün üstünde Miller–Rabin 20 rastgele tabanla olasılıklı sonuç verir (yanılma olasılığı 4⁻²⁰’den küçük). Pollard ro yaklaşık 3 milyon adımda vazgeçer: iki büyük asal çarpanı olan 40 basamaktan uzun sayılar ayrılamayabilir. Açık formül 1000 sıfırla sınırlıdır: yaklaşık x &lt; 2000 için basamaklar keskin görünür. RSA oyuncağında dolgu yoktur ve anahtarlar en çok 1024 bittir.</p>
+</div></section>
+
+<section class="band alt" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try" id="tryBox"></div>
+</div></section>
+
+<section class="band" id="ilgili"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/V6q3KqTPFaACUXasR54z7G"><b>Bilim Lab 04 · Fourier serileri</b><small>Riemann’ın açık formülü bir Fourier toplamıdır: zeta sıfırları asal merdiveninin frekanslarıdır.</small></a>
+  <a href="https://claude.ai/artifact/LAwMmynEQajpciBUpWxBmg"><b>Bilim Lab 16 · Olasılık ve merkezi limit teoremi</b><small>Cramér’in rastgele asal modeli ve doğum günü paradoksu (Pollard ro).</small></a>
+  <a href="https://claude.ai/artifact/GxBjCCa51jTEkboaDM9Mad"><b>Bilim Lab 34 · Hücresel otomatlar</b><small>Basit kurallardan karmaşık desenler: kalbur da bir kural makinesidir.</small></a>
+  <a href="https://claude.ai/artifact/EQb5zSdFCcVCQczXsaNyGw"><b>Bilim Lab 10 · Fraktallar</b><small>Pascal üçgeninin tekleri, Sierpiński ve mod p desenleri.</small></a>
+  <a href="https://claude.ai/artifact/Erp7y5SCSjCtcVE2D37c4R"><b>Bilim Lab 22 · Graf teorisi</b><small>Algoritmaların karmaşıklığı: kolay ve zor problemler.</small></a>
+  <a href="https://claude.ai/artifact/WmDDd1R12H3dvW9VEyWQae"><b>Bilim Lab 40 · Doğrusal cebir görselleştirme</b><small>Modüler aritmetik ve kalan sınıfları, sonlu cisimlerde matrisler.</small></a>
+  <span class="soon"><b>Olasılık paradoksları</b><small>Bilim Lab 147 · Monty Hall, doğum günü ve Bayes, yakında</small></span>
+  <span class="soon"><b>Oyun teorisi</b><small>Bilim Lab 63 · stratejiler ve denge, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 47 / Matematik · Tüm hesaplar tarayıcında yapılır, veri gönderilmez · Yapay zekâ (Claude) yardımıyla hazırlandı · <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const tr=(v,d)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const sig=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const sup=s=>String(s).replace('-','⁻').replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+const ex10=(v,d=2)=>{if(!isFinite(v)||v===0)return'–';const e=Math.floor(Math.log10(Math.abs(v)));if(e>=-2&&e<=4)return sig(v,d+1);return tr(v/10**e,Math.max(1,d-1))+' × 10'+sup(e);};
+const p10=v=>'10'+sup(Math.round(v*10)/10===Math.round(v)?Math.round(v):tr(v,1));
+const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+let col={},rgb={},dl=null;
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return{g,W:r.width,H:r.height,d};}
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9*s;v+=s)o.push(Math.abs(v)<1e-12*s?0:v);return o;}
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}
+ g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='bottom';g.fillText(yl,l+4,t-2);}
+function frame(id,x0,x1,y0,y1,xl,yl,o={}){const c=$(id),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const l=o.l??52,r=W-12,t=o.t??(o.leg?34:26),b=HH-26;
+ const lx=o.logx,ly=o.logy;const tx=v=>lx?Math.log10(v):v,ty=v=>ly?Math.log10(v):v;const X=x=>l+(tx(x)-tx(x0))/(tx(x1)-tx(x0))*(r-l),Y=y=>b-(ty(y)-ty(y0))/(ty(y1)-ty(y0))*(b-t);
+ const xt=o.xt||(lx?ticks(Math.log10(x0),Math.log10(x1),5).map(v=>10**v):ticks(x0,x1,5)),yt=o.yt||(ly?ticks(Math.log10(y0),Math.log10(y1),4).map(v=>10**v):ticks(y0,y1,4));
+ axes(g,l,r,t,b,xt.map(v=>[X(v),o.xf?o.xf(v):sig(v,3)]),yt.map(v=>[Y(v),o.yf?o.yf(v):sig(v,3)]),xl,yl);
+ const line=(pts,c,w=1.8,dash)=>{g.strokeStyle=c;g.lineWidth=w;if(dash)g.setLineDash(dash);g.beginPath();let f=true;for(const[x,y]of pts){if(!isFinite(y)||(ly&&y<=0)){f=true;continue;}f?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));f=false;}g.stroke();g.setLineDash([]);};
+ const dot=(x,y,c,r=3.5)=>{g.fillStyle=c;g.beginPath();g.arc(X(x),Y(y),r,0,7);g.fill();};
+ const leg=items=>{let lx2=l;g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';for(const[s,c]of items){if(lx2+g.measureText(s).width>r)break;g.fillStyle=c;g.fillText(s,lx2,3);lx2+=g.measureText(s).width+14;}};
+ g.save();g.beginPath();g.rect(l,t-2,r-l,b-t+4);g.clip();return{g,X,Y,l,r,t,b,W,H:HH,line,dot,leg,done:()=>g.restore()};}
+const STATIC=__STATIC__;
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','red','grid','panel','c2','c3','c4','c5','eq'])col[k]=rs('--'+k);el.remove();
+ for(const k in col){const m=col[k].match(/[\d.]+/g);rgb[k]=m?m.slice(0,3).map(Number):[0,0,0];}}
+const rgba=(k,a)=>'rgba('+rgb[k].join(',')+','+a+')';
+function chips(id,items,cur,fn){const el=$(id);el.innerHTML='';for(const[k,t]of items){const b=document.createElement('button');b.textContent=t;b.dataset.k=k;b.setAttribute('aria-pressed',String(k===cur));b.onclick=()=>fn(k,b);el.appendChild(b);}}
+const press=(id,k)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.k===k));};
+sieve(1e7);
+const fi=v=>Number(v).toLocaleString('tr-TR');
+const big=s=>{s=String(s);return s.length>60?s.slice(0,28)+'…'+s.slice(-28)+' ('+s.length+' basamak)':s;};
+const grp3=s=>String(s).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+// ================= DURUM =================
+const newS=()=>({view:'izgara',lgN:2,cols:10,pol:0.3,st:1,hl:'asal',sel:null,name:''});
+let S=newS();
+const V={sv:null,run:false,spd:1,quiz:null};
+let LOG=[],undoSt=[],need=true,MV={x:null,y:null,n:null},LAY=null;
+function logE(t){const now=new Date();LOG.unshift([now.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),t]);LOG=LOG.slice(0,40);$('log').innerHTML=LOG.map(([a,b])=>`<li><b>${a}</b> ${b}</li>`).join('');}
+function status(t){$('status').innerHTML=t;}
+function pushUndo(){undoSt.push(JSON.stringify(S));if(undoSt.length>40)undoSt.shift();$('undo').disabled=false;}
+$('undo').onclick=()=>{if(!undoSt.length)return;S=JSON.parse(undoSt.pop());$('undo').disabled=!undoSt.length;stopSieve();ctlSync();upd('Son değişiklik geri alındı.');};
+function upd(m){need=true;if(m)logE(m);}
+const NMAX={izgara:1e4,ulam:2.5e5,sacks:1e5,kutup:1e6,gauss:1e5};
+const Nn=()=>Math.max(10,Math.min(NMAX[S.view],Math.round(10**S.lgN)));
+// ================= ÇİZİM =================
+const isPn=n=>n>=2&&n<=SV.n?!SV.c[n]:false;
+function dcount(n){let c=1;for(const[,e]of fac(n))c*=e+1;return c;}
+const EUL=new Set();for(let k=0;k<2000;k++)EUL.add(k*k+k+41);
+function colOf(n){// [renk, alfa] ya da null
+ const p=isPn(n);const sv=V.sv;
+ if(sv){if(n===1)return[col.mute,0.15];const cr=sv.cr[n];if(cr)return[col.mute,0.12+0.0*cr];if(n<sv.lim||sv.pDone.has(n))return[col.acc,1];return[col.ink,0.35];}
+ switch(S.hl){
+  case'ikiz':if(!p)return null;return(isPn(n-2)||isPn(n+2))?[col.c3,1]:[col.acc,0.35];
+  case'mod4':if(!p)return null;return n===2?[col.mute,1]:n%4===1?[col.c2,1]:[col.c5,1];
+  case'euler':if(EUL.has(n))return p?[col.c3,1]:[col.red,1];return p?[col.acc,0.4]:null;
+  case'kat':{const s=S.sel;if(s&&s>1&&n%s===0)return[col.c3,n===s?1:0.85];return p?[col.acc,0.35]:null;}
+  case'bolen':{if(n<2)return null;const d=dcount(n);return[col.c2,Math.min(1,Math.log2(d)/7)];}
+  default:return p?[col.acc,1]:null;}}
+function layout(){const c=$('cv'),{g,W,H}=fitc(c);const N=Nn();const L={W,H,N,view:S.view};
+ if(S.view==='izgara'){const cols=S.cols,rows=Math.ceil(N/cols);const cs=Math.min((W-8)/cols,(H-8)/rows);L.cs=cs;L.cols=cols;L.rows=rows;L.x0=(W-cs*cols)/2;L.y0=Math.max(4,(H-cs*rows)/2);
+  L.pos=n=>{const i=n-1;return[L.x0+(i%cols)*cs,L.y0+Math.floor(i/cols)*cs];};L.at=(x,y)=>{const i=Math.floor((x-L.x0)/cs),j=Math.floor((y-L.y0)/cs);if(i<0||i>=cols||j<0)return null;const n=j*cols+i+1;return n<=N?n:null;};}
+ else if(S.view==='ulam'){const side=Math.ceil(Math.sqrt(N))|1;const cs=Math.min(W-8,H-8)/side;L.cs=cs;L.cx=W/2;L.cy=H/2;const st=S.st;
+  L.pos=n=>{const[a,b]=ulamXY(n-st+1);return[L.cx+(a-0.5)*cs,L.cy-(b+0.5)*cs];};const inv=new Map();L.at=(x,y)=>{const a=Math.round((x-L.cx)/cs),b=Math.round((L.cy-y)/cs);// arama
+   const k=Math.max(Math.abs(a),Math.abs(b));const lo=(2*k-1)**2,hi=(2*k+1)**2;for(let m=Math.max(1,lo);m<=hi;m++){const[p,q]=ulamXY(m);if(p===a&&q===b){const n=m+st-1;return n<=N+st-1?n:null;}}return null;};
+  L.N=N+st-1;L.n0=st;}
+ else if(S.view==='sacks'){const R=Math.min(W,H)/2-6;L.sc=R/Math.sqrt(N);L.cx=W/2;L.cy=H/2;L.pos=n=>{const r=Math.sqrt(n),t=2*Math.PI*r;return[L.cx+L.sc*r*Math.cos(t),L.cy-L.sc*r*Math.sin(t)];};L.near=true;}
+ else if(S.view==='kutup'){const rmax=Math.min(N,10**(1.3+S.pol*(Math.log10(N)-1.3)));const R=Math.min(W,H)/2-6;L.rmax=rmax;L.sc=R/rmax;L.cx=W/2;L.cy=H/2;L.pos=n=>[L.cx+L.sc*n*Math.cos(n),L.cy-L.sc*n*Math.sin(n)];L.near=true;L.N=Math.floor(rmax);}
+ else{const Rg=Math.max(6,Math.min(300,Math.round(Math.sqrt(N)/2)));const cs=Math.min(W-8,H-8)/(2*Rg+1);L.Rg=Rg;L.cs=cs;L.cx=W/2;L.cy=H/2;L.at=(x,y)=>{const a=Math.round((x-L.cx)/cs),b=Math.round((L.cy-y)/cs);return Math.abs(a)<=Rg&&Math.abs(b)<=Rg?[a,b]:null;};}
+ return L;}
+function drawMain(){const c=$('cv'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const L=layout();LAY=L;
+ if(S.view==='gauss'){const{Rg,cs,cx,cy}=L;g.strokeStyle=col.rule;g.beginPath();g.moveTo(0,cy);g.lineTo(W,cy);g.moveTo(cx,0);g.lineTo(cx,H);g.stroke();
+  for(let a=-Rg;a<=Rg;a++)for(let b=-Rg;b<=Rg;b++){if(!gaussPrime(a,b))continue;const n2=a*a+b*b;g.fillStyle=S.hl==='mod4'?(a===0||b===0?col.c5:col.c2):col.acc;g.fillRect(cx+(a-0.5)*cs,cy-(b+0.5)*cs,Math.max(1,cs-(cs>4?1:0)),Math.max(1,cs-(cs>4?1:0)));}
+  g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.fillText('gerçel',W-44,cy-4);g.fillText('sanal',cx+4,12);if(MV.g){const[a,b]=MV.g;g.strokeStyle=col.ink;g.lineWidth=1.5;g.strokeRect(cx+(a-0.5)*cs,cy-(b+0.5)*cs,cs,cs);}return;}
+ const N=L.N||L.N;const n0=L.n0||1;const cs=L.cs||0;const txt=cs>=22;
+ if(L.near){// noktalar
+  const pr=Math.max(1.2,Math.min(4,1.6*Math.sqrt(4000/N)));for(let n=1;n<=N;n++){const cc=colOf(n);if(!cc){if(N<=3000&&!V.sv){const[x,y]=L.pos(n);g.fillStyle=rgba('mute',0.25);g.fillRect(x-0.6,y-0.6,1.2,1.2);}continue;}const[x,y]=L.pos(n);g.globalAlpha=cc[1];g.fillStyle=cc[0];g.beginPath();g.arc(x,y,pr,0,7);g.fill();}g.globalAlpha=1;
+  if(S.view==='kutup'){g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='alphabetic';g.fillText('r = θ = n (radyan) · n ≤ '+fi(Math.floor(L.rmax)),8,H-8);}}
+ else{const fs=Math.min(14,cs*0.42);g.font=`${fs}px Inter,sans-serif`;g.textAlign='center';g.textBaseline='middle';
+  for(let n=n0;n<=(L.N||N);n++){const[x,y]=L.pos(n);const cc=colOf(n);const gap=cs>5?1:0;
+   if(cc){g.globalAlpha=cc[1];g.fillStyle=cc[0];g.fillRect(x+gap/2,y+gap/2,Math.max(0.8,cs-gap),Math.max(0.8,cs-gap));g.globalAlpha=1;}else if(cs>=6){g.fillStyle=col.grid;g.fillRect(x+0.5,y+0.5,cs-1,cs-1);}
+   if(txt){g.fillStyle=cc&&cc[1]>0.5?'#fff':col.mute;g.fillText(n,x+cs/2,y+cs/2+0.5);}}
+  if(S.sel&&S.sel>=n0&&S.sel<=(L.N||N)){const[x,y]=L.pos(S.sel);g.strokeStyle=col.red;g.lineWidth=2;g.strokeRect(x,y,cs,cs);}
+  if(MV.n&&MV.n>=n0){const[x,y]=L.pos(MV.n);g.strokeStyle=col.ink;g.lineWidth=1.2;g.strokeRect(x,y,cs,cs);}}
+ if(V.sv&&V.sv.cur){g.fillStyle=col.ink;g.font='600 13px Inter,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.fillText(V.sv.cur>0?`Şimdi ${V.sv.cur}’nin katları siliniyor`:'Kalbur bitti: kalanların hepsi asal',8,H-6);}}
+// fare
+const cv=$('cv');
+function nAt(ev){const r=cv.getBoundingClientRect();const x=ev.clientX-r.left,y=ev.clientY-r.top;const L=LAY;if(!L)return null;
+ if(L.view==='gauss')return{g:L.at(x,y)};if(L.at)return{n:L.at(x,y)};// en yakın nokta
+ let best=null,d=1e9;const N=L.N||L.N;for(let n=1;n<=Math.min(N,200000);n++){const[px,py]=L.pos(n);const q=(px-x)**2+(py-y)**2;if(q<d){d=q;best=n;}}return d<100?{n:best}:{n:null};}
+function info(n){if(!n)return'';const f=fac(n);const p=isPn(n)||(n>SV.n&&isP(n));return `<b>${fi(n)}</b> = ${n<2?'—':p?'asal':f.map(([q,e])=>q+(e>1?supN(e):'')).join(' · ')}`;}
+cv.addEventListener('pointermove',ev=>{const a=nAt(ev);if(!a)return;if(a.g!==undefined){MV.g=a.g;$('hov2').innerHTML=a.g?gInfo(a.g):'';}else{MV.n=a.n;$('hov2').innerHTML=a.n?info(a.n)+(a.n>1?` · d(n) = ${dcount(a.n)}`:''):'';}drawMain();});
+cv.addEventListener('pointerleave',()=>{MV.n=null;MV.g=null;$('hov2').innerHTML='';drawMain();});
+cv.addEventListener('click',ev=>{const a=nAt(ev);if(!a)return;if(a.g){status(gInfo(a.g,true));return;}if(!a.n)return;S.sel=a.n;selUI();logE(`${fi(a.n)} seçildi.`);drawMain();});
+function gInfo([a,b],long){const N2=a*a+b*b;const z=(a===0&&b===0)?'0':`${a!==0?a:''}${b!==0?(b>0&&a!==0?' + ':b<0?' − ':'')+(Math.abs(b)!==1?Math.abs(b):'')+'i':''}`;const p=gaussPrime(a,b);
+ let s=`<b>${z}</b> · norm ${N2} · ${p?'Gauss asalı':'Gauss asalı değil'}`;if(long){s+=p?(a===0||b===0?`. ${Math.max(Math.abs(a),Math.abs(b))} sıradan bir asal ve 4k+3 biçiminde: Gauss tamsayılarında da asal kalır.`:`. Normu ${N2} asal. ${N2===2?'2 = −i(1 + i)²: tek “dallanan” asal.':N2+' ≡ 1 (mod 4) olduğu için iki karenin toplamıdır ve Gauss tamsayılarında ayrışır: '+N2+' = ('+Math.abs(a)+' + '+Math.abs(b)+'i)('+Math.abs(a)+' − '+Math.abs(b)+'i).'}`):'. Daha küçük normlu Gauss tamsayılarının çarpımı.';}return s;}
+function twoSq(n){for(let a=0;a*a*2<=n;a++){const b=Math.round(Math.sqrt(n-a*a));if(b*b===n-a*a)return[a,b];}return null;}
+function selUI(){const n=S.sel;if(!n){$('selTxt').textContent='Alanda bir sayıya tıkla.';return;}const f=fac(n);const p=isPn(n);const sg=sigma(n);const dd=dcount(n);const ph=phiN(n);const mu=mobius(n);
+ const kind=n<2?'':p?'asal':sg-n===n?'mükemmel sayı (bölenlerinin toplamı kendisi)':sg-n>n?'bolluk sayısı (bölen toplamı büyük)':'eksik sayı';const ts=twoSq(n);
+ const pp=prevP(n),np=nextP(n);
+ $('selTxt').innerHTML=`<div class="kv"><span>Sayı</span><b>${fi(n)}</b><span>Ayrışım</span><b>${n<2?'1 (asal da bileşik de değil)':p?'asal':f.map(([q,e])=>q+(e>1?supN(e):'')).join(' · ')}</b><span>Bölen sayısı d(n)</span><b>${dd}</b><span>Bölenler toplamı σ(n)</span><b>${fi(sg)} · ${kind}</b><span>Euler φ(n)</span><b>${fi(ph)}</b><span>Möbius μ(n)</span><b>${mu}</b><span>Önceki / sonraki asal</span><b>${pp?fi(pp):'–'} / ${fi(np)}</b>${p?`<span>Özellikler</span><b>${[isPn(n-2)||isPn(n+2)?'ikiz asal':'',isPn(2*n+1)?'Sophie Germain (2n+1 de asal)':'',n%4===1?'4k+1: '+ts[0]+'² + '+ts[1]+'²':n>2?'4k+3: iki karenin toplamı değil':'tek çift asal'].filter(Boolean).join(' · ')}</b>`:''}<span>Kalanlar</span><b>mod 4: ${n%4} · mod 6: ${n%6} · mod 30: ${n%30}</b></div>`;}
+// ================= GRAFİKLER =================
+let fAx='1e3';chips('fAx',[['100','100'],['1e3','1000'],['1e5','10⁵'],['1e7','10⁷']],fAx,k=>{fAx=k;press('fAx',k);drawA();});
+function drawA(){const X=+fAx;if(X<=1e3){const F=frame('fA',0,X,0,piX(X)*1.12,'x','π(x)',{leg:true,l:40,yf:v=>fi(v)});const st=[];let k=0;for(const p of SV.P){if(p>X)break;st.push([p,k]);k++;st.push([p,k]);}st.push([X,k]);F.line([[0,0],...st],col.ink,1.8);
+  const pts=n=>{const o=[];for(let i=2;i<=400;i++){const x=2+(X-2)*i/400;o.push([x,n(x)]);}return o;};F.line(pts(x=>x/Math.log(x)),col.c3,1.5,[5,4]);F.line(pts(x=>li(x)-li(2)),col.c2,1.5);F.line(pts(x=>Rr(x)),col.c5,1.5);F.done();
+  F.leg([['π(x)',col.ink],['x/ln x',col.c3],['Li(x)',col.c2],['R(x)',col.c5]]);return;}
+ const xs=[];for(let i=0;i<=300;i++)xs.push(10**(2+(Math.log10(X)-2)*i/300));const P=xs.map(x=>piX(x));const d1=xs.map((x,i)=>x/Math.log(x)-P[i]),d2=xs.map((x,i)=>li(x)-P[i]),d3=xs.map((x,i)=>Rr(x)-P[i]);
+ const lo=Math.min(...d1,...d3),hi=Math.max(...d2);const F=frame('fA',100,X,lo*1.1,hi*1.1,'x','tahmin − π(x)',{leg:true,logx:true,l:48,xf:v=>v>=1e3?'10'+supN(Math.round(Math.log10(v))):String(v),yf:v=>fi(Math.round(v))});
+ F.line([[100,0],[X,0]],col.mute,1);F.line(xs.map((x,i)=>[x,d1[i]]),col.c3,1.6,[5,4]);F.line(xs.map((x,i)=>[x,d2[i]]),col.c2,1.6);F.line(xs.map((x,i)=>[x,d3[i]]),col.c5,1.6);F.done();F.leg([['x/ln x − π',col.c3],['li − π',col.c2],['R − π',col.c5]]);}
+function drawG(){const X=Math.max(1e4,Math.min(1e7,Nn()*10));const F0=[];let mg=0;const P=SV.P;const step=Math.max(1,Math.floor(piX(X)/6000));const pts=[];for(let i=1;i<P.length&&P[i]<=X;i++){const g=P[i]-P[i-1];if(g>mg){mg=g;F0.push([P[i-1],g]);}if(i%step===0||g>=mg*0.6)pts.push([P[i-1],g]);}
+ const F=frame('fG',2,X,0,Math.max(mg,Math.log(X)**2)*1.08,'p','boşluk',{leg:true,logx:true,l:36,xf:v=>v>=1e3?'10'+supN(Math.round(Math.log10(v))):String(v)});
+ for(const[x,y]of pts){F.g.fillStyle=rgba('acc',0.35);F.g.fillRect(F.X(x)-1,F.Y(y)-1,2,2);}for(const[x,y]of F0)F.dot(x,y,col.red,2.8);
+ F.line(Array.from({length:200},(_,i)=>{const x=2*(X/2)**(i/199);return[x,Math.log(x)**2];}),col.c3,1.5,[5,4]);F.line(Array.from({length:200},(_,i)=>{const x=2*(X/2)**(i/199);return[x,Math.log(x)];}),col.c2,1.5);F.done();
+ F.leg([['ardışık boşluklar',col.acc],['rekorlar',col.red],['ortalama ln p',col.c2],['(ln p)²',col.c3]]);}
+let RACE=null;function drawR(){if(!RACE){RACE=[];let a=0,b=0;for(const p of SV.P){if(p>1e6)break;if(p%4===1)a++;else if(p%4===3)b++;RACE.push([p,b-a]);}}
+ const pts=[];const st=Math.max(1,Math.floor(RACE.length/1500));let mx=0,mn=0;for(let i=0;i<RACE.length;i++){const[x,y]=RACE[i];mx=Math.max(mx,y);mn=Math.min(mn,y);if(i%st===0||y<=0)pts.push([x,y]);}
+ const F=frame('fR',2,1e6,mn-2,mx*1.1,'x','önde olanın farkı',{leg:true,logx:true,l:36,xf:v=>v>=1e3?'10'+supN(Math.round(Math.log10(v))):String(v)});F.line([[2,0],[1e6,0]],col.mute,1);F.line(pts,col.acc,1.4);
+ for(const[x,y]of RACE)if(y<0)F.dot(x,y,col.red,2.5);F.done();F.leg([['π(x;4,3) − π(x;4,1)',col.acc],['4k+1 önde',col.red]]);}
+function readouts(){const N=S.view==='gauss'?null:(LAY&&LAY.N)||Nn();if(S.view==='gauss'){const Rg=LAY.Rg;let c=0;for(let a=-Rg;a<=Rg;a++)for(let b=-Rg;b<=Rg;b++)if(gaussPrime(a,b))c++;$('oN').textContent=`|a|, |b| ≤ ${Rg}`;$('oP').textContent=fi(c)+' Gauss asalı';$('oD').textContent='%'+tr(c/(2*Rg+1)**2*100,2);$('oL').textContent='–';return;}
+ const n0=S.view==='ulam'?S.st:1;const k=piX(N)-piX(n0-1);$('oN').textContent=fi(n0)+' – '+fi(N);$('oP').textContent=fi(k);$('oD').textContent='%'+tr(k/(N-n0+1)*100,2);$('oL').textContent='%'+tr(100/Math.log(N),2);}
+function drawAll(){if(!col.acc)colors();drawMain();readouts();}
+// ================= DENETİMLER =================
+const VIEWS=[['izgara','Izgara'],['ulam','Ulam sarmalı'],['sacks','Sacks sarmalı'],['kutup','Kutup grafiği'],['gauss','Gauss tamsayıları']];
+chips('view',VIEWS,S.view,k=>{pushUndo();stopSieve();S.view=k;S.name='';if(k==='izgara')S.lgN=Math.min(S.lgN,4);ctlSync();upd('Görünüm: '+VIEWS.find(v=>v[0]===k)[1]+'.');
+ status(({izgara:'Sayılar soldan sağa, satır satır. Sütun sayısını değiştir: 6 ve 30 sütunda asallar yalnızca belirli sütunlarda toplanır.',ulam:'Ulam sarmalı (1963): 1 ortada, sayılar saat yönünün tersine dönerek dizilir. Asallar köşegen çizgilerde yoğunlaşır.',sacks:'Sacks sarmalı (1994): n sayısı yarıçapı √n olan noktaya konur; tam kareler sağa doğru tek bir doğruda dizilir. Asallar eğri kollar çizer.',kutup:'Kutup grafiği: n sayısı (r = n, θ = n radyan) noktasına. Ölçeği değiştir: önce 6, sonra 44, en sonda 280 kollu sarmallar belirir.',gauss:'Gauss tamsayıları a + bi: bazı sıradan asallar (5 = (2+i)(2−i)) ayrışır, bazıları (3, 7, 11) asal kalır. Desen dört katlı simetriklidir.'})[k]);});
+const HL=[['asal','Asallar'],['ikiz','İkiz asallar'],['mod4','4k+1 / 4k+3'],['euler','n² + n + 41'],['kat','Seçilenin katları'],['bolen','Bölen sayısı']];
+chips('hl',HL,S.hl,k=>{S.hl=k;S.name='';press('hl',k);if(k==='kat'&&!S.sel)status('Önce alanda bir sayıya tıkla.');if(k==='euler')status('Euler’in polinomu n² + n + 41, n = 0…39 için hep asal verir (sarı); n = 40’ta 1681 = 41² olur (kırmızı). Ulam sarmalını 41’den başlatınca bu değerler tek bir köşegende dizilir.');if(k==='mod4')status('Mavi: 4k+1 asallar (iki karenin toplamı, 13 = 2² + 3²). Kırmızı: 4k+3 asallar (asla iki karenin toplamı değil). Gauss görünümünde de dene.');need=true;});
+function outs(){$('oNmax').textContent=fi(Nn());$('oCols').textContent=S.cols;$('oMod').textContent=LAY&&LAY.rmax?'n ≤ '+fi(Math.floor(LAY.rmax)):tr(S.pol,2);}
+function ctlSync(){$('sN').max=Math.log10(NMAX[S.view]);$('sN').value=S.lgN;$('sCols').value=S.cols;$('sMod').value=S.pol;$('lCols').hidden=S.view!=='izgara';$('lMod').hidden=S.view!=='kutup';
+ $('play').disabled=S.view!=='izgara'&&S.view!=='ulam';press('view',S.view);press('hl',S.hl);press('pre',S.name);selUI();outs();need=true;}
+for(const[id,k]of[['sN','lgN'],['sCols','cols'],['sMod','pol']]){$(id).onpointerdown=()=>pushUndo();$(id).oninput=()=>{S[k]=+$(id).value;S.name='';press('pre','');if(V.sv&&k!=='pol')stopSieve();outs();need=true;};$(id).onchange=()=>logE(({lgN:'En büyük sayı ',cols:'Sütun sayısı ',pol:'Ölçek '})[k]+$(({lgN:'oNmax',cols:'oCols',pol:'oMod'})[k]).textContent+'.');}
+// ================= KALBUR =================
+function startSieve(){const N=S.view==='ulam'?Nn()+S.st-1:Nn();const cr=new Uint8Array(N+2);cr[1]=1;const lim0=4;V.sv={N,cr,lim:4,pDone:new Set(),cur:2,j:4,cnt:0};logE('Kalbur başladı: önce 2’nin katları siliniyor.');}
+function stopSieve(){V.sv=null;V.run=false;$('play').textContent='Kalburu oynat';}
+function sieveAdvance(k){const sv=V.sv;if(!sv||sv.cur<0)return;let left=k;
+ while(left>0&&sv.cur>0){if(sv.j<=sv.N){if(!sv.cr[sv.j]){sv.cr[sv.j]=1;sv.cnt++;}sv.j+=sv.cur;left--;}else{sv.pDone.add(sv.cur);let p=sv.cur+1;while(p<=sv.N&&sv.cr[p])p++;
+  if(p*p>sv.N){sv.cur=-1;sv.lim=Infinity;const k2=[...Array(sv.N+1).keys()].filter(n=>n>=2&&!sv.cr[n]).length;logE(`Kalbur bitti: ${p} > √${fi(sv.N)} olduğu için kalan ${fi(k2)} sayının hepsi asal.`);status(`Kalbur bitti. ${p}² = ${fi(p*p)} > ${fi(sv.N)} olduğundan ${p}’den büyük asalların katlarının hepsi zaten silinmiş durumda. Toplam ${fi(sv.cnt)} silme yapıldı.`);V.run=false;$('play').textContent='Kalburu oynat';break;}
+  sv.cur=p;sv.lim=p*p;sv.j=p*p;logE(`${p} asal: hiçbir küçük asalın katı değil. Katlarını ${p}² = ${fi(p*p)}’den başlayarak sil.`);break;}}
+ need=true;}
+$('play').onclick=()=>{if(V.run){V.run=false;$('play').textContent='Kalburu sürdür';return;}if(!V.sv||V.sv.cur<0){pushUndo();startSieve();}if(red.matches){logE('Hareket azaltma açık: “Bir asal ilerle” düğmesini kullan.');return;}V.run=true;$('play').textContent='Duraklat';};
+$('step').onclick=()=>{if(S.view!=='izgara'&&S.view!=='ulam')return;if(!V.sv||V.sv.cur<0)startSieve();const sv=V.sv;const p=sv.cur;sieveAdvance(1e9*0+Math.ceil((sv.N-sv.j)/Math.max(1,p))+2);};
+$('spd').oninput=()=>{V.spd=+$('spd').value;};
+// ================= HAZIRLAR =================
+const PRE=[
+ ['kalbur','Kalbur (1–100)',{view:'izgara',lgN:2,cols:10,hl:'asal'},'Eratosthenes kalburu: “Kalburu oynat”a bas. 2, 3, 5 ve 7’nin katları silinince 100’e kadar iş biter, çünkü 11² = 121 > 100.'],
+ ['alti','6 sütun',{view:'izgara',lgN:Math.log10(600),cols:6,hl:'asal'},'6 sütunda 2 ve 3’ten sonraki bütün asallar yalnızca iki sütunda: 6k + 1 ve 6k + 5. Diğer sütunlar 2’ye ya da 3’e bölünür.'],
+ ['otuz','30 sütun',{view:'izgara',lgN:Math.log10(3000),cols:30,hl:'asal'},'30 = 2·3·5. Asallar (2, 3, 5 dışında) 30 sütundan yalnızca φ(30) = 8’inde: 1, 7, 11, 13, 17, 19, 23, 29. Dirichlet’e göre her birine uzun vadede eşit pay düşer.'],
+ ['ulam','Ulam sarmalı',{view:'ulam',lgN:Math.log10(40000),hl:'asal',st:1},'40 000 sayılık Ulam sarmalı. Köşegen çizgiler 4n² + bn + c biçimindeki polinomlardır; bazıları küçük asallara hiç bölünmediği için asalca zengindir.'],
+ ['euler','Euler’in köşegeni',{view:'ulam',lgN:Math.log10(1600),hl:'euler',st:41},'Sarmal 41’den başlıyor. Euler’in n² + n + 41 polinomunun değerleri tek bir köşegende dizilir; ilk 40 değerin hepsi asal (sarı).'],
+ ['sacks','Sacks sarmalı',{view:'sacks',lgN:Math.log10(20000),hl:'asal'},'Sacks sarmalında tam kareler sağa doğru tek bir yatay doğruda durur. Asalların oluşturduğu eğriler n² + n + 41 gibi polinomların izleridir.'],
+ ['kutup','Kutup sarmalları',{view:'kutup',lgN:Math.log10(200000),pol:0.62,hl:'asal'},'Her asal p için (r = p, θ = p radyan). 44 kollu sarmalın nedeni 44/7 ≈ 2π’dir: 44 radyan neredeyse tam 7 tur. Asallar 44’e göre yalnız φ(44) = 20 kalan sınıfında bulunur, bu yüzden bazı kollar boştur. Ölçeği büyüt: 710/113 ≈ 2π yüzünden 280 kol.'],
+ ['gauss','Gauss asalları',{view:'gauss',lgN:Math.log10(40000),hl:'asal'},'Gauss tamsayılarında asallar: 4k+3 asalları eksenlerde, normu asal olanlar her yerde. Desen 90° döndürmeye ve yansımaya göre simetrik.'],
+ ['ikiz','İkiz asallar',{view:'izgara',lgN:Math.log10(1200),cols:6,hl:'ikiz'},'Sarı: ikiz asallar (p, p + 2). 6 sütunda yan yana iki sütuna düşerler. Sonsuz tane olup olmadığı bilinmiyor; bilinen en büyük çift 388 342 basamaklı.'],
+ ['mod4','4k ± 1 yarışı',{view:'izgara',lgN:Math.log10(400),cols:4,hl:'mod4'},'4 sütun: mavi 4k+1, kırmızı 4k+3. Sayılar başa baş gider ama kırmızılar neredeyse hep biraz öndedir (Chebyshev yarışı). Grafikte farkı izle; ilk kez mavi 26 861’de öne geçer.']];
+chips('pre',PRE.map(p=>[p[0],p[1]]),'',k=>{const p=PRE.find(q=>q[0]===k);pushUndo();stopSieve();S=Object.assign(newS(),p[2],{name:k,sel:S.sel});ctlSync();upd('Hazır durum: '+p[1]+'.');status(p[3]);});
+$('reset').onclick=()=>{pushUndo();stopSieve();S=newS();ctlSync();upd('Başa dönüldü.');status('');};
+// ================= ÇARPANLARA AYIR =================
+function parseBig(s){s=String(s).replace(/[\s.,_]/g,'');const m=s.match(/^(\d+)\^(\d+)([+-]\d+)?$/);if(m){const v=BigInt(m[1])**BigInt(m[2])+(m[3]?BigInt(m[3]):0n);return v;}if(!/^\d{1,80}$/.test(s))return null;return BigInt(s);}
+function nextBig(n){let m=n+1n;if(m<=2n)return 2n;if(!(m&1n))m++;while(!isPrimeBig(m))m+=2n;return m;}
+function doFactor(){const n=parseBig($('nIn').value);if(n===null||n<1n){$('nOut').innerHTML='<span>Hata</span><b>1 ile 80 basamak arası bir tam sayı yaz (2^67-1 biçimi de olur).</b>';return;}
+ const t0=performance.now();const p=isPrimeBig(n);const t1=performance.now();const r=p?{f:[n],st:{it:0,td:0},ok:true}:factor(n);const t2=performance.now();const nx=n<10n**60n?nextBig(n):null;
+ $('nOut').innerHTML=`<span>Sayı</span><b class="bign">${big(n)}</b><span>Basamak</span><b>${n.toString().length}</b><span>Sonuç</span><b class="bign">${n<2n?'1 asal değildir':p?'asal (Miller–Rabin'+(n<3317044064679887385961981n?', kesin)':', olasılıklı)'):(r.ok?facStr(r.f):'tam ayrılamadı: '+facStr(r.f))}</b><span>Süre</span><b>asallık ${tr(t1-t0,2)} ms${p?'':' · ayrışım '+tr(t2-t1,1)+' ms'}</b>${p?'':`<span>Adım</span><b>${fi(r.st.td)} deneme bölmesi + ${fi(r.st.it)} ro adımı</b>`}${nx?`<span>Sonraki asal</span><b class="bign">${big(nx)}</b>`:''}`;
+ logE(`${big(n)} ${p?'asal.':'= '+big(facStr(r.f))}`);}
+$('nGo').onclick=doFactor;$('nIn').onkeydown=e=>{if(e.key==='Enter')doFactor();};
+$('nRnd').onclick=()=>{let s=String(1+Math.floor(Math.random()*9));while(s.length<24)s+=Math.floor(Math.random()*10);$('nIn').value=s;doFactor();};
+$('nM').onclick=()=>{$('nIn').value='2^67-1';doFactor();status('1903’te Frank Nelson Cole, Amerikan Matematik Derneği toplantısında hiç konuşmadan tahtaya 2⁶⁷ − 1’i hesapladı, sonra 193 707 721 × 761 838 257 287’yi elle çarptı: sonuçlar aynıydı. Salon ayakta alkışladı. Cole bunun için üç yıl boyunca pazar günleri çalıştığını söyledi. Burada Pollard ro bunu milisaniyede bulur.');};
+$('nF').onclick=()=>{$('nIn').value='2^32+1';doFactor();status('Fermat, 2^(2ⁿ) + 1 biçimindeki bütün sayıların asal olduğunu sandı. Euler 1732’de beşincisinin 641’e bölündüğünü buldu. Bugün n = 5’ten 32’ye kadar hepsinin bileşik olduğu biliniyor.');};
+// ================= OYUN =================
+const QL=[['2','İki basamak'],['3','Üç basamak'],['4','Dört basamak']];let qLvl='3';
+chips('qLvl',QL,qLvl,k=>{qLvl=k;press('qLvl',k);newQ();});
+function newQ(){const d=+qLvl;const lo=10**(d-1),hi=10**d-1;let n;const want=Math.random()<0.5;for(let t=0;t<1000;t++){n=lo+Math.floor(Math.random()*(hi-lo+1));if(n%2===0||n%5===0)continue;if(isPn(n)===want){if(!want&&d>2&&Math.random()<0.6&&fac(n)[0][0]<7)continue;break;}}
+ V.quiz={...(V.quiz||{ok:0,tot:0,streak:0}),n,t0:Date.now()};$('qN').textContent=fi(n);$('qTxt').textContent=`Doğru ${V.quiz.ok} / ${V.quiz.tot} · seri ${V.quiz.streak}`;}
+function ansQ(y){const q=V.quiz;if(!q||q.n==null){newQ();return;}const p=isPn(q.n);const ok=p===y;q.tot++;if(ok){q.ok++;q.streak++;}else q.streak=0;const f=fac(q.n);
+ const tip=p?`${fi(q.n)} asal: √${fi(q.n)} ≈ ${Math.floor(Math.sqrt(q.n))}’e kadar hiçbir asala bölünmüyor.`:`${fi(q.n)} = ${f.map(([a,e])=>a+(e>1?supN(e):'')).join(' · ')}.${f[0][0]===3?' Basamak toplamı 3’ün katı.':f[0][0]===7?' 7 kuralı: son basamağın iki katını çıkar.':f[0][0]===11?' 11 kuralı: basamakları sırayla + ve − topla.':f[0][0]===13?' 13 kuralı: son basamağın 4 katını ekle.':''}`;
+ $('qTxt').innerHTML=`<span class="${ok?'ok2':'no2'}">${ok?'Doğru!':'Yanlış.'}</span> ${tip} Süre ${tr((Date.now()-q.t0)/1000,1)} sn. Doğru ${q.ok} / ${q.tot} · seri ${q.streak}`;if(q.streak&&q.streak%5===0)logE(`Asal mı oyununda ${q.streak} doğru üst üste.`);q.n=null;setTimeout(()=>{if(V.quiz&&V.quiz.n==null)newQ2();},1600);}
+function newQ2(){const txt=$('qTxt').innerHTML;newQ();$('qTxt').innerHTML=txt;}
+$('qY').onclick=()=>ansQ(true);$('qN2').onclick=()=>ansQ(false);
+// ================= DIŞA AKTARMA, PAYLAŞ =================
+function csv(){const N=Math.min(Nn(),1e6);let s='sira;asal;onceki_asaldan_fark;mod4;mod6\n';let k=0,prev=0;for(const p of SV.P){if(p>N)break;k++;s+=`${k};${p};${prev?p-prev:''};${p%4};${p%6}\n`;prev=p;}return s;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent='CSV’yi kopyala',1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;for(const id of['csvBtn','pngBtn'])$(id).hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>dl&&save('asal-sayilar.csv',csv(),$('csvBtn'));
+$('pngBtn').onclick=()=>{if(!dl)return;const a=$('cv');const c=document.createElement('canvas');c.width=a.width;c.height=a.height;const g=c.getContext('2d');g.fillStyle=getComputedStyle(document.body).backgroundColor;g.fillRect(0,0,c.width,c.height);g.drawImage(a,0,0);c.toBlob(q=>q&&save('asal-sayilar.png',q,$('pngBtn')),'image/png');};
+$('shCopy').onclick=async()=>{const code='AS47:'+JSON.stringify(S);$('shIn').value=code;try{await navigator.clipboard.writeText(code);$('shCopy').textContent='Kopyalandı';}catch(e){$('shCopy').textContent='Kutudan kopyala';}setTimeout(()=>$('shCopy').textContent='Kodu kopyala',1600);};
+$('shLoad').onclick=()=>{const t=$('shIn').value.trim();try{if(!t.startsWith('AS47:'))throw 0;const o=Object.assign(newS(),JSON.parse(t.slice(5)));if(!VIEWS.some(v=>v[0]===o.view))throw 0;if(!HL.some(v=>v[0]===o.hl))o.hl='asal';
+ const lim={lgN:[1,6],cols:[2,60],pol:[0,1],st:[1,1e4]};for(const k in lim){if(typeof o[k]!=='number'||!isFinite(o[k]))throw 0;o[k]=Math.max(lim[k][0],Math.min(lim[k][1],o[k]));}o.cols=Math.round(o.cols);o.st=Math.round(o.st);
+ if(o.sel!=null&&!(Number.isInteger(o.sel)&&o.sel>0&&o.sel<=1e7))o.sel=null;o.name='';pushUndo();stopSieve();S=o;ctlSync();upd('Paylaşım kodundan yüklendi.');}catch(e){$('shLoad').textContent='Kod geçersiz';setTimeout(()=>$('shLoad').textContent='Koddan yükle',1600);}};
+// ================= ARAÇLAR =================
+const TABS=[['tA','Riemann’ın müziği'],['tB','Asallık testleri'],['tC','Çarpanlara ayırma'],['tD','RSA oyuncağı'],['tE','Goldbach ve ikizler'],['tF','Aralıklar ve yarışlar']];
+let curTool='tA';chips('tabs',TABS,curTool,k=>showTool(k));
+function showTool(k){curTool=k;press('tabs',k);for(const[t]of TABS)$(t).hidden=t!==k;toolDraw();}
+function toolDraw(){if(!col.acc)return;({tA:drawTA,tB:drawTB,tC:drawTC,tD:drawTD,tE:drawTE,tF:drawTF})[curTool]();}
+const lx=v=>v>=1e3?'10'+supN(Math.round(Math.log10(v))):String(Math.round(v));
+// ---- A ----
+const TA={fn:'psi',K:10,X:2,play:null};chips('aFn',[['psi','ψ(x): asal kuvvetleri, ln p ağırlıklı'],['pi','π(x): asal sayısı']],TA.fn,k=>{TA.fn=k;press('aFn',k);drawTA();});
+$('aK').oninput=()=>{TA.K=+$('aK').value;drawTA();};$('aX').oninput=()=>{TA.X=+$('aX').value;drawTA();};
+$('aPlay').onclick=()=>{if(TA.play){clearInterval(TA.play);TA.play=null;$('aPlay').textContent='Sıfırları tek tek ekle';return;}TA.K=0;$('aPlay').textContent='Durdur';TA.play=setInterval(()=>{TA.K=TA.K<30?TA.K+1:Math.min(1000,Math.round(TA.K*1.15));$('aK').value=TA.K;drawTA();if(TA.K>=1000){clearInterval(TA.play);TA.play=null;$('aPlay').textContent='Sıfırları tek tek ekle';}},red.matches?10:220);};
+function drawTA(){const X=10**TA.X,K=TA.K;$('oAK').textContent=K;$('oAX').textContent='2 – '+fi(Math.round(X));
+ const n=TA.fn==='psi'?900:500;const xs=[];for(let i=0;i<=n;i++)xs.push(1.5+(X-1.5)*i/n);
+ let ex,ap;if(TA.fn==='psi'){ex=xs.map(x=>psi(x));ap=xs.map(x=>psiZ(x,ZEROS,K));}else{ex=xs.map(x=>piX(x));ap=xs.map(x=>piZ(x,ZEROS,K));}
+ const ymax=Math.max(...ex)*1.12;const F=frame('cA',0,X,Math.min(0,Math.min(...ap)),ymax,'x',TA.fn==='psi'?'ψ(x)':'π(x)',{leg:true,l:44,yf:v=>fi(Math.round(v))});
+ // basamaklar
+ const st=[[0,0]];let v=0;for(let i=0;i<xs.length;i++){if(ex[i]!==v){st.push([xs[i],v]);v=ex[i];}st.push([xs[i],v]);}F.line(st,col.ink,1.6);F.line(xs.map((x,i)=>[x,ap[i]]),col.acc,1.8);
+ if(TA.fn==='psi')F.line([[0,0],[X,X]],col.c3,1.2,[5,4]);else F.line(xs.map(x=>[x,Rr(x)]),col.c3,1.2,[5,4]);F.done();
+ F.leg([[TA.fn==='psi'?'gerçek ψ(x)':'gerçek π(x)',col.ink],[K+' sıfırla formül',col.acc],[TA.fn==='psi'?'x (sıfırsız)':'R(x) (sıfırsız)',col.c3]]);
+ let e=0,c=0;for(let i=0;i<xs.length;i++){const d=ap[i]-ex[i];e+=d*d;c++;}
+ // sıfırlar şeridi
+ const gm=Math.max(60,K?ZEROS[Math.min(K,ZEROS.length)-1]*1.05:60);const F2=frame('cA2',0,gm,0,1,'γ (sıfırın sanal kısmı)','',{l:20,t:10,yt:[]});for(let k=0;k<ZEROS.length&&ZEROS[k]<=gm;k++){F2.g.strokeStyle=k<K?col.acc:rgba('mute',0.5);F2.g.lineWidth=k<K?2:1;F2.g.beginPath();F2.g.moveTo(F2.X(ZEROS[k]),F2.Y(0));F2.g.lineTo(F2.X(ZEROS[k]),F2.Y(k<K?0.9:0.45));F2.g.stroke();}F2.done();
+ $('aOut').innerHTML=`<span>Son eklenen sıfır</span><b>${K?'ρ = ½ + '+tr(ZEROS[K-1],6)+' i':'yok: yalnız pürüzsüz terim'}</b><span>Ortalama karesel hata</span><b>${tr(Math.sqrt(e/c),3)}</b><span>Dalgaların periyodu (ln x’te)</span><b>${K?'2π/γ = '+tr(2*Math.PI/ZEROS[K-1],4):'–'}</b><p class="small">${K<5?'Az sıfırla eğri yalnızca genel eğilimi izler.':K<100?'Her sıfır çifti x^½ cos(γ ln x) biçiminde bir dalga ekler. Basamakların yeri belirmeye başladı.':'Yüzlerce sıfırla formül asalların tam yerinde zıplıyor: asallar, zeta sıfırlarının “müziğinden” geri kuruldu. Atlamalarda Gibbs aşımı görülür (Bilim Lab 04).'}</p>`;}
+// ---- B ----
+const BPRE=[['561','561 (Carmichael)'],['1729','1729 (Hardy–Ramanujan)'],['341','341 = 11·31'],['2047','2047 = 23·89'],['3215031751','3 215 031 751'],['2305843009213693951','2⁶¹ − 1'],['1000000007','10⁹ + 7']];
+$('bPre').innerHTML=BPRE.map(([v,t])=>`<button data-v="${v}">${t}</button>`).join('');for(const b of $('bPre').children)b.onclick=()=>{$('bIn').value=b.dataset.v;drawTB();};
+$('bGo').onclick=()=>drawTB();$('bIn').onkeydown=e=>{if(e.key==='Enter')drawTB();};
+function drawTB(){const n=parseBig($('bIn').value);if(n===null||n<5n){$('bOut').innerHTML='<span>Hata</span><b>5’ten büyük bir tam sayı yaz.</b>';return;}const odd=n%2n===1n;
+ const rows=[];let fp=0,mp=0,tot=0,cop=0;for(const a of SMALLP.slice(0,12)){if(a>=n)break;const g=gcd(a,n);const r=mpow(a,n-1n,n);const F=r===1n;const M=odd&&g===1n?mrRound(n,a):false;tot++;if(g===1n){cop++;if(F)fp++;if(M)mp++;}
+  rows.push(`<tr><td class="n">${a}</td><td class="n">${big(r)}</td><td>${g!==1n?'<span class="no2">ortak bölen '+g+'</span>':F?'<span class="ok2">geçti</span>':'<span class="no2">bileşik</span>'}</td><td>${g!==1n?'–':M?'<span class="ok2">geçti</span>':'<span class="no2">bileşik</span>'}</td></tr>`);}
+ $('bTab').innerHTML=rows.join('');const p=isPrimeBig(n);const f=p?null:factor(n,{max:2e6});
+ const carm=!p&&fp===cop&&cop>0;let note='';if(p)note=`${big(n)} asal: bütün tabanlar her iki testi de geçiyor, beklendiği gibi.`;else if(carm&&mp<cop)note='Fermat testi aralarında asal olan bütün tabanlarda yanıldı: bu bir Carmichael sayısı (ya da Fermat sözde asalı). Miller–Rabin ise yakaladı.';else if(mp>0)note=`Bu sayı ${mp} tabanda Miller–Rabin’i bile kandırıyor (güçlü sözde asal). Daha çok taban deneyince yakalanıyor.`;else if(fp>0)note=`Fermat testi ${fp} tabanda yanıldı (sözde asal), Miller–Rabin hiç yanılmadı.`;else note='İlk tabanda yakalandı: çoğu bileşik sayı hemen ele verir.';
+ $('bOut').innerHTML=`<span>Sayı</span><b class="bign">${big(n)}</b><span>Gerçek durum</span><b class="bign">${p?'asal':'bileşik = '+facStr(f.f)}</b><span>Fermat yanılgısı</span><b>${fp} / ${cop} taban</b><span>Miller–Rabin yanılgısı</span><b>${mp} / ${cop} taban</b><p class="small">${note}</p>`;}
+$('bCount').onclick=()=>{const b=$('bCount');b.disabled=true;b.textContent='Sayılıyor…';setTimeout(()=>{const mm=(a,e,m)=>{let r=1,x=a%m;while(e>0){if(e&1)r=r*x%m;x=x*x%m;e=Math.floor(e/2);}return r;};let ps=0,sps=0,carm=0;const lst=[];
+ for(let n=9;n<=1e5;n+=2){if(isPn(n))continue;if(mm(2,n-1,n)===1)ps++;let d=n-1,s=0;while(d%2===0){d/=2;s++;}let x=mm(2,d,n),ok=x===1||x===n-1;for(let r=1;r<s&&!ok;r++){x=x*x%n;if(x===n-1)ok=true;}if(ok)sps++;
+  const f=fac(n);if(f.length>1&&f.every(([p,e])=>e===1&&(n-1)%(p-1)===0)){carm++;lst.push(n);}}
+ $('bCnt').innerHTML=`10⁵’e kadar: 2 tabanında <b>${ps}</b> Fermat sözde asalı, <b>${sps}</b> güçlü sözde asal, <b>${carm}</b> Carmichael sayısı (${lst.slice(0,10).map(fi).join(', ')}, …). Aynı aralıkta ${fi(piX(1e5))} asal var: yanılgı nadir ama sıfır değil.`;b.disabled=false;b.textContent='10⁵’e kadar yalancıları say';},30);};
+// ---- C ----
+const TC={runs:[]};$('cD').oninput=()=>{$('oCd').textContent=$('cD').value;};$('cClr').onclick=()=>{TC.runs=[];drawTC();};
+$('cGo').onclick=()=>{const d=+$('cD').value;const d1=Math.floor(d/2),d2=d-d1;const rp=k=>{let x=0n;const lo=10n**BigInt(k-1);for(;;){x=lo+BigInt(Math.floor(Math.random()*9e15))%(9n*lo);if(isPrimeBig(x))return x;}};
+ let p=rp(d1),q=rp(d2),n=p*q;let tries=0;while(n.toString().length!==d&&tries++<20){p=rp(d1);q=rp(d2);n=p*q;}
+ const t0=performance.now();const r=factor(n,{max:4e6});const t1=performance.now();let tdMs,tdEst=false,tdK;const sm=p<q?p:q;
+ if(n<2n**53n&&sm<3e7){const N=Number(n);const t2=performance.now();let k=0,dd=null;if(N%2===0)dd=2;else for(let x=3;x*x<=N;x+=2){k++;if(N%x===0){dd=x;break;}}tdMs=performance.now()-t2;tdK=k;}else{tdK=Number(sm)/2;tdMs=tdK*2e-6*(n.toString().length/16);tdEst=true;}
+ TC.runs.push({d,rho:t1-t0,td:tdMs,est:tdEst,it:r.st.it,ok:r.ok});
+ $('cOut').innerHTML=`<span>Sayı</span><b class="bign">${big(n)}</b><span>Çarpanlar</span><b class="bign">${r.ok?facStr(r.f):'ro vazgeçti'}</b><span>Pollard ro</span><b>${tr(t1-t0,1)} ms · ${fi(r.st.it)} adım (⁴√n ≈ ${ex10(Math.sqrt(Math.sqrt(Number(n))),2)})</b><span>Deneme bölmesi</span><b>${tdEst?'≈ '+fmtT(tdMs/1000)+' (tahmin, '+ex10(tdK,2)+' bölme)':tr(tdMs,1)+' ms · '+fi(tdK)+' bölme'}</b>`;
+ logE(`${d} basamaklı yarı asal ayrıldı: ro ${tr(t1-t0,0)} ms.`);drawTC();};
+function fmtT(s){return s<1?tr(s*1000,0)+' ms':s<120?tr(s,1)+' sn':s<7200?tr(s/60,1)+' dk':s<172800?tr(s/3600,1)+' saat':s<3.15e7*2?tr(s/86400,0)+' gün':ex10(s/3.15e7,2)+' yıl';}
+function drawTC(){$('oCd').textContent=$('cD').value;const F=frame('cC',4,36,1e-3,1e9,'basamak sayısı','süre (ms)',{leg:true,logy:true,l:52,yt:[1e-3,1,1e3,1e6,1e9],yf:v=>v<1?'0,001':v===1?'1':v===1e3?'1 sn':v===1e6?'17 dk':'12 gün'});
+ for(const r of TC.runs){F.dot(r.d,Math.max(1e-3,r.rho),col.acc,4);F.g.fillStyle=r.est?rgba('c3',0.5):col.c3;F.g.beginPath();F.g.arc(F.X(r.d),F.Y(Math.min(9e8,Math.max(1e-3,r.td))),4,0,7);F.g.fill();}
+ F.line(Array.from({length:33},(_,i)=>{const d=4+i;return[d,2e-6*10**(d/2)/2*1];}),col.c3,1.2,[5,4]);F.line(Array.from({length:33},(_,i)=>{const d=4+i;return[d,4e-4*10**(d/4)];}),col.acc,1.2,[5,4]);
+ F.done();F.leg([['Pollard ro',col.acc],['deneme bölmesi',col.c3],['kesik: ölçek ~√n ve ~⁴√n',col.mute]]);}
+// ---- D ----
+const TD={bits:256,k:null};chips('dBits',[['32','32 bit'],['64','64 bit'],['128','128 bit'],['256','256 bit'],['512','512 bit'],['1024','1024 bit']],'256',k=>{TD.bits=+k;press('dBits',k);});
+$('dGen').onclick=()=>{const t0=performance.now();TD.k=rsaKeys(TD.bits);const t=performance.now()-t0;logE(`${TD.bits} bitlik RSA anahtarı üretildi (${tr(t,0)} ms).`);drawTD();$('dOut').innerHTML=`<span>Üretim süresi</span><b>${tr(t,1)} ms</b><p class="small">Her asal için rastgele tek sayılar Miller–Rabin’le denendi. ${TD.bits/2} bitlik sayıların yaklaşık ${Math.round(TD.bits/2*Math.LN2/2)}’de biri asaldır (tek sayılar arasında).</p>`;enc();};
+function enc(){const k=TD.k;if(!k){$('dC').textContent='Önce anahtar üret.';return;}const m=txt2big($('dMsg').value);if(m>=k.n){$('dC').textContent=`Mesaj (${m.toString(2).length} bit) n’den (${k.n.toString(2).length} bit) büyük: daha kısa yaz ya da anahtarı büyüt.`;$('dP').textContent='–';return;}
+ const c=mpow(m,k.e,k.n);const back=big2txt(mpow(c,k.d,k.n));$('dC').textContent=c.toString();$('dP').textContent=back;}
+$('dEnc').onclick=()=>{enc();logE('Mesaj şifrelendi ve çözüldü.');};$('dMsg').oninput=()=>{if(TD.k)enc();};
+$('dBreak').onclick=()=>{const k=TD.k;if(!k)return;const b=$('dBreak');b.disabled=true;b.textContent='Deneniyor…';setTimeout(()=>{const t0=performance.now();const r=factor(k.n,{max:2e6});const t=performance.now()-t0;const ok=r.ok&&r.f.length===2;
+ let txt;if(ok){const d=minv(k.e,(r.f[0]-1n)*(r.f[1]-1n));txt=`<span>Sonuç</span><b class="ok2">Kırıldı! ${tr(t,0)} ms</b><span>Bulunan p, q</span><b class="bign">${r.f.join(' · ')}</b><span>Hesaplanan gizli d</span><b class="bign">${big(d)} ${d===k.d?'(doğru)':''}</b>`;logE(`${TD.bits} bitlik anahtar ${tr(t,0)} ms’de kırıldı.`);}
+ else{const steps=2**(TD.bits/4);const sec=steps/(r.st.it/(t/1000));txt=`<span>Sonuç</span><b class="no2">Kırılamadı (${fi(r.st.it)} ro adımından sonra vazgeçildi, ${tr(t/1000,1)} sn)</b><span>Pollard ro ile tahmini süre</span><b>≈ ${fmtT(sec)}</b><p class="small">Ro yaklaşık √p ≈ 2^(${TD.bits}/4) adım ister. Gerçek saldırılar sayı cismi kalburunu kullanır; 2048 bit bugün onunla da erişilemez.</p>`;logE(`${TD.bits} bitlik anahtar kırılamadı.`);}
+ $('dOut').innerHTML=txt;b.disabled=false;b.textContent='Anahtarı kırmayı dene';},30);};
+function drawTD(){const k=TD.k;if(!k){$('dKey').innerHTML='<span>Anahtar</span><b>Henüz yok</b>';return;}$('dKey').innerHTML=`<span>p (gizli)</span><b class="bign">${big(k.p)}</b><span>q (gizli)</span><b class="bign">${big(k.q)}</b><span>n = p·q (açık)</span><b class="bign">${big(k.n)} · ${k.n.toString(2).length} bit</b><span>e (açık)</span><b>${k.e}</b><span>d (gizli)</span><b class="bign">${big(k.d)}</b>`;}
+// ---- E ----
+const TE={mode:'gold',lg:4,G:null};chips('eMode',[['gold','Goldbach kuyrukluyıldızı'],['ikiz','İkiz asal sayımı']],'gold',k=>{TE.mode=k;press('eMode',k);drawTE();});
+$('eN').oninput=()=>{TE.lg=+$('eN').value;TE.G=null;drawTE();};
+function goldAll(N){const g=new Uint32Array(N+1);const P=SV.P;const k=piX(N);for(let i=0;i<k;i++){const p=P[i];for(let j=i;j<k;j++){const s=p+P[j];if(s>N)break;g[s]++;}}return g;}
+function drawTE(){const N=Math.round(10**Math.min(TE.lg,TE.mode==='gold'?5:7));$('oEN').textContent=fi(N);
+ if(TE.mode==='gold'){if(!TE.G||TE.G.length!==N+1)TE.G=goldAll(N);const g=TE.G;let mx=0;for(let n=4;n<=N;n+=2)mx=Math.max(mx,g[n]);const F=frame('cE',0,N,0,mx*1.08,'çift sayı n','g(n): iki asala yazılış',{leg:true,l:44,yf:v=>fi(v)});
+  const st=Math.max(2,2*Math.floor(N/16000));for(let n=4;n<=N;n+=st){const c=n%3===0?col.c2:n%5===0?col.c3:col.acc;F.g.fillStyle=c;F.g.fillRect(F.X(n)-0.8,F.Y(g[n])-0.8,1.6,1.6);}
+  const base=n=>{let h=hlGold(n);for(const[p]of fac(n))if(p>2)h/=(p-1)/(p-2);return h;};const xsG=Array.from({length:120},(_,i)=>2*Math.max(2,Math.round(N/2*(i+1)/120)));for(const[m,d]of[[1,[]],[4/3,[2,3]],[2,[6,4]]])F.line(xsG.map(n=>[n,base(n)*m]),col.red,1.3,d.length?d:undefined);F.done();F.leg([['3’ün katı',col.c2],['5’in katı',col.c3],['diğer',col.acc],['Hardy–Littlewood: ×1, ×4/3, ×2',col.red]]);
+  let mn=1e9,at=0;for(let n=4;n<=N;n+=2)if(g[n]<mn&&n>1000){mn=g[n];at=n;}eShow();
+  $('eOut').innerHTML+=(at?`<span>1000’den büyük en az yazılış</span><b>g(${fi(at)}) = ${mn}</b>`:'')+`<p class="small">Bantlar n’nin küçük asal bölenlerinden gelir: n 3’e bölünüyorsa p ve n − p’nin ikisinin de 3’e bölünmemesi kolaylaşır. Hardy–Littlewood formülü bunu (p − 1)/(p − 2) çarpanlarıyla hesaplar.</p>`;}
+ else{const xs=[];for(let i=0;i<=200;i++)xs.push(10**(2+(Math.log10(N)-2)*i/200));const tc=xs.map(x=>twinCount(x)),hl=xs.map(x=>hlTwin(x));const F=frame('cE',100,N,1,Math.max(...hl,...tc)*1.3,'x','ikiz çift sayısı',{leg:true,logx:true,logy:true,l:48,xf:lx,yf:v=>ex10(v,0)});
+  F.line(xs.map((x,i)=>[x,tc[i]]),col.acc,2);F.line(xs.map((x,i)=>[x,hl[i]]),col.red,1.4,[5,4]);F.done();F.leg([['π₂(x) sayılan',col.acc],['2C₂ ∫ dt/ln²t',col.red]]);
+  let br=0;for(const p of SV.P){if(p>N)break;if(isPn(p+2))br+=1/p+1/(p+2);}
+  $('eOut').innerHTML=`<span>π₂(${fi(N)})</span><b>${fi(twinCount(N))}</b><span>Hardy–Littlewood tahmini</span><b>${fi(Math.round(hlTwin(N)))}</b><span>Brun toplamı (kısmi)</span><b>${tr(br,6)} (sınır ≈ 1,902)</b><p class="small">İkizlerin terslerinin toplamı sonludur (Brun, 1919): asalların aksine ikizler “seyrek”tir. Yine de sonsuz tane olduğu sanılıyor. Brun toplamı çok yavaş yakınsar: 1,902’ye ulaşmak için 10¹⁶’nın ötesine gitmek gerekir.</p>`;}}
+function eShow(){const n=Number(parseBig($('eIn').value)||0n);if(!(n>=4&&n%2===0&&n<=1e7)){$('eOut').innerHTML='<span>Hata</span><b>4 ile 10⁷ arası bir çift sayı yaz.</b>';return;}const ps=[];for(const p of SV.P){if(p>n/2)break;if(isPn(n-p))ps.push(p+' + '+(n-p));}
+ $('eOut').innerHTML=`<span>${fi(n)} için yazılış</span><b>${fi(ps.length)} (tahmin ${tr(hlGold(n),1)})</b><span>Örnekler</span><b>${ps.slice(0,12).join(', ')}${ps.length>12?', …':''}</b>`;}
+$('eGo').onclick=()=>{eShow();if(TE.mode==='gold')drawTE();};$('eIn').onkeydown=e=>{if(e.key==='Enter')$('eGo').onclick();};
+// ---- F ----
+const TF={m:'4',lg:6};chips('fM',[['4','4k+1 / 4k+3'],['3','3k+1 / 3k+2'],['10','Son basamak 1, 3, 7, 9']],'4',k=>{TF.m=k;press('fM',k);drawTF();});
+$('fX').oninput=()=>{TF.lg=+$('fX').value;drawTF();};
+function drawTF(){const X=Math.round(10**TF.lg);$('oFX').textContent=fi(X);const m=+TF.m;const cls=m===4?[1,3]:m===3?[1,2]:[1,3,7,9];const cnt=new Array(m).fill(0);const series=cls.map(()=>[]);const st=Math.max(1,Math.floor(piX(X)/1500));let i=0;let lead=0,tot=0;
+ for(const p of SV.P){if(p>X)break;cnt[p%m]++;i++;if(m!==10){const d=cnt[cls[1]]-cnt[cls[0]];if(d>0)lead++;tot++;}if(i%st===0){const avg=cls.reduce((a,c)=>a+cnt[c],0)/cls.length;cls.forEach((c,j)=>series[j].push([p,cnt[c]-avg]));}}
+ let lo=0,hi=0;for(const s of series)for(const[,y]of s){lo=Math.min(lo,y);hi=Math.max(hi,y);}const F=frame('cF',2,X,lo*1.1-1,hi*1.1+1,'x','sınıf sayısı − ortalama',{leg:true,logx:true,l:44,xf:lx,yf:v=>fi(Math.round(v))});
+ const cc=[col.c2,col.c5,col.c3,col.c4];F.line([[2,0],[X,0]],col.mute,1);series.forEach((s,j)=>F.line(s,cc[j],1.5));F.done();F.leg(cls.map((c,j)=>[c+' mod '+m,cc[j]]));
+ const tt=cls.reduce((a,c)=>a+cnt[c],0);$('fOut').innerHTML=cls.map(c=>`<span>${c} (mod ${m})</span><b>${fi(cnt[c])} · %${tr(cnt[c]/tt*100,3)}</b>`).join('')+(m!==10?`<span>${cls[1]} sınıfının önde olduğu süre</span><b>asalların %${tr(lead/tot*100,2)}’sinde</b>`:'')+`<p class="small">${m===4?'4k+1 ilk kez 26 861’de öne geçer ve hemen geri düşer; sonraki uzun liderlik 616 841’de başlar. Rubinstein–Sarnak: logaritmik ölçekte 4k+3 zamanın %99,59’unda önde.':m===3?'3k+1 ilk kez 608 981 813 029’da öne geçer (Bays ve Hudson 1978): bu aralıkta hiç göremezsin.':'Dört sınıf yaklaşık eşit, ama 3 ve 7 ile bitenler hafifçe önde: kare olmayan kalanlar (mod 10’da 3 ve 7) yarışı kazanır.'}</p>`;
+ if(!$('gapT').children.length){const g=maxGaps(1e7);$('gapT').innerHTML=g.map(([p,d])=>`<tr><td class="n">${d}</td><td class="n">${fi(p)}</td><td class="n">${tr(Math.log(p)**2,1)}</td><td class="n">${p>2?tr(d/Math.log(p)**2,3):'–'}</td></tr>`).join('');}}
+// ================= BAŞVURU =================
+const PIB=[[8,'5761455'],[9,'50847534'],[10,'455052511'],[11,'4118054813'],[12,'37607912018'],[13,'346065536839'],[14,'3204941750802'],[15,'29844570422669'],[16,'279238341033925'],[17,'2623557157654233'],[18,'24739954287740860'],[19,'234057667276344607'],[20,'2220819602560918840'],[21,'21127269486018731928'],[22,'201467286689315906290'],[23,'1925320391606803968923'],[24,'18435599767349200867866']];
+function piTable(){const rows=[];for(let k=1;k<=24;k++){const x=10**k;let pv;if(k<=7)pv=BigInt(piX(x));else pv=BigInt(PIB.find(q=>q[0]===k)[1]);const pf=Number(pv);const a=li(x)-pf,b=Rr(x)-pf;
+ rows.push(`<tr><td>10${supN(k)}</td><td class="n">${grp3(pv)}</td><td class="n">${k<=15?fi(Math.round(a)):ex10(a,3)}</td><td class="n">${k<=12?tr(b,1):ex10(b,2)}</td><td class="n">${tr(x/pf,3)}</td></tr>`);}$('piT').innerHTML=rows.join('');}
+const MER=[[2,'antik çağ',''],[3,'antik çağ',''],[5,'antik çağ',''],[7,'antik çağ',''],[13,'1456','bilinmiyor'],[17,'1588','Cataldi'],[19,'1588','Cataldi'],[31,'1772','Euler'],[61,'1883','Pervuşin'],[89,'1911','Powers'],[107,'1914','Powers'],[127,'1876','Lucas (elle bulunan en büyük)'],[521,'1952','Robinson (SWAC bilgisayarı)'],[607,'1952','Robinson'],[1279,'1952','Robinson'],[2203,'1952','Robinson'],[2281,'1952','Robinson'],[3217,'1957','Riesel'],[19937,'1971','Tuckerman'],[21701,'1978','Noll ve Nickel (lise öğrencileri)'],[44497,'1979','Nelson ve Slowinski'],[86243,'1982','Slowinski'],[1398269,'1996','Armengaud (ilk GIMPS asalı)'],[43112609,'2008','Smith, UCLA (ilk 10 milyon basamak)'],[57885161,'2013','Cooper (GIMPS)'],[82589933,'2018','Laroche (GIMPS)'],[136279841,'2024','Durant (GIMPS, bulut GPU’ları)']];
+function merTable(){$('merT').innerHTML=MER.map(([p,y,w])=>`<tr><td class="n">${fi(p)}</td><td class="n">${fi(Math.floor(p*Math.log10(2))+1)}</td><td>${y}</td><td>${w}</td></tr>`).join('');}
+const TRY=[
+ ['1. Kalbur neden erken durur?','“Kalbur (1–100)” hazırını aç ve “Kalburu oynat”a bas. 2, 3, 5 ve 7’nin katları silindikten sonra kalbur biter. Neden 11’in katlarını silmeye gerek yok? 11’in 100’den küçük her katı (22, 33, …, 99) zaten 2, 3, 5 ya da 7’nin katıdır. Bileşik bir sayının √n’den küçük bir asal böleni mutlaka vardır.'],
+ ['2. Asallar hangi sütunlarda?','Izgarada sütun sayısını 6, sonra 30 yap. 6’da asallar iki sütunda, 30’da sekiz sütunda toplanır. 7 sütunda dene: bu kez asallar 7’nin katları dışındaki her sütuna dağılır. Sütun sayısı m ise asalların bulunabileceği sütun sayısı φ(m)’dir.'],
+ ['3. Ulam’ın köşegenleri','“Ulam sarmalı” hazırını aç. Bir köşegendeki sayılara tıkla ve aralarındaki farkı hesapla: farklar düzenli artar (8, 16, 24…), yani köşegen ikinci dereceden bir polinomdur. Sonra “Euler’in köşegeni”ni aç: sarmal 41’den başlayınca n² + n + 41 tek bir çizgiye oturur.'],
+ ['4. 44 kollu sarmal','“Kutup sarmalları”nı aç ve ölçeği yavaşça değiştir. Küçük ölçekte 6 kol, ortada 44, büyükte 280 kol görürsün. 44 radyan 7 tura (43,98) çok yakındır, 710 radyan 113 tura daha da yakındır (π ≈ 355/113). Sarmal asallardan değil, bu yaklaşımlardan gelir; asallar yalnızca bazı kolları boş bırakır.'],
+ ['5. Riemann’ın müziği','Araçlar → “Riemann’ın müziği”. 0 sıfırla eğri pürüzsüzdür (yalnız x). “Sıfırları tek tek ekle”ye bas: 10 sıfırda dalgalar belirir, 100’de basamaklar, 1000’de asalların tam yeri. Bu, Riemann hipotezinin neden asallar için bu kadar önemli olduğunu gösterir.'],
+ ['6. Fermat’yı kandırmak','Araçlar → “Asallık testleri”. 561’i dene: Fermat testi aralarında asal olan bütün tabanlarda “asal” der, oysa 561 = 3 · 11 · 17. Miller–Rabin ilk tabanda yakalar. Sonra 3 215 031 751’i dene: 2, 3, 5 ve 7 tabanlarında Miller–Rabin’i bile kandırır.'],
+ ['7. Kolay ve zor','Araçlar → “Çarpanlara ayırma”. 10, 14, 18 ve 22 basamaklı sayılar üret. Deneme bölmesinin süresi her 2 basamakta 10 kat, Pollard ro’nunki her 4 basamakta 10 kat artar. Sonra “RSA oyuncağı”nda 64 bitlik anahtarı kır, 128 bitlikte tahmini süreye bak.'],
+ ['8. Goldbach’ın kuyrukluyıldızı','Araçlar → “Goldbach ve ikizler”. Noktalar neden üç bant oluşturuyor? 3’e bölünen çift sayıları (mavi) diğerleriyle karşılaştır. 100’ü yaz: 6 yazılış. Hiçbir çift sayının 0 yazılışı olmadığını görmek kolay; bunu her n için kanıtlamak ise 280 yıldır açık.'],
+ ['9. Asal mı oyunu','Yan paneldeki oyunda üç basamakta 10 soruyu hatasız bil. İpucu: önce 3 (basamak toplamı), sonra 7, 11 ve 13 kuralları. 1000’e kadar 7 × 11 × 13 = 1001’e yakın sayılara dikkat; 91 = 7 · 13 en çok kandıran sayıdır.']];
+$('tryBox').innerHTML=TRY.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td><td>${r[5]==='geçti'?'<span class="ok">geçti</span>':'<span class="bad">'+r[5]+'</span>'}</td></tr>`).join('');}
+vtable(STATIC.rows);
+$('runT').onclick=()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';setTimeout(()=>{const t0=performance.now();const R2=runTests();vtable(R2);b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn); '+R2.filter(r=>r[5]==='geçti').length+' / '+R2.length+' geçti.';},30);};
+// ================= DÖNGÜ =================
+function redrawAll(){colors();need=true;drawA();drawG();drawR();toolDraw();}
+let lastT=performance.now();
+function loop(now){const dt=Math.min(0.1,(now-lastT)/1000);lastT=now;if(V.run&&V.sv&&V.sv.cur>0){const sv=V.sv;const per=Math.max(1,Math.ceil(sv.N/sv.cur/(40/V.spd)));sieveAdvance(per);}
+ if(need){need=false;drawAll();outs();}requestAnimationFrame(loop);}
+const ro=new ResizeObserver(()=>{need=true;drawA();drawG();drawR();toolDraw();});for(const id of['mainW','fA','araclar'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+red.addEventListener?.('change',()=>{if(red.matches){V.run=false;$('play').textContent='Kalburu oynat';}});
+function start(d){colors();if(d&&d.S){S=Object.assign(newS(),d.S);}
+ ctlSync();piTable();merTable();drawA();drawG();drawR();newQ();showTool(curTool);doFactor();
+ if(!d||!d.S){S=Object.assign(newS(),PRE[0][2],{name:'kalbur'});ctlSync();status(PRE[0][3]);}
+ logE('Laboratuvar açıldı: 10⁷’ye kadar '+fi(SV.P.length)+' asal kalburlandı.');requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

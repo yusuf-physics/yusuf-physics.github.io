@@ -79,6 +79,7 @@ category: "Uygulama"
 | 44 | Biyoloji | [Enzim kinetiği](/posts/bilim-lab-44-enzim-kinetigi/) |
 | 45 | Jeoloji | [Karst ve erozyon şekilleri](/posts/bilim-lab-45-karst-ve-erozyon-sekilleri/) |
 | 46 | Kimya | [Atomik spektrumlar](/posts/bilim-lab-46-atomik-spektrumlar/) |
+| 47 | Matematik | [Asal sayılar](/posts/bilim-lab-47-asal-sayilar/) |
 
 ### Bilim Lab'den önce
 
