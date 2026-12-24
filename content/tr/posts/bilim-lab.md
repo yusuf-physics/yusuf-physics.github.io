@@ -78,6 +78,7 @@ category: "Uygulama"
 | 43 | Fizik | [Kütleçekim dalgaları](/posts/bilim-lab-43-kutlecekim-dalgalari/) |
 | 44 | Biyoloji | [Enzim kinetiği](/posts/bilim-lab-44-enzim-kinetigi/) |
 | 45 | Jeoloji | [Karst ve erozyon şekilleri](/posts/bilim-lab-45-karst-ve-erozyon-sekilleri/) |
+| 46 | Kimya | [Atomik spektrumlar](/posts/bilim-lab-46-atomik-spektrumlar/) |
 
 ### Bilim Lab'den önce
 
