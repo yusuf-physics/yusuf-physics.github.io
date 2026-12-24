@@ -25,7 +25,7 @@ Sources are primary works (Principia, Discorsi, original papers), standard textb
 | F1 | [Physics I — Mechanics: The Story of Motion](/en/posts/fizik-1-mekanik/) | Published (210 pp.) |
 | F2 | [Physics II — Electricity and Magnetism: The Story of the Field](/en/posts/fizik-2-elektrik-ve-manyetizma/) | Published (338 pp.) |
 | F3 | [Physics III — Oscillations, Waves and Optics: The Story of the Wave](/en/posts/fizik-3-dalgalar-optik/) | Published (388 pp.) |
-| F4 | [Physics IV — Modern Physics: The Story of the Quantum and Relativity](/en/posts/fizik-4-modern-fizik/) | Published (242 pp.) |
+| F4 | [Physics IV — Modern Physics: The Story of the Quantum and Relativity](/en/posts/fizik-4-modern-fizik/) | Published (2nd ed., 428 pp.) |
 | M0 | [How to Build a Mathematical Theory](/en/posts/matematiksel-kuram-nasil-kurulur/) | Published (46 pp.) |
 | M1 | [Logic, Sets and Proof: The Story of Certainty](/en/posts/mantik-kumeler-ve-kanit/) | Published (409 pp.) |
 | M2 | [Analysis I: The Story of the Limit](/en/posts/analiz-1-limitin-hikayesi/) | Published (2nd ed., 435 pp.) |
