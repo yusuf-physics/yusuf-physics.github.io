@@ -143,5 +143,9 @@ const T=[
 [142, "Fizik", "Foucault sarkacı ve Coriolis", null],
 [143, "Jeoloji", "Akdeniz’in kuruması: Messiniyen tuzluluk krizi", null],
 [144, "Matematik", "Bilardo matematiği: elips, stadyum ve periyodik yörüngeler", null],
-[145, "Fizik", "Sürtünme ve yapış-kay: keman yayı, gıcırdayan kapı ve fay", null]
+[145, "Fizik", "Sürtünme ve yapış-kay: keman yayı, gıcırdayan kapı ve fay", null],
+[146, "Fizik", "Topaç ve jiroskop: presesyon ve nütasyon", null],
+[147, "Matematik", "Olasılık paradoksları: Monty Hall, doğum günü ve Simpson", null],
+[148, "Kimya", "Polimerler: lastik neden esner, plastik neden erir?", null],
+[149, "Jeoloji", "Jeotermal enerji: yerin ısısı ve Ege’nin sıcak suları", null]
 ];

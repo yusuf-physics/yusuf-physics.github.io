@@ -124,6 +124,16 @@ Kullanıcı 23 Aralık 2026 sabahı o günün dört önerisinin hepsini seriye e
 144. Matematik · Bilardo matematiği: elips, stadyum ve periyodik yörüngeler — farklı biçimli masalarda yansıyan top: dairede düzenli, elipste odaktan geçen yollar ve korunan büyüklük (fısıltı galerisi), stadyumda kaos; faz uzayı (Birkhoff kesiti), periyodik yörüngeler, kare masada rasyonel ve irrasyonel eğim.
 145. Fizik · Sürtünme ve yapış-kay: keman yayı, gıcırdayan kapı ve fay — statik ve kinetik sürtünme, eğik düzlemde kayma açısı, yayla çekilen bloğun yapış-kay hareketi; keman telinin Helmholtz hareketi, kapı gıcırtısı ve fayların depremler arasında enerji biriktirmesi; yay–blok zincirinde (Burridge–Knopoff) deprem büyüklüklerinin dağılımı.
 
+
+## Konu listesinin devamı: 146–149 (24 Aralık 2026, kullanıcının onayıyla)
+
+Kullanıcı 24 Aralık 2026 sabahı o günün dört önerisinin hepsini seriye ekledi ("Hepsini ekle"):
+
+146. Fizik · Topaç ve jiroskop: presesyon ve nütasyon — dönen topacın düşmek yerine yalpalaması; açısal momentum, tork ve presesyon hızı Ω = mgr/(Iω); dönüş yavaşlayınca nütasyonun büyümesi ve devrilme (ağır simetrik topaç, Euler denklemleri); jiroskop, bisikletin dengesi ve Dünya ekseninin yaklaşık 26 000 yıllık presesyonu (kutup yıldızının değişmesi).
+147. Matematik · Olasılık paradoksları: Monty Hall, doğum günü ve Simpson — kapı değiştirmenin kazanma şansını 2/3'e çıkarması, 23 kişide ortak doğum günü olasılığının %50'yi geçmesi, Simpson paradoksu, yanlış pozitif testler (Bayes) ve kumarbaz yanılgısı; her biri için binlerce denemelik simülasyon ve kesin hesap yan yana.
+148. Kimya · Polimerler: lastik neden esner, plastik neden erir? — zincir moleküllerin rastgele yürüyüş gibi kıvrılması, lastik esnekliğinin entropiden gelmesi (gerilen lastik ısınır, ısıtılan gerili lastik kısalır), çapraz bağ yoğunluğu, camsı geçiş ve erime sıcaklığı; polietilen, PET, kauçuk ve naylon karşılaştırması.
+149. Jeoloji · Jeotermal enerji: yerin ısısı ve Ege'nin sıcak suları — jeotermal gradyan, kabukta ısı iletimi ve radyoaktif ısı üretimi, fay boyunca yükselen sıcak su dolaşımı ve buhar bölgesi; jeotermal santral kuyusu, verimi ve rezervuarın zamanla soğuması; Büyük Menderes ve Gediz grabenlerindeki sahalar.
+
 ## Kullanım sınırı (19 Aralık 2026'da eklendi)
 
 18/19 Aralık gecesi altı ajan aynı anda çalışırken hesabın 5 saatlik kullanım sınırı doldu ve hepsi yarıda durdu; sınır sıfırlandığında
