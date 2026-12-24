@@ -22,7 +22,8 @@ Kök dizin: `/home/claude/yusuf-physics.github.io/kitap-dizisi/`. Kitap dizini: 
 
 ## Hedef (bağlayıcı)
 `araclar/olc.py` çıtası: **≥55 KB .tex, ≥6 `ornek`, ≥2 `figure` (fizikte hedef 3+), ≥6 `kanit`, ≥12 alıştırma, ≥4 kutu** ve test
-derlemesinde **en az 18 sayfa** (bu genellikle 60–75 KB demektir). Sayfa boşlukla değil içerikle dolar: yeni bölüm kısımları
+derlemesinde **en az 18 sayfa** (bu genellikle 60–75 KB demektir). **Token tasarrufu (kullanıcı, 24 Aralık):** hedef çıtanın hemen
+üstüdür, ≈60–70 KB ve 18–20 sayfa; şişirme yok. Her alt ajan tek bölüm alır. Sayfa boşlukla değil içerikle dolar: yeni bölüm kısımları
 (`\section`), türetimler + eksiksiz kanıtlar (``kolayca gösterilir'' yok), çözümlü örnekler (gerçek sayılarla, birimleriyle),
 TikZ/pgfplots şekilleri (gerçek veriyle çizilen grafikler özellikle değerlidir: kaynağını başlıkta belirt), belgeye dayalı tarih.
 Mevcut metin **silinmez**, genişletilir (yanlış bir şey bulursan düzelt ve raporda söyle).
@@ -42,7 +43,7 @@ Mevcut metin **silinmez**, genişletilir (yanlış bir şey bulursan düzelt ve 
 ## Doğrulama (bağlayıcı)
 Bölümde yeni yazdığın ya da kuşkulu bulduğun **en az 4** tarih/sayı/anekdot web üzerinden doğrulanır. WebSearch kullan (yüklü değilse
 `ToolSearch` ile `select:WebSearch`); sayfaları WebFetch ile ya da yoksa `Agent` aracıyla `subagent_type: "web-fetch"` kullanarak oku
-(bir ajana birkaç URL ver). Arama sonucunda görünen URL'leri kullan. Web aramasını ölçülü kullan (8–12 arama yeter).
+(bir ajana birkaç URL ver). Arama sonucunda görünen URL'leri kullan. Web aramasını ölçülü kullan (6–8 arama yeter); derlemeyi gereksiz yere tekrarlama.
 Doğrulanamayanı yazma ya da ``anlatılır'' diye işaretle. `notlar/bNN.md` sonuna şunları ekle:
 - yeni kaynaklar `## Kaynakça` altındaki uygun alt başlığa (`\item ...` LaTeX satırları; yıl, dergi, cilt, sayfa; emin olmadığın
   sayfayı yazma);
