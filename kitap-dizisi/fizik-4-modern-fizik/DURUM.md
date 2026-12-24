@@ -30,5 +30,30 @@ Başlangıç: 21 Aralık 2026, 22:58 UTC (zamanlanmış görev).
 
 **İlk sürüm yayımlandı: 22 Aralık 2026, 242 sayfa** (xelatex ×3; hata, tanımsız gönderim ve 10 pt üstü taşma yok; 115 kanıt, 16 bölüm).
 
-**Derinleştirme gerekiyor (22 Aralık 2026):** İlk sürüm F3 çıtasının altında (bkz. `notlar/DERINLESTIRME.md`, `../araclar/olc.py`).
+**2. SÜRÜM TAMAM ve yayımlandı (24 Aralık 2026): 428 sayfa** (A4, 11 pt; xelatex, hata, tanımsız gönderim ve 10 pt üstü taşma yok). İlk sürüm 22 Aralık'ta 242 sayfaydı. 16 bölümün hepsi `araclar/olc.py` çıtasını geçiyor; test derlemelerinde 18–27 sayfa. Bölüm bölüm eklenenler ve doğrulama sayıları: `notlar/DERINLESTIRME.md` (İlerleme tablosu). Yazar yönergesi: `notlar/DERINLESTIRME-YONERGESI.md`.
+
+Ekler: kronoloji (321 satır), kim kimdir (179 kişi) ve kaynakça (383 madde), `notlar/bNN.md`'deki `## Ek kronoloji`, `## Ek kim kimdir` ve `## Kaynakça` satırlarından `python3 araclar/ekleri_birlestir.py fizik-4-modern-fizik --yaz` ile eklendi (yalnızca eksik olanlar). Bölümler arası sabit numaralar (Teorem/Lemma/Örnek/Alıştırma N.M) bütün kitabın PDF metnine karşı betikle denetlendi: sorun yok. Ortak düzeltme: `ortak/onsoz.tex`'teki `\birim` içinde `\mu` artık doğru (µ) çıkıyor (önce "¯" çıkıyordu; bütün kitapları etkiler).
+
+`araclar/olc.py` (24 Aralık, yayım öncesi):
+```
+== fizik-4-modern-fizik: 16 bölüm; ortalama KB 81.5, kanıt 222, örnek 139, şekil 73, alıştırma 330
+  b01-postulatlar.tex                100.0 KB  kanıt 14  örnek  7  şekil  4  alıştırma 21  kutu  9  tamam
+  b02-uzay-zaman.tex                  82.4 KB  kanıt 15  örnek 10  şekil  6  alıştırma 21  kutu  8  tamam
+  b03-goreli-dinamik.tex              94.4 KB  kanıt 20  örnek 14  şekil  5  alıştırma 24  kutu  7  tamam
+  b04-atomlar-gercek-mi.tex           86.0 KB  kanıt 14  örnek 10  şekil  5  alıştırma 23  kutu  7  tamam
+  b05-kara-cisim.tex                  91.5 KB  kanıt 16  örnek  7  şekil  6  alıştırma 20  kutu  8  tamam
+  b06-isik-kuantumu.tex               74.1 KB  kanıt 11  örnek 11  şekil  4  alıştırma 20  kutu  7  tamam
+  b07-rutherford.tex                  83.1 KB  kanıt 10  örnek  9  şekil  4  alıştırma 21  kutu  6  tamam
+  b08-bohr.tex                        67.0 KB  kanıt 10  örnek  9  şekil  4  alıştırma 20  kutu  5  tamam
+  b09-madde-dalgalari.tex             92.5 KB  kanıt 16  örnek 11  şekil  4  alıştırma 21  kutu  7  tamam
+  b10-schrodinger.tex                 76.3 KB  kanıt 17  örnek  7  şekil  4  alıştırma 22  kutu  7  tamam
+  b11-bir-boyut.tex                   91.2 KB  kanıt 20  örnek  7  şekil  6  alıştırma 21  kutu  7  tamam
+  b12-tunelleme.tex                   73.3 KB  kanıt 10  örnek  9  şekil  6  alıştırma 19  kutu  6  tamam
+  b13-belirsizlik.tex                 73.8 KB  kanıt 12  örnek  7  şekil  4  alıştırma 22  kutu  5  tamam
+  b14-hidrojen.tex                    74.3 KB  kanıt 15  örnek  7  şekil  4  alıştırma 20  kutu  6  tamam
+  b15-cekirdek.tex                    74.2 KB  kanıt 13  örnek  8  şekil  3  alıştırma 17  kutu  9  tamam
+  b16-fisyon-fuzyon.tex               69.1 KB  kanıt  9  örnek  6  şekil  4  alıştırma 18  kutu  8  tamam
+```
+
+İlk sürümün notu (22 Aralık): **Derinleştirme gerekiyor (22 Aralık 2026):** İlk sürüm F3 çıtasının altında (bkz. `notlar/DERINLESTIRME.md`, `../araclar/olc.py`).
 Sıradaki çalışma bu kitabı bölüm bölüm derinleştirir; bitirilen bölümleri buraya "derinleştirildi (N s. test, olc.py tamam)" diye yazın.
