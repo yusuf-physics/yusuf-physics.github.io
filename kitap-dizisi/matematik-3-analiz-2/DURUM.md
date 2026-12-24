@@ -19,6 +19,7 @@ Bütün kitap: `kitap.tex`'in başındaki komut (kum havuzu yüzünden kitap-diz
 
 | Bölüm | KB | örnek | şekil | kanıt | alıştırma | kutu | test s. | doğrulama | durum |
 |---|---|---|---|---|---|---|---|---|---|
+| b01-vektorler | 82,3 | 10 | 3 | 23 | 17 | 7 | 23 | 8+ | ✅ 25 Aralık (Hamilton, Grassmann, Gibbs–Tait; Cauchy–Schwarz, normlar, işlemci normu T1.13, determinant ve hacim T1.22) |
 
 ## Kalan iş (sıradaki çalışma buradan sürdürür)
 1. Tabloda olmayan bölümleri sırayla yaz (her biri bir yazar alt ajanıyla, `notlar/YAZAR-YONERGESI.md`).
