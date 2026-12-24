@@ -59,7 +59,7 @@ PDF/log'un üstüne yazmaz; betik bunları her çalıştırmadan önce siler. Be
 
 ## Bölümler arası sabit numaralar
 Bölümler birbirine numarayı elle yazar. Bilinen sabit gönderimler (hepsi alıştırma): b02 → Alıştırma~1.19, 1.20; b06 → Alıştırma~3.9, 3.10, 5.6; b10 → 8.10, 9.12;
-b11 → 10.6, 10.7; b12 → 10.3, 11.14; b13 → 10.8, 11.11; b14 → 1.20, 8.12, 10.10, 10.13; b16 → 3.8, 15.12. Senin bölümünün (N)
+b11 → 10.6, 10.7; b12 → 10.3, 11.14; b13 → 10.8, 11.11; b14 → 1.20, 8.19, 10.10, 10.13; b16 → 3.8, 15.12. Senin bölümünün (N)
 alıştırma numaraları kayarsa bu gönderimleri (ve yanıt dosyalarındakileri) `grep -rn 'Alıştırma~N\.' fizik-4-modern-fizik/bolumler`
 ile bulup yeni numaralarla düzelt; en kolayı mevcut alıştırmaların sırasını bozmamak, yenileri `\item\zor`'lardan önce ya da en sona
 eklemektir. Sen başka bölüme sabit numarayla gönderme yaparsan raporda yaz.
