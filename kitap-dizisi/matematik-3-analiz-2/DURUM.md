@@ -20,6 +20,7 @@ Bütün kitap: `kitap.tex`'in başındaki komut (kum havuzu yüzünden kitap-diz
 | Bölüm | KB | örnek | şekil | kanıt | alıştırma | kutu | test s. | doğrulama | durum |
 |---|---|---|---|---|---|---|---|---|---|
 | b01-vektorler | 82,3 | 10 | 3 | 23 | 17 | 7 | 23 | 8+ | ✅ 25 Aralık (Hamilton, Grassmann, Gibbs–Tait; Cauchy–Schwarz, normlar, işlemci normu T1.13, determinant ve hacim T1.22) |
+| b02-topoloji | 75,2 | 13 | 3 | 22 | 16 | 7 | 19 | 7+ | ✅ 25 Aralık (Cantor–Heine, Genocchi–Peano; BW T2.8, Heine–Borel T2.9, süreklilik T2.12, uç değer T2.15, Heine–Cantor T2.17, normların denkliği T2.18, bağlantılılık T2.21–22) |
 
 ## Kalan iş (sıradaki çalışma buradan sürdürür)
 1. Tabloda olmayan bölümleri sırayla yaz (her biri bir yazar alt ajanıyla, `notlar/YAZAR-YONERGESI.md`).
