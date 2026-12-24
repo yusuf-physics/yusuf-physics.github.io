@@ -15,7 +15,7 @@ Durum: ✅ yayımlandı · 🔄 yazılıyor · ⏳ sırada
 
 ## Yeniden ele alınacaklar (kalite, 22 Aralık 2026)
 
-(24 Aralık: her çalışma yine tek kitap; sıra F4 düzeltmesi ✅ → **M3 (sıradaki)** → F1 düzeltmesi → M4 → F2 düzeltmesi → M5 → F5 …)
+(24 Aralık: her çalışma yine tek kitap; sıra F4 düzeltmesi ✅ → **M3 (🔄, 25 Aralık'ta başladı)** → F1 düzeltmesi → M4 → F2 düzeltmesi → M5 → F5 …)
 Kullanıcının isteğiyle, F3 ve M1 düzeyinin altında kalan kitaplar kendi hatlarında yeni kitaplardan önce derinleştirilir;
 hatlar kitap kitap değişmeye devam eder. Fizik hattı: F4 → F1 → F2 (sonra F5). Matematik hattı: M2 (sonra M3). Derinleştirilen
 kitap kendi tablosunda 🔄 olarak işaretlidir; bir derinleştirme bitince o hattın sıradaki derinleştirmesi 🔄 yapılır
@@ -65,7 +65,7 @@ kitap kendi tablosunda 🔄 olarak işaretlidir; bir derinleştirme bitince o ha
 | M0 | Matematiksel Kuram Nasıl Kurulur? | Aksiyom, tanım, teorem, kanıt, karşı örnek, soyutlama (46 s.) | ✅ |
 | M1 | Mantık, Kümeler ve Kanıt | Önermeler mantığı, kümeler, bağıntılar, fonksiyonlar, sonsuzluklar, kanıt yöntemleri (409 s.) | ✅ |
 | M2 | Analiz I — Tek Değişkenli | Reel sayılar, diziler, limit, süreklilik, türev, integral, seriler (2. sürüm 435 s., 23 Aralık 2026; ilk sürüm 257 s.) | ✅ |
-| M3 | Analiz II — Çok Değişkenli ve Vektör Analizi | Çok değişkenli türev, katlı integral, Green, Stokes, Gauss | ⏳ |
+| M3 | Analiz II — Akışın Hikâyesi (Çok Değişkenli ve Vektör Analizi) | Rⁿ, kısmi türev, türev ve zincir kuralı, uç değerler, ters/kapalı fonksiyon, Lagrange, katlı integral, değişken değiştirme, eğri ve yüzey integralleri, Green, Gauss, Stokes, diferansiyel formlar | 🔄 (25 Aralık'ta başladı) |
 | M4 | Lineer Cebir | Vektör uzayları, matrisler, determinant, özdeğerler, iç çarpım, spektral teorem | ⏳ |
 | M5 | Diferansiyel Denklemler | Adi diferansiyel denklemler, varlık-teklik, sistemler, Laplace, seri çözümleri | ⏳ |
 | M6 | Soyut Cebir | Gruplar, halkalar, cisimler, Galois kuramı | ⏳ |
