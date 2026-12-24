@@ -21,7 +21,7 @@ Bir bölüm dosyası var ama burada "bitti" yazmıyorsa yarımdır: sonuna bakı
 | b11 | derinleştirildi (23 s. test, olc.py tamam; 24 Aralık) |
 | b12 | derinleştirildi (19 s. test, olc.py tamam; 24 Aralık) |
 | b13 | derinleştirildi (20 s. test, olc.py tamam; 24 Aralık) |
-| b14 | bitti (9 s. test; yanıt ve notlar yazıldı) |
+| b14 | derinleştirildi (19 s. test, olc.py tamam; 24 Aralık) |
 | b15 | bitti (10 s. test; yanıt ve notlar yazıldı) |
 | b16 | bitti (10 s. test; yanıt ve notlar yazıldı) |
 | ekler (A matematik, B sabitler ve tablolar, C kronoloji, D kim kimdir, E yanıtlar), kaynakca | bitti (kronoloji, kim kimdir ve kaynakça notlar/bNN.md'den betikle birleştirildi) |
