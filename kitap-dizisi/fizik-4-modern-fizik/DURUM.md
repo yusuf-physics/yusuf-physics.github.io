@@ -23,7 +23,7 @@ Bir bölüm dosyası var ama burada "bitti" yazmıyorsa yarımdır: sonuna bakı
 | b13 | derinleştirildi (20 s. test, olc.py tamam; 24 Aralık) |
 | b14 | derinleştirildi (19 s. test, olc.py tamam; 24 Aralık) |
 | b15 | derinleştirildi (20 s. test, olc.py tamam; 24 Aralık) |
-| b16 | bitti (10 s. test; yanıt ve notlar yazıldı) |
+| b16 | derinleştirildi (18 s. test, olc.py tamam; 24 Aralık) |
 | ekler (A matematik, B sabitler ve tablolar, C kronoloji, D kim kimdir, E yanıtlar), kaynakca | bitti (kronoloji, kim kimdir ve kaynakça notlar/bNN.md'den betikle birleştirildi) |
 
 Başlangıç: 21 Aralık 2026, 22:58 UTC (zamanlanmış görev).
