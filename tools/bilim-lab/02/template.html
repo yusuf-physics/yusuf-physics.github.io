@@ -112,6 +112,26 @@ footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--r
 #load{position:absolute;inset:0;display:grid;place-items:center;font:500 15px Inter,sans-serif;color:var(--mute)}
 @media(max-width:900px){.lab,.charts,.weg,.cols{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
 @media(max-width:600px){#main{height:400px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:24px}table{font-size:13px}th,td{padding:6px 4px}.bt .r{grid-template-columns:8.5em minmax(0,1fr) 4.8em}}
+.nav{border-bottom:1px solid var(--rule);background:var(--bg)}
+.nav .wrap{display:flex;gap:4px 18px;flex-wrap:wrap;padding:12px max(5vw,16px);font:500 14px Inter,sans-serif}
+.nav a{color:var(--mute);text-decoration:none;min-height:32px;display:flex;align-items:center}.nav a:hover{color:var(--acc)}
+#log{list-style:none;padding:0;margin:0;font:13px/1.4 Inter,sans-serif;max-height:180px;overflow:auto}
+#log li{padding:4px 0;border-bottom:1px solid var(--rule);margin:0}#log b{color:var(--acc);font-weight:600;margin-right:6px}
+.grp{display:grid;gap:8px;font-family:Inter,sans-serif}.grp h4{margin:0;font:600 14px Inter,sans-serif}
+.tool{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:18px}
+.tool .fig{height:360px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);min-height:0}
+.tool .fig.sm{height:170px;margin-top:10px}
+.out{display:grid;gap:12px;font-family:Inter,sans-serif;font-size:14px}
+.out p{font-family:Literata,serif;font-size:15px;margin:0}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font:14px/1.45 Inter,sans-serif}
+.kv span{color:var(--mute)}.kv b{font-weight:600;font-variant-numeric:tabular-nums}.kv>p{grid-column:1/-1;margin:2px 0 0;font:13px/1.45 Inter,sans-serif;color:var(--mute)}
+.numin{display:flex;gap:8px;flex-wrap:wrap}.numin input,.numin select{min-height:44px;font:15px Inter,sans-serif;padding:0 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);flex:1;min-width:90px}
+.ref2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,48px)}
+.tl{list-style:none;padding:0;border-left:2px solid var(--acc);margin-left:6px}.tl li{padding-left:16px;position:relative;margin-bottom:10px}.tl li::before{content:'';position:absolute;left:-7px;top:.55em;width:12px;height:12px;border-radius:50%;background:var(--acc)}
+.tbl-sm td,.tbl-sm th{padding:6px 8px;font-size:13px}
+th.sortable{cursor:pointer;text-decoration:underline dotted}
+.ver{font:500 13px Inter,sans-serif;color:var(--mute)}
+@media(max-width:900px){.tool,.ref2{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -120,9 +140,10 @@ footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--r
 <h1>Levha tektoniği: kıtalar yılda birkaç santimetre yol alıyor</h1>
 <p class="lead">Dünya'nın kabuğu 52 levhaya bölünmüş durumda. Küreyi döndür, zamanı ileri ya da geri sar: levhaların bugünkü gerçek hızlarıyla Atlantik'in nasıl genişlediğini, Hindistan'ın Asya'ya nasıl gömüldüğünü ve Anadolu'nun batıya nasıl kaydığını izle.</p>
 </div></header>
+<nav class="nav" aria-label="Bölümler"><div class="wrap"><a href="#lab">Laboratuvar</a><a href="#araclar">Araçlar</a><a href="#wegener">Wegener yapbozu</a><a href="#basvuru">Başvuru</a><a href="#teori">Teori</a><a href="#yontem">Doğrulama</a><a href="#dene">Kendin dene</a></div></nav>
 
 <main>
-<section class="band"><div class="wrap lab">
+<section class="band" id="lab"><div class="wrap lab">
  <div class="stage">
   <div class="fig" id="main">
    <canvas id="cv" aria-label="Dönen Dünya küresi: levhalar, kıtalar ve levha sınırları"></canvas>
@@ -167,10 +188,18 @@ footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--r
    <label><input type="checkbox" id="cV" checked> Hız okları</label>
    <label><input type="checkbox" id="cP"> Levhaları renklendir</label>
    <label><input type="checkbox" id="cC" checked> Şehirler</label>
+   <label><input type="checkbox" id="cE"> Büyük depremler</label>
+   <label><input type="checkbox" id="cVo"> Volkanlar</label>
+   <label><input type="checkbox" id="cH"> Sıcak noktalar ve izleri</label>
   </div>
   <div>
    <p class="sub">En hızlı levhalar (seçili referansa göre, ortalama)</p>
    <div class="speeds" id="speeds"></div>
+  </div>
+  <div class="grp"><h4>Olay günlüğü</h4><ul id="log"></ul></div>
+  <div class="grp"><h4>Durumu paylaş</h4>
+   <div class="bar" style="gap:6px"><button id="shCopy">Kodu kopyala</button><button id="shLoad">Koddan yükle</button></div>
+   <input id="shIn" aria-label="Paylaşım kodu" style="min-height:36px;font:13px Inter,sans-serif;padding:0 8px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:100%">
   </div>
  </aside>
 </div></section>
@@ -187,7 +216,59 @@ footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--r
  </div>
 </div></section>
 
-<section class="band alt" id="wegener"><div class="wrap weg">
+<section class="band alt" id="araclar"><div class="wrap">
+ <h2>Araçlar</h2>
+ <p>Levha hareketinin dört sonucu: bir noktadaki göreli hız, okyanus tabanının yaşlanıp derinleşmesi ve manyetik şeritleri, sıcak nokta adaları ve depremlerin büyüklüğü.</p>
+ <div class="chips" id="tabs" role="tablist" aria-label="Araçlar"></div>
+
+ <div id="tA" class="tool">
+  <div><div class="fig"><canvas id="cTA" aria-label="Hızın Euler kutbuna uzaklıkla değişimi"></canvas></div></div>
+  <div class="out">
+   <p><b>Göreli hız hesaplayıcı.</b> İki levhanın göreli hareketi tek bir Euler kutbu çevresinde dönmedir. Bir nokta ve iki levha seç: göreli hız, yön ve kutba uzaklık hesaplanır. Grafikte aynı kutup çevresinde hızın v = ωR sin Δ ile nasıl değiştiğini görürsün.</p>
+   <div class="numin"><input id="aLat" inputmode="decimal" value="40,76" aria-label="Enlem"><input id="aLon" inputmode="decimal" value="29,97" aria-label="Boylam"><button id="aSel">Küreden seçilen nokta</button></div>
+   <div class="numin"><select id="aA" aria-label="Hareket eden levha"></select><select id="aB" aria-label="Sabit tutulan levha"></select></div>
+   <div class="chips" id="aPre"></div>
+   <div class="kv" id="aOut"></div>
+  </div>
+ </div>
+
+ <div id="tB" class="tool" hidden>
+  <div><div class="fig"><canvas id="cTB" aria-label="Okyanus tabanının derinlik profili"></canvas></div><div class="fig sm"><canvas id="cTB2" aria-label="Manyetik şeritler ve anomali profili"></canvas></div></div>
+  <div class="out">
+   <p><b>Okyanus tabanı yaşlanır, soğur ve çöker.</b> Sırtta oluşan sıcak kabuk uzaklaştıkça soğur, yoğunlaşır ve batar. Derinlik yaşın karekökü gibi artar. Aynı sırada Dünya'nın manyetik alanı tersine döndükçe kayaçlara kaydedilen şeritler sırtın iki yanında simetrik dizilir (Vine ve Matthews, 1963).</p>
+   <div class="chips" id="bPre"></div>
+   <div class="ctl"><label>Yarı açılma hızı (bir yakanın hızı) <output id="oBh"></output><input id="bH" type="range" min="3" max="100" step="1" value="12"></label></div>
+   <div class="kv" id="bOut"></div>
+  </div>
+ </div>
+
+ <div id="tC" class="tool" hidden>
+  <div><div class="fig"><canvas id="cTC" aria-label="Hawaii–İmparator zinciri haritası"></canvas></div></div>
+  <div class="out">
+   <p><b>Sıcak nokta izi: Hawaii–İmparator zinciri.</b> Mantodan yükselen sabit bir sorguç, üstünden geçen Pasifik levhasını delip yanardağlar yapar. Levha ilerledikçe eski yanardağlar sönüp kuzeybatıya taşınır. Model, bugünkü hareket (Gripp ve Gordon 2002) hiç değişmeseydi zincirin nerede olacağını çizer. Kırmızı noktalar ölçülmüş yaşlardır.</p>
+   <div class="ctl"><label>Çizilen iz uzunluğu <output id="oCz"></output><input id="cZ" type="range" min="5" max="85" step="1" value="85"></label></div>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Yanardağ</th><th class="n">Kīlauea'ya uzaklık</th><th class="n">Ölçülen yaş</th><th class="n">Model yaşı</th><th class="n">İzden sapma</th></tr></thead><tbody id="cTab"></tbody></table></div>
+   <p class="sub">Yaşlar: Clague ve Dalrymple (1987), Sharp ve Clague (2006), O'Connor vd. (2013) derlemeleri; yuvarlatılmış.</p>
+  </div>
+ </div>
+
+ <div id="tD" class="tool" hidden>
+  <div><div class="fig"><canvas id="cTD" aria-label="Deprem büyüklüğü ölçeği"></canvas></div></div>
+  <div class="out">
+   <p><b>Fay, kayma ve büyüklük.</b> Bir depremin sismik momenti M₀ = μ·A·D: kayaç sertliği × kırılan fay alanı × ortalama kayma. Moment büyüklüğü Mw = ⅔ (log₁₀ M₀ − 9,1). Levhalar sabit hızla ilerlediği için kilitli bir fayda kayma yavaş yavaş birikir: depremler bu birikimi bir anda boşaltır.</p>
+   <div class="chips" id="dPre"></div>
+   <div class="ctl">
+    <label>Fay uzunluğu L <output id="oDL"></output><input id="dL" type="range" min="0" max="3.2" step="0.01" value="2.16"></label>
+    <label>Fay genişliği (derinlikte) W <output id="oDW"></output><input id="dW" type="range" min="0.7" max="2.4" step="0.01" value="1.3"></label>
+    <label>Ortalama kayma D <output id="oDD"></output><input id="dD" type="range" min="-1" max="1.6" step="0.01" value="0.54"></label>
+   </div>
+   <div class="numin"><select id="dF" aria-label="Fay"></select></div>
+   <div class="kv" id="dOut"></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="wegener"><div class="wrap weg">
  <div class="fig" id="fW"><canvas id="cW" aria-label="Güney Amerika ve Afrika kıyılarının birleştirilmesi"></canvas></div>
  <div>
   <h2>Wegener yapbozu: Atlantik'i kapat</h2>
@@ -200,6 +281,60 @@ footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--r
    <div><span>Dönme açısı</span><strong id="vWa">0°</strong></div>
   </div>
   <p class="sub" style="margin-top:12px">Dönme kutbu, kıyıların en iyi örtüştüğü nokta olarak bu sayfada hesaplandı: <span id="wPole"></span>. Bullard ve arkadaşları 1965'te kıta sahanlığı kenarını kullanarak 44,0°K 30,6°B, 57° bulmuştu. Fosil bölgeleri yaklaşıktır.</p>
+ </div>
+</div></section>
+
+<section class="band alt" id="basvuru"><div class="wrap">
+ <h2>Başvuru</h2>
+ <div class="ref2">
+  <div><h3>52 levhanın kataloğu</h3>
+   <p class="sub">Alanlar bu sayfadaki 1°×1° ızgaradan, hızlar net dönmesiz çerçevede alan ortalamasından, Euler kutupları PB2002 göreli hızlarına oturtulan modelden. Başlığa tıklayarak sırala.</p>
+   <div class="scroll" style="max-height:520px"><table class="tbl-sm" id="plT"><thead><tr><th class="sortable" data-k="0">Levha</th><th class="n sortable" data-k="1">Alan (milyon km²)</th><th class="n sortable" data-k="2">Ort. hız (mm/yıl)</th><th class="n">Euler kutbu, ω</th></tr></thead><tbody></tbody></table></div></div>
+  <div><h3>Büyük depremler</h3>
+   <p class="sub">USGS kataloğundan seçmeler (büyüklükler Mw; 1755 Lizbon tarihsel tahmin). “Büyük depremler” katmanında kürede gösterilir.</p>
+   <div class="scroll" style="max-height:520px"><table class="tbl-sm"><thead><tr><th>Deprem</th><th class="n">Yıl</th><th class="n">Mw</th><th>Sınır türü</th></tr></thead><tbody id="eqT"></tbody></table></div></div>
+ </div>
+ <div class="ref2" style="margin-top:24px">
+  <div><h3>Volkanlar</h3>
+   <div class="scroll" style="max-height:440px"><table class="tbl-sm"><thead><tr><th>Volkan</th><th>Nerede</th><th>Oluşum</th><th>Not</th></tr></thead><tbody id="voT"></tbody></table></div></div>
+  <div><h3>Sayılarla levhalar</h3>
+   <div class="scroll"><table class="tbl-sm"><tbody>
+    <tr><td>Okyanusal litosfer kalınlığı</td><td>sırtta birkaç km, 100 My'de ≈ 100–130 km</td></tr>
+    <tr><td>Kıtasal litosfer</td><td>150–250 km (eski kalkanlarda)</td></tr>
+    <tr><td>Okyanus kabuğu</td><td>≈ 7 km, yoğunluk ≈ 2,9 g/cm³</td></tr>
+    <tr><td>Kıta kabuğu</td><td>30–70 km, yoğunluk ≈ 2,7 g/cm³</td></tr>
+    <tr><td>Açılma hızları (tam)</td><td>Gakkel ve GB Hint sırtı &lt; 15 mm/yıl · Orta Atlantik 20–25 · Doğu Pasifik yükselimi 100–150 mm/yıl</td></tr>
+    <tr><td>En yaşlı okyanus tabanı</td><td>≈ 180 My (Batı Pasifik) · Doğu Akdeniz'de ≈ 340 My olabilir (Granot 2016)</td></tr>
+    <tr><td>Yıllık yeni okyanus tabanı</td><td>≈ 3 km² (Parsons 1981)</td></tr>
+    <tr><td>Kuzey Anadolu Fayı kayma hızı</td><td>≈ 20–25 mm/yıl (GPS)</td></tr>
+    <tr><td>Yüzey ısı akısı</td><td>toplam ≈ 44–47 TW, ortalama ≈ 87 mW/m² (Pollack vd. 1993)</td></tr>
+    <tr><td>Hız birimi</td><td>1 mm/yıl = 1 km/My · 1°/My ≈ 111 mm/yıl (ekvatorda, kutuptan 90°)</td></tr>
+   </tbody></table></div></div>
+ </div>
+ <div class="ref2" style="margin-top:24px">
+  <div><h3>Tarihçe</h3>
+   <ul class="tl">
+    <li><b>1596</b> Ortelius, Amerika'nın Avrupa ve Afrika'dan “koparıldığını” yazar.</li>
+    <li><b>1912</b> Wegener kıtaların kaymasını önerir; fosiller, kayaçlar ve eski iklimleri kanıt gösterir. Mekanizma eksik olduğu için reddedilir.</li>
+    <li><b>1929–1931</b> Holmes manto konveksiyonunu itici güç olarak önerir.</li>
+    <li><b>1953</b> Tharp ve Heezen, Orta Atlantik sırtının ortasında bir rift vadisi haritalar.</li>
+    <li><b>1962</b> Hess: okyanus tabanı sırtlarda doğar, hendeklerde yok olur (deniz tabanı yayılması).</li>
+    <li><b>1963</b> Vine ve Matthews (ve bağımsız olarak Morley) manyetik şeritleri yayılmayla açıklar.</li>
+    <li><b>1963</b> Wilson, Hawaii zincirini sabit bir sıcak noktayla açıklar. 1965'te transform fayları tanımlar.</li>
+    <li><b>1967–1968</b> McKenzie ve Parker, Morgan ve Le Pichon: küre üzerinde rijit levhalar ve Euler kutupları. Levha tektoniği doğar.</li>
+    <li><b>1968</b> Glomar Challenger sondajları: okyanus tabanının yaşı sırttan uzaklaştıkça artıyor.</li>
+    <li><b>1990–2010</b> NUVEL-1A, MORVEL ve GPS ağları: levha hızları milimetre düzeyinde ölçülür.</li>
+    <li><b>2003</b> Bird'ün PB2002 modeli: 52 levha (bu sayfanın verisi).</li>
+   </ul></div>
+  <div><h3>Sık yapılan yanlışlar</h3>
+   <ul>
+    <li><b>“Kıtalar okyanusun üstünde yüzer.”</b> Kıtalar levhaların içine gömülüdür. Hareket eden, kıta ve okyanus tabanını birlikte taşıyan litosferdir.</li>
+    <li><b>“Levhalar sıvı magma üzerinde yüzer.”</b> Astenosfer neredeyse tamamen katıdır; çok yavaş, krip yoluyla akar. Magma yalnızca sınırlarda ve sıcak noktalarda, basınç düşünce oluşur.</li>
+    <li><b>“Levhaları manto akıntıları sürükler.”</b> En büyük kuvvet dalan levhanın kendi ağırlığıdır (levha çekmesi). Uzun dalma kenarı olan levhalar en hızlılardır.</li>
+    <li><b>“Dünya büyüyor, çünkü sırtlarda kabuk oluşuyor.”</b> Oluşan kabuk kadarı dalma-batma zonlarında mantoya geri döner; yarıçap değişmez.</li>
+    <li><b>“Depremler yalnızca levha sınırlarında olur.”</b> Çoğu öyle, ama levha içi depremler de vardır (1811–1812 New Madrid, 2001 Bhuj).</li>
+    <li><b>“Hawaii, levha sınırında bir yanardağdır.”</b> Hawaii Pasifik levhasının ortasındadır: bir sıcak noktanın ürünüdür.</li>
+   </ul></div>
  </div>
 </div></section>
 
@@ -217,6 +352,10 @@ footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--r
    <li><b>Transform:</b> Levhalar yan yana kayar. Kabuk ne oluşur ne yok olur ama büyük depremler üretir. Örnekler: San Andreas, Kuzey Anadolu Fayı.</li>
   </ul>
   <p>Levhaları en çok hareket ettiren kuvvet, dalan soğuk ve yoğun levhanın kendi ağırlığıyla geri kalanını çekmesidir (levha çekmesi). Sırt itmesi ve manto akıntıları daha küçük katkılar yapar.</p>
+  <h3>Okyanus tabanının yaşı ve derinliği</h3>
+  <p>Sırtta oluşan litosfer, üstten soğuyan bir yarı uzay gibi davranır. Soğuk katmanın kalınlığı √(κt) ile büyür, ısıl büzülme yüzünden taban çöker. Parsons ve Sclater (1977) gözlemlerden derinlik d ≈ 2500 + 350 √t m (t milyon yıl) buldu. 80 milyon yıldan sonra derinlik yaklaşık 5,5–6 km'de dengelenir; levha modeli (GDH1) bunu sonlu kalınlıklı bir levhayla açıklar. Isı akısı da q ≈ 510/√t mW/m² gibi azalır. Bu yüzden hızlı açılan Doğu Pasifik yükselimi geniş ve yumuşak, yavaş açılan Orta Atlantik sırtı dar ve dik bir sırttır.</p>
+  <h3>Manyetik şeritler</h3>
+  <p>Dünya'nın manyetik alanı düzensiz aralıklarla tersine döner; son dönme 781 bin yıl önceydi. Sırtta soğuyan bazalt o anki alanın yönünü kaydeder. Levhalar iki yana açıldıkça her ters dönem, sırta simetrik iki şerit hâlinde dizilir. Şeritlerin genişliği, dönemin süresi × yarı açılma hızıdır: şeritler okyanus tabanının “barkodu” ve en eski hız ölçümüdür.</p>
  </div>
  <div>
   <h3>Türkiye neden bu kadar hareketli?</h3>
@@ -224,6 +363,10 @@ footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--r
   <h3>Pangea ve gelecekteki süper kıta</h3>
   <p>Kıtalar yaklaşık 335 milyon yıl önce Pangea adlı tek bir süper kıtada birleşti; 175 milyon yıl kadar önce dağılmaya başladı. Pangea'yı geri kurmak için bugünkü hızları geriye sarmak yetmez. Hızlar her birkaç on milyon yılda değişir. Gerçek yeniden kurulumlar okyanus tabanının yaşına, manyetik şeritlere ve paleomanyetik ölçümlere dayanır. Bu yüzden bu sayfanın zaman kaydırıcısı Pangea'yı değil, "hızlar değişmeseydi" sorusunu gösterir. Wegener yapbozu ise kıtaların bir zamanlar bitişik olduğunun ilk ipucudur.</p>
   <p>Yaklaşık 200–250 milyon yıl sonra yeni bir süper kıta oluşması bekleniyor. Bilim insanları dört senaryo tartışıyor: Pangea Proxima (Atlantik kapanır), Novopangea (Pasifik kapanır), Amasia (Kuzey Kutbu çevresinde birleşme) ve Aurica (her iki okyanus da kapanır).</p>
+  <h3>Sıcak noktalar</h3>
+  <p>Bazı yanardağlar levha sınırlarından uzakta, mantonun derinlerinden yükselen sıcak sorguçların üzerinde oluşur. Sorguç mantoya göre neredeyse sabit, levha ise hareketli olduğundan yaşları düzenli artan bir ada zinciri oluşur. Hawaii zincirinde Kauaʻi yaklaşık 5 milyon yaşında ve Kīlauea'dan 520 km uzaktadır: yılda yaklaşık 10 cm. 47 milyon yıl önceki dirsek, Pasifik levhasının yönünün değiştiğini ve sıcak noktanın kendisinin de güneye kaydığını gösterir (Tarduno vd. 2003).</p>
+  <h3>Depremler ve kayma birikimi</h3>
+  <p>Fayın iki yakası sürtünmeyle kilitliyken levhalar ilerlemeye devam eder ve kayaç esnek olarak bükülür (Reid'in elastik geri sekme kuramı, 1906). Biriken kayma sürtünmeyi aşınca fay bir anda kayar. Kuzey Anadolu Fayı'nda yılda yaklaşık 2 cm birikim, 150–250 yılda 3–5 metrelik bir kaymaya, yani Mw 7,5 civarı bir depreme yeter. Büyüklük ölçeğinde 1 birim artış, yaklaşık 32 kat daha fazla enerji demektir.</p>
  </div>
 </div></section>
 
@@ -258,6 +401,10 @@ footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--r
   <details><summary>3. Los Angeles ile San Francisco ne zaman yan yana gelir?</summary><p>Los Angeles Pasifik levhasında, San Francisco Kuzey Amerika levhasındadır. Pasifik levhası yılda ~4,6 cm kuzeybatıya kayar. Uzaklık grafiğinde iki şehir yaklaşık 20–25 milyon yıl sonra birbirinin yanından geçer, sonra yeniden uzaklaşır.</p></details>
   <details><summary>4. Referans çerçevesini "Avrasya sabit"ten "Afrika sabit"e çevir. Neler değişir, ne değişmez?</summary><p>Okların uzunluğu ve yönü değişir, çünkü mutlak hız seçilen bakış noktasına bağlıdır. Ancak bir sınırın iki yakası arasındaki göreli hız ve şehirler arası uzaklık grafiği değişmez. Fiziksel olan göreli harekettir.</p></details>
   <details><summary>5. Hangi levha en hızlı? Neden?</summary><p>Net dönmesiz çerçevede Cocos, Pasifik, Nazca ve Avustralya gibi uzun dalma-batma kenarları olan levhalar en hızlıdır. Bu durum, levhaları en çok levha çekmesinin hareket ettirdiğini destekler.</p></details>
+  <details><summary>6. “Sıcak nokta izleri” görünümünde zamanı +30 milyon yıla getir. Hawaii zinciri nasıl uzar?</summary><p>Sıcak noktalar çerçevesinde sorguçlar sabit kalır, Pasifik levhası yılda yaklaşık 10 cm kuzeybatıya gider. Her 10 milyon yılda zincir yaklaşık 1000 km uzar. Aynı şeyi “Net dönmesiz” çerçevede yap: sorguçlar da yavaşça kayar, çünkü litosferin tamamı mantoya göre net bir dönme yapar.</p></details>
+  <details><summary>7. Araçlar → Okyanus tabanı: Doğu Pasifik ile Orta Atlantik'i karşılaştır.</summary><p>Hızlı açılan sırtta aynı yaş daha uzak mesafeye düşer: derinlik profili geniş ve yumuşak, manyetik şeritler geniş olur. Brunhes şeridi Doğu Pasifik'te ±55 km, Orta Atlantik'te ±9 km genişliğindedir.</p></details>
+  <details><summary>8. Araçlar → Deprem: Kuzey Anadolu Fayı'nda 1999 Gölcük depremindeki 3,5 m kayma kaç yılda birikir?</summary><p>Model Anadolu–Avrasya göreli hızını İzmit'te yılda ~22 mm verir: 3,5 m için yaklaşık 160 yıl. Fay üzerindeki bir önceki büyük deprem 1719 ve 1754'teydi. Tarihsel kayıtlar bu tür hesapların kaba olduğunu ama doğru mertebede olduğunu gösterir.</p></details>
+  <details><summary>9. Hız hesaplayıcıda Afrika'yı Güney Amerika'ya göre ölç. Ekvatorda mı güneyde mi daha hızlı açılıyor?</summary><p>Göreli Euler kutbu Kuzey Atlantik'te (~60°K) olduğundan güneydeki noktalar kutba daha uzaktır ve daha hızlı açılır: v = ωR sin Δ. Bu yüzden Güney Atlantik Kuzey Atlantik'ten daha geniştir.</p></details>
  </div>
 </div></section>
 
@@ -265,15 +412,17 @@ footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--r
  <h2>Bağlantılı konular</h2>
  <div class="links">
   <a href="__HUB__"><b>Bilim Lab ana sayfası</b><small>Serinin tüm konuları ve yol haritası.</small></a>
-  <span class="soon"><b>Volkanların oluşumu</b><small>Bilim Lab 05 · yakında: Ateş Çemberi ve sıcak noktalar.</small></span>
-  <span class="soon"><b>Depremler ve sismik dalgalar</b><small>Bilim Lab 11 · yakında: Kuzey Anadolu Fayı.</small></span>
-  <span class="soon"><b>Dağ oluşumu</b><small>Bilim Lab 23 · yakında: Himalayalar ve Toroslar.</small></span>
+  <a href="https://claude.ai/artifact/AsSUMP48und16oUAaB4igy"><b>Bilim Lab 05 · Volkanların oluşumu</b><small>Ateş Çemberi, sıcak noktalar ve magma türleri.</small></a>
+  <a href="https://claude.ai/artifact/AUnKGe1GuutUEqp8QQmNgd"><b>Bilim Lab 11 · Depremler ve sismik dalgalar</b><small>Kuzey Anadolu Fayı ve dalgaların yayılması.</small></a>
+  <a href="https://claude.ai/artifact/Tn5wwSQm4cg2SAphqLayuz"><b>Bilim Lab 23 · Dağ oluşumu</b><small>Himalayalar ve Toroslar: çarpışmanın sonucu.</small></a>
+  <a href="https://claude.ai/artifact/Ba8gKrnFbyqziJFA8oriCx"><b>Bilim Lab 38 · Tsunami</b><small>Dalma-batma depremlerinin dev dalgaları.</small></a>
+  <a href="https://claude.ai/artifact/YRy9xU5yvc6eqvQg29pFCW"><b>Bilim Lab 32 · Harita projeksiyonları</b><small>Küreyi düzleme sermenin yolları: ortografik ve Mercator.</small></a>
   <span class="soon"><b>Dünya'nın iç yapısı ve manyetik alanı</b><small>Bilim Lab 53 · yakında: okyanus tabanının manyetik şeritleri.</small></span>
  </div>
  <p class="sub" style="margin-top:20px">Kaynaklar: Bird, P. (2003) An updated digital model of plate boundaries, G³ 4(3) · DeMets, Gordon, Argus, Stein (1994) GRL 21 · Bullard, Everett, Smith (1965) Phil. Trans. R. Soc. A 258 · Reilinger vd. (2006) JGR 111 · Natural Earth (kamu malı) · PB2002 GeoJSON: fraxen/tectonicplates (ODC-BY).</p>
 </div></section>
 </main>
-<footer class="band"><div class="wrap">Bilim Lab serisi · 02 / Jeoloji. Tüm hesaplar tarayıcında yapılır. <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 02 / Jeoloji. Tüm hesaplar tarayıcında yapılır. <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a><br><span class="ver">Sürüm 2 · 25 Aralık 2026: sıcak nokta çerçevesi ve izleri, deprem ve volkan katmanları, dört araç (göreli hız, okyanus tabanı ve manyetik şeritler, Hawaii zinciri, deprem büyüklüğü), levha kataloğu, başvuru bölümleri, olay günlüğü ve paylaşım kodu.</span></div></footer>
 
 <script src="__D3__"></script>
 <script>
@@ -281,10 +430,10 @@ footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--r
 /*CORE*/
 const $=id=>document.getElementById(id);
 const NNR=__NNR__,STATIC=__STATIC__,BUL=__BUL__;
-const REFS=[['NNR','Net dönmesiz'],['EU','Avrasya sabit'],['AF','Afrika sabit'],['NA','Kuzey Amerika sabit'],['PA','Pasifik sabit']];
-const VIEWS=[['Dünya',[-20,-15],1,null,0],['Anadolu ve Ege',[-33,-38],4.2,'EU',0],['Atlantik açılıyor',[35,-15],1.3,'AF',0],['Hindistan–Asya',[-82,-22],2.2,'EU',0],['San Andreas',[120,-35],3.2,'NA',0],['Ateş Çemberi',[175,-5],1,null,0],['+50 milyon yıl',[-20,-15],1,null,50],['+250 milyon yıl',[-20,-15],1,null,250],['−50 milyon yıl',[-20,-15],1,null,-50]];
+const REFS=[['NNR','Net dönmesiz'],['EU','Avrasya sabit'],['AF','Afrika sabit'],['NA','Kuzey Amerika sabit'],['PA','Pasifik sabit'],['HS','Sıcak noktalar sabit']];
+const VIEWS=[['Dünya',[-20,-15],1,null,0],['Anadolu ve Ege',[-33,-38],4.2,'EU',0],['Atlantik açılıyor',[35,-15],1.3,'AF',0],['Hindistan–Asya',[-82,-22],2.2,'EU',0],['San Andreas',[120,-35],3.2,'NA',0],['Ateş Çemberi',[175,-5],1,null,0],['+50 milyon yıl',[-20,-15],1,null,50],['+250 milyon yıl',[-20,-15],1,null,250],['−50 milyon yıl',[-20,-15],1,null,-50],['Doğu Afrika riftı',[-36,2],2.6,'AF',0,{vo:true}],['İzlanda',[18,-64],4,'EU',0,{vo:true,h:true}],['Kızıldeniz ve Afar',[-40,-18],3.2,'AF',0,{h:true}],['Japonya depremleri',[-140,-36],2.6,null,0,{e:true,vo:true}],['And Dağları',[70,20],1.7,null,0,{vo:true,e:true}],['Türkiye depremleri',[-35,-39],4.2,'EU',0,{e:true,vo:true}],['Sıcak nokta izleri',[160,-28],1.25,'HS',0,{h:true}],['Hawaii +30 My',[165,-28],1.6,'HS',30,{h:true}]];
 const SHOWC=['İstanbul','Ankara','İzmir','New York','Lizbon','Los Angeles','San Francisco','Mumbai','Pekin','Sidney','Tokyo','Reykjavik','Honolulu','Lima','Recife','Lagos','Cakarta','Berlin'];
-let acc=0,D=null,M=null,ref=-1,refCode='NNR',T=0,play=false,spd=8,rot=[-20,-15],zoom=1,show={b:true,v:true,p:false,c:true},sel=null,C={},dl=null,series=null,dirty=true;
+let acc=0,D=null,M=null,ref=-1,refCode='NNR',T=0,play=false,spd=8,rot=[-20,-15],zoom=1,show={b:true,v:true,p:false,c:true,e:false,vo:false,h:false},sel=null,C={},dl=null,series=null,dirty=true;
 const hot=window.claude?.hot;
 const cv=$('cv'),cx=cv.getContext('2d');
 function colors(){const el=document.createElement('i');document.body.appendChild(el);const g=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
@@ -319,6 +468,7 @@ function draw(){if(!D)return;const[W,H]=fit(cv,cx);buildGeo();
  cx.beginPath();for(const f of geo.land)path(f);cx.fillStyle=C.land;cx.fill();cx.strokeStyle=C.coast;cx.lineWidth=0.7;cx.stroke();
  if(show.b){for(const[k,c]of[['d',C.div],['c',C.con],['t',C.tra]]){cx.beginPath();path(geo.bd[k]);cx.strokeStyle=c;cx.lineWidth=zoom>2?2.6:2;cx.stroke();}}
  if(show.v)arrows(path);
+ drawCat(path);
  if(show.c){cx.font='600 12px Inter,sans-serif';cx.lineWidth=3;cx.lineJoin='round';const cen=[-rot[0],-rot[1]];
   for(const c of geo.cities){if(d3.geoDistance([c[1],c[2]],cen)>1.5)continue;const q=P([c[1],c[2]]);if(!q)continue;if((c[0]==='İzmir'||c[0]==='Ankara'||c[0]==='İstanbul')&&zoom<2&&c[0]!=='İstanbul')continue;
    cx.fillStyle=C.ink;cx.beginPath();cx.arc(q[0],q[1],3,0,7);cx.fill();cx.strokeStyle=C.bg;cx.strokeText(c[0],q[0]+6,q[1]-5);cx.fillText(c[0],q[0]+6,q[1]-5);}}
@@ -337,7 +487,7 @@ function arrows(path){const step=zoom>3?3:zoom>1.8?6:12,cen=[-rot[0],-rot[1]],sc
 // time & ui
 function setT(t){T=Math.max(-100,Math.min(250,Math.round(t)));$('sT').value=T;$('oT').textContent=fmtT(T);$('vT').textContent=fmtT(T);$('tBig').textContent=T===0?'0 My':(T>0?'+':'−')+Math.abs(T)+' My';$('tWhen').textContent=whenT(T);
  $('warn').style.display=Math.abs(T)>30?'block':'none';dirty=true;info();drawD();}
-function setRef(c){refCode=c;ref=c==='NNR'?-1:M.idx[c];for(const b of $('refs').children)b.setAttribute('aria-pressed',b.dataset.c===c);$('vRef').textContent=REFS.find(r=>r[0]===c)[1];speeds();series=pairSeries(M,ref,-100,250,2);dirty=true;info();drawD();}
+function setRef(c){refCode=c;ref=c==='NNR'?-1:c==='HS'?-2:M.idx[c];for(const b of $('refs').children)b.setAttribute('aria-pressed',b.dataset.c===c);$('vRef').textContent=REFS.find(r=>r[0]===c)[1];speeds();series=pairSeries(M,ref,-100,250,2);dirty=true;info();drawD();}
 function speeds(){const acc=new Float64Array(D.plates.length),wt=new Float64Array(D.plates.length);
  for(let j=0;j<180;j+=2)for(let i=0;i<360;i+=2){const k=M.grid[j*360+i];if(k===255)continue;const la=j-89.5,c=Math.cos(la*DEG);acc[k]+=M.vel(i-179.5,la,k,ref).s*c;wt[k]+=c;}
  const rows=D.plates.map((p,k)=>[p.n,wt[k]>3?acc[k]/wt[k]:0,wt[k]]).filter(r=>r[2]>3).sort((a,b)=>b[1]-a[1]).slice(0,9);const mx=rows[0][1]||1;
@@ -347,7 +497,7 @@ const CLN={d:'ıraksak',c:'yakınsak',t:'transform'};
 function nearestB(lon,lat){let best=null,bd=1e9;const r=[lon,lat];for(const b of D.bounds)for(let i=0;i<b.p.length;i+=1){const d=d3.geoDistance(r,b.p[i]);if(d<bd){bd=d;best=b;}}return[best,bd*RE];}
 function info(){if(!sel){return;}const k=sel.k,p=D.plates[k];const pt=M.move(sel.lon0,sel.lat0,k,T,ref);const v=M.vel(pt[0],pt[1],k,ref);
  const[b,dist]=nearestB(sel.lon0,sel.lat0);const bl=b?`${CLN[b.k]} sınır (${D.plates[M.idx[b.a]].n}–${D.plates[M.idx[b.b]].n}), ~${Math.round(dist).toLocaleString('tr-TR')} km uzakta, göreli hız ${n1(b.v)} mm/yıl`:'';
- $('info').innerHTML=`<b>${p.n} levhası</b><br>Hız: <b>${n1(v.s)} mm/yıl</b> ${dirName(v.az)} yönünde (${Math.round(v.az)}°), ${REFS.find(r=>r[0]===refCode)[1].toLowerCase()} çerçevede<br>Euler kutbu (NNR): ${polestr(p.w)}<br>En yakın sınır (bugün): ${bl}`;}
+ $('info').innerHTML=`<b>${p.n} levhası</b><br>Hız: <b>${n1(v.s)} mm/yıl</b> ${dirName(v.az)} yönünde (${Math.round(v.az)}°), ${REFS.find(r=>r[0]===refCode)[1].toLowerCase()} çerçevede<br>Euler kutbu (NNR): ${polestr(p.w)}<br>En yakın sınır (bugün): ${bl}${nearCat(sel.lon0,sel.lat0)}`;}
 function polestr(w){const m=Math.hypot(...w);const q=ll([w[0]/m,w[1]/m,w[2]/m]);return `${n1(Math.abs(q[1]))}°${q[1]>=0?'K':'G'} ${n1(Math.abs(q[0]))}°${q[0]>=0?'D':'B'}, ${m.toFixed(3).replace('.',',')}°/My`;}
 // distance chart
 const cD=$('cD'),dx=cD.getContext('2d'),PCOL=()=>[C.acc,C.red,'hsl(210 60% 45%)',C.tra,C.ink,'hsl(160 50% 35%)'];
@@ -385,7 +535,7 @@ function drawW(){if(!D)return;const[W,H]=fit(cW,wx);wx.clearRect(0,0,W,H);const 
 let drag=null;
 cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,r:rot.slice(),moved:false};cv.setPointerCapture(e.pointerId);});
 cv.addEventListener('pointermove',e=>{if(!drag)return;const dxp=e.clientX-drag.x,dyp=e.clientY-drag.y;if(Math.hypot(dxp,dyp)>4)drag.moved=true;const k=0.35/zoom;rot=[drag.r[0]+dxp*k,Math.max(-89,Math.min(89,drag.r[1]-dyp*k))];dirty=true;});
-cv.addEventListener('pointerup',e=>{if(drag&&!drag.moved&&P){const b=cv.getBoundingClientRect();const g=P.invert([e.clientX-b.left,e.clientY-b.top]);if(g&&d3.geoDistance(g,[-rot[0],-rot[1]])<1.57){const[k,p0]=plateAtNow(g[0],g[1]);if(k>=0){sel={k,lon0:p0[0],lat0:p0[1]};info();dirty=true;}}}drag=null;});
+cv.addEventListener('pointerup',e=>{if(drag&&!drag.moved&&P){const b=cv.getBoundingClientRect();const g=P.invert([e.clientX-b.left,e.clientY-b.top]);if(g&&d3.geoDistance(g,[-rot[0],-rot[1]])<1.57){const[k,p0]=plateAtNow(g[0],g[1]);if(k>=0){sel={k,lon0:p0[0],lat0:p0[1]};info();dirty=true;logE(`${D.plates[k].n} levhasında bir nokta seçildi.`);if(curTool==='tA'){}}}}drag=null;});
 cv.addEventListener('pointercancel',()=>drag=null);
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(0.8,Math.min(8,zoom*(e.deltaY<0?1.12:1/1.12)));dirty=true;},{passive:false});
 $('zi').onclick=()=>{zoom=Math.min(8,zoom*1.3);dirty=true;};$('zo').onclick=()=>{zoom=Math.max(0.8,zoom/1.3);dirty=true;};
@@ -393,7 +543,7 @@ $('sT').addEventListener('input',e=>{play=false;$('play').textContent='Oynat';se
 $('sSp').addEventListener('input',e=>{spd=+e.target.value;$('oSp').textContent=spd+' My/sn';});
 $('play').onclick=()=>{play=!play;if(play&&T>=250)setT(-100);$('play').textContent=play?'Duraklat':'Oynat';};
 $('now').onclick=()=>{play=false;$('play').textContent='Oynat';setT(0);};
-for(const[id,k]of[['cB','b'],['cV','v'],['cP','p'],['cC','c']])$(id).onchange=e=>{show[k]=e.target.checked;dirty=true;};
+for(const[id,k]of[['cB','b'],['cV','v'],['cP','p'],['cC','c'],['cE','e'],['cVo','vo'],['cH','h']])$(id).onchange=e=>{show[k]=e.target.checked;dirty=true;logE(e.target.parentNode.textContent.trim()+(e.target.checked?' açıldı.':' kapandı.'));};
 $('sW').addEventListener('input',e=>{wf=+e.target.value/100;drawW();});
 function csv(){let s='# Bilim Lab 02 · Levha tektoniği · Euler vektörleri (NNR, °/My) ve şehir uzaklık değişimleri\nkod,levha,wx,wy,wz,kutup_enlem,kutup_boylam,hiz_derece_My\n';
  for(const p of D.plates){const m=Math.hypot(...p.w),q=ll(p.w.map(x=>x/m));s+=[p.c,p.n,...p.w,q[1].toFixed(2),q[0].toFixed(2),m.toFixed(4)].join(',')+'\n';}
@@ -407,23 +557,143 @@ $('pngBtn').onclick=()=>{const c=document.createElement('canvas');c.width=cv.wid
 $('vbody').innerHTML=STATIC.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');
 $('nbody').innerHTML=NNR.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}°, ${r[2]}°, ${r[3]}</td><td class="n">${r[4]}°, ${r[5]}°, ${r[6]}</td><td class="n">${r[7].toFixed(3)}</td></tr>`).join('');
 $('wPole').textContent=`${n1(BUL.pole[0])}°K ${n1(Math.abs(BUL.pole[1]))}°B, ${n1(BUL.pole[2])}°`;
+// ===================== SÜRÜM 2 EKLERİ =====================
+const col=C;
+const tr=(v,d)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const sig=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const fi=v=>Math.round(v).toLocaleString('tr-TR');
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9*s;v+=s)o.push(Math.abs(v)<1e-12*s?0:v);return o;}
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}
+ g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='bottom';g.fillText(yl,l+4,t-2);}
+function frame(id,x0,x1,y0,y1,xl,yl,o={}){const c=$(id),g=c.getContext('2d');const[W,HH]=fit(c,g);g.clearRect(0,0,W,HH);const l=o.l??52,r=W-12,t=o.t??(o.leg?34:26),b=HH-26;
+ const X=x=>l+(x-x0)/(x1-x0)*(r-l),Y=y=>o.inv?t+(y-y0)/(y1-y0)*(b-t):b-(y-y0)/(y1-y0)*(b-t);
+ const xt=o.xt||ticks(x0,x1,5),yt=o.yt||ticks(Math.min(y0,y1),Math.max(y0,y1),4);
+ axes(g,l,r,t,b,xt.map(v=>[X(v),o.xf?o.xf(v):sig(v,3)]),yt.map(v=>[Y(v),o.yf?o.yf(v):sig(v,3)]),xl,yl);
+ const line=(pts,c,w=1.8,dash)=>{g.strokeStyle=c;g.lineWidth=w;if(dash)g.setLineDash(dash);g.beginPath();let f=true;for(const[x,y]of pts){if(!isFinite(y)){f=true;continue;}f?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));f=false;}g.stroke();g.setLineDash([]);};
+ const pt=(x,y,c,r=3.5)=>{g.fillStyle=c;g.beginPath();g.arc(X(x),Y(y),r,0,7);g.fill();};
+ const leg=items=>{let lx2=l;g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';for(const[s,c]of items){if(lx2+g.measureText(s).width>r)break;g.fillStyle=c;g.fillText(s,lx2,3);lx2+=g.measureText(s).width+14;}};
+ g.save();g.beginPath();g.rect(l,t-2,r-l,b-t+4);g.clip();return{g,X,Y,l,r,t,b,W,H:HH,line,pt,leg,done:()=>g.restore()};}
+function chips(id,items,cur,fn){const el=$(id);el.innerHTML='';for(const[k,t]of items){const b=document.createElement('button');b.textContent=t;b.dataset.k=k;b.setAttribute('aria-pressed',String(k===cur));b.onclick=()=>fn(k,b);el.appendChild(b);}}
+const press=(id,k)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.k===k));};
+let LOG=[];function logE(t){const now=new Date();LOG.unshift([now.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),t]);LOG=LOG.slice(0,40);$('log').innerHTML=LOG.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('');}
+const pnum=s=>parseFloat(String(s).replace(',','.').replace('−','-'));
+// ---------- kataloglar ----------
+const EQ=[['Valdivia, Şili',1960,9.5,-73.05,-38.24,'dalma-batma'],['Alaska',1964,9.2,-147.65,61.02,'dalma-batma'],['Sumatra–Andaman',2004,9.1,95.98,3.3,'dalma-batma'],['Tōhoku, Japonya',2011,9.1,142.37,38.3,'dalma-batma'],['Kamçatka',1952,9.0,159.78,52.62,'dalma-batma'],['Maule, Şili',2010,8.8,-72.9,-36.12,'dalma-batma'],['Ekvador–Kolombiya',1906,8.8,-81.5,1.0,'dalma-batma'],['Assam–Tibet',1950,8.7,96.5,28.5,'kıta çarpışması'],['Rat Adaları, Alaska',1965,8.7,178.72,51.25,'dalma-batma'],['Hint Okyanusu (Wharton)',2012,8.6,93.06,2.33,'levha içi, doğrultu atımlı'],['Lizbon (tarihsel)',1755,8.5,-10.0,36.0,'Azor–Cebelitarık sınırı'],['Michoacán (Meksiko şehri)',1985,8.0,-102.53,18.19,'dalma-batma'],['San Francisco',1906,7.9,-122.55,37.75,'transform'],['Kantō, Japonya',1923,7.9,139.14,35.33,'dalma-batma'],['Wenchuan, Çin',2008,7.9,103.4,31.0,'kıta içi bindirme'],['Erzincan',1939,7.8,39.53,39.77,'transform (KAF)'],['Gorkha, Nepal',2015,7.8,84.73,28.23,'kıta çarpışması'],['Kaikōura, Yeni Zelanda',2016,7.8,173.05,-42.74,'transform/bindirme'],['Pazarcık (Kahramanmaraş)',2023,7.8,37.02,37.23,'transform (DAF)'],['Bhuj, Hindistan',2001,7.7,70.23,23.42,'levha içi'],['Gölcük (İzmit)',1999,7.6,29.97,40.76,'transform (KAF)'],['Keşmir',2005,7.6,73.63,34.49,'kıta çarpışması'],['Elbistan (Kahramanmaraş)',2023,7.5,37.2,38.02,'transform (DAF dalı)'],['Mürefte–Şarköy',1912,7.3,27.2,40.6,'transform (KAF)'],['Çaldıran',1976,7.3,44.04,39.05,'doğrultu atımlı'],['Düzce',1999,7.2,31.16,40.76,'transform (KAF)'],['Van',2011,7.1,43.5,38.69,'bindirme'],['Messina, İtalya',1908,7.1,15.68,38.15,'dalma-batma yayı'],['Sisam (İzmir)',2020,7.0,26.79,37.9,'normal fay (Ege açılması)'],['Haiti',2010,7.0,-72.53,18.46,'transform'],['Kobe, Japonya',1995,6.9,135.03,34.58,'doğrultu atımlı'],['Al Haouz, Fas',2023,6.8,-8.39,31.06,'kıta içi'],['Northridge, Kaliforniya',1994,6.7,-118.54,34.21,'kör bindirme']];
+const VOL=[['Kīlauea','Hawaii, ABD','sıcak nokta','1983–2018 süren püskürme; 2018 Leilani',-155.29,19.41],['Mauna Loa','Hawaii, ABD','sıcak nokta','hacimce Dünya\'nın en büyük aktif volkanı',-155.6,19.48],['Yellowstone','ABD','sıcak nokta (kıta)','640 bin yıl önce süper püskürme',-110.67,44.43],['Eyjafjallajökull','İzland','sırt + sıcak nokta','2010: Avrupa hava trafiği durdu',-19.62,63.63],['Hekla','İzlanda','sırt + sıcak nokta','orta çağda “cehennemin kapısı”',-19.7,63.98],['Etna','Sicilya, İtalya','dalma-batma yakını','Avrupa\'nın en aktif volkanı',14.99,37.75],['Vezüv','İtalya','dalma-batma','MS 79: Pompeii ve Herculaneum',14.43,40.82],['Santorini (Thera)','Yunanistan','Helen yayı','MÖ ~1600 Minos püskürmesi',25.4,36.4],['Fuji','Japonya','dalma-batma','son püskürme 1707',138.73,35.36],['Pinatubo','Filipinler','dalma-batma','1991: küresel sıcaklık ~0,5 °C düştü',120.35,15.13],['Krakatau','Endonezya','dalma-batma','1883: ~36 000 ölü, tsunami',105.42,-6.1],['Tambora','Endonezya','dalma-batma','1815: “yazı olmayan yıl” (1816)',118.0,-8.25],['Merapi','Endonezya','dalma-batma','2010 püskürmesi',110.45,-7.54],['St. Helens','ABD','dalma-batma','1980 yanal patlama',-122.18,46.2],['Popocatépetl','Meksika','dalma-batma','Meksiko şehrine 70 km',-98.62,19.02],['Nevado del Ruiz','Kolombiya','dalma-batma','1985 Armero lahar felaketi',-75.32,4.89],['Cotopaxi','Ekvador','dalma-batma','And Dağları\'nın en yüksek aktiflerinden',-78.44,-0.68],['Villarrica','Şili','dalma-batma','lav gölü',-71.93,-39.42],['Pelée','Martinik','dalma-batma','1902: Saint-Pierre yok oldu',-61.17,14.81],['Hunga Tonga','Tonga','dalma-batma','2022: kayıtlı en yüksek püskürme sütunu',-175.39,-20.55],['Kilimanjaro','Tanzanya','rift','Afrika\'nın en yüksek dağı',37.35,-3.07],['Nyiragongo','DR Kongo','rift','dünyanın en büyük lav göllerinden',29.25,-1.52],['Erta Ale','Etiyopya','rift (Afar)','kalıcı lav gölü',40.67,13.6],['Piton de la Fournaise','Réunion','sıcak nokta','en aktif volkanlardan',55.71,-21.23],['Fernandina','Galápagos','sıcak nokta','genç kalkan volkan',-91.55,-0.37],['Ağrı Dağı','Türkiye','çarpışma sonrası','Türkiye\'nin en yüksek dağı, 5137 m',44.3,39.7],['Erciyes','Türkiye','çarpışma sonrası','Kapadokya tüflerinin kaynaklarından',35.45,38.53],['Hasan Dağı','Türkiye','çarpışma sonrası','Çatalhöyük duvar resmi ile ilişkilendirilir',34.17,38.13],['Nemrut (Bitlis)','Türkiye','çarpışma sonrası','kaldera gölü; 1441 son püskürme',42.23,38.65],['Tendürek','Türkiye','çarpışma sonrası','kalkan volkan',43.87,39.37]];
+let EQP=null,VOP=null;function plateOf(lo,la){return M.at(lo,la);}
+// ---------- katman çizimleri ----------
+function hsW(){const o=hsOffset(M);const n=[-o[0],-o[1],-o[2]];if(ref===-2)return[0,0,0];if(ref===-1)return n;return sub(n,M.plates[ref].w);}
+function drawCat(path){const cen=[-rot[0],-rot[1]];if(!EQP){EQP=EQ.map(e=>plateOf(e[3],e[4]));VOP=VOL.map(v=>plateOf(v[4],v[5]));}
+ if(show.e){EQ.forEach((e,i)=>{const k=EQP[i];if(k<0)return;const p=M.move(e[3],e[4],k,T,ref);if(d3.geoDistance(p,cen)>1.5)return;const q=P(p);if(!q)return;const r=Math.max(3,(e[2]-6)*3.2)*Math.min(1.6,Math.sqrt(zoom));
+  cx.beginPath();cx.arc(q[0],q[1],r,0,7);cx.fillStyle=C.dark?'rgba(255,107,107,.28)':'rgba(193,18,31,.22)';cx.fill();cx.strokeStyle=C.red;cx.lineWidth=1.4;cx.stroke();});}
+ if(show.vo){VOL.forEach((v,i)=>{const k=VOP[i];if(k<0)return;const p=M.move(v[4],v[5],k,T,ref);if(d3.geoDistance(p,cen)>1.5)return;const q=P(p);if(!q)return;const s=5.5;
+  cx.beginPath();cx.moveTo(q[0],q[1]-s);cx.lineTo(q[0]+s*0.9,q[1]+s*0.6);cx.lineTo(q[0]-s*0.9,q[1]+s*0.6);cx.closePath();cx.fillStyle=C.acc;cx.fill();cx.strokeStyle=C.bg;cx.lineWidth=1;cx.stroke();});}
+ if(show.h){const wh=hsW();const past=30;
+  for(const h of HOTSPOTS){const k=plateOf(h[1],h[2]);if(k<0)continue;const wk=M.w(k,ref);const h0=xyz(h[1],h[2]);const line=[],dots=[];
+   for(let tau=-past;tau<=T;tau+=1){const hp=rotV(h0,wh,tau);const p=ll(rotV(hp,wk,T-tau));line.push(p);if(tau%10===0&&tau!==T)dots.push(p);}
+   cx.beginPath();path({type:'LineString',coordinates:line});cx.strokeStyle='#e85d04';cx.globalAlpha=.85;cx.lineWidth=2.6;cx.stroke();cx.globalAlpha=1;
+   for(const p of dots){if(d3.geoDistance(p,cen)>1.5)continue;const q=P(p);if(!q)continue;cx.fillStyle=C.ink;cx.beginPath();cx.arc(q[0],q[1],2.2,0,7);cx.fill();}
+   const hn=ll(rotV(h0,wh,T));if(d3.geoDistance(hn,cen)<1.5){const q=P(hn);if(q){cx.beginPath();cx.arc(q[0],q[1],6,0,7);cx.fillStyle='#e85d04';cx.fill();cx.strokeStyle=C.bg;cx.lineWidth=1.5;cx.stroke();if(zoom>1.4||h[0]==='Hawaii'){cx.font='600 11px Inter,sans-serif';cx.fillStyle=C.ink;cx.strokeStyle=C.bg;cx.lineWidth=3;cx.strokeText(h[0],q[0]+8,q[1]+4);cx.fillText(h[0],q[0]+8,q[1]+4);}}}}}}
+function nearCat(lon,lat){let b=null,bd=1e9;EQ.forEach(e=>{const d=gdist([lon,lat],[e[3],e[4]]);if(d<bd){bd=d;b=['deprem',`${e[0]} ${e[1]}, Mw ${tr(e[2],1)}`];}});let v=null,vd=1e9;VOL.forEach(o=>{const d=gdist([lon,lat],[o[4],o[5]]);if(d<vd){vd=d;v=`${o[0]} (${o[2]})`;}});
+ return(bd<400?`<br>Yakındaki büyük deprem: ${b[1]}, ~${fi(bd)} km`:'')+(vd<300?`<br>Yakındaki volkan: ${v}, ~${fi(vd)} km`:'');}
+// ---------- ARAÇLAR ----------
+const TABS=[['tA','Göreli hız'],['tB','Okyanus tabanı ve manyetik şeritler'],['tC','Sıcak nokta izi'],['tD','Deprem ve kayma birikimi']];
+let curTool='tA';
+function showTool(k){curTool=k;press('tabs',k);for(const[t]of TABS)$(t).hidden=t!==k;toolDraw();}
+function toolDraw(){if(!M)return;({tA:drawTA,tB:drawTB,tC:drawTC,tD:drawTD})[curTool]();}
+// A
+const APRE=[['izmit','İzmit (KAF)',29.97,40.72,'AT','EU'],['atl','Orta Atlantik 30°K',-42,30,'NA','AF'],['gatl','G. Atlantik 30°G',-14,-30,'SA','AF'],['sa','San Andreas',-120.5,36,'PA','NA'],['him','Himalaya',85,28,'IN','EU'],['kd','Kızıldeniz',38,20,'AR','AF'],['epr','Doğu Pasifik 10°G',-110,-10,'NZ','PA'],['jap','Japonya hendeği',143,38,'PA','OK']];
+function fillSel(){const opts=D.plates.map((p,k)=>[p.n,k]).sort((a,b)=>a[0].localeCompare(b[0],'tr')).map(([n,k])=>`<option value="${k}">${n}</option>`).join('');$('aA').innerHTML=opts;$('aB').innerHTML=opts;$('aA').value=M.idx.AT;$('aB').value=M.idx.EU;
+ chips('aPre',APRE.map(a=>[a[0],a[1]]),'izmit',k=>{const a=APRE.find(x=>x[0]===k);$('aLat').value=tr(a[3],2);$('aLon').value=tr(a[2],2);$('aA').value=M.idx[a[4]];$('aB').value=M.idx[a[5]];press('aPre',k);drawTA();logE(`Göreli hız: ${a[1]}.`);});}
+function drawTA(){const la=pnum($('aLat').value),lo=pnum($('aLon').value);if(!isFinite(la)||!isFinite(lo)||Math.abs(la)>90){$('aOut').innerHTML='<span>Hata</span><b>Enlem −90…90, boylam −180…180 yaz.</b>';return;}
+ const ka=+$('aA').value,kb=+$('aB').value;const w=sub(M.plates[ka].w,M.plates[kb].w);const om=nrm(w);const v=M.vel(lo,la,ka,kb);const pole=om>1e-9?ll(w.map(x=>x/om)):[0,90];const Del=om>1e-9?Math.acos(Math.max(-1,Math.min(1,dot(xyz(lo,la),w.map(x=>x/om)))))/DEG:0;
+ const here=M.at(lo,la);const yr1=v.s>0?1e6/v.s:Infinity;
+ const F=frame('cTA',0,180,0,Math.max(5,om*111.19*1.12),'kutba açısal uzaklık Δ (°)','göreli hız (mm/yıl)',{leg:true,l:44});
+ const pts=[];for(let d=0;d<=180;d+=2)pts.push([d,om*111.19*Math.sin(d*DEG)]);F.line(pts,C.acc,2);F.pt(Del,v.s,C.red,5);F.done();F.leg([['ωR sin Δ',C.acc],['seçilen nokta',C.red]]);
+ $('aOut').innerHTML=`<span>Nokta</span><b>${tr(Math.abs(la),2)}°${la>=0?'K':'G'} ${tr(Math.abs(lo),2)}°${lo>=0?'D':'B'} · ${here>=0?D.plates[here].n+' levhasında':'–'}</b><span>Göreli hız</span><b>${tr(v.s,1)} mm/yıl, ${dirName(v.az)} (${Math.round(v.az)}°)</b><span>Doğu / kuzey bileşenleri</span><b>${tr(v.ve,1)} / ${tr(v.vn,1)} mm/yıl</b><span>Göreli Euler kutbu</span><b>${tr(Math.abs(pole[1]),1)}°${pole[1]>=0?'K':'G'} ${tr(Math.abs(pole[0]),1)}°${pole[0]>=0?'D':'B'}, ${tr(om,3)}°/My</b><span>Kutba uzaklık Δ</span><b>${tr(Del,1)}°</b><span>1 km yol için</span><b>${isFinite(yr1)?fi(yr1)+' yıl':'–'}</b><span>İnsan ömründe (80 yıl)</span><b>${tr(v.s*0.08,1)} m</b><p>${D.plates[ka].n}, ${D.plates[kb].n} sabit tutulduğunda. Hız, kutbun 90° uzağında en büyüktür; kutbun kendisinde sıfırdır.</p>`;}
+// B
+const BPRE=[['ma','Orta Atlantik',12],['epr','Doğu Pasifik yükselimi',70],['swir','GB Hint sırtı (çok yavaş)',7],['rey','Reykjanes (İzlanda)',10],['seir','GD Hint sırtı',33],['kd','Kızıldeniz',8]];let bH=12;
+function drawTB(){bH=+$('bH').value;$('oBh').textContent=bH+' mm/yıl (tam: '+2*bH+')';const X=Math.max(200,Math.min(3000,bH*100));// km
+ const F=frame('cTB',-X,X,0,6.5,'sırttan uzaklık (km)','derinlik (km)',{leg:true,inv:true,l:40,xf:v=>fi(v)});
+ const pts=[],pg=[];for(let i=0;i<=400;i++){const x=-X+2*X*i/400,t=Math.abs(x)/bH;pts.push([x,depthHS(t)/1000]);pg.push([x,depthGDH(t)/1000]);}
+ F.g.fillStyle=C.sea;F.g.beginPath();F.g.moveTo(F.X(-X),F.Y(0));for(const[x,y]of pg)F.g.lineTo(F.X(x),F.Y(y));F.g.lineTo(F.X(X),F.Y(0));F.g.fill();
+ F.g.fillStyle=C.dark?'#3b3326':'#cbb896';F.g.beginPath();F.g.moveTo(F.X(-X),F.Y(6.5));for(const[x,y]of pg)F.g.lineTo(F.X(x),F.Y(y));F.g.lineTo(F.X(X),F.Y(6.5));F.g.fill();
+ F.line(pts,C.red,1.6,[5,4]);F.line(pg,C.ink,1.8);
+ for(const a of[10,20,40,60,80,100]){const x=a*bH;if(x>X)continue;for(const s of[-1,1]){F.g.fillStyle=C.mute;F.g.font='11px Inter,sans-serif';F.g.textAlign='center';F.g.fillText(a+' My',F.X(s*x),F.Y(depthGDH(a)/1000)+14);}}
+ F.done();F.leg([['levha modeli GDH1',C.ink],['yarı uzay 2500 + 350√t',C.red]]);
+ // manyetik
+ const c2=$('cTB2'),g=c2.getContext('2d');const[W,H]=fit(c2,g);g.clearRect(0,0,W,H);const Xm=bH*6.2,l=40,r=W-12;const XX=x=>l+(x+Xm)/(2*Xm)*(r-l);
+ for(let px=l;px<r;px++){const x=-Xm+(px-l)/(r-l)*2*Xm;g.fillStyle=polarity(x/bH)>0?C.ink:C.bg;g.fillRect(px,10,1,34);}g.strokeStyle=C.rule;g.strokeRect(l,10,r-l,34);
+ g.strokeStyle=C.acc;g.lineWidth=1.6;g.beginPath();for(let px=l;px<r;px+=1){const x=-Xm+(px-l)/(r-l)*2*Xm;const y=100-anomaly(x,bH,Math.max(1.5,bH*0.12))*0.13;px===l?g.moveTo(px,y):g.lineTo(px,y);}g.stroke();
+ g.fillStyle=C.mute;g.font='11px Inter,sans-serif';g.textAlign='center';for(const a of[-6,-4,-2,0,2,4,6]){const x=XX(a*bH);g.fillText(a===0?'sırt':Math.abs(a)+' My',x,H-6);}
+ g.textAlign='left';g.fillText('siyah: normal kutup · beyaz: ters · eğri: manyetik anomali',l,H-20);
+ const d500=500/bH;$('bOut').innerHTML=`<span>Brunhes şeridi (son 781 bin yıl)</span><b>sırtın iki yanında ±${tr(0.781*bH,1)} km</b><span>500 km uzaktaki tabanın yaşı</span><b>${tr(d500,1)} My</b><span>Oradaki derinlik</span><b>${tr(depthGDH(d500)/1000,2)} km</b><span>Isı akısı</span><b>${tr(heatGDH(d500),0)} mW/m²</b><span>Litosfer kalınlığı</span><b>≈ ${tr(lithoH(d500),0)} km</b><span>Atlantik genişliği kadar (5000 km)</span><b>${fi(5000/bH)} My</b>`;}
+// C
+function drawTC(){const hp=hawaiiPred(M);const Z=+$('cZ').value;$('oCz').textContent=Z+' My';const L=lo=>lo<0?lo+360:lo;
+ const F=frame('cTC',150,215,12,56,'boylam (°D)','enlem (°K)',{l:40,xf:v=>v>180?(360-v)+'°B':v+'°D'});
+ // gerçek kıyı yok; okyanus zemini
+ const off=hsOffset(M),w=M.plates[M.idx.PA].w.map((x,i)=>x+off[i]);const h=xyz(HAWAII[0][1],HAWAII[0][2]);const tr2=[];for(let t=0;t<=Z;t+=0.5){const p=ll(rotV(h,w,t));tr2.push([L(p[0]),p[1]]);}
+ F.line(tr2,C.acc,2.4);for(let t=10;t<=Z;t+=10){const p=ll(rotV(h,w,t));F.pt(L(p[0]),p[1],C.acc,4);F.g.fillStyle=C.acc;F.g.font='600 11px Inter,sans-serif';F.g.textAlign='left';F.g.fillText(t+' My',F.X(L(p[0]))+6,F.Y(p[1])+12);}
+ HAWAII.forEach(v=>{F.pt(L(v[1]),v[2],C.red,4.5);F.g.fillStyle=C.ink;F.g.font='11px Inter,sans-serif';F.g.textAlign='right';F.g.fillText(v[0].split(' (')[0]+' '+tr(v[3],1),F.X(L(v[1]))-7,F.Y(v[2])-4);});
+ F.g.fillStyle='#e85d04';F.g.beginPath();F.g.arc(F.X(L(HAWAII[0][1])),F.Y(HAWAII[0][2]),7,0,7);F.g.fill();F.done();
+ $('cTab').innerHTML=hp.map(r=>`<tr><td>${r.name}</td><td class="n">${fi(r.dist)} km</td><td class="n">${tr(r.obs,1)} My</td><td class="n">${tr(r.pred,1)} My</td><td class="n" style="${r.off>250?'color:var(--red)':''}">${fi(r.off)} km</td></tr>`).join('');}
+// D
+const DPRE=[['golcuk','1999 Gölcük',145,20,3.5,7.6],['kmaras','2023 Pazarcık',350,20,6,7.8],['sf','1906 San Francisco',470,12,4.5,7.9],['tohoku','2011 Tōhoku',500,200,20,9.1],['chile','1960 Valdivia',900,200,20,9.5],['sumatra','2004 Sumatra',1300,150,12,9.1],['nrdg','1994 Northridge',18,21,1.3,6.7]];
+const FAULTS=[['KAF (İzmit)',29.9,40.6,29.9,41.0],['DAF (Pazarcık)',37.6,38.1,38.0,37.6],['San Andreas',-121.5,36.3,-120,36.8],['Japonya hendeği',144.5,38,141,38.5],['Şili hendeği',-75,-37,-71,-37],['Himalaya cephesi',80,27,85,30],['Sunda hendeği (Sumatra)',92,1,97,3]];
+const LD=()=>10**+$('dL').value,WD=()=>10**+$('dW').value,DD=()=>10**+$('dD').value;
+function drawTD(){const L=LD(),W=WD(),Dd=DD();$('oDL').textContent=fi(L)+' km';$('oDW').textContent=fi(W)+' km';$('oDD').textContent=tr(Dd,Dd<10?1:0)+' m';
+ const m0=moment(L,W,Dd),mw=Mw(m0),E=energyJ(mw);const fa=FAULTS[+$('dF').value||0];const ka=M.at(fa[1],fa[2]),kb=M.at(fa[3],fa[4]);const mid=[(fa[1]+fa[3])/2,(fa[2]+fa[4])/2];const v=M.vel(mid[0],mid[1],ka,kb);
+ const F=frame('cTD',5,10,0,1,'moment büyüklüğü Mw','',{l:20,t:16,yt:[]});
+ EQ.forEach((e,i)=>{const y=0.12+0.76*((i*0.618)%1);F.pt(e[2],y,C.dark?'rgba(255,107,107,.6)':'rgba(193,18,31,.5)',Math.max(2.5,(e[2]-6)*3));if(e[2]>=8.6||/Gölcük|Pazarcık|San Francisco|Northridge/.test(e[0])){F.g.fillStyle=C.mute;F.g.font='10px Inter,sans-serif';F.g.textAlign='center';F.g.fillText(e[0].split(/[ ,(]/)[0]+' '+e[1],F.X(e[2]),F.Y(y)-10);}});
+ F.g.strokeStyle=C.acc;F.g.lineWidth=3;F.g.beginPath();F.g.moveTo(F.X(mw),F.Y(0));F.g.lineTo(F.X(mw),F.Y(1));F.g.stroke();F.g.fillStyle=C.acc;F.g.font='600 13px Inter,sans-serif';F.g.textAlign=mw>8.8?'right':'left';F.g.fillText('senin fayın: Mw '+tr(mw,2),F.X(mw)+(mw>8.8?-6:6),F.Y(0.97));F.done();
+ const yrs=v.s>0.1?Dd*1000/v.s:Infinity;
+ $('dOut').innerHTML=`<span>Fay alanı</span><b>${fi(L*W)} km²</b><span>Sismik moment M₀</span><b>${sig(m0/10**Math.floor(Math.log10(m0)),3)} × 10${String(Math.floor(Math.log10(m0))).replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c])} N·m</b><span>Moment büyüklüğü</span><b>Mw ${tr(mw,2)}</b><span>Yayılan sismik enerji</span><b>≈ ${E/6.3e13>=1000?fi(E/6.3e13):sig(E/6.3e13,2)} Hiroşima bombası</b><span>Kaç tane Mw 6'ya eşit</span><b>${fi(10**(1.5*(mw-6)))}</b><span>${fa[0]}: göreli hız</span><b>${tr(v.s,1)} mm/yıl (${ka>=0?D.plates[ka].n:'?'}–${kb>=0?D.plates[kb].n:'?'})</b><span>Bu kaymanın birikme süresi</span><b>${isFinite(yrs)?fi(yrs)+' yıl':'–'}</b><p>Rijitlik μ = 30 GPa. Enerji, Gutenberg–Richter bağıntısı log₁₀ E = 1,5 Mw + 4,8 (J) ile. Birikme süresi, fayın tümüyle kilitli olduğunu ve bütün göreli hareketin depremle boşaldığını varsayar.</p>`;}
+function initTools(){chips('tabs',TABS,curTool,k=>{showTool(k);logE('Araç: '+TABS.find(t=>t[0]===k)[1]+'.');});fillSel();
+ for(const id of['aLat','aLon'])$(id).addEventListener('change',drawTA);$('aA').onchange=drawTA;$('aB').onchange=drawTA;
+ $('aSel').onclick=()=>{if(!sel){$('aOut').innerHTML='<span>Not</span><b>Önce kürede bir noktaya dokun.</b>';return;}const p=M.move(sel.lon0,sel.lat0,sel.k,T,ref);$('aLat').value=tr(p[1],2);$('aLon').value=tr(p[0],2);$('aA').value=sel.k;drawTA();};
+ chips('bPre',BPRE.map(b=>[b[0],b[1]]),'ma',k=>{const b=BPRE.find(x=>x[0]===k);$('bH').value=b[2];press('bPre',k);drawTB();logE(`Okyanus tabanı: ${b[1]}, yarı hız ${b[2]} mm/yıl.`);});$('bH').oninput=()=>{press('bPre','');drawTB();};
+ $('cZ').oninput=drawTC;
+ $('dF').innerHTML=FAULTS.map((f,i)=>`<option value="${i}">${f[0]}</option>`).join('');$('dF').onchange=drawTD;
+ chips('dPre',DPRE.map(d=>[d[0],d[1]]),'golcuk',k=>{const d=DPRE.find(x=>x[0]===k);$('dL').value=Math.log10(d[2]);$('dW').value=Math.log10(d[3]);$('dD').value=Math.log10(d[4]);
+  $('dF').value=k==='golcuk'?0:k==='kmaras'?1:k==='sf'?2:k==='tohoku'?3:k==='chile'?4:k==='sumatra'?6:2;press('dPre',k);drawTD();logE(`${d[1]}: model Mw ${tr(Mw(moment(d[2],d[3],d[4])),2)}, ölçülen ${tr(d[5],1)}.`);});
+ for(const id of['dL','dW','dD'])$(id).oninput=()=>{press('dPre','');drawTD();};
+ $('dL').value=Math.log10(145);$('dW').value=Math.log10(20);$('dD').value=Math.log10(3.5);
+ showTool('tA');}
+// ---------- BAŞVURU ----------
+let PLROWS=null,plSort=[1,-1];
+function plateTable(){if(!PLROWS){const A=new Float64Array(D.plates.length),S=new Float64Array(D.plates.length);const cell=(RE*DEG)**2;
+ for(let j=0;j<180;j++){const la=j-89.5,c=Math.cos(la*DEG);for(let i=0;i<360;i++){const k=M.grid[j*360+i];if(k===255)continue;A[k]+=c*cell;S[k]+=M.vel(i-179.5,la,k,-1).s*c*cell;}}
+ PLROWS=D.plates.map((p,k)=>[p.n+' ('+p.c+')',A[k]/1e6,A[k]>0?S[k]/A[k]:0,polestr(p.w)]);}
+ const r=PLROWS.slice().sort((a,b)=>plSort[0]===0?a[0].localeCompare(b[0],'tr')*plSort[1]:(a[plSort[0]]-b[plSort[0]])*plSort[1]);
+ $('plT').querySelector('tbody').innerHTML=r.map(x=>`<tr><td>${x[0]}</td><td class="n">${x[1]>=1?tr(x[1],1):tr(x[1],3)}</td><td class="n">${x[2]?tr(x[2],1):'–'}</td><td class="n">${x[3]}</td></tr>`).join('');}
+function refTables(){plateTable();for(const th of $('plT').querySelectorAll('th.sortable'))th.onclick=()=>{const k=+th.dataset.k;plSort=[k,plSort[0]===k?-plSort[1]:(k===0?1:-1)];plateTable();};
+ $('eqT').innerHTML=EQ.slice().sort((a,b)=>b[2]-a[2]||b[1]-a[1]).map(e=>`<tr><td>${e[0]}</td><td class="n">${e[1]}</td><td class="n">${tr(e[2],1)}</td><td>${e[5]}</td></tr>`).join('');
+ $('voT').innerHTML=VOL.map(v=>`<tr><td>${v[0]}</td><td>${v[1]}</td><td>${v[2]}</td><td>${v[3]}</td></tr>`).join('');}
+// ---------- paylaş ----------
+$('shCopy').onclick=async()=>{const code='LT02:'+JSON.stringify({T,ref:refCode,rot:rot.map(x=>+x.toFixed(2)),zoom:+zoom.toFixed(2),show});$('shIn').value=code;try{await navigator.clipboard.writeText(code);$('shCopy').textContent='Kopyalandı';}catch(e){$('shCopy').textContent='Kutudan kopyala';}setTimeout(()=>$('shCopy').textContent='Kodu kopyala',1600);};
+$('shLoad').onclick=()=>{try{const t=$('shIn').value.trim();if(!t.startsWith('LT02:'))throw 0;const o=JSON.parse(t.slice(5));if(!REFS.some(r=>r[0]===o.ref))throw 0;const nn=(v,a,b)=>{if(typeof v!=='number'||!isFinite(v))throw 0;return Math.max(a,Math.min(b,v));};
+ rot=[nn(o.rot[0],-360,360),nn(o.rot[1],-89,89)];zoom=nn(o.zoom,0.8,8);for(const k in show)if(o.show&&typeof o.show[k]==='boolean')show[k]=o.show[k];syncChecks();setRef(o.ref);setT(nn(o.T,-100,250));logE('Paylaşım kodundan yüklendi.');}catch(e){$('shLoad').textContent='Kod geçersiz';setTimeout(()=>$('shLoad').textContent='Koddan yükle',1600);}};
+function syncChecks(){for(const[id,k]of[['cB','b'],['cV','v'],['cP','p'],['cC','c'],['cE','e'],['cVo','vo'],['cH','h']])$(id).checked=show[k];dirty=true;}
 // loop
 let last=performance.now();
 function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;if(play&&D){acc+=spd*dt;const s=Math.trunc(acc);if(s){acc-=s;if(T+s>=250){setT(250);play=false;$('play').textContent='Oynat';}else setT(T+s);}}if(dirty)draw();requestAnimationFrame(loop);}
 function start(st){colors();$('oSp').textContent=spd+' My/sn';
  $('views').innerHTML=VIEWS.map((v,i)=>`<button data-i="${i}" aria-pressed="false">${v[0]}</button>`).join('');
- $('views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=VIEWS[+b.dataset.i];rot=v[1].slice();zoom=v[2];if(v[3]||refCode!=='NNR')setRef(v[3]||'NNR');play=false;$('play').textContent='Oynat';setT(v[4]);for(const x of $('views').children)x.setAttribute('aria-pressed',x===b);dirty=true;});
+ $('views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=VIEWS[+b.dataset.i];rot=v[1].slice();zoom=v[2];if(v[3]||refCode!=='NNR')setRef(v[3]||'NNR');if(v[5]){for(const k of['e','vo','h'])show[k]=!!v[5][k];syncChecks();}logE('Görünüm: '+v[0]+'.');play=false;$('play').textContent='Oynat';setT(v[4]);for(const x of $('views').children)x.setAttribute('aria-pressed',x===b);dirty=true;});
  $('refs').innerHTML=REFS.map(r=>`<button data-c="${r[0]}" aria-pressed="false">${r[1]}</button>`).join('');
  $('refs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setRef(b.dataset.c);});
  const pr=fetch('data.json').then(async res=>{const tot=+res.headers.get('content-length')||0;const rd=res.body.getReader();let got=0,ch=[];for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;$('load').textContent='Levha verisi yükleniyor… '+Math.round(got/1024)+' KB';}return JSON.parse(new TextDecoder().decode(await new Blob(ch).arrayBuffer()));});
- pr.then(d=>{D=d;M=makeModel(D);fixWinding();$('load').remove();if(st&&st.rot){rot=st.rot;zoom=st.zoom;}setRef(st&&st.ref||'NNR');setT(st&&st.T||0);bstats();drawW();
-  const rows=checks(M,BUL);$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}).catch(e=>{$('load').textContent='Veri yüklenemedi: '+e.message;});
+ pr.then(d=>{D=d;M=makeModel(D);fixWinding();$('load').remove();if(st&&st.rot){rot=st.rot;zoom=st.zoom;}if(st&&st.show){Object.assign(show,st.show);syncChecks();}setRef(st&&st.ref||'NNR');setT(st&&st.T||0);bstats();drawW();initTools();refTables();logE('52 levha yüklendi.');
+  const rows=checks(M,BUL).concat(testsV2(M));$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}).catch(e=>{$('load').textContent='Veri yüklenemedi: '+e.message;});
  requestAnimationFrame(loop);}
-new ResizeObserver(()=>{dirty=true;drawD();}).observe($('main'));
+new ResizeObserver(()=>{dirty=true;drawD();}).observe($('main'));new ResizeObserver(()=>toolDraw()).observe($('araclar'));
 const ro2=new ResizeObserver(()=>{drawD();drawW();});ro2.observe($('fD'));ro2.observe($('fW'));
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{colors();drawD();drawW();});
-new MutationObserver(()=>{colors();drawD();drawW();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-hot?.snapshot?.(()=>({T,ref:refCode,rot,zoom}));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{colors();drawD();drawW();toolDraw();});
+new MutationObserver(()=>{colors();drawD();drawW();toolDraw();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+hot?.snapshot?.(()=>({T,ref:refCode,rot,zoom,show}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
 </script>
