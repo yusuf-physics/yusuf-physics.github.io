@@ -16,8 +16,8 @@ Bir bölüm dosyası var ama burada "bitti" yazmıyorsa yarımdır: sonuna bakı
 | b06 | derinleştirildi (20 s. test, olc.py tamam; 24 Aralık) |
 | b07 | derinleştirildi (22 s. test, olc.py tamam; 24 Aralık) |
 | b08 | derinleştirildi (19 s. test, olc.py tamam; 24 Aralık) |
-| b09 | bitti (11 s. test; yanıt ve notlar yazıldı) |
-| b10 | bitti (11 s. test; yanıt ve notlar yazıldı) |
+| b09 | derinleştirildi (23 s. test, olc.py tamam; 24 Aralık) |
+| b10 | derinleştirildi (21 s. test, olc.py tamam; 24 Aralık) |
 | b11 | bitti (10 s. test; yanıt ve notlar yazıldı) |
 | b12 | bitti (10 s. test; yanıt ve notlar yazıldı) |
 | b13 | bitti (10 s. test; yanıt ve notlar yazıldı) |
