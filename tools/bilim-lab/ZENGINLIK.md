@@ -76,7 +76,7 @@ Sıra, sayfaların bugünkü sadeliğine göre belirlendi. Yapılanları işaret
 - [x] 04 · Matematik · Fourier serileri — 23 Aralık 2026
 - [x] 03 · Kimya · Reaksiyon kinetiği ve kimyasal denge — 24 Aralık 2026
 - [x] 02 · Jeoloji · Levha tektoniği — 25 Aralık 2026
-- [ ] 13 · Fizik · Çift yarık deneyi
+- [x] 13 · Fizik · Çift yarık deneyi — 26 Aralık 2026
 - [ ] 10 · Matematik · Fraktallar
 - [ ] 14 · Kimya · Asit–baz titrasyonu
 - [ ] 32 · Coğrafya · Harita projeksiyonları
