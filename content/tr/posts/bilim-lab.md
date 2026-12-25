@@ -81,6 +81,7 @@ category: "Uygulama"
 | 46 | Kimya | [Atomik spektrumlar](/posts/bilim-lab-46-atomik-spektrumlar/) |
 | 47 | Matematik | [Asal sayılar](/posts/bilim-lab-47-asal-sayilar/) |
 | 48 | Fizik | [Hadron sınıflandırıcı](/posts/bilim-lab-48-hadron-siniflandirici/) |
+| 49 | Coğrafya | [Biyomlar ve iklim tipleri](/posts/bilim-lab-49-biyomlar-ve-iklim-tipleri/) |
 
 ### Bilim Lab'den önce
 

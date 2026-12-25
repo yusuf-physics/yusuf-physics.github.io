@@ -81,6 +81,7 @@ category: "App"
 | 46 | Chemistry | [Atomic spectra](/en/posts/bilim-lab-46-atomik-spektrumlar/) |
 | 47 | Mathematics | [Prime numbers](/en/posts/bilim-lab-47-asal-sayilar/) |
 | 48 | Physics | [Hadron classifier](/en/posts/bilim-lab-48-hadron-siniflandirici/) |
+| 49 | Geography | [Biomes and climate types](/en/posts/bilim-lab-49-biyomlar-ve-iklim-tipleri/) |
 
 ### Before Bilim Lab
 

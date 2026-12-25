@@ -47,7 +47,7 @@ const T=[
 [46, "Kimya", "Atomik spektrumlar", "https://claude.ai/artifact/8KqERgVTQrdqP46cVkmYGS"],
 [47, "Matematik", "Asal sayılar", "https://claude.ai/artifact/2Sw2QFKi1jpRxdU9A7D5mK"],
 [48, "Fizik", "Hadron sınıflandırıcı", "https://claude.ai/artifact/CgTgJkhsuPRCD2P6e61dj9"],
-[49, "Coğrafya", "Biyomlar ve iklim tipleri", null],
+[49, "Coğrafya", "Biyomlar ve iklim tipleri", "https://claude.ai/artifact/1BtkcVfF5mcK6Mo9bkG8vL"],
 [50, "Bilgisayar", "Sıralama ve arama algoritmaları", null],
 [51, "Biyoloji", "Kalp ve dolaşım", null],
 [52, "Fizik", "Galaksi çarpışması", null],

@@ -47,6 +47,7 @@ const D={
 ,46:{tarih:'25 Aralık 2026',baslik:'Atomik spektrumlar',ozet:'NIST verileriyle 29 elementin salma ve soğurma tayfı: gaz tüpleri, alev testleri, Kirchhoff deneyi, Güneş ve yıldızlar. Saha–Boltzmann dengesi, Voigt profili ve ışınım aktarımı; hidrojen atomu ve ince yapı, Grotrian diyagramları, eğri büyümesi, yıldız sınıfları, ızgara ve prizma tasarımı, Doppler kayması ve gizemli örnek oyunu.'}
 ,47:{tarih:'25 Aralık 2026',baslik:'Asal sayılar',ozet:'Kalbur, Ulam sarmalı, Riemann’ın 1000 zeta sıfırıyla asal merdiveni, Miller–Rabin, Pollard ro, RSA oyuncağı, Goldbach ve ikiz asallar.'}
 ,48:{tarih:'26 Aralık 2026',baslik:'Hadron sınıflandırıcı: sekizli yoldan pentakuarklara',ozet:'SU(3) mezon ve baryon çokluları, döndürülebilen 3B SU(4) piramitleri, renkleri değiştirilebilen kuark tezgâhı; Gell-Mann–Okubo, kuark modeli, bozunma denetleyicisi, Regge yörüngeleri ve kuarkonyum. Eşit aralık kuralı Ω⁻’yi 1682 MeV’de bulur (ölçülen 1672).'}
+,49:{tarih:'26 Aralık 2026',baslik:'Biyomlar ve iklim tipleri: on iki aydan bir manzaraya',ozet:'48 gerçek istasyonun 1991–2020 normalleri: adım adım Köppen karar ağacı, Whittaker biyomları, Walter–Lieth iklim diyagramı, Türkiye haritası. İklimi ısıt, yükselt, kendin çiz; faz haritası, yükseklik kuşakları, ısınma senaryosu ve su dengesi.'}
 };
 const PREV=[
 ["Atom ve Molekül Orbital Simülatörü","Kuantum · orbitaller","https://claude.ai/artifact/8PhqyS1AKUjDywBJsjnPmE"],
