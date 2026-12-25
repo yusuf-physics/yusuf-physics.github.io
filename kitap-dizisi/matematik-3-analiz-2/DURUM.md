@@ -21,6 +21,7 @@ Bütün kitap: `kitap.tex`'in başındaki komut (kum havuzu yüzünden kitap-diz
 |---|---|---|---|---|---|---|---|---|---|
 | b01-vektorler | 82,3 | 10 | 3 | 23 | 17 | 7 | 23 | 8+ | ✅ 25 Aralık (Hamilton, Grassmann, Gibbs–Tait; Cauchy–Schwarz, normlar, işlemci normu T1.13, determinant ve hacim T1.22) |
 | b02-topoloji | 75,2 | 13 | 3 | 22 | 16 | 7 | 19 | 7+ | ✅ 25 Aralık (Cantor–Heine, Genocchi–Peano; BW T2.8, Heine–Borel T2.9, süreklilik T2.12, uç değer T2.15, Heine–Cantor T2.17, normların denkliği T2.18, bağlantılılık T2.21–22) |
+| b03-kismi-turev | 68,8 | 11 | 3 | 13 | 17 | 6 | 20 | 6+ | ✅ 25 Aralık (Euler–Clairaut, d'Alembert, ∂'nin tarihi, Lindelöf–Schwarz; Tnm 3.1 kısmi, 3.2 yönsel türev; Schwarz–Clairaut T3.4; Clairaut koşulu T3.6; d'Alembert 3.8–3.9; maksimum ilkesi T3.12) |
 
 ## Kalan iş (sıradaki çalışma buradan sürdürür)
 1. Tabloda olmayan bölümleri sırayla yaz (her biri bir yazar alt ajanıyla, `notlar/YAZAR-YONERGESI.md`).
