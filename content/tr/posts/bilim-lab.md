@@ -80,6 +80,7 @@ category: "Uygulama"
 | 45 | Jeoloji | [Karst ve erozyon şekilleri](/posts/bilim-lab-45-karst-ve-erozyon-sekilleri/) |
 | 46 | Kimya | [Atomik spektrumlar](/posts/bilim-lab-46-atomik-spektrumlar/) |
 | 47 | Matematik | [Asal sayılar](/posts/bilim-lab-47-asal-sayilar/) |
+| 48 | Fizik | [Hadron sınıflandırıcı](/posts/bilim-lab-48-hadron-siniflandirici/) |
 
 ### Bilim Lab'den önce
 

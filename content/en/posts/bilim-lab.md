@@ -80,6 +80,7 @@ category: "App"
 | 45 | Geology | [Karst and erosional landforms](/en/posts/bilim-lab-45-karst-ve-erozyon-sekilleri/) |
 | 46 | Chemistry | [Atomic spectra](/en/posts/bilim-lab-46-atomik-spektrumlar/) |
 | 47 | Mathematics | [Prime numbers](/en/posts/bilim-lab-47-asal-sayilar/) |
+| 48 | Physics | [Hadron classifier](/en/posts/bilim-lab-48-hadron-siniflandirici/) |
 
 ### Before Bilim Lab
 

@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 48 · Fizik · Hadron sınıflandırıcı</title>
+<meta name="claude:search" content="Etkileşimli hadron sınıflandırıcı: Gell-Mann’ın sekizli yolu, SU(3) mezon dokuzluları, baryon sekizlisi ve onlusu, Ω⁻ tahmini; tılsımlı ve alt hadronlarla SU(4) çokluları; kuark tezgâhı, renk yükü ve renk hapsi; Gell-Mann–Okubo kütle formülü, kuark modeliyle kütle ve manyetik moment hesabı, bozunma ve korunum yasası denetleyicisi, Regge yörüngeleri, Cornell potansiyeliyle tılsımonyum ve altonyum; X(3872), Z_c, T_cc⁺ tetrakuarkları ve LHCb pentakuarkları; 100’e yakın hadronluk PDG kataloğu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a particle physicist's classification desk: arrange the zoo, then build hadrons from quarks and test the rules
+   IDEA hundreds of hadrons fall into a few symmetric patterns because they are made of three light quarks; colour explains why only some combinations exist
+   PICTURE weight diagrams (hexagons, triangles, 3D charm layers) with every state clickable, beside a quark bag where you build and colour your own hadron
+   COLOUR Bilim Lab physics blue for interface; quark colours red/green/blue only for colour charge
+   TYPE Literata for prose, Inter for controls and figures
+   LAYOUT laptop: diagram two thirds with view chips and presets, side column with selected particle, quark bench, layers, log; three charts; tools in tabs; reference and theory below */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#0b4f8a,#0a3a66);--acc:light-dark(#0b5fa8,#7cb8f2);--red:light-dark(#c1121f,#ff6b6b);--eq:light-dark(#0e7c66,#4fc7a8);
+--c2:light-dark(#1d5fb8,#6aa8f0);--c3:light-dark(#b87a00,#f2c14e);--c4:light-dark(#0e7c66,#4fc7a8);--c5:light-dark(#c1121f,#ff6b6b);--grid:light-dark(#eef0f3,#1b2028)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:10px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:auto;aspect-ratio:8/5;max-height:640px;min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cv{touch-action:none!important;cursor:grab}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.leg i.ln{width:16px;height:3px;border-radius:0;vertical-align:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--rule)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.row>.sub{margin:10px 0 0;min-width:72px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+#hint{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px;align-content:start}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:24px;letter-spacing:-.01em;white-space:normal;line-height:1.15}
+#status{font:14px/1.5 Inter,sans-serif;color:var(--ink);margin:0;min-height:4.5em;background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 4px 4px 0}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:280px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.data{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols,.data{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,1fr)}.row>.sub{margin:4px 0 0}}
+[hidden]{display:none!important}
+.sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){#main{aspect-ratio:4/3}}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:0 max(5vw,16px)}
+.nav .wrap{display:flex;gap:4px 18px;flex-wrap:wrap;font:500 14px/1 Inter,sans-serif;padding:12px 0}
+.nav a{color:var(--mute);text-decoration:none;padding:6px 0}.nav a:hover{color:var(--acc)}
+#main{aspect-ratio:4/3;max-height:720px}
+.small{font:13px/1.45 Inter,sans-serif;color:var(--mute);margin:0}
+#log{font:13px/1.45 Inter,sans-serif;max-height:150px;overflow:auto;margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+#log li{padding:5px 0;border-bottom:1px solid var(--rule);margin:0;max-width:none}
+#log b{color:var(--acc);font-weight:600}
+.box{border:1px solid var(--rule);border-radius:6px;padding:12px 14px;display:grid;gap:8px;font-family:Inter,sans-serif}
+.box h3{margin:0;font:600 15px Inter,sans-serif}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font:14px/1.4 Inter,sans-serif}.kv span{color:var(--mute)}.kv b{font-weight:600;font-variant-numeric:tabular-nums}
+.stack{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:13px Inter,sans-serif}
+.stack .it{border:1px solid var(--rule);border-radius:4px;padding:4px 8px;font-variant-numeric:tabular-nums;background:var(--panel)}
+.tool{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+.tool .fig{aspect-ratio:4/3;border:1px solid var(--rule);border-radius:6px;min-height:0}
+.tool .fig.half{aspect-ratio:auto;height:300px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.out{font:14px/1.5 Inter,sans-serif;display:grid;gap:10px;overflow-x:auto}
+.ref{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px}
+.tl{list-style:none;padding:0;margin:0;border-left:2px solid var(--acc)}
+.tl li{padding:0 0 12px 16px;position:relative;max-width:none}.tl li::before{content:'';position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tl b{font-family:Inter,sans-serif}
+@media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}#main{aspect-ratio:1/1}.mgrid{grid-template-columns:repeat(var(--n,2),minmax(0,64px))}}
+
+select{font:500 15px Inter,sans-serif;min-height:40px;padding:0 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);max-width:100%}
+.sel{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font:14px Inter,sans-serif}
+.sel label{display:flex;gap:8px;align-items:center}
+#main{aspect-ratio:auto;height:clamp(420px,62vh,640px);max-height:none}
+#cv{cursor:crosshair}
+#tlw{height:64px;min-height:0;border:1px solid var(--rule);border-radius:6px}
+#tlw canvas{cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{min-height:34px;padding:0 10px;font-size:13px}
+.grp{display:grid;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.grp:last-child{border-bottom:0;padding-bottom:0}
+.grp h4{margin:0;font:600 14px Inter,sans-serif;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.grp h4 output{font-weight:600;font-variant-numeric:tabular-nums}
+.ev{display:grid;gap:4px;font:13px/1.4 Inter,sans-serif;margin:0;padding:0;list-style:none}
+.ev li{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--rule);border-radius:4px;padding:4px 4px 4px 8px;margin:0;max-width:none}
+.ev li button{min-height:30px;padding:0 8px;font-size:13px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font:600 12px/1.6 Inter,sans-serif;background:color-mix(in srgb,var(--acc) 15%,var(--bg));color:var(--ink)}
+.pill.warn{background:color-mix(in srgb,var(--red) 15%,var(--bg))}
+th.sort{cursor:pointer;user-select:none}th.sort:hover{color:var(--acc)}
+.tbl-sm td,.tbl-sm th{padding:5px 8px}
+.read.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){#main{height:auto;aspect-ratio:3/4}}
+.ovl{position:absolute;right:8px;bottom:30px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
+.ovl button{font:500 12px Inter,sans-serif;padding:4px 9px;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:rgba(15,18,30,.72);color:#e6e9ef;cursor:pointer}
+.ovl button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:10px}
+.clock{display:flex;flex-direction:column;min-width:220px}.clock strong{font:600 20px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .ch{font:600 11px Inter,sans-serif;color:var(--mute);text-align:center;padding:2px 0}
+.cal .cd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border:1px solid var(--rule);border-radius:4px;background:var(--panel);cursor:pointer;color:var(--ink);font:500 12px Inter,sans-serif}
+.cal .cd:hover{border-color:var(--acc)}.cal .cd canvas{width:34px;height:34px}
+.ok{color:var(--eq);font-weight:600}.bad{color:var(--red);font-weight:600}
+input.num{width:96px}
+#eBody td:first-child{white-space:nowrap}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:14px;align-items:start}
+@media (max-width:700px){.cols2{grid-template-columns:1fr}}
+/* 48 */
+:root{--qr:light-dark(#d1242f,#ff6b6b);--qg:light-dark(#1a7f37,#4fd17a);--qb:light-dark(#0969da,#6aa8f0)}
+#mainW{height:clamp(380px,64vh,620px);min-height:0;border:1px solid var(--rule);border-radius:6px}
+#mainW canvas{cursor:pointer;touch-action:none}
+.hov2{position:absolute;right:8px;top:6px;font:12px/1.45 Inter,sans-serif;color:var(--mute);background:color-mix(in srgb,var(--bg) 88%,transparent);padding:3px 7px;border-radius:4px;pointer-events:none;text-align:right;font-variant-numeric:tabular-nums;max-width:62%}
+.hov2 b{color:var(--ink)}
+.ab{text-decoration:overline}
+.qbtn{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.qbtn button{min-height:38px;padding:0;font:600 15px Inter,sans-serif}
+.qbtn button.anti span{text-decoration:overline}
+#bag{height:170px;min-height:0;border:1px solid var(--rule);border-radius:6px;margin-top:6px}
+#bag canvas{cursor:pointer}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;font:13px/1.45 Inter,sans-serif;font-variant-numeric:tabular-nums}
+.kv span{color:var(--mute)}
+.ok2{color:var(--eq);font-weight:600}.bad,.no2{color:var(--red);font-weight:600}
+.dsel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;font:13px Inter,sans-serif}
+.dsel select,.gmo input,#catQ{min-height:38px;font:14px Inter,sans-serif;padding:0 8px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+.gmo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font:12px Inter,sans-serif}
+.gmo label{display:grid;gap:2px;color:var(--mute)}
+.gmo input{font-variant-numeric:tabular-nums}
+.dlist{display:flex;flex-wrap:wrap;gap:6px;min-height:38px;align-items:center}
+.dlist button{min-height:34px;padding:0 10px;font:500 14px Inter,sans-serif}
+.law{font:13px/1.5 Inter,sans-serif;width:100%}
+.tip{display:inline-block;padding:2px 10px;border-radius:12px;font:600 13px Inter,sans-serif;background:var(--panel);border:1px solid var(--rule)}
+.tip.guclu{border-color:var(--qr);color:var(--qr)}.tip.EM{border-color:var(--c3);color:var(--c3)}.tip.zayif{border-color:var(--qb);color:var(--qb)}.tip.yasak{background:var(--red);color:var(--bg);border-color:var(--red)}
+.tbl-sm td.w{white-space:normal;min-width:16ch}
+#catT td:first-child{font-weight:600}
+:root{--c6:light-dark(#7a4cc2,#b39ae6)}
+</style>
+</head>
+
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 48 · Fizik</p>
+<h1>Hadron sınıflandırıcı: parçacık hayvanat bahçesinden kuarklara</h1>
+<p class="lead">1960’lara gelindiğinde hızlandırıcılar yüzlerce yeni parçacık bulmuştu: pionlar, kaonlar, Λ, Σ, Ξ, Δ… Gell-Mann ve Ne’eman bunları simetrik desenlere dizdi: altıgenler ve üçgenler. Desendeki boş bir köşe, henüz bulunmamış Ω⁻’yi kütlesiyle birlikte haber verdi. Desenlerin nedeni üç hafif kuarktır. Burada hadronları dizilerine yerleştir, kendi hadronunu kuarklardan kur ve renklendir, kütlelerini hesapla, bozunmalarını denetle; tılsımlı ve alt hadronlara, tetrakuark ve pentakuarklara kadar git.</p>
+</div></header>
+<nav class="nav" aria-label="Bölümler"><div class="wrap"><a href="#lab">Laboratuvar</a><a href="#araclar">Araçlar</a><a href="#basvuru">Başvuru</a><a href="#teori">Teori</a><a href="#yontem">Doğrulama</a><a href="#dene">Kendin dene</a><a href="#ilgili">Bağlantılar</a></div></nav>
+<main>
+<section class="band" id="lab"><div class="wrap lab">
+ <div class="stage">
+  <div class="row"><p class="sub">Görünüm</p><div class="chips" id="view"></div></div>
+  <div class="fig" id="mainW"><canvas id="cv" tabindex="0" aria-label="Hadron çoklusu: yatay eksen izospin I₃, dikey eksen hiperyük ya da tuhaflık. Üzerine gel: parçacık bilgisi; tıkla: seç. 3B görünümde sürükleyerek döndür."></canvas><div class="hov2" id="hov2"></div></div>
+  <div class="row"><p class="sub">Hazır</p><div class="chips" id="pre"></div></div>
+  <div class="bar"><button id="play" class="pri">Döndür</button><button id="reveal">Tahmini göster</button>
+   <label class="sel">Hız <input id="spd" type="range" min="0.2" max="3" step="0.1" value="1" style="width:110px;grid-column:auto"></label><button id="undo" disabled>Geri al</button><button id="reset">Sıfırla</button>
+   <button id="csvBtn" hidden>CSV indir</button><button id="pngBtn" hidden>Görüntü indir</button><button id="copyBtn">CSV’yi kopyala</button></div>
+  <p id="hint" class="small">Bir parçacığın üzerine gel: kuark içeriği, kütlesi ve ömrü görünür. Tıkla: yan panelde ayrıntılar açılır; “Tezgâha gönder” ile kuarklarını kuark tezgâhına koy. 3B görünümlerde (SU(4)) sürükleyerek döndür. Klavye: ← → ile parçacıklar arasında gezin.</p>
+  <div class="charts">
+   <div><p class="sub">Kuark modeli: hesaplanan ve ölçülen kütle</p><div class="fig"><canvas id="fA" aria-label="Kuark modeli kütle tahminleri"></canvas></div><div class="seg" id="fAx" style="margin-top:6px"></div></div>
+   <div><p class="sub">Ömür haritası: hangi kuvvet bozuyor?</p><div class="fig"><canvas id="fB" aria-label="Hadronların ömrü ve kütlesi"></canvas></div></div>
+   <div><p class="sub">Kütle bütçesi: kuarklar ne kadarını taşır?</p><div class="fig"><canvas id="fC" aria-label="Akım ve bileşen kuark kütleleri"></canvas></div></div>
+  </div>
+ </div>
+ <aside class="side">
+  <div class="read sticky">
+   <div><span>Seçili</span><strong id="oSel">–</strong></div>
+   <div><span>Kütle (MeV/c²)</span><strong id="oM">–</strong></div>
+   <div><span>Jᴾ</span><strong id="oJ">–</strong></div>
+   <div><span>Ömür</span><strong id="oT">–</strong></div>
+  </div>
+  <p id="status" aria-live="polite"></p>
+  <div class="grp"><h4>Seçili parçacık</h4><div id="selTxt" class="kv"><p class="small">Diyagramda bir parçacığa tıkla.</p></div>
+   <div class="bar" style="gap:6px;margin-top:8px"><button id="toBag" disabled>Tezgâha gönder</button><button id="toDec" disabled>Bozunmayı denetle</button></div></div>
+  <div class="grp"><h4>Kuark tezgâhı</h4>
+   <p class="small" style="margin:0 0 6px">Kuark ya da antikuark ekle (en çok 6). Torbadaki bir kuarka tıkla: rengi değişir. Hadron ancak toplam renk “beyaz” olursa var olabilir.</p>
+   <div class="qbtn" id="qAdd"></div>
+   <div class="fig" id="bag"><canvas id="cBag" aria-label="Kuark torbası: kuarklar ve renkleri"></canvas></div>
+   <div class="bar" style="gap:6px;margin-top:6px"><button id="bAuto">Renkleri beyaz yap</button><button id="bDel">Son kuarkı çıkar</button><button id="bClr">Boşalt</button></div>
+   <div id="bOut" class="kv" style="margin-top:8px"></div>
+  </div>
+  <div class="grp"><h4>Katmanlar</h4><div class="tg" id="layers"></div></div>
+  <div class="grp"><h4>Olay günlüğü</h4><ul id="log"></ul></div>
+  <div class="grp"><h4>Durumu paylaş</h4>
+   <div class="bar" style="gap:6px"><button id="shCopy">Kodu kopyala</button><button id="shLoad">Koddan yükle</button></div>
+   <input id="shIn" aria-label="Paylaşım kodu" style="min-height:36px;font:13px Inter,sans-serif;padding:0 8px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:100%">
+  </div>
+ </aside>
+</div></section>
+
+<section class="band alt" id="araclar"><div class="wrap">
+ <h2>Araçlar</h2>
+ <p>Sınıflandırmanın arkasındaki hesaplar: kütle formülleri, kuark modeli, korunum yasaları, Regge yörüngeleri ve ağır kuark atomları.</p>
+ <div class="chips" id="tabs" role="tablist" aria-label="Araçlar"></div>
+
+ <div id="tA" class="tool">
+  <div><div class="fig"><canvas id="cA" aria-label="Gell-Mann–Okubo kütle merdiveni"></canvas></div></div>
+  <div class="out">
+   <p><b>Gell-Mann–Okubo kütle formülü.</b> s kuarkı u ve d’den ağır olduğu için SU(3) simetrisi bozulur, ama düzenli biçimde: bir çoklu içindeki kütleler tuhaflıkla doğrusal değişir. Onluda her basamak (Δ → Σ* → Ξ* → Ω) yaklaşık aynı miktarda ağırlaşır. Gell-Mann 1962’de bu kuralla Ω⁻’yi yaklaşık 1685 MeV’de bekledi; 1964’te 1672 MeV’de bulundu. Kütleleri değiştir, tahminlerin nasıl değiştiğine bak.</p>
+   <div class="gmo" id="gIn"></div>
+   <div class="bar" style="margin-top:8px"><button id="gReset">Ölçülen değerler</button><button id="g1962">1962’de bilinenler</button></div>
+   <div class="kv" id="gOut" style="margin-top:8px"></div>
+  </div>
+ </div>
+
+ <div id="tB" class="tool" hidden>
+  <div><div class="fig" style="aspect-ratio:auto;min-height:0;height:380px"><canvas id="cB" aria-label="Kuark modeli: hesaplanan ve ölçülen kütleler"></canvas></div></div>
+  <div class="out">
+   <p><b>Bileşen kuark modeli.</b> Hadronun kütlesi ≈ “giydirilmiş” kuark kütlelerinin toplamı + spinler arası renk-manyetik etkileşim: M = Σmᵢ + A·Σ(sᵢ·sⱼ)/(mᵢmⱼ). Spinleri paralel olan kuarklar daha ağırdır: bu yüzden Δ, N’den; ρ, π’den ağırdır (De Rújula, Georgi, Glashow 1975). Kaydırıcıları oynat ya da “En iyi uyum”a bas.</p>
+   <div class="seg" id="bKind"></div>
+   <div class="ctl" id="bSl"></div>
+   <div class="bar"><button id="bFit" class="pri">En iyi uyum</button><button id="bDef">Başlangıç değerleri</button></div>
+   <div class="kv" id="bOut2"></div>
+  </div>
+ </div>
+
+ <div id="tC" class="tool" hidden>
+  <div><div class="fig" style="aspect-ratio:auto;min-height:0;height:240px"><canvas id="cC" aria-label="Ömür ölçeği: güçlü, elektromanyetik ve zayıf bozunmalar"></canvas></div>
+   <div class="scroll" style="margin-top:10px"><table class="law"><thead><tr><th>Korunum yasası</th><th class="n">Önce</th><th class="n">Sonra</th><th>Durum</th></tr></thead><tbody id="cLaw"></tbody></table></div></div>
+  <div class="out">
+   <p><b>Bozunma denetleyicisi.</b> Bir parçacık ve olası ürünlerini seç. Yük, baryon sayısı, lepton sayıları ve enerji her zaman korunmalı. Tuhaflık, tılsım ve altlık yalnız güçlü ve elektromanyetik etkileşimde korunur; zayıf etkileşim onları bir birim değiştirebilir. Hangi kuvvetin işin içinde olduğu ömrü belirler: güçlü ~10⁻²³ s, elektromanyetik ~10⁻¹⁸ s, zayıf ~10⁻¹⁰ s ve daha uzun.</p>
+   <div class="dsel"><select id="cPar" aria-label="Bozunan parçacık"></select><span class="small">→</span></div>
+   <div class="dsel" style="margin-top:6px"><select id="cAddS" aria-label="Ürün ekle"></select><button id="cAdd">Ekle</button></div>
+   <div class="dlist" id="cDau"></div>
+   <div class="chip-row" id="cPre"></div>
+   <div class="kv" id="cOut" style="margin-top:8px"></div>
+  </div>
+ </div>
+
+ <div id="tD" class="tool" hidden>
+  <div><div class="fig"><canvas id="cD" aria-label="Chew–Frautschi grafiği: spin ve kütlenin karesi"></canvas></div>
+   <div class="fig" style="aspect-ratio:auto;min-height:0;height:180px;margin-top:8px"><canvas id="cD2" aria-label="Dönen sicim"></canvas></div></div>
+  <div class="out">
+   <p><b>Regge yörüngeleri.</b> Aynı aileden hadronların spini J, kütlenin karesine karşı çizilince düz bir çizgiye oturur: J = α₀ + α′M². Bu, iki kuarkı birbirine bağlayan dönen bir “renk sicimi” ile açıklanır: uçları ışık hızında dönen, gerilimi σ olan bir sicim için α′ = 1/(2πσ). Bulunan σ ≈ 0,9 GeV/fm, kuark hapsinin akı tüpündeki gerilimle aynıdır.</p>
+   <div class="seg" id="dTraj"></div>
+   <div class="kv" id="dOut"></div>
+  </div>
+ </div>
+
+ <div id="tE" class="tool" hidden>
+  <div><div class="fig" style="aspect-ratio:auto;min-height:0;height:clamp(320px,48vw,480px)"><canvas id="cE" aria-label="Cornell potansiyeli, enerji seviyeleri ve dalga fonksiyonu"></canvas></div></div>
+  <div class="out">
+   <p><b>Kuarkonyum: ağır kuarkların hidrojen atomu.</b> c c̄ (tılsımonyum) ve b b̄ (altonyum) yavaş hareket eder; Schrödinger denklemiyle çözülebilir. Cornell potansiyeli V(r) = −κ/r + σr: kısa mesafede gluon değiş tokuşu (Coulomb benzeri), uzakta hapseden sicim. Seviyeler Numerov yöntemiyle hesaplanır. 1S seviyesi ölçülene eşitlenir; 2S, 3S, 1P, 2P öngörüdür.</p>
+   <div class="seg" id="eFl"></div>
+   <div class="ctl"><label>Kuark kütlesi m_Q <output id="oEm"></output><input id="eM" type="range" min="1.2" max="6" step="0.01" value="1.84"></label>
+    <label>Coulomb katsayısı κ = 4αₛ/3 <output id="oEk"></output><input id="eK" type="range" min="0" max="1" step="0.01" value="0.52"></label>
+    <label>Sicim gerilimi σ <output id="oEs"></output><input id="eS" type="range" min="0.05" max="0.4" step="0.005" value="0.183"></label></div>
+   <div class="seg" id="eLv"></div>
+   <div class="kv" id="eOut"></div>
+  </div>
+ </div>
+</div></section>
+<section class="band" id="basvuru"><div class="wrap">
+ <h2>Başvuru</h2>
+ <h3>Hadron kataloğu</h3>
+ <p class="small">Sütun başlığına tıkla: sıralanır. Kütleler ve ömürler PDG 2024 özet tablolarından; ışık hızında 1 MeV/c² ≈ 1,78 × 10⁻³⁰ kg. Güçlü bozunanlar için ömür yerine genişlik Γ verilir: τ = ħ/Γ. Satıra tıkla: parçacık laboratuvarda seçilir.</p>
+ <div class="bar" style="gap:6px;margin-bottom:8px"><div class="chips" id="catF"></div><input id="catQ" placeholder="Ara: ad ya da kuark (ör. Ξ, ucc)" aria-label="Katalogda ara" style="max-width:280px"></div>
+ <div class="scroll" style="max-height:520px"><table class="tbl-sm"><thead><tr id="catH"></tr></thead><tbody id="catT"></tbody></table></div>
+ <p class="small" id="catN"></p>
+ <div class="cols2">
+  <div><h3>Kuarklar</h3>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Kuark</th><th class="n">Yük</th><th class="n">Akım kütlesi</th><th class="n">Bileşen kütle</th><th>Kuantum sayısı</th><th class="n">Keşif</th></tr></thead><tbody id="qT"></tbody></table></div>
+   <p class="small">Akım kütlesi: PDG 2024; u, d, s için MS-bar şemasında 2 GeV’de, c ve b için kendi kütlelerinde, t doğrudan ölçüm. Bileşen kütle: bu sayfadaki baryon kuark modeli uyumundan; kuarkı saran gluon ve kuark–antikuark bulutunu da içeren etkin kütle. t kuarkı hadron oluşturamadan (~5 × 10⁻²⁵ s) bozunur.</p></div>
+  <div><h3>Hangi etkileşim neyi korur?</h3>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Nicelik</th><th>Güçlü</th><th>EM</th><th>Zayıf</th></tr></thead><tbody>
+    <tr><td>Enerji, momentum, açısal momentum</td><td>✓</td><td>✓</td><td>✓</td></tr>
+    <tr><td>Elektrik yükü Q</td><td>✓</td><td>✓</td><td>✓</td></tr>
+    <tr><td>Baryon sayısı B</td><td>✓</td><td>✓</td><td>✓</td></tr>
+    <tr><td>Lepton sayıları L_e, L_μ, L_τ</td><td>✓</td><td>✓</td><td>✓</td></tr>
+    <tr><td>Tuhaflık S, tılsım C, altlık B′</td><td>✓</td><td>✓</td><td>✗ (±1)</td></tr>
+    <tr><td>İzospin I</td><td>✓</td><td>✗</td><td>✗</td></tr>
+    <tr><td>Parite P</td><td>✓</td><td>✓</td><td>✗</td></tr>
+    <tr><td>Yük eşleniği C</td><td>✓</td><td>✓</td><td>✗</td></tr>
+    <tr><td>Tipik ömür</td><td>10⁻²⁴–10⁻²⁰ s</td><td>10⁻²⁰–10⁻¹⁶ s</td><td>10⁻¹³ s – 15 dk</td></tr>
+   </tbody></table></div>
+   <h3>Birimler ve sabitler</h3>
+   <div class="kv">
+    <span>ħ</span><b>6,582 × 10⁻²² MeV·s</b>
+    <span>ħc</span><b>197,327 MeV·fm</b>
+    <span>1 fm</span><b>10⁻¹⁵ m (proton yarıçapı ≈ 0,84 fm)</b>
+    <span>1 GeV²</span><b>≈ 5,07 GeV/fm (doğal birimlerde gerilim)</b>
+    <span>Nükleer magneton μ_N</span><b>eħ/2m_p = 3,152 × 10⁻¹⁴ MeV/T</b>
+    <span>Genişlik ↔ ömür</span><b>Γ · τ = ħ (Γ = 100 MeV ↔ τ = 6,6 × 10⁻²⁴ s)</b>
+   </div></div>
+ </div>
+ <div class="cols2">
+  <div><h3>Tarihçe</h3><ul class="tl" id="hist"></ul></div>
+  <div><h3>Sık yapılan yanlışlar</h3>
+   <ul>
+    <li><b>“Protonun kütlesi kuarklarının toplamıdır.”</b> İki u ve bir d kuarkının akım kütlesi toplamı yaklaşık 9 MeV’dir; proton 938 MeV. Kütlenin %99’u kuarkların hareket enerjisinden ve gluon alanından gelir (E = mc²).</li>
+    <li><b>“Renk yükü gerçek bir renktir.”</b> Kırmızı, yeşil, mavi yalnız benzetmedir: üç değerli bir yükü ve üçü birleşince “beyaz” (yüksüz) olmasını anlatır.</li>
+    <li><b>“Kuarklar hiç bulunmadı, sadece teoridir.”</b> Serbest kuark gözlenmedi, ama protonun içindeki noktasal yükler 1968’den beri derin esnek olmayan saçılmada doğrudan görülür; yüksek enerjili kuark ve gluonlar dar parçacık “jetleri” olarak gözlenir.</li>
+    <li><b>“Sekizli yol kuarkları kanıtladı.”</b> SU(3) desenleri yalnız bir simetriyi gösterdi. Gell-Mann ilk başta kuarkları matematiksel bir araç saydı; fiziksel gerçekliği saçılma deneyleri, J/ψ ve asimptotik özgürlükle yerleşti.</li>
+    <li><b>“Her kuark birleşimi bir hadrondur.”</b> Yalnız renksiz birleşimler var olabilir: qq̄, qqq, qqq̄q̄, qqqqq̄… İki kuark (qq) ya da tek kuark serbest dolaşamaz.</li>
+    <li><b>“Pentakuark 2003’te bulundu.”</b> Θ⁺(1540) iddiası tekrarlanamadı. LHCb’nin 2015 ve 2019’daki P_c durumları ise binlerce olayla, farklı yöntemlerle doğrulandı.</li>
+    <li><b>“η ve π⁰ aynı yerde, aynı parçacık.”</b> İkisinin de I₃ = 0, Y = 0’dır ama izospinleri farklıdır (π⁰: I = 1, η: I = 0). Diyagramın merkezinde birden çok durum üst üste durur.</li>
+    <li><b>“Ağır hadron her zaman daha kısa yaşar.”</b> Ömrü kütle değil, bozunmayı hangi etkileşimin yaptığı belirler: 1672 MeV’lik Ω⁻ 10⁻¹⁰ s yaşar, 1232 MeV’lik Δ yalnız 10⁻²³ s.</li>
+   </ul>
+   <h3>Türkiye ve hadron fiziği</h3>
+   <p class="small">Türkiye 1961’den beri CERN’de gözlemci, 6 Mayıs 2015’ten beri ortak üye devlettir. Türk araştırmacılar ATLAS, CMS, ALICE ve LHCb deneylerinde ve hadron spektroskopisi analizlerinde yer alır. QCD toplam kurallarıyla egzotik hadron kütlelerinin hesaplanması da Türkiye’de güçlü bir araştırma alanıdır (bkz. Bağlantılı konular).</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band alt" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori</h2>
+  <h3>1. Parçacık hayvanat bahçesi</h3>
+  <p>1932’de bilinen parçacıklar proton, nötron ve elektrondu. 1947’de kozmik ışınlarda pion ve kaon, 1950’lerde hızlandırıcılarda Λ, Σ, Ξ ve kısa ömürlü “rezonanslar” bulundu. 1960’ta yüzü aşkın hadron vardı; Fermi’nin söylediği rivayet edilir: “Bu parçacıkların adlarını hatırlayabilseydim botanikçi olurdum.” Güçlü etkileşimi hisseden parçacıklara hadron denir: baryonlar (yarım tam sayı spin) ve mezonlar (tam sayı spin).</p>
+  <h3>2. Kuantum sayıları: izospin ve tuhaflık</h3>
+  <p>Proton ile nötronun kütleleri neredeyse eşittir ve güçlü kuvvet onları ayırt etmez: Heisenberg bunları tek bir “nükleon”un iki hâli saydı (izospin I = 1/2, I₃ = ±1/2). Kaonlar ve hiperonlar hep çiftler hâlinde üretilip tek tek, yavaşça bozunuyordu: Gell-Mann ve Nishijima (1953) korunan yeni bir sayı önerdi, tuhaflık S. Yük bunlardan hesaplanır:</p>
+  <div class="eq">Q = I₃ + Y/2,  Y = B + S (+ C + B′ + T)</div>
+  <p>Katalogdaki her hadron bu formülü sağlar (doğrulama tablosu).</p>
+  <h3>3. Sekizli yol: SU(3) desenleri</h3>
+  <p>1961’de Gell-Mann ve Ne’eman, aynı spin ve pariteye sahip hadronları I₃–Y düzlemine yerleştirdi. Sekiz 1/2⁺ baryon bir altıgen (merkezde iki durum), dokuz 0⁻ mezon yine bir altıgen (merkezde üç durum) oluşturdu. Bu desenler SU(3) grubunun temsilleridir. “Sekizli yol”, Buda’nın sekiz yollu öğretisine bir göndermedir.</p>
+  <h3>4. Kuarklar: desenlerin kaynağı</h3>
+  <p>Gell-Mann ve Zweig (1964): bütün desenler, kesirli yüklü üç temel parçadan çıkar: u (+2/3), d (−1/3), s (−1/3). Mezon bir kuark ve bir antikuarktır, baryon üç kuark. Grup kuramı dilinde:</p>
+  <div class="eq">3 ⊗ 3̄ = 8 ⊕ 1     3 ⊗ 3 ⊗ 3 = 10 ⊕ 8 ⊕ 8 ⊕ 1</div>
+  <p>Üç kuarkın 27 birleşimi var; tamamen simetrik olanlar (10 tane) onluyu oluşturur. Onlunun köşelerinde uuu, ddd, sss bulunur: Ω⁻ = sss.</p>
+  <h3>5. Renk ve hapis</h3>
+  <p>Δ⁺⁺ = uuu, spini 3/2: üç özdeş fermiyon aynı uzay ve spin durumunda. Pauli ilkesi bunu yasaklar. Çözüm (Greenberg 1964; Han ve Nambu 1965): her kuark üç “renk”ten birini taşır, dalga fonksiyonu renkte antisimetriktir. Kuantum renk dinamiği (QCD) bu yükün kuramıdır. Yalnız renksiz (“beyaz”) birleşimler serbest kalabilir; kuarklar arasındaki enerji uzaklıkla doğrusal artar (σ ≈ 0,9 GeV/fm), bu yüzden kuarklar sökülemez: hapis.</p>
+  <h3>6. Kütleler</h3>
+  <p>SU(3) kusursuz olsaydı bir çoklunun bütün üyeleri aynı kütlede olurdu. s kuarkı yaklaşık 150–180 MeV daha ağır davrandığından kütleler tuhaflıkla artar. Gell-Mann–Okubo formülü (1961–62):</p>
+  <div class="eq">2(m_N + m_Ξ) = 3m_Λ + m_Σ    m_Ω − m_Ξ* ≈ m_Ξ* − m_Σ* ≈ m_Σ* − m_Δ</div>
+  <p>Aynı kuarklardan oluşan durumlar arasındaki fark (Δ–N, ρ–π, Σ–Λ) kuark spinlerinin renk-manyetik etkileşiminden gelir. Pion bu kuralın dışındadır: kiral simetrinin kendiliğinden kırılmasının neredeyse kütlesiz “Goldstone bozonu”dur.</p>
+  <h3>7. Ağır kuarklar: tılsım ve altlık</h3>
+  <p>1974 Kasım’ında SLAC ve Brookhaven aynı gün çok dar bir rezonans duyurdu: J/ψ = c c̄. Genişliği (93 keV) beklenenden bin kat dardı. Bu “Kasım Devrimi” kuark modelini kesinleştirdi. 1977’de Υ = b b̄ geldi. c ile SU(3) desenleri SU(4)’e, katlı piramitlere genişler; ama c çok ağır olduğu için bu simetri kaba bir sınıflamadır. Ağır kuarkonyum, potansiyelde yavaş hareket eden iki kuark olarak hidrojen atomu gibi çözülebilir.</p>
+  <h3>8. Regge yörüngeleri ve sicim</h3>
+  <p>Aynı kuantum sayılarındaki uyarılmış hadronlar J = α₀ + α′M² doğrusunda dizilir (Chew ve Frautschi, 1962). Uçlarında kuark olan, ışık hızıyla dönen bir sicim için α′ = 1/(2πσ). Bu gözlem 1970’lerde sicim kuramının doğuşuna yol açtı; bugün QCD akı tüpünün etkin tanımı olarak kullanılır.</p>
+  <h3>9. Egzotik hadronlar</h3>
+  <p>QCD, renksiz olduğu sürece dört ya da beş kuarklı durumları yasaklamaz. 2003’te Belle X(3872)’yi buldu; 2013’te yüklü Z_c(3900) geldi: yükü c c̄ ile açıklanamaz, en az dört kuark gerekir. LHCb 2015’te Λ_b → J/ψ p K⁻ bozunmasında pentakuarkları, 2019’da üç dar P_c durumunu, 2021’de çift tılsımlı T_cc⁺’yı gördü. Bunların çoğu iki hadronun eşiğine çok yakın: sıkı bağlı çok-kuark mı, yoksa gevşek bağlı “hadron molekülü” mü olduğu açık bir soru.</p>
+  <h3>10. Simülasyonun içi</h3>
+  <p>Kuantum sayıları kuark içeriğinden toplanır (karışık durumlarda ilk bileşen). SU(3) diyagramlarında x = I₃, y = (√3/2)·Y; SU(4)’te üçüncü eksen tılsım C’dir ve diyagram eğik izdüşümle çizilir. Kuark modeli: mezon için M = m₁ + m₂ + A·⟨s₁·s₂⟩/(m₁m₂), baryon için çift spini S₁₂ ile aynı formül; parametreler bağıl hataların kareleri toplamını en küçükleyen koordinat inişiyle bulunur. Manyetik moment yalın SU(6) dalga fonksiyonlarıyla: μ_p = (4μ_u − μ_d)/3, μ_q = e_q·(m_p/m_q) μ_N. Kuarkonyum: radyal Schrödinger denklemi u″ = [2μ(V − E) + L(L+1)/r²]u, Numerov yöntemiyle 3000 adımda, düğüm sayımı ve ikiye bölmeyle; birimler GeV. Bozunma denetleyicisinde iki cisim momentumu p* = √[(M² − (m₁+m₂)²)(M² − (m₁−m₂)²)]/2M.</p>
+ </div>
+</div></section>
+
+<section class="band" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <p>Testler sayfa derlenirken Node.js’te çalıştırıldı; aynı kodu tarayıcında yeniden çalıştırabilirsin.</p>
+ <div class="scroll"><table class="tbl-sm"><thead><tr><th>Test</th><th>Beklenen</th><th>Bulunan</th><th>Durum</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="small" id="vnote"></p>
+ <div class="bar" style="margin-top:10px"><button id="runT">Testleri tarayıcıda çalıştır</button></div>
+ <h3>Basitleştirmeler</h3>
+ <p>Kütle modeli göreli olmayan bir yaklaşımdır: bağlanma enerjisini ve kuark hareketini bileşen kütlelerin içine gömer; mezonlarda yaklaşık %2,5, baryonlarda yaklaşık %1 hata verir ve pionu hiç açıklayamaz. Manyetik momentlerde kuark kütleleri elle seçilmiştir (m_u = 336, m_s = 510 MeV). Kuarkonyum hesabı spin-spin, spin-yörünge ve göreli düzeltmeleri içermez; spin ortalamalı seviyelerle karşılaştırılır ve her çeşni için sabit bir enerji kayması 1S’e göre ayarlanır. Ağır kuarklarda ağırlık diyagramları kaba bir düzendir, gerçek SU(4) simetrisi yoktur. Egzotik durumların iç yapısı (molekül ya da sıkı çok-kuark) tartışmalıdır; burada yalnız en az kuark içeriği gösterilir. Hiperon manyetik momentleri, kuarkonyum P dalgası ve η_c(2S) kütleleri hafızadan alınmıştır, kaynaktan kontrol edilmedi.</p>
+ <p class="small">Kaynaklar: Particle Data Group, Review of Particle Physics 2024 (S. Navas vd., Phys. Rev. D 110, 030001), Wikipedia “List of baryons” ve “List of mesons” ile karşılaştırıldı; LHCb, Phys. Rev. Lett. 122, 222001 (2019) (P_c); LHCb, Nature Physics 18, 751 (2022) (T_cc⁺); E. Eichten vd., Phys. Rev. D 21, 203 (1980) (Cornell potansiyeli); A. De Rújula, H. Georgi, S. Glashow, Phys. Rev. D 12, 147 (1975); V. E. Barnes vd., Phys. Rev. Lett. 12, 204 (1964) (Ω⁻); CERN, “Turkey becomes Associate Member State of CERN” (2015).</p>
+</div></section>
+
+<section class="band alt" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try" id="tryBox"></div>
+</div></section>
+
+<section class="band" id="ilgili"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/NeEeVh3hBUjmuMZCwiED5A"><b>Bilim Lab 07 · Kuark hapsi ve renk akı tüpü</b><small>Cornell potansiyeli, sicim kopması ve hadronlaşma: buradaki σ ≈ 0,9 GeV/fm’nin kaynağı.</small></a>
+  <a href="https://claude.ai/artifact/QzZ5ktiJ39qQ7hZU9BQ2NE"><b>QCD toplam kuralları ve egzotik hadronlar</b><small>Tetrakuark ve pentakuark kütlelerinin QCD’den hesaplanması.</small></a>
+  <a href="https://claude.ai/artifact/Tuabx7iqyjFwoyfGJ2sK5Y"><b>Bilim Lab 37 · Spin ve Bloch küresi</b><small>Spin 1/2: kuark spinlerinin toplanması ve aşırı ince yarılma.</small></a>
+  <a href="https://claude.ai/artifact/8KqERgVTQrdqP46cVkmYGS"><b>Bilim Lab 46 · Atomik spektrumlar</b><small>Hidrojenin seviyeleri ve kuarkonyumun “atomu”: aynı fizik, bir milyar kat enerji.</small></a>
+  <a href="https://claude.ai/artifact/6MX2nxBEBLAZZfTFwDH13f"><b>Bilim Lab 33 · Etkileşimli periyodik tablo</b><small>Mendeleev’in boşlukları ve Gell-Mann’ın Ω⁻’si: tablodan tahmin.</small></a>
+  <a href="https://claude.ai/artifact/8PhqyS1AKUjDywBJsjnPmE"><b>Atom ve Molekül Orbital Simülatörü</b><small>Kuantum sayıları ve Pauli ilkesi: elektron kabuklarından kuark renklerine.</small></a>
+  <span class="soon"><b>Feynman diyagramı çizici</b><small>Bilim Lab 64 · bozunmaların diyagramları, yakında</small></span>
+  <span class="soon"><b>Nükleer bozunma, fisyon ve füzyon</b><small>Bilim Lab 68 · çekirdekte zayıf ve güçlü kuvvet, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 48 / Fizik · Tüm hesaplar tarayıcında yapılır, veri gönderilmez · Yapay zekâ (Claude) yardımıyla hazırlandı · <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const tr=(v,d)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const sig=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const sup=s=>String(s).replace('-','⁻').replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+const ex10=(v,d=2)=>{if(!isFinite(v)||v===0)return'–';const e=Math.floor(Math.log10(Math.abs(v)));if(e>=-2&&e<=4)return sig(v,d+1);return tr(v/10**e,Math.max(1,d-1))+' × 10'+sup(e);};
+const p10=v=>'10'+sup(Math.round(v*10)/10===Math.round(v)?Math.round(v):tr(v,1));
+const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+let col={},rgb={},dl=null;
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return{g,W:r.width,H:r.height,d};}
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9*s;v+=s)o.push(Math.abs(v)<1e-12*s?0:v);return o;}
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}
+ g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='bottom';g.fillText(yl,l+4,t-2);}
+function frame(id,x0,x1,y0,y1,xl,yl,o={}){const c=$(id),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const l=o.l??52,r=W-12,t=o.t??(o.leg?34:26),b=HH-26;
+ const lx=o.logx,ly=o.logy;const tx=v=>lx?Math.log10(v):v,ty=v=>ly?Math.log10(v):v;const X=x=>l+(tx(x)-tx(x0))/(tx(x1)-tx(x0))*(r-l),Y=y=>b-(ty(y)-ty(y0))/(ty(y1)-ty(y0))*(b-t);
+ const xt=o.xt||(lx?ticks(Math.log10(x0),Math.log10(x1),5).map(v=>10**v):ticks(x0,x1,5)),yt=o.yt||(ly?ticks(Math.log10(y0),Math.log10(y1),4).map(v=>10**v):ticks(y0,y1,4));
+ axes(g,l,r,t,b,xt.map(v=>[X(v),o.xf?o.xf(v):sig(v,3)]),yt.map(v=>[Y(v),o.yf?o.yf(v):sig(v,3)]),xl,yl);
+ const line=(pts,c,w=1.8,dash)=>{g.strokeStyle=c;g.lineWidth=w;if(dash)g.setLineDash(dash);g.beginPath();let f=true;for(const[x,y]of pts){if(!isFinite(y)||(ly&&y<=0)){f=true;continue;}f?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));f=false;}g.stroke();g.setLineDash([]);};
+ const dot=(x,y,c,r=3.5)=>{g.fillStyle=c;g.beginPath();g.arc(X(x),Y(y),r,0,7);g.fill();};
+ const leg=items=>{let lx2=l;g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';for(const[s,c]of items){if(lx2+g.measureText(s).width>r)break;g.fillStyle=c;g.fillText(s,lx2,3);lx2+=g.measureText(s).width+14;}};
+ g.save();g.beginPath();g.rect(l,t-2,r-l,b-t+4);g.clip();return{g,X,Y,l,r,t,b,W,H:HH,line,dot,leg,done:()=>g.restore()};}
+const STATIC=__STATIC__;
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','red','grid','panel','c2','c3','c4','c5','eq'])col[k]=rs('--'+k);el.remove();
+ for(const k in col){const m=col[k].match(/[\d.]+/g);rgb[k]=m?m.slice(0,3).map(Number):[0,0,0];}}
+const rgba=(k,a)=>'rgba('+rgb[k].join(',')+','+a+')';
+function chips(id,items,cur,fn){const el=$(id);el.innerHTML='';for(const[k,t]of items){const b=document.createElement('button');b.textContent=t;b.dataset.k=k;b.setAttribute('aria-pressed',String(k===cur));b.onclick=()=>fn(k,b);el.appendChild(b);}}
+const press=(id,k)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.k===k));};
+// ================= DURUM =================
+const VIEWS=[['M0','Mezonlar 0⁻'],['M1','Mezonlar 1⁻'],['B8','Baryon sekizlisi'],['B10','Baryon onlusu'],['C0','SU(4) mezon 0⁻ (3B)'],['C1','SU(4) mezon 1⁻ (3B)'],['CB','SU(4) baryon 1/2⁺ (3B)'],['CBs','SU(4) baryon 3/2⁺ (3B)'],['L','Kütle merdiveni'],['X','Egzotikler']];
+const IS3D=v=>v[0]==='C';
+const LAYERS=[['eksen','Eksenler ve ızgara'],['yuk','Yük çizgileri (Q sabit)'],['kuark','Kuark içeriği'],['kutle','Kütleye göre renk'],['izo','İzospin çokluları'],['omur','Ömür ya da genişlik']];
+const newS=()=>({view:'B8',sel:null,L:{eksen:true,yuk:true,kuark:false,kutle:false,izo:false,omur:false},bag:[],rot:[0.55,0.42],hideOm:false,fAx:'B',P:{...MP0,...FITB.p,...FITM.pm}});
+const FITB=fitModel('B'),FITM0=fitModel('M');const FITM={pm:{um:FITM0.p.um,sm:FITM0.p.sm,cm:FITM0.p.cm,bm:FITM0.p.bm,Am:FITM0.p.Am}};
+let S=newS();const UNDO=[];const V={run:false,auto:0,drag:null,hover:null,pts:[],spd:1,t:0};let need=true;
+const fi=v=>Math.abs(v)<10000?String(v).replace('.',','):v.toLocaleString('tr-TR',{maximumFractionDigits:3}).replace(/\./g,'\u202f');
+function frac(v){if(v==null||!isFinite(v))return'–';const n=Math.round(v*6);if(Math.abs(n/6-v)>1e-6)return tr(v,2);const g=(a,b)=>b?g(b,a%b):a;const d=6/g(Math.abs(n)||6,6);const nn=Math.round(v*d);const s=nn<0?'−':nn>0&&v!==0?'+':'';return d===1?s+Math.abs(nn):s+Math.abs(nn)+'/'+d;}
+const jStr=h=>h.J==null?'?':(h.J%1?Math.round(h.J*2)+'/2':String(h.J))+(h.P==null?'':h.P>0?'⁺':'⁻');
+const mStr=h=>h.m==null?'gözlenmedi':(h.m>=1000?fi(+h.m.toFixed(h.m%1?2:0)):tr(h.m,h.m%1?3:0).replace(/,?0+$/,m=>m===','?'':m));
+function tauOf(h){if(h.tau!=null)return h.tau;if(h.G)return HBAR/h.G;return null;}
+function lifeStr(h){if(h.tau===Infinity)return'kararlı';if(h.tau!=null)return ex10(h.tau,3)+' s';if(h.G)return'Γ = '+(h.G<1?sig(h.G*1000,3)+' keV':sig(h.G,3)+' MeV');return'–';}
+function kind(h){const n=qnum(h.q);return n.nq+n.na===2?'mezon':n.nq+n.na===3?'baryon':'egzotik';}
+function famKey(h){if(h.k==='X')return'c6';if(h.k==='Y')return'mute';const n=qnum(h.q);if(n.Bt)return'c5';if(n.C||h.q.includes('c'))return'c4';return kind(h)==='mezon'?'c2':'c3';}
+function pushUndo(){UNDO.push(JSON.stringify(S));if(UNDO.length>60)UNDO.shift();$('undo').disabled=false;}
+$('undo').onclick=()=>{const t=UNDO.pop();if(t){S=JSON.parse(t);ctlSync();upd('Geri alındı.');}$('undo').disabled=!UNDO.length;};
+function logE(t){const li=document.createElement('li');const d=new Date();li.innerHTML='<b>'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'</b> '+t;$('log').prepend(li);while($('log').children.length>40)$('log').lastChild.remove();}
+const status=t=>{$('status').innerHTML=t;};
+function upd(t){if(t)status(t);need=true;sideOut();bagOut();drawCharts();}
+// ================= ÇOKLULAR =================
+function members(v){
+ const by=k=>H.filter(h=>h.k===k);
+ switch(v){
+  case'M0':return by('M0');case'M1':return by('M1');case'B8':return by('B8');case'B10':return by('B10');
+  case'C0':return[...by('M0'),...by('C0')];
+  case'C1':return[...by('M1'),...by('C1').filter(h=>h.id!=='psi2S'&&h.id!=='chic1')];
+  case'CB':return[...by('B8'),...H.filter(h=>h.k==='CB'&&h.J===.5)];
+  case'CBs':return[...by('B10'),...H.filter(h=>h.k==='CB'&&h.J===1.5)];
+  case'L':return H.filter(h=>h.m!=null&&h.k!=='Y');
+  case'X':return[...by('X'),...by('Y')];}return[];}
+function w3(h){const n=qnum(h.q);return{x:n.I3,y:n.Ysu3*Math.sqrt(3)/2,c:n.C};}
+// ================= ANA ÇİZİM =================
+function nodeCol(h){if(S.L.kutle&&h.m!=null){const t=Math.max(0,Math.min(1,Math.log(h.m/130)/Math.log(6000/130)));const a=rgb.c2,b=rgb.red;return'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')+')';}return col[famKey(h)]||col.mute;}
+function drawNode(g,h,x,y,r,o={}){
+ const c=nodeCol(h),sel=S.sel===h.id,hov=V.hover===h.id,miss=h.m==null||(o.hidden);
+ g.save();g.lineWidth=sel?3:1.6;g.strokeStyle=c;
+ if(miss)g.setLineDash([4,3]);
+ g.fillStyle=miss?'transparent':c.replace('rgb(','rgba(').replace(')',sel?',0.38)':',0.18)');
+ g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();g.setLineDash([]);
+ if(sel||hov){g.strokeStyle=col.ink;g.lineWidth=1;g.beginPath();g.arc(x,y,r+4,0,7);g.stroke();}
+ g.fillStyle=col.ink;g.textAlign='center';g.textBaseline='middle';
+ let fs=Math.max(11,Math.min(18,r*0.78));g.font='600 '+fs+'px Inter,sans-serif';const tw=g.measureText(o.hidden?'?':h.ad).width;if(tw>r*1.85){fs=Math.max(8,fs*r*1.85/tw);g.font='600 '+fs+'px Inter,sans-serif';}
+ g.fillText(o.hidden?'?':h.ad,x,y-(S.L.kuark||S.L.omur?fs*0.32:0));
+ g.font=Math.max(9,fs*0.6)+'px Inter,sans-serif';g.fillStyle=col.mute;
+ let yy=y+fs*0.5;
+ if(S.L.kuark&&!o.hidden){g.fillText(qtext(h.q).split('−')[0]+(h.q.includes('|')?'…':''),x,yy);yy+=fs*0.62;}
+ if(S.L.omur&&!o.hidden)g.fillText(lifeStr(h).replace(' s','s'),x,S.L.kuark?y+r+9:yy);
+ g.restore();V.pts.push({id:h.id,x,y,r:r+3});}
+function spread(list,pos,dmin){ // aynı noktadaki durumları yay
+ const grp={};list.forEach(h=>{const p=pos(h);const k=Math.round(p.x*100)+','+Math.round(p.y*100);(grp[k]=grp[k]||[]).push(h);});
+ const out=new Map();for(const k in grp){const a=grp[k];a.forEach((h,i)=>{const p=pos(h);if(a.length===1){out.set(h.id,p);return;}const ang=Math.PI+i*2*Math.PI/a.length;out.set(h.id,{...p,x:p.x+Math.cos(ang)*dmin,y:p.y+Math.sin(ang)*dmin*0.9});});}
+ return out;}
+function draw2D(g,W,Hh){
+ const ms=members(S.view);const meson=S.view[0]==='M';const pad=46;
+ const xs=ms.map(h=>w3(h).x),ys=ms.map(h=>w3(h).y);const x0=Math.min(...xs)-0.85,x1=Math.max(...xs)+0.85,y0=Math.min(...ys)-0.8,y1=Math.max(...ys)+0.8;
+ const u=Math.min((W-2*pad)/(x1-x0),(Hh-2*pad)/(y1-y0));const cx=W/2-(x0+x1)/2*u,cy=Hh/2+(y0+y1)/2*u;
+ const X=x=>cx+x*u,Y=y=>cy-y*u;const r=Math.min(30,u*0.2);
+ if(S.L.eksen){g.strokeStyle=col.grid;g.lineWidth=1;for(let i=Math.ceil(x0*2)/2;i<=x1;i+=0.5){g.beginPath();g.moveTo(X(i),Y(y0));g.lineTo(X(i),Y(y1));g.stroke();}
+  for(let j=Math.ceil(y0/(Math.sqrt(3)/2));j*Math.sqrt(3)/2<=y1;j++){const yy=j*Math.sqrt(3)/2;g.beginPath();g.moveTo(X(x0),Y(yy));g.lineTo(X(x1),Y(yy));g.stroke();
+   g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.fillText((meson?'S = ':'Y = ')+frac(j).replace('+',''),X(x0)+4,Y(yy)-2);}
+  g.strokeStyle=col.mute;g.beginPath();g.moveTo(X(x0),Y(0));g.lineTo(X(x1),Y(0));g.moveTo(X(0),Y(y0));g.lineTo(X(0),Y(y1));g.stroke();
+  g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='top';g.fillText('I₃ →',X(x1)-4,Y(0)+3);g.textAlign='left';g.fillText(meson?'dikey: tuhaflık S':'dikey: hiperyük Y = B + S',10,26);
+  g.textAlign='center';for(let i=Math.ceil(x0*2)/2;i<=x1;i+=0.5)g.fillText(frac(i).replace('+',''),X(i),Hh-18);}
+ // çoklu çerçevesi
+ const sh=Math.sqrt(3)/2;g.strokeStyle=rgba('acc',0.55);g.lineWidth=2;g.beginPath();
+ if(S.view==='B10'){[[-1.5,sh],[1.5,sh],[0,-2*sh]].forEach(([a,b],i)=>i?g.lineTo(X(a),Y(b)):g.moveTo(X(a),Y(b)));}
+ else{[[-1,0],[-0.5,sh],[0.5,sh],[1,0],[0.5,-sh],[-0.5,-sh]].forEach(([a,b],i)=>i?g.lineTo(X(a),Y(b)):g.moveTo(X(a),Y(b)));}
+ g.closePath();g.stroke();
+ if(S.L.yuk){g.save();g.setLineDash([5,5]);g.strokeStyle=rgba('c3',0.6);g.lineWidth=1.2;g.fillStyle=col.c3;g.font='600 11px Inter,sans-serif';
+  // Q = I3 + Y/2 → Y = 2(Q − I3); ekranda y = sh·Y
+  const qs=S.view==='B10'?[-1,0,1,2]:[-1,0,1];for(const q of qs){const xa=x0,xb=x1;const ya=sh*2*(q-xa),yb=sh*2*(q-xb);g.beginPath();g.moveTo(X(xa),Y(ya));g.lineTo(X(xb),Y(yb));g.stroke();
+   // etiket: çerçevenin üstünde
+   const yl=y1-0.15;const xl=q-yl/(2*sh);if(xl>x0&&xl<x1){g.textAlign='left';g.textBaseline='bottom';g.fillText('Q = '+frac(q),X(xl)+4,Y(yl));}}
+  g.restore();}
+ const pos=spread(ms,w3,0.26);
+ if(S.L.izo){g.strokeStyle=rgba('ink',0.35);g.lineWidth=5;g.lineCap='round';const grp={};ms.forEach(h=>{const k=h.I+'|'+qnum(h.q).Ysu3+'|'+h.ad.replace(/[⁺⁻⁰⁺⁺]/g,'')[0];(grp[k]=grp[k]||[]).push(h);});
+  for(const k in grp){const a=grp[k].filter(h=>h.I>0);if(a.length<2)continue;const pp=a.map(h=>pos.get(h.id)).sort((p,q)=>p.x-q.x);g.beginPath();g.moveTo(X(pp[0].x),Y(pp[0].y));g.lineTo(X(pp[pp.length-1].x),Y(pp[pp.length-1].y));g.stroke();
+   g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='center';g.textBaseline='bottom';g.fillText('I = '+frac(a[0].I).replace('+',''),X((pp[0].x+pp[pp.length-1].x)/2),Y(pp[0].y)-r-6);}g.lineCap='butt';}
+ for(const h of ms){const p=pos.get(h.id);const hid=S.hideOm&&h.id==='Om';drawNode(g,h,X(p.x),Y(p.y),r,{hidden:hid});
+  if(hid){g.fillStyle=col.acc;g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';g.fillText('Ω⁻ ≈ 1685 MeV?',X(p.x),Y(p.y)+r+6);}}
+ // başlık
+ const tt={M0:'Sözde skaler mezonlar Jᴾ = 0⁻: sekizli + tekli = dokuzlu',M1:'Vektör mezonlar Jᴾ = 1⁻: dokuzlu',B8:'Baryon sekizlisi Jᴾ = 1/2⁺',B10:'Baryon onlusu Jᴾ = 3/2⁺'}[S.view];
+ g.fillStyle=col.ink;g.font='600 13px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(tt,10,8);}
+// ---- 3B ----
+function proj3(W,Hh,ms){const[a,b]=S.rot;const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+ const P=h=>{const p=w3(h);const X=p.x,Z=p.y,Yc=p.c*1.25;return{x:X*ca-Z*sa,d:X*sa+Z*ca,yy:Yc,id:h.id};};
+ const raw=ms.map(P);const sc=v=>({sx:v.x,sy:-(v.yy*cb)+v.d*sb,d:v.d*cb+v.yy*sb});
+ const pr=raw.map(v=>({...sc(v),id:v.id}));const xs=pr.map(p=>p.sx),ys=pr.map(p=>p.sy);
+ const pad=36;const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const u=Math.min((W-2*pad)/(x1-x0+0.6),(Hh-2*pad)/(y1-y0+0.6));
+ const cx=W/2-(x0+x1)/2*u,cy=Hh/2-(y0+y1)/2*u;return{map:new Map(pr.map(p=>[p.id,{x:cx+p.sx*u,y:cy+p.sy*u,d:p.d}])),u};}
+function draw3D(g,W,Hh){
+ const ms=members(S.view);const{map,u}=proj3(W,Hh,ms);const r=Math.min(28,u*0.25);
+ // kenarlar
+ const W3=h=>{const p=w3(h);return[p.x,p.y,p.c];};g.lineWidth=1.2;
+ for(let i=0;i<ms.length;i++)for(let j=i+1;j<ms.length;j++){const a=W3(ms[i]),b=W3(ms[j]);const dc=Math.abs(a[2]-b[2]);const dh=Math.hypot(a[0]-b[0],a[1]-b[1]);
+  if((dc===0&&Math.abs(dh-1)<0.05)||(dc===1&&Math.abs(dh-0.577)<0.06)||(dc===1&&dh<0.01)){const p=map.get(ms[i].id),q=map.get(ms[j].id);g.strokeStyle=dc?rgba('c4',0.35):rgba('acc',0.45);g.beginPath();g.moveTo(p.x,p.y);g.lineTo(q.x,q.y);g.stroke();}}
+ // katman etiketleri
+ const layers=[...new Set(ms.map(h=>w3(h).c))].sort();g.font='600 12px Inter,sans-serif';g.textAlign='left';g.textBaseline='middle';
+ for(const c of layers){const ps=ms.filter(h=>w3(h).c===c).map(h=>map.get(h.id));const mx=Math.max(...ps.map(p=>p.x)),my=ps.reduce((s,p)=>s+p.y,0)/ps.length;g.fillStyle=col.c4;g.fillText('C = '+frac(c).replace('+',c>0?'+':''),Math.min(W-60,mx+r+10),my);}
+ // derinliğe göre sırala, çakışanları yay
+ const order=[...ms].sort((a,b)=>map.get(a.id).d-map.get(b.id).d);const grp={};for(const h of ms){const p=map.get(h.id);const k=Math.round(p.x)+','+Math.round(p.y);(grp[k]=grp[k]||[]).push(h.id);}
+ for(const h of order){const p=map.get(h.id);const k=Math.round(p.x)+','+Math.round(p.y);const a=grp[k];const i=a.indexOf(h.id);const off=a.length>1?(i-(a.length-1)/2)*r*1.7:0;
+  const sc=0.8+0.25*Math.tanh(-p.d*0.5);drawNode(g,h,p.x+off,p.y+(a.length>1?(i%2?-1:1)*r*0.25:0),r*sc);}
+ const tt={C0:'SU(4) 0⁻ mezonlar: 16 durum (dokuzlu + D, D_s + η_c)',C1:'SU(4) 1⁻ mezonlar: 16 durum (dokuzlu + D*, D_s* + J/ψ)',CB:'SU(4) 1/2⁺ baryonlar: 20 durum, kesikli: henüz gözlenmedi',CBs:'SU(4) 3/2⁺ baryonlar: 20 durum, tepede ccc'}[S.view];
+ g.fillStyle=col.ink;g.font='600 13px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(tt,10,8);g.fillStyle=col.mute;g.font='12px Inter,sans-serif';g.fillText('Sürükle: döndür · yatay düzlem I₃–Y, dikey eksen tılsım C',10,26);}
+// ---- Kütle merdiveni ----
+const COLS=[['Hafif mezonlar',h=>kind(h)==='mezon'&&famKey(h)==='c2'],['Hafif baryonlar',h=>kind(h)==='baryon'&&famKey(h)==='c3'],['Tılsımlı mezonlar',h=>kind(h)==='mezon'&&famKey(h)==='c4'],['Tılsımlı baryonlar',h=>kind(h)==='baryon'&&famKey(h)==='c4'],['Alt (b) hadronlar',h=>famKey(h)==='c5'],['Egzotikler',h=>h.k==='X']];
+function drawLadder(g,W,Hh){
+ const l=56,r=W-8,t=34,b=Hh-26;const lo=Math.log10(100),hi=Math.log10(11500);const Y=m=>b-(Math.log10(m)-lo)/(hi-lo)*(b-t);
+ g.strokeStyle=col.grid;g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='middle';
+ for(const m of[100,200,500,1000,2000,5000,10000]){g.beginPath();g.moveTo(l,Y(m));g.lineTo(r,Y(m));g.stroke();g.fillText(m>=1000?fi(m/1000)+' GeV':m+' MeV',l-4,Y(m));}
+ const cw=(r-l)/COLS.length;const ms=members('L');
+ COLS.forEach(([ad,f],i)=>{const x0=l+i*cw;g.fillStyle=col.ink;g.font='600 11px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';g.fillText(ad,x0+cw/2,6);
+  const a=ms.filter(f).sort((p,q)=>p.m-q.m);let lastY=1e9;const bx0=x0+6,bx1=x0+Math.min(34,cw*0.3);
+  for(const h of a){const y=Y(h.m);const c=nodeCol(h);g.strokeStyle=c;g.lineWidth=S.sel===h.id?4:2.2;g.beginPath();g.moveTo(bx0,y);g.lineTo(bx1,y);g.stroke();
+   let ly=Math.min(y,lastY-12);lastY=ly;g.fillStyle=S.sel===h.id?col.ink:col.mute;g.font=(S.sel===h.id?'600 ':'')+'11px Inter,sans-serif';g.textAlign='left';g.textBaseline='middle';
+   if(ly<t-6)continue;g.strokeStyle=rgba('mute',0.4);g.lineWidth=0.7;g.beginPath();g.moveTo(bx1+1,y);g.lineTo(bx1+5,ly);g.stroke();g.fillText(h.ad,bx1+7,ly);
+   V.pts.push({id:h.id,x:(bx0+bx1)/2,y,r:Math.max(8,(bx1-bx0)/2),rect:[bx0,y-5,bx1+7+g.measureText(h.ad).width,y+5]});}});
+ g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.fillText('logaritmik kütle ölçeği · renk: aile',l+4,Hh-4);}
+// ---- Egzotikler ----
+function bw(m,M,G){return (G*G/4)/((m-M)**2+G*G/4);}
+function drawExotic(g,W,Hh){
+ const ms=members('X');const nc=W<620?2:4,nr=Math.ceil(ms.length/nc);const pw=W/nc,ph=(Hh-6)/nr;
+ ms.forEach((h,i)=>{const cx=(i%nc)*pw,cy=Math.floor(i/nc)*ph+4;const l=cx+10,r=cx+pw-10,t=cy+34,b=cy+ph-20;
+  const sel=S.sel===h.id;g.strokeStyle=sel?col.acc:col.rule;g.lineWidth=sel?2:1;g.strokeRect(cx+3,cy+1,pw-6,ph-4);
+  const thr=(h.esik||[]).length?h.esik.reduce((s,id)=>s+HI[id].m,0):null;const G=h.G||20;
+  const span=Math.max(3*G,thr?Math.abs(thr-h.m)*2.5:0,25);const m0=h.m-span,m1=h.m+span;const X=m=>l+(m-m0)/(m1-m0)*(r-l);
+  g.fillStyle=col.ink;g.font='600 12px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(h.ad,cx+8,cy+5);
+  g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.fillText(qtext(h.q)+' · '+(h.yil||'')+(h.k==='Y'?' · doğrulanmadı':''),cx+8,cy+20);
+  g.strokeStyle=col.rule;g.beginPath();g.moveTo(l,b);g.lineTo(r,b);g.stroke();
+  if(h.k==='Y'){g.fillStyle=col.red;g.font='600 12px Inter,sans-serif';g.textAlign='center';g.fillText('✗ daha büyük veride kayboldu',(l+r)/2,(t+b)/2);}
+  else{const c=col[famKey(h)];g.strokeStyle=c;g.fillStyle=rgba('c6',0.18);g.lineWidth=2;g.beginPath();for(let k=0;k<=120;k++){const m=m0+(m1-m0)*k/120;const y=b-(b-t)*bw(m,h.m,G)*0.92;k?g.lineTo(X(m),y):g.moveTo(X(m),y);}g.stroke();g.lineTo(X(m1),b);g.lineTo(X(m0),b);g.fill();}
+  if(thr){g.save();g.setLineDash([4,3]);g.strokeStyle=col.red;g.beginPath();g.moveTo(X(thr),t-4);g.lineTo(X(thr),b);g.stroke();g.restore();g.fillStyle=col.red;g.font='10px Inter,sans-serif';g.textAlign=X(thr)>(l+r)/2?'right':'left';g.textBaseline='top';
+   g.fillText((h.esik.map(id=>HI[id].ad.replace('D̄','D̄')).join(' ')+' eşiği'),X(thr)+(X(thr)>(l+r)/2?-3:3),t-2);}
+  g.fillStyle=col.mute;g.font='10px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';g.fillText(fi(Math.round(h.m))+' MeV',X(h.m),b+3);
+  V.pts.push({id:h.id,x:(cx+cx+pw)/2,y:(cy+cy+ph)/2,r:0,rect:[cx+3,cy+1,cx+pw-3,cy+ph-3]});});}
+function drawMain(){const c=$('cv');const{g,W,H:Hh}=fitc(c);g.clearRect(0,0,W,Hh);V.pts=[];
+ if(IS3D(S.view))draw3D(g,W,Hh);else if(S.view==='L')drawLadder(g,W,Hh);else if(S.view==='X')drawExotic(g,W,Hh);else draw2D(g,W,Hh);}
+// ---- etkileşim ----
+function hit(x,y){let best=null,bd=1e9;for(const p of V.pts){if(p.rect){if(x>=p.rect[0]&&x<=p.rect[2]&&y>=p.rect[1]-3&&y<=p.rect[3]+3)return p.id;continue;}const d=Math.hypot(x-p.x,y-p.y);if(d<p.r&&d<bd){bd=d;best=p.id;}}return best;}
+const cvp=e=>{const r=$('cv').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];};
+$('cv').addEventListener('pointerdown',e=>{const[x,y]=cvp(e);V.drag={x,y,x0:x,y0:y,rot:[...S.rot],moved:false};$('cv').setPointerCapture(e.pointerId);});
+$('cv').addEventListener('pointermove',e=>{const[x,y]=cvp(e);
+ if(V.drag){const dx=x-V.drag.x0,dy=y-V.drag.y0;if(Math.hypot(dx,dy)>4)V.drag.moved=true;if(V.drag.moved&&IS3D(S.view)){S.rot=[V.drag.rot[0]+dx*0.01,Math.max(-0.2,Math.min(1.3,V.drag.rot[1]+dy*0.01))];need=true;}return;}
+ const id=hit(x,y);if(id!==V.hover){V.hover=id;need=true;hov(id);}});
+$('cv').addEventListener('pointerup',e=>{const d=V.drag;V.drag=null;if(d&&!d.moved){const[x,y]=cvp(e);const id=hit(x,y);if(id)select(id,true);}});
+$('cv').addEventListener('pointerleave',()=>{V.hover=null;hov(null);need=true;});
+$('cv').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;e.preventDefault();const ms=members(S.view);let i=ms.findIndex(h=>h.id===S.sel);i=(i+(e.key==='ArrowRight'?1:-1)+ms.length)%ms.length;select(ms[i].id,true);});
+function hov(id){const el=$('hov2');if(!id){el.innerHTML='';return;}const h=HI[id];el.innerHTML='<b>'+h.ad+'</b> · '+qhtml(h.q)+' · '+jStr(h)+'<br>'+(h.m==null?'henüz gözlenmedi':mStr(h)+' MeV')+' · '+lifeStr(h);}
+function select(id,log){if(S.sel!==id)pushUndo();S.sel=id;const h=HI[id];if(log)logE('Seçildi: <b>'+h.ad+'</b> ('+qtext(h.q)+', '+(h.m==null?'gözlenmedi':mStr(h)+' MeV')+')');upd();}
+function sideOut(){const h=S.sel?HI[S.sel]:null;$('toBag').disabled=!h;$('toDec').disabled=!h||!DEC_OK(h);
+ if(!h){$('oSel').textContent='–';$('oM').textContent='–';$('oJ').textContent='–';$('oT').textContent='–';$('selTxt').innerHTML='<p class="small" style="grid-column:1/-1;margin:0">Diyagramda bir parçacığa tıkla.</p>';return;}
+ const n=qnum(h.q);$('oSel').textContent=h.ad;$('oM').textContent=h.m==null?'–':mStr(h);$('oJ').textContent=jStr(h);$('oT').textContent=lifeStr(h);
+ const rows=[['Kuarklar',qhtml(h.q)+(h.q.includes('|')?' (karışım)':'')],['Tür',kind(h)==='egzotik'?'egzotik (çok-kuark)':kind(h)],['Jᴾ',jStr(h)],['İzospin I, I₃',frac(h.I).replace('+','')+', '+frac(n.I3)],['Yük Q',frac(n.Q)],['B, S, C, B′',[n.B,n.S,n.C,n.Bt].map(v=>frac(v).replace('+','')).join(', ')],['Kütle',h.m==null?'henüz gözlenmedi':mStr(h)+' MeV/c²'],['Ömür / genişlik',lifeStr(h)+(h.G&&h.tau==null?' (τ ≈ '+ex10(HBAR/h.G,2)+' s)':'')],['Başlıca bozunma',h.dec],['Keşif',h.yil?h.yil+' · '+h.yer:'—']];
+ if(h.mu!=null)rows.push(['Manyetik moment',tr(h.mu,h.mu%1?3:2)+' μ_N']);
+ if(h.m!=null&&(kind(h)!=='egzotik')){const opts=predictMass(h.q.split('|')[0],h.J,S.P);const o=opts.find(o=>o.ad.startsWith('J = '+(h.J%1?Math.round(h.J*2)+'/2':h.J)))||opts[0];if(o&&!h.q.includes('t')&&h.k!=='R')rows.push(['Kuark modeli',fi(Math.round(o.m))+' MeV ('+(o.m>h.m?'+':'−')+tr(Math.abs(o.m-h.m)/h.m*100,1)+'%)']);}
+ $('selTxt').innerHTML=rows.map(([a,b])=>'<span>'+a+'</span><b style="font-weight:500">'+b+'</b>').join('')+(h.not?'<p class="small" style="grid-column:1/-1;margin:4px 0 0">'+h.not+'</p>':'');}
+// ================= KUARK TEZGÂHI =================
+const QBTN=['u','d','s','c','b','t','U','D','S','C','B','T'];const ANTI=['r̄','ḡ','b̄'];
+$('qAdd').innerHTML=QBTN.map(f=>`<button data-f="${f}" class="${f===f.toLowerCase()?'':'anti'}" aria-label="${f===f.toLowerCase()?QK[f].isim+' kuarkı ekle':'anti-'+QK[f.toLowerCase()].isim+' kuarkı ekle'}"><span>${f.toLowerCase()}</span></button>`).join('');
+for(const b of $('qAdd').children)b.onclick=()=>{if(S.bag.length>=6){status('Tezgâh dolu: en çok 6 kuark.');return;}pushUndo();const f=b.dataset.f;S.bag.push({f,c:S.bag.length%3,p:null});bagPhys();const t=hadronType(bagContent());upd();if(t.izin&&colourWhite(S.bag))logE('Tezgâhta renksiz bir '+t.tip+' oluştu: '+qtext(bagContent()));};
+const bagContent=()=>S.bag.map(q=>q.f).join('');
+$('bAuto').onclick=()=>{if(!S.bag.length)return;pushUndo();const c=bestColours(bagContent());S.bag.forEach((q,i)=>q.c=c[i].c);upd(colourWhite(S.bag)?'Renkler beyaz olacak biçimde atandı.':'Bu kuarklarla beyaz olmak mümkün değil.');};
+$('bDel').onclick=()=>{if(!S.bag.length)return;pushUndo();S.bag.pop();upd();};
+$('bClr').onclick=()=>{if(!S.bag.length)return;pushUndo();S.bag=[];upd('Tezgâh boşaltıldı.');};
+$('toBag').onclick=()=>{const h=HI[S.sel];if(!h)return;pushUndo();const t=h.q.split('|')[0];S.bag=[...t].map(f=>({f,c:0}));const c=bestColours(t);S.bag.forEach((q,i)=>q.c=c[i].c);bagPhys();upd(h.ad+' tezgâha kondu: '+qtext(t)+'.');logE(h.ad+' kuarklarına ayrıldı: '+qtext(t));};
+// basit torba fiziği
+const BP=[];function bagPhys(){while(BP.length<S.bag.length){const a=Math.random()*6.28;BP.push({x:Math.cos(a)*0.3,y:Math.sin(a)*0.3,vx:0,vy:0});}BP.length=S.bag.length;}
+function bagStep(dt){const n=BP.length;for(let i=0;i<n;i++){const p=BP[i];let fx=-p.x*2,fy=-p.y*2;for(let j=0;j<n;j++){if(i===j)continue;const q=BP[j];const dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy)+1e-3;const rep=0.05/(d*d);fx+=dx/d*rep;fy+=dy/d*rep;}
+ fx+=(Math.random()-0.5)*3;fy+=(Math.random()-0.5)*3;p.vx=(p.vx+fx*dt)*0.96;p.vy=(p.vy+fy*dt)*0.96;p.x+=p.vx*dt;p.y+=p.vy*dt;const r=Math.hypot(p.x,p.y);if(r>0.78){p.x*=0.78/r;p.y*=0.78/r;p.vx*=-0.5;p.vy*=-0.5;}}}
+const QCOL=['qr','qg','qb'];
+function drawBag(){const c=$('cBag');const{g,W,H:Hh}=fitc(c);g.clearRect(0,0,W,Hh);const R=Math.min(W,Hh)*0.46,cx=W/2,cy=Hh/2;
+ const white=S.bag.length&&colourWhite(S.bag)&&hadronType(bagContent()).izin;
+ g.strokeStyle=white?col.eq:S.bag.length?col.red:col.rule;g.lineWidth=2;g.setLineDash(white?[]:[6,4]);g.beginPath();g.ellipse(cx,cy,R*1.25,R,0,0,7);g.stroke();g.setLineDash([]);
+ if(!S.bag.length){g.fillStyle=col.mute;g.font='13px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('Torba boş: yukarıdan kuark ekle',cx,cy);return;}
+ const P=BP.map(p=>[cx+p.x*R*1.2,cy+p.y*R]);
+ // gluon sicimleri
+ g.lineWidth=1.4;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){g.strokeStyle=rgba('mute',0.5);g.beginPath();const[a,b]=[P[i],P[j]];const L=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L;
+  for(let k=0;k<=24;k++){const t=k/24;const w=Math.sin(t*Math.PI*6+V.t*8)*3;const x=a[0]+(b[0]-a[0])*t+nx*w,y=a[1]+(b[1]-a[1])*t+ny*w;k?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();}
+ const rr=Math.max(13,Math.min(20,R*0.22));
+ S.bag.forEach((q,i)=>{const[x,y]=P[i];const anti=q.f!==q.f.toLowerCase();const cc=col[QCOL[q.c]];
+  g.lineWidth=3;g.strokeStyle=cc;g.fillStyle=anti?col.bg:cc;g.beginPath();g.arc(x,y,rr,0,7);g.fill();g.stroke();
+  g.fillStyle=anti?cc:'#fff';g.font='700 '+(rr*0.95)+'px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(q.f.toLowerCase(),x,y+1);
+  if(anti){g.fillRect(x-rr*0.3,y-rr*0.5,rr*0.6,2);}
+  q.hx=x;q.hy=y;q.hr=rr;});
+ g.fillStyle=white?col.eq:col.red;g.font='600 12px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(white?'renksiz ✓':'renkli ✗',8,6);}
+$('cBag').addEventListener('click',e=>{const r=$('cBag').getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;const q=S.bag.find(q=>q.hx!=null&&Math.hypot(x-q.hx,y-q.hy)<q.hr+4);if(!q)return;pushUndo();q.c=(q.c+1)%3;upd();});
+function bagOut(){const el=$('bOut');if(!S.bag.length){el.innerHTML='';return;}const ct=bagContent();const n=qnum(ct);const t=hadronType(ct);const white=colourWhite(S.bag);
+ const net=[0,0,0];S.bag.forEach(q=>{net[q.c]+=q.f===q.f.toLowerCase()?1:-1;});
+ const rows=[['Kuarklar',qhtml(ct)],['Tür',t.izin?t.tip:'<span class="no2">'+t.tip+'</span>'],['Renk',white?'<span class="ok2">beyaz (renk tekli)</span>':'<span class="no2">renkli</span> · net (k, y, m) = ('+net.join(', ')+')'],['Yük Q',frac(n.Q)],['B, S, C, B′',[n.B,n.S,n.C,n.Bt].map(v=>frac(v).replace('+','')).join(', ')],['I₃',frac(n.I3)]];
+ if(t.izin){const N=n.nq+n.na;const js=spinsJ(N),P=parityL0(ct);rows.push(['Olası Jᴾ (L = 0)',js.map(j=>(j%1?Math.round(j*2)+'/2':j)+(P>0?'⁺':'⁻')).join(', ')]);
+  const fl=[...ct].map(c=>c.toLowerCase());if(N===3&&n.na%3===0&&fl.every(c=>c===fl[0]))rows.push(['Pauli','üç özdeş kuark, L = 0: yalnız J = 3/2 (renk antisimetrik olmasaydı yasak olurdu)']);
+  if(ct.toLowerCase().includes('t'))rows.push(['Uyarı','t kuarkı ~5 × 10⁻²⁵ s’de bozunur: hadron oluşturacak zamanı yok.']);
+  else{const opts=predictMass(ct,0.5,S.P);rows.push(['Kütle tahmini',opts.map(o=>o.ad+': '+fi(Math.round(o.m))+' MeV').join('<br>')]);}
+  const mt=matches(ct);rows.push(['Katalogda',mt.length?mt.map(h=>`<a href="#lab" data-id="${h.id}" class="selLink">${h.ad}</a>`).join(', '):'eşleşen yok'+(N>=4?' (yeni bir egzotik öner!)':'')]);}
+ else rows.push(['Neden',t.neden||'']);
+ el.innerHTML=rows.map(([a,b])=>'<span>'+a+'</span><b style="font-weight:500">'+b+'</b>').join('');
+ for(const a of el.querySelectorAll('.selLink'))a.onclick=e=>{e.preventDefault();const h=HI[a.dataset.id];const v=viewFor(h);if(v)S.view=v;press('view',S.view);select(h.id,true);};}
+function viewFor(h){for(const[v]of VIEWS)if(v!=='L'&&members(v).includes(h))return v;return'L';}
+// ================= GRAFİKLER =================
+const MESN={'uD0':'π','uD1':'ρ','uS0':'K','uS1':'K*','sS1':'φ','cU0':'D','cU1':'D*','cS0':'D_s','cS1':'D_s*','cC1':'J/ψ','cC0':'η_c','bU0':'B','bU1':'B*','bS0':'B_s','bB1':'Υ','bB0':'η_b'};
+function drawFA(){const B=S.fAx==='B';const data=B?BARFIT.map(d=>({ad:d[4],x:d[3],y:barMass(S.P,d[0],d[1],d[2])})):MESFIT.map(d=>({ad:MESN[d[0]+d[1]],x:d[2],y:mesMass(S.P,d[0],d[1])}));
+ const lo=B?800:100,hi=B?7000:12000;const f=frame('fA',lo,hi,lo,hi,'ölçülen (MeV)','model (MeV)',{logx:true,logy:true,xt:B?[1000,2000,5000]:[100,300,1000,3000,10000],yt:B?[1000,2000,5000]:[100,300,1000,3000,10000],xf:v=>fi(v),yf:v=>fi(v),leg:true});
+ f.line([[lo,lo],[hi,hi]],col.mute,1,[4,4]);f.g.font='11px Inter,sans-serif';f.g.textBaseline='middle';
+ for(const d of data){const bad=Math.abs(d.y-d.x)/d.x>0.1;f.dot(d.x,d.y,bad?col.red:B?col.c3:col.c2,3.5);f.g.fillStyle=col.mute;f.g.textAlign='left';f.g.fillText(d.ad,f.X(d.x)+5,f.Y(d.y)-6);}
+ f.done();const rms=Math.sqrt(data.filter(d=>d.ad!=='π').reduce((s,d)=>s+((d.y-d.x)/d.x)**2,0)/data.filter(d=>d.ad!=='π').length);
+ f.leg([['KOH hata %'+tr(rms*100,1)+(B?'':' (π hariç)'),col.ink],['kırmızı: > %10',col.red]]);}
+function drawFB(){const f=frame('fB',100,12000,1e-25,1e5,'kütle (MeV)','ömür (s)',{logx:true,logy:true,xt:[100,300,1000,3000,10000],yt:[1e-24,1e-20,1e-16,1e-12,1e-8,1e-4,1],xf:v=>fi(v),yf:v=>'10'+sup(Math.round(Math.log10(v)))});
+ const BL=[];const band=(a,b,k,t)=>{f.g.fillStyle=rgba(k,0.1);f.g.fillRect(f.l,f.Y(b),f.r-f.l,f.Y(a)-f.Y(b));BL.push([k,t,f.Y(b)]);};
+ band(1e-25,1e-20,'qr','güçlü');band(1e-20,1e-16,'c3','elektromanyetik');band(1e-14,1e5,'qb','zayıf');
+ for(const h of H){if(h.m==null)continue;let t=tauOf(h);if(t==null)continue;const inf=t===Infinity;if(inf)t=1e4;const c=col[famKey(h)];const sel=S.sel===h.id;f.dot(h.m,t,c,sel?6:3);
+  if(sel||inf||['n','pi+','Om','D++','pi0'].includes(h.id)){f.g.fillStyle=sel?col.ink:col.mute;f.g.font=(sel?'600 ':'')+'11px Inter,sans-serif';f.g.textAlign='left';f.g.textBaseline='middle';f.g.fillText(h.ad+(inf?' ↑ kararlı':''),f.X(h.m)+6,f.Y(t));}}
+ for(const[k,t,y]of BL){f.g.font='600 11px Inter,sans-serif';const w=f.g.measureText(t).width;f.g.fillStyle=col.bg;f.g.fillRect(f.r-w-8,y+1,w+6,15);f.g.fillStyle=col[k];f.g.textAlign='right';f.g.textBaseline='top';f.g.fillText(t,f.r-4,y+2);}
+ f.done();}
+function drawFC(){const c=$('fC');const{g,W,H:Hh}=fitc(c);g.clearRect(0,0,W,Hh);const l=64,r=W-14,t=24,b=Hh-26;const lo=0,hi=Math.log10(3e5);const X=m=>l+(Math.log10(Math.max(1,m))-lo)/(hi-lo)*(r-l);
+ const rows=[['u',QK.u.m,S.P.u],['d',QK.d.m,S.P.u],['s',QK.s.m,S.P.s],['c',QK.c.m,S.P.c],['b',QK.b.m,S.P.b],['t',QK.t.m,null],['p = uud',2*QK.u.m+QK.d.m,938.272]];
+ const rh=(b-t)/rows.length;g.font='11px Inter,sans-serif';g.strokeStyle=col.grid;g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';
+ for(const m of[1,10,100,1e3,1e4,1e5]){g.beginPath();g.moveTo(X(m),t);g.lineTo(X(m),b);g.stroke();if(m===1||m===100||m===1e4)g.fillText(m>=1000?fi(m/1000)+' GeV':m+' MeV',X(m),b+4);}
+ rows.forEach(([ad,cur,con],i)=>{const y=t+i*rh+rh/2;g.fillStyle=col.ink;g.font='600 12px Inter,sans-serif';g.textAlign='right';g.textBaseline='middle';g.fillText(ad,l-6,y);
+  g.fillStyle=col.acc;g.fillRect(X(1),y-rh*0.32,X(cur)-X(1),rh*0.28);
+  if(con){g.strokeStyle=col.c3;g.lineWidth=1.5;g.strokeRect(X(1),y+rh*0.04,X(con)-X(1),rh*0.28);}
+  g.fillStyle=col.mute;g.font='10px Inter,sans-serif';g.textAlign='left';g.fillText(cur>=1000?sig(cur/1000,3)+' GeV':sig(cur,3)+' MeV',X(cur)+4,y-rh*0.18);if(con)g.fillText((con>=1000?sig(con/1000,3)+' GeV':sig(con,3)+' MeV')+(ad.startsWith('p')?' (proton)':''),X(con)+4,y+rh*0.18);});
+ g.font='600 11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillStyle=col.acc;g.fillText('■ akım (PDG)',8,4);g.fillStyle=col.c3;g.fillText('□ bileşen (model)',8+g.measureText('■ akım (PDG)').width+12,4);}
+function drawCharts(){drawFA();drawFB();drawFC();}
+// ================= GÖRÜNÜM, KATMAN, HAZIR =================
+chips('view',VIEWS,S.view,k=>{pushUndo();S.view=k;press('view',k);V.run=false;ctlPlay();const ms=members(k);if(S.sel&&!ms.includes(HI[S.sel]))S.sel=null;upd(VIEW_TXT[k]);logE('Görünüm: '+VIEWS.find(v=>v[0]===k)[1]);});
+const VIEW_TXT={M0:'Dokuz hafif sözde skaler mezon. Merkezde üç durum üst üste: π⁰ (I = 1), η ve η′ (I = 0). Kaonlar tuhaflık taşır.',M1:'Vektör mezonlar: aynı kuarklar, spinler paralel. Bu yüzden her biri 0⁻ eşinden ağırdır (ρ 775, π 138 MeV).',B8:'Sekiz 1/2⁺ baryon: proton ve nötron en altta, tuhaflık arttıkça yukarı (ya da Y azaldıkça aşağı) çıkıldıkça ağırlaşır.',B10:'On 3/2⁺ baryon bir üçgen oluşturur. Köşeler uuu, ddd ve sss. Ω⁻ = sss 1962’de bu üçgenin boş köşesiydi.',C0:'Tılsım eklenince altıgen bir piramide dönüşür: üst katta D⁰, D⁺, D_s⁺ (C = +1), alt katta antiparçacıkları.',C1:'1⁻ SU(4) çoklusu. Merkezde J/ψ = c c̄: 1974’ün Kasım Devrimi’ni başlatan dar rezonans.',CB:'1/2⁺ baryonlar SU(4)’te 20 durum: C = 1 katı neredeyse tamam, C = 2’de yalnız Ξ_cc⁺⁺ (2017) gözlendi.',CBs:'3/2⁺ baryonlar 20 durum: tepede Ω_ccc⁺⁺ = ccc. Henüz kimse görmedi; kesikli halkalar keşif bekliyor.',L:'Bütün hadronlar logaritmik kütle ölçeğinde. Ağır kuark eklendikçe aileler basamak basamak yükselir.',X:'Dört ve beş kuarklı adaylar: kırmızı kesikli çizgi en yakın iki hadron eşiği. Çoğu eşiğe birkaç MeV yakın.'};
+$('layers').innerHTML=LAYERS.map(([k,t])=>`<label><input type="checkbox" data-k="${k}"> ${t}</label>`).join('');
+for(const i of $('layers').querySelectorAll('input'))i.onchange=()=>{pushUndo();S.L[i.dataset.k]=i.checked;need=true;};
+const PRE=[
+ ['sekizli','Sekizli yol (1961)',()=>{S.view='B8';S.sel='Lam';S.L.yuk=true;S.L.izo=true;},'Gell-Mann ve Ne’eman 1961’de sekiz baryonu böyle dizdi. Yatay çizgiler izospin çokluları (N, Σ, Ξ ve tek başına Λ); kesikli çizgiler eşit yük. Merkezde Λ ile Σ⁰ aynı kuarklardan (uds) yapılmıştır ama izospinleri farklıdır.'],
+ ['omega','Ω⁻ tahmini (1962)',()=>{S.view='B10';S.sel=null;S.hideOm=true;S.L.kutle=true;},'1962 CERN konferansında Σ*(1385) ve Ξ*(1530) duyuruldu. Gell-Mann onlu desende bir köşenin boş kaldığını, buradaki parçacığın S = −3 taşıyacağını ve yaklaşık 1685 MeV olacağını söyledi. “Tahmini göster”e bas: Brookhaven’da 1964’te bulunan Ω⁻ yerine otursun. Araçlar → Gell-Mann–Okubo ile hesabı kendin yap.'],
+ ['nonet','Mezon dokuzlusu',()=>{S.view='M0';S.sel='K+';S.L.kuark=true;},'Her mezon bir kuark ve bir antikuarktır. Kuark içeriği katmanı açık: K⁺ = u s̄, K⁻ = s ū. Merkezdeki üç durum u ū, d d̄ ve s s̄’nin karışımlarıdır.'],
+ ['renk','Δ⁺⁺ ve renk yükü',()=>{S.view='B10';S.sel='D++';S.bag=[{f:'u',c:0},{f:'u',c:1},{f:'u',c:2}];},'Δ⁺⁺ = uuu, J = 3/2: üç özdeş kuark aynı durumda. Pauli ilkesi bunu ancak kuarklar farklı bir niceliği (renk) taşıyorsa izin verir. Tezgâhtaki bir kuarka tıklayıp rengini değiştir: iki kuark aynı renge gelince hadron “renkli” olur ve var olamaz.'],
+ ['ozi','φ ve OZI kuralı',()=>{S.view='M1';S.sel='phi';DEC.par='phi';DEC.d=['pi+','pi-','pi0'];showTool('tC');},'φ = s s̄. Üç piona bozunmak için enerjisi bol ama bu kanal %15; çoğunlukla K K̄’ye (%83) bozunur, oysa orada açığa çıkan enerji yalnız 32 MeV. Okubo, Zweig ve Iizuka kuralı: s kuarklarının yok olup tamamen yeni kuarkların doğması (bağlantısız diyagram) bastırılır. Araçlar → Bozunma denetleyicisinde iki kanalı karşılaştır.'],
+ ['kasim','Kasım Devrimi (1974)',()=>{S.view='C1';S.sel='Jpsi';S.rot=[0.5,0.35];},'11 Kasım 1974: Richter’in SLAC grubu ve Ting’in Brookhaven grubu aynı gün 3,1 GeV’de olağanüstü dar bir rezonans duyurdu. Genişliği 93 keV: o kütlede bir hadron için bin kat dar. Açıklaması dördüncü kuark c’ydi. J/ψ, D D̄ eşiğinin altında olduğundan yalnız OZI-bastırılmış yollarla bozunabilir.'],
+ ['ups','Υ ve b kuarkı (1977)',()=>{S.view='L';S.sel='Ups1';EQ.fl='b';Object.assign(EQ,QQ.b);showTool('tE');},'Lederman’ın Fermilab grubu 1977’de 9,5 GeV’de Υ’yı buldu: beşinci kuark b. Υ(1S), (2S), (3S) seviyeleri bir “atom” gibi dizilir. Araçlar → Kuarkonyum: aynı potansiyel hem c c̄ hem b b̄ seviyelerini yaklaşık verir.'],
+ ['x3872','X(3872) (2003)',()=>{S.view='X';S.sel='X3872';},'Belle 2003’te B bozunmalarında J/ψ π⁺π⁻ kütlesinde dar bir tepe gördü. Kütlesi D⁰ ile D̄*⁰’nın toplamına 0,1 MeV’den daha yakın: bağlanma enerjisi çok küçük, iki mezonun gevşek bir “molekülü” olabilir. İlk egzotik aday budur.'],
+ ['penta','Pentakuarklar (2015–2019)',()=>{S.view='X';S.sel='Pc4312';S.bag=[{f:'u',c:0},{f:'u',c:1},{f:'d',c:2},{f:'c',c:0},{f:'C',c:0}];},'LHCb, Λ_b⁰ → J/ψ p K⁻ bozunmasında J/ψ p kütle dağılımında tepeler buldu. J/ψ p = c c̄ + uud: en az beş kuark. 2019’da on kat veriyle üç dar durum: 4312, 4440, 4457 MeV; her biri bir Σ_c D̄(*) eşiğinin hemen altında.'],
+ ['tcc','T_cc⁺: çift tılsım (2021)',()=>{S.view='X';S.sel='Tcc';S.bag=[{f:'c',c:0},{f:'c',c:1},{f:'U',c:0},{f:'D',c:1}];},'LHCb 2021: D⁰D⁰π⁺ kütlesinde son derece dar bir tepe. İçeriği c c ū d̄: hem tılsımı +2 hem de hiçbir mezonda olmayan bir kuantum sayısı birleşimi. D*⁺D⁰ eşiğinin yalnız ~0,27 MeV altında: bilinen en uzun ömürlü egzotik hadron.'],
+ ['xicc','Ξ_cc⁺⁺ (2017)',()=>{S.view='CB';S.sel='Xcc++';S.rot=[0.9,0.5];},'LHCb 2017’de iki tılsım kuarklı ilk baryonu kesin olarak gözledi: Ξ_cc⁺⁺ = ucc, 3621 MeV. SU(4) piramidinin C = 2 katında ilk dolu yer. Kuark modeli bunu ~3700 MeV bekler; tezgâha ucc koyup dene.'],
+ ['proton','Protonun kütlesi nereden gelir?',()=>{S.view='B8';S.sel='p';S.bag=[{f:'u',c:0},{f:'u',c:1},{f:'d',c:2}];},'Proton = uud. Üç kuarkın akım kütlesi toplamı 2,16 + 2,16 + 4,70 ≈ 9 MeV; proton 938 MeV. Kütlenin %99’u hapsedilmiş kuarkların ve gluon alanının enerjisidir. Alttaki “Kütle bütçesi” grafiğine bak: bileşen kuark (~365 MeV) bu enerjinin kuark başına payıdır.']];
+chips('pre',PRE.map(p=>[p[0],p[1]]),null,k=>applyPreset(k));
+function applyPreset(k){const p=PRE.find(q=>q[0]===k);pushUndo();const keep=S.P;S=Object.assign(newS(),{P:keep});p[2]();bagPhys();ctlSync();status(p[3]);logE('Hazır senaryo: <b>'+p[1]+'</b>');press('pre',k);}
+function ctlSync(){press('view',S.view);for(const i of $('layers').querySelectorAll('input'))i.checked=!!S.L[i.dataset.k];press('fAx',S.fAx);$('reveal').hidden=!S.hideOm;bagPhys();ctlPlay();need=true;sideOut();bagOut();drawCharts();toolDraw();}
+$('reveal').onclick=()=>{if(!S.hideOm)return;pushUndo();S.hideOm=false;S.sel='Om';V.flash=1;$('reveal').hidden=true;upd('Ω⁻ bulundu: Barnes vd., Brookhaven, 1964. Ölçülen kütle 1672 MeV; eşit aralık kuralı 2Ξ* − Σ* = 1682 MeV verir (%0,6 fark). Kabarcık odasında tek bir olay yetti.');logE('Ω⁻ (sss) onlunun boş köşesine yerleşti.');};
+function ctlPlay(){$('play').textContent=V.run?'Durdur':IS3D(S.view)?'Döndür':'Gez';}
+$('play').onclick=()=>{V.run=!V.run;V.auto=0;ctlPlay();if(V.run&&red.matches&&IS3D(S.view)){V.run=false;ctlPlay();status('Hareket azaltma tercihin açık: 3B görünümü sürükleyerek döndür.');}};
+$('spd').oninput=()=>{V.spd=+$('spd').value;};
+$('reset').onclick=()=>{pushUndo();S=newS();ctlSync();press('pre',null);upd('Sıfırlandı.');};
+chips('fAx',[['B','Baryonlar'],['M','Mezonlar']],S.fAx,k=>{S.fAx=k;press('fAx',k);drawFA();});
+// ================= ARAÇLAR =================
+const TABS=[['tA','Gell-Mann–Okubo'],['tB','Kuark modeli'],['tC','Bozunma denetleyicisi'],['tD','Regge yörüngeleri'],['tE','Kuarkonyum']];
+let curTool='tA';chips('tabs',TABS,curTool,k=>showTool(k));
+function showTool(k){curTool=k;press('tabs',k);for(const[t]of TABS)$(t).hidden=t!==k;toolOut();toolDraw();}
+function toolOut(){if(curTool==='tA')gmoOut();if(curTool==='tB')modelOut();if(curTool==='tC')decOut();if(curTool==='tD')reggeOut();if(curTool==='tE')qqOut();}
+function toolDraw(){if(curTool==='tA')drawGMO();if(curTool==='tB')drawModel();if(curTool==='tC')drawDec();if(curTool==='tD')drawRegge();if(curTool==='tE')drawQQ();}
+// ---- A: GMO ----
+const GF=[['N','N (938,9)'],['L','Λ'],['S','Σ (ort.)'],['X','Ξ (ort.)'],['D','Δ'],['Ss','Σ* (ort.)'],['Xs','Ξ* (ort.)'],['O','Ω⁻'],['pi','π (ort.)'],['K','K (ort.)'],['eta','η'],['etap','η′']];
+const GM0={N:(938.272+939.565)/2,L:1115.683,S:(1189.37+1192.642+1197.449)/3,X:(1314.86+1321.71)/2,D:1232,Ss:(1382.80+1383.7+1387.2)/3,Xs:(1531.80+1535.0)/2,O:1672.45,pi:(2*139.570+134.977)/3,K:(493.677+497.611)/2,eta:547.862,etap:957.78};
+let GM={...GM0};
+$('gIn').innerHTML=GF.map(([k,t])=>`<label>${t}<input id="g_${k}" inputmode="decimal" aria-label="${t} kütlesi (MeV)"></label>`).join('');
+function gmoSync(){for(const[k]of GF)$('g_'+k).value=isFinite(GM[k])?String(+GM[k].toFixed(2)).replace('.',','):'';}
+for(const[k]of GF)$('g_'+k).onchange=()=>{const v=parseFloat($('g_'+k).value.replace(',','.'));GM[k]=isFinite(v)&&v>0&&v<20000?v:NaN;gmoOut();drawGMO();};
+$('gReset').onclick=()=>{GM={...GM0};gmoSync();gmoOut();drawGMO();};
+$('g1962').onclick=()=>{GM={...GM0,D:1238,Ss:1385,Xs:1530,O:NaN};gmoSync();gmoOut();drawGMO();logE('GMO: 1962’de bilinen kütlelerle Ω⁻ tahmini.');};
+function gmoOut(){const g=gmo(GM);const th=mixAngle(GM);const e=(a,b)=>isFinite(a)&&isFinite(b)?' (ölçülenden '+(a>b?'+':'−')+tr(Math.abs(a-b),1)+' MeV)':'';
+ $('gOut').innerHTML=[['2(N + Ξ)',sig(g.oct.lhs,5)+' MeV'],['3Λ + Σ',sig(g.oct.rhs,5)+' MeV · fark %'+tr(Math.abs(g.oct.dev)*100,2)],['Λ tahmini (diğerlerinden)',tr(g.oct.predL,1)+' MeV'+e(g.oct.predL,1115.683)],['Onlu basamakları',[g.d1,g.d2,g.d3].map(v=>isFinite(v)?tr(v,1):'?').join(' · ')+' MeV'],['Ω⁻ tahmini: 2Ξ* − Σ*',tr(g.predO2,1)+' MeV'+e(g.predO2,1672.45)],['Ω⁻ tahmini: ortalama basamak',tr(g.predO,1)+' MeV'+e(g.predO,1672.45)],['η₈ (kuadratik GMO)',tr(g.eta8,1)+' MeV · η = '+tr(GM.eta,1)],['η–η′ karışım açısı',isFinite(th)?tr(th,1)+'°':'–']].map(([a,b])=>'<span>'+a+'</span><b style="font-weight:500">'+b+'</b>').join('');}
+function drawGMO(){const g=gmo(GM);const f=frame('cA',-0.4,3.6,850,1800,'tuhaflık |S|','kütle (MeV)',{xt:[0,1,2,3],xf:v=>String(v),leg:true});
+ const dec=[[0,GM.D,'Δ'],[1,GM.Ss,'Σ*'],[2,GM.Xs,'Ξ*']];const oct=[[0,GM.N,'N'],[1,GM.L,'Λ'],[1,GM.S,'Σ'],[2,GM.X,'Ξ']];
+ const fit=linfit(dec.map(d=>d[0]),dec.map(d=>d[1]));f.line([[0,fit.a],[3,fit.a+3*fit.b]],col.c3,1.4,[5,4]);
+ f.line(dec.map(d=>[d[0],d[1]]),col.c3,2);
+ for(const[s,m,ad]of dec){f.dot(s,m,col.c3,5);f.g.fillStyle=col.ink;f.g.font='600 12px Inter,sans-serif';f.g.textAlign='right';f.g.textBaseline='middle';f.g.fillText(ad,f.X(s)-8,f.Y(m));}
+ for(const[s,m,ad]of oct){if(!isFinite(m))continue;f.dot(s,m,col.c2,4.5);f.g.fillStyle=col.mute;f.g.font='12px Inter,sans-serif';f.g.textAlign='left';f.g.fillText(ad,f.X(s)+(ad==='Σ'?8:8),f.Y(m)+(ad==='Σ'?6:ad==='Λ'?-6:0));}
+ // Ω
+ f.g.strokeStyle=col.acc;f.g.lineWidth=2;f.g.beginPath();f.g.arc(f.X(3),f.Y(g.predO2),7,0,7);f.g.stroke();f.g.fillStyle=col.acc;f.g.font='600 12px Inter,sans-serif';f.g.textAlign='right';f.g.fillText('tahmin '+fi(Math.round(g.predO2)),f.X(3)-12,f.Y(g.predO2)-10);
+ if(isFinite(GM.O)){f.dot(3,GM.O,col.red,5);f.g.fillStyle=col.red;f.g.textAlign='right';f.g.fillText('Ω⁻ ölçülen '+fi(Math.round(GM.O)),f.X(3)-12,f.Y(GM.O)+12);}
+ f.done();f.leg([['● onlu (3/2⁺)',col.c3],['● sekizli (1/2⁺)',col.c2],['○ Ω⁻ tahmini',col.acc]]);}
+// ---- B: kuark modeli ----
+let BK='B';const BSL={B:[['u','m_u = m_d',250,450,1],['s','m_s',400,650,1],['c','m_c',1400,1900,1],['b','m_b',4700,5300,1],['A','A (10⁶ MeV³)',5,50,0.1,1e6]],M:[['um','m_u = m_d',200,450,1],['sm','m_s',350,650,1],['cm','m_c',1300,1900,1],['bm','m_b',4600,5200,1],['Am','A (10⁶ MeV³)',10,120,0.5,1e6]]};
+chips('bKind',[['B','Baryonlar'],['M','Mezonlar']],BK,k=>{BK=k;press('bKind',k);bSl();modelOut();drawModel();});
+function bSl(){$('bSl').innerHTML=BSL[BK].map(([k,t,a,b,s,sc])=>`<label>${t} <output id="o_${k}"></output><input id="s_${k}" type="range" min="${a}" max="${b}" step="${s}"></label>`).join('');
+ for(const[k,t,a,b,s,sc]of BSL[BK]){const el=$('s_'+k);el.value=S.P[k]/(sc||1);$('o_'+k).textContent=sc?tr(S.P[k]/sc,1):fi(Math.round(S.P[k]))+' MeV';el.oninput=()=>{S.P[k]=+el.value*(sc||1);$('o_'+k).textContent=sc?tr(+el.value,1):fi(Math.round(S.P[k]))+' MeV';modelOut();drawModel();drawCharts();sideOut();bagOut();};}}
+$('bFit').onclick=()=>{const r=fitModel(BK,S.P);for(const[k]of BSL[BK])S.P[k]=r.p[k];bSl();modelOut();drawModel();drawCharts();sideOut();bagOut();logE('Kuark modeli uyumu ('+(BK==='B'?'baryon':'mezon')+'): KOH %'+tr(r.rms*100,2));};
+$('bDef').onclick=()=>{const src=BK==='B'?FITB.p:FITM.pm;for(const[k]of BSL[BK])S.P[k]=src[k];bSl();modelOut();drawModel();drawCharts();};
+function modelRows(){return BK==='B'?BARFIT.map(d=>({ad:d[4]+' ('+(d[2]===.5?'1/2':'3/2')+')',m:d[3],p:barMass(S.P,d[0],d[1],d[2])})):MESFIT.map(d=>({ad:MESN[d[0]+d[1]],m:d[2],p:mesMass(S.P,d[0],d[1])}));}
+function modelOut(){const R=modelRows();const ex=R.filter(r=>r.ad!=='π');const rms=Math.sqrt(ex.reduce((s,r)=>s+((r.p-r.m)/r.m)**2,0)/ex.length);const P=S.P;
+ const rows=[['KOH bağıl hata','%'+tr(rms*100,2)+(BK==='M'?' (π hariç)':'')]];
+ if(BK==='B'){rows.push(['Δ − N',fi(Math.round(barMass(P,'uuu',1,1.5)-barMass(P,'uud',1,.5)))+' MeV (ölçülen 293)'],['Σ − Λ',fi(Math.round(barMass(P,'uds',1,.5)-barMass(P,'uds',0,.5)))+' MeV (ölçülen 77,5)'],['Ω⁻ = sss',fi(Math.round(barMass(P,'sss',1,1.5)))+' MeV (ölçülen 1672)'],['Ξ_cc⁺⁺ = ucc',fi(Math.round(barMass(P,'ucc',1,.5)))+' MeV (ölçülen 3622)'],['Ω_ccc = ccc (öngörü)',fi(Math.round(barMass(P,'ccc',1,1.5)))+' MeV']);}
+ else{rows.push(['ρ − π',fi(Math.round(mesMass(P,'uD',1)-mesMass(P,'uD',0)))+' MeV (ölçülen 637)'],['π (model)',fi(Math.round(mesMass(P,'uD',0)))+' MeV (ölçülen 138: Goldstone bozonu)'],['J/ψ − η_c',fi(Math.round(mesMass(P,'cC',1)-mesMass(P,'cC',0)))+' MeV (ölçülen 113)'],['B_c = c b̄ (öngörü)',fi(Math.round(mesMass(P,'cB',0)))+' MeV (ölçülen 6274)']);}
+ $('bOut2').innerHTML=rows.map(([a,b])=>'<span>'+a+'</span><b style="font-weight:500">'+b+'</b>').join('');}
+function drawModel(){const R=modelRows();const c=$('cB');const{g,W,H:Hh}=fitc(c);g.clearRect(0,0,W,Hh);const l=86,r=W-50,t=26,b=Hh-24;const lim=12;const X=v=>l+(v+lim)/(2*lim)*(r-l);const rh=(b-t)/R.length;
+ g.strokeStyle=col.grid;g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';for(const v of[-10,-5,0,5,10]){g.beginPath();g.moveTo(X(v),t);g.lineTo(X(v),b);g.stroke();g.fillText((v>0?'+':v<0?'−':'')+Math.abs(v)+'%',X(v),b+4);}
+ g.strokeStyle=col.mute;g.beginPath();g.moveTo(X(0),t);g.lineTo(X(0),b);g.stroke();
+ R.forEach((q,i)=>{const y=t+i*rh+rh/2;const e=(q.p-q.m)/q.m*100;const ec=Math.max(-lim,Math.min(lim,e));const bad=Math.abs(e)>10;g.fillStyle=bad?col.red:BK==='B'?col.c3:col.c2;g.fillRect(Math.min(X(0),X(ec)),y-rh*0.3,Math.abs(X(ec)-X(0)),rh*0.6);
+  g.fillStyle=col.ink;g.font='12px Inter,sans-serif';g.textAlign='right';g.textBaseline='middle';g.fillText(q.ad,l-6,y);g.fillStyle=col.mute;g.textAlign='left';g.fillText((Math.abs(e)<0.05?'':e>0?'+':'−')+tr(Math.abs(e),1)+'%',Math.min(r+4,Math.max(X(ec),X(0))+4),y);});
+ g.fillStyle=col.ink;g.font='600 12px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('Model − ölçülen (bağıl hata)',l,4);}
+// ---- C: bozunma ----
+const DEC={par:'Lam',d:['p','pi-']};
+const DEC_OK=h=>h&&h.m!=null;
+const DECP=[['Lam',['p','pi-']],['Sig0',['Lam','g']],['D++',['p','pi+']],['Om',['Lam','K-']],['Om',['n','pi-']],['Xi-',['Lam','pi-']],['Xi-',['n','pi-']],['n',['p','e-','veb']],['pi+',['mu+','vm']],['pi+',['e+','vm']],['pi0',['g','g']],['K+',['pi+','pi0']],['phi',['K+','K-']],['phi',['pi+','pi-','pi0']],['Jpsi',['mu+','mu-']],['Jpsi',['D0m','D0b']],['D0m',['K-','pi+']],['p',['e+','pi0']],['Sig+',['n','pi+']],['Ups1',['tau+','tau-']]];
+const PAR=H.filter(DEC_OK);const PROD=[...H.filter(h=>h.m!=null&&h.k!=='X'&&h.k!=='Y'&&h.k!=='R'),...Object.keys(LP).map(k=>({id:k,ad:LP[k].ad,lep:1}))];
+$('cPar').innerHTML=PAR.map(h=>`<option value="${h.id}">${h.ad} (${mStr(h)} MeV)</option>`).join('');
+$('cAddS').innerHTML=PROD.map(p=>`<option value="${p.id}">${p.ad}${p.lep?' (lepton/foton)':''}</option>`).join('');
+$('cPar').onchange=()=>{DEC.par=$('cPar').value;decOut();drawDec();};
+$('cAdd').onclick=()=>{if(DEC.d.length>=4)return;DEC.d.push($('cAddS').value);decOut();drawDec();};
+$('cPre').innerHTML=DECP.map(([p,d],i)=>`<button data-i="${i}">${HI[p].ad} → ${d.map(x=>(LP[x]||HI[x]).ad).join(' ')}</button>`).join('');
+for(const b of $('cPre').children)b.onclick=()=>{const[p,d]=DECP[+b.dataset.i];DEC.par=p;DEC.d=[...d];decOut();drawDec();};
+$('toDec').onclick=()=>{const h=HI[S.sel];if(!h)return;DEC.par=h.id;const pr=DECP.find(x=>x[0]===h.id);DEC.d=pr?[...pr[1]]:[];showTool('tC');$('araclar').scrollIntoView({behavior:red.matches?'auto':'smooth'});};
+const TIPAD={'güçlü':['guclu','Güçlü etkileşim'],'EM':['EM','Elektromanyetik'],'zayıf':['zayif','Zayıf etkileşim'],'yasak':['yasak','Yasak']};
+function decOut(){$('cPar').value=DEC.par;const P=HI[DEC.par];
+ $('cDau').innerHTML=DEC.d.length?DEC.d.map((x,i)=>`<button data-i="${i}" aria-label="Ürünü çıkar">${(LP[x]||HI[x]).ad} ✕</button>`).join(''):'<span class="small">Ürün ekle ya da aşağıdan hazır bir bozunma seç.</span>';
+ for(const b of $('cDau').querySelectorAll('button'))b.onclick=()=>{DEC.d.splice(+b.dataset.i,1);decOut();drawDec();};
+ if(!DEC.d.length){$('cLaw').innerHTML='';$('cOut').innerHTML='';return;}
+ const r=checkDecay(DEC.par,DEC.d);
+ $('cLaw').innerHTML=r.laws.map(l=>`<tr><td>${l.ad}${l.hard?'':' <span class="small">(yalnız güçlü/EM)</span>'}</td><td class="n">${l.ad.startsWith('Enerji')?tr(l.a,2):frac(l.a)}</td><td class="n">${l.ad.startsWith('Enerji')?tr(l.b,2):frac(l.b)}</td><td>${l.ok?'<span class="ok2">✓</span>':l.hard?'<span class="no2">✗ ihlal</span>':'<span style="color:var(--qb);font-weight:600">değişiyor</span>'}</td></tr>`).join('');
+ const[cls,ad]=TIPAD[r.tip];const t=tauOf(P);const rows=[['Sonuç',`<span class="tip ${cls}">${ad}</span>`]];
+ if(r.Qval>0)rows.push(['Açığa çıkan enerji Q',tr(r.Qval,r.Qval<10?3:1)+' MeV']);else rows.push(['Enerji','ürünler '+tr(-r.Qval,1)+' MeV daha ağır']);
+ if(r.p)rows.push(['Ürün momentumu p*',tr(r.p,1)+' MeV/c (durgun çerçevede, eşit ve zıt)']);
+ rows.push(['Bozunanın ömrü',lifeStr(P)+(P.G&&P.tau==null?' → τ = ħ/Γ ≈ '+ex10(HBAR/P.G,2)+' s':'')]);
+ let note=r.not||'';
+ if(r.tip==='yasak'&&!note){const bad=r.laws.filter(l=>l.hard&&!l.ok).map(l=>l.ad.split(' ')[0]+' '+(l.ad.split(' ').slice(1).join(' ')));note='Korunmayan nicelik: '+bad.join(', ')+'.';if(DEC.par==='p')note+=' Proton bozunması hiç gözlenmedi: Super-Kamiokande p → e⁺π⁰ için ömrün 2,4 × 10³⁴ yıldan uzun olduğunu gösterdi. Büyük birleşik kuramlar bunu çok yavaş da olsa öngörür.';}
+ if(r.tip==='zayıf')note='Tuhaflık, tılsım ya da altlık değişiyor veya nötrino var: yalnız zayıf etkileşim yapabilir. W bozonu ağır (80 GeV) olduğu için bu yavaştır.'+(DEC.par==='pi+'&&DEC.d.includes('e+')?' π⁺ → e⁺ν izinli ama μ⁺ν’den 8000 kat seyrek: zayıf etkileşimin sol-elli yapısı hafif leptonu bastırır (sarmallık bastırması).':'');
+ if(r.tip==='EM')note='Çeşni korunuyor, foton ya da yüklü lepton çifti çıkıyor: elektromanyetik. α ≈ 1/137 güçlü etkileşimden zayıf olduğundan ömür güçlü bozunmalardan uzundur.';
+ if(r.tip==='güçlü'){note='Bütün nicelikler korunuyor, yalnız hadronlar: güçlü etkileşim, ömür ~10⁻²³ s.';
+  if(DEC.par==='phi'&&!DEC.d.some(x=>/K/.test(x)))note+=' Ama OZI kuralı: φ’nin s s̄ çifti tamamen yok olmalı; bu “bağlantısız” diyagram bastırılır. Bu yüzden 3π (%15), enerjisi çok daha az olan K K̄’den (%83) seyrektir.';
+  if(DEC.par==='Jpsi'||DEC.par==='Ups1')note+=' J/ψ ve Υ için açık-çeşni kanalı enerji olarak kapalı; yalnız OZI-bastırılmış kanallar kalır: bu yüzden bu kadar darlar.';}
+ if(r.tip!=='yasak'&&t&&isFinite(t)){const exp=t<1e-20?'güçlü':t<1e-16?'EM':'zayıf';if(exp!==r.tip&&!(DEC.par==='Jpsi'||DEC.par==='Ups1'))note+=' Not: Bu parçacığın ölçülen ömrü '+TIPAD[exp][1].toLowerCase()+' ölçeğinde; başlıca bozunması başka bir kanal olabilir.';}
+ rows.push(['Açıklama',note]);$('cOut').innerHTML=rows.map(([a,b])=>'<span>'+a+'</span><b style="font-weight:500">'+b+'</b>').join('');}
+function drawDec(){const c=$('cC');const{g,W,H:Hh}=fitc(c);g.clearRect(0,0,W,Hh);const l=20,r=W-20,t=40,b=Hh-40;const lo=-25,hi=5;const X=e=>l+(e-lo)/(hi-lo)*(r-l);
+ const band=(a,bb,k,txt)=>{g.fillStyle=rgba(k,0.14);g.fillRect(X(a),t,X(bb)-X(a),b-t);g.fillStyle=col[k];g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';g.fillText(txt,(X(a)+X(bb))/2,t+4);};
+ band(-25,-20,'qr','güçlü');band(-20,-16,'c3','EM');band(-14,5,'qb','zayıf');
+ g.strokeStyle=col.mute;g.beginPath();g.moveTo(l,b);g.lineTo(r,b);g.stroke();g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';
+ for(let e=-24;e<=4;e+=4){g.beginPath();g.moveTo(X(e),b);g.lineTo(X(e),b+4);g.stroke();g.fillText('10'+sup(e)+' s',X(e),b+6);}
+ const marks=[['Δ',HBAR/117],['ρ',HBAR/149],['Σ⁰',7.4e-20],['π⁰',8.43e-17],['Λ',2.617e-10],['π⁺',2.6e-8],['n',878.4]];
+ g.font='11px Inter,sans-serif';for(const[ad,tt]of marks){const x=X(Math.log10(tt));g.fillStyle=col.mute;g.fillRect(x-0.5,b-14,1,14);g.textBaseline='bottom';g.fillText(ad,x,b-16);}
+ const P=HI[DEC.par];const tt=tauOf(P);g.fillStyle=col.ink;g.font='600 13px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(P.ad+': '+lifeStr(P),l,8);
+ if(tt&&isFinite(tt)){const x=X(Math.max(lo,Math.min(hi,Math.log10(tt))));g.fillStyle=col.acc;g.beginPath();g.moveTo(x,b-36);g.lineTo(x-8,b-52);g.lineTo(x+8,b-52);g.fill();g.fillRect(x-1.5,b-36,3,36);}
+ else if(tt===Infinity){g.fillStyle=col.acc;g.textAlign='right';g.fillText('→ kararlı (> 10³⁴ yıl)',r,b-50);}}
+// ---- D: Regge ----
+let RG='rho',RGsel=0;const RGAD={rho:'ρ yörüngesi (mezon)',N:'N yörüngesi (nükleon)',D:'Δ yörüngesi'};
+chips('dTraj',Object.keys(RGAD).map(k=>[k,RGAD[k]]),RG,k=>{RG=k;RGsel=0;press('dTraj',k);reggeOut();drawRegge();});
+function reggeOut(){const r=regge(RG);const nextJ=r.ys[r.ys.length-1]+(RG==='rho'?1:2);const mNext=Math.sqrt((nextJ-r.alpha0)/r.slope)*1000;const h=HI[r.ids[RGsel]];const sigF=r.sigma*5.0677;const L=2*(h.m/1000)/(Math.PI*r.sigma)*0.19733;
+ $('dOut').innerHTML=[['Eğim α′',tr(r.slope,3)+' GeV⁻²'],['Kesişim α₀',tr(r.alpha0,3)],['Sicim gerilimi σ = 1/(2πα′)',tr(r.sigma,3)+' GeV² = '+tr(sigF,2)+' GeV/fm'],['Sıradaki durum (J = '+(nextJ%1?Math.round(nextJ*2)+'/2':nextJ)+')','M ≈ '+fi(Math.round(mNext))+' MeV öngörü'+(RG==='rho'?' · ρ₅(2350) ~2330 MeV ölçülen (kaynaktan kontrol edilmedi)':'')],['Seçili: '+h.ad,'J = '+jStr(h)+', M² = '+tr((h.m/1000)**2,3)+' GeV², sicim uzunluğu ≈ '+tr(L,2)+' fm']].map(([a,b])=>'<span>'+a+'</span><b style="font-weight:500">'+b+'</b>').join('');}
+function drawRegge(){const f=frame('cD',0,7,0,6.5,'M² (GeV²)','J',{leg:true,xt:[0,1,2,3,4,5,6,7],yt:[0,1,2,3,4,5,6],xf:v=>String(v),yf:v=>String(v)});const cl={rho:'c2',N:'c3',D:'c5'};
+ for(const k of Object.keys(REGGE)){const r=regge(k);const on=k===RG;f.line([[0,r.alpha0],[7,r.alpha0+7*r.slope]],rgba(cl[k],on?0.9:0.3),on?1.8:1,[5,4]);
+  r.ids.forEach((id,i)=>{const h=HI[id];f.dot(r.xs[i],r.ys[i],col[cl[k]],on&&i===RGsel?7:on?5:3.5);if(on){f.g.fillStyle=col.ink;f.g.font='600 12px Inter,sans-serif';f.g.textAlign='right';f.g.textBaseline='bottom';f.g.fillText(h.ad,f.X(r.xs[i])-6,f.Y(r.ys[i])-4);}});}
+ f.done();f.leg([['ρ: 1⁻ 2⁺ 3⁻ 4⁺',col.c2],['N: 1/2⁺ 5/2⁺ 9/2⁺',col.c3],['Δ: 3/2⁺ 7/2⁺ 11/2⁺',col.c5]]);V.rgPts=regge(RG).ids.map((id,i)=>[f.X(regge(RG).xs[i]),f.Y(regge(RG).ys[i])]);}
+$('cD').addEventListener('click',e=>{if(!V.rgPts)return;const r=$('cD').getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;V.rgPts.forEach((p,i)=>{if(Math.hypot(p[0]-x,p[1]-y)<14){RGsel=i;reggeOut();drawRegge();}});});
+function drawString(){if(curTool!=='tD')return;const c=$('cD2');const{g,W,H:Hh}=fitc(c);g.clearRect(0,0,W,Hh);const r=regge(RG);const h=HI[r.ids[RGsel]];const Lfm=2*(h.m/1000)/(Math.PI*r.sigma)*0.19733;
+ const sc=Math.min(W*0.4,(Hh-40)*0.5)/1.2;const cx=W/2,cy=Hh/2+6;const a=V.t*(red.matches?0:1.4);const dx=Math.cos(a)*Lfm/2*sc,dy=Math.sin(a)*Lfm/2*sc*0.45;
+ g.strokeStyle=col.acc;g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(cx-dx,cy-dy);g.lineTo(cx+dx,cy+dy);g.stroke();g.lineCap='butt';
+ for(const[s,k]of[[-1,'qr'],[1,'qr']]){g.fillStyle=col[k];g.beginPath();g.arc(cx+s*dx,cy+s*dy,8,0,7);g.fill();}
+ g.fillStyle=col.ink;g.font='600 12px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(h.ad+': dönen sicim, uzunluk ≈ '+tr(Lfm,2)+' fm, uçlar ışık hızında',8,6);
+ g.strokeStyle=col.mute;g.lineWidth=1;g.beginPath();g.moveTo(W-20-sc,Hh-12);g.lineTo(W-20,Hh-12);g.stroke();g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='center';g.textBaseline='bottom';g.fillText('1 fm',W-20-sc/2,Hh-14);}
+// ---- E: kuarkonyum ----
+const EQ={fl:'c',...QQ.c,lv:0};let QQR=null;
+chips('eFl',[['c','Tılsımonyum c c̄'],['b','Altonyum b b̄']],EQ.fl,k=>{Object.assign(EQ,{fl:k,...QQ[k]});eqSync();press('eFl',k);qqCalc();});
+chips('eLv',[[0,'1S'],[1,'2S'],[2,'3S'],[3,'1P'],[4,'2P']].map(([a,b])=>[String(a),b]),'0',k=>{EQ.lv=+k;press('eLv',k);qqOut();drawQQ();});
+function eqSync(){$('eM').value=EQ.m;$('eK').value=EQ.kappa;$('eS').value=EQ.sig;$('oEm').textContent=tr(EQ.m,2)+' GeV';$('oEk').textContent=tr(EQ.kappa,2);$('oEs').textContent=tr(EQ.sig,3)+' GeV² ('+tr(EQ.sig*5.0677,2)+' GeV/fm)';}
+for(const[id,k]of[['eM','m'],['eK','kappa'],['eS','sig']])$(id).oninput=()=>{EQ[k]=+$(id).value;eqSync();V.qqDirty=true;};
+function qqCalc(){QQR=qqLevels(EQ.fl,{m:EQ.m,kappa:EQ.kappa,sig:EQ.sig});qqOut();drawQQ();}
+function qqOut(){if(!QQR)return;const ex=QQEXP[EQ.fl];const lv=QQR.lv;const s=lv[EQ.lv];const o={m:EQ.m,kappa:EQ.kappa,sig:EQ.sig,L:s.L};const u=wavefn(o,s.E);const h=25/3000;let r2=0;u.forEach((v,i)=>{r2+=v*v*(i*h)**2*h;});const rms=Math.sqrt(r2)*0.19733;
+ const rows=lv.map(l=>[l.ad,fi(Math.round(l.M))+' MeV'+(ex[l.ad]?' · ölçülen '+fi(Math.round(ex[l.ad]))+(l.ad==='1S'?' (ayar noktası)':' ('+(l.M>ex[l.ad]?'+':'−')+fi(Math.round(Math.abs(l.M-ex[l.ad])))+')'):'')]);
+ rows.push(['2S − 1S',fi(Math.round(lv[1].M-lv[0].M))+' MeV · ölçülen '+fi(Math.round(ex['2S']-ex['1S']))],['Sabit kayma',fi(Math.round(QQR.shift))+' MeV'],[s.ad+' kök-ortalama-kare yarıçapı',tr(rms,2)+' fm']);
+ $('eOut').innerHTML=rows.map(([a,b])=>'<span>'+a+'</span><b style="font-weight:500">'+b+'</b>').join('');}
+function drawQQ(){if(!QQR)return;const o=QQR.p;const rM=2.2;const Vm=rf=>{const r=rf/0.19733;return(2*o.m-o.kappa/r+o.sig*r)*1000+QQR.shift;};const ex=QQEXP[EQ.fl];
+ const lo=QQR.lv[0].M-500,hi=QQR.lv[2].M+400;const f=frame('cE',0,rM,lo,hi,'r (fm)','kütle (MeV)',{leg:true,l:58,yf:v=>fi(v)});
+ const pts=[];for(let i=1;i<=200;i++){const r=rM*i/200;pts.push([r,Vm(r)]);}f.line(pts,col.acc,2);
+ QQR.lv.forEach((l,i)=>{const sel=i===EQ.lv;let rt=0;for(let k=1;k<=400;k++){const r=rM*k/400;if(Vm(r)>l.M){rt=r;break;}}if(!rt)rt=rM;
+  const c=l.L?col.c3:col.c2;f.line([[0,l.M],[rt,l.M]],c,sel?2.5:1.4);if(ex[l.ad]){f.line([[rM*0.86,ex[l.ad]],[rM,ex[l.ad]]],col.red,2,[3,2]);}
+  f.g.fillStyle=c;f.g.font=(sel?'600 ':'')+'12px Inter,sans-serif';f.g.textAlign='left';f.g.textBaseline='bottom';f.g.fillText(l.ad,f.X(rt)+4,f.Y(l.M)+(l.L?12:0));});
+ const s=QQR.lv[EQ.lv];const u=wavefn({m:o.m,kappa:o.kappa,sig:o.sig,L:s.L},s.E);const N=u.length-1,hh=25/3000;const mx=Math.max(...u.map(v=>v*v));const amp=(hi-lo)*0.16;
+ const wp=[];for(let i=0;i<=N;i++){const rf=i*hh*0.19733;if(rf>rM)break;wp.push([rf,s.M+u[i]*u[i]/mx*amp]);}f.line(wp,col.c4,1.6);
+ f.done();f.leg([['V(r) = −κ/r + σr',col.acc],['S seviyeleri',col.c2],['P seviyeleri',col.c3],['ölçülen (spin ort.)',col.red],['|u(r)|²',col.c4]]);}
+// ================= BAŞVURU =================
+const CATF=[['all','Hepsi'],['mezon','Mezonlar'],['baryon','Baryonlar'],['c','Tılsımlı'],['b','Alt'],['X','Egzotik']];let catF='all',catSort=['m',1],catQ='';
+const CATC=[['ad','Ad'],['q','Kuarklar'],['J','Jᴾ'],['I','I'],['S','S'],['C','C'],['Bt','B′'],['m','Kütle (MeV)'],['t','Ömür / Γ'],['dec','Başlıca bozunma'],['yil','Keşif']];
+chips('catF',CATF,catF,k=>{catF=k;press('catF',k);catTable();});
+$('catH').innerHTML=CATC.map(([k,t])=>`<th class="sort${['m','yil','J','I','S','C','Bt'].includes(k)?' n':''}" data-k="${k}" tabindex="0">${t}</th>`).join('');
+for(const th of $('catH').children){const f=()=>{const k=th.dataset.k;catSort=[k,catSort[0]===k?-catSort[1]:1];catTable();};th.onclick=f;th.onkeydown=e=>{if(e.key==='Enter')f();};}
+$('catQ').oninput=()=>{catQ=$('catQ').value.trim().toLowerCase();catTable();};
+function catRows(){return H.filter(h=>{const n=qnum(h.q);if(catF==='mezon'&&kind(h)!=='mezon')return false;if(catF==='baryon'&&kind(h)!=='baryon')return false;if(catF==='c'&&!h.q.toLowerCase().includes('c'))return false;if(catF==='b'&&!h.q.toLowerCase().includes('b'))return false;if(catF==='X'&&!(h.k==='X'||h.k==='Y'))return false;
+  if(catQ&&!(h.ad.toLowerCase().includes(catQ)||qtext(h.q).replace(/\u0304/g,'').includes(catQ)||h.q.toLowerCase().includes(catQ)))return false;return true;});}
+function catTable(){const[k,dir]=catSort;const val=h=>{const n=qnum(h.q);return{ad:h.ad,q:h.q,J:h.J??-1,I:h.I,S:n.S,C:n.C,Bt:n.Bt,m:h.m??1e9,t:tauOf(h)??-1,dec:h.dec,yil:h.yil??9999}[k];};
+ const R=catRows().sort((a,b)=>{const x=val(a),y=val(b);return(typeof x==='string'?x.localeCompare(y,'tr'):x-y)*dir;});
+ $('catT').innerHTML=R.map(h=>{const n=qnum(h.q);return`<tr data-id="${h.id}" style="cursor:pointer"><td>${h.ad}</td><td>${qhtml(h.q)}</td><td class="n">${jStr(h)}</td><td class="n">${frac(h.I).replace('+','')}</td><td class="n">${frac(n.S).replace('+','')}</td><td class="n">${frac(n.C).replace('+','')}</td><td class="n">${frac(n.Bt).replace('+','')}</td><td class="n">${h.m==null?'—':mStr(h)}</td><td class="n">${lifeStr(h)}</td><td class="w">${h.dec}</td><td class="n">${h.yil??'—'}</td></tr>`;}).join('');
+ $('catN').textContent=R.length+' / '+H.length+' parçacık gösteriliyor.';
+ for(const tr2 of $('catT').children)tr2.onclick=()=>{const h=HI[tr2.dataset.id];S.view=viewFor(h);press('view',S.view);select(h.id,true);$('lab').scrollIntoView({behavior:red.matches?'auto':'smooth'});};}
+$('qT').innerHTML=Object.entries(QK).map(([k,q])=>`<tr><td><b>${k}</b> · ${q.isim}</td><td class="n">${frac(q.q)}</td><td class="n">${q.m>=1000?sig(q.m/1000,4)+' GeV':tr(q.m,q.m<10?2:1)+' MeV'}</td><td class="n">${k==='t'?'—':fi(Math.round(FITB.p[k==='d'?'u':k]))+' MeV'}</td><td>${{u:'I₃ = +1/2',d:'I₃ = −1/2',s:'S = −1',c:'C = +1',b:'B′ = −1',t:'T = +1'}[k]}</td><td class="n">${q.yil}</td></tr>`).join('');
+const HIST=[['1932','Chadwick nötronu buldu; Heisenberg proton ve nötronu tek parçacığın iki hâli saydı (izospin).'],['1947','Kozmik ışınlarda pion (Powell) ve “V parçacıkları” (kaon, Rochester ve Butler).'],['1953','Gell-Mann ve Nishijima tuhaflığı önerdi: Q = I₃ + Y/2.'],['1961','Sekizli yol: Gell-Mann ve Ne’eman hadronları SU(3) desenlerine dizdi.'],['1962','Gell-Mann, onlunun boş köşesi için Ω⁻’yi öngördü.'],['1964','Brookhaven’da Ω⁻ bulundu (Barnes vd.). Gell-Mann ve Zweig kuark modelini önerdi; Greenberg renk serbestliğini ortaya attı.'],['1968','SLAC derin esnek olmayan saçılma: protonun içinde noktasal parçalar.'],['1973','Gross, Wilczek ve Politzer: asimptotik özgürlük; QCD kuramı kuruldu.'],['1974','Kasım Devrimi: J/ψ (c c̄), SLAC ve Brookhaven aynı gün.'],['1977','Fermilab’da Υ (b b̄) bulundu.'],['1995','Fermilab’da t kuarkı: altıncı ve son kuark.'],['2003','Belle X(3872)’yi buldu; Θ⁺(1540) pentakuark iddiası (doğrulanmadı).'],['2013','Yüklü Z_c(3900): en az dört kuark.'],['2015','LHCb pentakuark yapıları; Türkiye CERN’e ortak üye oldu.'],['2017','LHCb çift tılsımlı baryon Ξ_cc⁺⁺’yı gözledi.'],['2019','LHCb’de üç dar P_c durumu: 4312, 4440, 4457 MeV.'],['2020','LHCb dört tılsım kuarklı X(6900).'],['2021','LHCb çift tılsımlı tetrakuark T_cc⁺.']];
+$('hist').innerHTML=HIST.map(([y,t])=>`<li><b>${y}</b> ${t}</li>`).join('');
+// ================= KENDİN DENE =================
+const g0=gmo(GM0),rg0=regge('rho'),q0=qqLevels('c');
+const TRY=[
+ ['1. Merkezde kaç parçacık var?','“Mezonlar 0⁻” görünümünde merkezde üç durum durur: π⁰, η ve η′. Üçünün de I₃ = 0 ve S = 0’dır. Farkları izospindir: π⁰ bir üçlünün (π⁺, π⁰, π⁻) ortası (I = 1), η ve η′ yalnızdır (I = 0). Baryon sekizlisinde de merkezde Λ ve Σ⁰ var: ikisi de uds.'],
+ ['2. Ω⁻’yi sen bul','“Ω⁻ tahmini” hazırını aç, sonra Araçlar → Gell-Mann–Okubo → “1962’de bilinenler”. Δ 1238, Σ* 1385, Ξ* 1530 ile eşit aralık kuralı 2Ξ* − Σ* = 1675 MeV verir. Bugünkü değerlerle '+fi(Math.round(g0.predO2))+' MeV; ölçülen 1672,45 MeV. Fark yalnız %'+tr((g0.predO2-1672.45)/1672.45*100,1)+'.'],
+ ['3. Renksiz olmayan hadron','Kuark tezgâhına u ve d koy (iki kuark). Ne yaparsan yap “renksiz yapılamaz” der: kuark sayısı − antikuark sayısı 3’ün katı değil. Şimdi bir s̄ ekle: u d s̄ hâlâ yasak. Bir s̄ daha ve bir u ekle: u u d s̄ ... hangi birleşimler izinli? qq̄, qqq, qqq̄q̄, qqqqq̄.'],
+ ['4. Neden Δ, N’den ağır?','Araçlar → Kuark modeli. A kaydırıcısını sıfıra yaklaştır: Δ ile N aynı kütleye iner. Spin-spin etkileşimi spinleri paralel olan (J = 3/2) durumu yukarı iter. En iyi uyumda Δ − N = '+fi(Math.round(barMass(FITB.p,'uuu',1,1.5)-barMass(FITB.p,'uud',1,.5)))+' MeV (ölçülen 293). Mezonlarda aynı etki ρ ile π’yi ayırır.'],
+ ['5. Zayıf mı, güçlü mü?','Bozunma denetleyicisinde Ξ⁻ → Λπ⁻ ve Ξ⁻ → nπ⁻’yi karşılaştır. İlkinde tuhaflık 1 değişir: zayıf, izinli (ölçülen ömür 1,6 × 10⁻¹⁰ s). İkincisinde 2 değişir: tek adımda yasak. Ξ önce Λ’ya, Λ sonra p ya da n’ye bozunarak iki adımda iner.'],
+ ['6. Sicim gerilimi','Araçlar → Regge. ρ yörüngesinin eğimi α′ = '+tr(rg0.slope,3)+' GeV⁻²; σ = 1/(2πα′) = '+tr(rg0.sigma*5.0677,2)+' GeV/fm. Bu, Kuarkonyum aracındaki σ = 0,183 GeV² (0,93 GeV/fm) ile neredeyse aynı: hafif kuarkların dönmesinden ve ağır kuarkların titreşiminden aynı sicim çıkıyor.'],
+ ['7. Kuarkonyumun boyu','Kuarkonyum aracında 1S ve 2S’nin yarıçapına bak: c c̄’de 2S yaklaşık iki kat büyük. Şimdi b b̄’ye geç: 1S çok daha küçüktür (ağır kuark potansiyelin dibine yakın durur), ama 2S − 1S aralığı neredeyse aynı kalır: model '+fi(Math.round(q0.lv[1].M-q0.lv[0].M))+' MeV (c c̄), ölçülen 605 ve 572 MeV (spin ortalamalı). Bu, potansiyelin hem Coulomb hem doğrusal olmasının imzasıdır.'],
+ ['8. Yeni bir egzotik öner','Tezgâha b b ū d̄ koy. Renksiz yapılabilir, katalogda eşleşen yok: T_bb⁻. Kuramcılar bunun T_cc⁺’dan çok daha sıkı bağlı ve kararlı (zayıf bozunan) olacağını öngörüyor; henüz gözlenmedi.']];
+$('tryBox').innerHTML=TRY.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]==='geçti'?'<span class="ok">geçti</span>':'<span class="bad">'+r[3]+'</span>'}</td></tr>`).join('');}
+vtable(STATIC.rows);$('vnote').textContent=STATIC.rows.filter(r=>r[3]==='geçti').length+' / '+STATIC.rows.length+' test geçti.';
+$('runT').onclick=()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';setTimeout(async()=>{const t0=performance.now();const R2=await runTests();vtable(R2);b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn); '+R2.filter(r=>r[3]==='geçti').length+' / '+R2.length+' geçti.';},30);};
+// ================= DIŞA AKTARMA, PAYLAŞ =================
+function csv(){let s='ad;kuarklar;J;P;I;Q;B;S;C;Bprime;kutle_MeV;omur_s;genislik_MeV;baslica_bozunma;kesif\n';for(const h of H){const n=qnum(h.q);s+=[h.ad,qtext(h.q),h.J??'',h.P??'',h.I,n.Q.toFixed(3),n.B.toFixed(3),n.S,n.C,n.Bt,h.m??'',h.tau===Infinity?'kararli':h.tau??'',h.G??'',h.dec,h.yil??''].join(';')+'\n';}return s;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent='CSV’yi kopyala',1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;for(const id of['csvBtn','pngBtn'])$(id).hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>dl&&save('hadron-katalogu.csv',csv(),$('csvBtn'));
+$('pngBtn').onclick=()=>{if(!dl)return;const a=$('cv');const c=document.createElement('canvas');c.width=a.width;c.height=a.height;const g=c.getContext('2d');g.fillStyle=getComputedStyle(document.body).backgroundColor;g.fillRect(0,0,c.width,c.height);g.drawImage(a,0,0);c.toBlob(q=>q&&save('hadron-diyagrami.png',q,$('pngBtn')),'image/png');};
+const shareObj=()=>({view:S.view,sel:S.sel,L:S.L,bag:S.bag.map(q=>({f:q.f,c:q.c})),rot:S.rot,hideOm:S.hideOm,fAx:S.fAx,P:S.P});
+$('shCopy').onclick=async()=>{const code='HD48:'+JSON.stringify(shareObj());$('shIn').value=code;try{await navigator.clipboard.writeText(code);$('shCopy').textContent='Kopyalandı';}catch(e){$('shCopy').textContent='Kutudan kopyala';}setTimeout(()=>$('shCopy').textContent='Kodu kopyala',1600);};
+$('shLoad').onclick=()=>{const t=$('shIn').value.trim();try{if(!t.startsWith('HD48:'))throw 0;const o=JSON.parse(t.slice(5));const n=newS();
+ if(VIEWS.some(v=>v[0]===o.view))n.view=o.view;if(o.sel&&HI[o.sel])n.sel=o.sel;for(const[k]of LAYERS)if(o.L&&typeof o.L[k]==='boolean')n.L[k]=o.L[k];
+ if(Array.isArray(o.bag))n.bag=o.bag.slice(0,6).filter(q=>q&&QBTN.includes(q.f)&&[0,1,2].includes(q.c)).map(q=>({f:q.f,c:q.c}));
+ if(Array.isArray(o.rot)&&o.rot.length===2&&o.rot.every(Number.isFinite))n.rot=[o.rot[0],Math.max(-0.2,Math.min(1.3,o.rot[1]))];n.hideOm=o.hideOm===true;n.fAx=o.fAx==='M'?'M':'B';
+ if(o.P&&typeof o.P==='object')for(const k in n.P){const v=o.P[k];if(Number.isFinite(v)&&v>0&&v<1e9)n.P[k]=v;}
+ pushUndo();S=n;ctlSync();bSl();upd('Paylaşım kodundan yüklendi.');}catch(e){$('shLoad').textContent='Kod geçersiz';setTimeout(()=>$('shLoad').textContent='Koddan yükle',1600);}};
+// ================= DÖNGÜ =================
+function redrawAll(){colors();for(const k of['qr','qg','qb','c6']){const el=document.createElement('i');document.body.appendChild(el);el.style.color='var(--'+k+')';col[k]=getComputedStyle(el).color;el.remove();const m=col[k].match(/[\d.]+/g);rgb[k]=m?m.slice(0,3).map(Number):[0,0,0];}need=true;drawCharts();toolDraw();}
+let lastT=performance.now();
+function loop(now){const dt=Math.min(0.05,(now-lastT)/1000);lastT=now;V.t+=dt;
+ if(V.run){if(IS3D(S.view)){S.rot[0]+=dt*0.5*V.spd;need=true;}else{V.auto+=dt*V.spd;if(V.auto>1.6){V.auto=0;const ms=members(S.view).filter(h=>h.m!=null);let i=ms.findIndex(h=>h.id===S.sel);S.sel=ms[(i+1)%ms.length].id;need=true;sideOut();drawFB();}}}
+ if(V.qqDirty&&curTool==='tE'){V.qqDirty=false;qqCalc();}
+ if(need){need=false;drawMain();}
+ if(S.bag.length&&!red.matches){bagStep(dt);}drawBag();drawString();
+ requestAnimationFrame(loop);}
+const ro=new ResizeObserver(()=>{need=true;drawCharts();toolDraw();});for(const id of['mainW','fA','araclar'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function start(d){redrawAll();if(d&&d.S){try{S=Object.assign(newS(),d.S);}catch(e){}}
+ gmoSync();bSl();eqSync();qqCalc();decOut();catTable();ctlSync();showTool(curTool);
+ if(!d||!d.S){applyPreset('sekizli');}
+ logE('Laboratuvar açıldı: '+H.length+' hadron, '+H.filter(h=>h.k==='X').length+' egzotik aday.');requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
