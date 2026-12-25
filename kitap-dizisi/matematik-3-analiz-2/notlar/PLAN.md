@@ -59,7 +59,7 @@ Green'in elektriği, Kelvin ile Stokes'un akışkanları, Maxwell'in alanları).
    doğrulanması; harmonik fonksiyon örnekleri; tam diferansiyel koşulu $P_y=Q_x$ (gereklilik; yeterlilik Bölüm~11'de).
    Şekiller: yüzey üzerinde kısmi türevlerin teğet doğruları; Peano karşı örneğinin yüzeyi ya da eş düzey eğrileri.
 4. **b04-turev — Türev bir doğrusal dönüşümdür.** Tanımın neden geç geldiği: Cauchy (1823) kısmi türevlerle çalışır; Weierstrass'ın
-   dersleri, Stolz (1887) ve W.\,H.~Young (1910, *The Fundamental Theorems of the Differential Calculus*) modern tanımı verir; Fréchet
+   dersleri, Stolz (1893, *Grundzüge* I) ve W.\,H.~Young (1910, *The Fundamental Theorems of the Differential Calculus*) modern tanımı verir; Fréchet
    (1911) soyut uzaylara taşır. Jacobi (1841) fonksiyonel determinantlar. Cauchy'nin 1847'de en dik iniş yöntemini önermesi ve bugün
    yapay sinir ağlarını eğiten yöntem olması.
    Matematik: türevin (toplam türev) tanımı, tekliği, Jacobi matrisi; türevli ⇒ sürekli ve kısmi türevler var; sürekli kısmi türevler ⇒
