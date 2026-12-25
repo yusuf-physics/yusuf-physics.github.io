@@ -25,6 +25,7 @@ Bütün kitap: `kitap.tex`'in başındaki komut (kum havuzu yüzünden kitap-diz
 | b04-turev | 70,6 | 11 | 3 | 15 | 16 | 5 | 19 | 6+ | ✅ 25 Aralık (Stolz 1893, Young 1910, Fréchet, Jacobi 1841, Cauchy 1847 en dik iniş; Tnm 4.1 türev, 4.2 Jacobi; C¹⇒türevli T4.4; zincir kuralı T4.6; gradyan T4.9; Euler T4.10; OD eşitsizliği T4.12, S4.13) |
 | b05-ekstremum | 70,7 | 10 | 3 | 13 | 16 | 6 | 20 | 7+ | ✅ 25 Aralık (Ceres, Legendre–Gauss, Hesse–Sylvester, Peano yüzeyi; Hesse Tnm 5.3; Taylor T5.3–5.4; 2×2 T5.7; Sylvester ölçütü T5.8; ikinci türev testi T5.9; en küçük kareler T5.11–5.12; dışbükeylik T5.13) |
 | b06-ters-kapali | 69,9 | 9 | 3 | 10 | 15 | 6 | 19 | 8 | ✅ 25 Aralık (Kepler denklemi, Lagrange serisi, Cauchy 1831, Dini, Banach 1922; Banach T6.2; Neumann L6.4, S6.5; ters fonksiyon T6.6; kapalı fonksiyon T6.9; C¹ yüzey Tnm 6.4; seviye kümeleri T6.10) |
+| b07-lagrange | 72,5 | 8 | 3 | 11 | 15 | 6 | 19 | 8+ | ✅ 25 Aralık (Dido, Zenodoros, Steiner–Weierstrass, Perron 1913, Karush 1939–Kuhn–Tucker; kısıtlı Fermat L7.1; Lagrange T7.3; AO–GO Ö7.5; spektral teorem T7.7; Sylvester'e ikinci bakış T7.9; çarpanın anlamı T7.10; KKT T7.11–7.12) |
 
 ## Kalan iş (sıradaki çalışma buradan sürdürür)
 1. Tabloda olmayan bölümleri sırayla yaz (her biri bir yazar alt ajanıyla, `notlar/YAZAR-YONERGESI.md`).
