@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>if(!window.claude)window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.csv')?'text/csv':'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}}:null};</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 50 · Bilgisayar · Sıralama ve arama algoritmaları</title>
+<meta name="claude:search" content="Etkileşimli sıralama ve arama laboratuvarı: 13 sıralama algoritmasını (kabarcık, kokteyl, tarak, seçmeli, eklemeli, Shell, birleştirmeli, hızlı, üç yollu hızlı, yığın, sayma, taban, Timsort) aynı dizi üzerinde dört kulvarda yarıştır; karşılaştırma, takas ve yazma sayaçları, kendi dizini fareyle çiz, eleman izleme. Arama laboratuvarı (doğrusal, ikili, sıçramalı, ara değerleme, üstel), sayı tutma oyunu, Big-O hesap makinesi, 13 × 9 turnuva matrisi, büyüme üssü tarayıcısı, hızlı sıralama dağılımı, terazi oyunu ile log₂ n! alt sınırı.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a computer-science teaching lab: run algorithms side by side, count every operation, then explain why the counts grow as they do
+   IDEA cost is counted in comparisons and moves; the shape of the input and the strategy decide whether the count grows like n², n log n or n
+   PICTURE up to four lanes of bars sorting the same array in lock-step, each with live counters, beside a sortedness curve and a growth chart
+   COLOUR Bilim Lab computer-science slate for interface; amber for comparisons, red for writes, green for settled elements, blue for pivots
+   TYPE Literata for prose, Inter for controls and figures
+   LAYOUT laptop: lanes two thirds with input chips and presets, side column with lanes, selected element, layers, log, share; three charts; tools in tabs; reference and theory below */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#3b4350,#262c36);--acc:light-dark(#3d5f86,#9db9dc);--red:light-dark(#c1121f,#ff6b6b);--eq:light-dark(#0e7c66,#4fc7a8);
+--c2:light-dark(#1d5fb8,#6aa8f0);--c3:light-dark(#b87a00,#f2c14e);--c4:light-dark(#0e7c66,#4fc7a8);--c5:light-dark(#c1121f,#ff6b6b);--grid:light-dark(#eef0f3,#1b2028);
+--bar:light-dark(#8a94a3,#5d6776);--c6:light-dark(#7a3fa0,#c39be6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:10px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:auto;aspect-ratio:8/5;max-height:640px;min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cv{touch-action:none!important;cursor:grab}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.leg i.ln{width:16px;height:3px;border-radius:0;vertical-align:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--rule)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.row>.sub{margin:10px 0 0;min-width:72px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+#hint{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px;align-content:start}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:24px;letter-spacing:-.01em;white-space:normal;line-height:1.15}
+#status{font:14px/1.5 Inter,sans-serif;color:var(--ink);margin:0;min-height:4.5em;background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 4px 4px 0}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:280px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.data{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols,.data{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,1fr)}.row>.sub{margin:4px 0 0}}
+[hidden]{display:none!important}
+.sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){#main{aspect-ratio:4/3}}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:0 max(5vw,16px)}
+.nav .wrap{display:flex;gap:4px 18px;flex-wrap:wrap;font:500 14px/1 Inter,sans-serif;padding:12px 0}
+.nav a{color:var(--mute);text-decoration:none;padding:6px 0}.nav a:hover{color:var(--acc)}
+#main{aspect-ratio:4/3;max-height:720px}
+.small{font:13px/1.45 Inter,sans-serif;color:var(--mute);margin:0}
+#log{font:13px/1.45 Inter,sans-serif;max-height:150px;overflow:auto;margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+#log li{padding:5px 0;border-bottom:1px solid var(--rule);margin:0;max-width:none}
+#log b{color:var(--acc);font-weight:600}
+.box{border:1px solid var(--rule);border-radius:6px;padding:12px 14px;display:grid;gap:8px;font-family:Inter,sans-serif}
+.box h3{margin:0;font:600 15px Inter,sans-serif}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font:14px/1.4 Inter,sans-serif}.kv span{color:var(--mute)}.kv b{font-weight:600;font-variant-numeric:tabular-nums}
+.stack{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:13px Inter,sans-serif}
+.stack .it{border:1px solid var(--rule);border-radius:4px;padding:4px 8px;font-variant-numeric:tabular-nums;background:var(--panel)}
+.tool{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+.tool .fig{aspect-ratio:4/3;border:1px solid var(--rule);border-radius:6px;min-height:0}
+.tool .fig.half{aspect-ratio:auto;height:300px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.out{font:14px/1.5 Inter,sans-serif;display:grid;gap:10px;overflow-x:auto}
+.ref{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px}
+.tl{list-style:none;padding:0;margin:0;border-left:2px solid var(--acc)}
+.tl li{padding:0 0 12px 16px;position:relative;max-width:none}.tl li::before{content:'';position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tl b{font-family:Inter,sans-serif}
+@media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}#main{aspect-ratio:1/1}.mgrid{grid-template-columns:repeat(var(--n,2),minmax(0,64px))}}
+
+select{font:500 15px Inter,sans-serif;min-height:40px;padding:0 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);max-width:100%}
+.sel{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font:14px Inter,sans-serif}
+.sel label{display:flex;gap:8px;align-items:center}
+#main{aspect-ratio:auto;height:clamp(420px,62vh,640px);max-height:none}
+#cv{cursor:crosshair}
+#tlw{height:64px;min-height:0;border:1px solid var(--rule);border-radius:6px}
+#tlw canvas{cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{min-height:34px;padding:0 10px;font-size:13px}
+.grp{display:grid;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.grp:last-child{border-bottom:0;padding-bottom:0}
+.grp h4{margin:0;font:600 14px Inter,sans-serif;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.grp h4 output{font-weight:600;font-variant-numeric:tabular-nums}
+.ev{display:grid;gap:4px;font:13px/1.4 Inter,sans-serif;margin:0;padding:0;list-style:none}
+.ev li{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--rule);border-radius:4px;padding:4px 4px 4px 8px;margin:0;max-width:none}
+.ev li button{min-height:30px;padding:0 8px;font-size:13px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font:600 12px/1.6 Inter,sans-serif;background:color-mix(in srgb,var(--acc) 15%,var(--bg));color:var(--ink)}
+.pill.warn{background:color-mix(in srgb,var(--red) 15%,var(--bg))}
+th.sort{cursor:pointer;user-select:none}th.sort:hover{color:var(--acc)}
+.tbl-sm td,.tbl-sm th{padding:5px 8px}
+.read.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){#main{height:auto;aspect-ratio:3/4}}
+.ovl{position:absolute;right:8px;bottom:30px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
+.ovl button{font:500 12px Inter,sans-serif;padding:4px 9px;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:rgba(15,18,30,.72);color:#e6e9ef;cursor:pointer}
+.ovl button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:10px}
+.clock{display:flex;flex-direction:column;min-width:220px}.clock strong{font:600 20px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .ch{font:600 11px Inter,sans-serif;color:var(--mute);text-align:center;padding:2px 0}
+.cal .cd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border:1px solid var(--rule);border-radius:4px;background:var(--panel);cursor:pointer;color:var(--ink);font:500 12px Inter,sans-serif}
+.cal .cd:hover{border-color:var(--acc)}.cal .cd canvas{width:34px;height:34px}
+.ok{color:var(--eq);font-weight:600}.bad{color:var(--red);font-weight:600}
+input.num{width:96px}
+#eBody td:first-child{white-space:nowrap}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:14px;align-items:start}
+@media (max-width:700px){.cols2{grid-template-columns:1fr}}
+/* 50 */
+#mainW{height:clamp(400px,62vh,620px);min-height:0;border:1px solid var(--rule);border-radius:6px}
+#mainW canvas{cursor:pointer;touch-action:none}
+#mainW.draw canvas{cursor:crosshair}
+.lane{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center;font:14px Inter,sans-serif}
+.lane select{min-height:36px;font-size:14px}
+.lane .sw2{width:12px;height:12px;border-radius:3px}
+.lane button{min-height:34px;padding:0 10px;font-size:13px}
+.lane .opt{grid-column:2/-1;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.lane .opt select{min-height:30px;font-size:13px}
+.strip{height:170px;min-height:0;border:1px solid var(--rule);border-radius:6px}
+#gameBox input{width:110px;min-height:40px;font:15px Inter,sans-serif;padding:0 8px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
+.heat td.n{font-variant-numeric:tabular-nums}
+.heat td.best{font-weight:700}
+.pc{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ctlrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font:14px Inter,sans-serif}
+.ctlrow label{display:flex;gap:6px;align-items:center}
+.ctlrow input[type=range]{width:140px;grid-column:auto}
+#scale{height:260px;min-height:0;border:1px solid var(--rule);border-radius:6px}
+#scale canvas{touch-action:none;cursor:grab}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="/bilim-lab/">Bilim Lab</a> · 50 · Bilgisayar</p>
+<h1>Sıralama ve arama: bir bilgisayar kaç adımda düzene sokar?</h1>
+<p class="lead">Telefonundaki rehber, bir arama motorunun sonuçları, bir borsadaki emirler: hepsinin arkasında sıralanmış listeler ve o listelerde arama yapan algoritmalar var. Bir algoritmanın hızı saniyeyle değil, yaptığı iş sayısıyla ölçülür: iki elemanı kaç kez karşılaştırdı, kaç kez yer değiştirdi? Burada on üç sıralama algoritmasını aynı dizi üzerinde yan yana yarıştır, her işlemi say, kendi dizini çiz; sonra aramaya geç ve bin elemanlı bir listede bir sayıyı on adımda nasıl bulduğumuzu gör. Bütün sayılar sayfanın içinde gerçekten çalışan kodla ölçülür.</p>
+</div></header>
+<nav class="nav" aria-label="Bölümler"><div class="wrap"><a href="#lab">Laboratuvar</a><a href="#araclar">Araçlar</a><a href="#basvuru">Başvuru</a><a href="#teori">Teori</a><a href="#yontem">Doğrulama</a><a href="#dene">Kendin dene</a><a href="#ilgili">Bağlantılar</a></div></nav>
+<main>
+<section class="band" id="lab"><div class="wrap lab">
+ <div class="stage">
+  <div class="row"><p class="sub">Girdi</p><div class="chips" id="inp"></div></div>
+  <div class="row"><p class="sub">Görünüm</p><div class="chips" id="view"></div></div>
+  <div class="fig" id="mainW"><canvas id="cv" tabindex="0" aria-label="Sıralama kulvarları: her kulvarda aynı dizi, çubuk yüksekliği eleman değeri. Sarı: karşılaştırılan, kırmızı: yazılan, yeşil: yerine oturan. Tıkla: elemanı seç. Çizim kipinde sürükleyerek diziyi çiz."></canvas><div class="hov2" id="hov2"></div></div>
+  <div class="bar"><button id="play" class="pri">Başlat</button><button id="step">Bir adım</button><button id="toEnd">Sona atla</button>
+   <label class="sel">Hız <input id="spd" type="range" min="0" max="100" step="1" value="45" style="width:120px;grid-column:auto"><output id="spdO" style="font:600 13px Inter,sans-serif;min-width:9ch"></output></label>
+   <button id="drawB" aria-pressed="false">Diziyi çiz</button><button id="shuf">Karıştır</button><button id="undo" disabled>Geri al</button><button id="reset">Baştan</button>
+   <button id="csvBtn" hidden>CSV indir</button><button id="pngBtn" hidden>Görüntü indir</button><button id="copyBtn">CSV’yi kopyala</button></div>
+  <div class="ctl" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);display:grid;gap:12px 24px">
+   <label>Eleman sayısı n <output id="nO"></output><input id="nS" type="range" min="8" max="512" step="1" value="64"></label>
+   <label>Tohum (aynı tohum = aynı dizi) <output id="seedO"></output><input id="seedS" type="range" min="1" max="999" step="1" value="7"></label>
+  </div>
+  <div class="row"><p class="sub">Hazır</p><div class="chips" id="pre"></div></div>
+  <p id="hint" class="small">Bütün kulvarlar aynı diziyi sıralar ve her karede aynı sayıda temel işlem (bir karşılaştırma, bir takas ya da bir yazma) ilerler: önce biten, daha az işle bitirmiştir. Bir çubuğa tıkla: o eleman bütün kulvarlarda izlenir. “Diziyi çiz” ile fareyle kendi dizini çiz. Klavye: boşluk başlat/durdur, → bir adım.</p>
+  <div class="charts">
+   <div><p class="sub">Sıralılık: ters çiftlerin ne kadarı giderildi?</p><div class="fig"><canvas id="fA" aria-label="Kulvar başına sıralılık ve yapılan işlem sayısı"></canvas></div></div>
+   <div><p class="sub">Büyüme: n büyüdükçe işlem sayısı</p><div class="fig"><canvas id="fB" aria-label="Seçili algoritmaların işlem sayısının n ile büyümesi, log-log"></canvas></div><div class="seg" id="fBm" style="margin-top:6px"></div></div>
+   <div><p class="sub">İşlem dökümü</p><div class="fig"><canvas id="fC" aria-label="Kulvar başına karşılaştırma, takas ve yazma sayıları"></canvas></div></div>
+  </div>
+ </div>
+ <aside class="side">
+  <div class="read sticky">
+   <div><span>Önde</span><strong id="oLead">–</strong></div>
+   <div><span>Adım (temel işlem)</span><strong id="oStep">0</strong></div>
+   <div><span>Ters çift (başta)</span><strong id="oInv">–</strong></div>
+   <div><span>Alt sınır log₂ n!</span><strong id="oLB">–</strong></div>
+  </div>
+  <p id="status" aria-live="polite"></p>
+  <div class="grp"><h4>Kulvarlar <output id="lnO"></output></h4><div id="lanes" style="display:grid;gap:8px"></div>
+   <div class="bar" style="gap:6px"><button id="addL">Kulvar ekle</button></div></div>
+  <div class="grp"><h4>Seçili eleman</h4><div id="selTxt" class="kv"><p class="small" style="grid-column:1/-1">Bir çubuğa tıkla.</p></div></div>
+  <div class="grp"><h4>Katmanlar</h4><div class="tg" id="layers"></div></div>
+  <div class="grp"><h4>Olay günlüğü</h4><ul id="log"></ul></div>
+  <div class="grp"><h4>Durumu paylaş</h4>
+   <div class="bar" style="gap:6px"><button id="shCopy">Kodu kopyala</button><button id="shLoad">Koddan yükle</button></div>
+   <input id="shIn" aria-label="Paylaşım kodu" style="min-height:36px;font:13px Inter,sans-serif;padding:0 8px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:100%">
+  </div>
+ </aside>
+</div></section>
+
+<section class="band alt" id="araclar"><div class="wrap">
+ <h2>Araçlar</h2>
+ <p>Sıralamanın yanındaki hesaplar: sıralı bir listede arama, büyüme hızlarının gerçek süreye çevrilmesi, bütün algoritmaların bütün girdilerde karşılaştırılması, büyüme üssünün ölçülmesi ve karşılaştırmalı sıralamanın aşılamaz alt sınırı.</p>
+ <div class="chips" id="tabs" role="tablist" aria-label="Araçlar"></div>
+
+ <div id="tA" class="tool">
+  <div><div class="fig strip" style="aspect-ratio:auto"><canvas id="cA" aria-label="Sıralı dizi şeridi: aramanın yokladığı hücreler numaralı"></canvas></div>
+   <div class="row" style="margin-top:10px"><p class="sub">Yöntem</p><div class="chips" id="sM"></div></div>
+   <div class="row"><p class="sub">Veri</p><div class="chips" id="sD"></div></div>
+   <div class="ctlrow" style="margin-top:6px"><label>n <input id="sN" type="range" min="10" max="2000" step="1" value="100"><output id="sNO"></output></label>
+    <label>Hedef <input id="sX" class="num" type="number" style="min-height:36px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 6px"></label>
+    <button id="sRnd">Rastgele hedef</button><button id="sMiss">Olmayan değer</button><button id="sPlay" class="pri">Adım adım</button></div>
+   <p class="small" style="margin-top:6px">Şeritte bir hücreye tıkla: o değer hedef olur. Yoklanan hücreler sırayla numaralanır; ikili aramada gri bölge, artık bakılması gerekmeyen yarıdır.</p></div>
+  <div class="out">
+   <p><b>Aramanın maliyeti.</b> Sırasız bir listede bir değeri bulmak için her elemana bakmak gerekebilir: n yoklama. Liste sıralıysa her bakışta yarısını eleyebiliriz: bin elemanda en çok 10, bir milyarda en çok 30 yoklama. Değerler düzgün dağılmışsa ara değerleme, sözlükte bir kelimeyi ararken yaptığımız gibi, doğrudan tahmini yere atlar.</p>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Yöntem</th><th>Bu hedef</th><th>Ortalama</th><th>En çok</th><th>Büyüme</th></tr></thead><tbody id="sT"></tbody></table></div>
+   <div class="box" id="gameBox"><h3>Sayı tutma oyunu</h3>
+    <p class="small">1 ile <b id="gN">1000</b> arasında bir sayı tuttum. Tahmin et; “daha büyük” ya da “daha küçük” diyeceğim. İkili aramayla en çok <b id="gOpt">10</b> tahminde bulunur.</p>
+    <div class="bar" style="gap:6px"><input id="gIn" type="number" min="1" aria-label="Tahmin"><button id="gGo" class="pri">Tahmin et</button><button id="gNew">Yeni sayı</button><button id="gN2">Aralık: 1–1000</button></div>
+    <p id="gOut" class="small" aria-live="polite"></p></div>
+  </div>
+ </div>
+
+ <div id="tB" class="tool" hidden>
+  <div><div class="fig"><canvas id="cB" aria-label="Büyüme fonksiyonları log-log grafikte"></canvas></div></div>
+  <div class="out">
+   <p><b>Big-O hesap makinesi.</b> Bir algoritmanın işlem sayısını, saniyede yapılabilen işlem sayısına bölünce süreyi buluruz. Bugünkü bir işlemci çekirdeği saniyede yaklaşık 10⁹ basit işlem yapar. Tablo, verilen n için her büyüme sınıfının ne kadar süreceğini ve bir saniyede çözülebilecek en büyük n’yi gösterir.</p>
+   <div class="ctl">
+    <label>Girdi boyu n <output id="bNO"></output><input id="bN" type="range" min="0" max="9" step="0.01" value="6"></label>
+    <label>Saniyedeki işlem <output id="bSO"></output><input id="bS" type="range" min="3" max="12" step="0.5" value="9"></label>
+   </div>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Sınıf</th><th>Örnek</th><th class="n">İşlem</th><th class="n">Süre</th><th class="n">1 sn’de en büyük n</th></tr></thead><tbody id="bT"></tbody></table></div>
+  </div>
+ </div>
+
+ <div id="tC" class="tool" hidden style="grid-template-columns:minmax(0,1fr)">
+  <div class="out">
+   <p><b>Turnuva matrisi.</b> On üç algoritmanın her biri dokuz girdi türünün her birinde gerçekten çalıştırılır ve işlemleri sayılır. Her sütunda en iyi sonuç kalın; renk, o sütunun en iyisine göre kaç kat fazla iş yapıldığını gösterir (log ölçek). Sayma ve taban sıralaması hiç karşılaştırma yapmaz; onları “toplam işlem” ile karşılaştır.</p>
+   <div class="ctlrow"><span class="sub" style="margin:0">n</span><div class="seg" id="mN"></div><span class="sub" style="margin:0">Ölçüt</span><div class="seg" id="mM"></div><button id="mGo" class="pri">Hesapla</button><span id="mInfo" class="small"></span></div>
+   <div class="scroll"><table class="tbl-sm heat"><thead id="mH"></thead><tbody id="mB"></tbody></table></div>
+  </div>
+ </div>
+
+ <div id="tD" class="tool" hidden>
+  <div><div class="fig"><canvas id="cD" aria-label="Ölçüm: işlem sayısı ya da hızlı sıralama karşılaştırma dağılımı"></canvas></div></div>
+  <div class="out">
+   <div class="seg" id="dMode"></div>
+   <div id="dGrow">
+    <p><b>Büyüme üssünü ölç.</b> Seçili algoritmayı n = 8’den 8192’ye kadar çalıştır; işlem sayısını log-log grafikte çiz. Doğrunun eğimi büyüme üssüdür: n² için 2, n log n için 1’den biraz fazla, n için 1.</p>
+    <div class="ctlrow"><label>Algoritma <select id="dAlg"></select></label><label>Girdi <select id="dInp"></select></label><label>Ölçüt <select id="dMet"><option value="c">karşılaştırma</option><option value="w">yazma</option><option value="t">toplam</option></select></label></div>
+   </div>
+   <div id="dDist" hidden>
+    <p><b>Hızlı sıralama şansa bağlıdır.</b> Rastgele pivotlu hızlı sıralamayı aynı boyda farklı karışık dizilerde yüzlerce kez çalıştır. Karşılaştırma sayıları ortalama 2(n + 1)Hₙ − 4n etrafında dar bir tepe oluşturur; en kötü durum (n²/2) teoride vardır ama pratikte hiç görülmez.</p>
+    <div class="ctlrow"><label>n <select id="qN"><option>100</option><option selected>500</option><option>2000</option></select></label><label>Pivot <select id="qP"><option value="rastgele">rastgele</option><option value="ortanca3">üçün ortancası</option><option value="son">son eleman</option></select></label><label>Girdi <select id="qI"><option value="rastgele">rastgele</option><option value="azsirali">neredeyse sıralı</option><option value="azdeger">az farklı değer</option></select></label><button id="qGo" class="pri">400 kez çalıştır</button></div>
+   </div>
+   <div id="dOut" class="kv"></div>
+  </div>
+ </div>
+
+ <div id="tE" class="tool" hidden>
+  <div><div class="fig" id="scale" style="aspect-ratio:auto"><canvas id="cE" aria-label="Terazi oyunu: kutular ve iki kefeli terazi"></canvas></div>
+   <div class="bar" style="margin-top:8px"><span class="sub" style="margin:0">Kutu sayısı</span><div class="seg" id="eN"></div><button id="eNew">Yeni kutular</button><button id="eDone" class="pri">Sıralamam bitti</button><button id="eShow">Cevabı göster</button></div>
+  </div>
+  <div class="out">
+   <p><b>Terazi oyunu: alt sınırı kendin hisset.</b> Kutuların ağırlığı gizli. İki kutuya sırayla tıkla: teraziye konur ve hangisinin ağır olduğu görünür. Kutuları sürükleyerek hafiften ağıra diz. Her tartım, olası sıralamaların sayısını en iyi ihtimalle yarıya indirir; n kutunun n! sırası olduğundan en az ⌈log₂ n!⌉ tartım gerekir.</p>
+   <div class="kv" id="eOut"></div>
+   <ul id="eLog" class="ev" style="max-height:170px;overflow:auto"></ul>
+  </div>
+ </div>
+</div></section>
+<section class="band" id="basvuru"><div class="wrap">
+ <h2>Başvuru</h2>
+ <p>On üç algoritmanın künyesi. “Kararlı”: eşit anahtarlı elemanlar başlangıçtaki sıralarını korur (önce ada, sonra soyada göre sıralarken önemlidir). “Yerinde”: dizinin kendisi dışında yalnız birkaç değişken (ya da log n’lik yığın) kullanır. Satıra tıkla: o algoritma ilk kulvara yüklenir. Sütun başlığına tıkla: sırala.</p>
+ <div class="scroll"><table class="tbl-sm" id="catT"><thead><tr><th class="sort" data-k="ad">Algoritma</th><th>En iyi</th><th>Ortalama</th><th>En kötü</th><th>Ek bellek</th><th class="sort" data-k="st">Kararlı</th><th class="sort" data-k="ip">Yerinde</th><th class="sort" data-k="c">n = 1000 rastgele, karşılaştırma</th><th class="sort" data-k="w">yazma</th><th>Ortaya çıkış</th></tr></thead><tbody id="catB"></tbody></table></div>
+ <div class="ref" style="margin-top:28px">
+  <div><h3>Gerçek dünyada hangi sıralama?</h3>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Ortam</th><th>Kullanılan yöntem</th></tr></thead><tbody>
+    <tr><td>Python <code>list.sort</code></td><td>Timsort (Tim Peters, 2002); birleştirme sırası 3.11’den beri Munro ile Wild’ın “powersort” kuralı</td></tr>
+    <tr><td>Java, nesne dizileri</td><td>Timsort (Java 7’den beri)</td></tr>
+    <tr><td>Java, sayı dizileri</td><td>Çift pivotlu hızlı sıralama (Yaroslavskiy, Java 7’den beri)</td></tr>
+    <tr><td>JavaScript V8 (Chrome, Node.js)</td><td>Timsort (V8 7.0, 2018; öncesinde kararsız hızlı sıralama)</td></tr>
+    <tr><td>C++ <code>std::sort</code></td><td>Introsort (Musser 1997): hızlı sıralama, derinlik aşılırsa yığın sıralamasına, küçük parçalarda eklemeliye geçer</td></tr>
+    <tr><td>Rust</td><td>2024’ten beri kararlı için driftsort, kararsız için ipnsort (Peters ve Bergdoll)</td></tr>
+    <tr><td>Veritabanları, büyük dosyalar</td><td>Dış birleştirmeli sıralama: belleğe sığan parçalar sıralanır, diskte birleştirilir</td></tr>
+    <tr><td>Kart sıralayıcılar (1890–1970’ler)</td><td>Taban sıralaması: her geçişte bir sütun, en sağdaki basamaktan başlayarak</td></tr>
+   </tbody></table></div></div>
+  <div><h3>Tarihçe</h3><ul class="tl" id="hist"></ul></div>
+ </div>
+ <div class="ref" style="margin-top:28px">
+  <div><h3>Sayıların büyüklüğü</h3>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th class="n">n</th><th class="n">log₂ n</th><th class="n">n log₂ n</th><th class="n">n²/2</th><th class="n">log₂ n! (alt sınır)</th></tr></thead><tbody id="numT"></tbody></table></div>
+   <p class="small" style="margin-top:8px">Bir milyon elemanı kabarcık sıralamasıyla sıralamak yaklaşık 5 × 10¹¹ karşılaştırma, birleştirmeli sıralamayla 2 × 10⁷: 25 bin kat fark. Saniyede 10⁹ işlemle biri 8 dakika, öteki 0,02 saniye.</p></div>
+  <div><h3>Sık yapılan yanlışlar</h3><ul id="myth"></ul></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori</h2>
+  <h3>1. Algoritma ve maliyet</h3>
+  <p>Algoritma, sonlu sayıda kesin adımdan oluşan bir yöntemdir. Hızını saniyeyle ölçmek yanıltıcıdır: aynı kod hızlı bir bilgisayarda daha çabuk biter. Bunun yerine temel işlemleri sayarız. Sıralamada en doğal birim iki elemanın karşılaştırılmasıdır; yer değiştirme (takas) ve diziye yazma da ayrıca sayılır. Bu sayfadaki bütün sayaçlar, algoritmaların diziye yalnız bir “izleyici” üzerinden dokunmasıyla ölçülür.</p>
+  <h3>2. Büyüme hızı: O, Ω ve Θ</h3>
+  <p>Önemli olan sayının kendisi değil, n büyüdükçe nasıl büyüdüğüdür. f(n) = O(g(n)), yeterince büyük n için f’nin g’nin sabit bir katını aşmadığını söyler (üst sınır). Ω alt sınırdır, Θ ikisi birden. n² ile n log n arasındaki fark n = 10’da önemsiz, n = 10⁶’da 50 bin kattır. Sabit çarpanlar ve küçük terimler bu dilde atılır; pratikte yine de önemlidir (eklemeli sıralama küçük dizilerde birçok “hızlı” algoritmayı yener).</p>
+  <div class="eq">1 &lt; log n &lt; √n &lt; n &lt; n log n &lt; n² &lt; n³ &lt; 2ⁿ &lt; n!</div>
+  <h3>3. Basit sıralamalar ve ters çiftler</h3>
+  <p>Bir dizideki ters çift, yanlış sırada duran (i &lt; j ama aᵢ &gt; aⱼ) eleman çiftidir. Sıralı dizide 0, ters sıralıda n(n − 1)/2 tane vardır; rastgele bir dizide ortalama n(n − 1)/4. Kabarcık ve eklemeli sıralama komşu elemanları yer değiştirir; her komşu takas tam bir ters çifti giderir. Bu yüzden bu algoritmaların takas sayısı tam olarak ters çift sayısına eşittir ve ortalamada n²’yle büyür. Seçmeli sıralama ise girdiden bağımsız olarak her zaman n(n − 1)/2 karşılaştırma yapar, ama yalnız n − 1 takas.</p>
+  <h3>4. Böl ve yönet: birleştirmeli sıralama</h3>
+  <p>Diziyi ikiye böl, iki yarıyı ayrı ayrı sırala, sonra iki sıralı listeyi tek geçişte birleştir. Birleştirme n işlem sürer, bölme derinliği log₂ n’dir. Maliyet denklemi ve çözümü:</p>
+  <div class="eq">T(n) = 2 T(n/2) + n &nbsp;⇒&nbsp; T(n) = n log₂ n</div>
+  <p>Kesin olarak en kötü durumda n⌈log₂ n⌉ − 2^⌈log₂ n⌉ + 1 karşılaştırma yapar. Bedeli n elemanlık ek bellektir. John von Neumann 1945’te EDVAC için yazdığı programlarda bu yöntemi kullandı.</p>
+  <h3>5. Hızlı sıralama ve olasılık</h3>
+  <p>Bir pivot seç, küçükleri sola büyükleri sağa at (bölme), sonra iki tarafı ayrı sırala. Pivot hep ortanca olsaydı n log₂ n’de biterdi; hep en küçük olursa (sıralı dizide son elemanı pivot almak gibi) n²/2’ye çıkar. Pivot rastgele seçilirse beklenen karşılaştırma sayısı</p>
+  <div class="eq">E[C] = 2(n + 1)Hₙ − 4n ≈ 2n ln n ≈ 1,39 n log₂ n</div>
+  <p>olur (Hₙ = 1 + 1/2 + … + 1/n). Birleştirmeliden yüzde 39 fazla karşılaştırır ama yerinde çalışır ve belleğe çok uygun erişir; bu yüzden pratikte çoğu zaman en hızlısıdır. Çok tekrarlı anahtarlarda üç yollu bölme (Dijkstra’nın Hollanda bayrağı) eşitleri bir kerede yerleştirir.</p>
+ </div>
+ <div>
+  <h3>6. Yığın sıralaması</h3>
+  <p>Diziyi bir “ikili yığına” dönüştür: her ebeveyn iki çocuğundan büyük olsun. En büyük eleman köktedir; onu sona at, yığını düzelt, tekrarla. Her düzeltme log₂ n adım sürdüğü için en kötü durumda bile n log n garantisi verir ve ek bellek istemez. Yığın kurmak Floyd’un yöntemiyle yalnız O(n) sürer.</p>
+  <h3>7. Neden n log n’den hızlı olamaz?</h3>
+  <p>Yalnız karşılaştırarak çalışan bir algoritmayı bir karar ağacı olarak düşün: her düğüm bir karşılaştırma, her yaprak bir sonuç sıralaması. n elemanın n! farklı sırası vardır ve her biri ayrı bir yaprak olmalıdır. h yükseklikteki ikili ağacın en çok 2ʰ yaprağı olduğundan</p>
+  <div class="eq">2ʰ ≥ n! &nbsp;⇒&nbsp; h ≥ log₂ n! ≈ n log₂ n − 1,443 n</div>
+  <p>Ortalama durum için de aynı sınır geçerlidir. Birleştirmeli sıralama bu sınıra çok yakındır (n = 1000’de 8.694 ve sınır 8.530). Terazi oyunu bu sınırı elle hissettirir.</p>
+  <h3>8. Karşılaştırmasız sıralama</h3>
+  <p>Anahtarlar küçük tamsayılarsa karşılaştırmaya gerek yoktur. Sayma sıralaması her değerin kaç kez geçtiğini sayar ve yerlerini doğrudan hesaplar: n + k işlem (k: en büyük değer). Taban sıralaması sayıyı basamaklarına ayırır ve en sağdaki basamaktan başlayarak her basamakta kararlı bir sayma sıralaması yapar: d basamak için d(n + b). Alt sınır ihlal edilmez; çünkü bu yöntemler karşılaştırmadan daha fazla bilgi kullanır (anahtarın kendisini adres olarak).</p>
+  <h3>9. Arama</h3>
+  <p>Sıralı bir dizide ikili arama ortadaki elemana bakar ve aranan değer küçükse sol yarıda, büyükse sağ yarıda devam eder. Her adımda aralık yarıya indiğinden en çok ⌊log₂ n⌋ + 1 yoklama yeter. Değerler düzgün dağılmışsa ara değerleme araması hedefin konumunu orantıyla tahmin eder ve ortalamada log log n yoklamada bulur; ama dağılım çarpıksa (üstel değerler) n’ye kadar kötüleşebilir. Sıralama bir kez yapılıp çok kez arama yapılacaksa, sıralamanın maliyeti kendini çabuk öder.</p>
+  <h3>10. Gerçek bilgisayarlar ve Timsort</h3>
+  <p>Gerçek veriler çoğu zaman kısmen sıralıdır: zaman damgalı kayıtlar, sona eklenen birkaç öğe. Timsort dizideki doğal artan ya da azalan “koşuları” bulur, kısa olanları ikili eklemeyle uzatır ve komşu koşuları kararlı biçimde birleştirir. Sıralı bir dizide n − 1 karşılaştırmayla biter. Ayrıca işlemcinin önbelleği, ardışık bellek erişimini rastgele erişimden çok daha hızlı yapar; bu yüzden aynı Big-O’ya sahip algoritmalar gerçek sürede birkaç kat ayrışabilir.</p>
+  <h3>Simülasyonun içi</h3>
+  <p>Her algoritma, diziyi bir izleyici nesnesi üzerinden okur ve yazar. İzleyici karşılaştırma, takas ve yazmaları sayar ve kulvarda oynatılmak üzere olay listesine kaydeder (karşılaştırılan indisler, yazılan değer, elemanın kimliği). Oynatıcı her karede bütün kulvarlarda aynı sayıda temel işlemi uygular. Kararlılık, her elemana başlangıçta verilen kimlikle denetlenir. Sıralılık eğrisi her karede ters çift sayısının O(n log n) birleştirme sayımıyla hesaplanır. Timsort burada yalın hâliyledir: minrun, doğal koşular, ikili ekleme ve ikili birleştirme vardır; gerçek Timsort’taki dörtnala (galloping) kip ve yığın kuralları yoktur.</p>
+ </div>
+</div></section>
+
+<section class="band" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <p>Testler sayfa yüklenirken değil, yayımdan önce Node.js’te çalıştırıldı; sonuçlar aşağıda. “Testleri tekrar çalıştır” düğmesi aynı kodu şimdi tarayıcında çalıştırır.</p>
+ <div class="scroll"><table class="tbl-sm"><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th>Sonuç</th><th>Beklenen</th><th></th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <div class="bar" style="margin-top:10px"><button id="runT">Testleri tekrar çalıştır</button><span id="vnote" class="small"></span></div>
+ <h3>Basitleştirmeler</h3>
+ <ul>
+  <li>Maliyet yalnız işlem sayısıyla ölçülür; önbellek, dallanma tahmini ve bellek ayırma gibi gerçek donanım etkileri hesaba katılmaz. Bu yüzden “toplam işlem” sıralaması gerçek süre sıralamasıyla birebir aynı olmayabilir.</li>
+  <li>Birleştirmeli sıralama ve Timsort’taki yardımcı diziye kopyalama okuma olarak sayılır, yazma olarak sayılmaz; yalnız ana diziye yazmalar sayılır.</li>
+  <li>Timsort yalın hâliyledir (dörtnala kip ve yığın değişmezleri yok); Python’daki gerçek uygulama karşılaştırma sayısında biraz daha iyidir.</li>
+  <li>Hızlı sıralama Lomuto bölmesiyle yazıldı; Hoare bölmesi daha az takas yapar. Kütüphanelerdeki sürümler (introsort, pdqsort, çift pivot) ek önlemler içerir.</li>
+  <li>Shell sıralamasında Ciura (2001) aralıkları kullanıldı; bu dizinin en kötü durum karmaşıklığı bilinmemektedir.</li>
+  <li>Değerler 1 ile n arası tamsayılardır; sayma ve taban sıralaması bu varsayıma dayanır.</li>
+ </ul>
+ <p class="small">Kaynaklar: D. E. Knuth, <i>The Art of Computer Programming</i>, Cilt 3: Sorting and Searching (2. baskı, 1998); R. Sedgewick ve K. Wayne, <i>Algorithms</i> (4. baskı, 2011); T. H. Cormen vd., <i>Introduction to Algorithms</i> (3. baskı, 2009); C. A. R. Hoare, “Quicksort”, The Computer Journal 5, 10 (1962); J. W. J. Williams, “Algorithm 232: Heapsort”, CACM 7, 347 (1964); M. Ciura, “Best increments for the average case of Shellsort”, FCT 2001; O. Astrachan, “Bubble sort: an archaeological algorithmic analysis”, SIGCSE 2003; J. I. Munro ve S. Wild, “Nearly-optimal mergesorts”, ESA 2018 (Python 3.11 birleştirme kuralı); V8 ekibi, “Getting things sorted in V8” (2018); Rust standart kütüphanesi kaynak kodu (driftsort, ipnsort); J. Bentley, <i>Programming Pearls</i> (ikili aramanın tarihi).</p>
+</div></section>
+
+<section class="band alt" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try" id="tryBox"></div>
+</div></section>
+
+<section class="band" id="ilgili"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="/bilim-lab/22/"><b>Bilim Lab 22 · Graf teorisi</b><small>Dijkstra ve A*: öncelik kuyruğu, yani yığın sıralamasındaki yığının kendisi.</small></a>
+  <a href="/bilim-lab/16/"><b>Bilim Lab 16 · Olasılık ve merkezi limit teoremi</b><small>Hızlı sıralamanın karşılaştırma sayısı neden dar bir tepe yapar.</small></a>
+  <a href="/bilim-lab/47/"><b>Bilim Lab 47 · Asal sayılar</b><small>Eratosthenes kalburu: bir başka klasik algoritma ve n log log n.</small></a>
+  <a href="/bilim-lab/34/"><b>Bilim Lab 34 · Hücresel otomatlar</b><small>Basit kurallardan hesaplama: Kural 110 evrensel bir bilgisayardır.</small></a>
+  <a href="/bilim-lab/40/"><b>Bilim Lab 40 · Doğrusal cebir</b><small>Permütasyonlar birer matristir: bir sıralama, bir permütasyon matrisini bulmaktır.</small></a>
+  <span class="soon"><b>Yapay sinir ağı eğitimi</b><small>Bilim Lab 58 · gradyan inişi ve öğrenen algoritmalar, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 50 / Bilgisayar · Tüm hesaplar tarayıcında yapılır, veri gönderilmez · Yapay zekâ (Claude) yardımıyla hazırlandı · <a href="/bilim-lab/" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE-START*/
+// ---------- Bilim Lab 50 · Sıralama ve arama algoritmaları: çekirdek ----------
+// İzleyici: algoritmalar diziye yalnız bu nesne üzerinden dokunur. Her karşılaştırma, takas ve yazma sayılır;
+// rec açıksa olaylar kaydedilir (op, a, b, c): 0 karşılaştırma (i, j; −1 = eldeki değer), 1 takas (i, j),
+// 2 yazma (i, yeni değer, elemanın kimliği), 3 etkin aralık (lo, hi), 4 pivot (i), 5 yerine oturdu (lo, hi), 6 kova/basamak geçişi (geçiş no)
+// ids: her elemanın başlangıçtaki sırası; kararlılık bununla denetlenir.
+class Tracer{constructor(a,rec,seed){this.a=Array.from(a);this.n=a.length;this.id=this.a.map((_,i)=>i);this.c=0;this.s=0;this.w=0;this.r=0;this.rec=!!rec;this.ev=rec?[]:null;this.rng=mulberry(seed||12345);}
+ E(o,a,b,c){if(this.rec)this.ev.push(o,a,b,c||0);}
+ lt(i,j){this.c++;this.r+=2;this.E(0,i,j);return this.a[i]<this.a[j];}
+ le(i,j){this.c++;this.r+=2;this.E(0,i,j);return this.a[i]<=this.a[j];}
+ // dizideki i. eleman ile eldeki v değerinin karşılaştırılması (i < v ?)
+ ltv(i,v){this.c++;this.r++;this.E(0,i,-1);return this.a[i]<v;}
+ gtv(i,v){this.c++;this.r++;this.E(0,i,-1);return this.a[i]>v;}
+ // iki ayrı (yardımcı dizideki) değerin karşılaştırılması; görsel için ana dizideki yerleri i, j
+ cv(x,y,i,j){this.c++;this.E(0,i,j);return x<y;}
+ cve(x,y,i,j){this.c++;this.E(0,i,j);return x<=y;}
+ get(i){this.r++;return this.a[i];}
+ swap(i,j){if(i===j)return;this.s++;this.w+=2;this.r+=2;this.E(1,i,j);const t=this.a[i];this.a[i]=this.a[j];this.a[j]=t;const u=this.id[i];this.id[i]=this.id[j];this.id[j]=u;}
+ set(i,v,id){this.w++;this.E(2,i,v,id==null?-1:id);this.a[i]=v;if(id!=null)this.id[i]=id;}
+ range(lo,hi){this.E(3,lo,hi);}piv(i){this.E(4,i,0);}fin(lo,hi){this.E(5,lo,hi==null?lo:hi);}pass(k){this.E(6,k,0);}}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+// ---------- sıralama algoritmaları ----------
+const SORT={};
+SORT.bubble=T=>{const n=T.n;for(let e=n-1;e>0;e--){let sw=false;T.range(0,e);for(let j=0;j<e;j++){if(T.lt(j+1,j)){T.swap(j,j+1);sw=true;}}T.fin(e);if(!sw){T.fin(0,e-1);return;}}T.fin(0);};
+SORT.cocktail=T=>{let lo=0,hi=T.n-1;while(lo<hi){let sw=false;T.range(lo,hi);for(let j=lo;j<hi;j++)if(T.lt(j+1,j)){T.swap(j,j+1);sw=true;}T.fin(hi);hi--;if(!sw)break;sw=false;for(let j=hi;j>lo;j--)if(T.lt(j,j-1)){T.swap(j,j-1);sw=true;}T.fin(lo);lo++;if(!sw)break;}T.fin(0,T.n-1);};
+SORT.comb=T=>{const n=T.n;let gap=n,sw=true;while(gap>1||sw){gap=Math.max(1,Math.floor(gap/1.3));sw=false;T.pass(gap);for(let i=0;i+gap<n;i++)if(T.lt(i+gap,i)){T.swap(i,i+gap);sw=true;}}T.fin(0,n-1);};
+SORT.selection=T=>{const n=T.n;for(let i=0;i<n-1;i++){let m=i;T.range(i,n-1);for(let j=i+1;j<n;j++)if(T.lt(j,m))m=j;T.swap(i,m);T.fin(i);}T.fin(0,n-1);};
+SORT.insertion=T=>{const n=T.n;for(let i=1;i<n;i++){const v=T.get(i),id=T.id[i];T.range(0,i);let j=i-1;while(j>=0&&T.gtv(j,v)){T.set(j+1,T.get(j),T.id[j]);j--;}T.set(j+1,v,id);}T.fin(0,n-1);};
+// Shell: Ciura (2001) aralıkları, sonra ×2,25
+function ciura(n){const g=[1,4,10,23,57,132,301,701,1750];while(g[g.length-1]*2.25<n)g.push(Math.floor(g[g.length-1]*2.25));return g.filter(x=>x<n).reverse();}
+SORT.shell=T=>{const n=T.n;for(const gap of ciura(n)){T.pass(gap);for(let i=gap;i<n;i++){const v=T.get(i),id=T.id[i];let j=i;while(j>=gap&&T.gtv(j-gap,v)){T.set(j,T.get(j-gap),T.id[j-gap]);j-=gap;}T.set(j,v,id);}}T.fin(0,n-1);};
+// Birleştirmeli (yukarıdan aşağı); yardımcı dizi n eleman
+SORT.merge=T=>{const n=T.n,aux=new Array(n),ai=new Array(n);
+ const ms=(lo,hi)=>{if(hi<=lo)return;const mid=(lo+hi)>>1;ms(lo,mid);ms(mid+1,hi);T.range(lo,hi);
+  for(let k=lo;k<=hi;k++){aux[k]=T.get(k);ai[k]=T.id[k];}let i=lo,j=mid+1;
+  for(let k=lo;k<=hi;k++){if(i>mid){T.set(k,aux[j],ai[j]);j++;}else if(j>hi){T.set(k,aux[i],ai[i]);i++;}else if(T.cv(aux[j],aux[i],j,i)){T.set(k,aux[j],ai[j]);j++;}else{T.set(k,aux[i],ai[i]);i++;}}
+  if(lo===0&&hi===n-1)T.fin(0,n-1);};ms(0,n-1);};
+// Hızlı sıralama (Lomuto bölmesi). pivot: 'son' | 'rastgele' | 'ortanca3'
+function quickWith(pv){return T=>{const st=[[0,T.n-1]];while(st.length){const[lo,hi]=st.pop();if(lo>=hi){if(lo===hi)T.fin(lo);continue;}T.range(lo,hi);
+  let p=hi;if(pv==='rastgele')p=lo+Math.floor(T.rng()*(hi-lo+1));else if(pv==='ortanca3'&&hi-lo>=2){const m=(lo+hi)>>1;const a=lo,b=m,c=hi;// üçünün ortancası
+   if(T.lt(b,a)){if(T.lt(c,b))p=b;else if(T.lt(c,a))p=c;else p=a;}else{if(T.lt(c,a))p=a;else if(T.lt(c,b))p=c;else p=b;}}
+  T.swap(p,hi);T.piv(hi);let i=lo;for(let j=lo;j<hi;j++)if(T.lt(j,hi)){T.swap(i,j);i++;}T.swap(i,hi);T.fin(i);
+  // küçük parçayı önce: yığın derinliği O(log n)
+  if(i-lo<hi-i){st.push([i+1,hi]);st.push([lo,i-1]);}else{st.push([lo,i-1]);st.push([i+1,hi]);}}};}
+SORT.quick=quickWith('rastgele');
+// Üç yollu hızlı sıralama (Dijkstra): eşit anahtarlar ortada toplanır
+SORT.quick3=T=>{const st=[[0,T.n-1]];while(st.length){const[lo,hi]=st.pop();if(lo>=hi){if(lo===hi)T.fin(lo);continue;}T.range(lo,hi);const p=lo+Math.floor(T.rng()*(hi-lo+1));T.swap(lo,p);T.piv(lo);const v=T.get(lo);
+  let lt=lo,gt=hi,i=lo+1;while(i<=gt){if(T.ltv(i,v)){T.swap(lt,i);lt++;i++;}else if(T.gtv(i,v)){T.swap(i,gt);gt--;}else i++;}T.fin(lt,gt);st.push([gt+1,hi]);st.push([lo,lt-1]);}};
+// Yığın sıralaması (Williams 1964; yığın kurma Floyd 1964)
+SORT.heap=T=>{const n=T.n;const sift=(i,m)=>{for(;;){let c=2*i+1;if(c>=m)return;if(c+1<m&&T.lt(c,c+1))c++;if(!T.lt(i,c))return;T.swap(i,c);i=c;}};
+ T.range(0,n-1);for(let i=(n>>1)-1;i>=0;i--)sift(i,n);for(let e=n-1;e>0;e--){T.swap(0,e);T.fin(e);T.range(0,e-1);sift(0,e);}T.fin(0);};
+// Sayma sıralaması: karşılaştırma yok. Değerler 0…K tamsayı. Kararlı (sondan geriye yerleştirme)
+SORT.counting=T=>{const n=T.n;let K=0;const v=new Array(n),id=new Array(n);for(let i=0;i<n;i++){v[i]=T.get(i);id[i]=T.id[i];if(v[i]>K)K=v[i];}
+ const cnt=new Array(K+2).fill(0);for(let i=0;i<n;i++)cnt[v[i]]++;for(let k=1;k<=K+1;k++)cnt[k]+=cnt[k-1];T.pass(1);
+ const out=new Array(n),oid=new Array(n);for(let i=n-1;i>=0;i--){const p=--cnt[v[i]];out[p]=v[i];oid[p]=id[i];}for(let k=0;k<n;k++)T.set(k,out[k],oid[k]);T.fin(0,n-1);};
+// Taban sıralaması (LSD), taban B (varsayılan 10): her basamak için kararlı sayma
+function radixWith(B){return T=>{const n=T.n;let mx=0;for(let i=0;i<n;i++)mx=Math.max(mx,T.a[i]);let ex=1,pass=0;
+ while(Math.floor(mx/ex)>0||ex===1){pass++;T.pass(pass);const v=new Array(n),id=new Array(n);for(let i=0;i<n;i++){v[i]=T.get(i);id[i]=T.id[i];}const cnt=new Array(B+1).fill(0);
+  for(let i=0;i<n;i++)cnt[Math.floor(v[i]/ex)%B]++;for(let k=1;k<=B;k++)cnt[k]+=cnt[k-1];const out=new Array(n),oid=new Array(n);
+  for(let i=n-1;i>=0;i--){const d=Math.floor(v[i]/ex)%B,p=--cnt[d];out[p]=v[i];oid[p]=id[i];}for(let k=0;k<n;k++)T.set(k,out[k],oid[k]);ex*=B;if(ex>mx)break;}T.fin(0,n-1);};}
+SORT.radix=radixWith(10);
+// Timsort (basitleştirilmiş): doğal koşuları bul (azalanı ters çevir), en az minrun'a ikili eklemeyle uzat, komşu koşuları kararlı birleştir.
+// Gerçek Timsort'taki dörtnala (galloping) kip ve yığın kuralları yok.
+function minrun(n){let r=0;while(n>=64){r|=n&1;n>>=1;}return n+r;}
+SORT.tim=T=>{const n=T.n,mr=minrun(n),runs=[];let i=0;
+ while(i<n){let j=i+1;if(j<n){if(T.lt(j,j-1)){while(j+1<n&&T.lt(j+1,j))j++;for(let a=i,b=j;a<b;a++,b--)T.swap(a,b);}else{while(j+1<n&&!T.lt(j+1,j))j++;}}else j=i;
+  let end=Math.min(n-1,Math.max(j,i+mr-1));T.range(i,end);
+  for(let k=j+1;k<=end;k++){const v=T.get(k),id=T.id[k];let lo=i,hi=k;while(lo<hi){const m=(lo+hi)>>1;if(T.gtv(m,v))hi=m;else lo=m+1;}for(let t=k;t>lo;t--)T.set(t,T.get(t-1),T.id[t-1]);T.set(lo,v,id);}
+  runs.push([i,end]);i=end+1;}
+ const aux=new Array(n),ai=new Array(n);
+ while(runs.length>1){const nr=[];for(let r=0;r+1<runs.length;r+=2){const[lo,mid]=runs[r],[,hi]=runs[r+1];T.range(lo,hi);for(let k=lo;k<=hi;k++){aux[k]=T.get(k);ai[k]=T.id[k];}
+   let a=lo,b=mid+1;for(let k=lo;k<=hi;k++){if(a>mid){T.set(k,aux[b],ai[b]);b++;}else if(b>hi){T.set(k,aux[a],ai[a]);a++;}else if(T.cv(aux[b],aux[a],b,a)){T.set(k,aux[b],ai[b]);b++;}else{T.set(k,aux[a],ai[a]);a++;}}nr.push([lo,hi]);}
+  if(runs.length%2)nr.push(runs[runs.length-1]);runs.length=0;runs.push(...nr);}T.fin(0,n-1);};
+// ---------- katalog ----------
+// k: kısa ad; b/o/w: en iyi/ortalama/en kötü; m: ek bellek; st: kararlı; ip: yerinde; cmp: karşılaştırmalı mı
+const ALG={bubble:{ad:'Kabarcık',b:'n',o:'n²',w:'n²',m:'1',st:1,ip:1,cmp:1,yil:'1956 (ad: Iverson 1962)',fn:SORT.bubble,q:1},
+ cocktail:{ad:'Kokteyl',b:'n',o:'n²',w:'n²',m:'1',st:1,ip:1,cmp:1,yil:'1960’lar',fn:SORT.cocktail,q:1},
+ comb:{ad:'Tarak',b:'n log n',o:'n²/2ᵖ',w:'n²',m:'1',st:0,ip:1,cmp:1,yil:'1980 (Dobosiewicz)',fn:SORT.comb},
+ selection:{ad:'Seçmeli',b:'n²',o:'n²',w:'n²',m:'1',st:0,ip:1,cmp:1,yil:'1950’ler',fn:SORT.selection,q:1},
+ insertion:{ad:'Eklemeli',b:'n',o:'n²',w:'n²',m:'1',st:1,ip:1,cmp:1,yil:'1946 (Mauchly)',fn:SORT.insertion,q:1},
+ shell:{ad:'Shell',b:'n log n',o:'≈ n^1,25',w:'bilinmiyor',m:'1',st:0,ip:1,cmp:1,yil:'1959 (Shell); aralıklar Ciura 2001',fn:SORT.shell},
+ merge:{ad:'Birleştirmeli',b:'n log n',o:'n log n',w:'n log n',m:'n',st:1,ip:0,cmp:1,yil:'1945 (von Neumann)',fn:SORT.merge},
+ quick:{ad:'Hızlı',b:'n log n',o:'n log n',w:'n²',m:'log n',st:0,ip:1,cmp:1,yil:'1959–61 (Hoare)',fn:SORT.quick},
+ quick3:{ad:'Hızlı (3 yollu)',b:'n',o:'n log n',w:'n²',m:'log n',st:0,ip:1,cmp:1,yil:'1976 (Dijkstra)',fn:SORT.quick3},
+ heap:{ad:'Yığın',b:'n log n',o:'n log n',w:'n log n',m:'1',st:0,ip:1,cmp:1,yil:'1964 (Williams, Floyd)',fn:SORT.heap},
+ counting:{ad:'Sayma',b:'n + k',o:'n + k',w:'n + k',m:'n + k',st:1,ip:0,cmp:0,yil:'1954 (Seward)',fn:SORT.counting},
+ radix:{ad:'Taban (LSD)',b:'d(n + b)',o:'d(n + b)',w:'d(n + b)',m:'n + b',st:1,ip:0,cmp:0,yil:'1890’lar–1901 (Hollerith kart sıralayıcıları)',fn:SORT.radix},
+ tim:{ad:'Timsort (yalın)',b:'n',o:'n log n',w:'n log n',m:'n',st:1,ip:0,cmp:1,yil:'2002 (Peters)',fn:SORT.tim}};
+function run(key,a,rec,seed,opt){const T=new Tracer(a,rec,seed);const f=opt&&opt.pivot&&key==='quick'?quickWith(opt.pivot):opt&&opt.base&&key==='radix'?radixWith(opt.base):ALG[key].fn;f(T);return T;}
+// ---------- girdi dizileri ----------
+const INPUTS={rastgele:'Rastgele',azsirali:'Neredeyse sıralı',ters:'Ters sıralı',sirali:'Sıralı',azdeger:'Az farklı değer',dag:'Dağ (önce artan, sonra azalan)',testere:'Testere dişi',gauss:'Çan eğrisi (tekrarlı)',kume:'Kümeler'};
+function makeInput(kind,n,seed){const r=mulberry(seed||7),a=[];const shuffle=x=>{for(let i=x.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;};
+ if(kind==='sirali')for(let i=1;i<=n;i++)a.push(i);
+ else if(kind==='ters')for(let i=n;i>=1;i--)a.push(i);
+ else if(kind==='azsirali'){for(let i=1;i<=n;i++)a.push(i);for(let k=0;k<Math.max(1,Math.round(n*0.05));k++){const i=Math.floor(r()*n),j=Math.min(n-1,Math.max(0,i+Math.floor(r()*7)-3));[a[i],a[j]]=[a[j],a[i]];}}
+ else if(kind==='azdeger'){for(let i=0;i<n;i++)a.push(Math.max(1,Math.round(n*(1+Math.floor(r()*4))/4)));}
+ else if(kind==='dag'){for(let i=0;i<n;i++)a.push(i<n/2?2*i+1:2*(n-i));}
+ else if(kind==='testere'){const t=Math.max(2,Math.round(n/5));for(let i=0;i<n;i++)a.push(1+Math.round((i%t)/(t-1)*(n-1)));}
+ else if(kind==='gauss'){for(let i=0;i<n;i++){let s=0;for(let k=0;k<6;k++)s+=r();a.push(Math.max(1,Math.min(n,Math.round(n/2+(s-3)*n/5))));}}
+ else if(kind==='kume'){const k=4;for(let i=0;i<n;i++){const c=Math.floor(r()*k);a.push(Math.max(1,Math.min(n,Math.round((c+0.5)*n/k+(r()-0.5)*n/(3*k)))));}}
+ else{for(let i=1;i<=n;i++)a.push(i);shuffle(a);}
+ return a;}
+// ters çift (inversion) sayısı, O(n log n)
+function inversions(a){const b=Array.from(a),tmp=new Array(b.length);let c=0;const ms=(lo,hi)=>{if(hi-lo<1)return;const m=(lo+hi)>>1;ms(lo,m);ms(m+1,hi);let i=lo,j=m+1,k=lo;while(i<=m&&j<=hi){if(b[j]<b[i]){c+=m-i+1;tmp[k++]=b[j++];}else tmp[k++]=b[i++];}while(i<=m)tmp[k++]=b[i++];while(j<=hi)tmp[k++]=b[j++];for(let t=lo;t<=hi;t++)b[t]=tmp[t];};ms(0,b.length-1);return c;}
+function isSorted(a){for(let i=1;i<a.length;i++)if(a[i]<a[i-1])return false;return true;}
+// kararlılık: eşit değerlerin başlangıç sıraları (id) artan kalmalı
+function isStable(T){for(let i=1;i<T.n;i++)if(T.a[i]===T.a[i-1]&&T.id[i]<T.id[i-1])return false;return true;}
+// log₂(n!) (karşılaştırmalı sıralamanın alt sınırı)
+function lgamma(x){const g=7,c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];if(x<0.5)return Math.log(Math.PI/Math.sin(Math.PI*x))-lgamma(1-x);x-=1;let a=c[0];const t=x+g+0.5;for(let i=1;i<9;i++)a+=c[i]/(x+i);return 0.5*Math.log(2*Math.PI)+(x+0.5)*Math.log(t)-t+Math.log(a);}
+const log2fact=n=>lgamma(n+1)/Math.LN2;
+const harm=n=>{let h=0;for(let k=1;k<=n;k++)h+=1/k;return h;};
+// en kötü durumda birleştirmeli sıralamanın karşılaştırma sayısı: n⌈lg n⌉ − 2^⌈lg n⌉ + 1
+const mergeWorst=n=>{const k=Math.ceil(Math.log2(n));return n*k-2**k+1;};
+// ---------- arama ----------
+// her biri: (sıralı dizi a, hedef x) -> {i: bulunan indis ya da −1, probes: [yoklanan indisler]}
+const SEARCH={
+ linear:{ad:'Doğrusal',o:'n',fn:(a,x)=>{const p=[];for(let i=0;i<a.length;i++){p.push(i);if(a[i]===x)return{i,probes:p};if(a[i]>x)break;}return{i:-1,probes:p};}},
+ binary:{ad:'İkili',o:'log n',fn:(a,x)=>{const p=[];let lo=0,hi=a.length-1;while(lo<=hi){const m=lo+((hi-lo)>>1);p.push(m);if(a[m]===x)return{i:m,probes:p};if(a[m]<x)lo=m+1;else hi=m-1;}return{i:-1,probes:p};}},
+ jump:{ad:'Sıçramalı (√n)',o:'√n',fn:(a,x)=>{const p=[],n=a.length,s=Math.max(1,Math.floor(Math.sqrt(n)));let prev=0,k=Math.min(s,n)-1;while(k<n){p.push(k);if(a[k]>=x)break;prev=k+1;k+=s;}const end=Math.min(k,n-1);for(let i=prev;i<=end;i++){p.push(i);if(a[i]===x)return{i,probes:p};if(a[i]>x)break;}return{i:-1,probes:p};}},
+ interp:{ad:'Ara değerleme',o:'log log n (düzgün)',fn:(a,x)=>{const p=[];let lo=0,hi=a.length-1;while(lo<=hi&&x>=a[lo]&&x<=a[hi]){let m=a[hi]===a[lo]?lo:lo+Math.floor((x-a[lo])*(hi-lo)/(a[hi]-a[lo]));p.push(m);if(a[m]===x)return{i:m,probes:p};if(a[m]<x)lo=m+1;else hi=m-1;}return{i:-1,probes:p};}},
+ expo:{ad:'Üstel',o:'log i',fn:(a,x)=>{const p=[],n=a.length;if(!n)return{i:-1,probes:p};p.push(0);if(a[0]===x)return{i:0,probes:p};let b=1;while(b<n){p.push(b);if(a[b]>=x)break;b*=2;}let lo=b>>1,hi=Math.min(b,n-1);while(lo<=hi){const m=lo+((hi-lo)>>1);if(p[p.length-1]!==m)p.push(m);if(a[m]===x)return{i:m,probes:p};if(a[m]<x)lo=m+1;else hi=m-1;}return{i:-1,probes:p};}}};
+function sortedData(kind,n,seed){const r=mulberry(seed||3),a=[];if(kind==='ussel'){for(let i=0;i<n;i++)a.push(Math.round(Math.exp(i/n*Math.log(n*100))));for(let i=1;i<n;i++)if(a[i]<=a[i-1])a[i]=a[i-1]+1;return a;}
+ if(kind==='duzgun')for(let i=0;i<n;i++)a.push(3*i+1+Math.floor(r()*3));else{let v=0;for(let i=0;i<n;i++){v+=1+Math.floor(r()*5);a.push(v);}}return a;}
+function avgProbes(key,a,samples,seed){const r=mulberry(seed||9);let s=0,mx=0;const n=a.length,K=Math.min(samples||n,n);for(let t=0;t<K;t++){const i=K===n?t:Math.floor(r()*n),pr=SEARCH[key].fn(a,a[i]).probes.length;s+=pr;if(pr>mx)mx=pr;}return{avg:s/K,max:mx};}
+// ---------- testler ----------
+function fitSlope(xs,ys){const n=xs.length;let sx=0,sy=0,sxx=0,sxy=0;for(let i=0;i<n;i++){sx+=xs[i];sy+=ys[i];sxx+=xs[i]*xs[i];sxy+=xs[i]*ys[i];}return(n*sxy-sx*sy)/(n*sxx-sx*sx);}
+async function runTests(cb){const rows=[];const push=r=>{rows.push(r);cb&&cb(rows.slice());};const f=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');const tick=()=>new Promise(r=>setTimeout(r,0));
+ const ok=b=>b?'geçti':'KALDI',th=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g,'.');
+ {let bad=0,tot=0;for(const k in ALG)for(const kind of['rastgele','azdeger','ters','sirali','gauss'])for(const n of[0,1,2,3,7,31,100]){for(let s=1;s<=3;s++){const a=makeInput(kind,n,s*13+n),T=run(k,a,false,s);tot++;const sa=Array.from(a).sort((x,y)=>x-y);if(!isSorted(T.a)||T.a.join()!==sa.join())bad++;}}
+  push(['Doğruluk','13 algoritma × 5 girdi türü × 7 boy × 3 tohum','hatalı sıralama',bad+' / '+th(tot),'0 (hepsi sıralı ve aynı elemanlar)',ok(bad===0)]);}
+ await tick();
+ {const want={bubble:1,cocktail:1,insertion:1,merge:1,counting:1,radix:1,tim:1};const res=[];let good=true;for(const k in ALG){let st=true;for(let s=1;s<=20&&st;s++){const T=run(k,makeInput('azdeger',60,s),false,s);if(!isStable(T))st=false;}res.push(st);if(!!want[k]!==st)good=false;}
+  push(['Kararlılık','az farklı değerli 60 eleman, 20 tohum','eşitlerin sırasını koruyanlar',Object.keys(ALG).filter((k,i)=>res[i]).map(k=>ALG[k].ad).join(', '),'kabarcık, kokteyl, eklemeli, birleştirmeli, sayma, taban, Timsort',ok(good)]);}
+ {const n=200,T=run('bubble',makeInput('ters',n),false),T2=run('insertion',makeInput('ters',n),false),T3=run('selection',makeInput('rastgele',n,4),false);
+  push(['Kabarcık, ters sıralı','n = 200','karşılaştırma',th(T.c),th(n*(n-1)/2)+' = n(n − 1)/2',ok(T.c===n*(n-1)/2)]);
+  push(['Eklemeli, ters sıralı','n = 200','karşılaştırma',th(T2.c),th(n*(n-1)/2),ok(T2.c===n*(n-1)/2)]);
+  const T4=run('insertion',makeInput('sirali',n),false);push(['Eklemeli, sıralı','n = 200','karşılaştırma',th(T4.c),'199 = n − 1 (en iyi durum)',ok(T4.c===n-1)]);
+  push(['Seçmeli, rastgele','n = 200','karşılaştırma',th(T3.c),th(n*(n-1)/2)+' (girdiden bağımsız)',ok(T3.c===n*(n-1)/2)]);}
+ {const a=makeInput('rastgele',500,21),inv=inversions(a),T=run('bubble',a,false),T2=run('insertion',a,false);const shifts=T2.w-(500-1);
+  push(['Takas = ters çift','n = 500 rastgele, '+th(inv)+' ters çift','kabarcık takası; eklemeli kaydırması',th(T.s)+'; '+th(shifts),th(inv)+'; '+th(inv),ok(T.s===inv&&shifts===inv)]);}
+ await tick();
+ {const n=1000;let s=0;const K=200;for(let t=0;t<K;t++)s+=run('quick',makeInput('rastgele',n,100+t),false,500+t).c;const m=s/K,ex=2*(n+1)*harm(n)-4*n;
+  push(['Hızlı, ortalama','n = 1000, rastgele pivot, 200 deneme','ortalama karşılaştırma',th(m),th(ex)+' = 2(n + 1)Hₙ − 4n',ok(Math.abs(m/ex-1)<0.02)]);}
+ {const n=1000,T=run('merge',makeInput('rastgele',n,5),false),lb=log2fact(n),wc=mergeWorst(n);
+  push(['Birleştirmeli','n = 1000 rastgele','karşılaştırma',th(T.c),'log₂ n! = '+th(lb)+' ile '+th(wc)+' arasında',ok(T.c>=lb&&T.c<=wc)]);
+  const n2=1024,T2=run('merge',makeInput('rastgele',n2,8),false);push(['Birleştirmeli, en kötü sınır','n = 1024','karşılaştırma ≤ n⌈lg n⌉ − 2^⌈lg n⌉ + 1',th(T2.c),'≤ '+th(mergeWorst(n2)),ok(T2.c<=mergeWorst(n2))]);}
+ await tick();
+ {const n=1000,T=run('heap',makeInput('rastgele',n,6),false);push(['Yığın','n = 1000 rastgele','karşılaştırma / (n log₂ n)',f(T.c/(n*Math.log2(n)),3),'≈ 2 (kurma + her çekişte iki karşılaştırma)',ok(T.c/(n*Math.log2(n))>1.6&&T.c/(n*Math.log2(n))<2.1)]);}
+ {const n=1000,Tl=run('quick',makeInput('sirali',n),false,1,{pivot:'son'}),Tm=run('quick',makeInput('sirali',n),false,1,{pivot:'ortanca3'});
+  push(['Hızlı, sıralı girdi','n = 1000, pivot = son eleman','karşılaştırma',th(Tl.c),th(n*(n-1)/2)+' (en kötü durum, n²)',ok(Tl.c===n*(n-1)/2)]);
+  push(['Üçün ortancası','aynı girdi, ortanca-3 pivotu','karşılaştırma',th(Tm.c),'≈ n log₂ n = '+th(n*Math.log2(n)),ok(Tm.c<1.5*n*Math.log2(n))]);}
+ {const n=1000,Ta=run('quick',makeInput('azdeger',n,3),false,3),T3=run('quick3',makeInput('azdeger',n,3),false,3);
+  push(['Tekrarlı anahtarlar','n = 1000, yalnız 4 farklı değer','Lomuto / 3 yollu karşılaştırma',th(Ta.c)+' / '+th(T3.c),'3 yollu çok daha az (eşitler bir kerede yerleşir)',ok(T3.c*5<Ta.c)]);}
+ await tick();
+ {const n=1000,T=run('tim',makeInput('sirali',n),false),T2=run('tim',makeInput('ters',n),false);push(['Timsort, hazır koşular','n = 1000, sıralı ve ters','karşılaştırma',th(T.c)+' ve '+th(T2.c),'999 ve 999 (tek koşu, n − 1)',ok(T.c===n-1&&T2.c===n-1)]);}
+ {const n=1000,a=makeInput('rastgele',n,2),T=run('counting',a,false);push(['Sayma','n = 1000, k = 1000','karşılaştırma; yazma',th(T.c)+'; '+th(T.w),'0; 1.000 (karşılaştırma yapmaz)',ok(T.c===0&&T.w===n)]);
+  const T2=run('radix',a,false);push(['Taban (10)','n = 1000, en çok 4 basamak','yazma',th(T2.w),'4.000 (basamak × n)',ok(T2.w===4*n)]);}
+ await tick();
+ {const ns=[128,256,512,1024,2048],sl=k=>{const xs=[],ys=[];for(const n of ns){let c=0;for(let s=0;s<3;s++)c+=run(k,makeInput('rastgele',n,s+1),false,s+1).c;xs.push(Math.log(n));ys.push(Math.log(c/3));}return fitSlope(xs,ys);};
+  const si=sl('insertion'),sm=sl('merge'),ss=sl('shell'),th2=fitSlope(ns.map(Math.log),ns.map(n=>Math.log(n*Math.log2(n))));push(['Büyüme üssü','n = 128…2048, log–log eğim','eklemeli; birleştirmeli; Shell',f(si,2)+'; '+f(sm,2)+'; '+f(ss,2),'2; '+f(th2,2)+' (n log n eğrisinin aynı aralıktaki eğimi); 1,1–1,3',ok(Math.abs(si-2)<0.08&&Math.abs(sm-th2)<0.04&&ss>1.05&&ss<1.35)]);}
+ await tick();
+ {const a=sortedData('duzgun',1000),n=a.length;let mx=0;for(let i=0;i<n;i++)mx=Math.max(mx,SEARCH.binary.fn(a,a[i]).probes.length);const av=avgProbes('binary',a,n).avg;
+  push(['İkili arama','n = 1000, bütün hedefler','en çok; ortalama yoklama',mx+'; '+f(av,2),'10 = ⌊log₂ n⌋ + 1; ≈ log₂ n − 1 = '+f(Math.log2(n)-1,2),ok(mx===Math.floor(Math.log2(n))+1&&Math.abs(av-(Math.log2(n)-1))<0.25)]);
+  const ip=avgProbes('interp',a,n).avg,jp=avgProbes('jump',a,n).avg;push(['Ara değerleme ve sıçrama','aynı dizi (düzgün)','ortalama yoklama',f(ip,2)+' ve '+f(jp,1),'ikiliden az (log log n); ≈ √n = '+f(Math.sqrt(n),1),ok(ip<av&&jp>Math.sqrt(n)*0.6&&jp<Math.sqrt(n)*1.3)]);
+  const b=sortedData('ussel',1000),ipb=avgProbes('interp',b,n).avg;push(['Ara değerlemenin zayıf yeri','n = 1000, üstel dağılmış değerler','ortalama yoklama',f(ipb,1),'ikiliden ('+f(avgProbes('binary',b,n).avg,1)+') çok fazla',ok(ipb>2*avgProbes('binary',b,n).avg)]);
+  let miss=0;for(const x of[0,2,1e9])if(SEARCH.binary.fn(a,x).i!==-1)miss++;let bad=0;for(const k in SEARCH)for(let i=0;i<n;i+=37)if(a[SEARCH[k].fn(a,a[i]).i]!==a[i])bad++;
+  push(['Arama doğruluğu','5 yöntem, 28 hedef ve 3 olmayan değer','hatalı sonuç',String(bad+miss),'0',ok(bad+miss===0)]);}
+ push(['Alt sınır','n = 1000','log₂(n!) (Stirling’siz, lgamma)',th(log2fact(1000)),'8.530 (karşılaştırmalı her algoritmanın ortalamada aşamayacağı sınır)',ok(Math.abs(log2fact(1000)-8529.4)<1)]);
+ return rows;}
+if(typeof module!=='undefined')module.exports={Tracer,SORT,ALG,run,quickWith,radixWith,ciura,minrun,INPUTS,makeInput,inversions,isSorted,isStable,lgamma,log2fact,harm,mergeWorst,SEARCH,sortedData,avgProbes,fitSlope,mulberry,runTests};
+
+const $=id=>document.getElementById(id);
+const tr=(v,d)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const sig=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const sup=s=>String(s).replace('-','⁻').replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+const ex10=(v,d=2)=>{if(!isFinite(v)||v===0)return'–';const e=Math.floor(Math.log10(Math.abs(v)));if(e>=-2&&e<=4)return sig(v,d+1);return tr(v/10**e,Math.max(1,d-1))+' × 10'+sup(e);};
+const p10=v=>'10'+sup(Math.round(v*10)/10===Math.round(v)?Math.round(v):tr(v,1));
+const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+let col={},rgb={},dl=null;
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return{g,W:r.width,H:r.height,d};}
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9*s;v+=s)o.push(Math.abs(v)<1e-12*s?0:v);return o;}
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}
+ g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='bottom';g.fillText(yl,l+4,t-2);}
+function frame(id,x0,x1,y0,y1,xl,yl,o={}){const c=$(id),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const l=o.l??52,r=W-12,t=o.t??(o.leg?44:26),b=HH-26;
+ const lx=o.logx,ly=o.logy;const tx=v=>lx?Math.log10(v):v,ty=v=>ly?Math.log10(v):v;const X=x=>l+(tx(x)-tx(x0))/(tx(x1)-tx(x0))*(r-l),Y=y=>b-(ty(y)-ty(y0))/(ty(y1)-ty(y0))*(b-t);
+ const xt=o.xt||(lx?ticks(Math.log10(x0),Math.log10(x1),5).map(v=>10**v):ticks(x0,x1,5)),yt=o.yt||(ly?ticks(Math.log10(y0),Math.log10(y1),4).map(v=>10**v):ticks(y0,y1,4));
+ axes(g,l,r,t,b,xt.map(v=>[X(v),o.xf?o.xf(v):sig(v,3)]),yt.map(v=>[Y(v),o.yf?o.yf(v):sig(v,3)]),xl,yl);
+ const line=(pts,c,w=1.8,dash)=>{g.strokeStyle=c;g.lineWidth=w;if(dash)g.setLineDash(dash);g.beginPath();let f=true;for(const[x,y]of pts){if(!isFinite(y)||(ly&&y<=0)){f=true;continue;}f?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));f=false;}g.stroke();g.setLineDash([]);};
+ const dot=(x,y,c,r=3.5)=>{g.fillStyle=c;g.beginPath();g.arc(X(x),Y(y),r,0,7);g.fill();};
+ const leg=items=>{let lx2=l,ly2=3;g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';for(const[s,c]of items){const w=g.measureText(s).width;if(lx2+w>r&&lx2>l){lx2=l;ly2+=14;}g.fillStyle=c;g.fillText(s,lx2,ly2);lx2+=w+14;}};
+ g.save();g.beginPath();g.rect(l,t-2,r-l,b-t+4);g.clip();return{g,X,Y,l,r,t,b,W,H:HH,line,dot,leg,done:()=>g.restore()};}
+const STATIC={"rows":[["Doğruluk","13 algoritma × 5 girdi türü × 7 boy × 3 tohum","hatalı sıralama","0 / 1.365","0 (hepsi sıralı ve aynı elemanlar)","geçti"],["Kararlılık","az farklı değerli 60 eleman, 20 tohum","eşitlerin sırasını koruyanlar","Kabarcık, Kokteyl, Eklemeli, Birleştirmeli, Sayma, Taban (LSD), Timsort (yalın)","kabarcık, kokteyl, eklemeli, birleştirmeli, sayma, taban, Timsort","geçti"],["Kabarcık, ters sıralı","n = 200","karşılaştırma","19.900","19.900 = n(n − 1)/2","geçti"],["Eklemeli, ters sıralı","n = 200","karşılaştırma","19.900","19.900","geçti"],["Eklemeli, sıralı","n = 200","karşılaştırma","199","199 = n − 1 (en iyi durum)","geçti"],["Seçmeli, rastgele","n = 200","karşılaştırma","19.900","19.900 (girdiden bağımsız)","geçti"],["Takas = ters çift","n = 500 rastgele, 65.883 ters çift","kabarcık takası; eklemeli kaydırması","65.883; 65.883","65.883; 65.883","geçti"],["Hızlı, ortalama","n = 1000, rastgele pivot, 200 deneme","ortalama karşılaştırma","11.016","10.986 = 2(n + 1)Hₙ − 4n","geçti"],["Birleştirmeli","n = 1000 rastgele","karşılaştırma","8.694","log₂ n! = 8.529 ile 8.977 arasında","geçti"],["Birleştirmeli, en kötü sınır","n = 1024","karşılaştırma ≤ n⌈lg n⌉ − 2^⌈lg n⌉ + 1","9.006","≤ 9.217","geçti"],["Yığın","n = 1000 rastgele","karşılaştırma / (n log₂ n)","1,693","≈ 2 (kurma + her çekişte iki karşılaştırma)","geçti"],["Hızlı, sıralı girdi","n = 1000, pivot = son eleman","karşılaştırma","499.500","499.500 (en kötü durum, n²)","geçti"],["Üçün ortancası","aynı girdi, ortanca-3 pivotu","karşılaştırma","9.451","≈ n log₂ n = 9.966","geçti"],["Tekrarlı anahtarlar","n = 1000, yalnız 4 farklı değer","Lomuto / 3 yollu karşılaştırma","127.092 / 3.744","3 yollu çok daha az (eşitler bir kerede yerleşir)","geçti"],["Timsort, hazır koşular","n = 1000, sıralı ve ters","karşılaştırma","999 ve 999","999 ve 999 (tek koşu, n − 1)","geçti"],["Sayma","n = 1000, k = 1000","karşılaştırma; yazma","0; 1.000","0; 1.000 (karşılaştırma yapmaz)","geçti"],["Taban (10)","n = 1000, en çok 4 basamak","yazma","4.000","4.000 (basamak × n)","geçti"],["Büyüme üssü","n = 128…2048, log–log eğim","eklemeli; birleştirmeli; Shell","2,00; 1,19; 1,22","2; 1,16 (n log n eğrisinin aynı aralıktaki eğimi); 1,1–1,3","geçti"],["İkili arama","n = 1000, bütün hedefler","en çok; ortalama yoklama","10; 8,99","10 = ⌊log₂ n⌋ + 1; ≈ log₂ n − 1 = 8,97","geçti"],["Ara değerleme ve sıçrama","aynı dizi (düzgün)","ortalama yoklama","1,50 ve 32,5","ikiliden az (log log n); ≈ √n = 31,6","geçti"],["Ara değerlemenin zayıf yeri","n = 1000, üstel dağılmış değerler","ortalama yoklama","121,9","ikiliden (9,0) çok fazla","geçti"],["Arama doğruluğu","5 yöntem, 28 hedef ve 3 olmayan değer","hatalı sonuç","0","0","geçti"],["Alt sınır","n = 1000","log₂(n!) (Stirling’siz, lgamma)","8.529","8.530 (karşılaştırmalı her algoritmanın ortalamada aşamayacağı sınır)","geçti"]]};
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','red','grid','panel','c2','c3','c4','c5','eq'])col[k]=rs('--'+k);el.remove();
+ for(const k in col){const m=col[k].match(/[\d.]+/g);rgb[k]=m?m.slice(0,3).map(Number):[0,0,0];}}
+const rgba=(k,a)=>'rgba('+rgb[k].join(',')+','+a+')';
+function chips(id,items,cur,fn){const el=$(id);el.innerHTML='';for(const[k,t]of items){const b=document.createElement('button');b.textContent=t;b.dataset.k=k;b.setAttribute('aria-pressed',String(k===cur));b.onclick=()=>fn(k,b);el.appendChild(b);}}
+const press=(id,k)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.k===k));};
+
+// ================= DURUM =================
+const fi=v=>String(Math.round(v)).replace('-','−').replace(/\B(?=(\d{3})+$)/g,'.');
+const cmpct=v=>{if(!isFinite(v))return'–';const a=Math.abs(v);if(a<1e4)return fi(v);if(a<1e6)return tr(v/1e3,a<1e5?1:0)+' b';if(a<1e9)return tr(v/1e6,a<1e7?2:1)+' M';return tr(v/1e9,2)+' G';};
+const VIEWS=[['bar','Çubuk'],['nokta','Nokta'],['renk','Renk şeridi'],['kimlik','Kimlik rengi (kararlılık)']];
+const INPK=Object.keys(INPUTS);
+const LAYERS=[['cmp','Karşılaştırma vurgusu',true],['rng','Etkin aralık',true],['fin','Yerine oturanlar',true],['piv','Pivot',true],['heat','Yazma ısı haritası',false],['ses','Ses',false]];
+const LCOL=['c2','c3','c4','c6'];
+const KEYS=Object.keys(ALG);
+const PIVS=[['rastgele','rastgele pivot'],['ortanca3','üçün ortancası'],['son','son eleman']];
+const BASES=[2,4,10,16];
+const newS=()=>({n:64,inp:'rastgele',seed:7,arr:null,lanes:[{k:'bubble'},{k:'insertion'},{k:'merge'},{k:'quick',pv:'rastgele'}],view:'bar',L:Object.fromEntries(LAYERS.map(l=>[l[0],l[2]])),sel:null,spd:45,fBm:'c'});
+let S=newS();
+const V={run:false,lanes:[],step:0,acc:0,inv0:0,base:[],prepDirty:true,need:true,drawing:false,stroke:false,hist:[],t:0,maxCost:1,audio:null,lastBeep:0};
+const UNDO=[];const pushUndo=()=>{UNDO.push(JSON.stringify(S));if(UNDO.length>40)UNDO.shift();$('undo').disabled=false;};
+function logE(t){const li=document.createElement('li');const d=new Date();li.innerHTML='<b>'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'</b> '+t;$('log').prepend(li);while($('log').children.length>40)$('log').lastChild.remove();}
+const algName=l=>ALG[l.k].ad+(l.k==='quick'?' · '+(PIVS.find(p=>p[0]===(l.pv||'rastgele'))||PIVS[0])[1]:'')+(l.k==='radix'?' · taban '+(l.base||10):'');
+const laneOpt=l=>l.k==='quick'?{pivot:l.pv||'rastgele'}:l.k==='radix'?{base:l.base||10}:null;
+function baseArray(){if(S.inp==='ozel'&&Array.isArray(S.arr)&&S.arr.length===S.n)return S.arr.slice();return makeInput(S.inp,S.n,S.seed);}
+// ================= HAZIRLIK VE OYNATMA =================
+function prepare(){const base=baseArray();V.base=base;V.inv0=inversions(base);V.step=0;V.acc=0;V.run=false;$('play').textContent='Başlat';
+ V.lanes=S.lanes.map((l,li)=>{const T=run(l.k,base,true,S.seed+li*0,laneOpt(l));const n=base.length;let tot=0;for(let p=0;p<T.ev.length;p+=4)if(T.ev[p]<3)tot++;
+  return{l,T,ev:T.ev,tot,p:0,cost:0,disp:base.slice(),ids:base.map((_,i)=>i),c:0,s:0,w:0,heat:new Float32Array(n),fin:new Uint8Array(n),rng:null,piv:-1,lc:null,lw:null,pass:0,done:T.ev.length===0,doneAt:T.ev.length===0?0:-1,cmpC:new Int32Array(n),movC:new Int32Array(n),inv:V.inv0,hist:[[0,V.inv0?0:1]],lastV:0};});
+ V.maxCost=Math.max(1,...V.lanes.map(L=>L.tot));V.prepDirty=false;V.need=true;statusOut();sideOut();drawCharts();}
+function applyEv(L){const e=L.ev,p=L.p,o=e[p],a=e[p+1],b=e[p+2],c=e[p+3];L.p+=4;
+ if(o===0){L.c++;L.cost++;L.lc=[a,b];L.lw=null;L.cmpC[L.ids[a]]++;if(b>=0)L.cmpC[L.ids[b]]++;L.lastV=L.disp[a];return 1;}
+ if(o===1){L.s++;L.cost++;const t=L.disp[a];L.disp[a]=L.disp[b];L.disp[b]=t;const u=L.ids[a];L.ids[a]=L.ids[b];L.ids[b]=u;L.heat[a]++;L.heat[b]++;L.lw=[a,b];L.lc=null;L.movC[L.ids[a]]++;L.movC[L.ids[b]]++;L.lastV=L.disp[a];return 1;}
+ if(o===2){L.w++;L.cost++;L.disp[a]=b;if(c>=0)L.ids[a]=c;L.heat[a]++;L.lw=[a];L.lc=null;L.movC[L.ids[a]]++;L.lastV=b;return 1;}
+ if(o===3)L.rng=[a,b];else if(o===4)L.piv=a;else if(o===5){for(let k=a;k<=b;k++)L.fin[k]=1;}else if(o===6)L.pass=a;return 0;}
+function advance(units){if(V.prepDirty)prepare();let moved=false;
+ for(const L of V.lanes){if(L.done)continue;let u=0;while(L.p<L.ev.length&&u<units)u+=applyEv(L);
+  // işlem sayılmayan işaretleri hemen uygula (bir sonraki sayılan olaya kadar)
+  while(L.p<L.ev.length&&L.ev[L.p]>=3)applyEv(L);
+  if(L.p>=L.ev.length){L.done=true;L.doneAt=V.step+u;L.rng=null;L.piv=-1;L.lc=null;L.lw=null;L.fin.fill(1);logE('<span style="color:'+col[LCOL[V.lanes.indexOf(L)]]+'">■</span> '+algName(L.l)+' bitirdi: '+fi(L.cost)+' işlem ('+fi(L.c)+' karşılaştırma, '+fi(L.s)+' takas, '+fi(L.w)+' yazma).');}
+  moved=true;}
+ V.step+=units;for(const L of V.lanes){L.inv=inversions(L.disp);const h=L.hist,last=h[h.length-1];const y=V.inv0?1-L.inv/V.inv0:1;if(L.cost!==last[0]){h.push([L.cost,y]);if(h.length>1500){const k=[];for(let i=0;i<h.length;i+=2)k.push(h[i]);if(k[k.length-1]!==h[h.length-1])k.push(h[h.length-1]);L.hist=k;}}}
+ if(V.lanes.every(L=>L.done)&&V.run){V.run=false;$('play').textContent='Başlat';const w=V.lanes.slice().sort((a,b)=>a.doneAt-b.doneAt)[0];setStatus('Bitti. İlk bitiren: '+algName(w.l)+' ('+fi(w.cost)+' işlem). '+summaryTxt());}
+ V.need=true;return moved;}
+function finishAll(){if(V.prepDirty)prepare();advance(1e9);}
+const spdOps=()=>Math.round(10**(S.spd/100*5));
+// ================= ANA ÇİZİM =================
+function laneBoxes(W,H){const k=V.lanes.length,gap=8,hd=20,h=(H-gap*(k-1))/k;return V.lanes.map((L,i)=>({x:8,y:i*(h+gap),w:W-16,h,top:i*(h+gap)+hd,bh:h-hd-4}));}
+function hue(v,vmax){return'hsl('+Math.round(v/vmax*300)+' 62% 52%)';}
+function drawMain(){const{g,W,H}=fitc($('cv'));g.clearRect(0,0,W,H);if(!V.lanes.length)return;const n=V.base.length,vmax=Math.max(S.n,...V.base);const B=laneBoxes(W,H);
+ V.boxes=B;
+ V.lanes.forEach((L,li)=>{const b=B[li],bw=b.w/n;
+  // başlık
+  g.font='600 12px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';g.fillStyle=col[LCOL[li]];g.fillRect(b.x,b.y+4,10,10);g.fillStyle=col.ink;g.fillText(algName(L.l),b.x+16,b.y+2);
+  g.font='12px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='right';const pr=L.tot?L.cost/L.tot:1;
+  g.fillText((L.done?'bitti · ':'%'+Math.round(pr*100)+' · ')+fi(L.c)+' karş. · '+fi(L.s)+' takas · '+fi(L.w)+' yazma',b.x+b.w,b.y+2);
+  // ilerleme çizgisi
+  g.fillStyle=col.grid;g.fillRect(b.x,b.top-3,b.w,2);g.fillStyle=col[LCOL[li]];g.fillRect(b.x,b.top-3,b.w*Math.min(1,L.cost/V.maxCost),2);
+  if(S.L.rng&&L.rng&&!L.done){g.fillStyle=rgba('acc',0.09);g.fillRect(b.x+L.rng[0]*bw,b.top,(L.rng[1]-L.rng[0]+1)*bw,b.bh);}
+  const hmax=S.L.heat?Math.max(1,...L.heat):1;
+  for(let i=0;i<n;i++){const v=L.disp[i],x=b.x+i*bw,hh=Math.max(1,v/vmax*b.bh),id=L.ids[i];
+   let c=col.bar;
+   if(S.view==='renk'||S.view==='kimlik'){c=S.view==='renk'?hue(v,vmax):hue(id,n);}
+   else{if(S.L.fin&&L.fin[i])c=col.eq;if(S.L.heat&&L.heat[i]>0){const a=Math.min(1,Math.log(1+L.heat[i])/Math.log(1+hmax));c=rgba('c6',0.25+0.75*a);}}
+   if(!L.done){if(S.L.piv&&L.piv===i)c=col.c2;if(S.L.cmp&&L.lc&&(L.lc[0]===i||L.lc[1]===i))c=col.c3;if(S.L.cmp&&L.lw&&L.lw.includes(i))c=col.red;}
+   g.fillStyle=c;
+   if(S.view==='nokta'){const r=Math.max(1.6,Math.min(4,bw*0.45));g.beginPath();g.arc(x+bw/2,b.top+b.bh-hh,r,0,7);g.fill();}
+   else if(S.view==='renk'||S.view==='kimlik'){g.fillRect(x,b.top+(S.view==='kimlik'?b.bh-hh:0),Math.max(1,bw-(bw>3?0.6:0)),S.view==='kimlik'?hh:b.bh);if(!L.done&&S.L.cmp&&((L.lc&&(L.lc[0]===i||L.lc[1]===i))||(L.lw&&L.lw.includes(i)))){g.fillStyle=col.ink;g.fillRect(x,b.top+b.bh+1,Math.max(1,bw),3);}}
+   else g.fillRect(x+(bw>4?0.5:0),b.top+b.bh-hh,Math.max(1,bw-(bw>4?1:0.2)),hh);
+   if(S.sel!=null&&id===S.sel){g.strokeStyle=col.ink;g.lineWidth=2;g.strokeRect(x-1,b.top+b.bh-hh-2,bw+2,hh+3);g.fillStyle=col.ink;g.beginPath();g.moveTo(x+bw/2,b.top+b.bh-hh-4);g.lineTo(x+bw/2-5,b.top+b.bh-hh-12);g.lineTo(x+bw/2+5,b.top+b.bh-hh-12);g.fill();}}
+  if(L.done&&L.doneAt>=0){g.font='600 12px Inter,sans-serif';g.textAlign='left';g.fillStyle=col.eq;const rk=V.lanes.filter(M=>M.done&&M.doneAt<L.doneAt).length+1;g.fillText(rk+'. sırada bitti',b.x+16+g.measureText(algName(L.l)).width+70,b.y+2);}
+ });
+}
+// ================= YAN PANEL =================
+function setStatus(t){$('status').textContent=t;}
+const MSG={rastgele:'Rastgele karışık dizi: ortalama durum.',azsirali:'Neredeyse sıralı: elemanların yalnız %5’i yerinden oynatıldı. Eklemeli ve Timsort burada parlıyor.',ters:'Ters sıralı: kabarcık ve eklemeli için en kötü durum, her çift ters.',sirali:'Zaten sıralı: akıllı algoritmalar bunu n − 1 karşılaştırmayla fark eder.',azdeger:'Yalnız dört farklı değer: çok sayıda eşit anahtar. Kararlılık ve üç yollu bölme burada önemli.',dag:'Önce artan sonra azalan: iki doğal koşu.',testere:'Beş artan koşu art arda: Timsort’un sevdiği girdi.',gauss:'Çan eğrisi: ortadaki değerler çok tekrarlı.',kume:'Dört kümede toplanmış değerler.',ozel:'Senin çizdiğin dizi.'};
+function summaryTxt(){return V.lanes.map(L=>algName(L.l)+' '+fi(L.tot)).join(', ')+' işlem.';}
+function statusOut(){setStatus((MSG[S.inp]||'')+' n = '+S.n+', başta '+fi(V.inv0)+' ters çift (en çok '+fi(S.n*(S.n-1)/2)+'). Toplam işlem: '+summaryTxt());}
+function sideOut(){$('nO').textContent=S.n;$('seedO').textContent=S.seed;$('spdO').textContent=fi(spdOps())+' işlem/sn';$('oStep').textContent=fi(V.step>V.maxCost?V.maxCost:V.step);$('oInv').textContent=fi(V.inv0);$('oLB').textContent=fi(Math.ceil(log2fact(S.n)));
+ let lead=null;for(const L of V.lanes){if(!lead)lead=L;else{const a=L.done?-1e9+L.doneAt:-(V.inv0?1-L.inv/V.inv0:1),b=lead.done?-1e9+lead.doneAt:-(V.inv0?1-lead.inv/V.inv0:1);if(a<b)lead=L;}}
+ $('oLead').textContent=lead&&V.step>0?ALG[lead.l.k].ad:'–';$('lnO').textContent=V.lanes.length+' / 4';
+ if(S.sel==null||S.sel>=S.n){$('selTxt').innerHTML='<p class="small" style="grid-column:1/-1">Bir çubuğa tıkla: o eleman her kulvarda izlenir.</p>';return;}
+ const v=V.base[S.sel];let h='<span>Değer</span><b>'+v+'</b><span>Başlangıç yeri</span><b>'+(S.sel+1)+'. sıra</b><span>Varacağı yer</span><b>'+(V.base.filter(x=>x<v).length+1)+(V.base.filter(x=>x===v).length>1?'–'+V.base.filter(x=>x<=v).length:'')+'. sıra</b>';
+ V.lanes.forEach((L,li)=>{const pos=L.ids.indexOf(S.sel);h+='<span style="color:'+col[LCOL[li]]+'">'+ALG[L.l.k].ad+'</span><b>'+(pos+1)+'. sırada · '+L.cmpC[S.sel]+' karş. · '+L.movC[S.sel]+' taşıma</b>';});
+ $('selTxt').innerHTML=h;}
+function lanesUI(){const el=$('lanes');el.innerHTML='';S.lanes.forEach((l,i)=>{const d=document.createElement('div');d.className='lane';
+ d.innerHTML='<i class="sw2" style="background:'+col[LCOL[i]]+'"></i><select aria-label="Kulvar '+(i+1)+' algoritması">'+KEYS.map(k=>'<option value="'+k+'"'+(k===l.k?' selected':'')+'>'+ALG[k].ad+'</option>').join('')+'</select><button aria-label="Kulvarı kaldır"'+(S.lanes.length<2?' disabled':'')+'>Kaldır</button>'+
+  (l.k==='quick'?'<div class="opt">Pivot <select>'+PIVS.map(p=>'<option value="'+p[0]+'"'+(p[0]===(l.pv||'rastgele')?' selected':'')+'>'+p[1]+'</option>').join('')+'</select></div>':l.k==='radix'?'<div class="opt">Taban <select>'+BASES.map(b=>'<option'+(b===(l.base||10)?' selected':'')+'>'+b+'</option>').join('')+'</select></div>':'');
+ const sels=d.querySelectorAll('select');sels[0].onchange=e=>{pushUndo();l.k=e.target.value;delete l.pv;delete l.base;if(l.k==='quick')l.pv='rastgele';if(l.k==='radix')l.base=10;logE('Kulvar '+(i+1)+': '+algName(l));changed();};
+ if(sels[1])sels[1].onchange=e=>{pushUndo();if(l.k==='quick')l.pv=e.target.value;else l.base=+e.target.value;logE('Kulvar '+(i+1)+': '+algName(l));changed();};
+ d.querySelector('button').onclick=()=>{if(S.lanes.length<2)return;pushUndo();S.lanes.splice(i,1);changed();};el.appendChild(d);});
+ $('addL').disabled=S.lanes.length>=4;}
+function changed(){lanesUI();prepare();ctlSync();}
+function ctlSync(){chips('inp',INPK.map(k=>[k,INPUTS[k]]).concat(S.inp==='ozel'?[['ozel','Çizilen']]:[]),S.inp,k=>{if(k==='ozel')return;pushUndo();S.inp=k;S.arr=null;logE('Girdi: '+INPUTS[k]);prepare();ctlSync();});
+ chips('view',VIEWS,S.view,k=>{S.view=k;press('view',k);V.need=true;if(k==='kimlik')setStatus('Kimlik rengi: her çubuğun rengi, elemanın başlangıçtaki sırasıdır (kırmızıdan mora). Sıralama bitince eşit yükseklikteki çubuklar hâlâ kırmızıdan mora diziliyse algoritma kararlıdır.');else if(k==='renk')setStatus('Renk şeridi: renk değeri gösterir; sıralı dizi kırmızıdan mora düzgün bir gökkuşağıdır.');});
+ $('nS').value=S.n;$('seedS').value=S.seed;$('spd').value=S.spd;$('drawB').setAttribute('aria-pressed',String(V.drawing));$('mainW').classList.toggle('draw',V.drawing);
+ const lay=$('layers');lay.innerHTML='';for(const[k,t]of LAYERS){const lb=document.createElement('label');lb.innerHTML='<input type="checkbox"'+(S.L[k]?' checked':'')+'> '+t;lb.querySelector('input').onchange=e=>{S.L[k]=e.target.checked;if(k==='ses'&&S.L.ses)audioInit();V.need=true;};lay.appendChild(lb);}
+ lanesUI();sideOut();}
+// ================= SES =================
+function audioInit(){try{if(!V.audio)V.audio=new(window.AudioContext||window.webkitAudioContext)();V.audio.resume&&V.audio.resume();}catch(e){V.audio=null;}}
+function beep(v,vmax){const A=V.audio;if(!A)return;const o=A.createOscillator(),gn=A.createGain();o.type='triangle';o.frequency.value=180+v/vmax*900;gn.gain.setValueAtTime(0.05,A.currentTime);gn.gain.exponentialRampToValueAtTime(0.0001,A.currentTime+0.06);o.connect(gn).connect(A.destination);o.start();o.stop(A.currentTime+0.07);}
+// ================= FARE: SEÇME, ÇİZME =================
+function hit(ev){const r=$('cv').getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;if(!V.boxes)return null;const n=V.base.length;for(let li=0;li<V.boxes.length;li++){const b=V.boxes[li];if(y>=b.y&&y<=b.y+b.h){const i=Math.max(0,Math.min(n-1,Math.floor((x-b.x)/b.w*n)));const val=Math.max(1,Math.min(S.n,Math.round((b.top+b.bh-y)/b.bh*S.n)));return{li,i,val,y};}}return null;}
+let drawPrev=null;
+$('cv').addEventListener('pointerdown',ev=>{const h=hit(ev);if(!h)return;if(V.drawing){$('cv').setPointerCapture(ev.pointerId);pushUndo();if(V.run){V.run=false;$('play').textContent='Başlat';}S.arr=(S.inp==='ozel'&&S.arr?S.arr:V.base).slice();S.inp='ozel';V.stroke=true;drawPrev=h;S.arr[h.i]=h.val;V.prepDirty=true;resetLaneView();return;}
+ const L=V.lanes[h.li];S.sel=L.ids[h.i];sideOut();V.need=true;logE('Seçildi: değer '+V.base[S.sel]+' (başlangıçta '+(S.sel+1)+'. sırada).');});
+$('cv').addEventListener('pointermove',ev=>{const h=hit(ev);if(V.stroke&&h){const a=drawPrev||h;const i0=Math.min(a.i,h.i),i1=Math.max(a.i,h.i);for(let i=i0;i<=i1;i++){const t=i1===i0?1:(i-a.i)/(h.i-a.i);S.arr[i]=Math.max(1,Math.min(S.n,Math.round(a.val+(h.val-a.val)*t)));}drawPrev=h;V.prepDirty=true;resetLaneView();return;}
+ if(h){const L=V.lanes[h.li];$('hov2').innerHTML='<b>'+ALG[L.l.k].ad+'</b> · '+(h.i+1)+'. yer: değer <b>'+L.disp[h.i]+'</b> · başlangıçta '+(L.ids[h.i]+1)+'. sırada'+(V.drawing?'<br>çizim: '+h.val:'');}else $('hov2').innerHTML='';});
+$('cv').addEventListener('pointerup',()=>{if(V.stroke){V.stroke=false;drawPrev=null;logE('Dizi elle çizildi (n = '+S.n+').');prepare();ctlSync();}});
+$('cv').addEventListener('pointerleave',()=>{$('hov2').innerHTML='';});
+function resetLaneView(){// çizim sırasında kulvarları çizilen diziyle anında göster (algoritmalar fare bırakılınca çalışır)
+ const a=S.arr;for(const L of V.lanes){L.disp=a.slice();L.ids=a.map((_,i)=>i);L.fin.fill(0);L.heat.fill(0);L.lc=L.lw=null;L.rng=null;L.piv=-1;L.done=false;}V.base=a.slice();V.need=true;}
+$('cv').addEventListener('keydown',ev=>{if(ev.key===' '){ev.preventDefault();$('play').click();}else if(ev.key==='ArrowRight'){ev.preventDefault();$('step').click();}});
+// ================= GRAFİKLER =================
+const BCACHE={};
+function growth(l,metric){const key=l.k+'|'+(l.pv||'')+'|'+(l.base||'')+'|'+(S.inp==='ozel'?'rastgele':S.inp)+'|'+metric;if(BCACHE[key])return BCACHE[key];const out=[];
+ for(let n=8;n<=2048;n*=2){if(ALG[l.k].q&&n>2048)break;const a=makeInput(S.inp==='ozel'?'rastgele':S.inp,n,S.seed);const T=run(l.k,a,false,S.seed,laneOpt(l));const v=metric==='c'?T.c:metric==='w'?T.w:T.c+T.w;out.push([n,v]);}
+ return BCACHE[key]=out;}
+function drawCharts(){drawFA();drawFB();drawFC();}
+function drawFA(){const F=frame('fA',0,V.maxCost,0,1,'işlem','sıralılık',{leg:1,yf:v=>'%'+Math.round(v*100),xf:v=>cmpct(v)});
+ V.lanes.forEach((L,li)=>F.line(L.hist,col[LCOL[li]],2));if(V.step>0&&V.step<V.maxCost){F.g.strokeStyle=col.mute;F.g.setLineDash([3,3]);F.g.beginPath();F.g.moveTo(F.X(V.step),F.t);F.g.lineTo(F.X(V.step),F.b);F.g.stroke();F.g.setLineDash([]);}
+ F.done();F.leg(V.lanes.map((L,li)=>[ALG[L.l.k].ad,col[LCOL[li]]]));}
+function drawFB(){const m=S.fBm;const sets=V.lanes.map(L=>growth(L.l,m));let y0=1e9,y1=1;for(const s of sets)for(const[,v]of s)if(v>0){y0=Math.min(y0,v);y1=Math.max(y1,v);}
+ y0=Math.max(1,Math.min(y0,8)/2);y1=Math.max(y1,2048*2048/4)*1.5;
+ const F=frame('fB',8,2048,y0,y1,'n','işlem',{logx:1,logy:1,leg:1,xf:v=>fi(v),yf:v=>p10(Math.log10(v))});
+ const ref=(f,lab)=>{const pts=[];for(let n=8;n<=2048;n*=1.2)pts.push([n,f(n)]);F.line(pts,col.mute,1,[4,4]);const n=1400;F.g.fillStyle=col.mute;F.g.font='11px Inter,sans-serif';F.g.textAlign='right';F.g.fillText(lab,F.X(n),F.Y(f(n))-4);};
+ ref(n=>n*n/4,'n²/4');ref(n=>n*Math.log2(n),'n log₂ n');ref(n=>n,'n');
+ sets.forEach((s,li)=>{F.line(s.filter(p=>p[1]>0),col[LCOL[li]],2.2);for(const[n,v]of s)if(v>0)F.dot(n,v,col[LCOL[li]],3);});
+ F.done();F.leg(V.lanes.map((L,li)=>[ALG[L.l.k].ad+(sets[li].every(p=>p[1]===0)?' (0)':''),col[LCOL[li]]]));}
+function drawFC(){const k=V.lanes.length;let mx=1;for(const L of V.lanes){const T=L.T;mx=Math.max(mx,T.c,T.s,T.w);}
+ const c=$('fC'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const l=10,r=W-10,top=30;const rowH=(H-top-8)/k;
+ const KS=[['c','karşılaştırma','c3'],['s','takas','c2'],['w','yazma','red']];
+ g.font='600 11px Inter,sans-serif';g.textBaseline='top';let lx=l;for(const[,t,cc]of KS){g.fillStyle=col[cc];g.fillText(t,lx,4);lx+=g.measureText(t).width+14;}
+ V.lanes.forEach((L,li)=>{const y=top+li*rowH;g.fillStyle=col[LCOL[li]];g.font='600 12px Inter,sans-serif';g.textAlign='left';g.fillText(ALG[L.l.k].ad,l,y);
+  const bh=Math.max(4,(rowH-22)/3-2);KS.forEach(([key,,cc],j)=>{const yy=y+16+j*(bh+2),full=L.T[key],now=L[key];const ww=(r-l-70);g.fillStyle=rgba(cc,0.18);g.fillRect(l,yy,ww*full/mx,bh);g.fillStyle=col[cc];g.fillRect(l,yy,ww*now/mx,bh);
+   g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textBaseline='middle';g.fillText(cmpct(full),l+ww*full/mx+4,yy+bh/2);g.textBaseline='top';});});}
+
+// ================= ARAÇLAR =================
+const TOOLS=[['tA','Arama'],['tB','Big-O hesap'],['tC','Turnuva matrisi'],['tD','Ölçüm'],['tE','Terazi oyunu']];
+let curTool='tA';
+function showTool(k){curTool=k;for(const[t]of TOOLS)$(t).hidden=t!==k;press('tabs',k);toolDraw();}
+chips('tabs',TOOLS,curTool,k=>showTool(k));
+function toolDraw(){if(curTool==='tA')drawA();else if(curTool==='tB')drawB();else if(curTool==='tD')drawD();else if(curTool==='tE')drawE();}
+// ---------- A: ARAMA ----------
+const SM=Object.keys(SEARCH);const SDK=[['duzgun','Düzgün aralıklı'],['adim','Rastgele adımlı'],['ussel','Üstel (çarpık)']];
+const A={m:'binary',d:'duzgun',n:100,x:null,k:0,play:null,arr:[]};
+function aData(){A.arr=sortedData(A.d,A.n,11);if(A.x==null||!isFinite(A.x))A.x=A.arr[Math.floor(A.n*0.62)];}
+function aRes(){return SEARCH[A.m].fn(A.arr,A.x);}
+function drawA(){if(!A.arr.length)aData();const c=$('cA'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const n=A.n,R=aRes(),pr=R.probes.slice(0,A.k||R.probes.length);const a=A.arr;
+ // bilinen aralık: yoklanan değerlerden hedefin olabileceği yer
+ let lo=0,hi=n-1;for(const i of pr){if(a[i]<A.x)lo=Math.max(lo,i+1);else if(a[i]>A.x)hi=Math.min(hi,i-1);}
+ const l=8,r=W-8,cw=(r-l)/n,top=26,bh=H-top-34,vmax=a[n-1];
+ for(let i=0;i<n;i++){const x=l+i*cw,out=i<lo||i>hi;const hh=n<=60?bh:Math.max(2,a[i]/vmax*bh);g.fillStyle=out?rgba('mute',0.18):rgba('acc',0.35);if(a[i]===A.x)g.fillStyle=R.i>=0&&pr.includes(R.i)?col.eq:rgba('eq',0.5);g.fillRect(x+(cw>3?0.5:0),top+bh-hh,Math.max(1,cw-(cw>3?1:0)),hh);
+  if(n<=40){g.fillStyle=out?col.mute:col.ink;g.font='11px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(a[i],x+cw/2,top+bh/2);}}
+ pr.forEach((i,k)=>{const x=l+(i+0.5)*cw;g.strokeStyle=col.c3;g.lineWidth=2;g.beginPath();g.moveTo(x,top-2);g.lineTo(x,top+bh);g.stroke();g.fillStyle=col.c3;g.beginPath();g.arc(x,top-10,9,0,7);g.fill();g.fillStyle='#111';g.font='600 11px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(k+1,x,top-10);});
+ g.fillStyle=col.mute;g.font='12px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';const found=A.k&&A.k<R.probes.length?'aranıyor…':R.i>=0?'bulundu: '+(R.i+1)+'. yerde':'yok (dizide bu değer bulunmuyor)';
+ g.fillText(SEARCH[A.m].ad+' arama, hedef '+A.x+' · '+pr.length+' yoklama · '+found,l,top+bh+8);
+ g.textAlign='right';g.fillText('en küçük '+a[0]+' · en büyük '+a[n-1],r,top+bh+8);
+ // tablo
+ const rows=SM.map(k=>{const s=avgProbes(k,a,n);return'<tr'+(k===A.m?' style="font-weight:600"':'')+'><td>'+SEARCH[k].ad+'</td><td class="n">'+SEARCH[k].fn(a,A.x).probes.length+'</td><td class="n">'+tr(s.avg,2)+'</td><td class="n">'+s.max+'</td><td>'+SEARCH[k].o+'</td></tr>';});
+ $('sT').innerHTML=rows.join('')+'<tr><td colspan="5" class="small">log₂ n = '+tr(Math.log2(n),2)+'; ⌊log₂ n⌋ + 1 = '+(Math.floor(Math.log2(n))+1)+'; √n = '+tr(Math.sqrt(n),1)+'</td></tr>';}
+chips('sM',SM.map(k=>[k,SEARCH[k].ad]),A.m,k=>{A.m=k;A.k=0;press('sM',k);drawA();});
+chips('sD',SDK,A.d,k=>{A.d=k;A.x=null;A.k=0;press('sD',k);aData();$('sX').value=A.x;drawA();});
+$('sN').oninput=e=>{A.n=+e.target.value;$('sNO').textContent=A.n;A.x=null;A.k=0;aData();$('sX').value=A.x;drawA();};
+$('sX').onchange=e=>{const v=Math.round(+e.target.value);if(isFinite(v)){A.x=v;A.k=0;drawA();}};
+$('sRnd').onclick=()=>{A.x=A.arr[Math.floor(Math.random()*A.n)];$('sX').value=A.x;A.k=0;drawA();};
+$('sMiss').onclick=()=>{let v;for(let t=0;t<200;t++){const i=Math.floor(Math.random()*(A.n-1));if(A.arr[i+1]-A.arr[i]>1){v=A.arr[i]+1;break;}}if(v==null)v=A.arr[A.n-1]+1;A.x=v;$('sX').value=v;A.k=0;drawA();};
+$('sPlay').onclick=()=>{clearInterval(A.play);A.k=1;drawA();const tot=aRes().probes.length;A.play=setInterval(()=>{A.k++;if(A.k>=tot){clearInterval(A.play);A.k=0;}drawA();},red.matches?150:650);};
+$('cA').addEventListener('click',ev=>{const r=$('cA').getBoundingClientRect(),x=ev.clientX-r.left,i=Math.floor((x-8)/((r.width-16)/A.n));if(i>=0&&i<A.n){A.x=A.arr[i];$('sX').value=A.x;A.k=0;drawA();}});
+// sayı tutma oyunu
+const G={N:1000,x:0,k:0,lo:1,hi:1000,done:false};
+function gNew(){G.x=1+Math.floor(Math.random()*G.N);G.k=0;G.lo=1;G.hi=G.N;G.done=false;$('gN').textContent=fi(G.N);$('gOpt').textContent=Math.floor(Math.log2(G.N))+1;$('gIn').max=G.N;$('gOut').textContent='Aralık: 1–'+fi(G.N)+'. İlk tahmin için ortayı ('+fi(Math.floor((1+G.N)/2))+') dene.';$('gN2').textContent='Aralık: 1–'+fi(G.N);}
+$('gNew').onclick=gNew;$('gN2').onclick=()=>{G.N=G.N===1000?100:G.N===100?1000000:1000;gNew();};
+$('gGo').onclick=()=>{if(G.done)return;const v=Math.round(+$('gIn').value);if(!isFinite(v)||v<1||v>G.N){$('gOut').textContent='1 ile '+fi(G.N)+' arasında bir tamsayı gir.';return;}G.k++;
+ if(v===G.x){G.done=true;const opt=Math.floor(Math.log2(G.N))+1;$('gOut').innerHTML='<b>Buldun: '+fi(v)+'</b>, '+G.k+' tahminde. İkili arama en kötü durumda '+opt+' tahminde bulur'+(G.k<=opt?'; sen de bu sınırın içindesin.':'; her seferinde kalan aralığın tam ortasını seçersen hiç aşmazsın.');logE('Sayı tutma: '+G.k+' tahminde bulundu (sınır '+opt+').');return;}
+ if(v<G.x)G.lo=Math.max(G.lo,v+1);else G.hi=Math.min(G.hi,v-1);$('gOut').textContent=(v<G.x?'Daha büyük.':'Daha küçük.')+' Kalan aralık: '+fi(G.lo)+'–'+fi(G.hi)+' ('+fi(G.hi-G.lo+1)+' sayı). Ortası: '+fi(Math.floor((G.lo+G.hi)/2))+'. Tahmin sayısı: '+G.k+'.';};
+$('gIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('gGo').click();});
+// ---------- B: BIG-O ----------
+const LN10=Math.LN10;
+// log10 f(n)
+const CLS=[['O(1)','dizide indisle okuma',n=>0],['O(log n)','ikili arama',n=>Math.log10(Math.max(1,Math.log2(Math.max(2,n))))],['O(√n)','sıçramalı arama',n=>0.5*Math.log10(n)],['O(n)','doğrusal arama, en büyüğü bulma',n=>Math.log10(n)],['O(n log n)','birleştirmeli sıralama',n=>Math.log10(n)+Math.log10(Math.max(1,Math.log2(Math.max(2,n))))],['O(n²)','kabarcık sıralaması',n=>2*Math.log10(n)],['O(n³)','saf matris çarpımı',n=>3*Math.log10(n)],['O(2ⁿ)','bütün alt kümeleri denemek',n=>n*Math.log10(2)],['O(n!)','bütün sıralamaları denemek',n=>lgamma(n+1)/LN10]];
+function human(l10){// l10: log10 saniye
+ if(l10<-9)return'< 1 ns';const s=10**l10;if(l10<-6)return tr(s*1e9,s*1e9<10?1:0)+' ns';if(l10<-3)return tr(s*1e6,s*1e6<10?1:0)+' µs';if(l10<0)return tr(s*1e3,s*1e3<10?1:0)+' ms';if(s<60)return tr(s,s<10?2:1)+' sn';if(s<3600)return tr(s/60,1)+' dk';if(s<86400)return tr(s/3600,1)+' saat';if(s<3.156e7)return tr(s/86400,1)+' gün';
+ const y=l10-Math.log10(3.156e7);if(y<4)return tr(10**y,0)+' yıl';if(y<Math.log10(1.38e10))return ex10(10**y,2)+' yıl';const u=y-Math.log10(1.38e10);return u>=6?'evrenin yaşının 10'+sup(Math.round(u))+' katı':'evrenin yaşının '+cmpct(10**u)+' katı';}
+const sciN=v=>{const e=Math.floor(Math.log10(v+1));return tr((v+1)/10**e,1)+' × 10'+sup(e);};
+const opsTxt=lo=>lo<6?fi(10**lo):lo<300?ex10(10**lo,2):'≈ 10'+sup(Math.round(lo));
+function maxN(f,l10ops){// f(n) ≤ 10^l10ops olan en büyük n
+ if(f(1e300)<=l10ops)return Infinity;let lo=1,hi=2;while(f(hi)<=l10ops&&hi<1e300)hi*=2;if(f(lo)>l10ops)return 0;for(let k=0;k<200;k++){const m=lo+(hi-lo)/2;if(f(m)<=l10ops)lo=m;else hi=m;if(hi-lo<0.5)break;}return Math.floor(lo);}
+function drawB(){const n=Math.round(10**(+$('bN').value)),sp=+$('bS').value;$('bNO').textContent=n<1e6?fi(n):ex10(n,2);$('bSO').textContent=p10(sp);
+ $('bT').innerHTML=CLS.map(([c,e,f])=>{const lo=f(n);const mx=maxN(f,sp);return'<tr><td><b>'+c+'</b></td><td>'+e+'</td><td class="n">'+opsTxt(lo)+'</td><td class="n">'+human(lo-sp)+'</td><td class="n">'+(mx===Infinity?'sınırsız':mx>=1e6?sciN(mx):fi(mx))+'</td></tr>';}).join('');
+ const F=frame('cB',1,1e9,1,1e30,'n','işlem',{logx:1,logy:1,leg:1,xf:v=>p10(Math.log10(v)),yf:v=>p10(Math.log10(v))});const pal=[col.mute,col.c2,col.c4,col.eq,col.acc,col.c3,col.red,col.c6,col.ink];
+ CLS.forEach(([c,,f],i)=>{const pts=[];for(let e=0;e<=9;e+=0.02){const v=f(10**e);if(v>31)break;pts.push([10**e,10**Math.max(0,v)]);}F.line(pts,pal[i],1.8);});
+ const y1=10**sp;F.line([[1,y1],[1e9,y1]],col.mute,1,[5,4]);F.g.fillStyle=col.mute;F.g.font='11px Inter,sans-serif';F.g.textAlign='left';F.g.fillText('1 saniyede yapılabilen',F.X(2),F.Y(y1)-4);
+ F.g.strokeStyle=col.ink;F.g.setLineDash([3,3]);F.g.beginPath();F.g.moveTo(F.X(n),F.t);F.g.lineTo(F.X(n),F.b);F.g.stroke();F.g.setLineDash([]);
+ F.done();F.leg(CLS.map(([c],i)=>[c,pal[i]]));}
+$('bN').oninput=drawB;$('bS').oninput=drawB;
+// ---------- C: TURNUVA MATRİSİ ----------
+const M={n:500,m:'c',res:null,busy:false};
+chips('mN',[[100,'100'],[500,'500'],[1000,'1000'],[2000,'2000']],M.n,k=>{M.n=+k;press('mN',String(k));});
+chips('mM',[['c','karşılaştırma'],['w','yazma'],['t','toplam']],M.m,k=>{M.m=k;press('mM',k);if(M.res)mTable();});
+function mTable(){const R=M.res;$('mH').innerHTML='<tr><th>Algoritma</th>'+INPK.map(k=>'<th class="n">'+INPUTS[k]+'</th>').join('')+'</tr>';
+ const val=(k,j)=>{const r=R[k]?.[j];if(!r)return null;return M.m==='c'?r.c:M.m==='w'?r.w:r.c+r.w;};const best=INPK.map((_,j)=>{let b=Infinity;for(const k of KEYS){const v=val(k,j);if(v!=null&&v>0&&v<b)b=v;}return b;});
+ $('mB').innerHTML=KEYS.map(k=>'<tr><td>'+ALG[k].ad+'</td>'+INPK.map((_,j)=>{const v=val(k,j);if(v==null)return'<td class="n">…</td>';if(v===0)return'<td class="n" style="color:var(--mute)">0</td>';const q=Math.log10(v/best[j]);const isB=Math.abs(v-best[j])<0.5;
+  return'<td class="n'+(isB?' best':'')+'" style="background:'+(isB?rgba('eq',0.22):rgba('red',Math.min(0.55,q/3*0.55)))+'" title="en iyinin '+tr(v/best[j],1)+' katı">'+cmpct(v)+'</td>';}).join('')+'</tr>').join('');}
+$('mGo').onclick=()=>{if(M.busy)return;M.busy=true;M.res={};const n=M.n;let i=0;$('mGo').disabled=true;const t0=performance.now();
+ const stepK=()=>{if(i>=KEYS.length){M.busy=false;$('mGo').disabled=false;$('mInfo').textContent='117 çalıştırma, '+tr((performance.now()-t0)/1000,2)+' sn.';logE('Turnuva matrisi hesaplandı (n = '+n+').');return;}const k=KEYS[i];M.res[k]=INPK.map(inp=>{const T=run(k,makeInput(inp,n,7),false,7);return{c:T.c,w:T.w};});i++;$('mInfo').textContent=i+' / '+KEYS.length;mTable();setTimeout(stepK,0);};stepK();};
+// ---------- D: ÖLÇÜM ----------
+const D={mode:'grow',alg:'shell',inp:'rastgele',met:'c',data:null,dist:null};
+chips('dMode',[['grow','Büyüme üssü'],['dist','Hızlı sıralama dağılımı']],D.mode,k=>{D.mode=k;press('dMode',k);$('dGrow').hidden=k!=='grow';$('dDist').hidden=k!=='dist';drawD();});
+$('dAlg').innerHTML=KEYS.map(k=>'<option value="'+k+'"'+(k===D.alg?' selected':'')+'>'+ALG[k].ad+'</option>').join('');$('dInp').innerHTML=INPK.map(k=>'<option value="'+k+'">'+INPUTS[k]+'</option>').join('');
+$('dAlg').onchange=e=>{D.alg=e.target.value;D.data=null;drawD();};$('dInp').onchange=e=>{D.inp=e.target.value;D.data=null;drawD();};$('dMet').onchange=e=>{D.met=e.target.value;D.data=null;drawD();};
+function dGrow(){const out=[];for(let n=8;n<=8192;n*=2){if(ALG[D.alg].q&&n>4096)break;let s=0;const R=n<=256?3:1;for(let r=0;r<R;r++){const T=run(D.alg,makeInput(D.inp,n,r+1),false,r+1);s+=D.met==='c'?T.c:D.met==='w'?T.w:T.c+T.w;}out.push([n,s/R]);}return out;}
+function drawD(){const o=$('dOut');if(D.mode==='grow'){if(!D.data)D.data=dGrow();const d=D.data.filter(p=>p[1]>0);
+  const F=frame('cD',8,8192,1,1e8,'n',['karşılaştırma','yazma','toplam işlem'][['c','w','t'].indexOf(D.met)],{logx:1,logy:1,leg:1,xf:v=>fi(v),yf:v=>p10(Math.log10(v))});
+  for(const[f,lab]of[[n=>n*n/4,'n²/4'],[n=>n*Math.log2(n),'n log₂ n'],[n=>n,'n']]){const pts=[];for(let n=8;n<=8192;n*=1.25)pts.push([n,f(n)]);F.line(pts,col.mute,1,[4,4]);F.g.fillStyle=col.mute;F.g.font='11px Inter,sans-serif';F.g.textAlign='right';F.g.fillText(lab,F.X(3000),F.Y(f(3000))-6);}
+  F.line(d,col.acc,2.4);for(const[n,v]of d)F.dot(n,v,col.acc,3.5);F.done();F.leg([[ALG[D.alg].ad+' · '+INPUTS[D.inp],col.acc]]);
+  if(d.length<3){o.innerHTML='<span>Sonuç</span><b>bu ölçütte işlem yok (0)</b>';return;}
+  const tail=d.slice(-5),sl=fitSlope(tail.map(p=>Math.log(p[0])),tail.map(p=>Math.log(p[1])));const nn=tail.map(p=>p[0]),slr=fitSlope(nn.map(Math.log),nn.map(n=>Math.log(n*Math.log2(n))));
+  o.innerHTML='<span>Ölçülen eğim (son 5 nokta)</span><b>'+tr(sl,2)+'</b><span>Karşılaştır</span><b>n: 1 · n log n: '+tr(slr,2)+' · n²: 2</b><span>Yorum</span><b>'+(sl>1.8?'karesel büyüme (n²)':sl>1.35?'n ile n² arası':Math.abs(sl-slr)<0.06?'n log n ile uyumlu':sl<1.05?'doğrusal (n)':'n log n’ye yakın, biraz farklı')+'</b><span>En büyük n</span><b>'+fi(d[d.length-1][0])+': '+cmpct(d[d.length-1][1])+'</b>';}
+ else{const R=D.dist;if(!R){const F=frame('cD',0,1,0,1,'karşılaştırma','deneme sayısı',{});F.done();o.innerHTML='<span>Durum</span><b>“400 kez çalıştır”a bas</b>';return;}
+  const xs=R.v,mn=Math.min(...xs),mx=Math.max(...xs),bins=30,w=(mx-mn)/bins||1,h=new Array(bins).fill(0);for(const v of xs)h[Math.min(bins-1,Math.floor((v-mn)/w))]++;const hm=Math.max(...h);
+  const lo=mn-w,hi=mx+w;const F=frame('cD',lo,hi,0,hm*1.15,'karşılaştırma','deneme sayısı',{leg:1,xf:v=>cmpct(v),yf:v=>fi(v)});F.g.fillStyle=rgba('acc',0.55);for(let i=0;i<bins;i++){const x0=F.X(mn+i*w),x1=F.X(mn+(i+1)*w);F.g.fillRect(x0+0.5,F.Y(h[i]),Math.max(1,x1-x0-1),F.Y(0)-F.Y(h[i]));}
+  const mean=xs.reduce((a,b)=>a+b,0)/xs.length,sd=Math.sqrt(xs.reduce((a,b)=>a+(b-mean)**2,0)/xs.length);const ex=2*(R.n+1)*harm(R.n)-4*R.n;
+  const vl=(x,c,dsh)=>{if(x<lo||x>hi)return;F.g.strokeStyle=c;F.g.lineWidth=2;F.g.setLineDash(dsh||[]);F.g.beginPath();F.g.moveTo(F.X(x),F.t);F.g.lineTo(F.X(x),F.b);F.g.stroke();F.g.setLineDash([]);};
+  vl(mean,col.ink);if(R.pv==='rastgele'||R.inp==='rastgele')vl(ex,col.red,[5,4]);vl(R.n*Math.log2(R.n),col.eq,[2,3]);F.done();F.leg([['ortalama',col.ink],['2(n+1)Hₙ − 4n',col.red],['n log₂ n',col.eq]]);
+  o.innerHTML='<span>Çalıştırma</span><b>'+xs.length+' (n = '+R.n+', '+PIVS.find(p=>p[0]===R.pv)[1]+', '+INPUTS[R.inp]+')</b><span>Ortalama ± std</span><b>'+fi(mean)+' ± '+fi(sd)+'</b><span>Kuram (rastgele)</span><b>'+fi(ex)+'</b><span>En az / en çok</span><b>'+fi(mn)+' / '+fi(mx)+'</b><span>Ortalama / (n log₂ n)</span><b>'+tr(mean/(R.n*Math.log2(R.n)),3)+' (n → ∞’da yavaşça 2 ln 2 = 1,386’ya gider)</b><span>Kuramsal std</span><b>≈ 0,648 n = '+fi(0.648*R.n)+' (Knuth)</b><span>En kötü durum n(n−1)/2</span><b>'+fi(R.n*(R.n-1)/2)+'</b>';}}
+$('qGo').onclick=()=>{const n=+$('qN').value,pv=$('qP').value,inp=$('qI').value;const slow=pv==='son'&&inp!=='rastgele';const K=slow?(n>=2000?20:60):400;const v=[];let s=0;$('qGo').disabled=true;
+ const chunk=()=>{for(let t=0;t<10&&s<K;t++,s++)v.push(run('quick',makeInput(inp,n,1000+s),false,5000+s,{pivot:pv}).c);D.dist={v,n,pv,inp};drawD();if(s<K)setTimeout(chunk,0);else{$('qGo').disabled=false;logE('Hızlı sıralama dağılımı: '+K+' çalıştırma, n = '+n+', '+pv+' pivot.');}};chunk();};
+// ---------- E: TERAZİ OYUNU ----------
+const FJ=[0,0,1,3,5,7,10,13,16];// Ford–Johnson: n eleman için en az karşılaştırma (n ≤ 8'de kanıtlanmış en iyi)
+const E={n:5,w:[],order:[],sel:[],rel:[],show:false,tilt:0,tiltT:0,pan:null,drag:null,poss:120,done:false};
+const LET='ABCDEFGH';
+function eNew(){const n=E.n;const ws=new Set();while(ws.size<n)ws.add(100+Math.floor(Math.random()*90)*10);E.w=[...ws];E.order=[...Array(n).keys()];E.sel=[];E.rel=[];E.show=false;E.tilt=0;E.tiltT=0;E.pan=null;E.done=false;E.poss=perms(n).length;$('eLog').innerHTML='';eOut();drawE();}
+const PERM={};function perms(n){if(PERM[n])return PERM[n];const out=[],a=[...Array(n).keys()];const rec=k=>{if(k===n){out.push(a.slice());return;}for(let i=k;i<n;i++){[a[k],a[i]]=[a[i],a[k]];rec(k+1);[a[k],a[i]]=[a[i],a[k]];}};rec(0);return PERM[n]=out;}
+// olası sıralamalar: rank[i] = i. kutunun sırası; her ilişki (a<b) rank[a]<rank[b]
+function countPoss(){let c=0;for(const p of perms(E.n)){let ok=true;for(const[a,b]of E.rel)if(p[a]>=p[b]){ok=false;break;}if(ok)c++;}return c;}
+function eOut(){const n=E.n,lb=Math.ceil(log2fact(n));$('eOut').innerHTML='<span>Tartım</span><b>'+E.rel.length+'</b><span>Kalan olası sıralama</span><b>'+fi(E.poss)+' / '+fi(perms(n).length)+'</b><span>Alt sınır ⌈log₂ '+n+'!⌉</span><b>'+lb+' tartım</b><span>Bilinen en iyi yöntem</span><b>'+FJ[n]+' tartım (Ford–Johnson)</b>';}
+function eBoxes(W,H){const n=E.n,bw=Math.min(70,(W-40)/n-10),y=H-bw-28;return E.order.map((id,k)=>({id,x:20+k*((W-40)/n)+((W-40)/n-bw)/2,y,w:bw,h:bw}));}
+function drawE(){const c=$('cE'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const cx=W/2,py=56,arm=Math.min(180,W*0.3);
+ // terazi
+ E.tilt+=(E.tiltT-E.tilt)*0.2;const ang=E.tilt;g.strokeStyle=col.mute;g.lineWidth=3;g.beginPath();g.moveTo(cx,py);g.lineTo(cx,py+70);g.stroke();g.beginPath();g.moveTo(cx-30,py+70);g.lineTo(cx+30,py+70);g.stroke();
+ const lx=cx-arm*Math.cos(ang),ly=py-arm*Math.sin(ang),rx=cx+arm*Math.cos(ang),ry=py+arm*Math.sin(ang);g.strokeStyle=col.ink;g.beginPath();g.moveTo(lx,ly);g.lineTo(rx,ry);g.stroke();g.fillStyle=col.ink;g.beginPath();g.arc(cx,py,5,0,7);g.fill();
+ const pan=(x,y,id)=>{g.strokeStyle=col.mute;g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);g.lineTo(x-26,y+30);g.moveTo(x,y);g.lineTo(x+26,y+30);g.stroke();g.lineWidth=3;g.strokeStyle=col.ink;g.beginPath();g.moveTo(x-32,y+30);g.lineTo(x+32,y+30);g.stroke();
+  if(id!=null){g.fillStyle=col.c2;g.fillRect(x-18,y+6,36,24);g.fillStyle='#fff';g.font='600 14px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(LET[id],x,y+18);}};
+ pan(lx,ly,E.pan?E.pan[0]:(E.sel[0]??null));pan(rx,ry,E.pan?E.pan[1]:(E.sel[1]??null));
+ // kutular
+ const B=eBoxes(W,H);g.font='600 18px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';
+ for(const b of B){if(E.drag&&E.drag.id===b.id&&E.drag.moved)continue;eBox(g,b,b.x,b.y);}
+ if(E.drag&&E.drag.moved){const b=B.find(q=>q.id===E.drag.id);eBox(g,b,E.drag.x-b.w/2,E.drag.y-b.h/2);}
+ g.fillStyle=col.mute;g.font='12px Inter,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.fillText('hafif ←',20,H-4);g.textAlign='right';g.fillText('→ ağır',W-20,H-4);
+ if(Math.abs(E.tilt-E.tiltT)>0.002)requestAnimationFrame(drawE);}
+function eBox(g,b,x,y){const sel=E.sel.includes(b.id);g.fillStyle=sel?col.c3:col.panel;g.strokeStyle=sel?col.c3:col.rule;g.lineWidth=2;g.fillRect(x,y,b.w,b.h);g.strokeRect(x,y,b.w,b.h);g.fillStyle=sel?'#111':col.ink;g.font='600 18px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(LET[b.id],x+b.w/2,y+b.h/2-(E.show?8:0));if(E.show){g.font='12px Inter,sans-serif';g.fillText(E.w[b.id]+' g',x+b.w/2,y+b.h/2+12);}}
+function ePos(ev){const r=$('cE').getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top];}
+$('cE').addEventListener('pointerdown',ev=>{const[x,y]=ePos(ev);const r=$('cE').getBoundingClientRect();const B=eBoxes(r.width,r.height);const b=B.find(q=>x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h);if(!b)return;$('cE').setPointerCapture(ev.pointerId);E.drag={id:b.id,x0:x,y0:y,x,y,moved:false};});
+$('cE').addEventListener('pointermove',ev=>{if(!E.drag)return;const[x,y]=ePos(ev);E.drag.x=x;E.drag.y=y;if(Math.hypot(x-E.drag.x0,y-E.drag.y0)>6)E.drag.moved=true;if(E.drag.moved)drawE();});
+$('cE').addEventListener('pointerup',ev=>{const d=E.drag;E.drag=null;if(!d)return;const r=$('cE').getBoundingClientRect();
+ if(d.moved){const n=E.n,slot=Math.max(0,Math.min(n-1,Math.floor((d.x-20)/((r.width-40)/n))));const o=E.order.filter(q=>q!==d.id);o.splice(slot,0,d.id);E.order=o;drawE();return;}
+ if(E.sel.includes(d.id)){E.sel=E.sel.filter(q=>q!==d.id);drawE();return;}E.sel.push(d.id);E.pan=null;
+ if(E.sel.length===2){const[a,b]=E.sel;const before=E.poss;const lt=E.w[a]<E.w[b];E.rel.push(lt?[a,b]:[b,a]);E.poss=countPoss();E.pan=[a,b];E.tiltT=lt?0.22:-0.22;E.sel=[];
+  const li=document.createElement('li');li.innerHTML='<span>'+(E.rel.length)+'. '+LET[a]+(lt?' &lt; ':' &gt; ')+LET[b]+'</span><span class="small">'+fi(before)+' → '+fi(E.poss)+(before>1?' (%'+Math.round(E.poss/before*100)+')':'')+'</span>';$('eLog').prepend(li);eOut();
+  if(E.poss===1)logE('Terazi: '+E.rel.length+' tartımda sıra kesinleşti (alt sınır '+Math.ceil(log2fact(E.n))+').');}
+ drawE();});
+chips('eN',[4,5,6,7,8].map(k=>[k,String(k)]),E.n,k=>{E.n=+k;press('eN',String(k));eNew();});
+$('eNew').onclick=eNew;$('eShow').onclick=()=>{E.show=!E.show;$('eShow').textContent=E.show?'Ağırlıkları gizle':'Cevabı göster';drawE();};
+$('eDone').onclick=()=>{let ok=true;for(let k=1;k<E.n;k++)if(E.w[E.order[k]]<E.w[E.order[k-1]])ok=false;const lb=Math.ceil(log2fact(E.n));
+ const msg=ok?(E.poss===1?'Doğru sıra, '+E.rel.length+' tartımla. Alt sınır '+lb+', bilinen en iyi '+FJ[E.n]+'.':'Sıran doğru, ama tartımların bunu kanıtlamıyordu: hâlâ '+fi(E.poss)+' sıralama mümkündü. Biraz şanslıydın.'):'Sıra yanlış. Tartım sonuçlarına uyan '+fi(E.poss)+' olası sıra var; biri doğru.';
+ const li=document.createElement('li');li.innerHTML='<b>'+msg+'</b>';$('eLog').prepend(li);logE('Terazi oyunu: '+(ok?'doğru':'yanlış')+' ('+E.rel.length+' tartım).');};
+
+// ================= HAZIR DÜZENEKLER =================
+const PRE=[
+ ['yaris','Klasik yarış',{inp:'rastgele',n:64,lanes:[{k:'bubble'},{k:'insertion'},{k:'merge'},{k:'quick',pv:'rastgele'}]},'Aynı 64 elemanlık karışık dizi. Kabarcık ve eklemeli n²/4 civarında takas yapar; birleştirmeli ve hızlı sıralama n log n ile çok önce biter.'],
+ ['kare','Üç yavaş sıralama',{inp:'ters',n:48,lanes:[{k:'bubble'},{k:'selection'},{k:'insertion'}]},'Ters sıralı dizi en kötü durumdur. Üçü de 1.128 = n(n − 1)/2 karşılaştırma yapar; ama seçmeli yalnız 47 takasla, ötekiler 1.128 takas/kaydırmayla.'],
+ ['nlogn','n log n üçlüsü',{inp:'rastgele',n:256,lanes:[{k:'merge'},{k:'quick',pv:'rastgele'},{k:'heap'}]},'256 eleman. Üçü de n log n büyür; sabitler farklıdır. Yığın sıralaması en çok karşılaştırmayı yapar, birleştirmeli en azını.'],
+ ['azsirali','Neredeyse sıralı',{inp:'azsirali',n:128,lanes:[{k:'insertion'},{k:'tim'},{k:'quick',pv:'rastgele'},{k:'heap'}]},'Yalnız birkaç eleman yerinden oynamış. Eklemeli ve Timsort bunu fark eder ve neredeyse n işlemle biter; yığın ve hızlı sıralama bilgiyi kullanamaz.'],
+ ['pivot','Kötü pivot',{inp:'sirali',n:128,lanes:[{k:'quick',pv:'son'},{k:'quick',pv:'rastgele'},{k:'quick',pv:'ortanca3'}]},'Sıralı bir dizide son elemanı pivot seçmek her bölmeyi 0 ve n − 1’e ayırır: n²/2 karşılaştırma. Rastgele pivot ya da üçün ortancası bunu önler.'],
+ ['tekrar','Tekrarlı anahtarlar',{inp:'azdeger',n:200,lanes:[{k:'quick',pv:'rastgele'},{k:'quick3'},{k:'merge'},{k:'counting'}]},'Yalnız dört farklı değer. İki yollu hızlı sıralama eşitleri tekrar tekrar böler; üç yollu bölme eşitleri tek seferde ortaya toplar. Sayma sıralaması hiç karşılaştırma yapmaz.'],
+ ['saymasiz','Karşılaştırmasız',{inp:'rastgele',n:256,lanes:[{k:'counting'},{k:'radix',base:10},{k:'radix',base:2},{k:'merge'}]},'Sayma ve taban sıralaması değerleri doğrudan adres olarak kullanır. Taban 2’de 9 geçiş, taban 10’da 3 geçiş gerekir. Birleştirmeli ise karşılaştırmayla çalışır.'],
+ ['shell','Aralıklarla eklemek',{inp:'rastgele',n:200,lanes:[{k:'insertion'},{k:'shell'},{k:'comb'},{k:'bubble'}]},'Shell sıralaması önce birbirinden uzak elemanları düzeltir, sonra aralığı küçültür; tarak sıralaması aynı fikri kabarcığa uygular. İkisi de akrabalarından çok daha hızlıdır.'],
+ ['kaplumbaga','Kaplumbağa ve tavşan',{inp:'ozel',n:64,arr:'kaplumbaga',lanes:[{k:'bubble'},{k:'cocktail'},{k:'comb'}]},'En küçük eleman sonda: kabarcık sıralaması onu her geçişte yalnız bir adım sola taşır (“kaplumbağa”). Kokteyl sıralaması geri dönüşte onu bir geçişte başa getirir.'],
+ ['kararli','Kararlılık',{inp:'azdeger',n:40,view:'kimlik',lanes:[{k:'insertion'},{k:'selection'},{k:'merge'},{k:'heap'}]},'Renk, elemanın başlangıçtaki sırasıdır. Kararlı algoritmalarda eşit yükseklikteki çubuklar renk sırasını korur; seçmeli ve yığın sıralamasında karışır.'],
+ ['tim','Koşular: Timsort',{inp:'testere',n:200,lanes:[{k:'tim'},{k:'merge'},{k:'insertion'}]},'Beş artan koşu art arda. Timsort koşuları hazır bulur ve yalnız birleştirir; birleştirmeli sıralama dizinin düzenini görmez.'],
+ ['dag','Dağ',{inp:'dag',n:128,lanes:[{k:'tim'},{k:'merge'},{k:'quick',pv:'son'},{k:'insertion'}]},'Önce artan sonra azalan dizi. Son eleman pivotu burada yine kötü bölmeler yapar; Timsort azalan koşuyu ters çevirip tek birleştirmeyle bitirir.']];
+function applyPreset(k){const p=PRE.find(q=>q[0]===k);if(!p)return;pushUndo();const o=p[2];const n=newS();n.L=S.L;n.spd=S.spd;n.view=o.view||(S.view==='kimlik'?'bar':S.view);n.inp=o.inp;n.n=o.n;n.seed=S.seed;n.lanes=o.lanes.map(l=>Object.assign({},l));
+ if(o.arr==='kaplumbaga'){n.arr=[];for(let i=2;i<=o.n;i++)n.arr.push(i);n.arr.push(1);}S=n;press('pre',k);prepare();ctlSync();setStatus(p[3]);logE('Hazır düzenek: '+p[1]+'.');}
+chips('pre',PRE.map(p=>[p[0],p[1]]),'',k=>applyPreset(k));
+// ================= DÜĞMELER =================
+$('play').onclick=()=>{if(V.prepDirty)prepare();if(V.lanes.every(L=>L.done)){prepare();}V.run=!V.run;$('play').textContent=V.run?'Durdur':'Devam';if(V.run&&S.L.ses)audioInit();};
+$('step').onclick=()=>{V.run=false;$('play').textContent='Devam';advance(1);sideOut();drawFA();drawFC();};
+$('toEnd').onclick=()=>{V.run=false;finishAll();$('play').textContent='Başlat';sideOut();drawFA();drawFC();setStatus('Sona atlandı. '+V.lanes.map(L=>algName(L.l)+': '+fi(L.c)+' karşılaştırma, '+fi(L.s)+' takas, '+fi(L.w)+' yazma').join(' · ')+'.');};
+$('reset').onclick=()=>{prepare();};
+$('shuf').onclick=()=>{pushUndo();S.seed=1+Math.floor(Math.random()*999);if(S.inp==='ozel'){S.inp='rastgele';S.arr=null;}prepare();ctlSync();logE('Yeni karışım (tohum '+S.seed+').');};
+$('drawB').onclick=()=>{V.drawing=!V.drawing;ctlSync();setStatus(V.drawing?'Çizim kipi: kulvarların üzerinde sürükleyerek çubuk yüksekliklerini çiz. Fareyi bırakınca algoritmalar yeni diziyle hazırlanır.':'Çizim kipi kapandı.');};
+$('undo').onclick=()=>{if(!UNDO.length)return;S=JSON.parse(UNDO.pop());$('undo').disabled=!UNDO.length;prepare();ctlSync();logE('Geri alındı.');};
+$('addL').onclick=()=>{if(S.lanes.length>=4)return;pushUndo();const used=S.lanes.map(l=>l.k);S.lanes.push({k:KEYS.find(k=>!used.includes(k))||'merge'});changed();};
+$('nS').oninput=e=>{S.n=+e.target.value;if(S.inp==='ozel'){S.inp='rastgele';S.arr=null;}$('nO').textContent=S.n;V.prepDirty=true;V.need=true;};
+$('nS').onchange=()=>{pushUndo();prepare();ctlSync();logE('n = '+S.n+'.');};
+$('seedS').oninput=e=>{S.seed=+e.target.value;$('seedO').textContent=S.seed;if(S.inp==='ozel'){S.inp='rastgele';S.arr=null;}V.prepDirty=true;};
+$('seedS').onchange=()=>{prepare();ctlSync();};
+$('spd').oninput=e=>{S.spd=+e.target.value;$('spdO').textContent=fi(spdOps())+' işlem/sn';};
+chips('fBm',[['c','karşılaştırma'],['w','yazma'],['t','toplam']],S.fBm,k=>{S.fBm=k;press('fBm',k);drawFB();});
+// ================= KATALOG, BAŞVURU =================
+let CAT=null,catSort={k:null,d:1};
+function catTable(){if(!CAT){const a=makeInput('rastgele',1000,1);CAT=KEYS.map(k=>{const T=run(k,a,false,1);let st=true;for(let s=1;s<=5&&st;s++)if(!isStable(run(k,makeInput('azdeger',60,s),false,s)))st=false;return{k,c:T.c,w:T.w,st};});}
+ let rows=CAT.slice();if(catSort.k){const f={ad:r=>ALG[r.k].ad,st:r=>ALG[r.k].st,ip:r=>ALG[r.k].ip,c:r=>r.c,w:r=>r.w}[catSort.k];rows.sort((x,y)=>{const a=f(x),b=f(y);return(a<b?-1:a>b?1:0)*catSort.d;});}
+ $('catB').innerHTML=rows.map(r=>{const A=ALG[r.k];return'<tr data-k="'+r.k+'" style="cursor:pointer"><td>'+A.ad+'</td><td>'+A.b+'</td><td>'+A.o+'</td><td>'+A.w+'</td><td>'+A.m+'</td><td>'+(A.st?'evet':'hayır')+(!!A.st!==r.st?' (ölçüm: '+(r.st?'evet':'hayır')+')':'')+'</td><td>'+(A.ip?'evet':'hayır')+'</td><td class="n">'+(A.cmp?fi(r.c):'0 (karşılaştırmasız)')+'</td><td class="n">'+fi(r.w)+'</td><td>'+A.yil+'</td></tr>';}).join('');
+ for(const tr2 of $('catB').children)tr2.onclick=()=>{pushUndo();S.lanes[0]={k:tr2.dataset.k};if(tr2.dataset.k==='quick')S.lanes[0].pv='rastgele';if(tr2.dataset.k==='radix')S.lanes[0].base=10;changed();logE('Katalogdan ilk kulvara: '+ALG[tr2.dataset.k].ad+'.');document.getElementById('lab').scrollIntoView({behavior:red.matches?'auto':'smooth'});};}
+for(const th of document.querySelectorAll('#catT th.sort'))th.onclick=()=>{const k=th.dataset.k;catSort.d=catSort.k===k?-catSort.d:1;catSort.k=k;catTable();};
+const HIST=[['1890','Herman Hollerith’in delikli kart makineleri ABD nüfus sayımını işler; sonraki yıllarda geliştirilen kart sıralayıcılar taban sıralamasının mekanik hâlidir.'],
+ ['1945','John von Neumann, EDVAC için birleştirmeli sıralamayı yazar: belki ilk “bilgisayar programı” örneklerinden biri.'],
+ ['1946','John Mauchly, Moore School derslerinde ikili aramadan ve eklemeli sıralamadan söz eder.'],
+ ['1954','Harold Seward sayma sıralamasını ve bilgisayarda taban sıralamasını tanımlar (MIT yüksek lisans tezi).'],
+ ['1956','Edward Friend “değiştirerek sıralama” yöntemlerini inceler; kabarcık sıralamasının ilk ayrıntılı çözümlemesi.'],
+ ['1959','Donald Shell, aralıklarla eklemeli sıralamayı yayımlar. Tony Hoare Moskova’da makine çevirisi üzerinde çalışırken hızlı sıralamayı bulur (yayımı 1961–62).'],
+ ['1960','D. H. Lehmer, her uzunluktaki dizide çalışan ikili aramayı yayımlar; öncekiler yalnız 2ᵏ − 1 uzunluğunda çalışıyordu.'],
+ ['1962','Kenneth Iverson’un “A Programming Language” kitabı, “bubble sort” adının bilinen ilk basılı kullanımı.'],
+ ['1964','J. W. J. Williams yığın sıralamasını, Robert Floyd doğrusal zamanlı yığın kurmayı yayımlar.'],
+ ['1973','Donald Knuth, The Art of Computer Programming’in “Sorting and Searching” cildini yayımlar: alanın başvuru kitabı.'],
+ ['1997','David Musser introsort’u önerir; C++ std::sort’un temeli olur.'],
+ ['2002','Tim Peters Python için Timsort’u yazar; sonra Java (2011), Android ve V8 (2018) de benimser.'],
+ ['2009','Vladimir Yaroslavskiy’in çift pivotlu hızlı sıralaması Java 7’nin sayı dizileri için seçilir.'],
+ ['2021','Munro ve Wild’ın “powersort” birleştirme kuralı Python’a girer (3.11 sürümüyle).']];
+$('hist').innerHTML=HIST.map(([y,t])=>`<li><b>${y}</b> ${t}</li>`).join('');
+const MYTH=[['“Hızlı sıralama her zaman en hızlısıdır.”','En kötü durumu n²’dir (kötü pivot). Neredeyse sıralı veride eklemeli ve Timsort, çok tekrarlı veride üç yollu bölme daha iyidir. “Kötü pivot” düzeneğini dene.'],
+ ['“O(n log n), O(n²)’den her zaman hızlıdır.”','Big-O yalnız büyük n’de geçerlidir. Küçük dizilerde (n ≲ 20) eklemeli sıralama daha az iş yapar; bu yüzden kütüphaneler küçük parçalarda ona geçer.'],
+ ['“Sıralamak için n log n’den az iş yapılamaz.”','Bu sınır yalnız karşılaştırmayla çalışan algoritmalar içindir. Anahtarlar küçük tamsayılarsa sayma ve taban sıralaması doğrusal zamanda çalışır.'],
+ ['“İkili arama her listede çalışır.”','Liste sıralı olmalıdır. Sırasız bir listede ikili arama yanlış sonuç verir; önce sıralamak n log n, doğrusal arama n sürer: tek bir arama için sıralamaya değmez.'],
+ ['“Kararlılık önemsizdir.”','Bir tabloyu önce ada, sonra şehre göre sıralarsan, kararlı bir sıralama aynı şehirdekileri alfabetik bırakır; kararsız olan karıştırır.'],
+ ['“Kabarcık sıralaması hiçbir işe yaramaz.”','Gerçekten de pratikte nadiren en iyi seçimdir; ama zaten sıralı bir diziyi tek geçişte tanır ve öğretmek için en kolay örnektir. Knuth onun için “akılda kalıcı bir adından başka önerecek bir şeyi yok gibi” der.']];
+$('myth').innerHTML=MYTH.map(([a,b])=>'<li><b>'+a+'</b> '+b+'</li>').join('');
+$('numT').innerHTML=[10,100,1000,1e4,1e6,1e9].map(n=>'<tr><td class="n">'+(n<1e5?fi(n):ex10(n,1))+'</td><td class="n">'+tr(Math.log2(n),1)+'</td><td class="n">'+(n*Math.log2(n)<1e6?fi(n*Math.log2(n)):ex10(n*Math.log2(n),2))+'</td><td class="n">'+(n*n/2<1e6?fi(n*n/2):ex10(n*n/2,2))+'</td><td class="n">'+(log2fact(n)<1e6?fi(log2fact(n)):ex10(log2fact(n),2))+'</td></tr>').join('');
+// ================= KENDİN DENE =================
+const tq=(k,inp,n,o)=>run(k,makeInput(inp,n,7),false,7,o);
+const q1=tq('bubble','ters',100),q2=tq('insertion','azsirali',100),q2b=tq('selection','azsirali',100),q3=tq('quick','sirali',200,{pivot:'son'}),q3b=tq('quick','sirali',200,{pivot:'ortanca3'}),q5=tq('quick','azdeger',500,{pivot:'rastgele'}),q5b=tq('quick3','azdeger',500);
+const bs=sortedData('duzgun',1000000,3);
+const TRY=[
+ ['1. Ters sıralı yüz eleman','“Ters sıralı” girdi, n = 100, kabarcık sıralaması. Kaç karşılaştırma ve takas yapar? Model: '+fi(q1.c)+' karşılaştırma ve '+fi(q1.s)+' takas. Her çift ters olduğundan ters çift sayısı n(n − 1)/2 = 4.950; her komşu takas tam birini düzeltir.'],
+ ['2. Neredeyse sıralı veri','“Neredeyse sıralı”, n = 100: eklemeli '+fi(q2.c)+' karşılaştırma yapar, seçmeli '+fi(q2b.c)+'. Seçmeli sıralama verinin zaten neredeyse düzgün olduğunu hiç fark etmez; eklemeli her elemanı yalnız yerinden kaydığı kadar taşır.'],
+ ['3. Pivot seçimi','“Kötü pivot” düzeneğinde n’yi 200 yap. Son eleman pivotu '+fi(q3.c)+' karşılaştırma (= n(n − 1)/2), üçün ortancası '+fi(q3b.c)+' yapar: '+Math.round(q3.c/q3b.c)+' kat fark. Sıralı veri gerçek hayatta çok yaygın olduğu için kütüphaneler asla saf “son eleman” pivotu kullanmaz.'],
+ ['4. Bir milyonda ikili arama','Bir milyon sıralı elemanda ikili arama en çok kaç yoklama yapar? ⌊log₂ 10⁶⌋ + 1 = 20. Doğrusal arama ortalamada 500.000. Model (1.000.000 elemanlı düzgün dizide en kötü hedef): '+(()=>{let m=0;for(let i=0;i<bs.length;i+=997)m=Math.max(m,SEARCH.binary.fn(bs,bs[i]).probes.length);return m;})()+' yoklama. Sayı tutma oyununda 1–1.000.000 aralığını seç ve dene.'],
+ ['5. Eşit anahtarlar','“Tekrarlı anahtarlar”, n = 500: iki yollu hızlı sıralama '+fi(q5.c)+', üç yollu '+fi(q5b.c)+' karşılaştırma yapar. Neden? İki yollu bölmede pivota eşit elemanlar bir sonraki turda yeniden bölünür; dört değer için bu neredeyse n²’ye gider.'],
+ ['6. Kararlılığı gör','“Kararlılık” düzeneğini aç ve sona atla. Eşit yükseklikteki çubuk gruplarına bak: eklemeli ve birleştirmeli kulvarında renkler kırmızıdan mora düzenli; seçmeli ve yığında karışık. Seçmeli sıralamanın uzun mesafeli takası eşit bir elemanın önüne atlar.'],
+ ['7. Big-O ve sabırsızlık','Big-O hesap makinesinde n = 10⁶ ve saniyede 10⁹ işlem: n² '+human(12-9)+', n log n '+human(Math.log10(1e6*Math.log2(1e6))-9)+' sürer. n = 30 için 2ⁿ: '+human(30*Math.log10(2)-9)+'; n = 60 için: '+human(60*Math.log10(2)-9)+'. Üstel algoritmalar küçük n’de bile çaresizdir.'],
+ ['8. Terazide beş kutu','Beş kutuyu hafiften ağıra dizmek için en az kaç tartım gerekir? 5! = 120 olası sıra var; her tartım en iyi ihtimalle ikiye böler: ⌈log₂ 120⌉ = 7. Ford–Johnson yöntemi tam 7 tartımda bitirir. Terazi oyununda 7’de bitirmeyi dene: her tartımda “kalan olası sıralama” sayısını yarıya yakın indiren çifti seç.']];
+$('tryBox').innerHTML=TRY.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+// ================= DOĞRULAMA =================
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]==='geçti'?'<span class="ok">geçti</span>':'<span class="bad">'+r[5]+'</span>'}</td></tr>`).join('');}
+vtable(STATIC.rows);$('vnote').textContent=STATIC.rows.filter(r=>r[5]==='geçti').length+' / '+STATIC.rows.length+' test geçti.';
+$('runT').onclick=()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';setTimeout(async()=>{const t0=performance.now();const R2=await runTests();vtable(R2);b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn); '+R2.filter(r=>r[5]==='geçti').length+' / '+R2.length+' geçti.';},30);};
+// ================= DIŞA AKTARMA, PAYLAŞ =================
+function csv(){let s='# kulvar ozeti\nkulvar;algoritma;n;girdi;karsilastirma;takas;yazma;toplam_islem;bitis_adimi\n';V.lanes.forEach((L,i)=>{s+=[i+1,algName(L.l),S.n,S.inp==='ozel'?'cizilen':INPUTS[S.inp],L.T.c,L.T.s,L.T.w,L.tot,L.doneAt>=0?L.doneAt:''].join(';')+'\n';});
+ s+='\n# dizi\nsira;baslangic_degeri;'+V.lanes.map((L,i)=>'kulvar'+(i+1)+'_simdiki').join(';')+'\n';V.base.forEach((v,i)=>{s+=[i+1,v,...V.lanes.map(L=>L.disp[i])].join(';')+'\n';});
+ if(M.res){s+='\n# turnuva matrisi (n = '+M.n+')\nalgoritma;girdi;karsilastirma;yazma\n';for(const k of KEYS)if(M.res[k])INPK.forEach((inp,j)=>{s+=[ALG[k].ad,INPUTS[inp],M.res[k][j].c,M.res[k][j].w].join(';')+'\n';});}return s;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent='CSV’yi kopyala',1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;for(const id of['csvBtn','pngBtn'])$(id).hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>dl&&save('siralama-yarisi.csv',csv(),$('csvBtn'));
+$('pngBtn').onclick=()=>{if(!dl)return;const a=$('cv');const c=document.createElement('canvas');c.width=a.width;c.height=a.height;const g=c.getContext('2d');g.fillStyle=getComputedStyle(document.body).backgroundColor;g.fillRect(0,0,c.width,c.height);g.drawImage(a,0,0);c.toBlob(q=>q&&save('siralama-kulvarlari.png',q,$('pngBtn')),'image/png');};
+const shareObj=()=>{const o={n:S.n,inp:S.inp,seed:S.seed,lanes:S.lanes,view:S.view,L:S.L,spd:S.spd,sel:S.sel,fBm:S.fBm};if(S.inp==='ozel')o.arr=S.arr;return o;};
+$('shCopy').onclick=async()=>{const code='SR50:'+JSON.stringify(shareObj());$('shIn').value=code;try{await navigator.clipboard.writeText(code);$('shCopy').textContent='Kopyalandı';}catch(e){$('shCopy').textContent='Kutudan kopyala';}setTimeout(()=>$('shCopy').textContent='Kodu kopyala',1600);logE('Paylaşım kodu üretildi.');};
+function fromObj(o){const n=newS();const I=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
+ if(I(o.n,8,512))n.n=o.n;if(I(o.seed,1,999))n.seed=o.seed;if(I(o.spd,0,100))n.spd=o.spd;if(VIEWS.some(v=>v[0]===o.view))n.view=o.view;if(['c','w','t'].includes(o.fBm))n.fBm=o.fBm;
+ if(o.inp==='ozel'&&Array.isArray(o.arr)&&o.arr.length===n.n&&o.arr.every(v=>I(v,1,n.n))){n.inp='ozel';n.arr=o.arr.slice();}else if(INPK.includes(o.inp))n.inp=o.inp;
+ if(Array.isArray(o.lanes)){const ls=o.lanes.slice(0,4).filter(l=>l&&KEYS.includes(l.k)).map(l=>{const q={k:l.k};if(l.k==='quick')q.pv=PIVS.some(p=>p[0]===l.pv)?l.pv:'rastgele';if(l.k==='radix')q.base=BASES.includes(l.base)?l.base:10;return q;});if(ls.length)n.lanes=ls;}
+ if(o.L&&typeof o.L==='object')for(const[k]of LAYERS)if(typeof o.L[k]==='boolean')n.L[k]=o.L[k];if(I(o.sel,0,n.n-1))n.sel=o.sel;return n;}
+$('shLoad').onclick=()=>{const t=$('shIn').value.trim();try{if(!t.startsWith('SR50:'))throw 0;const o=JSON.parse(t.slice(5));if(!o||typeof o!=='object')throw 0;pushUndo();S=fromObj(o);prepare();ctlSync();logE('Paylaşım kodundan yüklendi.');}catch(e){$('shLoad').textContent='Kod geçersiz';setTimeout(()=>$('shLoad').textContent='Koddan yükle',1600);}};
+// ================= DÖNGÜ =================
+function redrawAll(){colors();for(const k of['bar','c6']){const el=document.createElement('i');document.body.appendChild(el);el.style.color='var(--'+k+')';col[k]=getComputedStyle(el).color;el.remove();const m=col[k].match(/[\d.]+/g);rgb[k]=m?m.slice(0,3).map(Number):[0,0,0];}V.need=true;drawCharts();toolDraw();if(V.lanes.length)lanesUI();}
+let lastT=performance.now(),chartT=0;
+function loop(now){const dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
+ if(V.prepDirty&&!V.stroke){prepare();}
+ if(V.run){V.acc+=spdOps()*dt;const u=Math.floor(V.acc);if(u>=1){V.acc-=u;advance(u);chartT+=dt;if(chartT>0.12||u>50){chartT=0;drawFA();drawFC();sideOut();}
+   if(S.L.ses&&V.audio&&now-V.lastBeep>45){V.lastBeep=now;const L=V.lanes[0];if(L&&!L.done)beep(L.lastV,S.n);}}}
+ if(V.need){V.need=false;drawMain();}
+ requestAnimationFrame(loop);}
+const ro=new ResizeObserver(()=>{V.need=true;drawCharts();toolDraw();});for(const id of['mainW','fA','araclar'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if(location.search.includes('pwtest'))window.__t={get S(){return S;},V,prepare,advance,finishAll,applyPreset,fromObj,shareObj,csv,E,A,M,D,G,showTool,countPoss};
+function start(d){redrawAll();if(d&&d.S){try{S=fromObj(d.S);}catch(e){}}
+ aData();$('sX').value=A.x;$('sN').value=A.n;$('sNO').textContent=A.n;gNew();eNew();catTable();
+ if(!d||!d.S){applyPreset('yaris');UNDO.length=0;$('undo').disabled=true;}else{prepare();ctlSync();}
+ showTool(curTool);logE('Laboratuvar açıldı: 13 sıralama, 5 arama algoritması.');requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S:shareObj()}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

@@ -48,7 +48,7 @@ const T=[
 [47, "Matematik", "Asal sayılar", "https://claude.ai/artifact/2Sw2QFKi1jpRxdU9A7D5mK"],
 [48, "Fizik", "Hadron sınıflandırıcı", "https://claude.ai/artifact/CgTgJkhsuPRCD2P6e61dj9"],
 [49, "Coğrafya", "Biyomlar ve iklim tipleri", "https://claude.ai/artifact/1BtkcVfF5mcK6Mo9bkG8vL"],
-[50, "Bilgisayar", "Sıralama ve arama algoritmaları", null],
+[50, "Bilgisayar", "Sıralama ve arama algoritmaları", "https://claude.ai/artifact/U4BBenVNov9T2svVNWMPxC"],
 [51, "Biyoloji", "Kalp ve dolaşım", null],
 [52, "Fizik", "Galaksi çarpışması", null],
 [53, "Jeoloji", "Dünya'nın iç yapısı ve manyetik alanı", null],
