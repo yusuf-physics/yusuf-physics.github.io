@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 51 · Biyoloji · Kalp ve dolaşım</title>
+<meta name="claude:search" content="Etkileşimli kalp ve dolaşım laboratuvarı: dört odacıklı zamanla değişen elastans kalp modeli ve sistemik/pulmoner dolaşım; kalp döngüsü (Wiggers diyagramı), basınç-hacim döngüsü, Frank–Starling, kan basıncı ve Windkessel; ritim şeridine ekstra atım (PVC, PAC, bloke P) ekle; sinüs ritmi, atriyal fibrilasyon, flutter, AV bloklar, ventriküler taşikardi, bigemine; EKG ve Einthoven üçgeni, elektrik ekseni; kalp sesleri ve üfürümler; aort darlığı, mitral ve aort yetersizliği, kalp yetmezliği, hipertansiyon, kanama, egzersiz; Korotkoff yöntemiyle tansiyon ölçümü, EKG cetveli, Poiseuille ve süreklilik.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a physiology teaching lab: change the heart and the vessels, then watch pressures, volumes and the ECG answer beat by beat
+   IDEA the heart is two pumps whose output is set by filling, contraction strength, the load they pump into and the rhythm that triggers them
+   PICTURE a living schematic heart whose chambers swell and empty, beside the Wiggers diagram, the pressure–volume loop and a rhythm strip you can edit
+   COLOUR Bilim Lab biology green for interface; oxygen-rich red and oxygen-poor blue only for blood; ECG in ink on pink grid paper
+   TYPE Literata for prose, Inter for controls and figures
+   LAYOUT laptop: main view two thirds with rhythm strip and ECG under it, side column with readouts, patient sliders, selected beat, layers, log, share; three charts; tools in tabs; reference and theory below */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#3d7a1f,#2c5a16);--acc:light-dark(#3d7a1f,#8fcf6a);--red:light-dark(#c1121f,#ff6b6b);--eq:light-dark(#0e7c66,#4fc7a8);
+--c2:light-dark(#1d5fb8,#6aa8f0);--c3:light-dark(#b87a00,#f2c14e);--c4:light-dark(#0e7c66,#4fc7a8);--c5:light-dark(#c1121f,#ff6b6b);--grid:light-dark(#eef0f3,#1b2028);
+--art:light-dark(#c62828,#ff6b6b);--ven:light-dark(#2f55b5,#7ea3f0);--paper:light-dark(#fff5f5,#1d1416);--pgrid:light-dark(#f4c7c7,#4a2a2e);--c6:light-dark(#7a3fa0,#c39be6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:10px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:auto;aspect-ratio:8/5;max-height:640px;min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cv{touch-action:none!important;cursor:grab}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.leg i.ln{width:16px;height:3px;border-radius:0;vertical-align:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--rule)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.row>.sub{margin:10px 0 0;min-width:72px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+#hint{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px;align-content:start}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:24px;letter-spacing:-.01em;white-space:normal;line-height:1.15}
+#status{font:14px/1.5 Inter,sans-serif;color:var(--ink);margin:0;min-height:4.5em;background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 4px 4px 0}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:280px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.data{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols,.data{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,1fr)}.row>.sub{margin:4px 0 0}}
+[hidden]{display:none!important}
+.sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){#main{aspect-ratio:4/3}}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:0 max(5vw,16px)}
+.nav .wrap{display:flex;gap:4px 18px;flex-wrap:wrap;font:500 14px/1 Inter,sans-serif;padding:12px 0}
+.nav a{color:var(--mute);text-decoration:none;padding:6px 0}.nav a:hover{color:var(--acc)}
+#main{aspect-ratio:4/3;max-height:720px}
+.small{font:13px/1.45 Inter,sans-serif;color:var(--mute);margin:0}
+#log{font:13px/1.45 Inter,sans-serif;max-height:150px;overflow:auto;margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+#log li{padding:5px 0;border-bottom:1px solid var(--rule);margin:0;max-width:none}
+#log b{color:var(--acc);font-weight:600}
+.box{border:1px solid var(--rule);border-radius:6px;padding:12px 14px;display:grid;gap:8px;font-family:Inter,sans-serif}
+.box h3{margin:0;font:600 15px Inter,sans-serif}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font:14px/1.4 Inter,sans-serif}.kv span{color:var(--mute)}.kv b{font-weight:600;font-variant-numeric:tabular-nums}
+.stack{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:13px Inter,sans-serif}
+.stack .it{border:1px solid var(--rule);border-radius:4px;padding:4px 8px;font-variant-numeric:tabular-nums;background:var(--panel)}
+.tool{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+.tool .fig{aspect-ratio:4/3;border:1px solid var(--rule);border-radius:6px;min-height:0}
+.tool .fig.half{aspect-ratio:auto;height:300px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.out{font:14px/1.5 Inter,sans-serif;display:grid;gap:10px;overflow-x:auto}
+.ref{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px}
+.tl{list-style:none;padding:0;margin:0;border-left:2px solid var(--acc)}
+.tl li{padding:0 0 12px 16px;position:relative;max-width:none}.tl li::before{content:'';position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tl b{font-family:Inter,sans-serif}
+@media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}#main{aspect-ratio:1/1}.mgrid{grid-template-columns:repeat(var(--n,2),minmax(0,64px))}}
+
+select{font:500 15px Inter,sans-serif;min-height:40px;padding:0 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);max-width:100%}
+.sel{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font:14px Inter,sans-serif}
+.sel label{display:flex;gap:8px;align-items:center}
+#main{aspect-ratio:auto;height:clamp(420px,62vh,640px);max-height:none}
+#cv{cursor:crosshair}
+#tlw{height:64px;min-height:0;border:1px solid var(--rule);border-radius:6px}
+#tlw canvas{cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{min-height:34px;padding:0 10px;font-size:13px}
+.grp{display:grid;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.grp:last-child{border-bottom:0;padding-bottom:0}
+.grp h4{margin:0;font:600 14px Inter,sans-serif;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.grp h4 output{font-weight:600;font-variant-numeric:tabular-nums}
+.ev{display:grid;gap:4px;font:13px/1.4 Inter,sans-serif;margin:0;padding:0;list-style:none}
+.ev li{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--rule);border-radius:4px;padding:4px 4px 4px 8px;margin:0;max-width:none}
+.ev li button{min-height:30px;padding:0 8px;font-size:13px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font:600 12px/1.6 Inter,sans-serif;background:color-mix(in srgb,var(--acc) 15%,var(--bg));color:var(--ink)}
+.pill.warn{background:color-mix(in srgb,var(--red) 15%,var(--bg))}
+th.sort{cursor:pointer;user-select:none}th.sort:hover{color:var(--acc)}
+.tbl-sm td,.tbl-sm th{padding:5px 8px}
+.read.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){#main{height:auto;aspect-ratio:3/4}}
+.ovl{position:absolute;right:8px;bottom:30px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
+.ovl button{font:500 12px Inter,sans-serif;padding:4px 9px;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:rgba(15,18,30,.72);color:#e6e9ef;cursor:pointer}
+.ovl button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:10px}
+.clock{display:flex;flex-direction:column;min-width:220px}.clock strong{font:600 20px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .ch{font:600 11px Inter,sans-serif;color:var(--mute);text-align:center;padding:2px 0}
+.cal .cd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border:1px solid var(--rule);border-radius:4px;background:var(--panel);cursor:pointer;color:var(--ink);font:500 12px Inter,sans-serif}
+.cal .cd:hover{border-color:var(--acc)}.cal .cd canvas{width:34px;height:34px}
+.ok{color:var(--eq);font-weight:600}.bad{color:var(--red);font-weight:600}
+input.num{width:96px}
+#eBody td:first-child{white-space:nowrap}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:14px;align-items:start}
+@media (max-width:700px){.cols2{grid-template-columns:1fr}}
+/* 51 */
+#mainW{height:clamp(380px,58vh,560px);min-height:0;border:1px solid var(--rule);border-radius:6px}
+#strip{height:74px;min-height:0;border:1px solid var(--rule);border-radius:6px}
+#strip canvas{cursor:copy;touch-action:none}
+#ecgW{height:150px;min-height:0;border:1px solid var(--rule);border-radius:6px}
+.ctl.two2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);display:grid;gap:10px 20px}
+.ctl.two2 label{font-size:13px}
+#tE .fig,#tA .fig{aspect-ratio:auto;height:330px}
+.paper{background:var(--paper)}
+@media(max-width:600px){.ctl.two2{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 51 · Biyoloji</p>
+<h1>Kalp ve dolaşım: iki pompa, bir ritim</h1>
+<p class="lead">Kalbin her vuruşunda yaklaşık 70 mL kan aorta fırlar; dakikada 5 litre, bir günde 7 ton. Bunu yapan, birbirine seri bağlı iki pompa ve onları tetikleyen bir elektrik sistemidir. Burada dört odacıklı bir kalbi ve damarlarını kendin ayarla: kan hacmini, kasılma gücünü, damar direncini, kapakları ve ritmi değiştir. Odacıkların dolup boşaldığını, basınçların ve kalp seslerinin kalp döngüsünde nasıl sıralandığını, EKG’nin her dalgasının mekanik bir olaya nasıl karşılık geldiğini izle; ritim şeridine kendi ekstra atımlarını ekle.</p>
+</div></header>
+<nav class="nav" aria-label="Bölümler"><div class="wrap"><a href="#lab">Laboratuvar</a><a href="#araclar">Araçlar</a><a href="#basvuru">Başvuru</a><a href="#teori">Teori</a><a href="#yontem">Doğrulama</a><a href="#dene">Kendin dene</a><a href="#ilgili">Bağlantılar</a></div></nav>
+<main>
+<section class="band" id="lab"><div class="wrap lab">
+ <div class="stage">
+  <div class="row"><p class="sub">Görünüm</p><div class="chips" id="view"></div></div>
+  <div class="fig" id="mainW"><canvas id="cv" tabindex="0" aria-label="Ana görünüm: kalp şeması, Wiggers diyagramı, basınç–hacim döngüsü ya da dolaşım devresi"></canvas><div class="hov2" id="hov2"></div></div>
+  <div class="row"><p class="sub">Ritim şeridi</p><div class="sw"><div class="seg" id="ectK"></div><button id="ectClr" style="min-height:34px;font-size:13px">Ekstra atımları sil</button><span class="small">10 s’lik döngü: boş yere tıkla ekle, sürükle, tıklayıp seç.</span></div></div>
+  <div class="fig" id="strip"><canvas id="cS" aria-label="Ritim şeridi: 10 saniyelik döngü, kullanıcının eklediği ekstra atımlar ve gerçekleşen atımlar"></canvas></div>
+  <div class="fig paper" id="ecgW"><canvas id="cE" aria-label="Kayan EKG şeridi"></canvas></div>
+  <div class="bar"><button id="play" class="pri">Durdur</button>
+   <span class="sub" style="margin:0">Hız</span><div class="seg" id="spd"></div>
+   <span class="sub" style="margin:0">Derivasyon</span><div class="seg" id="lead"></div>
+   <button id="undo" disabled>Geri al</button><button id="reset">Normale dön</button>
+   <button id="csvBtn" hidden>CSV indir</button><button id="pngBtn" hidden>Görüntü indir</button><button id="copyBtn">CSV’yi kopyala</button></div>
+  <div class="row"><p class="sub">Ritim</p><div class="chips" id="rhy"></div></div>
+  <div class="row"><p class="sub">Hasta</p><div class="chips" id="pre"></div></div>
+  <p id="hint" class="small">Kaydırıcılar kalbi ve damarları değiştirir; etkisi birkaç atımda yerleşir. Ritim şeridinde boş bir yere tıklayınca seçili türde ekstra atım eklenir; atımı sürükleyerek zamanını değiştir. EKG’nin üzerindeki dikey çizgiler kapak olaylarıdır. Klavye: boşluk durdur/başlat.</p>
+  <div class="charts">
+   <div><p class="sub">Atardamar basıncı (son 6 s)</p><div class="fig"><canvas id="fA" aria-label="Aort basıncı ve sol karıncık basıncı izi"></canvas></div></div>
+   <div><p class="sub">Atım atım: atım hacmi ve sistolik basınç</p><div class="fig"><canvas id="fB" aria-label="Son 40 atımın atım hacmi ve sistolik basıncı"></canvas></div></div>
+   <div><p class="sub">Kan nerede? Bölmelerdeki hacim</p><div class="fig"><canvas id="fC" aria-label="Sekiz bölmedeki kan hacmi"></canvas></div></div>
+  </div>
+ </div>
+ <aside class="side">
+  <div class="read sticky">
+   <div><span>Kalp hızı</span><strong id="oHR">–</strong></div>
+   <div><span>Kan basıncı</span><strong id="oBP">–</strong></div>
+   <div><span>Kalp debisi</span><strong id="oCO">–</strong></div>
+   <div><span>Ejeksiyon fraksiyonu</span><strong id="oEF">–</strong></div>
+  </div>
+  <p id="status" aria-live="polite"></p>
+  <div class="grp"><h4>Kalp</h4><div class="ctl" id="ctlH"></div></div>
+  <div class="grp"><h4>Damarlar ve kan</h4><div class="ctl" id="ctlV"></div></div>
+  <div class="grp"><h4>Kapaklar</h4><div class="ctl" id="ctlK"></div></div>
+  <div class="grp"><h4>Elektrik</h4><div class="ctl" id="ctlE"></div></div>
+  <div class="grp"><h4>Seçili atım</h4><div id="selTxt" class="kv"><p class="small" style="grid-column:1/-1">Ritim şeridinde bir atıma ya da EKG’de bir QRS’e tıkla.</p></div><div class="bar" style="gap:6px;margin-top:6px" id="selBar" hidden><select id="selK" aria-label="Atım türü"><option value="pvc">PVC (ventriküler)</option><option value="pac">PAC (atriyal)</option><option value="drop">Bloke P</option></select><button id="selDel">Sil</button></div></div>
+  <div class="grp"><h4>Katmanlar</h4><div class="tg" id="layers"></div></div>
+  <div class="grp"><h4>Olay günlüğü</h4><ul id="log"></ul></div>
+  <div class="grp"><h4>Durumu paylaş</h4>
+   <div class="bar" style="gap:6px"><button id="shCopy">Kodu kopyala</button><button id="shLoad">Koddan yükle</button></div>
+   <input id="shIn" aria-label="Paylaşım kodu" style="min-height:36px;font:13px Inter,sans-serif;padding:0 8px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:100%">
+  </div>
+ </aside>
+</div></section>
+
+<section class="band alt" id="araclar"><div class="wrap">
+ <h2>Araçlar</h2>
+ <p>Kliniğin ve fizyoloji laboratuvarının hesapları: tansiyonu kulakla ölçmek, EKG’den eksen ve aralık okumak, kalbin performans eğrilerini taramak ve damarlarda akışın yasaları.</p>
+ <div class="chips" id="tabs" role="tablist" aria-label="Araçlar"></div>
+
+ <div id="tA" class="tool">
+  <div><div class="fig"><canvas id="cA" aria-label="Tansiyon ölçümü: atardamar basıncı ve inen manşon basıncı; Korotkoff sesleri"></canvas></div></div>
+  <div class="out">
+   <p><b>Kulakla tansiyon ölçümü (Korotkoff yöntemi).</b> Manşon kolu sistolik basıncın üstünde sıkıştırır; kan akmaz, ses yoktur. Manşon yavaşça indirilir. Basınç sistolik değerin altına inince her atımda kan sıkışmış damardan fışkırır ve stetoskopta “tık” sesleri duyulur. Manşon diyastolik basıncın altına inince damar hep açık kalır, sesler kaybolur. Ses ilk duyulduğunda ve kaybolduğunda düğmeye bas.</p>
+   <div class="ctl"><label>İndirme hızı <output id="kRO"></output><input id="kR" type="range" min="1" max="10" step="0.5" value="2.5"></label></div>
+   <div class="bar"><button id="kGo" class="pri">Ölçümü başlat</button><button id="kS" disabled>Ses başladı</button><button id="kD" disabled>Ses kayboldu</button><label class="sel"><input type="checkbox" id="kSnd"> Ses</label></div>
+   <div class="kv" id="kOut"></div>
+  </div>
+ </div>
+
+ <div id="tB" class="tool" hidden>
+  <div><div class="fig"><canvas id="cB" aria-label="Altı eksenli sistem ve kalbin elektrik ekseni; altı derivasyonda QRS"></canvas></div></div>
+  <div class="out">
+   <p><b>Einthoven üçgeni ve elektrik ekseni.</b> Kalbin elektrik etkinliği her an bir vektörle (dipol) temsil edilebilir. Her ekstremite derivasyonu bu vektörün kendi yönüne düşen izdüşümünü görür: vektör bir derivasyona doğru bakıyorsa QRS orada yukarı, ters bakıyorsa aşağıdır. Oku sürükle: altı derivasyon nasıl değişiyor? I + III = II her zaman geçerlidir (Einthoven yasası).</p>
+   <div class="bar"><button id="axQ">Ekseni bul (bulmaca)</button><button id="axC" disabled>Kontrol et</button></div>
+   <div class="kv" id="axOut"></div>
+  </div>
+ </div>
+
+ <div id="tC" class="tool" hidden>
+  <div><div class="fig"><canvas id="cCt" aria-label="Frank–Starling eğrileri ya da kalp hızı ile debi"></canvas></div></div>
+  <div class="out">
+   <div class="seg" id="fsMode"></div>
+   <p id="fsTxt"></p>
+   <div class="bar"><button id="fsGo" class="pri">Tara</button><span id="fsInfo" class="small"></span></div>
+   <div class="kv" id="fsOut"></div>
+  </div>
+ </div>
+
+ <div id="tD" class="tool" hidden>
+  <div><div class="fig"><canvas id="cD" aria-label="Damar türlerinin toplam kesit alanı ve kan akış hızı"></canvas></div></div>
+  <div class="out">
+   <p><b>Damarlar: süreklilik ve Poiseuille.</b> Kalbin pompaladığı kan, her damar düzeyinden aynı debiyle geçer. Toplam kesit alanı büyüdükçe hız düşer (Q = A·v): kılcallarda kan, aortun yaklaşık binde biri hızla akar ve madde alışverişine zaman kalır. Bir damardaki akış ise yarıçapın dördüncü kuvvetiyle değişir (Poiseuille); bu yüzden vücut kan akışını arteriyollerin çapıyla yönetir.</p>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Damar</th><th>Çap</th><th class="n">Toplam kesit (cm²)</th><th class="n">Ortalama hız</th><th class="n">Ort. basınç (mmHg)</th></tr></thead><tbody id="vT"></tbody></table></div>
+   <div class="ctl">
+    <label>Damar yarıçapı (normale göre) <output id="pRO"></output><input id="pR" type="range" min="50" max="130" step="1" value="100"></label>
+    <label>Hematokrit (kanın viskozitesi) <output id="pHO"></output><input id="pH" type="range" min="20" max="65" step="1" value="45"></label>
+   </div>
+   <div class="kv" id="pOut"></div>
+  </div>
+ </div>
+
+ <div id="tE" class="tool" hidden>
+  <div><div class="fig paper"><canvas id="cEk" aria-label="EKG kâğıdı: 25 mm/s, 10 mm/mV; sürükleyerek pergelle ölç"></canvas></div></div>
+  <div class="out">
+   <p><b>EKG cetveli.</b> Standart EKG kâğıdında küçük kare 1 mm = 0,04 s, büyük kare 5 mm = 0,2 s; dikeyde 10 mm = 1 mV. Kalp hızı = 300 / (iki R arasındaki büyük kare sayısı). Şeritte sürükleyerek pergelle ölç. “Dondur” o anki ritmin son 6 saniyesini alır; otomatik ölçümler aşağıda.</p>
+   <div class="bar"><button id="ekF" class="pri">Dondur</button><span class="small" id="ekM"></span></div>
+   <div class="kv" id="ekOut"></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="basvuru"><div class="wrap">
+ <h2>Başvuru</h2>
+ <div class="ref">
+  <div><h3>Sağlıklı erişkinde tipik değerler ve modelin değerleri</h3>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Büyüklük</th><th>Tipik aralık</th><th class="n">Model (şu an)</th></tr></thead><tbody id="normT"></tbody></table></div>
+   <p class="small" style="margin-top:8px">Tipik aralıklar fizyoloji ders kitaplarından (Guyton ve Hall; Boron ve Boulpaep) alınmıştır; kişiden kişiye değişir.</p></div>
+  <div><h3>Kan basıncı sınıfları (ESC 2024, muayenehane ölçümü)</h3>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Sınıf</th><th>Sistolik</th><th></th><th>Diyastolik</th></tr></thead><tbody>
+    <tr><td>Yükselmemiş</td><td>&lt; 120</td><td>ve</td><td>&lt; 70</td></tr>
+    <tr><td>Yükselmiş</td><td>120–139</td><td>ya da</td><td>70–89</td></tr>
+    <tr><td>Hipertansiyon</td><td>≥ 140</td><td>ya da</td><td>≥ 90</td></tr></tbody></table></div>
+   <p class="small" style="margin-top:8px">Avrupa Kardiyoloji Derneği’nin 2024 kılavuzu; tanı için ev ve ayaktan ölçümler önerilir. Türkiye’de 2012’deki ulusal PatenT2 çalışmasında 18 yaş üstü erişkinlerin %30,3’ünde hipertansiyon bulundu; tedavi oranı %47,4, kontrol oranı %28,7 idi.</p></div>
+ </div>
+ <h3 style="margin-top:28px">Ritim kataloğu</h3>
+ <p class="small">Satıra tıkla: ritim yüklenir.</p>
+ <div class="scroll"><table class="tbl-sm" id="rhyT"><thead><tr><th>Ritim</th><th>EKG’de</th><th>Mekanik sonucu</th></tr></thead><tbody id="rhyB"></tbody></table></div>
+ <div class="ref" style="margin-top:28px">
+  <div><h3>Canlılarda kalp hızı</h3>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Canlı</th><th class="n">Kütle</th><th class="n">Dinlenme kalp hızı (atım/dk)</th></tr></thead><tbody>
+    <tr><td>Mavi balina (dalışta / yüzeyde)</td><td class="n">≈ 70–100 t</td><td class="n">2–8 / 25–37</td></tr>
+    <tr><td>Fil</td><td class="n">≈ 4–6 t</td><td class="n">≈ 30</td></tr>
+    <tr><td>At</td><td class="n">≈ 500 kg</td><td class="n">≈ 30–40</td></tr>
+    <tr><td>İnsan (erişkin)</td><td class="n">≈ 70 kg</td><td class="n">60–100</td></tr>
+    <tr><td>Kedi</td><td class="n">≈ 4 kg</td><td class="n">≈ 140–220</td></tr>
+    <tr><td>Fare</td><td class="n">≈ 25 g</td><td class="n">≈ 500–700</td></tr>
+    <tr><td>Sinekkuşu (uçarken)</td><td class="n">≈ 3–4 g</td><td class="n">1.000’in üzerinde</td></tr></tbody></table></div>
+   <p class="small" style="margin-top:8px">Mavi balina değerleri Goldbogen ve ark. (PNAS 2019) ölçümlerinden; diğerleri genel veteriner fizyolojisi kaynaklarından yaklaşık değerlerdir. Küçük hayvanın kalbi hızlı atar: metabolizma hızı kütlenin yaklaşık ¾ kuvvetiyle, kalp hızı yaklaşık −¼ kuvvetiyle değişir.</p></div>
+  <div><h3>Tarihçe</h3><ul class="tl" id="hist"></ul></div>
+ </div>
+ <h3 style="margin-top:28px">Sık yapılan yanlışlar</h3><ul id="myth"></ul>
+</div></section>
+
+<section class="band alt" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori</h2>
+  <h3>1. İki pompa, iki dolaşım</h3>
+  <p>Sağ kalp vücuttan dönen oksijeni azalmış kanı akciğerlere (küçük dolaşım), sol kalp akciğerden gelen oksijenli kanı bütün vücuda (büyük dolaşım) pompalar. İki pompa seri bağlıdır; bu yüzden uzun vadede ikisinin debisi tam olarak eşit olmak zorundadır. Sol taraf bir dakika boyunca yalnız %1 fazla pompalasaydı akciğerlerden 50 mL kan çekilirdi. Eşitliği sağlayan, aşağıdaki Frank–Starling mekanizmasıdır.</p>
+  <h3>2. Kalp döngüsü</h3>
+  <p>Bir atım dört evreden oluşur. <b>Dolum:</b> mitral kapak açık, kulakçıktan karıncığa kan akar; sonunda kulakçık kasılması (P dalgasından sonra) son bir miktar ekler. <b>İzovolümetrik kasılma:</b> QRS’ten hemen sonra karıncık kasılır, basıncı kulakçığınkini geçer, mitral kapak kapanır (birinci kalp sesi, S1); iki kapak da kapalıdır, hacim değişmez. <b>Atılım:</b> basınç aortunkini geçince aort kapağı açılır, kan aorta fışkırır. <b>İzovolümetrik gevşeme:</b> T dalgasından sonra karıncık gevşer, aort kapağı kapanır (ikinci ses, S2), basınç kulakçığınkinin altına inince mitral açılır ve döngü başa döner. Wiggers diyagramı bütün bunları tek zaman ekseninde gösterir.</p>
+  <h3>3. Basınç–hacim döngüsü ve elastans</h3>
+  <p>Sol karıncığın basıncı hacmine karşı çizilince her atım saat yönünün tersine dönen bir döngü olur: sağ alt köşe diyastol sonu (EDV), sol üst köşe sistol sonu (ESV), genişliği atım hacmi, alanı karıncığın yaptığı iştir. Suga ve Sagawa (1973) karıncığın, sertliği zamanla değişen bir yay gibi davrandığını gösterdi:</p>
+  <div class="eq">P(t) = E(t) · (V − V₀), &nbsp; E(t): Emin → Ees → Emin</div>
+  <p>Sistol sonu noktaları, yük ne olursa olsun eğimi Ees olan bir doğru üzerinde toplanır (ESPVR). Ees kasılma gücünün (kontraktilite) ölçüsüdür.</p>
+  <h3>4. Ön yük, ard yük, kontraktilite: Frank–Starling</h3>
+  <p>Atım hacmi üç şeye bağlıdır. <b>Ön yük:</b> diyastol sonunda karıncığın ne kadar dolduğu (EDV). Daha çok dolan karıncık daha çok atar (Frank 1895, Starling 1914): kalbin yasası. <b>Ard yük:</b> karıncığın karşı karşıya kaldığı basınç (damar direnci ve aort sertliği). <b>Kontraktilite:</b> dolumdan bağımsız kasılma gücü (sempatik uyarı, ilaçlar). Kalp debisi = atım hacmi × kalp hızı.</p>
+  <h3>5. Atardamarlar ve kan basıncı</h3>
+  <p>Aort, her atımda aldığı kanın bir kısmını esneyerek depolar ve diyastolde geri verir; böylece kesik kesik pompalanan kan sürekli akar. Bu “Windkessel” (hava kazanı) etkisinde diyastolik basınç, zaman sabiti τ = R·C ile üstel olarak düşer. Ortalama arter basıncı ile direnç ve debi arasında, elektrikteki Ohm yasasının benzeri vardır:</p>
+  <div class="eq">OAB − P<sub>ven</sub> = Debi × Sistemik damar direnci</div>
+  <p>Yaşla aort sertleşir (C küçülür): aynı atım hacmi daha yüksek sistolik ve daha düşük diyastolik basınç yaratır; nabız basıncı açılır.</p>
+ </div>
+ <div>
+  <h3>6. Damarlarda akış</h3>
+  <p>İnce bir borudaki akış Poiseuille yasasına uyar: Q = π r⁴ ΔP / (8 μ L). Yarıçap %10 daralınca akış %34 azalır; arteriyollerin düz kasları bu yüzden kan akışının ana ayarlayıcısıdır. Süreklilik denklemi Q = A·v, kılcalların toplam kesitinin aortun yaklaşık bin katı olduğunu ve kanın orada saniyede yaklaşık 0,3 mm ilerlediğini söyler. Kanın yaklaşık üçte ikisi toplardamarlardadır: esnek bir depo.</p>
+  <h3>7. Elektrik sistemi</h3>
+  <p>Her atımı sağ kulakçıktaki sinüs düğümü başlatır (dakikada 60–100 kez). Uyarı kulakçıklara yayılır (P dalgası), atriyoventriküler (AV) düğümde yaklaşık 0,1 s bekletilir (PR aralığı), His demeti ve Purkinje lifleriyle karıncıklara hızla dağılır (QRS, 0,12 s’den kısa). Karıncıkların yeniden kutuplanması T dalgasıdır; QT aralığı kalp hızıyla değişir, Bazett düzeltmesi QTc = QT/√RR.</p>
+  <h3>8. EKG ve Einthoven üçgeni</h3>
+  <p>Willem Einthoven sağ kol, sol kol ve sol bacak arasındaki gerilimleri ölçtü: I, II ve III derivasyonları. Kalbin elektrik vektörü her derivasyonda o derivasyonun yönüne izdüşümü kadar sinyal verir; bu yüzden II = I + III. Artırılmış derivasyonlar (aVR, aVL, aVF) ile altı eksenli sistem kurulur ve QRS ekseni bulunur: normali −30° ile +90° arası.</p>
+  <h3>9. Ritim bozuklukları</h3>
+  <p>Atriyal fibrilasyonda kulakçıklar düzenli kasılmaz (P yok, taban titrek), karıncıklar düzensiz atar; kulakçık katkısı kaybolur ve kısa aralıklı atımlar zayıf olur. AV bloklarda uyarılar gecikir (1. derece), bazıları iletilmez (2. derece) ya da kulakçık ve karıncık birbirinden bağımsız atar (3. derece); karıncığı yedek bir odak dakikada 30–40 kez çalıştırır. Erken ventriküler atım (PVC) geniş bir QRS’tir; erken geldiği için karıncık az dolar ve atım zayıftır, ardından gelen telafi edici duraklamadan sonraki atım ise daha güçlüdür (Frank–Starling).</p>
+  <h3>10. Kapaklar ve sesler</h3>
+  <p>Aort darlığında karıncık daralmış kapaktan kan geçirmek için çok yüksek basınç üretmek zorundadır: karıncık ile aort arasında basınç farkı ve sistolik üfürüm oluşur. Mitral yetersizliğinde sistolde kanın bir kısmı kulakçığa geri kaçar (sistol boyunca süren üfürüm); aort yetersizliğinde diyastolde aorttan karıncığa geri akar (diyastolik üfürüm, geniş nabız basıncı).</p>
+  <h3>Simülasyonun içi</h3>
+  <p>Kalp, dört zamanla değişen elastans odacığı ile modellenir; karıncık aktivasyonu Stergiopulos (1996) çift Hill fonksiyonudur ve süresi RR’nin kareköküyle ölçeklenir. Diyastolde karıncık üstel bir pasif eğriyi izler. Damarlar dört esnek bölmedir (sistemik arter ve ven, pulmoner arter ve ven); aralarındaki dirençler ve diyot gibi davranan dört kapak akışı belirler. Denklemler 0,2 ms adımla açık Euler yöntemiyle çözülür; toplam kan hacmi makine hassasiyetinde korunur. Ritim üreteci P ve QRS olaylarını üretir; kulakçık ve karıncık kasılmasını bu olaylar tetikler. EKG, her dalganın bir genlik ve yönü olan Gauss eğrileriyle temsil edildiği bir dipol modelidir; her derivasyon bu dipolün izdüşümüdür. Parametreler, sağlıklı bir erişkinin tipik değerlerini (120/80 mmHg, EDV 120 mL, debi 5 L/dk) verecek biçimde ayarlanmıştır.</p>
+ </div>
+</div></section>
+
+<section class="band" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <p>Testler yayımdan önce Node.js’te çalıştırıldı; sonuçlar aşağıda. “Testleri tekrar çalıştır” aynı kodu şimdi tarayıcında çalıştırır (birkaç saniye sürer).</p>
+ <div class="scroll"><table class="tbl-sm"><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th>Sonuç</th><th>Beklenen</th><th></th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <div class="bar" style="margin-top:10px"><button id="runT">Testleri tekrar çalıştır</button><span id="vnote" class="small"></span></div>
+ <h3>Basitleştirmeler</h3>
+ <ul>
+  <li>Bölmeli (0 boyutlu) bir modeldir: dalga yayılımı, basınç yansımaları ve aort eğrisindeki dikrotik çentik yoktur; bu yüzden ortalama arter basıncı gerçekte olduğundan biraz yüksek çıkar (≈ 100 mmHg).</li>
+  <li>Sinir sistemi ve hormonlar (baroreseptör refleksi, sempatik uyarı) modellenmez; kanamada kalp hızı kendiliğinden artmaz. Hasta düzeneklerinde bu yanıtlar elle verilmiş değerlerle taklit edilir.</li>
+  <li>Kapaklar anında açılıp kapanan doğrusal dirençlerdir; gerçek darlıkta basınç farkı akışın karesiyle artar (Bernoulli).</li>
+  <li>Karıncıkların birbirini etkilemesi (septum) ve perikard yoktur. Kulakçıklar doğrusal elastanstır.</li>
+  <li>EKG gerçek bir kalpten değil, dalgaların Gauss eğrileriyle temsil edildiği bir modelden üretilir; geniş QRS’li atımlarda kasılmanın %20 zayıfladığı varsayılır.</li>
+  <li>Hayvan kalp hızları ve normal değerler yaklaşıktır; bu sayfa tıbbi tanı ya da tedavi için kullanılamaz.</li>
+ </ul>
+ <p class="small">Kaynaklar: J. E. Hall ve M. E. Hall, <i>Guyton and Hall Textbook of Medical Physiology</i> (14. baskı, 2020); H. Suga, K. Sagawa ve A. A. Shoukas, “Load independence of the instantaneous pressure–volume ratio of the canine left ventricle”, Circ. Res. 32, 314 (1973); N. Stergiopulos, J.-J. Meister ve N. Westerhof, “Determinants of stroke volume and systolic and diastolic aortic pressure”, Am. J. Physiol. 270, H2050 (1996); B. W. Smith ve ark., “Minimal haemodynamic system model including ventricular interaction and valve dynamics”, Med. Eng. Phys. 26, 131 (2004); P. E. McSharry ve ark., “A dynamical model for generating synthetic electrocardiogram signals”, IEEE Trans. Biomed. Eng. 50, 289 (2003); T. G. Pickering ve ark., AHA kan basıncı ölçüm önerileri (2005); 2024 ESC Guidelines for the management of elevated blood pressure and hypertension; Ş. Şengül ve ark., “Changes in hypertension prevalence, awareness, treatment, and control rates in Turkey from 2003 to 2012” (PatenT2), J. Hypertens. (2016); J. A. Goldbogen ve ark., “Extreme bradycardia and tachycardia in the world’s largest animal”, PNAS 116, 25329 (2019).</p>
+</div></section>
+
+<section class="band alt" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try" id="tryBox"></div>
+</div></section>
+
+<section class="band" id="ilgili"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/V8duiRkEre35tZFDLMhN7M"><b>Bilim Lab 30 · Sinir hücresi</b><small>Hodgkin–Huxley aksiyon potansiyeli: kalp kası hücresi de aynı iyon kanallarıyla uyarılır.</small></a>
+  <a href="https://claude.ai/artifact/7mBwQqUPBZk8LRcXwz3H8Q"><b>Bilim Lab 28 · Diferansiyel denklemler ve faz uzayı</b><small>Bu modeldeki sekiz bölmenin denklemleri: denge noktaları ve kararlı döngüler.</small></a>
+  <a href="https://claude.ai/artifact/Ybv8DkiSKYXqvoCXYgLaFj"><b>Bilim Lab 44 · Enzim kinetiği</b><small>Kalp kasının enerjisi: ATP, kreatin kinaz ve doyma eğrileri.</small></a>
+  <a href="https://claude.ai/artifact/XDZTLdKjMJrLE6aVGbR3df"><b>Bilim Lab 17 · Salgın modelleri</b><small>Bölmeli modellerin başka bir örneği: SIR’de insanlar, burada kan bölmeler arasında akar.</small></a>
+  <span class="soon"><b>Bağışıklık sistemi</b><small>Bilim Lab 62 · kanın öbür görevi, yakında</small></span>
+  <span class="soon"><b>Akışkanlar dinamiği</b><small>Bilim Lab 69 · Lattice Boltzmann ile damarda akış ve girdaplar, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 51 / Biyoloji · Tüm hesaplar tarayıcında yapılır, veri gönderilmez · Eğitim amaçlıdır, tıbbi tanı için kullanılamaz · Yapay zekâ (Claude) yardımıyla hazırlandı · <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const tr=(v,d)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const sig=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const sup=s=>String(s).replace('-','⁻').replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+const ex10=(v,d=2)=>{if(!isFinite(v)||v===0)return'–';const e=Math.floor(Math.log10(Math.abs(v)));if(e>=-2&&e<=4)return sig(v,d+1);return tr(v/10**e,Math.max(1,d-1))+' × 10'+sup(e);};
+const p10=v=>'10'+sup(Math.round(v*10)/10===Math.round(v)?Math.round(v):tr(v,1));
+const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+let col={},rgb={},dl=null;
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return{g,W:r.width,H:r.height,d};}
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9*s;v+=s)o.push(Math.abs(v)<1e-12*s?0:v);return o;}
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}
+ g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='bottom';g.fillText(yl,l+4,t-2);}
+function frame(id,x0,x1,y0,y1,xl,yl,o={}){const c=$(id),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const l=o.l??52,r=W-12,t=o.t??(o.leg?44:26),b=HH-26;
+ const lx=o.logx,ly=o.logy;const tx=v=>lx?Math.log10(v):v,ty=v=>ly?Math.log10(v):v;const X=x=>l+(tx(x)-tx(x0))/(tx(x1)-tx(x0))*(r-l),Y=y=>b-(ty(y)-ty(y0))/(ty(y1)-ty(y0))*(b-t);
+ const xt=o.xt||(lx?ticks(Math.log10(x0),Math.log10(x1),5).map(v=>10**v):ticks(x0,x1,5)),yt=o.yt||(ly?ticks(Math.log10(y0),Math.log10(y1),4).map(v=>10**v):ticks(y0,y1,4));
+ axes(g,l,r,t,b,xt.map(v=>[X(v),o.xf?o.xf(v):sig(v,3)]),yt.map(v=>[Y(v),o.yf?o.yf(v):sig(v,3)]),xl,yl);
+ const line=(pts,c,w=1.8,dash)=>{g.strokeStyle=c;g.lineWidth=w;if(dash)g.setLineDash(dash);g.beginPath();let f=true;for(const[x,y]of pts){if(!isFinite(y)||(ly&&y<=0)){f=true;continue;}f?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));f=false;}g.stroke();g.setLineDash([]);};
+ const dot=(x,y,c,r=3.5)=>{g.fillStyle=c;g.beginPath();g.arc(X(x),Y(y),r,0,7);g.fill();};
+ const leg=items=>{let lx2=l,ly2=3;g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';for(const[s,c]of items){const w=g.measureText(s).width;if(lx2+w>r&&lx2>l){lx2=l;ly2+=14;}g.fillStyle=c;g.fillText(s,lx2,ly2);lx2+=w+14;}};
+ g.save();g.beginPath();g.rect(l,t-2,r-l,b-t+4);g.clip();return{g,X,Y,l,r,t,b,W,H:HH,line,dot,leg,done:()=>g.restore()};}
+const STATIC=__STATIC__;
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','red','grid','panel','c2','c3','c4','c5','eq'])col[k]=rs('--'+k);el.remove();
+ for(const k in col){const m=col[k].match(/[\d.]+/g);rgb[k]=m?m.slice(0,3).map(Number):[0,0,0];}}
+const rgba=(k,a)=>'rgba('+rgb[k].join(',')+','+a+')';
+function chips(id,items,cur,fn){const el=$(id);el.innerHTML='';for(const[k,t]of items){const b=document.createElement('button');b.textContent=t;b.dataset.k=k;b.setAttribute('aria-pressed',String(k===cur));b.onclick=()=>fn(k,b);el.appendChild(b);}}
+const press=(id,k)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.k===k));};
+
+// ================= DURUM =================
+const fi=v=>String(Math.round(v)).replace('-','−').replace(/\B(?=(\d{3})+$)/g,'.');
+const VIEWS=[['kalp','Kalp'],['wig','Wiggers diyagramı'],['pv','Basınç–hacim döngüsü'],['devre','Dolaşım devresi']];
+const LAYERS=[['akis','Kan akışı',true],['etiket','Basınç etiketleri',true],['olay','Kapak olayları',true],['evre','Evre gölgesi',true],['espvr','ESPVR ve EDPVR',true],['sag','Sağ karıncık döngüsü',false],['ses','Stetoskop sesi',false]];
+// [anahtar, etiket, min, max, adım, biçim, grup]
+const SL=[['HR','Kalp hızı (sinüs)',30,200,1,v=>fi(v)+' /dk','H'],['Ees','Kasılma gücü Ees',0.8,6,0.05,v=>tr(v,2)+' mmHg/mL','H'],['Bl','Diyastolik sertlik',0.02,0.06,0.001,v=>tr(v/0.032,2)+'×','H'],
+ ['Vs','Kan hacmi (gerilmiş)',600,1250,5,v=>fi(v)+' mL','V'],['Rsa','Sistemik damar direnci',0.5,2.6,0.01,v=>tr(v,2)+' mmHg·s/mL','V'],['Csa','Aort esnekliği',0.5,2.6,0.01,v=>tr(v,2)+' mL/mmHg','V'],['Rp','Akciğer damar direnci',0.03,0.45,0.005,v=>tr(v,3),'V'],
+ ['Rav','Aort kapağı direnci (darlık)',0.007,0.3,0.001,v=>v<0.012?'normal':tr(v,3),'K'],['Gmr','Mitral kaçak (yetersizlik)',0,1.5,0.01,v=>v===0?'yok':tr(v,3),'K'],['Gar','Aort kaçak (yetersizlik)',0,1,0.01,v=>v===0?'yok':tr(v,3),'K'],
+ ['axis','QRS ekseni',-90,180,1,v=>fi(v)+'°','E'],['PR','PR aralığı',0.08,0.4,0.01,v=>tr(v*1000,0)+' ms','E'],['rsa','Solunumsal sinüs aritmisi',0,1,0.05,v=>v?'%'+fi(v*100):'yok','E'],['st','ST yükselmesi (alt duvar)',0,1,0.05,v=>v?tr(v*0.28,2)+' mV':'yok','E'],['hyperK','Hiperkalemi (T sivrileşir)',0,1,0.05,v=>v?'%'+fi(v*100):'yok','E']];
+const newS=()=>({P:{HR:72,Ees:DEF.Ees,Bl:DEF.Bl,Vs:DEF.Vs,Rsa:DEF.Rsa,Csa:DEF.Csa,Rp:DEF.Rp,Rav:DEF.Rav,Gmr:0,Gar:0,axis:60,PR:0.16,rsa:0,st:0,hyperK:0,mode:'sinus'},ect:[],view:'kalp',lead:'II',L:Object.fromEntries(LAYERS.map(l=>[l[0],l[2]])),spd:1,sel:null});
+let S=newS();
+const V={run:true,c:null,H:null,need:true,part:[],beatSel:null,audio:null,lastSnd:0,evIdx:0,frz:null,warm:false};
+const UNDO=[];const pushUndo=()=>{UNDO.push(JSON.stringify(S));if(UNDO.length>40)UNDO.shift();$('undo').disabled=false;};
+function logE(t){const li=document.createElement('li');const d=new Date();li.innerHTML='<b>'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'</b> '+t;$('log').prepend(li);while($('log').children.length>40)$('log').lastChild.remove();}
+// ================= SİMÜLASYON =================
+const DT=2e-4,HS=4000;// geçmiş: 2 ms'de bir örnek, 8 s
+function newHist(){const f=()=>new Float32Array(HS);return{n:0,i:0,t:new Float64Array(HS),plv:f(),psa:f(),pla:f(),vlv:f(),prv:f(),vrv:f(),ppa:f(),pra:f(),mur:f()};}
+function rebuild(warm){V.c=new Circ(S.P,S.ect,7);V.H=newHist();V.part=[];if(warm!==false){V.c.run(6,DT);}V.evIdx=V.c.events.length;V.need=true;}
+function resetRhythm(){const c=V.c;const R=new Rhythm(c.P,S.ect,11);R.nextP=c.t+0.05;R.vNext=c.t+0.35;R.lastV=c.lastV;R.loopDone=Math.floor(c.t/R.L)-1;c.R=R;c.ip=0;}
+function setEct(){const c=V.c,R=c.R;R.ect=S.ect.slice().sort((a,b)=>a.t-b.t);R.eq=[];const th=Math.max(c.t+1.05,R.ev.length?R.ev[R.ev.length-1].t+0.01:0);const L0=Math.floor(th/R.L);for(let L=L0;L<=L0+1;L++)for(const e of R.ect){const t=L*R.L+e.t;if(t>th)R.eq.push({t,k:e.k});}R.eq.sort((a,b)=>a.t-b.t);R.loopDone=L0+1;}
+function trimEv(){const c=V.c,E=c.R.ev;if(E.length>500&&c.ip>300){E.splice(0,250);c.ip-=250;}}
+function murmur(c){const p=c.p,q=c.q;let m=0;if(q.av>0)m+=Math.max(0,p.lv-p.sa-6)/45;if(q.mv<0)m+=Math.min(1.2,-q.mv/120);if(q.av<0)m+=Math.min(1.2,-q.av/120);return Math.min(1.5,m);}
+function simStep(sec){const c=V.c,H=V.H;const n=Math.max(1,Math.round(sec/DT));for(let i=0;i<n;i++){c.step(DT);if(((c.t/DT)|0)%10===0){const k=H.i;H.t[k]=c.t;H.plv[k]=c.p.lv;H.psa[k]=c.p.sa;H.pla[k]=c.p.la;H.vlv[k]=c.V.lv;H.prv[k]=c.p.rv;H.vrv[k]=c.V.rv;H.ppa[k]=c.p.pa;H.pra[k]=c.p.ra;H.mur[k]=murmur(c);H.i=(k+1)%HS;H.n=Math.min(HS,H.n+1);}}
+ trimEv();annotateRR(c.R.ev);
+ // yeni kapak olayları → ses
+ const E=c.events;if(V.evIdx>E.length)V.evIdx=E.length;for(;V.evIdx<E.length;V.evIdx++){const e=E[V.evIdx];if(S.L.ses&&V.audio&&(e.k==='MK'||e.k==='AK'))thump(e.k==='MK'?1:0.7);}
+ if(S.L.ses&&V.audio)murSound(murmur(c));}
+// geçmişi sırayla gez: f(t, j)
+function histEach(t0,f){const H=V.H;const s=(H.i-H.n+HS)%HS;for(let k=0;k<H.n;k++){const j=(s+k)%HS;if(H.t[j]>=t0)f(H.t[j],j);}}
+// ================= SES =================
+function audioInit(){try{if(!V.audio){V.audio=new(window.AudioContext||window.webkitAudioContext)();const A=V.audio;const len=A.sampleRate;const b=A.createBuffer(1,len,A.sampleRate);const d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;V.noise=A.createBufferSource();V.noise.buffer=b;V.noise.loop=true;V.mf=A.createBiquadFilter();V.mf.type='bandpass';V.mf.frequency.value=260;V.mf.Q.value=1.2;V.mg=A.createGain();V.mg.gain.value=0;V.noise.connect(V.mf).connect(V.mg).connect(A.destination);V.noise.start();}V.audio.resume&&V.audio.resume();}catch(e){V.audio=null;}}
+function thump(a){const A=V.audio;if(!A)return;const o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.setValueAtTime(70,A.currentTime);o.frequency.exponentialRampToValueAtTime(38,A.currentTime+0.09);g.gain.setValueAtTime(0.0001,A.currentTime);g.gain.exponentialRampToValueAtTime(0.5*a,A.currentTime+0.008);g.gain.exponentialRampToValueAtTime(0.0001,A.currentTime+0.11);o.connect(g).connect(A.destination);o.start();o.stop(A.currentTime+0.12);}
+function murSound(m){if(V.mg)V.mg.gain.setTargetAtTime(S.L.ses?Math.min(0.12,m*0.08):0,V.audio.currentTime,0.01);}
+// ================= EVRE =================
+function phase(){const c=V.c;if(c.avOpen)return['Atılım','aort kapağı açık; kan aorta fışkırıyor'];if(c.mvOpen)return c.ea>0.25?['Kulakçık kasılması','P dalgasından sonra kulakçık son kanı itiyor']:['Dolum','mitral açık; karıncık kulakçıktan doluyor'];
+ const E=c.events;const last=E[E.length-1];if(last&&last.k==='AK')return['İzovolümetrik gevşeme','iki kapak kapalı; basınç düşüyor'];return['İzovolümetrik kasılma','iki kapak kapalı; basınç yükseliyor'];}
+// ================= ANA ÇİZİM =================
+function drawMain(){if(!V.c)return;const v=S.view;if(v==='kalp')drawHeart();else if(v==='wig')drawWig();else if(v==='pv')drawPV();else drawCircuit();}
+const PATHS=()=>{const c=$('cv').getBoundingClientRect(),W=c.width,H=c.height;const cx=W/2,cy=H/2+(W<600?14:4);const dx=Math.min(W*0.2,190),dy=Math.min(H*(W<600?0.155:0.17),95);
+ const ch={ra:[cx-dx*0.62,cy-dy*0.75],rv:[cx-dx*0.62,cy+dy*0.75],la:[cx+dx*0.62,cy-dy*0.75],lv:[cx+dx*0.62,cy+dy*0.75]};const lung=[cx,cy-dy*2.3],body=[cx,cy+dy*2.4];const lb=lung[1]+dy*0.31,bt=body[1];
+ return{W,H,cx,cy,dx,dy,ch,lung,body,
+  p:{ven:{pts:[[body[0]-dx*0.62,bt],[cx-dx*1.55,bt],[cx-dx*1.55,ch.ra[1]],[ch.ra[0]-dx*0.2,ch.ra[1]]],col:'ven'},
+   pa:{pts:[[ch.rv[0]+dx*0.2,ch.rv[1]],[cx-dx*0.2,ch.rv[1]],[cx-dx*0.2,lb]],col:'ven'},
+   pvn:{pts:[[cx+dx*0.2,lb],[cx+dx*0.2,ch.la[1]],[ch.la[0]-dx*0.1,ch.la[1]]],col:'art'},
+   ao:{pts:[[ch.lv[0]+dx*0.2,ch.lv[1]],[cx+dx*1.55,ch.lv[1]],[cx+dx*1.55,bt],[body[0]+dx*0.62,bt]],col:'art'}}};};
+function plen(pts){let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);return L;}
+function pat(pts,s){let L=plen(pts)*s;for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(L<=l){const u=L/l;return[pts[i-1][0]+(pts[i][0]-pts[i-1][0])*u,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*u];}L-=l;}return pts[pts.length-1];}
+function drawHeart(){const{g,W,H}=fitc($('cv'));g.clearRect(0,0,W,H);const c=V.c,G2=PATHS();const{cx,cy,dx,dy,ch,lung,body}=G2;
+ // yollar
+ for(const k in G2.p){const P=G2.p[k];g.strokeStyle=rgba(P.col,0.28);g.lineWidth=Math.max(6,dx*0.1);g.lineJoin='round';g.beginPath();P.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();}
+ // akciğer ve vücut
+ const box=(p,w,h,t,col)=>{g.fillStyle=rgba(col,0.12);g.strokeStyle=rgba(col,0.5);g.lineWidth=1.5;g.beginPath();g.roundRect(p[0]-w/2,p[1]-h/2,w,h,10);g.fill();g.stroke();g.fillStyle=col==='ven'?col_('ven'):col_('art');g.font='600 13px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,p[0],p[1]);};
+ const col_=k=>col[k];box(lung,dx*1.25,dy*0.62,'Akciğerler','ven');box(body,dx*1.25,dy*0.62,W<600?'Vücut':'Vücut (kılcallar)','art');
+ // parçacıklar
+ if(S.L.akis){if(!V.part.length)for(const k in G2.p)for(let i=0;i<14;i++)V.part.push({k,s:i/14});for(const pt of V.part){const P=G2.p[pt.k];const[x,y]=pat(P.pts,pt.s);g.fillStyle=col[P.col];g.beginPath();g.arc(x,y,3,0,7);g.fill();}}
+ // odacıklar
+ const kS=dx*0.03;const names={ra:'Sağ kulakçık',rv:'Sağ karıncık',la:'Sol kulakçık',lv:'Sol karıncık'};
+ for(const k of['ra','rv','la','lv']){const[x,y]=ch[k];const vol=c.V[k],r=kS*Math.sqrt(Math.max(1,vol))*(k[1]==='a'?1.1:1);const isL=k[0]==='l';
+  g.fillStyle=rgba(isL?'art':'ven',k[1]==='v'?0.22+0.5*c.ev:0.2+0.5*c.ea);g.strokeStyle=col[isL?'art':'ven'];g.lineWidth=2.2;g.beginPath();g.ellipse(x,y,r*1.15,r*0.9,0,0,7);g.fill();g.stroke();
+  if(S.L.etiket){const nar=W<600;g.fillStyle=col.ink;g.textAlign='center';g.textBaseline='middle';g.font='600 '+(nar?10:12)+'px Inter,sans-serif';g.fillText(nar?{ra:'SağKu',rv:'SağKa',la:'SolKu',lv:'SolKa'}[k]:names[k],x,y-(nar?7:11));g.font=(nar?10:12)+'px Inter,sans-serif';g.fillText(nar?fi(c.p[k])+' · '+fi(vol)+' mL':fi(c.p[k])+' mmHg · '+fi(vol)+' mL',x,y+(nar?6:7));}}
+ // kapaklar: kapalı = akışa dik çizgi, açık = akışa paralel iki yaprakçık
+ const valve=(x,y,w,open,lab,vert,lx,ly)=>{g.lineWidth=3;g.strokeStyle=open?col.eq:col.ink;g.beginPath();if(open){if(vert){g.moveTo(x-w/2,y-7);g.lineTo(x-w/2,y+7);g.moveTo(x+w/2,y-7);g.lineTo(x+w/2,y+7);}else{g.moveTo(x-7,y-w/2);g.lineTo(x+7,y-w/2);g.moveTo(x-7,y+w/2);g.lineTo(x+7,y+w/2);}}else{if(vert){g.moveTo(x-w/2,y);g.lineTo(x+w/2,y);}else{g.moveTo(x,y-w/2);g.lineTo(x,y+w/2);}}g.stroke();
+  g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign=lx<0?'right':'left';g.textBaseline='middle';g.fillText(lab+(open?' (açık)':''),x+lx,y+ly);};
+ const myV=(ch.ra[1]+ch.rv[1])/2,vw=Math.max(14,dx*0.12);
+ valve(ch.ra[0],myV,dx*0.3,c.q.tv>0,'triküspit',true,-dx*0.2,0);valve(ch.la[0],myV,dx*0.3,c.q.mv>0,'mitral',true,dx*0.2,0);
+ valve(cx-dx*0.2,ch.rv[1]-dy*0.55,vw,c.q.pvv>0,'pulmoner',true,-vw,0);valve(cx+dx*1.15,ch.lv[1],vw,c.q.av>0,'aort',false,0,-vw-4);
+ // ileti sistemi
+ const sa=[ch.ra[0]-dx*0.12,ch.ra[1]-dy*0.5],av=[ch.ra[0]+dx*0.28,myV];const fA=Math.max(0,1-(c.t-c.lastA)/0.12),fV=Math.max(0,1-(c.t-c.lastV)/0.12);
+ g.fillStyle=rgba('c3',0.3+0.7*fA);g.beginPath();g.arc(sa[0],sa[1],5+4*fA,0,7);g.fill();g.fillStyle=rgba('c3',0.3+0.7*fV);g.beginPath();g.arc(av[0],av[1],5+4*fV,0,7);g.fill();
+ g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='middle';g.fillText('sinüs düğümü',sa[0]-10,sa[1]);if(W>=600)g.fillText('AV düğümü',av[0]-4,av[1]+16);
+ // evre
+ const[ph,pd]=phase();g.textAlign='left';g.textBaseline='top';g.fillStyle=col.ink;g.font='600 14px Inter,sans-serif';g.fillText(ph,10,8);g.font='12px Inter,sans-serif';g.fillStyle=col.mute;g.fillText(pd,10,27);
+ const nar=W<600;g.textAlign=nar?'left':'right';g.textBaseline=nar?'bottom':'top';const rx_=nar?10:W-10,ry_=nar?H-24:8;g.fillStyle=col.ink;g.font='600 13px Inter,sans-serif';g.fillText('Aort '+fi(c.p.sa)+' mmHg',rx_,ry_);g.fillStyle=col.mute;g.font='12px Inter,sans-serif';g.fillText((nar?'PA ':'Pulmoner arter ')+fi(c.p.pa)+' · CVP '+tr(c.p.ra,1)+' mmHg',rx_,nar?H-8:27);g.textBaseline='top';
+ g.textAlign='right';g.textBaseline='bottom';g.fillStyle=col.mute;g.fillText('t = '+tr(c.t,1)+' s',W-10,H-6);}
+function drawWig(){const{g,W,H}=fitc($('cv'));g.clearRect(0,0,W,H);const c=V.c;const win=2.2,t1=c.t,t0=t1-win;const l=52,r=W-12;const X=t=>l+(t-t0)/win*(r-l);
+ const pan=[[8,0.47],[0.47,0.68],[0.68,0.86],[0.86,0.98]].map(([a,b],i)=>i?[a*H+10,b*H]:[34,0.47*H]);
+ let pmax=140;histEach(t0,(t,j)=>{pmax=Math.max(pmax,V.H.plv[j],V.H.psa[j]);});pmax=Math.ceil(pmax/20)*20;
+ // evre gölgesi ve olaylar
+ const E=c.events.filter(e=>e.t>=t0);if(S.L.evre){let open=null;const all=[...c.events];for(const e of all){if(e.k==='AA')open=e.t;if(e.k==='AK'&&open!=null){if(e.t>t0){g.fillStyle=rgba('art',0.07);g.fillRect(X(Math.max(t0,open)),pan[0][0],X(e.t)-X(Math.max(t0,open)),H-pan[0][0]);}open=null;}}if(open!=null&&c.avOpen){g.fillStyle=rgba('art',0.07);g.fillRect(X(Math.max(t0,open)),pan[0][0],X(t1)-X(Math.max(t0,open)),H-pan[0][0]);}}
+ if(S.L.olay)for(const e of E){const x=X(e.t);g.strokeStyle=col.mute;g.setLineDash([3,3]);g.lineWidth=1;g.beginPath();g.moveTo(x,pan[0][0]);g.lineTo(x,H-4);g.stroke();g.setLineDash([]);g.fillStyle=col.mute;g.font='10px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';g.fillText({MK:'MK (S1)',AA:'AA',AK:'AK (S2)',MA:'MA'}[e.k],x,(e.k==='MA'||e.k==='AA')?17:4);}
+ const trace=(arr,lo,hi,y0,y1,cc,w)=>{g.strokeStyle=cc;g.lineWidth=w||1.8;g.beginPath();let f=true;histEach(t0,(t,j)=>{const y=y1-(arr[j]-lo)/(hi-lo)*(y1-y0);f?g.moveTo(X(t),y):g.lineTo(X(t),y);f=false;});g.stroke();};
+ const axisL=(y0,y1,lo,hi,lab,n)=>{g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='middle';for(let k=0;k<=n;k++){const v=lo+(hi-lo)*k/n,y=y1-(v-lo)/(hi-lo)*(y1-y0);g.fillText(fi(v),l-5,y);g.strokeStyle=col.grid;g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();}g.textAlign='left';g.textBaseline='top';g.fillText(lab,l+4,y0);};
+ axisL(pan[0][0],pan[0][1],0,pmax,'Basınç (mmHg)',4);trace(V.H.psa,0,pmax,pan[0][0],pan[0][1],col.art,2.2);trace(V.H.plv,0,pmax,pan[0][0],pan[0][1],col.ink,1.8);trace(V.H.pla,0,pmax,pan[0][0],pan[0][1],col.c3,1.8);
+ g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.textAlign='right';g.fillStyle=col.art;g.fillText('aort',r-110,pan[0][0]);g.fillStyle=col.ink;g.fillText('sol karıncık',r-36,pan[0][0]);g.fillStyle=col.c3;g.fillText('sol kulakçık',r,pan[0][0]+14);
+ let vlo=1e9,vhi=0;histEach(t0,(t,j)=>{vlo=Math.min(vlo,V.H.vlv[j]);vhi=Math.max(vhi,V.H.vlv[j]);});vlo=Math.floor((vlo-5)/10)*10;vhi=Math.ceil((vhi+5)/10)*10;axisL(pan[1][0],pan[1][1],vlo,vhi,'Sol karıncık hacmi (mL)',2);trace(V.H.vlv,vlo,vhi,pan[1][0],pan[1][1],col.c2,2);
+ // EKG
+ g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('EKG ('+S.lead+')',l+4,pan[2][0]);const ld=LEADS.find(x=>x[0]===S.lead);const E2=c.R.ev;g.strokeStyle=col.ink;g.lineWidth=1.5;g.beginPath();
+ const ym=(pan[2][0]+pan[2][1])/2+10,sc=(pan[2][1]-pan[2][0])*0.45;for(let x=l;x<=r;x+=1){const t=t0+(x-l)/(r-l)*win;let v=leadVal(ecgParts(E2,t,c.P,c.Tv),ld[1],ld[2]);if(c.P.mode==='af')v+=afNoise(t,1);const y=ym-v*sc;x===l?g.moveTo(x,y):g.lineTo(x,y);}g.stroke();
+ // fonokardiyogram
+ g.fillStyle=col.mute;g.fillText('Kalp sesleri',l+4,pan[3][0]);const y3=(pan[3][0]+pan[3][1])/2+6,a3=(pan[3][1]-pan[3][0])*0.4;g.strokeStyle=col.c6;g.lineWidth=1;g.beginPath();
+ histEach(t0,(t,j)=>{let a=V.H.mur[j]*0.6*Math.sin(t*2400);for(const e of E){if(e.k==='MK'||e.k==='AK'){const u=t-e.t;if(u>=0&&u<0.06)a+=(e.k==='MK'?1:0.75)*Math.exp(-u/0.015)*Math.sin(2*Math.PI*60*u);}}g.lineTo(X(t),y3-a*a3);});g.stroke();
+ g.strokeStyle=col.rule;g.beginPath();g.moveTo(X(t1),pan[0][0]);g.lineTo(X(t1),H);g.stroke();}
+function drawPV(){const c=V.c,P=c.P;const vmax=Math.max(180,c.V.lv*1.2);let pm=150;histEach(c.t-3,(t,j)=>{pm=Math.max(pm,V.H.plv[j]*1.1);});
+ const F=frame('cv',0,vmax,0,pm,'Sol karıncık hacmi (mL)','Basınç (mmHg)',{leg:1,l:48});
+ if(S.L.espvr){const e=[[P.V0,0],[vmax,P.Ees*(vmax-P.V0)]];F.line(e,col.red,1.5,[6,4]);const d=[];for(let v=P.V0;v<=vmax;v+=2)d.push([v,P.Al*(Math.exp(P.Bl*(v-P.V0))-1)]);F.line(d,col.c2,1.5,[6,4]);}
+ const b=c.beats[c.beats.length-1];
+ for(let k=3;k>=0;k--){const t0=c.t-(k+1)*c.Tv,t1=c.t-k*c.Tv;const pts=[];histEach(t0,(t,j)=>{if(t<=t1)pts.push([V.H.vlv[j],V.H.plv[j]]);});F.line(pts,k?rgba('ink',0.18+0.12*(3-k)):col.ink,k?1.2:2.4);}
+ if(S.L.sag){const pts=[];histEach(c.t-c.Tv*1.05,(t,j)=>pts.push([V.H.vrv[j],V.H.prv[j]]));F.line(pts,col.ven,2);}
+ if(b){F.dot(b.edv,P.Al*(Math.exp(P.Bl*(b.edv-P.V0))-1),col.c2,4);F.dot(b.esv,b.esp,col.red,4);if(S.L.espvr){F.line([[b.esv,b.esp],[b.edv,0]],col.c3,1.2,[2,3]);}
+  F.g.fillStyle=col.mute;F.g.font='11px Inter,sans-serif';F.g.textAlign='left';F.g.fillText('EDV '+fi(b.edv),F.X(b.edv)+6,F.Y(8));F.g.fillText('ESV '+fi(b.esv),F.X(b.esv)+6,F.Y(b.esp)-8);}
+ F.done();F.leg([['sol karıncık döngüsü',col.ink],['ESPVR (eğim Ees)',col.red],['EDPVR (pasif dolum)',col.c2],['arter elastansı Ea',col.c3]].concat(S.L.sag?[['sağ karıncık',col.ven]]:[]));
+ if(b){const sw=b.sv*(b.smax+b.smin)/2*0.000133;F.g.fillStyle=col.ink;F.g.font='12px Inter,sans-serif';F.g.textAlign='right';F.g.textBaseline='top';F.g.fillText('SV '+fi(b.sv)+' mL · Ea = '+tr(b.esp/Math.max(1,b.sv),2)+' mmHg/mL · atım işi ≈ '+tr(sw,2)+' J',F.r,F.t+2);}}
+function drawCircuit(){const{g,W,H}=fitc($('cv'));g.clearRect(0,0,W,H);const c=V.c,p=c.p,q=c.q;const cx=W/2,cy=H/2+10,rx=W*0.40,ry=H*0.38;
+ const ord=[['sa','Sistemik arterler','art'],['sv','Sistemik venler','ven'],['ra','Sağ kulakçık','ven'],['rv','Sağ karıncık','ven'],['pa','Pulmoner arterler','ven'],['pv','Pulmoner venler','art'],['la','Sol kulakçık','art'],['lv','Sol karıncık','art']];
+ const lk=[['sys','sistemik direnç'],['ven','venöz dönüş'],['tv','triküspit'],['pvv','pulmoner kapak'],['pul','akciğer direnci'],['pvn','pulmoner ven'],['mv','mitral'],['av','aort kapağı']];
+ const pos=ord.map((_,i)=>{const a=Math.PI/2-i*2*Math.PI/8+Math.PI/8*0;return[cx+rx*Math.cos(a+Math.PI),cy-ry*Math.sin(a+Math.PI)];});
+ for(let i=0;i<8;i++){const a=pos[i],b=pos[(i+1)%8];const f=q[lk[i][0]];g.strokeStyle=f>0.5?col[ord[i][2]]:col.rule;g.lineWidth=2+Math.min(8,Math.abs(f)/60);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();
+  let mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;{const ox=mx-cx,oy=my-cy,on=Math.hypot(ox,oy)||1;mx-=ox/on*46;my-=oy/on*30;}g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(lk[i][1],mx,my-9);g.fillStyle=col.ink;g.fillText(fi(f)+' mL/s',mx,my+7);}
+ ord.forEach(([k,n,cc],i)=>{const[x,y]=pos[i];const r=16+Math.sqrt(Math.max(1,c.V[k]))*0.9;g.fillStyle=col.bg;g.strokeStyle=col[cc];g.lineWidth=2;g.beginPath();g.roundRect(x-Math.max(r*2.6,128)/2,y-r*0.75,Math.max(r*2.6,128),r*1.5,8);g.fill();g.stroke();g.fillStyle=rgba(cc,0.15);g.fill();
+  g.fillStyle=col.ink;g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n,x,y-9);g.font='12px Inter,sans-serif';g.fillText(tr(p[k],k==='ra'||k==='la'||k==='pv'||k==='sv'?1:0)+' mmHg · '+fi(c.V[k])+' mL',x,y+8);});
+ g.fillStyle=col.mute;g.font='12px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('Kutu yüksekliği ∝ √hacim; çizgi kalınlığı ∝ anlık akış. Kan saat yönünde dolaşır.',10,8);}
+
+// ================= RİTİM ŞERİDİ (kum havuzu) =================
+const ECT=[['pvc','PVC','red'],['pac','PAC','c2'],['drop','Bloke P','c3']];let ectK='pvc';
+const SINUSLIKE=m=>['sinus','avb1','wenck','mobitz2','bigem'].includes(m);
+chips('ectK',ECT.map(e=>[e[0],e[1]]),ectK,k=>{ectK=k;press('ectK',k);});
+function drawStrip(){const{g,W,H}=fitc($('cS'));g.clearRect(0,0,W,H);const c=V.c,L=10,l=8,r=W-8;const X=t=>l+t/L*(r-l);
+ for(let s=0;s<=L;s++){g.strokeStyle=col.grid;g.beginPath();g.moveTo(X(s),0);g.lineTo(X(s),H);g.stroke();g.fillStyle=col.mute;g.font='10px Inter,sans-serif';g.textAlign='left';g.textBaseline='bottom';if(s<L)g.fillText(s+' s',X(s)+2,H-2);}
+ const loop=Math.floor(c.t/L),tl=c.t-loop*L;
+ // gerçekleşen olaylar (bu döngü ve öncekinin kalanı)
+ for(const e of c.R.ev){if(e.t>c.t)break;const lp=Math.floor(e.t/L);if(lp<loop-1)continue;const tt=e.t-lp*L;const cur=lp===loop;if(!cur&&tt<tl)continue;const x=X(tt);
+  if(e.ch==='V'){g.fillStyle=cur?(e.w?col.red:col.ink):rgba('mute',0.35);g.fillRect(x-1,14,2,H-34);}else{g.fillStyle=cur?(e.c===false?col.c3:col.c2):rgba('mute',0.25);g.fillRect(x-1,H-28,2,8);}}
+ g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();g.moveTo(X(tl),0);g.lineTo(X(tl),H);g.stroke();
+ S.ect.forEach((e,i)=>{const x=X(e.t),cc=ECT.find(q=>q[0]===e.k)[2];g.fillStyle=col[cc];g.beginPath();g.moveTo(x,4);g.lineTo(x-7,14);g.lineTo(x+7,14);g.fill();if(S.sel===i){g.strokeStyle=col.ink;g.lineWidth=2;g.strokeRect(x-9,2,18,14);}g.fillStyle=col.ink;g.font='600 10px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';});
+ if(!SINUSLIKE(S.P.mode)&&S.ect.length){g.fillStyle=col.mute;g.font='12px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('Bu ritimde ekstra atımlar çalışmaz (yalnız sinüs ailesi ritimlerinde).',W/2,H/2);}
+ g.fillStyle=col.mute;g.font='10px Inter,sans-serif';g.textAlign='right';g.textBaseline='top';g.fillText('çizgi: QRS · kısa: P (sarı: iletilmedi)',r,2);}
+let sDrag=null;
+$('cS').addEventListener('pointerdown',ev=>{const r=$('cS').getBoundingClientRect(),x=ev.clientX-r.left;const t=Math.max(0.05,Math.min(9.95,(x-8)/(r.width-16)*10));const i=S.ect.findIndex(e=>Math.abs((8+e.t/10*(r.width-16))-x)<9);
+ $('cS').setPointerCapture(ev.pointerId);if(i>=0){S.sel=i;sDrag={i,moved:false};selOut();return;}
+ if(S.ect.length>=12){setStatus('En çok 12 ekstra atım eklenebilir.');return;}pushUndo();S.ect.push({t:Math.round(t*100)/100,k:ectK});S.sel=S.ect.length-1;setEct();selOut();logE(({pvc:'PVC',pac:'PAC',drop:'Bloke P'})[ectK]+' eklendi: '+tr(t,2)+' s.');});
+$('cS').addEventListener('pointermove',ev=>{if(!sDrag)return;const r=$('cS').getBoundingClientRect(),x=ev.clientX-r.left;const t=Math.max(0.05,Math.min(9.95,(x-8)/(r.width-16)*10));if(!sDrag.moved){pushUndo();sDrag.moved=true;}S.ect[sDrag.i].t=Math.round(t*100)/100;selOut();});
+$('cS').addEventListener('pointerup',()=>{if(sDrag&&sDrag.moved){setEct();logE('Ekstra atım taşındı: '+tr(S.ect[sDrag.i].t,2)+' s.');}sDrag=null;});
+$('ectClr').onclick=()=>{if(!S.ect.length)return;pushUndo();S.ect=[];S.sel=null;setEct();selOut();logE('Ekstra atımlar silindi.');};
+$('selK').onchange=e=>{if(S.sel==null)return;pushUndo();S.ect[S.sel].k=e.target.value;setEct();selOut();};
+$('selDel').onclick=()=>{if(S.sel==null)return;pushUndo();S.ect.splice(S.sel,1);S.sel=null;setEct();selOut();};
+function selOut(){const el=$('selTxt');if(S.sel!=null&&S.ect[S.sel]){const e=S.ect[S.sel];$('selBar').hidden=false;$('selK').value=e.k;
+  const RR=60/S.P.HR;el.innerHTML='<span>Tür</span><b>'+({pvc:'Erken ventriküler atım (PVC)',pac:'Erken atriyal atım (PAC)',drop:'İletilmeyen P (bloke)'})[e.k]+'</b><span>Döngüdeki zamanı</span><b>'+tr(e.t,2)+' s</b><span>Sinüs RR</span><b>'+tr(RR,2)+' s</b>'+
+   (e.k==='pvc'?'<span>Beklenen</span><b>geniş QRS, zayıf atım, ardından telafi edici duraklama ve güçlü atım</b>':e.k==='pac'?'<span>Beklenen</span><b>erken P ve dar QRS; sinüs düğümü sıfırlanır (telafi etmeyen duraklama)</b>':'<span>Beklenen</span><b>P var, QRS yok; bir atım atlanır</b>');return;}
+ $('selBar').hidden=true;const b=V.beatSel;if(b){el.innerHTML='<span>Atım türü</span><b>'+({sinus:'sinüs',pvc:'PVC',pac:'PAC',af:'AF',vt:'VT',esc:'kaçış ritmi'})[b.k]+'</b><span>Önceki RR</span><b>'+tr(b.rr||0,2)+' s</b><span>EDV → ESV</span><b>'+fi(b.edv)+' → '+fi(b.vmin)+' mL</b><span>Atım hacmi</span><b>'+fi(b.edv-b.vmin)+' mL</b><span>Aort tepe</span><b>'+fi(b.smax)+' mmHg</b>';return;}
+ el.innerHTML='<p class="small" style="grid-column:1/-1">Ritim şeridinde bir atıma ya da EKG’de bir QRS’e tıkla.</p>';}
+// ================= EKG ŞERİDİ =================
+function drawECG(){const{g,W,H}=fitc($('cE'));g.clearRect(0,0,W,H);const c=V.c,win=6,t1=c.t,t0=t1-win;const pxs=W/win;// 25 mm/s → 1 s = 5 büyük kare
+ const mm=pxs/25;g.lineWidth=1;for(let k=0;k*mm<=W;k++){g.strokeStyle=k%5?rgba('pgrid',0.5):col.pgrid;g.beginPath();g.moveTo(k*mm,0);g.lineTo(k*mm,H);g.stroke();}for(let k=0;k*mm<=H;k++){g.strokeStyle=k%5?rgba('pgrid',0.5):col.pgrid;g.beginPath();g.moveTo(0,H/2+k*mm);g.lineTo(W,H/2+k*mm);g.moveTo(0,H/2-k*mm);g.lineTo(W,H/2-k*mm);g.stroke();}
+ const ld=LEADS.find(x=>x[0]===S.lead);const E=c.R.ev;const sc=10*mm;// 10 mm/mV
+ if(S.L.olay)for(const e of c.events){if(e.t<t0)continue;const x=(e.t-t0)*pxs;g.strokeStyle=rgba('mute',0.5);g.setLineDash([2,3]);g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();g.setLineDash([]);g.fillStyle=col.mute;g.font='10px Inter,sans-serif';g.textAlign='center';g.textBaseline='bottom';g.fillText(e.k==='MK'?'S1':e.k==='AK'?'S2':'',x,H-2);}
+ g.strokeStyle=col.ink;g.lineWidth=1.6;g.beginPath();for(let x=0;x<=W;x+=1){const t=t0+x/pxs;let v=leadVal(ecgParts(E,t,c.P,c.Tv),ld[1],ld[2]);if(c.P.mode==='af')v+=afNoise(t,1);const y=H*0.58-v*sc;x?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();
+ {const tx=S.lead+' · 25 mm/s · 10 mm/mV · '+RHY[c.P.mode||'sinus'];g.font='600 12px Inter,sans-serif';g.fillStyle=col.paper;g.fillRect(2,2,g.measureText(tx).width+8,17);}g.fillStyle=col.ink;g.font='600 12px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(S.lead+' · 25 mm/s · 10 mm/mV · '+RHY[c.P.mode||'sinus'],6,4);}
+$('cE').addEventListener('click',ev=>{const r=$('cE').getBoundingClientRect(),x=ev.clientX-r.left;const c=V.c;const t=c.t-6+x/r.width*6;let best=null;for(const b of c.beats){const d=Math.abs(b.t0-t);if(d<0.25&&(!best||d<Math.abs(best.t0-t)))best=b;}
+ if(best){const i=c.beats.indexOf(best);best.rr=i>0?best.t0-c.beats[i-1].t0:null;V.beatSel=best;S.sel=null;selOut();logE('Atım seçildi: SV '+fi(best.edv-best.vmin)+' mL.');}});
+// ================= GRAFİKLER =================
+function drawCharts(){if(!V.c)return;drawFA();drawFB();drawFC();}
+function drawFA(){const c=V.c;let pm=140;histEach(c.t-6,(t,j)=>{pm=Math.max(pm,V.H.plv[j]);});const F=frame('fA',c.t-6,c.t,0,pm*1.05,'s','mmHg',{leg:1,xf:v=>tr(v-c.t,0)});
+ const a=[],b=[];histEach(c.t-6,(t,j)=>{a.push([t,V.H.psa[j]]);b.push([t,V.H.plv[j]]);});F.line(b,rgba('ink',0.35),1.2);F.line(a,col.art,2);
+ const st=steady(c,4);if(st.n){F.line([[c.t-6,st.sbp],[c.t,st.sbp]],col.mute,1,[3,3]);F.line([[c.t-6,st.dbp],[c.t,st.dbp]],col.mute,1,[3,3]);}F.done();F.leg([['aort',col.art],['sol karıncık',col.mute]]);}
+function drawFB(){const c=V.c;const b=c.beats.slice(-40);const F=frame('fB',0,40,0,Math.max(120,...b.map(x=>x.sv*1.15),...b.map(x=>x.smax*1.05)),'atım','mL · mmHg',{leg:1,xf:v=>fi(v)});
+ b.forEach((x,i)=>{const X0=F.X(i+0.15),X1=F.X(i+0.85);F.g.fillStyle=x.w?col.red:rgba('c2',0.7);F.g.fillRect(X0,F.Y(x.sv),X1-X0,F.Y(0)-F.Y(x.sv));});F.line(b.map((x,i)=>[i+0.5,x.smax]),col.art,2);for(let i=0;i<b.length;i++)F.dot(i+0.5,b[i].smax,col.art,2.5);F.done();F.leg([['atım hacmi (mL)',col.c2],['geniş QRS',col.red],['sistolik basınç',col.art]]);}
+function drawFC(){const c=V.c;const ks=[['lv','sol kar.'],['la','sol kul.'],['sa','sis. arter'],['sv','sis. ven'],['ra','sağ kul.'],['rv','sağ kar.'],['pa','pul. arter'],['pv','pul. ven']];const vm=Math.max(...ks.map(k=>c.V[k[0]]))*1.1;
+ const F=frame('fC',0,8,0,vm,'','mL',{xt:[],l:44});ks.forEach(([k,n],i)=>{const X0=F.X(i+0.15),X1=F.X(i+0.85);F.g.fillStyle=['lv','la','sa','pv'].includes(k)?col.art:col.ven;F.g.globalAlpha=0.75;F.g.fillRect(X0,F.Y(c.V[k]),X1-X0,F.Y(0)-F.Y(c.V[k]));F.g.globalAlpha=1;});F.done();
+ const g=F.g;g.fillStyle=col.mute;g.font='10px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';ks.forEach(([k,n],i)=>g.fillText(n,F.X(i+0.5),F.b+(i%2?13:3)));}
+// ================= YAN PANEL =================
+function setStatus(t){$('status').textContent=t;}
+function readout(){const c=V.c,s=steady(c,4);if(!s.n)return;$('oHR').textContent=fi(s.HR)+' /dk';$('oBP').textContent=fi(s.sbp)+'/'+fi(s.dbp);$('oCO').textContent=tr(s.co,1)+' L/dk';$('oEF').textContent='%'+fi(s.ef*100);}
+function ctlBuild(){for(const grp of['H','V','K','E']){const el=$('ctl'+grp);el.innerHTML='';for(const[k,lab,mn,mx,st,fm,gp]of SL){if(gp!==grp)continue;const lb=document.createElement('label');lb.innerHTML=lab+' <output></output><input type="range" min="'+mn+'" max="'+mx+'" step="'+st+'">';const inp=lb.querySelector('input'),out=lb.querySelector('output');inp.value=S.P[k];out.textContent=fm(+S.P[k]);
+  inp.oninput=()=>{if(!inp._u){pushUndo();inp._u=true;}setP(k,+inp.value);out.textContent=fm(+inp.value);};inp.onchange=()=>{inp._u=false;logE(lab+': '+fm(+inp.value)+'.');};el.appendChild(lb);}}}
+function setP(k,v){const c=V.c;if(k==='Vs'){c.V.sv=Math.max(5,c.V.sv+(v-S.P.Vs));}S.P[k]=v;c.P[k]=v;}
+function ctlSync(){for(const grp of['H','V','K','E'])for(const lb of $('ctl'+grp).children){const inp=lb.querySelector('input');const sl=SL.find(s=>lb.textContent.startsWith(s[1]));if(sl){inp.value=S.P[sl[0]];lb.querySelector('output').textContent=sl[5](+S.P[sl[0]]);}}
+ chips('view',VIEWS,S.view,k=>{S.view=k;press('view',k);});chips('lead',LEADS.map(l=>[l[0],l[0]]),S.lead,k=>{S.lead=k;press('lead',k);});
+ chips('spd',[['0.25','¼×'],['0.5','½×'],['1','1×']],String(S.spd),k=>{S.spd=+k;press('spd',k);});
+ chips('rhy',Object.entries(RHY),S.P.mode,k=>setMode(k));
+ const lay=$('layers');lay.innerHTML='';for(const[k,t]of LAYERS){const lb=document.createElement('label');lb.innerHTML='<input type="checkbox"'+(S.L[k]?' checked':'')+'> '+t;lb.querySelector('input').onchange=e=>{S.L[k]=e.target.checked;if(k==='ses'){if(S.L.ses)audioInit();else murSound(0);}};lay.appendChild(lb);}}
+function setMode(k,silent){if(!silent)pushUndo();S.P.mode=k;V.c.P.mode=k;resetRhythm();press('rhy',k);if(!silent){logE('Ritim: '+RHY[k]+'.');setStatus(RHYD[k][2]);}}
+
+// ================= ARAÇLAR =================
+const TOOLS=[['tA','Tansiyon ölçümü'],['tB','Elektrik ekseni'],['tC','Frank–Starling'],['tD','Damarlar'],['tE','EKG cetveli']];let curTool='tA';
+function showTool(k){curTool=k;for(const[t]of TOOLS)$(t).hidden=t!==k;press('tabs',k);toolDraw();}
+chips('tabs',TOOLS,curTool,k=>showTool(k));
+function toolDraw(){if(!V.c)return;if(curTool==='tA')drawK();else if(curTool==='tB')drawAx();else if(curTool==='tC')drawFS();else if(curTool==='tD')drawVes();else drawEk();}
+// ---------- A: KOROTKOFF ----------
+const K={tr:null,bt:null,true:null,t:0,run:false,user:{},res:null,rate:2.5,start:180,last:-1,bx:[]};
+function kPrep(){const c=new Circ(Object.assign({},S.P),S.ect,7).run(8,5e-4);const tr=[],bt=[];const t0=c.t;let lv=c.lastV,i=0;while(c.t<t0+75){c.step(5e-4);if(i++%4===0)tr.push([c.t-t0,c.p.sa]);if(c.lastV!==lv){lv=c.lastV;bt.push(c.lastV-t0);}}K.tr=tr;K.bt=bt;K.true=steady(c,12);
+ K.start=Math.max(180,Math.ceil((K.true.sbp+30)/10)*10);K.bx=[];let j=0;for(let b=0;b<bt.length-1;b++){let mx=-1,tm=0,mn=1e9;while(j<tr.length&&tr[j][0]<bt[b])j++;let k=j;while(k<tr.length&&tr[k][0]<bt[b+1]){if(tr[k][1]>mx){mx=tr[k][1];tm=tr[k][0];}mn=Math.min(mn,tr[k][1]);k++;}K.bx.push({tm,mx,mn});}}
+const kSnd=tv=>K.bx.filter(b=>b.tm<=tv).map(b=>({t:b.tm,pc:K.start-K.rate*b.tm,mx:b.mx,mn:b.mn})).filter(b=>b.pc<b.mx&&b.pc>b.mn&&b.pc>0);
+function drawK(){K.rate=+$('kR').value;$('kRO').textContent=tr(K.rate,1)+' mmHg/s';if(!K.tr)kPrep();const T=Math.min(70,(K.start-30)/K.rate);const tv=K.run||K.res?K.t:T;
+ const F=frame('cA',0,T,30,K.start+10,'s','mmHg',{leg:1,xf:v=>fi(v)});if(!K.run){const pts=K.tr.filter(p=>p[0]<=Math.min(tv,T));F.line(pts,col.art,1.4);}
+ F.line([[0,K.start],[Math.min(tv,T),K.start-K.rate*Math.min(tv,T)]],col.c2,2.4);
+ for(const s of kSnd(tv))F.dot(s.t,s.pc,col.c3,4);
+ if(K.res&&K.res.sbp!=null){const r=K.res;F.line([[0,r.sbp],[T,r.sbp]],col.mute,1,[4,4]);F.line([[0,r.dbp],[T,r.dbp]],col.mute,1,[4,4]);}
+ F.done();F.leg([[K.run?'atardamar basıncı (ölçüm bitince görünür)':'atardamar basıncı',col.art],['manşon',col.c2],['Korotkoff sesi',col.c3]]);
+ const cuff=K.start-K.rate*tv;const o=$('kOut');let h='<span>Manşon</span><b>'+fi(Math.max(0,cuff))+' mmHg</b>';if(K.user.s!=null)h+='<span>Senin sistolik okuman</span><b>'+fi(K.user.s)+'</b>';if(K.user.d!=null)h+='<span>Senin diyastolik okuman</span><b>'+fi(K.user.d)+'</b>';
+ if(K.res&&K.res.sbp!=null){const r=K.res,tv2=K.true;h+='<span>Gerçek (model)</span><b>'+fi(tv2.sbp)+' / '+fi(tv2.dbp)+' mmHg</b><span>Kusursuz kulak</span><b>'+fi(r.sbp)+' / '+fi(r.dbp)+' mmHg</b>';if(K.user.s!=null&&K.user.d!=null)h+='<span>Senin hatan</span><b>'+(K.user.s-tv2.sbp>=0?'+':'')+fi(K.user.s-tv2.sbp)+' / '+(K.user.d-tv2.dbp>=0?'+':'')+fi(K.user.d-tv2.dbp)+' mmHg</b>';
+  h+='<span>Sınıf (ESC 2024)</span><b>'+bpClass(tv2.sbp,tv2.dbp)+'</b><span>Not</span><b>'+(K.rate>3?'Manşon hızlı indirildi: iki ses arasında '+tr(K.rate*60/tv2.HR,1)+' mmHg düşüyor; okuma bu kadar şaşabilir. Önerilen hız 2–3 mmHg/s.':'İndirme hızı uygun; okuma hatası iki atım arasındaki manşon düşüşüyle ('+tr(K.rate*60/tv2.HR,1)+' mmHg) sınırlı.')+'</b>';}
+ else if(!K.run)h+='<span>Nasıl</span><b>“Ölçümü başlat”: manşon '+fi(K.start)+' mmHg’den iner.</b>';
+ o.innerHTML=h;}
+const bpClass=(s,d)=>s>=140||d>=90?'hipertansiyon':s>=120||d>=70?'yükselmiş':'yükselmemiş';
+$('kR').oninput=()=>{if(!K.run){K.res=null;K.user={};drawK();}};
+$('kGo').onclick=()=>{kPrep();K.t=0;K.run=true;K.res=null;K.user={};K.last=-1;$('kS').disabled=false;$('kD').disabled=false;$('kGo').disabled=true;$('kR').disabled=true;if($('kSnd').checked)audioInit();logE('Tansiyon ölçümü başladı ('+tr(K.rate,1)+' mmHg/s).');};
+$('kS').onclick=()=>{K.user.s=K.start-K.rate*K.t;$('kS').disabled=true;drawK();};$('kD').onclick=()=>{K.user.d=K.start-K.rate*K.t;$('kD').disabled=true;kEnd();};
+function kEnd(){K.run=false;$('kGo').disabled=false;$('kR').disabled=false;$('kS').disabled=true;$('kD').disabled=true;K.res=korotkoff(K.tr,K.bt,K.start,K.rate);drawK();logE('Ölçüm bitti: model '+fi(K.true.sbp)+'/'+fi(K.true.dbp)+(K.user.s!=null?', senin okuman '+fi(K.user.s)+'/'+(K.user.d!=null?fi(K.user.d):'?'):'')+'.');}
+function kTick(dt){if(!K.run)return;K.t+=dt;const cuff=K.start-K.rate*K.t;
+ let bi=-1;for(let i=0;i<K.bx.length;i++)if(K.bx[i].tm<=K.t)bi=i;if(bi>K.last){K.last=bi;const b=K.bx[bi];const pc=K.start-K.rate*b.tm;if(pc<b.mx&&pc>b.mn&&$('kSnd').checked&&V.audio)thump(0.6);}
+ if(cuff<35||K.t>=Math.min(70,(K.start-30)/K.rate))kEnd();else drawK();}
+// ---------- B: EKSEN ----------
+const AX={a:60,quiz:null,drag:false};
+function drawAx(){const{g,W,H}=fitc($('cB'));g.clearRect(0,0,W,H);const R=Math.min(W*0.28,H*0.42),cx=R+30,cy=H/2;
+ g.strokeStyle=col.rule;g.lineWidth=1;g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();
+ // normal aralık
+ g.fillStyle=rgba('eq',0.12);g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,R,-30*D2R,90*D2R);g.closePath();g.fill();
+ for(const[n,d]of LEADS){const x=cx+R*Math.cos(d*D2R),y=cy+R*Math.sin(d*D2R);g.strokeStyle=col.mute;g.setLineDash([3,3]);g.beginPath();g.moveTo(cx-(x-cx),cy-(y-cy));g.lineTo(x,y);g.stroke();g.setLineDash([]);g.fillStyle=col.ink;g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n,cx+(R+16)*Math.cos(d*D2R),cy+(R+16)*Math.sin(d*D2R));}
+ const a=AX.quiz!=null?AX.quiz:AX.a,aa=AX.a;
+ {g.strokeStyle=AX.quiz!=null?col.c2:col.red;g.fillStyle=g.strokeStyle;g.lineWidth=3.5;const x=cx+R*0.85*Math.cos(aa*D2R),y=cy+R*0.85*Math.sin(aa*D2R);g.beginPath();g.moveTo(cx,cy);g.lineTo(x,y);g.stroke();const h=12,an=Math.atan2(y-cy,x-cx);g.beginPath();g.moveTo(x+h*Math.cos(an),y+h*Math.sin(an));g.lineTo(x-h*Math.cos(an-0.5),y-h*Math.sin(an-0.5));g.lineTo(x-h*Math.cos(an+0.5),y-h*Math.sin(an+0.5));g.fill();}
+ // altı derivasyonda QRS + T
+ const x0=cx+R+50,cw=(W-x0-10)/2,chh=(H-20)/3;const P=Object.assign({},DEF,{axis:a});const ev=[{t:0,ch:'A',k:'sinus',c:true},{t:0.16,ch:'V',k:'sinus',w:false,rr:0.8}];
+ LEADS.forEach(([n,d,sc],i)=>{const bx=x0+(i%2)*cw,by=10+Math.floor(i/2)*chh;g.strokeStyle=col.rule;g.strokeRect(bx+4,by+2,cw-8,chh-4);g.fillStyle=col.ink;g.font='600 12px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(n,bx+9,by+6);
+  g.strokeStyle=col.ink;g.lineWidth=1.6;g.beginPath();for(let k=0;k<=100;k++){const t=-0.02+k/100*0.62;const v=leadVal(ecgParts(ev,t,P,0.8),d,sc);const x=bx+10+k/100*(cw-20),y=by+chh*0.62-v*chh*0.33;k?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();});
+ const o=$('axOut');if(AX.quiz!=null){o.innerHTML='<span>Bulmaca</span><b>Derivasyonlara bak, oku tahmin ettiğin yöne sürükle, “Kontrol et”.</b><span>Senin tahminin</span><b>'+fi(AX.a)+'°</b>';}
+ else{const I=Math.cos(a*D2R),F=Math.cos((a-90)*D2R);o.innerHTML='<span>QRS ekseni</span><b>'+fi(a)+'°</b><span>Sınıf</span><b>'+axClass(a)+'</b><span>I ve aVF’de QRS</span><b>'+(I>=0?'pozitif':'negatif')+' / '+(F>=0?'pozitif':'negatif')+'</b><span>En büyük QRS</span><b>'+LEADS.slice().sort((p,q)=>Math.abs(Math.cos((a-q[1])*D2R))*q[2]-Math.abs(Math.cos((a-p[1])*D2R))*p[2])[0][0]+'</b><span>En küçük (eşpotansiyel)</span><b>'+LEADS.slice().sort((p,q)=>Math.abs(Math.cos((a-p[1])*D2R))*p[2]-Math.abs(Math.cos((a-q[1])*D2R))*q[2])[0][0]+'</b>'+(AX.res||'');}
+ AX.geo={cx,cy,R};}
+const axClass=a=>{a=((a+180)%360+360)%360-180;return a>=-30&&a<=90?'normal (−30° ile +90°)':a<-30&&a>=-90?'sol aks sapması':a>90&&a<=180?'sağ aks sapması':'aşırı aks sapması (“kuzeybatı”)';};
+$('cB').addEventListener('pointerdown',ev=>{AX.drag=true;$('cB').setPointerCapture(ev.pointerId);axMove(ev);});$('cB').addEventListener('pointermove',ev=>{if(AX.drag)axMove(ev);});$('cB').addEventListener('pointerup',()=>{if(AX.drag&&AX.quiz==null){logE('Eksen: '+fi(AX.a)+'°.');}AX.drag=false;});
+function axMove(ev){const r=$('cB').getBoundingClientRect(),G2=AX.geo;const x=ev.clientX-r.left-G2.cx,y=ev.clientY-r.top-G2.cy;if(Math.hypot(x,y)>G2.R*1.3)return;let a=Math.round(Math.atan2(y,x)/D2R);if(a<-90)a+=360;if(a>270)a-=360;AX.a=Math.max(-180,Math.min(270,a));if(AX.quiz==null){S.P.axis=Math.max(-90,Math.min(180,AX.a));V.c.P.axis=S.P.axis;ctlSync();}drawAx();}
+$('axQ').onclick=()=>{AX.quiz=Math.round(-80+Math.random()*250);AX.res='';AX.a=0;$('axC').disabled=false;drawAx();};
+$('axC').onclick=()=>{if(AX.quiz==null)return;let d=Math.abs(AX.a-AX.quiz)%360;if(d>180)d=360-d;const q=AX.quiz;AX.a=q;AX.res='<span>Doğru eksen</span><b>'+fi(q)+'° · '+axClass(q)+'</b><span>Hatan</span><b>'+fi(d)+'°'+(d<=15?' · çok iyi':d<=30?' · iyi':' · I ve aVF’nin işaretine tekrar bak')+'</b>';AX.quiz=null;$('axC').disabled=true;drawAx();logE('Eksen bulmacası: hata '+fi(d)+'°.');};
+// ---------- C: FRANK–STARLING ----------
+const FS={mode:'fs',res:null,busy:false};
+const FST={fs:'<b>Frank–Starling eğrileri.</b> Kan hacmini değiştirerek karıncığın ne kadar dolduğunu (EDV) ayarla; her noktada kalp yeni dengesine varana kadar çalıştırılır. Üç kasılma gücü (Ees) için atım hacmini çiz: kontraktilite eğriyi yukarı taşır, kalp yetmezliği aşağı. Diğer kaydırıcılar şu anki değerinde tutulur.',hr:'<b>Kalp hızı ve debi.</b> Kalp hızını 40’tan 220’ye artır, diğer her şeyi sabit tut. Debi önce artar; çok yüksek hızda diyastol kısalır, karıncık dolamaz ve debi düşer. Gerçek egzersizde kasılma gücü de arttığı için tepe daha yüksektedir.',ar:'<b>Ard yük.</b> Sistemik damar direncini artır: aort basıncı yükselir ama atım hacmi düşer. Sağlıklı kalpte bu etki küçüktür; zayıf kalpte (düşük Ees) büyüktür. Bu yüzden kalp yetmezliğinde damar genişletici ilaçlar debiyi artırır.'};
+chips('fsMode',[['fs','Frank–Starling'],['hr','Kalp hızı'],['ar','Ard yük']],FS.mode,k=>{FS.mode=k;FS.res=null;press('fsMode',k);$('fsTxt').innerHTML=FST[k];drawFS();});
+$('fsTxt').innerHTML=FST.fs;
+$('fsGo').onclick=()=>{if(FS.busy)return;FS.busy=true;$('fsGo').disabled=true;const m=FS.mode;const jobs=[];const base=Object.assign({},S.P,{mode:'sinus'});
+ if(m==='fs'){for(const E of [1.5,DEF.Ees,4.5])for(const Vs of [650,725,800,885,970,1060,1150])jobs.push({E,Vs});}else if(m==='hr'){for(let h=40;h<=220;h+=15)jobs.push({h});}else{for(const E of [1.5,DEF.Ees])for(const R of [0.6,0.85,1.1,1.4,1.8,2.3])jobs.push({E,R});}
+ const out=[];let i=0;const t0=performance.now();const step=()=>{for(let k=0;k<2&&i<jobs.length;k++,i++){const j=jobs[i];const P=Object.assign({},base);if(j.E!=null)P.Ees=j.E;if(j.Vs!=null)P.Vs=j.Vs;if(j.h!=null)P.HR=j.h;if(j.R!=null)P.Rsa=j.R;const s=steady(new Circ(P,[],3).run(10,4e-4),5);out.push(Object.assign({},j,{s}));}
+  FS.res={m,out};$('fsInfo').textContent=i+' / '+jobs.length;drawFS();if(i<jobs.length)setTimeout(step,0);else{FS.busy=false;$('fsGo').disabled=false;$('fsInfo').textContent=jobs.length+' durum, '+tr((performance.now()-t0)/1000,1)+' sn.';logE('Tarama bitti: '+({fs:'Frank–Starling',hr:'kalp hızı',ar:'ard yük'})[m]+'.');}};step();};
+function drawFS(){const R=FS.res&&FS.res.m===FS.mode?FS.res.out:[];const pal=[col.red,col.ink,col.eq];const o=$('fsOut');const now=steady(V.c,4);
+ if(FS.mode==='fs'){const F=frame('cCt',60,180,0,120,'EDV (mL)','atım hacmi (mL)',{leg:1});[1.5,DEF.Ees,4.5].forEach((E,i)=>{const p=R.filter(x=>x.E===E).map(x=>[x.s.edv,x.s.sv]);F.line(p,pal[i],2);for(const q of p)F.dot(q[0],q[1],pal[i],3);});if(now.n)F.dot(now.edv,now.sv,col.c3,6);F.done();F.leg([['Ees 1,5 (zayıf)',pal[0]],['Ees '+tr(DEF.Ees,1)+' (normal)',pal[1]],['Ees 4,5 (güçlü)',pal[2]],['şu anki kalp',col.c3]]);
+  o.innerHTML=R.length?'<span>Normal eğri</span><b>'+R.filter(x=>x.E===DEF.Ees).map(x=>fi(x.s.edv)+'→'+fi(x.s.sv)).join(', ')+'</b>':'<span>Durum</span><b>“Tara”ya bas</b>';}
+ else if(FS.mode==='hr'){const F=frame('cCt',40,220,0,8,'kalp hızı (/dk)','L/dk · mL/10',{leg:1});F.line(R.map(x=>[x.h,x.s.co]),col.ink,2.2);F.line(R.map(x=>[x.h,x.s.sv/10]),col.c2,1.6,[5,4]);for(const x of R)F.dot(x.h,x.s.co,col.ink,3);if(now.n)F.dot(now.HR,now.co,col.c3,6);F.done();F.leg([['debi (L/dk)',col.ink],['atım hacmi / 10',col.c2],['şu an',col.c3]]);
+  if(R.length){const b=R.reduce((a,x)=>x.s.co>a.s.co?x:a,R[0]);o.innerHTML='<span>En yüksek debi</span><b>'+tr(b.s.co,2)+' L/dk, '+b.h+' /dk’da</b><span>220 /dk’da</span><b>'+tr(R[R.length-1].s.co,2)+' L/dk, SV '+fi(R[R.length-1].s.sv)+' mL</b>';}else o.innerHTML='<span>Durum</span><b>“Tara”ya bas</b>';}
+ else{const F=frame('cCt',0.5,2.4,0,160,'sistemik direnç (mmHg·s/mL)','mL · mmHg',{leg:1});[1.5,DEF.Ees].forEach((E,i)=>{const p=R.filter(x=>x.E===E);F.line(p.map(x=>[x.R,x.s.sv]),pal[i],2.2);F.line(p.map(x=>[x.R,x.s.map]),pal[i],1.3,[5,4]);});F.done();F.leg([['SV, zayıf kalp',pal[0]],['SV, normal',pal[1]],['kesikli: ortalama basınç',col.mute]]);
+  if(R.length){const z=R.filter(x=>x.E===1.5),n=R.filter(x=>x.E===DEF.Ees);o.innerHTML='<span>R 0,6 → 2,3, normal kalp</span><b>SV '+fi(n[0].s.sv)+' → '+fi(n[n.length-1].s.sv)+' mL</b><span>Zayıf kalp</span><b>SV '+fi(z[0].s.sv)+' → '+fi(z[z.length-1].s.sv)+' mL</b>';}else o.innerHTML='<span>Durum</span><b>“Tara”ya bas</b>';}}
+// ---------- D: DAMARLAR ----------
+function drawVes(){const s=steady(V.c,4);const Q=(s.n?s.co:5)*1000/60;const vrel=+$('pR').value/100,hct=+$('pH').value;$('pRO').textContent='%'+fi(vrel*100);$('pHO').textContent='%'+hct;
+ $('vT').innerHTML=VES.map(([n,A,d,p])=>{const v=Q/A;return'<tr><td>'+n+'</td><td>'+d+'</td><td class="n">'+(A<10?tr(A,1):fi(A))+'</td><td class="n">'+(v>=1?tr(v,1)+' cm/s':tr(v*10,2)+' mm/s')+'</td><td class="n">'+p+'</td></tr>';}).join('');
+ const F=frame('cD',0,VES.length,0.01,1e4,'','cm² · cm/s',{logy:1,leg:1,xt:[],yf:v=>p10(Math.log10(v))});VES.forEach(([n,A],i)=>{const X0=F.X(i+0.15),X1=F.X(i+0.85);F.g.fillStyle=rgba('c2',0.55);F.g.fillRect(X0,F.Y(A),X1-X0,F.Y(0.01)-F.Y(A));});F.line(VES.map(([n,A],i)=>[i+0.5,Q/A]),col.art,2.4);VES.forEach(([n,A],i)=>F.dot(i+0.5,Q/A,col.art,4));F.done();F.leg([['toplam kesit alanı (cm²)',col.c2],['ortalama hız (cm/s)',col.art]]);
+ const g=F.g;g.fillStyle=col.mute;g.font='10px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';VES.forEach(([n],i)=>{const w=n.split(' ');g.fillText(w[0],F.X(i+0.5),F.b+4);if(w[1])g.fillText(w.slice(1).join(' ').slice(0,14),F.X(i+0.5),F.b+15);});
+ const mu=Math.exp(0.025*(hct-45));// göreli viskozite (yaklaşık üstel)
+ const f=vrel**4/mu;const Re=1060*(Q/2.5/100)*0.025/(0.0035*mu);
+ $('pOut').innerHTML='<span>Akış (aynı basınç farkıyla)</span><b>%'+fi(f*100)+'</b><span>Direnç</span><b>%'+fi(100/f)+'</b><span>Aynı akış için gereken basınç</span><b>'+tr(1/f,2)+' kat</b><span>Göreli viskozite</span><b>'+tr(mu,2)+' (hematokrit %45 = 1)</b><span>Aortta Reynolds sayısı (ortalama)</span><b>'+fi(Re)+(Re>2300?' · tepe akışta çalkantıya yakın':' · katmanlı')+'</b>';}
+$('pR').oninput=drawVes;$('pH').oninput=drawVes;
+// ---------- E: EKG CETVELİ ----------
+const EK={frz:null,cal:null,drag:null};
+$('ekF').onclick=()=>{const c=V.c;EK.frz={E:c.R.ev.filter(e=>e.t>c.t-7&&e.t<=c.t).map(e=>Object.assign({},e)),t1:c.t,P:Object.assign({},c.P),Tv:c.Tv};EK.cal=null;drawEk();logE('EKG donduruldu.');};
+function ekMeasure(){const F=EK.frz;const v=F.E.filter(e=>e.ch==='V'&&e.t>F.t1-6);const a=F.E.filter(e=>e.ch==='A'&&e.t>F.t1-6.3);if(v.length<2)return null;const rr=[];for(let i=1;i<v.length;i++)rr.push(v[i].t-v[i-1].t);const mrr=rr.reduce((s,x)=>s+x,0)/rr.length;
+ const pr=[];for(const x of v){const p=a.filter(q=>q.t<x.t&&x.t-q.t<0.45&&q.k!=='fl').pop();if(p&&!x.w&&F.P.mode!=='af'&&F.P.mode!=='chb'&&F.P.mode!=='vt')pr.push(x.t-p.t);}
+ const qt=0.40*Math.sqrt(mrr)-(0);const wide=v.some(x=>x.w);return{n:v.length,hr:60/mrr,rr:mrr,sd:Math.sqrt(rr.reduce((s,x)=>s+(x-mrr)**2,0)/rr.length),pr:pr.length?pr.reduce((s,x)=>s+x,0)/pr.length:null,qrs:wide?0.14:0.08,qt,qtcB:qt/Math.sqrt(mrr),qtcF:qt/Math.cbrt(mrr),pc:a.length};}
+function drawEk(){const{g,W,H}=fitc($('cEk'));g.clearRect(0,0,W,H);if(!EK.frz){g.fillStyle=col.mute;g.font='13px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('“Dondur”a bas: o anki ritmin son 6 saniyesi buraya gelir.',W/2,H/2);$('ekOut').innerHTML='';return;}
+ const F=EK.frz,win=6,t0=F.t1-win,pxs=W/win,mm=pxs/25;for(let k=0;k*mm<=W;k++){g.strokeStyle=k%5?rgba('pgrid',0.5):col.pgrid;g.lineWidth=1;g.beginPath();g.moveTo(k*mm,0);g.lineTo(k*mm,H);g.stroke();}for(let k=0;k*mm<=H;k++){g.strokeStyle=k%5?rgba('pgrid',0.5):col.pgrid;g.beginPath();g.moveTo(0,k*mm);g.lineTo(W,k*mm);g.stroke();}
+ const ld=LEADS.find(x=>x[0]===S.lead);g.strokeStyle=col.ink;g.lineWidth=1.6;g.beginPath();for(let x=0;x<=W;x++){const t=t0+x/pxs;let v=leadVal(ecgParts(F.E,t,F.P,F.Tv),ld[1],ld[2]);if(F.P.mode==='af')v+=afNoise(t,1);const y=H*0.6-v*10*mm;x?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();
+ // 1 mV kalibrasyon
+ g.strokeStyle=col.ink;g.lineWidth=1.5;g.beginPath();g.moveTo(4,H*0.6);g.lineTo(4+mm,H*0.6);g.lineTo(4+mm,H*0.6-10*mm);g.lineTo(4+6*mm,H*0.6-10*mm);g.lineTo(4+6*mm,H*0.6);g.lineTo(4+7*mm,H*0.6);g.stroke();
+ if(EK.cal){const[a,b]=EK.cal;g.strokeStyle=col.c2;g.lineWidth=2;g.beginPath();g.moveTo(a,10);g.lineTo(a,H-10);g.moveTo(b,10);g.lineTo(b,H-10);g.moveTo(a,22);g.lineTo(b,22);g.stroke();const dt=Math.abs(b-a)/pxs;g.fillStyle=col.c2;g.font='600 13px Inter,sans-serif';g.textAlign='center';g.textBaseline='bottom';g.fillText(fi(dt*1000)+' ms · '+tr(dt/0.2,1)+' büyük kare'+(dt>0.25?' · '+fi(60/dt)+' /dk':''),(a+b)/2,20);}
+ g.fillStyle=col.ink;g.font='600 12px Inter,sans-serif';g.textAlign='right';g.textBaseline='top';g.fillText(S.lead+' · '+RHY[F.P.mode||'sinus'],W-6,4);
+ const m=ekMeasure();$('ekOut').innerHTML=m?'<span>Kalp hızı (karıncık)</span><b>'+fi(m.hr)+' /dk · RR '+fi(m.rr*1000)+' ms'+(m.sd>0.06?' · düzensiz (±'+fi(m.sd*1000)+' ms)':' · düzenli')+'</b><span>P dalgası</span><b>'+(F.P.mode==='af'?'yok (fibrilasyon dalgaları)':F.P.mode==='flutter'?'flutter dalgaları, 300 /dk':m.pc+' tane / '+m.n+' QRS')+'</b><span>PR</span><b>'+(m.pr!=null?fi(m.pr*1000)+' ms'+(m.pr>0.2?' (uzun: AV gecikmesi)':''):'ölçülemez')+'</b><span>QRS</span><b>'+(m.qrs>0.12?'geniş (> 120 ms)':'dar (≈ 80 ms)')+'</b><span>QT; QTc Bazett / Fridericia</span><b>'+fi(m.qt*1000)+' ms; '+fi(m.qtcB*1000)+' / '+fi(m.qtcF*1000)+' ms</b>':'<span>Ölçüm</span><b>en az iki QRS gerekli</b>';}
+$('cEk').addEventListener('pointerdown',ev=>{if(!EK.frz)return;const r=$('cEk').getBoundingClientRect(),x=ev.clientX-r.left;$('cEk').setPointerCapture(ev.pointerId);EK.drag=true;EK.cal=[x,x];drawEk();});
+$('cEk').addEventListener('pointermove',ev=>{if(!EK.drag)return;const r=$('cEk').getBoundingClientRect();EK.cal[1]=ev.clientX-r.left;drawEk();});$('cEk').addEventListener('pointerup',()=>{EK.drag=false;});
+const PRE=[['normal','Sağlıklı erişkin',{},'Dinlenme: 72 /dk, 120/80 mmHg, debi ≈ 5,3 L/dk.'],
+ ['sporcu','Dayanıklılık sporcusu',{HR:50,Ees:3.3,Vs:1000,Rsa:1.0,Bl:0.027},'Yavaş kalp, büyük atım hacmi: aynı debiyi daha az atımla pompalar.'],
+ ['egzersiz','Ağır egzersiz',{HR:150,Ees:6,Vs:1020,Rsa:0.72,Csa:0.85},'Sempatik uyarı: hız, kasılma gücü ve venöz dönüş artar; kaslardaki damarlar genişler.'],
+ ['htn','Hipertansiyon',{Rsa:1.8,Csa:0.6,Ees:3.6,Bl:0.04},'Yüksek damar direnci ve sertleşmiş aort: nabız basıncı açılır, karıncık daha zor boşalır.'],
+ ['hf','Kalp yetmezliği (düşük EF)',{Ees:1.1,Vs:1150,HR:92,Rsa:1.35},'Zayıf karıncık genişler; Frank–Starling ile atım hacmini korumaya çalışır, akciğer basıncı yükselir.'],
+ ['kanama','Kanama (yaklaşık 1 L kayıp)',{Vs:640,HR:110,Rsa:1.1,Ees:3.5},'Kan hacmi düşer; refleks olarak hız ve damar direnci artmış (elle verildi). Debi ve basınç yine de düşer.'],
+ ['as','Aort darlığı',{Rav:0.2,Rsa:1.3,Bl:0.042},'Daralmış kapak: karıncık aorttan çok daha yüksek basınç üretir; sistolik üfürüm.'],
+ ['mr','Mitral yetersizliği',{Gmr:1.0,Vs:1000},'Sistolde kanın bir kısmı kulakçığa geri kaçar: büyük döngü ama ileri atım hacmi küçük.'],
+ ['ar','Aort yetersizliği',{Gar:0.6,Vs:1000},'Diyastolde aorttan karıncığa geri akış: diyastolik basınç düşer, nabız basıncı genişler.'],
+ ['af','Atriyal fibrilasyon',{HR:110,mode:'af'},'Kulakçık katkısı yok, RR düzensiz; kısa aralıklı atımlar zayıf.'],
+ ['chb','Tam AV blok',{mode:'chb'},'Kulakçık ve karıncık ayrı atar; karıncığı 38 /dk’lık kaçış odağı yönetir.'],
+ ['vt','Ventriküler taşikardi',{mode:'vt',Ees:0.9},'180 /dk geniş QRS: karıncık dolamaz ve eşzamansız kasılır (kasılma gücü elle düşürüldü); debi ve basınç çöker. Acil durum.'],
+ ['bigem','Ventriküler bigemine',{mode:'bigem'},'Her sinüs atımını bir PVC izler; PVC’ler zayıf, nabızda yarısı hissedilmeyebilir.'],
+ ['pvc','Tek PVC ve telafi edici duraklama',{ect:[{t:4.2,k:'pvc'}],view:'wig'},'Ritim şeridinde 4,2 s’de bir PVC var: erken, zayıf atım; duraklamadan sonraki atım güçlü.'],
+ ['mi','Alt duvar enfarktüsü',{st:1,Ees:2.2},'II, III, aVF’de ST yükselmesi; hasarlı kas zayıf kasılır.'],
+ ['hk','Hiperkalemi',{hyperK:1},'Sivri, yüksek T dalgaları; P küçülür, QRS genişlemeye başlar.']];
+// ================= HASTA DÜZENEKLERİ =================
+chips('pre',PRE.map(p=>[p[0],p[1]]),'',k=>applyPreset(k));
+function applyPreset(k,silent){const p=PRE.find(x=>x[0]===k);if(!p)return;if(!silent)pushUndo();const n=newS();n.view=p[2].view||S.view;n.lead=p[2].st?'III':S.lead;n.L=S.L;n.spd=S.spd;for(const q in p[2])if(q in n.P)n.P[q]=p[2][q];n.ect=(p[2].ect||[]).map(e=>Object.assign({},e));S=n;rebuild();ctlSync();press('pre',k);V.beatSel=null;selOut();
+ if(!silent){logE('Hasta: '+p[1]+'.');}setStatus(p[3]);K.tr=null;if(curTool==='tA'&&!K.run){K.res=null;K.user={};}toolDraw();}
+// ================= BAŞVURU =================
+const RHYD={sinus:['P her QRS’ten önce, PR 0,12–0,20 s, dar QRS','normal dolum; kulakçık EDV’nin yaklaşık %15–20’sini ekler','Sinüs ritmi: her atımı sinüs düğümü başlatıyor.'],
+ af:['P yok, titrek taban, RR tamamen düzensiz','kulakçık katkısı kaybolur; kısa RR’li atımlar zayıf (nabız açığı)','Atriyal fibrilasyon: kulakçıklar titriyor, karıncık düzensiz atıyor; atım hacimleri atımdan atıma değişiyor.'],
+ flutter:['testere dişi F dalgaları (300 /dk), 2:1 iletim','karıncık 150 /dk; kulakçık katkısı azalır','Atriyal flutter: kulakçıkta dönen bir halka; AV düğümü yalnız ikide birini geçiriyor.'],
+ avb1:['PR > 0,20 s, her P iletilir','kulakçık kasılması erken kalır; etkisi küçüktür','1. derece AV blok: iletim gecikiyor ama kaybolmuyor.'],
+ wenck:['PR atımdan atıma uzar, sonra bir P iletilmez','gruplanmış atımlar; düşen atımdan sonra uzun dolum','Wenckebach: AV düğümü yoruluyor; dördüncü P iletilmiyor.'],
+ mobitz2:['PR sabit, ani iletilmeyen P (3:2)','debi düşer; tam bloğa ilerleyebilir','Mobitz II: His–Purkinje’de blok; her üç P’nin biri iletilmiyor.'],
+ chb:['P ve QRS bağımsız; geniş, yavaş kaçış QRS’i','38 /dk: debi düşer; P bazen kapalı kapağa kasılır (top dalgası)','Tam AV blok: kulakçık ve karıncık ayrı atıyor.'],
+ vt:['geniş QRS, 180 /dk, P’ler gömülü','dolum yok, eşzamansız kasılma: basınç ve debi çöker','Ventriküler taşikardi: hayatı tehdit eder.'],
+ bigem:['her normal QRS’i geniş bir PVC izler','PVC’ler zayıf; nabız yarı hızda sayılabilir','Bigemine: her sinüs atımına bir erken ventriküler atım eşlik ediyor.']};
+$('rhyB').innerHTML=Object.keys(RHY).map(k=>'<tr data-k="'+k+'" style="cursor:pointer"><td><b>'+RHY[k]+'</b></td><td>'+RHYD[k][0]+'</td><td>'+RHYD[k][1]+'</td></tr>').join('');
+for(const tr_ of $('rhyB').children)tr_.onclick=()=>{setMode(tr_.dataset.k);$('lab').scrollIntoView({behavior:red.matches?'auto':'smooth'});};
+const NORM=[['Kalp hızı','60–100 /dk',s=>fi(s.HR)],['Kan basıncı','≈ 120/80 mmHg',s=>fi(s.sbp)+'/'+fi(s.dbp)],['Ortalama arter basıncı','70–100 mmHg',s=>fi(s.map)],['Diyastol sonu hacim (EDV)','≈ 120 mL',s=>fi(s.edv)+' mL'],['Sistol sonu hacim (ESV)','≈ 50 mL',s=>fi(s.esv)+' mL'],['Atım hacmi','60–100 mL',s=>fi(s.fsv)+' mL'],['Ejeksiyon fraksiyonu','%55–70',s=>'%'+fi(s.ef*100)],['Kalp debisi','4–8 L/dk',s=>tr(s.co,2)+' L/dk'],['Sağ kalp debisi','sol ile eşit',s=>tr(s.rco,2)+' L/dk'],['Sol kulakçık (ortalama)','4–12 mmHg',s=>tr(s.lap,1)+' mmHg'],['Santral ven basıncı','2–8 mmHg',s=>tr(s.cvp,1)+' mmHg'],['Pulmoner arter','≈ 25/10 mmHg',s=>fi(s.pas)+'/'+fi(s.pad)],['Toplam kan hacmi','≈ 5 L (%70’i “gerilmemiş”)',()=>fi(S.P.Vs)+' mL gerilmiş']];
+function normOut(){const s=steady(V.c,6);if(!s.n)return;$('normT').innerHTML=NORM.map(([a,b,f])=>'<tr><td>'+a+'</td><td>'+b+'</td><td class="n">'+f(s)+'</td></tr>').join('');}
+const HIST=[['1628','William Harvey, <i>De Motu Cordis</i>: kan bir döngü içinde dolaşır; kalp bir pompadır.'],['1733','Stephen Hales bir atın atardamarına cam boru bağlayıp kan basıncını ilk kez ölçer (yaklaşık 2,5 m kan sütunu).'],['1895–1914','Otto Frank ve Ernest Starling: kalp ne kadar dolarsa o kadar güçlü atar (Frank–Starling yasası).'],['1896','Scipione Riva-Rocci şişirilebilir kol manşonunu geliştirir.'],['1903','Willem Einthoven sicim galvanometresiyle ilk güvenilir EKG’yi kaydeder (Nobel 1924).'],['1905','Nikolai Korotkoff manşonun altındaki sesleri dinleyerek diyastolik basıncı da ölçmeyi bulur.'],['1929','Werner Forssmann kendi koluna sokup kalbine kadar ilerlettiği sondayla ilk kalp kateterizasyonunu yapar (Nobel 1956).'],['1953','John Gibbon kalp-akciğer makinesiyle ilk başarılı açık kalp ameliyatını yapar.'],['1960','Türkiye’de kalp-akciğer makinesiyle ilk açık kalp ameliyatı Hacettepe’de Dr. Mehmet Tekdoğan tarafından yapılır.'],['1967','Christiaan Barnard Cape Town’da ilk insandan insana kalp naklini yapar.'],['1968','Türkiye’de ilk kalp nakli Ankara Yüksek İhtisas Hastanesi’nde Dr. Kemal Bayazıt ve ekibi tarafından yapılır.'],['1973','Suga ve Sagawa zamanla değişen elastans modelini yayımlar: bu simülasyonun çekirdeği.']];
+$('hist').innerHTML=HIST.map(([y,t])=>'<li><b>'+y+'</b> '+t+'</li>').join('');
+const MYTH=[['“Kalp kanı damarlara iterek dolaşımı tek başına yapar; dolum pasif bir boşluktur.”','Dolum, venöz dönüşe ve karıncığın gevşeme yeteneğine bağlıdır. Kalp, kendisine geleni pompalar: debiyi uzun vadede venöz dönüş belirler.'],
+ ['“Kalp hızı arttıkça debi hep artar.”','Belli bir hıza kadar. Çok yüksek hızda diyastol kısalır, karıncık dolamaz; atım hacmi debiden hızlı düşer. “Frank–Starling” aracında kalp hızını tara.'],
+ ['“Toplardamarlardaki kan mavidir.”','Oksijeni azalmış kan koyu kırmızıdır. Toplardamarlar ciltten mavi görünür çünkü dokular kırmızı ışığı daha derine geçirip mavi ışığı daha çok saçar.'],
+ ['“Diyastolik basınç, kalbin dinlenirken ürettiği basınçtır.”','Diyastolde karıncık basıncı neredeyse sıfıra iner; aorttaki diyastolik basıncı esnek aortun depoladığı kan ve damar direnci sağlar (Windkessel).'],
+ ['“EKG kalbin kasılmasını gösterir.”','EKG elektriksel etkinliği gösterir; mekanik kasılma onu yaklaşık 50 ms geriden izler. Kalp durmuşken EKG normal görünebilir (nabızsız elektriksel etkinlik).'],
+ ['“Kalp sesleri kasın çarpmasıdır.”','S1 ve S2 kapakların kapanması ve kanın aniden yavaşlamasıyla oluşur. Üfürümler ise dar ya da kaçıran kapaktan geçen hızlı, çalkantılı akıştır.'],
+ ['“Tansiyonun büyüğü hep kalpten, küçüğü damarlardan gelir.”','İkisi de hem kalbe hem damarlara bağlıdır. Sistolik basıncı en çok atım hacmi ve aort sertliği, diyastoliği damar direnci ve kalp hızı belirler.']];
+$('myth').innerHTML=MYTH.map(([a,b])=>'<li><b>'+a+'</b> '+b+'</li>').join('');
+// ================= KENDİN DENE =================
+const TV=STATIC.tv,pv=TV.pvc,pvI=pv.findIndex(x=>x.k==='pvc');
+const TRY=[
+ ['1. Frank–Starling’i gör','Kasılma gücünü sabit tut, kan hacmini artır. Diyastol sonu hacmi (EDV) ve atım hacmi birlikte artar. “Frank–Starling” aracında “Tara”: normal kalpte EDV büyüdükçe atım hacmi neredeyse doğrusal artar; kontraktilite eğriyi yukarı taşır. Ees 1,5 / 3 / 4,5 için modelin atım hacmi: '+TV.ees.map(x=>fi(x.sv)).join(' / ')+' mL; EF %'+TV.ees.map(x=>fi(x.ef*100)).join(' / %')+'.'],
+ ['2. Ekstra atım ve telafi edici duraklama','“Tek PVC” düzeneğini aç ve Wiggers diyagramını izle. Normal atım '+fi(pv[0].sv)+' mL atar; erken gelen PVC yalnız '+fi(pv[pvI].sv)+' mL (karıncık dolamadan kasılır). Ardından bir sinüs P’si refrakter karıncığa düşer ve iletilmez; uzun duraklamadan sonraki atım '+fi(pv[pvI+1].sv)+' mL’dir. PVC’yi ritim şeridinde sürükleyerek öne çek: daha erken PVC daha da zayıftır, aort kapağını hiç açamayabilir.'],
+ ['3. Kulakçık neden önemli?','Kalp hızını 110 yap, sonra ritmi “Atriyal fibrilasyon” yap. Aynı ortalama hızda sinüs ritminde EDV '+fi(TV.s110.edv)+' mL, debi '+tr(TV.s110.co,2)+' L/dk; AF’de EDV '+fi(TV.af.edv)+' mL ve atım hacmi '+fi(TV.af.sv)+' mL’ye iner (ortalama). Atım atım grafiğinde kısa aralıklı atımların ne kadar zayıf olduğuna bak.'],
+ ['4. Ard yük ve zayıf kalp','Damar direncini 0,8 → 1,8 yap. Normal kalpte atım hacmi '+fi(TV.rsa[0].sv)+' → '+fi(TV.rsa[2].sv)+' mL; kasılma gücü 1,5 olan zayıf kalpte '+fi(TV.rsaW[0].sv)+' → '+fi(TV.rsaW[2].sv)+' mL. Zayıf kalp ard yüke çok daha duyarlı: kalp yetmezliğinde damar genişleticilerin işe yaraması bundandır.'],
+ ['5. Sertleşen aort','Aort esnekliğini 1,25’ten 0,6’ya indir (yaşlanma). Ortalama basınç neredeyse aynı kalır ('+fi(TV.csa[0].map)+' → '+fi(TV.csa[1].map)+' mmHg) ama nabız basıncı '+fi(TV.csa[0].sbp-TV.csa[0].dbp)+' → '+fi(TV.csa[1].sbp-TV.csa[1].dbp)+' mmHg’ye açılır: '+fi(TV.csa[1].sbp)+'/'+fi(TV.csa[1].dbp)+'. Yaşlılarda “izole sistolik hipertansiyon” böyle oluşur.'],
+ ['6. Kanama ve refleks','Kan hacmini 885’ten 640 mL’ye indir (gerilmiş hacimde yaklaşık 250 mL kayıp; gerçek kanamada gerilmemiş hacim de azalır). Refleks olmadan basınç '+fi(TV.hem.sbp)+'/'+fi(TV.hem.dbp)+', debi '+tr(TV.hem.co,2)+' L/dk. Sonra “Kanama” düzeneğini aç: hız 110, direnç ve kasılma gücü artırılmış; basınç '+fi(TV.hemR.sbp)+'/'+fi(TV.hemR.dbp)+', debi '+tr(TV.hemR.co,2)+'. Nabız basıncının daraldığına dikkat et.'],
+ ['7. Tansiyonu ölç','“Tansiyon ölçümü” aracında indirme hızını 2,5 mmHg/s yap ve ölç. Sonra 8 mmHg/s ile tekrarla: iki atım arasında manşon '+tr(8*60/72,1)+' mmHg düşer, okuman o kadar şaşar. Testlerde kusursuz bir kulakla 2 mmHg/s’de hata 1,5 mmHg, 10 mmHg/s’de 7,9 mmHg çıktı.'],
+ ['8. Ekseni EKG’den bul','“Elektrik ekseni” aracında “Ekseni bul”a bas. İpucu: I ve aVF’nin ikisi de pozitifse eksen 0° ile 90° arasındadır. QRS’in en küçük (artı ile eksi eşit) olduğu derivasyona dik yön eksendir. Sonra ana kaydırıcıda ekseni −45°’ye getir: sol aks sapması; II’de QRS küçülür, aVL’de büyür.']];
+$('tryBox').innerHTML=TRY.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+// ================= DOĞRULAMA =================
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]==='geçti'?'<span class="ok">geçti</span>':'<span class="bad">'+r[5]+'</span>'}</td></tr>`).join('');}
+vtable(STATIC.rows);$('vnote').textContent=STATIC.rows.filter(r=>r[5]==='geçti').length+' / '+STATIC.rows.length+' test geçti.';
+$('runT').onclick=()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';setTimeout(async()=>{const t0=performance.now();const R2=await runTests();vtable(R2);b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,1)+' sn); '+R2.filter(r=>r[5]==='geçti').length+' / '+R2.length+' geçti.';},30);};
+// ================= DIŞA AKTARMA, PAYLAŞ =================
+function csv(){const c=V.c,s=steady(c,6);let o='# parametreler\n'+SL.map(x=>x[0]).join(';')+';ritim\n'+SL.map(x=>S.P[x[0]]).join(';')+';'+S.P.mode+'\n';
+ o+='\n# ozet (son 6 atim)\nkalp_hizi;sistolik;diyastolik;ortalama;EDV;ESV;atim_hacmi;EF;debi_L_dk;sol_kulakcik;CVP\n'+[s.HR,s.sbp,s.dbp,s.map,s.edv,s.esv,s.fsv,s.ef,s.co,s.lap,s.cvp].map(v=>(+v).toFixed(3)).join(';')+'\n';
+ o+='\n# atimlar\nbaslangic_s;tur;genis;sure_s;EDV;ESV;atim_hacmi;LV_tepe;aort_tepe;aort_dip;mitral_kacak_mL;aort_kacak_mL\n';for(const b of c.beats.slice(-60))o+=[b.t0.toFixed(3),b.k,b.w?1:0,b.T.toFixed(3),b.edv.toFixed(1),b.vmin.toFixed(1),b.sv.toFixed(1),b.plv.toFixed(1),b.smax.toFixed(1),b.smin.toFixed(1),b.mr.toFixed(1),b.ar.toFixed(1)].join(';')+'\n';
+ o+='\n# iz (son 6 s, 10 ms)\nt_s;LV_mmHg;aort_mmHg;sol_kulakcik_mmHg;LV_mL\n';let last=-1;histEach(c.t-6,(t,j)=>{if(t-last>=0.0099){last=t;o+=[t.toFixed(3),V.H.plv[j].toFixed(2),V.H.psa[j].toFixed(2),V.H.pla[j].toFixed(2),V.H.vlv[j].toFixed(2)].join(';')+'\n';}});return o;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent='CSV’yi kopyala',1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;for(const id of['csvBtn','pngBtn'])$(id).hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>dl&&save('kalp-dolasim.csv',csv(),$('csvBtn'));
+$('pngBtn').onclick=()=>{if(!dl)return;const a=$('cv');const c=document.createElement('canvas');c.width=a.width;c.height=a.height;const g=c.getContext('2d');g.fillStyle=getComputedStyle(document.body).backgroundColor;g.fillRect(0,0,c.width,c.height);g.drawImage(a,0,0);c.toBlob(q=>q&&save('kalp-'+S.view+'.png',q,$('pngBtn')),'image/png');};
+const shareObj=()=>({P:S.P,ect:S.ect,view:S.view,lead:S.lead,L:S.L,spd:S.spd});
+$('shCopy').onclick=async()=>{const code='KD51:'+JSON.stringify(shareObj());$('shIn').value=code;try{await navigator.clipboard.writeText(code);$('shCopy').textContent='Kopyalandı';}catch(e){$('shCopy').textContent='Kutudan kopyala';}setTimeout(()=>$('shCopy').textContent='Kodu kopyala',1600);logE('Paylaşım kodu üretildi.');};
+function fromObj(o){const n=newS();if(!o||typeof o!=='object')return n;const N=v=>typeof v==='number'&&isFinite(v);
+ if(o.P&&typeof o.P==='object'){for(const[k,,mn,mx]of SL)if(N(o.P[k]))n.P[k]=Math.max(mn,Math.min(mx,o.P[k]));if(o.P.mode in RHY)n.P.mode=o.P.mode;}
+ if(Array.isArray(o.ect))n.ect=o.ect.filter(e=>e&&N(e.t)&&ECT.some(q=>q[0]===e.k)).slice(0,12).map(e=>({t:Math.round(Math.max(0.05,Math.min(9.95,e.t))*100)/100,k:e.k}));
+ if(VIEWS.some(v=>v[0]===o.view))n.view=o.view;if(LEADS.some(l=>l[0]===o.lead))n.lead=o.lead;if([0.25,0.5,1].includes(o.spd))n.spd=o.spd;
+ if(o.L&&typeof o.L==='object')for(const[k]of LAYERS)if(typeof o.L[k]==='boolean')n.L[k]=o.L[k];n.L.ses=false;return n;}
+$('shLoad').onclick=()=>{const t=$('shIn').value.trim();try{if(!t.startsWith('KD51:'))throw 0;const o=JSON.parse(t.slice(5));if(!o||typeof o!=='object')throw 0;pushUndo();S=fromObj(o);rebuild();ctlSync();press('pre','');logE('Paylaşım kodundan yüklendi.');}catch(e){$('shLoad').textContent='Kod geçersiz';setTimeout(()=>$('shLoad').textContent='Koddan yükle',1600);}};
+// ================= DÜĞMELER =================
+$('play').onclick=()=>{V.run=!V.run;$('play').textContent=V.run?'Durdur':'Başlat';};
+$('reset').onclick=()=>applyPreset('normal');
+$('undo').onclick=()=>{if(!UNDO.length)return;const o=JSON.parse(UNDO.pop());for(const[k]of SL)if(o.P[k]!==S.P[k])setP(k,o.P[k]);const mc=o.P.mode!==S.P.mode;S=o;V.c.P.mode=S.P.mode;if(mc)resetRhythm();setEct();ctlSync();selOut();$('undo').disabled=!UNDO.length;logE('Geri alındı.');};
+document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea,button'))return;if(e.key===' '){e.preventDefault();$('play').click();}});
+// ================= DÖNGÜ =================
+function redrawAll(){colors();for(const k of['art','ven','c6','pgrid','paper']){const el=document.createElement('i');document.body.appendChild(el);el.style.color='var(--'+k+')';col[k]=getComputedStyle(el).color;el.remove();const m=col[k].match(/[\d.]+/g);rgb[k]=m?m.slice(0,3).map(Number):[0,0,0];}V.need=true;drawCharts();toolDraw();}
+let lastT=performance.now(),chartT=0,roT=0;
+function partStep(dt){const q=V.c.q;const k={ven:'ven',pa:'pvv',pvn:'pvn',ao:'av'};for(const p of V.part){const f=Math.max(0,q[k[p.k]]||0);p.s=(p.s+dt*f/360)%1;}}
+function loop(now){const dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
+ if(V.run){const d=dt*S.spd;simStep(d);if(!red.matches)partStep(d);chartT+=dt;roT+=dt;drawMain();drawStrip();drawECG();
+  if(chartT>0.15){chartT=0;drawCharts();}if(roT>0.5){roT=0;readout();const[ph]=phase();normOut();if(curTool==='tB'&&false)drawAx();}}
+ else if(V.need){V.need=false;drawMain();drawStrip();drawECG();}
+ kTick(K.run?dt:0);
+ requestAnimationFrame(loop);}
+const ro=new ResizeObserver(()=>{V.need=true;drawCharts();toolDraw();});for(const id of['mainW','fA','araclar'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if(location.search.includes('pwtest'))window.__t={get S(){return S;},V,K,AX,FS,EK,applyPreset,fromObj,shareObj,csv,simStep,setMode,setEct,showTool,steady,readout,drawMain};
+function start(d){redrawAll();ctlBuild();
+ if(d&&d.S){try{S=fromObj(d.S);}catch(e){S=newS();}rebuild();ctlSync();}else{applyPreset('normal',true);UNDO.length=0;$('undo').disabled=true;}
+ readout();normOut();showTool(curTool);setStatus('Sağlıklı erişkin: 72 /dk, 120/80 mmHg. Bir hasta seç ya da kaydırıcılarla oyna.');logE('Laboratuvar açıldı.');requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S:shareObj()}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

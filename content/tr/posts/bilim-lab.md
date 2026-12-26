@@ -83,6 +83,7 @@ category: "Uygulama"
 | 48 | Fizik | [Hadron sınıflandırıcı](/posts/bilim-lab-48-hadron-siniflandirici/) |
 | 49 | Coğrafya | [Biyomlar ve iklim tipleri](/posts/bilim-lab-49-biyomlar-ve-iklim-tipleri/) |
 | 50 | Bilgisayar | [Sıralama ve arama algoritmaları](/posts/bilim-lab-50-siralama-ve-arama-algoritmalari/) |
+| 51 | Biyoloji | [Kalp ve dolaşım](/posts/bilim-lab-51-kalp-ve-dolasim/) |
 
 ### Bilim Lab'den önce
 
