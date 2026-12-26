@@ -4,23 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bilim Lab 10 · Matematik · Fraktallar</title>
-<meta name="claude:search" content="Etkileşimli fraktal simülasyonu: Mandelbrot kümesinde derin yakınlaştırma, Julia kümeleri, z → z² + c yörüngeleri, L-sistemleriyle Koch kar tanesi, Sierpinski üçgeni, ejderha eğrisi, Hilbert eğrisi ve fraktal bitki. Kıyı paradoksu, Richardson cetvel yöntemi ve kutu saymayla fraktal boyut, Feigenbaum periyot ikilenmesi.">
+<meta name="claude:search" content="Etkileşimli fraktal laboratuvarı: Mandelbrot ve Julia kümeleri, z³+c ve z⁴+c multibrot, yanan gemi, üç boynuz; yörünge ve periyot; Newton fraktalı ve sürüklenebilir kökler; IFS, Barnsley eğreltisi, kaos oyunu; L-sistemleri ve kendi kuralını yaz; çatallanma diyagramı ve Feigenbaum sabiti; fraktal boyut, kutu sayma, kıyı paradoksu ve cetvel yöntemi; Koch kar tanesi, Sierpinski halısı, Menger süngeri; Moran denklemi; kesirli Brown hareketi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday learning: an exact, quiet instrument with one live picture
-   IDEA a few lines of rule, repeated forever, make infinite detail: escape-time sets and rewriting rules, and a dimension between 1 and 2
-   PICTURE a deep-zoom complex plane (Mandelbrot or Julia) or an L-system drawing; beside it the orbit of the chosen point, a ruler/box-count plot, the period-doubling cascade
-   COLOUR Bilim Lab mathematics violet as header and marks; fractal images in a fixed dark palette; measurements in red
-   TYPE Literata for titles and prose, Inter for controls and figures
-   LAYOUT laptop: picture two thirds with readouts and controls in a ruled side column; phone: title, picture, sticky readouts, controls */
+/* VOICE a mathematics workshop: every picture is a rule you can change and a number you can measure
+   IDEA one short rule repeated forever makes infinitely detailed shapes whose size is measured by a fractional dimension
+   PICTURE a large complex-plane window that zooms without end, with five other ways of making fractals beside it, and a ruler that measures their dimension
+   COLOUR Bilim Lab mathematics violet for interface; the fractal palettes are the only saturated colour field
+   TYPE Literata for prose, Inter for controls and figures
+   LAYOUT laptop: main view two thirds with mode controls under it, side column with readouts, selected point, layers, log, share; three charts; tools in tabs; reference and theory below */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
 --rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
---field:light-dark(#5b3a99,#3e2870);--acc:light-dark(#5b3a99,#b39ae6);--red:light-dark(#c1121f,#ff6b6b);
---cJ:light-dark(#c1121f,#ff6b6b);--cmp:light-dark(#b3541e,#f0a060);--lA:light-dark(#c8423b,#ff7b6e);--lB:light-dark(#d99a1e,#f2c14e);--lC:light-dark(#2f7fb8,#6cb4ee);--th:light-dark(#10131a,#e6e9ef);
---pot:light-dark(rgba(16,19,26,.10),rgba(230,233,239,.12));--grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+--field:light-dark(#5b3a99,#3e2870);--acc:light-dark(#5b3a99,#b39ae6);--red:light-dark(#c1121f,#ff6b6b);--eq:light-dark(#0e7c66,#4fc7a8);
+--c2:light-dark(#1d5fb8,#6aa8f0);--c3:light-dark(#b87a00,#f2c14e);--c4:light-dark(#0e7c66,#4fc7a8);--c5:light-dark(#c1121f,#ff6b6b);--grid:light-dark(#eef0f3,#1b2028)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -30,60 +29,60 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georg
 .top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
 .top a{color:#fff}
 .crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
-h1{font-weight:600;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
-.lead{max-width:68ch;margin:0;font-size:17px;opacity:.92}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
 h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
 h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
 .lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
-.stage{display:grid;gap:12px}
+.stage{display:grid;gap:10px}
 .fig{position:relative;min-height:240px}
 .fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
-#ov2{cursor:crosshair;touch-action:none!important}#cv,#ov2{position:absolute;inset:0;width:100%;height:100%}
-.ov{color:var(--ink)}
-#main{height:clamp(380px,60vh,560px);border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
-.ov{position:absolute;top:10px;left:14px;font:600 13px/1.2 Inter,sans-serif;pointer-events:none;background:color-mix(in srgb,var(--bg) 80%,transparent);padding:4px 8px;border-radius:4px}
-.ov b{display:block;font-size:clamp(20px,2.6vw,28px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 14px/1.3 Inter,sans-serif;color:var(--mute)}
+#main{height:auto;aspect-ratio:8/5;max-height:640px;min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cv{touch-action:none!important;cursor:grab}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
 .leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.leg i.ln{width:16px;height:3px;border-radius:0;vertical-align:3px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--acc)}
-button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default;border-color:var(--rule)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
 button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:40px;padding:0 12px;font-size:14px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.row>.sub{margin:10px 0 0;min-width:72px}
 .sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
-.side{display:grid;gap:18px;border-left:1px solid var(--rule);padding-left:22px}
+#hint{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
 .read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
-.read div{display:grid;gap:2px}
+.read div{display:grid;gap:2px;align-content:start}
 .read span{font-size:13px;color:var(--mute)}
-.read strong{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.big strong{font-size:34px;letter-spacing:-.02em}
-#status{font:14px/1.45 Inter,sans-serif;color:var(--mute);margin:0;min-height:2.9em}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:24px;letter-spacing:-.01em;white-space:normal;line-height:1.15}
+#status{font:14px/1.5 Inter,sans-serif;color:var(--ink);margin:0;min-height:4.5em;background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 4px 4px 0}
 .ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
 .ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
 .ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
-.tg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
 .tg label{display:flex;gap:8px;align-items:center;min-height:32px}
 .tg input{width:18px;height:18px;accent-color:var(--acc)}
 .charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
-.charts .fig{height:250px;border-top:1px solid var(--rule)}
+.charts .fig{height:280px;border-top:1px solid var(--rule)}
 .cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
-.eq{font:17px/1.5 "Literata",serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
 p{margin:0 0 12px;max-width:70ch}
 ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
 .alt{background:var(--panel)}
 .alt .eq{background:var(--bg)}
-.real{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:start}
-.real .fig{height:300px}
-#fV{border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.data{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
 .scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}td,th{overflow-wrap:anywhere}#r1,#r2{overflow-wrap:anywhere;white-space:normal}.read>div{min-width:0}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
 th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
 th{font-weight:600;color:var(--mute)}
-td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
 .try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
 details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
 summary{cursor:pointer;font-weight:600}
@@ -96,352 +95,813 @@ details p{margin:10px 0 0;color:var(--mute)}
 .links .soon{border-color:var(--rule)}
 footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
 @media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:900px){.lab,.real,.cols{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
-@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#main{height:640px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:26px}.ov{display:none}table{font-size:13px}th,td{padding:6px 4px}}
-
-.xr{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:28px;align-items:start}
-#fX{height:340px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
-select{font:500 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);width:100%}
-.tg input:disabled+span{opacity:.45}
-@media(max-width:900px){.xr{grid-template-columns:minmax(0,1fr)}}
-.cor{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
-.cor .fig{height:300px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
-@media(max-width:900px){.xr{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:28px;align-items:start}
-#fX{height:340px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
-select{font:500 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);width:100%}
-.tg input:disabled+span{opacity:.45}
-@media(max-width:900px){.xr{grid-template-columns:minmax(0,1fr)}}
-.cor{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){#main{height:420px}}
+@media(max-width:900px){.lab,.cols,.data{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,1fr)}.row>.sub{margin:4px 0 0}}
 [hidden]{display:none!important}
+.sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){#main{aspect-ratio:4/3}}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:0 max(5vw,16px)}
+.nav .wrap{display:flex;gap:4px 18px;flex-wrap:wrap;font:500 14px/1 Inter,sans-serif;padding:12px 0}
+.nav a{color:var(--mute);text-decoration:none;padding:6px 0}.nav a:hover{color:var(--acc)}
+#main{aspect-ratio:4/3;max-height:720px}
+.small{font:13px/1.45 Inter,sans-serif;color:var(--mute);margin:0}
+#log{font:13px/1.45 Inter,sans-serif;max-height:150px;overflow:auto;margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+#log li{padding:5px 0;border-bottom:1px solid var(--rule);margin:0;max-width:none}
+#log b{color:var(--acc);font-weight:600}
+.box{border:1px solid var(--rule);border-radius:6px;padding:12px 14px;display:grid;gap:8px;font-family:Inter,sans-serif}
+.box h3{margin:0;font:600 15px Inter,sans-serif}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font:14px/1.4 Inter,sans-serif}.kv span{color:var(--mute)}.kv b{font-weight:600;font-variant-numeric:tabular-nums}
+.stack{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:13px Inter,sans-serif}
+.stack .it{border:1px solid var(--rule);border-radius:4px;padding:4px 8px;font-variant-numeric:tabular-nums;background:var(--panel)}
+.tool{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+.tool .fig{aspect-ratio:4/3;border:1px solid var(--rule);border-radius:6px;min-height:0}
+.tool .fig.half{aspect-ratio:auto;height:300px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.out{font:14px/1.5 Inter,sans-serif;display:grid;gap:10px;overflow-x:auto}
+.ref{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px}
+.tl{list-style:none;padding:0;margin:0;border-left:2px solid var(--acc)}
+.tl li{padding:0 0 12px 16px;position:relative;max-width:none}.tl li::before{content:'';position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tl b{font-family:Inter,sans-serif}
+@media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}#main{aspect-ratio:1/1}.mgrid{grid-template-columns:repeat(var(--n,2),minmax(0,64px))}}
+
+select{font:500 15px Inter,sans-serif;min-height:40px;padding:0 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);max-width:100%}
+.sel{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font:14px Inter,sans-serif}
+.sel label{display:flex;gap:8px;align-items:center}
+#main{aspect-ratio:auto;height:clamp(420px,62vh,640px);max-height:none}
+#cv{cursor:crosshair}
+#tlw{height:64px;min-height:0;border:1px solid var(--rule);border-radius:6px}
+#tlw canvas{cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{min-height:34px;padding:0 10px;font-size:13px}
+.grp{display:grid;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.grp:last-child{border-bottom:0;padding-bottom:0}
+.grp h4{margin:0;font:600 14px Inter,sans-serif;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.grp h4 output{font-weight:600;font-variant-numeric:tabular-nums}
+.ev{display:grid;gap:4px;font:13px/1.4 Inter,sans-serif;margin:0;padding:0;list-style:none}
+.ev li{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--rule);border-radius:4px;padding:4px 4px 4px 8px;margin:0;max-width:none}
+.ev li button{min-height:30px;padding:0 8px;font-size:13px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font:600 12px/1.6 Inter,sans-serif;background:color-mix(in srgb,var(--acc) 15%,var(--bg));color:var(--ink)}
+.pill.warn{background:color-mix(in srgb,var(--red) 15%,var(--bg))}
+th.sort{cursor:pointer;user-select:none}th.sort:hover{color:var(--acc)}
+.tbl-sm td,.tbl-sm th{padding:5px 8px}
+.read.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){#main{height:auto;aspect-ratio:3/4}}
+.ovl{position:absolute;right:8px;bottom:30px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
+.ovl button{font:500 12px Inter,sans-serif;padding:4px 9px;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:rgba(15,18,30,.72);color:#e6e9ef;cursor:pointer}
+.ovl button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:10px}
+.clock{display:flex;flex-direction:column;min-width:220px}.clock strong{font:600 20px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .ch{font:600 11px Inter,sans-serif;color:var(--mute);text-align:center;padding:2px 0}
+.cal .cd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border:1px solid var(--rule);border-radius:4px;background:var(--panel);cursor:pointer;color:var(--ink);font:500 12px Inter,sans-serif}
+.cal .cd:hover{border-color:var(--acc)}.cal .cd canvas{width:34px;height:34px}
+.ok{color:var(--eq);font-weight:600}.bad{color:var(--red);font-weight:600}
+input.num{width:96px}
+#eBody td:first-child{white-space:nowrap}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:14px;align-items:start}
+@media (max-width:700px){.cols2{grid-template-columns:1fr}}
+/* 10 */
+#mainW{height:clamp(380px,62vh,600px);min-height:0;border:1px solid var(--rule);border-radius:6px;background:#06060c;position:relative;overflow:hidden}
+#mainW canvas{touch-action:none}
+#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#cv{cursor:crosshair}
+.modectl{display:none}.modectl.on{display:block}
+.ctl.two2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);display:grid;gap:10px 20px}
+.rules{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;font-size:13px}
+.rules input{min-height:34px;font:13px ui-monospace,Menlo,monospace;padding:0 8px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+#tA .fig,#tE .fig{aspect-ratio:auto;height:340px}
+@media(max-width:600px){.ctl.two2{grid-template-columns:minmax(0,1fr)}#mainW{height:min(92vw,440px)}}
 </style>
 </head>
 <body>
 <header class="band top"><div class="wrap">
 <p class="crumb"><a href="__HUB__">Bilim Lab</a> · 10 · Matematik</p>
-<h1>Fraktallar: sonsuz ayrıntı, basit kurallar</h1>
-<p class="lead">Tek satırlık bir kural, z → z² + c, sonsuza kadar yakınlaştırılabilen bir dünya çizer. Birkaç harfi tekrar tekrar yeniden yazan bir kural kar tanesi, ejderha ya da eğrelti otu çıkarır. Bu şekillerin boyutu 1 ile 2 arasında bir sayıdır. Aynı fikir bir kıyının neden “ölçülemez uzunlukta” olduğunu da açıklar.</p>
+<h1>Fraktallar: sonsuz ayrıntı, kesirli boyut</h1>
+<p class="lead">Tek satırlık bir kural, z → z² + c, sonsuza kadar yakınlaştırılabilen bir dünya çizer. Birkaç harfi tekrar tekrar yeniden yazan bir kural kar tanesi, ejderha ya da eğrelti otu çıkarır; rastgele zıplayan tek bir nokta Sierpinski üçgenini örer. Bu laboratuvarda fraktal üretmenin altı yolunu kendin kur: kökleri sürükle, köşe ekle, kural yaz. Sonra şekillerin boyutunu ölç: 1 ile 2 arasında bir sayı. Aynı fikir bir kıyının neden “ölçülemez uzunlukta” olduğunu da açıklar.</p>
 </div></header>
-
+<nav class="nav" aria-label="Bölümler"><div class="wrap"><a href="#lab">Laboratuvar</a><a href="#araclar">Araçlar</a><a href="#basvuru">Başvuru</a><a href="#teori">Teori</a><a href="#yontem">Doğrulama</a><a href="#dene">Kendin dene</a><a href="#ilgili">Bağlantılar</a></div></nav>
 <main>
-<section class="band"><div class="wrap lab">
+<section class="band" id="lab"><div class="wrap lab">
  <div class="stage">
-  <div class="fig" id="main">
-   <canvas id="cv" aria-hidden="true"></canvas>
-   <canvas id="ov2" aria-label="Fraktal görüntüsü. Sürükleyerek kaydır, tekerlek ya da iki parmakla yakınlaştır, bir noktaya tıklayarak yörüngesini gör"></canvas>
-   <div class="ov"><span id="ovT">–</span><b id="ovN">–</b></div>
+  <div class="row"><p class="sub">Üretici</p><div class="chips" id="modes"></div></div>
+  <div class="fig" id="mainW"><canvas id="cv" tabindex="0" aria-label="Ana görünüm: seçili fraktal. Sürükleyerek kaydır, tekerlekle ya da iki parmakla yakınlaştır, tıklayarak nokta seç."></canvas><canvas id="ov" aria-hidden="true"></canvas></div>
+  <div class="bar"><button id="play" class="pri">Durdur</button><button id="zin">Yakınlaştır</button><button id="zout">Uzaklaştır</button><button id="undo" disabled>Geri al</button><button id="reset">Baştan</button>
+   <button id="csvBtn" hidden>CSV indir</button><button id="pngBtn" hidden>Görüntü indir</button><button id="copyBtn">CSV’yi kopyala</button></div>
+  <div class="row"><p class="sub">Hazır</p><div class="chips" id="pre"></div></div>
+  <p id="hint" class="small"></p>
+
+  <div class="modectl" id="mc-m"><div class="ctl two2">
+   <label>Formül <select id="fam" aria-label="Formül"></select></label>
+   <label>En çok adım <output id="itO"></output><input id="it" type="range" min="50" max="5000" step="10"></label>
+   <label>Renk döngüsü <output id="csO"></output><input id="cs" type="range" min="0.005" max="0.2" step="0.001"></label>
+   <label>Renk paleti <select id="pal" aria-label="Renk paleti"></select></label>
+  </div></div>
+  <div class="modectl" id="mc-j"><div class="ctl two2">
+   <label>c gerçel kısım <output id="jrO"></output><input id="jr" type="range" min="-2" max="1" step="0.0005"></label>
+   <label>c sanal kısım <output id="jiO"></output><input id="ji" type="range" min="-1.5" max="1.5" step="0.0005"></label>
+   <label>En çok adım <output id="jitO"></output><input id="jit" type="range" min="50" max="3000" step="10"></label>
+   <label>c’yi döndür <span class="small">(|c| sabit, açı akar)</span><input type="checkbox" id="jSpin"></label>
+  </div><p class="small">c’yi ayarlamanın en kolay yolu: sağ üstteki küçük Mandelbrot haritasına tıkla ya da onu sürükle.</p></div>
+  <div class="modectl" id="mc-n"><div class="ctl two2">
+   <label>Gevşeme a (z ← z − a·f/f′) <output id="naO"></output><input id="na" type="range" min="0.3" max="1.9" step="0.01"></label>
+   <label>En çok adım <output id="nitO"></output><input id="nit" type="range" min="10" max="200" step="1"></label>
+  </div><div class="bar" style="margin-top:6px"><button id="nAdd">Kök ekle</button><button id="nDel" disabled>Seçili kökü sil</button><span class="small">Kökleri (beyaz halkalar) sürükle. Boş yere çift tıklayınca kök eklenir.</span></div></div>
+  <div class="modectl" id="mc-i"><div class="ctl two2">
+   <label>Kaynak <select id="isrc" aria-label="IFS kaynağı"></select></label>
+   <label>Oran r (köşeye yolun ne kadarı) <output id="irO"></output><input id="ir" type="range" min="0.2" max="0.8" step="0.005"></label>
+   <label>Köşe seçme kuralı <select id="irule" aria-label="Köşe seçme kuralı"><option value="yok">kural yok</option><option value="ayni">aynı köşe art arda seçilmez</option><option value="komsu">son köşenin komşusu seçilmez</option><option value="ikiayni">aynı köşe üç kez art arda seçilmez</option></select></label>
+   <label>Hız (nokta / kare) <output id="ispO"></output><input id="isp" type="range" min="1" max="20000" step="1"></label>
+  </div><p class="small" id="iNote"></p></div>
+  <div class="modectl" id="mc-l"><div class="rules">
+   <span>Aksiyom</span><input id="lAx" spellcheck="false" aria-label="Aksiyom">
+   <span>Kurallar</span><input id="lRu" spellcheck="false" aria-label="Kurallar, virgülle ayrılmış, ör. F=F+F--F+F">
+   <span>Çizen harfler</span><input id="lDr" spellcheck="false" aria-label="Çizgi çizen harfler">
+  </div><div class="ctl two2" style="margin-top:8px">
+   <label>Nesil <output id="lgO"></output><input id="lg" type="range" min="0" max="12" step="1"></label>
+   <label>Açı <output id="laO"></output><input id="la" type="range" min="5" max="120" step="0.5"></label>
+   <label>Başlangıç yönü <output id="lsO"></output><input id="ls" type="range" min="-180" max="180" step="1"></label>
+   <label>Çizim hızı (animasyon)<output id="lspO"></output><input id="lsp" type="range" min="0" max="1" step="0.01"></label>
+  </div><p class="small">Kurallar “harf=yerine” biçiminde, virgülle ayrılır. + ve − dönüş, [ ve ] dal başı ve sonu. Kendi kuralını yaz: ör. aksiyom F, kural F=F-F+F+FF-F-F+F, açı 90.</p></div>
+  <div class="modectl" id="mc-b"><div class="ctl two2">
+   <label>Görünür c aralığı (sol) <output id="b0O"></output><input id="b0" type="range" min="-2" max="0.2" step="0.0005"></label>
+   <label>Görünür c aralığı (sağ) <output id="b1O"></output><input id="b1" type="range" min="-1.99" max="0.25" step="0.0005"></label>
+  </div><p class="small">Her sütun bir c değeri; o c için yörüngenin uzun vadede uğradığı x değerleri çizilir. Bir sütuna tıkla: yörünge grafikte görünür, c Julia görünümüne taşınabilir. Sürükleyerek bir aralık seçince o aralık büyür.</p></div>
+
+  <div class="charts">
+   <div><p class="sub" id="c1t">Seçili noktanın yörüngesi</p><div class="fig"><canvas id="fA" aria-label="Seçili noktanın yörüngesi"></canvas></div></div>
+   <div><p class="sub" id="c2t">Kutu sayma: görüntünün boyutu</p><div class="fig"><canvas id="fB" aria-label="Kutu sayma grafiği: log N(ε) ile log(1/ε)"></canvas></div></div>
+   <div><p class="sub" id="c3t">Dağılım</p><div class="fig"><canvas id="fC" aria-label="Kaçış süresi ya da havza dağılımı"></canvas></div></div>
   </div>
-  <div class="bar">
-   <button class="pri" id="play">Yolculuğu başlat</button>
-   <button id="zin">Yakınlaştır</button>
-   <button id="zout">Uzaklaştır</button>
-   <button id="reset">Baştan</button>
-   <span style="flex:1"></span>
-   <button id="csvBtn" hidden>CSV indir</button>
-   <button id="pngBtn" hidden>Görüntü kaydet</button>
-   <button id="copyBtn">CSV'yi kopyala</button>
-  </div>
-  <div class="chips" id="modes" role="group" aria-label="Fraktal türü"></div>
-  <p class="sub" style="margin:4px 0 0">Hazır görünümler</p>
-  <div class="chips" id="chips" role="group" aria-label="Hazır görünümler"></div>
-  <p class="sub" id="pnote" style="margin:0"></p>
  </div>
  <aside class="side">
-  <div class="read big sticky">
-   <div><span id="vDl">Fraktal boyut (tahmin)</span><strong id="vD">–</strong></div>
-   <div><span id="vZl">Yakınlaştırma</span><strong id="vZ">–</strong></div>
+  <div class="read sticky">
+   <div><span id="r1l">Yakınlaştırma</span><strong id="r1">–</strong></div>
+   <div><span id="r2l">Merkez</span><strong id="r2">–</strong></div>
+   <div><span id="r3l">Kutu boyutu</span><strong id="r3">–</strong></div>
+   <div><span id="r4l">Hesap</span><strong id="r4">–</strong></div>
   </div>
-  <p id="status">–</p>
-  <div class="read">
-   <div><span id="r1l">Görüntü merkezi</span><strong id="r1">–</strong></div>
-   <div><span id="r2l">Seçili nokta c</span><strong id="r2">–</strong></div>
-   <div><span id="r3l">Seçili noktanın kaderi</span><strong id="r3">–</strong></div>
-   <div><span id="r4l">Adım sınırı</span><strong id="r4">–</strong></div>
-  </div>
-  <div class="ctl" id="gC">
-   <label>Adım sınırı (en çok kaç kez yinelensin)<output id="oIt"></output><input type="range" id="sIt" min="1.7" max="3.9" step="0.05"></label>
-   <label>Renk sıklığı<output id="oCs"></output><input type="range" id="sCs" min="0.02" max="0.4" step="0.01"></label>
-   <div id="gJ" class="ctl">
-    <label>Julia c, gerçel kısım<output id="oJr"></output><input type="range" id="sJr" min="-2" max="0.5" step="0.001"></label>
-    <label>Julia c, sanal kısım<output id="oJi"></output><input type="range" id="sJi" min="-1.2" max="1.2" step="0.001"></label>
-   </div>
-   <div class="chips" id="pal" role="group" aria-label="Renk paleti"></div>
-  </div>
-  <div class="ctl" id="gL" hidden>
-   <label>Nesil (kural kaç kez uygulansın)<output id="oG"></output><input type="range" id="sG" min="0" max="7" step="1"></label>
-   <label>Dönüş açısı<output id="oA"></output><input type="range" id="sA" min="5" max="120" step="0.5"></label>
-   <label>Çizim hızı<output id="oSp"></output><input type="range" id="sSp" min="0.2" max="4" step="0.1"></label>
-   <p class="sub" id="rule" style="margin:0;font-family:ui-monospace,Menlo,monospace;overflow-wrap:anywhere"></p>
+  <p id="status" aria-live="polite"></p>
+  <div class="grp"><h4>Seçili nokta</h4><div id="selTxt" class="kv"></div><div class="bar" style="gap:6px;margin-top:6px"><button id="toJ">Julia’sını aç</button><button id="toC">Ortala</button></div></div>
+  <div class="grp"><h4>Katmanlar</h4><div class="tg" id="layers"></div></div>
+  <div class="grp"><h4>Olay günlüğü</h4><ul id="log"></ul></div>
+  <div class="grp"><h4>Durumu paylaş</h4>
+   <div class="bar" style="gap:6px"><button id="shCopy">Kodu kopyala</button><button id="shLoad">Koddan yükle</button></div>
+   <input id="shIn" aria-label="Paylaşım kodu" style="min-height:36px;font:13px Inter,sans-serif;padding:0 8px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:100%">
   </div>
  </aside>
 </div></section>
 
-<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
- <div><p class="sub" id="c1t">Seçili noktanın yörüngesi: z₀ = 0'dan başlayarak z → z² + c. Kesikli çember: |z| = 2, ötesine geçen kaçar</p><div class="fig" id="fA"><canvas id="cO"></canvas></div></div>
- <div><p class="sub" id="c2t">Fraktal boyutun ölçümü</p><div class="fig" id="fD"><canvas id="cD"></canvas></div></div>
- <div><p class="sub">Gerçek eksende periyot ikilenmesi: c'ye göre z'nin sonunda dolaştığı değerler. Kırmızı çizgi: seçili c'nin gerçel kısmı</p><div class="fig" id="fB"><canvas id="cB"></canvas></div></div>
+<section class="band alt" id="araclar"><div class="wrap">
+ <h2>Araçlar</h2>
+ <p>Fraktalın “boyutunu” ölçmenin ve hesaplamanın yolları: pergelle kıyı ölçmek, kendine benzerlikten boyut çıkarmak, sonsuz çevreli ama sonlu alanlı şekiller, kaosa giden çatallanmalar ve Mandelbrot kümesinin içi.</p>
+ <div class="chips" id="tabs" role="tablist" aria-label="Araçlar"></div>
+
+ <div id="tA" class="tool">
+  <div><div class="fig"><canvas id="cA" aria-label="Kıyı paradoksu: eğri ve pergel adımları"></canvas></div><div class="fig" style="height:220px;margin-top:10px"><canvas id="cA2" aria-label="log L ile log r grafiği"></canvas></div></div>
+  <div class="out">
+   <p><b>Kıyı paradoksu ve pergel yöntemi.</b> Lewis Fry Richardson bir kıyıyı açıklığı r olan bir pergelle adım adım ölçtü: r küçüldükçe ölçülen uzunluk L(r) durmadan büyüdü. log L ile log r bir doğru verir; Mandelbrot (1967) eğimden boyutu çıkardı: D = 1 − eğim. Pergelin açıklığını değiştir ve kıyıyı kendin ölç.</p>
+   <div class="ctl">
+    <label>Eğri <select id="aK"><option value="koch">Koch eğrisi</option><option value="rk">Rastgele Koch kıyısı</option><option value="fbm">Kesirli Brown kıyısı</option><option value="cem">Çember (düzgün)</option><option value="kare">Kare Koch (Minkowski)</option></select></label>
+    <label id="aHl">Pürüzlülük (Hurst H) <output id="aHO"></output><input id="aH" type="range" min="0.2" max="0.95" step="0.01" value="0.5"></label>
+    <label>Pergel açıklığı r <output id="aRO"></output><input id="aR" type="range" min="-3.2" max="-0.6" step="0.01" value="-1.5"></label>
+   </div>
+   <div class="kv" id="aOut"></div>
+  </div>
+ </div>
+
+ <div id="tB" class="tool" hidden>
+  <div><div class="fig"><canvas id="cBt" aria-label="Kendine benzerlik: bir şekil N küçük kopyadan oluşur"></canvas></div></div>
+  <div class="out">
+   <p><b>Benzerlik boyutu.</b> Bir doğruyu 3 parçaya bölersen 3 kopya, bir kareyi 9, bir küpü 27 kopya elde edersin: N = (1/r)ᴰ, D = 1, 2, 3. Koch eğrisi 1/3 ölçekli 4 kopyadan oluşur: D = log 4 / log 3 ≈ 1,262. Kopyaların ölçekleri farklıysa boyut Moran denkleminden çıkar: Σ rᵢᴰ = 1.</p>
+   <div class="chips" id="bPre"></div>
+   <div class="ctl two2">
+    <label>Kopya sayısı N <output id="bNO"></output><input id="bN" type="range" min="2" max="30" step="1" value="4"></label>
+    <label>Ölçek 1/r <output id="bSO"></output><input id="bS" type="range" min="1.5" max="10" step="0.5" value="3"></label>
+   </div>
+   <div class="rules"><span>Farklı oranlar</span><input id="bM" value="0.5, 0.25, 0.25, 0.25, 0.25" aria-label="Moran denklemi için oranlar, virgülle"></div>
+   <div class="kv" id="bOut"></div>
+  </div>
+ </div>
+
+ <div id="tC" class="tool" hidden>
+  <div><div class="fig"><canvas id="cCt" aria-label="Koch kar tanesinin çevresi ve alanı nesil nesil"></canvas></div></div>
+  <div class="out">
+   <p><b>Sonsuz çevre, sonlu alan.</b> Koch kar tanesinin her neslinde her kenar 4/3 kat uzar: çevre (4/3)ⁿ ile sonsuza gider. Eklenen üçgenler ise hızla küçülür ve alan, ilk üçgenin 8/5 katına yaklaşır. Sierpinski halısının alanı sıfıra giderken içindeki deliklerin çevresi sonsuza gider; Menger süngerinin hacmi sıfırdır, yüzeyi sonsuzdur.</p>
+   <div class="seg" id="cShape"></div>
+   <div class="ctl"><label>Nesil <output id="cGO"></output><input id="cG" type="range" min="0" max="7" step="1" value="3"></label></div>
+   <div class="scroll"><table class="tbl-sm"><thead id="cTh"></thead><tbody id="cTb"></tbody></table></div>
+  </div>
+ </div>
+
+ <div id="tD" class="tool" hidden>
+  <div><div class="fig"><canvas id="cDt" aria-label="Süperkararlı c değerlerinin Feigenbaum noktasına yakınsaması"></canvas></div></div>
+  <div class="out">
+   <p><b>Feigenbaum sabitleri.</b> Gerçek eksende c azaldıkça çeken döngünün periyodu 1, 2, 4, 8, … diye ikiye katlanır ve c∞ ≈ −1,401155’te kaos başlar. Ardışık katlanmalar arasındaki aralıkların oranı her tek tepeli harita için aynı sayıya yakınsar: δ = 4,6692… Bu evrensellik, sıvıların akışından elektrik devrelerine kadar deneylerde ölçülmüştür.</p>
+   <div class="bar"><button id="dGo" class="pri">Hesapla (Newton yöntemi)</button></div>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>k</th><th>periyot</th><th class="n">süperkararlı cₖ</th><th class="n">lojistik r</th><th class="n">δₖ</th></tr></thead><tbody id="dTb"></tbody></table></div>
+   <div class="kv" id="dOut"></div>
+  </div>
+ </div>
+
+ <div id="tE" class="tool" hidden>
+  <div><div class="fig"><canvas id="cEt" aria-label="Mandelbrot kümesinin periyot haritası"></canvas></div></div>
+  <div class="out">
+   <p><b>Kümenin içi: periyot haritası ve alan.</b> Mandelbrot kümesinin her “kabarcığında” z’nin yörüngesi belli bir periyotla dönen bir döngüye yerleşir: ana kardiyoidde 1, soldaki diskte 2, üstteki ve alttaki büyük tomurcuklarda 3. Kabarcığın periyodu, dışında kaç “anten kolu” olduğuna eşittir. Haritayı çiz, sonra alanı pikselleri sayarak ölç; doğru değer 1,50659… (Förstemann, 2012).</p>
+   <div class="bar"><button id="eGo" class="pri">Periyot haritasını çiz</button><button id="eA">Alanı ölç</button><span class="small" id="eInfo"></span></div>
+   <div class="kv" id="eOut"></div>
+  </div>
+ </div>
 </div></section>
 
-<section class="band" id="teori"><div class="wrap cols">
+<section class="band" id="basvuru"><div class="wrap">
+ <h2>Başvuru</h2>
+ <h3>Fraktal boyut kataloğu</h3>
+ <p class="small">Satıra tıkla: laboratuvarda üretilebilenler ana görünüme yüklenir.</p>
+ <div class="scroll"><table class="tbl-sm"><thead><tr><th>Şekil</th><th>Nasıl oluşur</th><th class="n">Boyut D</th><th>Kesin değer</th></tr></thead><tbody id="catB"></tbody></table></div>
+ <div class="ref" style="margin-top:28px">
+  <div><h3>Doğada ve ölçümde fraktal boyut</h3>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Örnek</th><th class="n">D (yaklaşık)</th><th>Kaynak</th></tr></thead><tbody>
+    <tr><td>Güney Afrika kıyısı</td><td class="n">1,02</td><td>Richardson (1961)</td></tr>
+    <tr><td>Avustralya kıyısı</td><td class="n">1,13</td><td>Richardson (1961)</td></tr>
+    <tr><td>İspanya–Portekiz sınırı</td><td class="n">1,14</td><td>Richardson (1961)</td></tr>
+    <tr><td>Almanya kara sınırı (1900)</td><td class="n">1,15</td><td>Richardson (1961)</td></tr>
+    <tr><td>Britanya batı kıyısı</td><td class="n">1,25</td><td>Richardson (1961), Mandelbrot (1967)</td></tr>
+    <tr><td>Norveç kıyısı (fiyortlar)</td><td class="n">≈ 1,52</td><td>Feder, <i>Fractals</i> (1988)</td></tr>
+    <tr><td>Difüzyon sınırlı kümelenme (2B)</td><td class="n">≈ 1,71</td><td>Witten ve Sander (1981)</td></tr>
+    <tr><td>Yeşil brokoli</td><td class="n">≈ 2,66</td><td>S.-H. Kim (2004)</td></tr>
+    <tr><td>Karnabahar</td><td class="n">≈ 2,88</td><td>S.-H. Kim (2004)</td></tr>
+    <tr><td>İnsan akciğeri yüzeyi</td><td class="n">≈ 2,97</td><td>Weibel; ölçüme göre değişir</td></tr></tbody></table></div>
+   <p class="small" style="margin-top:8px">Doğal nesneler yalnız belli bir ölçek aralığında fraktaldır (ör. bir kıyı için kilometrelerden metrelere); değerler ölçüm yöntemine ve aralığa göre değişir.</p></div>
+  <div><h3>Tarihçe</h3><ul class="tl" id="hist"></ul></div>
+ </div>
+ <h3 style="margin-top:28px">Sık yapılan yanlışlar</h3><ul id="myth"></ul>
+</div></section>
+
+<section class="band alt" id="teori"><div class="wrap cols">
  <div>
-  <h2>Teori: kendine benzerlik ve kesirli boyut</h2>
-  <h3>Mandelbrot ve Julia kümeleri</h3>
-  <div class="eq">z<sub>n+1</sub> = z<sub>n</sub>² + c,   z<sub>0</sub> = 0</div>
-  <p>Karmaşık bir c sayısı için z'yi yinele. |z| bir kez 2'yi aşarsa sonsuza kaçar; hiç aşmazsa c Mandelbrot kümesindedir. Renkler kaçışın kaç adım sürdüğünü gösterir. c'yi sabit tutup başlangıç noktası z₀'ı değiştirince Julia kümesi çıkar. Fatou ve Julia'nın 1919 civarında gösterdiği gibi, c Mandelbrot kümesindeyse Julia kümesi tek parçadır; dışındaysa toza dağılır. Mandelbrot kümesi, tüm Julia kümelerinin haritasıdır.</p>
-  <h3>Benzerlik boyutu</h3>
-  <div class="eq">N = s<sup>D</sup>  ⇒  D = log N / log s</div>
-  <p>Bir doğruyu 3 eşit parçaya bölersen 3 kopya, bir kareyi 3'e bölersen 9 kopya elde edersin: boyutlar 1 ve 2. Koch eğrisinde her parça 4 kopyaya ayrılır ve her kopya 3 kat küçüktür: D = log 4 / log 3 ≈ 1,262. Eğri bir çizgiden “fazla”, bir alandan “az”dır.</p>
+  <h2>Teori</h2>
+  <h3>1. Kendine benzerlik</h3>
+  <p>Bir eğrelti yaprağının her yaprakçığı yaprağın küçük bir kopyasıdır; bir ağacın dalı ağacın kopyasıdır. Matematikte bir şeklin parçaları bütünün küçültülmüş (belki döndürülmüş) kopyalarıysa şekil <b>kendine benzer</b>dir. Koch eğrisi ve Sierpinski üçgeni tam kendine benzerdir; Mandelbrot kümesi ve kıyılar ise “yaklaşık” ya da “istatistiksel” olarak benzerdir: ne kadar yakınlaştırırsan yakınlaştır yeni ayrıntı çıkar ama tam aynısı çıkmaz.</p>
+  <h3>2. Benzerlik boyutu</h3>
+  <p>Bir doğruyu r = 1/3 ölçekle küçültürsen onu doldurmak için 3 kopya, bir kare için 9, bir küp için 27 kopya gerekir: N = (1/r)ᴰ. Bu bağıntı fraktallara da uygulanır:</p>
+  <div class="eq">D = log N / log(1/r)</div>
+  <p>Koch eğrisi 1/3 ölçekli 4 kopyadan oluşur, D = log 4/log 3 ≈ 1,262: bir eğriden fazla, bir alandan az yer kaplar. Kopyaların ölçekleri farklıysa boyut <b>Moran denkleminin</b> tek çözümüdür: Σ rᵢᴰ = 1.</p>
+  <h3>3. Kutu sayma ve Hausdorff boyutu</h3>
+  <p>Kendine benzer olmayan şekiller için şekli ε boyutlu kareli bir ızgarayla örter ve kaç kutunun dolu olduğunu sayarız: N(ε) ∝ ε⁻ᴰ. log N’yi log(1/ε)’ye karşı çizince eğim D’yi verir. Felix Hausdorff 1918’de daha ince bir tanım yaptı; çoğu düzgün fraktalda ikisi aynı sonucu verir. Bu sayfanın “Kutu sayma” grafiği o an ekrandaki şekli bu yöntemle ölçer.</p>
+  <h3>4. Kıyı paradoksu</h3>
+  <p>Richardson, ülke sınırlarının uzunluklarının kaynaktan kaynağa %20’ye varan farklarla verildiğini fark etti: kısa cetvel her girintiyi izler ve daha uzun ölçer. Ölçülen uzunluk L(r) ∝ r¹⁻ᴰ; D = 1 olan düzgün bir eğride L sabite yaklaşır, D &gt; 1 olan kıyıda sınırsız büyür. Mandelbrot’nun 1967’deki “Britanya’nın kıyısı ne kadar uzun?” makalesi fraktal geometrinin başlangıcı sayılır.</p>
+  <h3>5. L-sistemleri</h3>
+  <p>Biyolog Aristid Lindenmayer (1968) bitkilerin büyümesini harf dizilerini yeniden yazarak modelledi: her nesilde her harf kuralına göre değiştirilir. Sonra dizi bir “kaplumbağa”ya okutulur: F ileri git ve çiz, + ve − dön, [ konumu sakla, ] geri dön. Birkaç kural Koch eğrisini, Hilbert eğrisini ya da dallanan bir bitkiyi üretir.</p>
  </div>
  <div>
-  <h3>Kıyı paradoksu ve cetvel yöntemi</h3>
-  <div class="eq">L(r) ∝ r<sup>1−D</sup></div>
-  <p>Lewis Fry Richardson bir kıyıyı küçülen cetvellerle ölçtüğünde uzunluğun durmadan arttığını gördü. Benoît Mandelbrot 1967'de bunu kesirli boyutla açıkladı: log L–log r doğrusunun eğimi 1 − D'dir. Britanya'nın batı kıyısı için D ≈ 1,25 buldu. Cetveli yarıya indirmek ölçülen kıyıyı 2<sup>0,25</sup> ≈ %19 uzatır.</p>
-  <h3>Feigenbaum evrenselliği</h3>
-  <p>Gerçek eksende c azaldıkça z'nin dolaştığı döngünün periyodu 1, 2, 4, 8, … diye ikiye katlanır ve ardışık aralıklar her seferinde δ ≈ 4,669 kat kısalır. Mitchell Feigenbaum 1978'de bu sayının pek çok farklı sistemde aynı olduğunu buldu; damlayan musluktan ısınan akışkana kadar kaosa giden yol aynı oranla ilerler.</p>
-  <h3>Doğada</h3>
-  <ul>
-   <li><b>Dallanma:</b> ağaçlar, akciğer bronşları ve damarlar az malzemeyle geniş bir yüzeye ulaşmak için fraktal biçimde dallanır.</li>
-   <li><b>Akarsu ağları ve kıyılar:</b> Ege kıyısının girinti çıkıntıları da kullanılan ölçeğe göre farklı uzunlukta ölçülür.</li>
-   <li><b>Romanesko brokolisi ve eğrelti otları:</b> her parça bütünün küçük bir kopyası gibidir; L-sistemleri bitki büyümesini modellemek için Aristid Lindenmayer tarafından 1968'de geliştirildi.</li>
-  </ul>
+  <h3>6. Yinelemeli fonksiyon sistemleri ve kaos oyunu</h3>
+  <p>Birkaç büzücü dönüşümü (küçültme, döndürme, kaydırma) bir şekle tekrar tekrar uygula: hangi şekilden başlarsan başla, aynı tek <b>çekere</b> yakınsar (Hutchinson, 1981). Bunu çizmenin şaşırtıcı yolu Barnsley’in kaos oyunudur: tek bir noktayı rastgele seçilen bir dönüşümle tekrar tekrar taşı; noktalar çekerin üstünde birikir. Dört dönüşüm ve 28 sayı bir eğrelti otu yaprağını çizer.</p>
+  <h3>7. Julia kümeleri</h3>
+  <p>Bir karmaşık sayı z’ye z² + c işlemini tekrar tekrar uygula. Bazı başlangıç noktaları sonsuza kaçar, bazıları sınırlı kalır. Sınırlı kalanların kümesinin sınırı <b>Julia kümesi</b>dir (Julia ve Fatou, 1918). Sınırda dinamik kaotiktir: yan yana iki nokta birbirinden hızla uzaklaşır. Bir nokta |z| &gt; 2 olunca kesinlikle kaçar; bu yüzden bilgisayar “kaçış zamanını” sayarak renklendirir.</p>
+  <h3>8. Mandelbrot kümesi</h3>
+  <p>Her c için bir Julia kümesi vardır. Julia kümesi bağlantılıysa (tek parça) c’yi siyaha boya: bu <b>Mandelbrot kümesidir</b>. Douady ve Hubbard (1982), Julia kümesinin ancak z = 0’ın yörüngesi kaçmazsa bağlantılı olduğunu ve Mandelbrot kümesinin kendisinin de bağlantılı olduğunu kanıtladı. Her kabarcıkta yörünge belli periyotlu bir döngüye yerleşir; Shishikura (1998) kümenin sınırının boyutunun tam 2 olduğunu gösterdi: bir eğri, ama düzlemi “doldurma” derecesinde kıvrımlı.</p>
+  <h3>9. Newton yöntemi ve havza sınırları</h3>
+  <p>Bir polinomun kökünü bulmak için z ← z − f(z)/f′(z) adımı atılır. Hangi köke varılacağı başlangıç noktasına bağlıdır; düzlem köklerin <b>çekim havzalarına</b> bölünür. Cayley 1879’da üç kök için bu bölünmenin “zor” olduğunu yazdı: havza sınırları fraktaldır ve sınırdaki her nokta bütün havzalara aynı anda komşudur (Wada özelliği).</p>
+  <h3>10. Çatallanmalar ve Feigenbaum evrenselliği</h3>
+  <p>c’yi gerçel eksende 0,25’ten −2’ye götürünce çeken döngünün periyodu 1, 2, 4, 8 … diye ikiye katlanır; katlanmalar giderek sıklaşır ve −1,4011’de kaos başlar. Feigenbaum (1978) aralıkların oranının δ = 4,6692…’ye yakınsadığını ve bu sayının tek tepeli her harita için aynı olduğunu buldu. Çatallanma diyagramı da kendine benzerdir: kaos içindeki “pencereler” bütün diyagramın küçük kopyalarını taşır. Gerçel eksen, Mandelbrot kümesinin içinden geçen bir kesittir.</p>
+  <h3>Simülasyonun içi</h3>
+  <p>Kaçış zamanı renklendirmesi düzgün (kesirli) iterasyon sayısı n + 1 − log₂(log₂|z|) ile yapılır; ana kardiyoid ve periyot-2 diski kapalı formülle ayıklanır. Görüntü önce kaba bloklarla, sonra piksel piksel çizilir; çizim karelere bölündüğü için sayfa donmaz. Hesap 64 bit kayan noktalıdır: yaklaşık 10¹³ kat yakınlaştırmadan sonra pikseller birbirinden ayırt edilemez. Kutu sayma, ekrandaki sınır piksellerini 4 farklı ızgara kaymasıyla sayar ve en küçüğünü alır. Kaos oyununda her pikselin kaç nokta aldığı tutulur ve logaritmik parlaklıkla gösterilir. Periyot, 4.000 adımlık ısınmadan sonra yörüngenin kendine geri döndüğü adım sayısıdır.</p>
  </div>
 </div></section>
 
-<section class="band alt" id="yontem"><div class="wrap">
+<section class="band" id="yontem"><div class="wrap">
  <h2>Yöntem ve doğrulama</h2>
- <div class="cols">
-  <div>
-   <p><b>Kaçış zamanı:</b> her piksel için z ← z² + c en fazla “adım sınırı” kadar yinelenir; |z|² > 256 olunca durulur ve renk için düzgün adım sayısı n + 1 − log₂(log₂|z|) kullanılır. Ana kardiyoid ve periyot-2 diski içindeki noktalar formülle hemen “içeride” sayılır. Görüntü önce kaba, sonra ince çözünürlükte, kare kare çizilir. Hesaplar 64 bitlik sayılarla yapılır; bu yüzden yaklaşık 10¹³ kat yakınlaştırmadan sonra görüntü bozulur.</p>
-   <p><b>L-sistemleri:</b> başlangıç dizisindeki her harf kurala göre yeniden yazılır; F ileri çizer, + ve − dönüş açısı kadar döndürür, [ ve ] dalı başlatıp bitirir.</p>
-   <p><b>Fraktal boyut:</b> eğrilerde Richardson cetvel yöntemi: pergel açıklığı r ile eğri boyunca adım atılır, L(r) ölçülür, D = 1 − eğim. Dallanan bitkide ve Julia kümelerinin sınırında kutu sayma: kenarı ε olan karelerden kaç tanesinin şekle değdiği sayılır, D = eğim(log N, log 1/ε). Kutu boyutları 1,2 kat adımlarla seçilir ve dört ızgara kaymasının en küçük sayısı alınır. Julia sınırı 1024 × 1024 (canlı ekranda 512 × 512) ızgarada, dışarıya komşu olan iç pikseller olarak bulunur.</p>
-  </div>
-  <div>
-   <p><b>Sınırlar:</b> sonlu nesildeki bir L-sistemi gerçek fraktalın yaklaşığıdır; düşük nesilde boyut tahmini kabadır. Ejderha, Hilbert ve Lévy eğrileri sonsuz nesilde düzlemi doldurur (D = 2); sonlu nesilde cetvel yöntemi bu eğrilerde güvenilir değildir. Mandelbrot alanı sınırdaki piksellerden ve adım sınırından dolayı biraz büyük çıkar.</p>
-   <p><b>Kaynaklar:</b> Mandelbrot B. (1967) “How long is the coast of Britain?” Science 156, 636 (batı kıyısı D = 1,25); Förstemann'ın piksel sayma tahmini, Mandelbrot alanı 1,5065918849 ± 2,8×10⁻⁹ (Munafo, Mu-Ency); Feigenbaum sabiti δ = 4,669201609… ve Feigenbaum noktası c = −1,401155 (Wikipedia, “Feigenbaum constants”); Basilika (c = −1) Julia kümesinin Hausdorff boyutu 1,268352–1,268353 (Pollicott, 2025 notu); Lindenmayer A. (1968) J. Theor. Biol. 18, 280.</p>
-  </div>
- </div>
- <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
- <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin (birkaç saniye sürer).</p>
- <button id="runT">Testleri tarayıcıda çalıştır</button>
+ <p>Testler yayımdan önce Node.js’te çalıştırıldı; sonuçlar aşağıda. “Testleri tekrar çalıştır” aynı kodu şimdi tarayıcında çalıştırır (yaklaşık 5–10 saniye sürer).</p>
+ <div class="scroll"><table class="tbl-sm"><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th>Sonuç</th><th>Beklenen</th><th></th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <div class="bar" style="margin-top:10px"><button id="runT">Testleri tekrar çalıştır</button><span id="vnote" class="small"></span></div>
+ <h3>Basitleştirmeler</h3>
+ <ul>
+  <li>Bilgisayar sonsuz adım atamaz: “içeride” denen noktalar yalnız seçilen adım sayısı boyunca kaçmamıştır. Sınıra çok yakın noktalar adım sayısı artınca dışarı çıkabilir.</li>
+  <li>Hesap 64 bit kayan noktalıdır; yaklaşık 10¹³ kattan derin yakınlaştırmalarda görüntü bozulur (gerçek “derin yakınlaştırma” programları keyfi hassasiyet ve pertürbasyon yöntemi kullanır).</li>
+  <li>Ekranda ölçülen kutu boyutu sonlu bir ölçek aralığına (birkaç pikselden ekran boyuna) dayanır; kesin değerden birkaç yüzde sapabilir. Kesin değerler “Başvuru” tablosundadır.</li>
+  <li>L-sistemlerinde ve IFS’de çizilen şekil sonlu nesildir; gerçek fraktal sonsuz nesilin limitidir.</li>
+  <li>Kesirli Brown kıyısı orta nokta yer değiştirme yöntemiyle üretilir; bu yöntem gerçek kesirli Brown hareketinin yaklaşık bir taklididir.</li>
+ </ul>
+ <p class="small">Kaynaklar: B. B. Mandelbrot, “How long is the coast of Britain?”, <i>Science</i> 156, 636 (1967) ve <i>The Fractal Geometry of Nature</i> (1982); K. Falconer, <i>Fractal Geometry: Mathematical Foundations and Applications</i> (2014); H.-O. Peitgen, H. Jürgens ve D. Saupe, <i>Chaos and Fractals</i> (2004); M. F. Barnsley, <i>Fractals Everywhere</i> (1988); P. Prusinkiewicz ve A. Lindenmayer, <i>The Algorithmic Beauty of Plants</i> (1990); A. Douady ve J. H. Hubbard, “Itération des polynômes quadratiques complexes”, C. R. Acad. Sci. Paris 294 (1982); M. Shishikura, “The Hausdorff dimension of the boundary of the Mandelbrot set and Julia sets”, Ann. Math. 147, 225 (1998); M. J. Feigenbaum, “Quantitative universality for a class of nonlinear transformations”, J. Stat. Phys. 19, 25 (1978); T. Förstemann, Mandelbrot kümesinin alanı hesabı (2012); M. Pollicott ve ark., Basilika Julia kümesinin boyutu (2025); L. F. Richardson, “The problem of contiguity”, General Systems Yearbook 6 (1961); J. E. Hutchinson, “Fractals and self-similarity”, Indiana Univ. Math. J. 30, 713 (1981).</p>
 </div></section>
 
-<section class="band" id="dene"><div class="wrap">
+<section class="band alt" id="dene"><div class="wrap">
  <h2>Kendin dene</h2>
- <div class="try">
-  <details><summary>1. Koch eğrisinde açıyı 60°'den 80°'ye çıkar. Boyut nasıl değişiyor? 30°'ye indir.</summary><p>Her parça yine 4 kopyaya ayrılır ama kopyalar 2 + 2cos θ kat küçülür. 80°'de D = log 4 / log(2 + 2cos 80°) ≈ 1,62; eğri daha kıvrımlı, düzlemi daha çok doldurur. 30°'de D ≈ 1,05: neredeyse düz bir çizgi. Cetvel ölçümü bu değerleri birkaç yüzde içinde bulur.</p></details>
-  <details><summary>2. Mandelbrot'ta c = −1'e, sonra gerçek eksende −1,3107'ye ve −1,7549'a tıkla. Yörüngeler ne yapıyor?</summary><p>c = −1'de z 0, −1, 0, −1… diye periyot 2 ile döner. −1,3107'de periyot 4, −1,7549'da periyot 3: bu nokta, ana kümenin sol ucundaki küçük “mini Mandelbrot”un merkezidir. Mandelbrot kümesinin içinde kendisinin sayısız küçük kopyası vardır.</p></details>
-  <details><summary>3. Julia moduna geç, c'yi 0,25'ten 0,26'ya çek. Ne oluyor?</summary><p>c = 0,25 Mandelbrot kümesinin sağ ucundaki “sivri” noktadır. 0,26'da c kümenin dışına çıkar ve Julia kümesi birden tek parçalı bir şekilden bağlantısız bir toza (Cantor tozu) dağılır. Sınırdaki bu ani değişim, Mandelbrot kümesinin neden Julia kümelerinin haritası sayıldığını gösterir.</p></details>
-  <details><summary>4. Bir kıyıyı yarı boyda bir cetvelle ölçersen uzunluk ne kadar artar? Koch eğrisinde ve Britanya kıyısında karşılaştır.</summary><p>L ∝ r<sup>1−D</sup> olduğundan cetveli yarıya indirmek uzunluğu 2<sup>D−1</sup> kat artırır: Koch eğrisinde 2<sup>0,262</sup> ≈ 1,20, Britanya'nın batı kıyısında (D ≈ 1,25) 2<sup>0,25</sup> ≈ 1,19. Cetveli 3 kat küçültünce Koch eğrisi tam 4/3 kat uzar. Bir kıyının “gerçek” uzunluğu yoktur; ancak ölçeği belirterek konuşulabilir.</p></details>
-  <details><summary>5. Periyot ikilenmesi grafiğinde ardışık çatallanmaların aralıklarını karşılaştır. Oran neye yaklaşıyor?</summary><p>Periyodun 1, 2, 4, 8… olduğu süperkararlı noktalar c = 0; −1; −1,3107; −1,3815; −1,3969… Ardışık aralıkların oranı 3,22; 4,39; 4,60; 4,655; 4,666… diye Feigenbaum sabiti δ ≈ 4,669'a yaklaşır. Noktalar c ≈ −1,4012'de birikir; ötesinde kaos başlar.</p></details>
- </div>
+ <div class="try" id="tryBox"></div>
 </div></section>
 
-<section class="band alt"><div class="wrap">
+<section class="band" id="ilgili"><div class="wrap">
  <h2>Bağlantılı konular</h2>
  <div class="links">
-  <a href="https://claude.ai/artifact/V6q3KqTPFaACUXasR54z7G"><b>Bilim Lab 04 · Fourier serileri</b><small>Karmaşık sayılar ve dönen çemberler; z² + c'nin dili.</small></a>
+  <a href="https://claude.ai/artifact/V6q3KqTPFaACUXasR54z7G"><b>Bilim Lab 04 · Fourier serileri</b><small>Karmaşık sayılar ve dönen çemberler; z² + c’nin dili.</small></a>
+  <a href="https://claude.ai/artifact/7mBwQqUPBZk8LRcXwz3H8Q"><b>Bilim Lab 28 · Diferansiyel denklemler ve faz uzayı</b><small>Garip çekerler: Lorenz çekeri de kesirli boyutludur (≈ 2,06).</small></a>
+  <a href="https://claude.ai/artifact/GxBjCCa51jTEkboaDM9Mad"><b>Bilim Lab 34 · Hücresel otomatlar</b><small>Kural 90 adım adım Sierpinski üçgenini çizer.</small></a>
+  <a href="https://claude.ai/artifact/LAwMmynEQajpciBUpWxBmg"><b>Bilim Lab 16 · Olasılık ve merkezi limit teoremi</b><small>Rastgele yürüyüş: Brown hareketinin izi ve grafiği fraktaldır.</small></a>
+  <a href="https://claude.ai/artifact/RvzMS1WxADkprxXqryYHPM"><b>Bilim Lab 39 · Reaksiyon-difüzyon desenleri</b><small>Basit yerel kurallardan doğan başka bir desen ailesi.</small></a>
   <a href="https://claude.ai/artifact/XbFqhUBQ9TGmc8DA9PPK3W"><b>Bilim Lab 09 · Kristal yapılar</b><small>Kristal düzenli tekrardır; fraktal ise her ölçekte tekrar.</small></a>
-  <span class="soon"><b>Akarsular ve erozyon</b><small>Bilim Lab 12 · akarsu ağlarının dallanması, yakında</small></span>
-  <a href="https://claude.ai/artifact/GxBjCCa51jTEkboaDM9Mad"><b>Bilim Lab 34 · Hücresel otomatlar</b><small>Basit kurallardan karmaşık desenler.</small></a>
-  <span class="soon"><b>Kaotik sistemler</b><small>Bilim Lab 67 · Lorenz çekeri ve kaosa giden yol, yakında</small></span>
-  <span class="soon"><b>Yıldırımın dallanması</b><small>Bilim Lab 85 · doğadaki fraktal boşalmalar, yakında</small></span>
  </div>
 </div></section>
 </main>
-<footer class="band"><div class="wrap">Bilim Lab serisi · 10 / Matematik. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
-
+<footer class="band"><div class="wrap">Bilim Lab serisi · 10 / Matematik · Sürüm 2 · 27 Aralık 2026 · Tüm hesaplar tarayıcında yapılır, veri gönderilmez · Yapay zekâ (Claude) yardımıyla hazırlandı · <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
 <script>
 {
 /*CORE*/
 const $=id=>document.getElementById(id);
+const tr=(v,d)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const sig=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const sup=s=>String(s).replace('-','⁻').replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+const ex10=(v,d=2)=>{if(!isFinite(v)||v===0)return'–';const e=Math.floor(Math.log10(Math.abs(v)));if(e>=-2&&e<=4)return sig(v,d+1);return tr(v/10**e,Math.max(1,d-1))+' × 10'+sup(e);};
+const p10=v=>'10'+sup(Math.round(v*10)/10===Math.round(v)?Math.round(v):tr(v,1));
+const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+let col={},rgb={},dl=null;
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return{g,W:r.width,H:r.height,d};}
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9*s;v+=s)o.push(Math.abs(v)<1e-12*s?0:v);return o;}
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}
+ g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='bottom';g.fillText(yl,l+4,t-2);}
+function frame(id,x0,x1,y0,y1,xl,yl,o={}){const c=$(id),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const l=o.l??52,r=W-12,t=o.t??(o.leg?44:26),b=HH-26;
+ const lx=o.logx,ly=o.logy;const tx=v=>lx?Math.log10(v):v,ty=v=>ly?Math.log10(v):v;const X=x=>l+(tx(x)-tx(x0))/(tx(x1)-tx(x0))*(r-l),Y=y=>b-(ty(y)-ty(y0))/(ty(y1)-ty(y0))*(b-t);
+ const xt=o.xt||(lx?ticks(Math.log10(x0),Math.log10(x1),5).map(v=>10**v):ticks(x0,x1,5)),yt=o.yt||(ly?ticks(Math.log10(y0),Math.log10(y1),4).map(v=>10**v):ticks(y0,y1,4));
+ axes(g,l,r,t,b,xt.map(v=>[X(v),o.xf?o.xf(v):sig(v,3)]),yt.map(v=>[Y(v),o.yf?o.yf(v):sig(v,3)]),xl,yl);
+ const line=(pts,c,w=1.8,dash)=>{g.strokeStyle=c;g.lineWidth=w;if(dash)g.setLineDash(dash);g.beginPath();let f=true;for(const[x,y]of pts){if(!isFinite(y)||(ly&&y<=0)){f=true;continue;}f?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));f=false;}g.stroke();g.setLineDash([]);};
+ const dot=(x,y,c,r=3.5)=>{g.fillStyle=c;g.beginPath();g.arc(X(x),Y(y),r,0,7);g.fill();};
+ const leg=items=>{let lx2=l,ly2=3;g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';for(const[s,c]of items){const w=g.measureText(s).width;if(lx2+w>r&&lx2>l){lx2=l;ly2+=14;}g.fillStyle=c;g.fillText(s,lx2,ly2);lx2+=w+14;}};
+ g.save();g.beginPath();g.rect(l,t-2,r-l,b-t+4);g.clip();return{g,X,Y,l,r,t,b,W,H:HH,line,dot,leg,done:()=>g.restore()};}
 const STATIC=__STATIC__;
-const tr=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
-const sci=v=>{if(!isFinite(v))return'–';if(v>0&&v<0.01){const e=Math.floor(Math.log10(v));return tr(v/10**e,1)+'×10'+sup(e);}if(v<1e4)return tr(v,v<10?2:0);const e=Math.floor(Math.log10(v));return tr(v/10**e,1)+'×10'+sup(e);};
-function sup(v){const m={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};return String(v).split('').map(c=>m[c]??c).join('');}
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','red','grid','panel','c2','c3','c4','c5','eq'])col[k]=rs('--'+k);el.remove();
+ for(const k in col){const m=col[k].match(/[\d.]+/g);rgb[k]=m?m.slice(0,3).map(Number):[0,0,0];}}
+const rgba=(k,a)=>'rgba('+rgb[k].join(',')+','+a+')';
+function chips(id,items,cur,fn){const el=$(id);el.innerHTML='';for(const[k,t]of items){const b=document.createElement('button');b.textContent=t;b.dataset.k=k;b.setAttribute('aria-pressed',String(k===cur));b.onclick=()=>fn(k,b);el.appendChild(b);}}
+const press=(id,k)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.k===k));};
+
+// ================= DURUM =================
+const fi=v=>String(Math.round(v)).replace('-','−').replace(/\B(?=(\d{3})+$)/g,'.');
 const cpx=(x,y,d=4)=>tr(x,d)+(y<0?' − ':' + ')+tr(Math.abs(y),d)+'i';
-const PRE={
- m:{tum:{n:'Tüm küme',cx:-0.6,cy:0,w:3.4,it:300,sel:[-1,0],note:'Siyah bölge Mandelbrot kümesi: z hiç kaçmıyor. Bir noktaya tıkla, yörüngesini ve o c için Julia kümesini (sağ üstte) gör.'},
-  denizati:{n:'Deniz atı vadisi',cx:-0.7453,cy:0.1127,w:0.012,it:600,sel:[-0.7453,0.1127],note:'Ana kardiyoid ile periyot-2 diskinin birleştiği boyun: kıvrılan “deniz atı” kuyrukları.'},
-  fil:{n:'Fil vadisi',cx:0.285,cy:0.0115,w:0.03,it:600,sel:[0.285,0.0115],note:'Kardiyoidin sağ tarafında hortuma benzeyen spiraller.'},
-  mini:{n:'Mini Mandelbrot',cx:-1.7549,cy:0,w:0.04,it:500,sel:[-1.7548776662,0],note:'Gerçek eksenin solunda kümenin küçük bir kopyası. Merkezinde periyot-3 döngüsü var.'},
-  derin:{n:'Derin spiral (×10⁹)',cx:-0.7436438870371587,cy:0.1318259042053127,w:4e-9,it:3500,cs:0.012,sel:[-0.7436438870371587,0.1318259042053127],note:'Bir milyar kat yakınlaştırma. Hesap 64 bit sayılarla yapıldığı için yaklaşık 10¹³ kattan sonra görüntü bozulur.'}},
- j:{basilika:{n:'Basilika (c = −1)',c:[-1,0],it:300,note:'İki büyük göl ve sonsuz sayıda küçüğü. Sınırın boyutu yaklaşık 1,268 (Pollicott 2025).'},
-  tavsan:{n:'Douady tavşanı',c:[-0.123,0.745],it:400,note:'Periyot-3 diskinden bir c: her yerde üç kulaklı “tavşan” birleşimleri.'},
-  dendrit:{n:'Dendrit (c = i)',c:[0,1],it:400,note:'İçi boş, ağaç gibi dallanan bir küme: c = i kümenin sınırında, sınırlı ama kararsız.'},
-  siegel:{n:'Siegel diski',c:[-0.390540870218399,-0.586787907346969],it:800,note:'Altın oranlı dönme: içteki noktalar sonsuza dek döner ama hiç yerleşmez.'},
-  toz:{n:'Cantor tozu (c = 0,26)',c:[0.26,0],it:500,note:'c kümenin hemen dışında: Julia kümesi bağlantısız bir toza dağıldı. 0,25’e çekince birden birleşir.'}},
- l:Object.fromEntries(Object.entries(LS).map(([k,L])=>[k,{n:L.n,ls:k}]))};
-const MODES={m:'Mandelbrot kümesi',j:'Julia kümeleri',l:'L-sistemleri'};
+const MODES=[['m','Mandelbrot'],['j','Julia'],['n','Newton'],['i','IFS ve kaos oyunu'],['l','L-sistemleri'],['b','Çatallanma']];
+const LAYERS=[['yorunge','Yörünge',true],['eksen','Eksenler ve ölçek',true],['mini','Küçük harita',true],['etiket','Etiketler',true],['sinir','Sınırı vurgula',false]];
 const PALS={gece:{n:'Gece',s:[[0,'#000764'],[0.16,'#206bcb'],[0.42,'#edffff'],[0.6425,'#ffaa00'],[0.8575,'#000200'],[1,'#000764']]},
  mor:{n:'Mor',s:[[0,'#120a2a'],[0.3,'#5b3a99'],[0.55,'#e8dcff'],[0.75,'#f2a65a'],[1,'#120a2a']]},
+ ates:{n:'Ateş',s:[[0,'#050000'],[0.25,'#7a0d00'],[0.5,'#ff6a00'],[0.75,'#ffe680'],[1,'#050000']]},
+ deniz:{n:'Okyanus',s:[[0,'#001018'],[0.3,'#00607a'],[0.55,'#9ff3e0'],[0.8,'#f5f0c0'],[1,'#001018']]},
  kul:{n:'Kül',s:[[0,'#0d0d0d'],[0.5,'#f2f2f2'],[1,'#0d0d0d']]}};
-let P={mode:'m',pre:'tum',cx:-0.6,cy:0,w:3.4,it:300,cs:0.06,pal:'gece',jc:[-1,0],sel:[-1,0],ls:'koch',g:5,ang:60,sp:1};
-let col={},dl=null,LUT=null,R={gen:0,pass:0,row:0,img:null,buf:null,W:0,H:0,d:1,blocks:[8,2,1]},SEG=null,DRAW=1,play=false,last=0,JD=null,jdKey='',jdT=0,PTR=new Map(),gest=null,BIF=null;
-const hot=window.claude?.hot;
-function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
- for(const k of['bg','ink','mute','rule','acc','grid','cJ','field'])col[k]=rs('--'+k);el.remove();}
-function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);g.font='12px Inter,sans-serif';return[g,r.width,r.height];}
-const alpha=(c,a)=>c.replace(/^rgb\(([^)]+)\)$/,'rgba($1,'+a+')');
-function hex(h){const n=parseInt(h.slice(1),16);return[n>>16,(n>>8)&255,n&255];}
-function makeLUT(){const s=PALS[P.pal].s,N=2048;LUT=new Uint32Array(N);for(let i=0;i<N;i++){const t=i/N;let k=0;while(k<s.length-2&&t>s[k+1][0])k++;const a=hex(s[k][1]),b=hex(s[k+1][1]),u=(t-s[k][0])/(s[k+1][0]-s[k][0]);const c=a.map((v,j)=>Math.round(v+(b[j]-v)*u));LUT[i]=0xff000000|(c[2]<<16)|(c[1]<<8)|c[0];}}
-const INSIDE=0xff140b0b;
-// ---------- karmaşık düzlem çizimi ----------
-const cv=$('cv'),ov=$('ov2');
+// ek L-sistemleri
+Object.assign(LS,{gosper:{n:'Gosper eğrisi',ax:'A',r:{A:'A-B--B+A++AA+B-',B:'+A-BB--B-A++A+B'},a:60,g:4,gmax:6,dim:2,draw:'AB'},
+ peano:{n:'Peano eğrisi',ax:'X',r:{X:'XFYFX+F+YFXFY-F-XFYFX',Y:'YFXFY-F-XFYFX+F+YFXFY'},a:90,g:3,gmax:4,dim:2},
+ mink:{n:'Kare Koch adası',ax:'F+F+F+F',r:{F:'F+F-F-FF+F+F-F'},a:90,g:3,gmax:4,dim:1.5},
+ cali:{n:'Çalı',ax:'F',r:{F:'FF-[-F+F+F]+[+F-F-F]'},a:22.5,g:4,gmax:5,dim:null,start:90,tree:1}});
+const NROOT=n=>Array.from({length:n},(_,k)=>[Math.cos(2*Math.PI*k/n),Math.sin(2*Math.PI*k/n)]);
+const LN={koch:'Her doğru parçası 4 parçaya bölünür, her biri ⅓ boyda: D = log 4 / log 3 ≈ 1,262. Nesil arttıkça eğri 4/3 kat uzar.',kar:'Üç Koch eğrisi bir üçgen oluşturur: sonsuz çevre, sonlu alan (ilk üçgenin 8/5’i).',sier:'A ve B harfleri dönüşümlü kıvrılır: ok ucu eğrisi Sierpinski üçgenine yaklaşır, D = log 3 / log 2 ≈ 1,585.',ejder:'Kâğıt şeridi katlama: her nesilde parça sayısı ikiye katlanır. Eğri kendini hiç kesmez ve düzlemde bir bölgeyi doldurur.',hilbert:'Düzlemi dolduran eğri: her nesilde 4 kat parça, ½ ölçek: D = log 4 / log 2 = 2.',levy:'Her parça 45° kırılan iki parçaya dönüşür: 2 kopya, 1/√2 ölçek: D = 2. Sınırın boyutu ise yaklaşık 1,93.',bitki:'Köşeli ayraçlar dal açar ve kapatır: [ dalı başlat, ] gövdeye dön. Lindenmayer’in bitki modelinin özü.',gosper:'Altıgen ızgarada düzlemi dolduran eğri (Gosper 1973): 7 parça, 1/√7 ölçek: D = 2.',peano:'İlk düzlem dolduran eğri (Peano 1890): 9 parça, ⅓ ölçek: D = 2.',mink:'Her parça ¼ boyunda 8 parçaya dönüşür: D = log 8 / log 4 = 1,5. Alan değişmez, çevre her nesilde 2 kat uzar.',cali:'Her F bir dal demeti doğurur: çalı ve otlara benzeyen bir dallanma.'};
+const PRE={
+ m:{tum:{n:'Tüm küme',v:{cx:-0.6,cy:0,w:3.4,it:300,fam:'z2'},sel:[-1,0],note:'Siyah bölge Mandelbrot kümesi: z hiç kaçmıyor. Bir noktaya tıkla: yörüngesi çizilir, sağ üstte o c’nin Julia kümesi belirir.'},
+  denizati:{n:'Deniz atı vadisi',v:{cx:-0.7453,cy:0.1127,w:0.012,it:700,cs:0.015},sel:[-0.7453,0.1127],note:'Ana kardiyoid ile periyot-2 diskinin birleştiği boyun: kıvrılan “deniz atı” kuyrukları.'},
+  fil:{n:'Fil vadisi',v:{cx:0.285,cy:0.0115,w:0.03,it:700,cs:0.02},sel:[0.285,0.0115],note:'Kardiyoidin sağ tarafında hortuma benzeyen spiraller.'},
+  mini:{n:'Mini Mandelbrot',v:{cx:-1.7549,cy:0,w:0.04,it:600,cs:0.03},sel:[-1.7548776662,0],note:'Gerçek eksenin solunda kümenin küçük bir kopyası. Merkezinde periyot-3 döngüsü var: tam kopya değil, çevresi farklı süslü.'},
+  tomurcuk:{n:'Periyot-3 tomurcuğu',v:{cx:-0.11,cy:0.85,w:0.6,it:500},sel:[-0.122561,0.744862],note:'Üstteki büyük tomurcuk: periyodu 3, dışında üç kollu antenler. Tomurcuğun periyodu, antenin kol sayısına eşittir.'},
+  derin:{n:'Derin spiral (×10⁹)',v:{cx:-0.7436438870371587,cy:0.1318259042053127,w:4e-9,it:3500,cs:0.012},sel:[-0.7436438870371587,0.1318259042053127],note:'Bir milyar kat yakınlaştırma. Hesap 64 bit sayılarla yapıldığı için yaklaşık 10¹³ kattan sonra görüntü bozulur.'},
+  z3:{n:'z³ + c',v:{cx:0,cy:0,w:3.2,it:300,fam:'z3'},sel:[0,0.6],note:'Kuvvet 3: küme iki katlı simetrik. Kuvvet d için d − 1 ana tomurcuk vardır.'},
+  z4:{n:'z⁴ + c',v:{cx:-0.1,cy:0,w:3,it:300,fam:'z4'},sel:[0.4,0.3],note:'Kuvvet 4: üç katlı simetri.'},
+  gemi:{n:'Yanan gemi',v:{cx:-0.45,cy:-0.5,w:3.6,it:300,fam:'ship'},sel:[-1.75,-0.03],note:'Her adımda gerçel ve sanal kısmın mutlak değeri alınır: z ← (|x| + i|y|)² + c. Küme simetrisini yitirir.'},
+  gemi2:{n:'Gemi direkleri',v:{cx:-1.762,cy:-0.028,w:0.06,it:600,fam:'ship'},sel:[-1.762,-0.028],note:'Yanan geminin solundaki küçük “gemi”: direkler ve yelkenler.'},
+  tri:{n:'Üç boynuz (tricorn)',v:{cx:-0.3,cy:0,w:4,it:300,fam:'tri'},sel:[-0.5,0.5],note:'z ← z̄² + c: eşleniği alınmış kare. Üç katlı simetri ve bağlantısız “boynuzlar”.'}},
+ j:{basilika:{n:'Basilika (c = −1)',c:[-1,0],it:300,note:'İki büyük göl ve sonsuz sayıda küçüğü. Sınırın boyutu yaklaşık 1,268 (Pollicott 2025).'},
+  tavsan:{n:'Douady tavşanı',c:[-0.122561,0.744862],it:400,note:'Periyot-3 tomurcuğunun merkezi: her yerde üç kulaklı “tavşan” birleşimleri.'},
+  dendrit:{n:'Dendrit (c = i)',c:[0,1],it:500,note:'İçi boş, ağaç gibi dallanan bir küme: c = i kümenin sınırında, sınırlı ama kararsız.'},
+  siegel:{n:'Siegel diski',c:[-0.390540870218399,-0.586787907346969],it:900,note:'Altın oranlı dönme: içteki noktalar sonsuza dek döner ama hiç yerleşmez.'},
+  sanmarco:{n:'San Marco (c = −0,75)',c:[-0.75,0],it:800,note:'Kardiyoid ile periyot-2 diskinin değdiği nokta: kıvrımlar sonsuz yavaş kapanır.'},
+  spiral:{n:'Spiral (c = −0,8 + 0,156i)',c:[-0.8,0.156],it:600,note:'Deniz atı vadisinden bir c: Julia kümesi de deniz atı kıvrımları taşır. c Mandelbrot’ta nerdeyse, Julia kümesi orada Mandelbrot’a benzer.'},
+  toz:{n:'Cantor tozu (c = 0,26)',c:[0.26,0],it:500,note:'c kümenin hemen dışında: Julia kümesi bağlantısız bir toza dağıldı. 0,25’e çekince birden birleşir.'},
+  uc:{n:'Üç kollu dendrit',c:[-0.1011,0.9563],it:600,note:'Periyot-3 tomurcuğunun ucundaki Misiurewicz noktası yakını: üç kollu dallanma.'}},
+ n:{z3:{n:'z³ − 1',R:NROOT(3),a:1,note:'Cayley’nin sorusu (1879): hangi başlangıç hangi köke gider? Üç havzanın sınırında her nokta üç havzaya birden komşu.'},
+  z4:{n:'z⁴ − 1',R:NROOT(4),a:1,note:'Dört kök: sınırlar dört renk arasında aynı fraktal örgüyü kurar.'},
+  z5:{n:'z⁵ − 1',R:NROOT(5),a:1,note:'Beş kök, beş katlı simetri.'},
+  gercek:{n:'Kökler −1, 0, 1',R:[[-1,0],[0,0],[1,0]],a:1,note:'z³ − z: gerçek eksende iki kök arasındaki noktalardan bazıları üçüncü köke gider.'},
+  gevsek:{n:'Gevşetilmiş (a = 1,6)',R:NROOT(3),a:1.6,note:'Adım 1,6 kat büyütülünce yakınsama bozulur; havzaların içinde de fraktal desen çıkar.'},
+  kare:{n:'Kare ve merkez',R:[[1,1],[-1,1],[-1,-1],[1,-1],[0,0]].map(([x,y])=>[x*0.8,y*0.8]),a:1,note:'Beş kök: merkezdeki kökün havzası çiçek gibi açılır.'}},
+ i:{ucgen:{n:'Kaos oyunu: üçgen',src:'kaos',V:[[0.5,0.933],[0.067,0.183],[0.933,0.183]],r:0.5,rule:'yok',note:'Rastgele bir köşe seç, oraya giden yolun yarısı kadar git, tekrarla. Rastlantıdan Sierpinski üçgeni çıkar.'},
+  kare:{n:'Kare, kurallı',src:'kaos',V:[[0.1,0.1],[0.9,0.1],[0.9,0.9],[0.1,0.9]],r:0.5,rule:'ayni',note:'Kare kuralsızken düzgünce dolar. “Aynı köşe art arda seçilmez” kuralı fraktal boşluklar açar.'},
+  komsu:{n:'Kare, komşu yasak',src:'kaos',V:[[0.1,0.1],[0.9,0.1],[0.9,0.9],[0.1,0.9]],r:0.5,rule:'komsu',note:'Son seçilen köşenin komşuları yasak: yıldız gibi bir desen.'},
+  besgen:{n:'Beşgen, r = 0,618',src:'kaos',V:Array.from({length:5},(_,k)=>[0.5+0.42*Math.cos(Math.PI/2+2*Math.PI*k/5),0.52+0.42*Math.sin(Math.PI/2+2*Math.PI*k/5)]),r:0.618,rule:'yok',note:'Oran altın oran olunca beşgenin kopyaları tam değer: “pentaflake”.'},
+  altigen:{n:'Altıgen, r = ⅔',src:'kaos',V:Array.from({length:6},(_,k)=>[0.5+0.42*Math.cos(2*Math.PI*k/6),0.5+0.42*Math.sin(2*Math.PI*k/6)]),r:2/3,rule:'yok',note:'Altı köşe ve ⅔ oranı: kopyalar değer, iç içe Koch kar taneleri belirir.'},
+  egrelti:{n:'Barnsley eğreltisi',src:'egrelti',note:'Dört dönüşüm, 28 sayı: biri sapı, biri yaprağı yukarı taşır, ikisi sol ve sağ yaprakçıkları üretir.'},
+  hali:{n:'Sierpinski halısı',src:'hali',note:'Sekiz kopya, her biri ⅓ ölçekli: D = log 8 / log 3 ≈ 1,893.'},
+  vicsek:{n:'Vicsek fraktalı',src:'vicsek',note:'Beş kopya: çapraz şeklinde bir ağ, D = log 5 / log 3.'},
+  ejder:{n:'Heighway ejderhası',src:'ejder',note:'İki dönüşüm: bir kâğıt şeridi tekrar tekrar ikiye katlanıp açılınca kenarı bu ejderhayı çizer.'},
+  levy:{n:'Lévy C eğrisi',src:'levy',note:'İki dönüşüm, 45° döndürme ve 1/√2 ölçek.'},
+  agac:{n:'Simetrik ağaç',src:'agac',note:'Gövde ve iki dal: ağaçların kendine benzer dallanması.'},
+  kristal:{n:'Kar kristali',src:'kristal',note:'Merkez ve altı köşe, ⅓ ölçek.'}},
+ l:Object.fromEntries(['koch','kar','sier','ejder','hilbert','levy','bitki','gosper','peano','mink','cali'].map(k=>[k,{n:LS[k].n,ls:k,note:LN[k]}])),
+ b:{tum:{n:'Tüm diyagram',b:[-2,0.25],note:'c azaldıkça (sola doğru) döngü 1, 2, 4, 8 … diye ikiye katlanır, sonra kaos başlar. Kaosun içinde periyot-3 penceresi açılır.'},
+  feig:{n:'Katlanmalar',b:[-1.45,-1.2],note:'Ardışık katlanmalar arasındaki aralık her seferinde yaklaşık 4,669 kat kısalır.'},
+  p3:{n:'Periyot-3 penceresi',b:[-1.79,-1.74],note:'Kaosun ortasında birden 3 noktalı döngü belirir; sonra o da katlanır. Pencere bütün diyagramın küçük bir kopyasıdır.'}}};
+const IFSPRE=Object.fromEntries(Object.entries(IFS).map(([k,v])=>[k,v.n]));
+const newS=()=>({mode:'m',pre:'tum',m:{cx:-0.6,cy:0,w:3.4,it:300,cs:0.06,fam:'z2',pal:'gece'},j:{cx:0,cy:0,w:3.4,it:300,c:[-1,0],spin:false},n:{cx:0,cy:0,w:4,it:60,a:1,R:NROOT(3)},
+ i:{src:'kaos',V:PRE.i.ucgen.V.map(p=>p.slice()),r:0.5,rule:'yok',sp:3000},l:{ax:'F',ru:'F=F+F--F+F',dr:'F',g:5,a:60,st:0,sp:1,tree:0,key:'koch'},b:{b:[-2,0.25]},pk:{},sel:[-1,0],selN:null,selV:null,L:Object.fromEntries(LAYERS.map(l=>[l[0],l[2]]))});
+let S=newS();
+const V={run:true,need:true,ovNeed:true,chartNeed:true};
+const UNDO=[];const pushUndo=()=>{UNDO.push(JSON.stringify(S));if(UNDO.length>40)UNDO.shift();$('undo').disabled=false;};
+function logE(t){const li=document.createElement('li');const d=new Date();li.innerHTML='<b>'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'</b> '+t;$('log').prepend(li);while($('log').children.length>40)$('log').lastChild.remove();}
+const hex=h=>{const n=parseInt(h.slice(1),16);return[n>>16,(n>>8)&255,n&255];};
+let LUT=null;function makeLUT(){const s=PALS[S.m.pal].s,N=2048;LUT=new Uint32Array(N);for(let i=0;i<N;i++){const t=i/N;let k=0;while(k<s.length-2&&t>s[k+1][0])k++;const a=hex(s[k][1]),b=hex(s[k+1][1]),u=(t-s[k][0])/(s[k+1][0]-s[k][0]);const c=a.map((v,j)=>Math.round(v+(b[j]-v)*u));LUT[i]=0xff000000|(c[2]<<16)|(c[1]<<8)|c[0];}}
+const INSIDE=0xff140b0b,BG=0xff0c0606;
+const RCOL=['#e6194b','#3cb44b','#4363d8','#f58231','#911eb4','#42d4f4','#f032e6','#bfef45'].map(hex);
+// ================= ÇİZİM MOTORU (kaçış zamanı, Newton, çatallanma) =================
+const cv=$('cv'),ov=$('ov');
+const R={gen:0,pass:0,row:0,img:null,buf:null,cls:null,W:0,H:0,d:1,blocks:[8,2,1],done:false,t0:0,ms:0,hist:null,box:null,cnt:null};
 function sizeMain(){const r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1),W=Math.max(1,Math.round(r.width*d)),H=Math.max(1,Math.round(r.height*d));if(W!==R.W||H!==R.H){R.W=W;R.H=H;R.d=d;cv.width=W;cv.height=H;R.img=null;}return[W,H];}
-function invalidate(blocks){R.gen++;R.pass=0;R.row=0;R.blocks=blocks||(play?[6,3]:[8,2,1]);}
-const scale=()=>P.w/R.W; // karmaşık birim / cihaz pikseli
-function toC(px,py){return[P.cx+(px-R.W/2)*scale(),P.cy-(py-R.H/2)*scale()];}
-function toPx(x,y){return[(x-P.cx)/scale()+R.W/2,R.H/2-(y-P.cy)/scale()];}
-function renderStep(budget){if(P.mode==='l')return;sizeMain();const W=R.W,H=R.H;if(!R.img){R.img=cv.getContext('2d').createImageData(W,H);R.buf=new Uint32Array(R.img.data.buffer);invalidate();}
- if(R.pass>=R.blocks.length)return;const t0=performance.now(),buf=R.buf,sc=scale(),mx=P.it,cs=P.cs,jm=P.mode==='j',jx=P.jc[0],jy=P.jc[1];
- while(performance.now()-t0<budget&&R.pass<R.blocks.length){const b=R.blocks[R.pass],y=R.row,py=y+b/2,im=P.cy-(py-H/2)*sc;
-  for(let x=0;x<W;x+=b){const re=P.cx+(x+b/2-W/2)*sc,v=jm?escape(re,im,jx,jy,mx):mandel(re,im,mx);const c=v<0?INSIDE:LUT[Math.floor(((v*cs)%1+1)%1*2048)];
-   const ye=Math.min(H,y+b),xe=Math.min(W,x+b);for(let yy=y;yy<ye;yy++){const o=yy*W;for(let xx=x;xx<xe;xx++)buf[o+xx]=c;}}
+function invalidate(blocks){R.gen++;R.pass=0;R.row=0;R.done=false;R.blocks=blocks||[8,2,1];R.t0=performance.now();R.box=null;V.chartNeed=true;V.ovNeed=true;IF.reset=true;}
+const VW=()=>S.mode==='j'?S.j:S.mode==='n'?S.n:S.m;
+const scale=()=>VW().w/R.W;
+function toC(px,py){const v=VW();return[v.cx+(px-R.W/2)*scale(),v.cy-(py-R.H/2)*scale()];}
+function toPx(x,y){const v=VW();return[(x-v.cx)/scale()+R.W/2,R.H/2-(y-v.cy)/scale()];}
+function ensureImg(){sizeMain();if(!R.img){R.img=cv.getContext('2d').createImageData(R.W,R.H);R.buf=new Uint32Array(R.img.data.buffer);R.cls=new Int8Array(R.W*R.H);R.cnt=new Uint32Array(R.W*R.H);invalidate();}}
+function renderStep(budget){ensureImg();if(R.pass>=R.blocks.length)return false;const W=R.W,H=R.H,buf=R.buf,cls=R.cls,t0=performance.now(),md=S.mode,sc=scale(),v=VW();
+ const mx=v.it,cs=S.m.cs,fam=S.m.fam,jx=S.j.c[0],jy=S.j.c[1],RT=S.n.R,na=S.n.a;
+ while(performance.now()-t0<budget&&R.pass<R.blocks.length){const b=R.blocks[R.pass],y=R.row,im=v.cy-(y+b/2-H/2)*sc;
+  for(let x=0;x<W;x+=b){const re=v.cx+(x+b/2-W/2)*sc;let c,k;
+   if(md==='n'){const r=newton(re,im,RT,mx,na);k=r[0];if(k<0)c=0xff101010;else{const q=RCOL[k%8],s=Math.max(0.18,1-r[1]/(mx*0.6))**0.8;c=0xff000000|(Math.round(q[2]*s)<<16)|(Math.round(q[1]*s)<<8)|Math.round(q[0]*s);}}
+   else{const val=md==='j'?escapeF(re,im,jx,jy,mx,'z2'):mandelF(re,im,mx,fam);k=val<0?1:0;c=val<0?INSIDE:LUT[Math.floor(((val*cs)%1+1)%1*2048)];}
+   const ye=Math.min(H,y+b),xe=Math.min(W,x+b);for(let yy=y;yy<ye;yy++){const o=yy*W;for(let xx=x;xx<xe;xx++){buf[o+xx]=c;cls[o+xx]=k;}}}
   R.row+=b;if(R.row>=H){R.pass++;R.row=0;}}
+ cv.getContext('2d').putImageData(R.img,0,0);if(R.pass>=R.blocks.length&&!R.done){R.done=true;R.ms=performance.now()-R.t0;onDone();}return true;}
+// çatallanma: sütun sütun
+function bifStep(budget){ensureImg();const W=R.W,H=R.H,cnt=R.cnt,t0=performance.now(),[c0,c1]=S.b.b;if(R.pass===0&&R.row===0){cnt.fill(0);R.buf.fill(BG);}if(R.pass>0)return false;
+ while(performance.now()-t0<budget&&R.row<W){const x=R.row,c=c0+(x+0.5)/W*(c1-c0);let z=0;for(let i=0;i<400;i++)z=z*z+c;for(let i=0;i<300;i++){z=z*z+c;if(Math.abs(z)>2)break;const y=Math.floor((2-z)/4*H);if(y>=0&&y<H)cnt[y*W+x]++;}
+  for(let y=0;y<H;y++){const n=cnt[y*W+x];if(n){const s=Math.min(1,0.25+Math.log(1+n)/4);const g=Math.round(255*s);R.buf[y*W+x]=0xff000000|(Math.round(g*0.9)<<16)|(Math.round(g*0.75)<<8)|Math.round(g*0.85);}}R.row++;}
+ cv.getContext('2d').putImageData(R.img,0,0);if(R.row>=W&&!R.done){R.pass=1;R.done=true;R.ms=performance.now()-R.t0;onDone();}return true;}
+function onDone(){V.chartNeed=true;V.ovNeed=true;readout();if(['m','j','n'].includes(S.mode))setTimeout(()=>{if(R.done){measureBox();drawCharts();readout();}},30);}
+// sınır pikselleri → kutu sayma
+function measureBox(){const W=R.W,H=R.H,cls=R.cls,P=[];const st=Math.max(1,Math.round(Math.max(W,H)/700));
+ if(S.mode==='i'){for(let y=0;y<H;y+=st)for(let x=0;x<W;x+=st)if(R.cnt[y*W+x])P.push([x/Math.max(W,H),y/Math.max(W,H)]);}
+ else for(let y=1;y<H-1;y+=st)for(let x=1;x<W-1;x+=st){const o=y*W+x,k=cls[o];if(cls[o-1]!==k||cls[o+1]!==k||cls[o-W]!==k||cls[o+W]!==k)P.push([x/Math.max(W,H),y/Math.max(W,H)]);}
+ if(P.length<60){R.box={dim:NaN,pts:[],n:P.length};return;}const nmax=Math.max(W,H)/st/3;R.box=Object.assign(boxPts(P,4,nmax),{n:P.length,meth:'kutu'});}
+
+// ================= IFS VE KAOS OYUNU (akan noktalar) =================
+const IF={reset:true,x:0,y:0,rng:mulb(1),n:0,box:[0,1,0,1],last:-1,last2:-1,use:null};
+function ifsMaps(){return S.i.src==='kaos'?null:IFS[S.i.src].m;}
+function ifsBox(){const m=ifsMaps();if(!m)return[0,1,0,1];const P=ifsPts(m,20000,5);let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;for(let i=0;i<P.length;i+=2){x0=Math.min(x0,P[i]);x1=Math.max(x1,P[i]);y0=Math.min(y0,P[i+1]);y1=Math.max(y1,P[i+1]);}const px=(x1-x0)*0.06,py=(y1-y0)*0.06;return[x0-px,x1+px,y0-py,y1+py];}
+// IFS/kaos koordinatı → piksel (kare oranı korunur)
+function iMap(){const[x0,x1,y0,y1]=IF.box,W=R.W,H=R.H,s=Math.min(W/(x1-x0),H/(y1-y0));return{s,ox:(W-(x1-x0)*s)/2-x0*s,oy:(H+(y1-y0)*s)/2+y0*s};}
+function iToPx(x,y){const M=iMap();return[M.ox+x*M.s,M.oy-y*M.s];}
+function iFromPx(px,py){const M=iMap();return[(px-M.ox)/M.s,(M.oy-py)/M.s];}
+function ifsStep(n){ensureImg();const W=R.W,H=R.H,cnt=R.cnt,buf=R.buf;if(IF.reset){IF.reset=false;IF.box=ifsBox();cnt.fill(0);buf.fill(BG);IF.n=0;IF.rng=mulb(1);IF.x=S.i.src==='kaos'?S.i.V[0][0]:0;IF.y=S.i.src==='kaos'?S.i.V[0][1]:0;IF.last=-1;IF.last2=-1;IF.use=new Uint32Array(Math.max(S.i.V.length,(ifsMaps()||[]).length));IF.hmax=1;R.done=false;R.box=null;}
+ const M=iMap(),m=ifsMaps(),Vt=S.i.V,r=S.i.r,rule=S.i.rule,k=Vt.length,rng=IF.rng;let x=IF.x,y=IF.y;let cum=null,tot=0;if(m){cum=[];for(const q of m){tot+=q[6];cum.push(tot);}}
+ for(let i=0;i<n;i++){let j;if(m){const u=rng()*tot;j=0;while(j<cum.length-1&&u>cum[j])j++;const q=m[j],nx=q[0]*x+q[1]*y+q[4],ny=q[2]*x+q[3]*y+q[5];x=nx;y=ny;}
+  else{for(let t=0;t<50;t++){j=Math.floor(rng()*k);if(rule==='ayni'&&j===IF.last)continue;if(rule==='komsu'&&IF.last>=0&&k>3&&(j===(IF.last+1)%k||j===(IF.last+k-1)%k))continue;if(rule==='ikiayni'&&IF.last>=0&&IF.last===IF.last2&&j===IF.last)continue;break;}x+=(Vt[j][0]-x)*r;y+=(Vt[j][1]-y)*r;IF.last2=IF.last;IF.last=j;}
+  IF.use[j]++;IF.n++;if(IF.n<20)continue;const px=Math.floor(M.ox+x*M.s),py=Math.floor(M.oy-y*M.s);if(px>=0&&py>=0&&px<W&&py<H){const o=py*W+px,c=++cnt[o];if(c>IF.hmax)IF.hmax=c;}}
+ IF.x=x;IF.y=y;
+ // ton eşleme
+ const lh=Math.log(1+IF.hmax),ac=hex(m?'#7fd36b':'#c9b3ff');for(let o=0;o<W*H;o++){const c=cnt[o];if(c){const s=0.35+0.65*Math.log(1+c)/lh;buf[o]=0xff000000|(Math.round(ac[2]*s)<<16)|(Math.round(ac[1]*s)<<8)|Math.round(ac[0]*s);}}
  cv.getContext('2d').putImageData(R.img,0,0);}
-// ---------- L-sistemi çizimi ----------
-function buildL(){SEG=turtle(LS[P.ls],P.g,P.ang);}
-function drawL(){const r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);R.W=0;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);
- const W=r.width,H=r.height;g.fillStyle=col.bg;g.fillRect(0,0,W,H);if(!SEG||!SEG.length)return;let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;for(const s of SEG){x0=Math.min(x0,s[0],s[2]);x1=Math.max(x1,s[0],s[2]);y0=Math.min(y0,s[1],s[3]);y1=Math.max(y1,s[1],s[3]);}
- const pad=28,k=Math.min((W-2*pad)/Math.max(1e-9,x1-x0),(H-2*pad)/Math.max(1e-9,y1-y0)),ox=(W-(x1-x0)*k)/2-x0*k,oy=(H+(y1-y0)*k)/2+y0*k,n=Math.floor(SEG.length*DRAW);
- g.lineWidth=Math.max(0.6,Math.min(2.2,k*0.35));g.lineCap='round';const steps=48;
- for(let b=0;b<steps;b++){const i0=Math.floor(SEG.length*b/steps),i1=Math.min(n,Math.floor(SEG.length*(b+1)/steps));if(i1<=i0)break;const c=LUT[Math.floor((0.15+0.7*b/steps)*2048)];g.strokeStyle=P.pal==='kul'?col.ink:`rgb(${c&255},${(c>>8)&255},${(c>>16)&255})`;
-  g.beginPath();for(let i=i0;i<i1;i++){const s=SEG[i];g.moveTo(ox+s[0]*k,oy-s[1]*k);g.lineTo(ox+s[2]*k,oy-s[3]*k);}g.stroke();}}
-// ---------- üst katman: yörünge ve Julia önizlemesi ----------
-let INS=null,insKey='';
-function inset(){const n=128,key=P.sel.join(',');if(key===insKey&&INS)return INS;insKey=key;const c=document.createElement('canvas');c.width=n;c.height=n;const g=c.getContext('2d'),im=g.createImageData(n,n),b=new Uint32Array(im.data.buffer),R0=1.7,h=2*R0/n;
- for(let j=0;j<n;j++)for(let i=0;i<n;i++){const v=escape(-R0+(i+.5)*h,R0-(j+.5)*h,P.sel[0],P.sel[1],120);b[j*n+i]=v<0?INSIDE:LUT[Math.floor(((v*0.08)%1)*2048)];}g.putImageData(im,0,0);return INS=c;}
-function drawOv(){const[g,W,H]=fitc(ov);if(P.mode==='l')return;const d=R.d||1,pc=(x,y)=>{const p=toPx(x,y);return[p[0]/d,p[1]/d];};
- const z0=P.mode==='j'?P.sel:[0,0],c=P.mode==='j'?P.jc:P.sel,o=orbit(z0[0],z0[1],c[0],c[1],80);
- g.strokeStyle='rgba(255,255,255,0.85)';g.lineWidth=1.2;g.beginPath();o.forEach((p,i)=>{const q=pc(p[0],p[1]);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});g.stroke();
- g.fillStyle='rgba(255,255,255,0.9)';o.slice(1,40).forEach(p=>{const q=pc(p[0],p[1]);g.beginPath();g.arc(q[0],q[1],1.8,0,6.283);g.fill();});
- const s=pc(P.sel[0],P.sel[1]);g.strokeStyle='#ff5a5f';g.lineWidth=2.2;g.beginPath();g.arc(s[0],s[1],6,0,6.283);g.stroke();
- if(P.mode==='m'&&W>420){const im=inset(),sz=Math.min(150,W*0.24);g.fillStyle='rgba(0,0,0,0.55)';g.fillRect(W-sz-14,10,sz+4,sz+22);g.imageSmoothingEnabled=true;g.drawImage(im,W-sz-12,12,sz,sz);g.fillStyle='#fff';g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('Julia kümesi, bu c için',W-sz-10,sz+15);}
- g.fillStyle='rgba(255,255,255,0.85)';g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText('genişlik '+sci(P.w).replace('×','×')+(P.w<1e-13?' · 64 bit sınırına ulaşıldı':''),W-10,H-8);}
-// ---------- kader ----------
-function fate(){const z0=P.mode==='j'?P.sel:[0,0],c=P.mode==='j'?P.jc:P.sel;let x=z0[0],y=z0[1];const N=Math.max(2000,P.it);
- for(let i=1;i<=N;i++){const t=x*x-y*y+c[0];y=2*x*y+c[1];x=t;if(x*x+y*y>4)return{esc:i,txt:i+'. adımda kaçtı'};}
- const h=[];for(let i=0;i<256;i++){const t=x*x-y*y+c[0];y=2*x*y+c[1];x=t;h.push([x,y]);}const L=h[h.length-1];for(let p=1;p<=128;p++){const q=h[h.length-1-p];if(Math.hypot(q[0]-L[0],q[1]-L[1])<1e-7)return{per:p,txt:'sınırlı, periyot '+p};}
- return{txt:'sınırlı, döngü yok'};}
-// ---------- okumalar ----------
-function readouts(){const t=(id,v)=>$(id).textContent=v;$('ovT').textContent=MODES[P.mode];
- if(P.mode==='l'){const L=LS[P.ls];t('ovN',L.n);t('vDl','Fraktal boyut (ölçülen)');t('vZl','Parça sayısı');t('vZ',SEG.length.toLocaleString('tr-TR'));
-  const D=SEG.length>3?lsysDim(L,SEG):null;t('vD',D&&isFinite(D.dim)?tr(D.dim,3):'–');
-  const exact=P.ls==='koch'||P.ls==='kar'?kochDim(P.ang):L.dim;
-  t('r1l','Nesil');t('r1',String(P.g));t('r2l','Tam (sonsuz nesil) boyut');t('r2',exact?tr(exact,3):'bilinmiyor');
-  const bb=s=>{let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;for(const q of s){x0=Math.min(x0,q[0],q[2]);x1=Math.max(x1,q[0],q[2]);y0=Math.min(y0,q[1],q[3]);y1=Math.max(y1,q[1],q[3]);}return Math.max(x1-x0,y1-y0);};
-  const s0=turtle(L,0,P.ang),rel=s0.length&&bb(s0)>0?(SEG.length/bb(SEG))/(s0.length/bb(s0)):NaN;t('r3l','Uzunluk (0. nesle göre)');t('r3',isFinite(rel)?tr(rel,3)+' kat':'–');t('r4l','Dönüş açısı');t('r4',tr(P.ang,1)+'°');
-  $('status').textContent=(L.dim===2?'Bu eğri sonsuz nesilde düzlemi doldurur (D = 2). Sonlu nesilde cetvel yöntemi güvenilir bir boyut vermez; nesil arttıkça eğrinin kareyi nasıl doldurduğunu izle.':L.tree?'Dallanan bir yapı: boyut kutu saymayla ölçülüyor. Gerçek bitkilerde dallanma sonsuza kadar sürmez; fraktal yalnız birkaç ölçekte geçerlidir.':
-   'Her nesilde her parça aynı desenle değiştiriliyor. Nesli artırdıkça ölçülen boyut tam değere yaklaşır; açıyı değiştirince boyut da değişir.');
-  $('rule').textContent='Başlangıç: '+L.ax+' · Kurallar: '+Object.entries(L.r).map(([k,v])=>k+' → '+v).join(' ; ');return;}
- t('ovN',P.mode==='j'?'c = '+cpx(P.jc[0],P.jc[1],3):cpx(P.cx,P.cy,P.w<1e-3?8:4));
- t('vDl','Julia sınırı boyutu (tahmin)');t('vZl','Yakınlaştırma');t('vZ','×'+sci(3.4/P.w));
- t('r1l','Görüntü merkezi');t('r1',cpx(P.cx,P.cy,P.w<1e-3?7:3));t('r2l',P.mode==='j'?'Seçili başlangıç z₀':'Seçili nokta c');t('r2',cpx(P.sel[0],P.sel[1],P.w<1e-3?7:3));$('r1').style.fontSize=$('r2').style.fontSize=P.w<1e-3?'15px':'';
- const F=fate();t('r3l','Seçili noktanın kaderi');t('r3',F.txt);t('r4l','Adım sınırı');t('r4',String(P.it));
- const jc=P.mode==='j'?P.jc:P.sel,inM=mandel(jc[0],jc[1],3000)<0;
- $('status').textContent=P.mode==='m'?(F.esc?'Bu c kümenin dışında: z '+F.esc+' adımda 2’yi aştı. Bu c için Julia kümesi bağlantısız bir tozdur.':'Bu c kümenin içinde: z hiç kaçmıyor'+(F.per?' ve '+F.per+' adımda bir kendini tekrarlıyor.':'.')+' Bu c için Julia kümesi tek parçadır.'):
-  (inM?'c Mandelbrot kümesinin içinde: Julia kümesi tek parça. ':'c Mandelbrot kümesinin dışında: Julia kümesi bağlantısız bir toz. ')+(F.esc?'Seçili z₀ kaçıyor.':'Seçili z₀ kümenin içinde kalıyor.');
- if(JD&&jdKey===jc.join(','))t('vD',isFinite(JD.dim)?tr(JD.dim,3):'toz');else t('vD','…');}
-function scheduleJD(){const jc=P.mode==='j'?P.jc:P.sel,key=jc.join(',');if(key===jdKey&&JD)return;clearTimeout(jdT);jdT=setTimeout(()=>{JD=juliaDim(jc[0],jc[1],9,300);jdKey=key;readouts();drawD();},220);}
-function ui(){const t=(id,v)=>$(id).textContent=v,L=P.mode==='l';$('gC').hidden=L;$('gL').hidden=!L;$('gJ').hidden=P.mode!=='j';
- for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.k===P.mode);
- $('chips').innerHTML=Object.entries(PRE[P.mode]).map(([k,p])=>`<button data-k="${k}" aria-pressed="${k===P.pre}">${p.n}</button>`).join('');
- for(const b of $('pal').children)b.setAttribute('aria-pressed',b.dataset.k===P.pal);
- $('sIt').value=Math.log10(P.it);t('oIt',String(P.it));$('sCs').value=P.cs;t('oCs',tr(P.cs,2));$('sJr').value=P.jc[0];t('oJr',tr(P.jc[0],3));$('sJi').value=P.jc[1];t('oJi',tr(P.jc[1],3));
- const Lx=LS[P.ls];$('sG').max=Lx.gmax;$('sG').value=P.g;t('oG',String(P.g));$('sA').value=P.ang;t('oA',tr(P.ang,1)+'°');$('sSp').value=P.sp;t('oSp',tr(P.sp,1)+'×');
- $('zin').hidden=L;$('zout').hidden=L;$('play').textContent=L?(play?'Çizim sürüyor…':'Çizimi oynat'):(play?'Yolculuğu durdur':'Yolculuğu başlat');
- $('pnote').textContent=P.pre&&PRE[P.mode][P.pre]?.note?PRE[P.mode][P.pre].note:(L?'Nesli ve açıyı değiştir; ölçülen boyutu tam değerle karşılaştır.':'Kendi görünümün. Sürükle, tekerlekle ya da iki parmakla yakınlaştır.');
- $('c1t').textContent=L?'Nesillere göre parça sayısı (logaritmik): her nesilde aynı oranla artar':'Seçili noktanın yörüngesi: '+(P.mode==='j'?'z₀ seçili nokta, c sabit':'z₀ = 0, c seçili nokta')+', z → z² + c. Kesikli çember: |z| = 2';
- $('c2t').textContent=L?(LS[P.ls].tree?'Kutu sayma: log N(ε) – log(1/ε). Eğim = boyut':'Cetvel yöntemi (kıyı paradoksu): log uzunluk – log cetvel. Eğim = 1 − D'):'Julia sınırında kutu sayma (512² ızgara): log N(ε) – log(1/ε). Eğim = boyut';}
-// ---------- grafikler ----------
-function axesY(g,l,r,ticks,fmt,Y){g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='middle';for(const v of ticks){g.strokeStyle=col.grid;g.beginPath();g.moveTo(l,Y(v));g.lineTo(r,Y(v));g.stroke();g.fillText(fmt(v),l-5,Y(v));}}
-function drawO(){const[g,W,H]=fitc($('cO'));if(P.mode==='l'){const L=LS[P.ls],pts=[];for(let k=0;k<=L.gmax;k++){const n=turtle(L,k,P.ang).length;if(n>0)pts.push([k,n]);}
-  const l=48,r=W-12,t=12,b=H-26,mx=Math.log10(Math.max(...pts.map(p=>p[1]))),X=v=>l+(r-l)*v/L.gmax,Y=v=>b-(b-t)*Math.log10(v)/Math.max(1,mx);
-  axesY(g,l,r,[...Array(Math.floor(mx)+1)].map((_,i)=>10**i),v=>v>=1e4?'10'+sup(Math.log10(v)):String(v),Y);g.textAlign='center';g.textBaseline='top';pts.forEach(p=>g.fillText(String(p[0]),X(p[0]),b+5));
-  g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.stroke();pts.forEach(p=>{g.fillStyle=p[0]===P.g?col.cJ:col.acc;g.beginPath();g.arc(X(p[0]),Y(p[1]),p[0]===P.g?5:3,0,6.283);g.fill();});
-  g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='bottom';g.fillText('nesil',r,b-2);return;}
- const z0=P.mode==='j'?P.sel:[0,0],c=P.mode==='j'?P.jc:P.sel,o=orbit(z0[0],z0[1],c[0],c[1],200),s=Math.min(W,H)/2-14,cx=W/2,cy=H/2,k=s/2.2,X=x=>cx+x*k,Y=y=>cy-y*k;
- g.strokeStyle=col.grid;g.beginPath();g.moveTo(X(-2.2),cy);g.lineTo(X(2.2),cy);g.moveTo(cx,Y(-2.2));g.lineTo(cx,Y(2.2));g.stroke();g.setLineDash([4,4]);g.strokeStyle=col.mute;g.beginPath();g.arc(cx,cy,2*k,0,6.283);g.stroke();g.setLineDash([]);
- g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='top';g.fillText('Re',X(2.2)-16,cy+4);g.fillText('Im',cx+4,Y(2.2));
- g.strokeStyle=alpha(col.acc,0.7);g.lineWidth=1.2;g.beginPath();o.forEach((p,i)=>{const x=Math.max(-3,Math.min(3,p[0])),y=Math.max(-3,Math.min(3,p[1]));i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y));});g.stroke();
- o.forEach((p,i)=>{if(Math.abs(p[0])>2.6||Math.abs(p[1])>2.6)return;g.fillStyle=i===0?col.cJ:col.acc;g.beginPath();g.arc(X(p[0]),Y(p[1]),i===0?4:2.4,0,6.283);g.fill();});
- g.fillStyle=col.ink;g.font='12px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(fate().txt,8,6);}
-function drawD(){const[g,W,H]=fitc($('cD'));let pts,fitL,lab,xl,yl;
- if(P.mode==='l'){if(!SEG||SEG.length<4){g.fillStyle=col.mute;g.fillText('Ölçüm için nesli artır.',12,20);return;}const D=lsysDim(LS[P.ls],SEG);pts=D.pts;fitL=D.fit;lab='D ≈ '+tr(D.dim,3);xl=D.meth==='cetvel'?'log r (cetvel)':'log(1/ε)';yl=D.meth==='cetvel'?'log L':'log N';}
- else{if(!JD){g.fillStyle=col.mute;g.fillText('Hesaplanıyor…',12,20);return;}if(!JD.pts.length){g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='top';g.fillText('Bu c için Julia kümesi toz: ızgarada sınır pikseli kalmıyor.',10,10);return;}pts=JD.pts;fitL=JD.fit;lab='D ≈ '+tr(JD.dim,3)+' · '+JD.B+' sınır pikseli';xl='log(1/ε)';yl='log N';}
- const l=40,r=W-12,t=24,b=H-26,xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),py=(y1-y0)*0.08||1,X=v=>l+(r-l)*(v-x0)/((x1-x0)||1),Y=v=>b-(b-t)*(v-y0+py)/((y1-y0)+2*py);
- axesY(g,l,r,[y0,(y0+y1)/2,y1],v=>tr(v,1),Y);g.textAlign='center';g.textBaseline='top';[x0,(x0+x1)/2,x1].forEach(v=>g.fillText(tr(v,1),X(v),b+5));
- g.strokeStyle=col.cJ;g.lineWidth=2;g.beginPath();g.moveTo(X(x0),Y(fitL.m*x0+fitL.b));g.lineTo(X(x1),Y(fitL.m*x1+fitL.b));g.stroke();
- pts.forEach(p=>{g.fillStyle=col.acc;g.beginPath();g.arc(X(p[0]),Y(p[1]),3.2,0,6.283);g.fill();});
- g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='top';g.font='600 12px Inter,sans-serif';g.fillText(lab,l,4);g.font='12px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='bottom';g.fillText(xl+' →',r,b-2);g.textAlign='left';g.textBaseline='top';g.fillText('↑ '+yl,l+4,t);}
-function drawB(){const[g,W,H]=fitc($('cB'));const l=34,r=W-10,t=10,b=H-26,c0=-2,c1=0.25,X=v=>l+(r-l)*(v-c0)/(c1-c0),Y=v=>b-(b-t)*(v+2)/4;
- if(!BIF){BIF=[];for(let i=0;i<=600;i++){const c=c0+(c1-c0)*i/600;BIF.push([c,bifur(c,800,140)]);}}
- axesY(g,l,r,[-2,-1,0,1,2],v=>tr(v,0),Y);g.textAlign='center';g.textBaseline='top';for(const v of[-2,-1.5,-1,-0.5,0])g.fillText(tr(v,1),X(v),b+5);
- g.fillStyle=alpha(col.ink,0.55);for(const[c,xs]of BIF)for(const x of xs)g.fillRect(X(c),Y(x),1,1);
- const cr=(P.mode==='j'?P.jc:P.sel)[0];if(P.mode!=='l'&&cr>=c0&&cr<=c1){g.strokeStyle=col.cJ;g.lineWidth=1.6;g.beginPath();g.moveTo(X(cr),t);g.lineTo(X(cr),b);g.stroke();}
- g.strokeStyle=col.acc;g.setLineDash([3,3]);g.beginPath();g.moveTo(X(-1.401155),t);g.lineTo(X(-1.401155),b);g.stroke();g.setLineDash([]);g.fillStyle=col.acc;g.textAlign='left';g.textBaseline='top';g.fillText('kaos başlar (−1,4012)',X(-1.401155)+4,t);
- g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='bottom';g.fillText('c (gerçek) →',r,b-2);}
-function drawCharts(){drawO();drawD();drawB();}
-// ---------- kontroller ----------
-$('modes').innerHTML=Object.entries(MODES).map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('');
-$('pal').innerHTML=Object.entries(PALS).map(([k,p])=>`<button data-k="${k}">${p.n}</button>`).join('');
-function load(k){const p=PRE[P.mode][k];P.pre=k;play=false;
- if(P.mode==='m'){Object.assign(P,{cx:p.cx,cy:p.cy,w:p.w,it:p.it,cs:p.cs||0.06,sel:p.sel.slice()});}
- else if(P.mode==='j'){Object.assign(P,{cx:0,cy:0,w:3.6,it:p.it,jc:p.c.slice(),sel:[0,0]});}
- else{const L=LS[p.ls];Object.assign(P,{ls:p.ls,g:L.g,ang:L.a});buildL();DRAW=0;play=true;}
- full();}
-function setMode(m){P.mode=m;load(Object.keys(PRE[m])[0]);drawOv();}
-$('modes').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.k);};
-$('chips').onclick=e=>{const b=e.target.closest('button');if(b)load(b.dataset.k);};
-$('pal').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.pal=b.dataset.k;makeLUT();insKey='';ui();invalidate();if(P.mode==='l')drawL();};
-$('sIt').oninput=e=>{P.it=Math.round(10**+e.target.value);P.pre=null;ui();readouts();invalidate();drawO();};
-$('sCs').oninput=e=>{P.cs=+e.target.value;ui();invalidate();};
-const jset=()=>{P.pre=null;ui();invalidate();readouts();drawOv();drawCharts();scheduleJD();};
-$('sJr').oninput=e=>{P.jc[0]=+e.target.value;jset();};$('sJi').oninput=e=>{P.jc[1]=+e.target.value;jset();};
-const lset=()=>{buildL();DRAW=1;ui();readouts();drawL();drawCharts();};
-$('sG').oninput=e=>{P.g=+e.target.value;lset();};$('sA').oninput=e=>{P.ang=+e.target.value;P.pre=null;lset();};$('sSp').oninput=e=>{P.sp=+e.target.value;ui();};
-function zoomAt(px,py,f){const p=toC(px,py);P.w=Math.max(1e-15,Math.min(8,P.w*f));P.cx=p[0]-(px-R.W/2)*scale();P.cy=p[1]+(py-R.H/2)*scale();P.pre=null;invalidate();readouts();drawOv();ui();}
-$('zin').onclick=()=>zoomAt(R.W/2,R.H/2,1/3);$('zout').onclick=()=>zoomAt(R.W/2,R.H/2,3);
-$('reset').onclick=()=>load(Object.keys(PRE[P.mode])[0]);
-$('play').onclick=()=>{if(P.mode==='l'){DRAW=0;play=true;ui();return;}play=!play;ui();invalidate();};
-function select(px,py){P.sel=toC(px,py);insKey='';readouts();drawOv();drawCharts();if(P.mode==='m')scheduleJD();}
-ov.addEventListener('wheel',e=>{if(P.mode==='l')return;e.preventDefault();const r=ov.getBoundingClientRect();zoomAt((e.clientX-r.left)*R.d,(e.clientY-r.top)*R.d,Math.pow(1.0015,e.deltaY));},{passive:false});
-ov.addEventListener('dblclick',e=>{if(P.mode==='l')return;const r=ov.getBoundingClientRect();zoomAt((e.clientX-r.left)*R.d,(e.clientY-r.top)*R.d,1/3);});
-ov.addEventListener('pointerdown',e=>{if(P.mode==='l')return;PTR.set(e.pointerId,{x:e.clientX,y:e.clientY});try{ov.setPointerCapture(e.pointerId);}catch(_){}gest={moved:false,x0:e.clientX,y0:e.clientY,d:null};});
-ov.addEventListener('pointermove',e=>{if(!PTR.has(e.pointerId)||!gest)return;const prev=PTR.get(e.pointerId),r=ov.getBoundingClientRect();PTR.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(PTR.size===2){const[a,b]=[...PTR.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(gest.d)zoomAt(((a.x+b.x)/2-r.left)*R.d,((a.y+b.y)/2-r.top)*R.d,gest.d/d);gest.d=d;gest.moved=true;return;}
- if(Math.hypot(e.clientX-gest.x0,e.clientY-gest.y0)>4)gest.moved=true;if(!gest.moved)return;P.cx-=(e.clientX-prev.x)*R.d*scale();P.cy+=(e.clientY-prev.y)*R.d*scale();P.pre=null;invalidate();readouts();drawOv();});
-const up=e=>{if(!PTR.has(e.pointerId))return;PTR.delete(e.pointerId);if(gest&&!gest.moved&&e.type==='pointerup'&&PTR.size===0){const r=ov.getBoundingClientRect();select((e.clientX-r.left)*R.d,(e.clientY-r.top)*R.d);}if(PTR.size===0)gest=null;else gest.d=null;};
-ov.addEventListener('pointerup',up);ov.addEventListener('pointercancel',up);
-function csv(){let s;if(P.mode==='l'){const L=LS[P.ls],D=lsysDim(L,SEG);s='# Bilim Lab 10 · Fraktallar · '+L.n+', nesil '+P.g+', aci '+P.ang+' derece, olculen D='+D.dim.toFixed(4)+' ('+D.meth+')\n'+(D.meth==='cetvel'?'log_r,log_L\n':'log_1_bolu_eps,log_N\n');for(const p of D.pts)s+=p[0].toFixed(5)+','+p[1].toFixed(5)+'\n';return s;}
- const z0=P.mode==='j'?P.sel:[0,0],c=P.mode==='j'?P.jc:P.sel;s='# Bilim Lab 10 · Fraktallar · '+MODES[P.mode]+', c='+c[0]+(c[1]<0?'':'+')+c[1]+'i, z0='+z0[0]+(z0[1]<0?'':'+')+z0[1]+'i, merkez='+P.cx+(P.cy<0?'':'+')+P.cy+'i, genislik='+P.w+'\nn,re_z,im_z,abs_z\n';
- orbit(z0[0],z0[1],c[0],c[1],200).forEach((p,i)=>s+=i+','+p[0]+','+p[1]+','+Math.hypot(p[0],p[1])+'\n');return s;}
-$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
-window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+// ================= L-SİSTEMLERİ =================
+const LL={seg:null,key:'',dim:null,lens:[],view:null,drawn:0,t0:0};
+function parseRules(s){const r={};for(const p of s.split(',')){const m=p.split('=');if(m.length===2&&m[0].trim().length===1)r[m[0].trim()]=m[1].trim().replace(/\s/g,'');}return r;}
+function curL(){const l=S.l;return{n:'özel',ax:l.ax.replace(/\s/g,'')||'F',r:parseRules(l.ru),a:l.a,draw:l.dr.replace(/\s/g,'')||'F',start:l.st,tree:l.tree};}
+function lBuild(){const L=curL(),key=JSON.stringify([L,S.l.g]);if(key===LL.key)return;LL.key=key;let g=S.l.g;
+ // çok büyümesin: 400.000 parça sınırı
+ let s=L.ax;for(let i=0;i<g;i++){let t='';for(const ch of s)t+=L.r[ch]??ch;if(t.length>3e6){g=i;break;}s=t;}
+ LL.gUsed=g;LL.len=s.length;LL.seg=turtle(L,g);if(LL.seg.length>400000)LL.seg=LL.seg.slice(0,400000);LL.drawn=S.l.sp>=1?LL.seg.length:0;LL.t0=performance.now();LL.view=null;LL.dim=null;R.box=null;
+ // nesil başına parça sayısı
+ LL.lens=[];let s2=L.ax;for(let i=0;i<=Math.min(g+1,14);i++){let c=0;for(const ch of s2)if(L.draw.includes(ch))c++;LL.lens.push([i,c]);if(s2.length>2e6)break;let t='';for(const ch of s2)t+=L.r[ch]??ch;s2=t;}
+ V.chartNeed=true;selOut();setTimeout(()=>{try{if(LL.seg&&LL.seg.length>4){const d=lsysDim(L,LL.seg);LL.dim=d;R.box={dim:d.dim,pts:d.pts,fit:d.fit,meth:d.meth,n:LL.seg.length};}}catch(e){}drawCharts();readout();},20);}
+function lFit(){const seg=LL.seg;let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;for(const s of seg){x0=Math.min(x0,s[0],s[2]);x1=Math.max(x1,s[0],s[2]);y0=Math.min(y0,s[1],s[3]);y1=Math.max(y1,s[1],s[3]);}
+ const r=cv.getBoundingClientRect(),W=r.width,H=r.height,sc=Math.min((W-40)/Math.max(1e-9,x1-x0),(H-40)/Math.max(1e-9,y1-y0));LL.view={s:sc,ox:W/2-(x0+x1)/2*sc,oy:H/2+(y0+y1)/2*sc};}
+function lDraw(){const{g,W,H}=fitc(cv);R.img=null;g.fillStyle='#06060c';g.fillRect(0,0,W,H);if(!LL.seg||!LL.seg.length)return;if(!LL.view)lFit();const v=LL.view,n=Math.min(LL.seg.length,Math.max(1,Math.floor(LL.drawn)));
+ g.lineWidth=Math.max(0.6,Math.min(2,v.s*0.25));g.lineCap='round';const tree=S.l.tree;const N=LL.seg.length;
+ // renk: çizim sırasına göre gradyan (8 dilim)
+ const K=8;for(let q=0;q<K;q++){const a=Math.floor(q*N/K),b=Math.min(n,Math.floor((q+1)*N/K));if(a>=b)continue;const t=q/(K-1);g.strokeStyle=tree?`hsl(${100-40*t},55%,${45+15*t}%)`:`hsl(${265-200*t},70%,${62+10*t}%)`;g.beginPath();for(let i=a;i<b;i++){const s=LL.seg[i];g.moveTo(v.ox+s[0]*v.s,v.oy-s[1]*v.s);g.lineTo(v.ox+s[2]*v.s,v.oy-s[3]*v.s);}g.stroke();}
+ if(n<N){const s=LL.seg[n-1];g.fillStyle='#ffd166';g.beginPath();g.arc(v.ox+s[2]*v.s,v.oy-s[3]*v.s,4,0,7);g.fill();}}
+// ================= KATMAN (overlay) =================
+let MINI={key:'',img:null};
+function miniImg(w,h){const key=S.mode+JSON.stringify(S.mode==='j'?['M']:[S.sel,S.m.fam])+w+h;if(MINI.key===key)return MINI.img;const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h),b=new Uint32Array(im.data.buffer);
+ const isJ=S.mode==='j';const cx=isJ?-0.6:0,sc=isJ?3.2/w:3.4/w;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const re=cx+(x-w/2)*sc,im_=-(y-h/2)*sc;const v=isJ?mandel(re,im_,120):escape(re,im_,S.sel[0],S.sel[1],150);b[y*w+x]=v<0?0xffe8e8e8:LUT[Math.floor(((v*0.06)%1)*2048)]&0x00ffffff|0x99000000;}
+ g.putImageData(im,0,0);MINI={key,img:c,sc,cx};return c;}
+function drawOv(){const{g,W,H}=fitc(ov);g.clearRect(0,0,W,H);const md=S.mode,d=R.d||1;g.font='12px Inter,sans-serif';
+ const P=(x,y)=>{if(md==='i'){const q=iToPx(x,y);return[q[0]/d,q[1]/d];}const q=toPx(x,y);return[q[0]/d,q[1]/d];};
+ const lab=(t,x,y,al)=>{g.textAlign=al||'left';g.textBaseline='middle';g.lineWidth=3;g.strokeStyle='rgba(0,0,0,0.75)';g.strokeText(t,x,y);g.fillStyle='#fff';g.fillText(t,x,y);};
+ if(S.L.eksen&&['m','j','n'].includes(md)){const v=VW();const[ax,ay]=P(0,0);g.strokeStyle='rgba(255,255,255,0.28)';g.lineWidth=1;g.beginPath();g.moveTo(0,ay);g.lineTo(W,ay);g.moveTo(ax,0);g.lineTo(ax,H);g.stroke();
+  // ölçek çubuğu
+  const u=v.w/W;let L=nice(u*120),px=L/u;g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(12,H-14);g.lineTo(12+px,H-14);g.stroke();lab(L>=0.01?tr(L,L<1?(L<0.1?2:1):0):ex10(L,1),12,H-26);
+  lab('×'+(3.4/v.w<1e4?fi(3.4/v.w):ex10(3.4/v.w,1)),W-12,H-14,'right');}
+ if(md==='b'){const[c0,c1]=S.b.b;g.strokeStyle='rgba(255,255,255,0.3)';g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.stroke();for(const t of ticks(c0,c1,6)){const x=(t-c0)/(c1-c0)*W;if(x<24||x>W-24)continue;lab(sig(t,4),x,H-12,'center');}lab('x = 0',4,H/2-10);lab('c →',W-8,H-28,'right');
+  if(S.L.etiket){const sq=superSeq(8);let lx=-1e9;sq.forEach((c,k)=>{if(c<c0||c>c1)return;const x=(c-c0)/(c1-c0)*W;if(Math.abs(x-lx)<16)return;lx=x;g.strokeStyle='rgba(255,209,102,0.5)';g.setLineDash([3,4]);g.beginPath();g.moveTo(x,20);g.lineTo(x,H-30);g.stroke();g.setLineDash([]);lab(String(2**k),x+3,24+((k%2)*14));});}
+  if(S.sel){const x=(S.sel[0]-c0)/(c1-c0)*W;g.strokeStyle='#ffd166';g.lineWidth=1.5;g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();}
+  if(DR.box){g.fillStyle='rgba(255,255,255,0.15)';g.fillRect(Math.min(DR.box[0],DR.box[1]),0,Math.abs(DR.box[1]-DR.box[0]),H);}}
+ if(S.L.etiket&&md==='m'&&S.m.fam==='z2'&&VW().w>1.5){for(const[t,x,y]of[['1',0,0],['2',-1,0],['3',-0.1226,0.7449],['3',-0.1226,-0.7449],['3',-1.7549,0],['4',0.2822,0.5301],['4',0.2822,-0.5301],['4',-1.3107,0],['5',-0.5043,0.5627],['5',0.3795,0.3349]]){const q=P(x,y);lab(t,q[0],q[1],'center');}}
+ // yörünge
+ if(S.L.yorunge&&['m','j','n'].includes(md)&&S.sel){let o;if(md==='m'){const fam=S.m.fam;o=orbitF(0,0,S.sel[0],S.sel[1],60,fam);}else if(md==='j')o=orbit(S.sel[0],S.sel[1],S.j.c[0],S.j.c[1],60);else o=newtonPath(S.sel[0],S.sel[1]);
+  g.strokeStyle='rgba(255,209,102,0.85)';g.lineWidth=1.3;g.beginPath();o.forEach(([x,y],i)=>{const q=P(x,y);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});g.stroke();g.fillStyle='#ffd166';for(const[x,y]of o.slice(0,40)){const q=P(x,y);g.beginPath();g.arc(q[0],q[1],2.2,0,7);g.fill();}}
+ if(S.sel&&['m','j','n'].includes(md)){const q=P(S.sel[0],S.sel[1]);g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(q[0],q[1],6,0,7);g.stroke();g.beginPath();g.moveTo(q[0]-10,q[1]);g.lineTo(q[0]-4,q[1]);g.moveTo(q[0]+4,q[1]);g.lineTo(q[0]+10,q[1]);g.stroke();}
+ if(md==='n'){S.n.R.forEach(([x,y],k)=>{const q=P(x,y);g.fillStyle='rgb('+RCOL[k%8].join(',')+')';g.strokeStyle=S.selN===k?'#ffd166':'#fff';g.lineWidth=S.selN===k?3:2;g.beginPath();g.arc(q[0],q[1],7,0,7);g.fill();g.stroke();if(S.L.etiket)lab('r'+(k+1),q[0]+10,q[1]-8);});}
+ if(md==='i'&&S.i.src==='kaos'){S.i.V.forEach(([x,y],k)=>{const q=P(x,y);g.strokeStyle=S.selV===k?'#ffd166':'#fff';g.lineWidth=S.selV===k?3:2;g.fillStyle='rgba(255,255,255,0.15)';g.beginPath();g.arc(q[0],q[1],8,0,7);g.fill();g.stroke();if(S.L.etiket)lab(String(k+1),q[0]+11,q[1]-9);});}
+ // küçük harita
+ if(S.L.mini&&(md==='m'&&S.m.fam==='z2'||md==='j')){const w=Math.round(Math.min(170,W*0.3)),h=Math.round(w*0.8),x0=W-w-10,y0=10;const im=miniImg(w,h);g.fillStyle='rgba(0,0,0,0.6)';g.fillRect(x0-2,y0-2,w+4,h+20);g.drawImage(im,x0,y0,w,h);
+  if(md==='j'){const c=S.j.c,px=x0+w/2+(c[0]+0.6)/MINI.sc,py=y0+h/2-c[1]/MINI.sc;g.strokeStyle='#ffd166';g.lineWidth=2;g.beginPath();g.arc(px,py,4,0,7);g.stroke();lab(W<500?'c’yi seç':'c’yi seç: tıkla/sürükle',x0+w/2,y0+h+8,'center');}else lab(W<500?'Julia kümesi':'Julia: c = '+cpx(S.sel[0],S.sel[1],3),x0+w/2,y0+h+8,'center');MINI.rect=[x0,y0,w,h];}else MINI.rect=null;
+ if(md==='l'&&S.L.etiket&&LL.seg){lab(fi(LL.seg.length)+' parça · nesil '+LL.gUsed+(LL.gUsed<S.l.g?' (sınır: '+LL.gUsed+')':''),10,16);}
+ if(md==='i'&&S.L.etiket){lab(fi(IF.n)+' nokta',10,16);}
+ if(!R.done&&['m','j','n','b'].includes(md)){g.fillStyle='rgba(255,255,255,0.8)';g.fillRect(0,H-3,W*Math.min(1,(R.pass+R.row/(md==='b'?R.W:R.H))/(md==='b'?1:R.blocks.length)),3);}}
+function orbitF(zx,zy,cx,cy,n,fam){if(fam==='z2'||!fam)return orbit(zx,zy,cx,cy,n);const o=[[zx,zy]];let x=zx,y=zy;for(let i=0;i<n;i++){let nx,ny;if(fam==='ship'){const ax=Math.abs(x),ay=Math.abs(y);nx=ax*ax-ay*ay+cx;ny=2*ax*ay+cy;}else if(fam==='tri'){nx=x*x-y*y+cx;ny=-2*x*y+cy;}else if(fam==='z3'){nx=x*(x*x-3*y*y)+cx;ny=y*(3*x*x-y*y)+cy;}else{const a=x*x-y*y,b=2*x*y;nx=a*a-b*b+cx;ny=2*a*b+cy;}x=nx;y=ny;o.push([x,y]);if(x*x+y*y>1e6)break;}return o;}
+function newtonPath(x,y){const R_=S.n.R,o=[[x,y]];for(let n=0;n<60;n++){let sx=0,sy=0,hit=false;for(const r of R_){const dx=x-r[0],dy=y-r[1],q=dx*dx+dy*dy;if(q<1e-12){hit=true;break;}sx+=dx/q;sy-=dy/q;}if(hit)break;const q=sx*sx+sy*sy;if(!q)break;x-=S.n.a*sx/q;y+=S.n.a*sy/q;o.push([x,y]);if(Math.abs(x)>1e3)break;}return o;}
+// ================= ETKİLEŞİM =================
+const PTR=new Map();let DR={};
+function evPx(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*R.d,(e.clientY-r.top)*R.d,e.clientX-r.left,e.clientY-r.top];}
+function hitRoot(px,py){const d=R.d;for(let k=0;k<S.n.R.length;k++){const q=toPx(...S.n.R[k]);if(Math.hypot(q[0]-px,q[1]-py)<12*d)return k;}return -1;}
+function hitVert(px,py){if(S.i.src!=='kaos')return -1;for(let k=0;k<S.i.V.length;k++){const q=iToPx(...S.i.V[k]);if(Math.hypot(q[0]-px,q[1]-py)<12*R.d)return k;}return -1;}
+function inMini(x,y){const m=MINI.rect;return m&&x>=m[0]&&x<=m[0]+m[2]&&y>=m[1]&&y<=m[1]+m[3];}
+function miniC(x,y){const m=MINI.rect;return[-0.6+(x-m[0]-m[2]/2)*MINI.sc,-(y-m[1]-m[3]/2)*MINI.sc];}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const[px,py,x,y]=evPx(e);PTR.set(e.pointerId,[px,py]);
+ if(PTR.size===2){const[a,b]=[...PTR.values()];DR={pinch:Math.hypot(a[0]-b[0],a[1]-b[1]),v:JSON.stringify(VW()),moved:true};return;}
+ DR={x0:px,y0:py,px,py,moved:false,cx:x,cy:y};
+ if(S.mode==='j'&&S.L.mini&&inMini(x,y)){pushUndo();DR.mini=true;setJC(miniC(x,y));return;}
+ if(S.mode==='n'){const k=hitRoot(px,py);if(k>=0){pushUndo();DR.root=k;S.selN=k;selOut();return;}}
+ if(S.mode==='i'){const k=hitVert(px,py);if(k>=0){pushUndo();DR.vert=k;S.selV=k;selOut();return;}}
+ if(S.mode==='b'){DR.box=[x,x];}
+ if(S.mode==='l'&&LL.view){DR.lv=Object.assign({},LL.view);}
+ if(['m','j','n'].includes(S.mode))DR.v=Object.assign({},VW());});
+cv.addEventListener('pointermove',e=>{if(!PTR.has(e.pointerId))return;const[px,py,x,y]=evPx(e);PTR.set(e.pointerId,[px,py]);
+ if(DR.pinch&&PTR.size===2){const[a,b]=[...PTR.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(S.mode==='l'&&LL.view){LL.view.s*=d/DR.pinch;DR.pinch=d;V.need=true;return;}const v=VW();if(['m','j','n'].includes(S.mode)){v.w*=DR.pinch/d;DR.pinch=d;invalidate([8,4]);}return;}
+ if(Math.hypot(px-DR.x0,py-DR.y0)>4*R.d)DR.moved=true;
+ if(DR.mini){setJC(miniC(x,y));return;}
+ if(DR.root!=null){S.n.R[DR.root]=toC(px,py);invalidate([8,4]);selOut();return;}
+ if(DR.vert!=null){S.i.V[DR.vert]=iFromPx(px,py);IF.reset=true;selOut();V.ovNeed=true;return;}
+ if(DR.box){DR.box[1]=x;V.ovNeed=true;return;}
+ if(DR.lv&&DR.moved){LL.view.ox=DR.lv.ox+(x-DR.cx);LL.view.oy=DR.lv.oy+(y-DR.cy);V.need=true;return;}
+ if(DR.v&&DR.moved){const v=VW(),s=v.w/R.W;v.cx=DR.v.cx-(px-DR.x0)*s;v.cy=DR.v.cy+(py-DR.y0)*s;invalidate([8,4]);}});
+cv.addEventListener('pointerup',e=>{const[px,py,x,y]=evPx(e);PTR.delete(e.pointerId);if(DR.pinch){if(PTR.size===0){DR={};invalidate();}return;}
+ if(DR.mini){logE('c = '+cpx(S.j.c[0],S.j.c[1],4)+'.');invalidate();DR={};return;}
+ if(DR.root!=null){if(DR.moved){invalidate();logE('Kök '+(DR.root+1)+' taşındı: '+cpx(...S.n.R[DR.root],3)+'.');}else UNDO.pop();DR={};return;}
+ if(DR.vert!=null){if(DR.moved)logE('Köşe '+(DR.vert+1)+' taşındı.');else UNDO.pop();DR={};return;}
+ if(DR.box){const a=Math.min(DR.box[0],DR.box[1]),b=Math.max(DR.box[0],DR.box[1]),W=cv.getBoundingClientRect().width,[c0,c1]=S.b.b;if(b-a>8){pushUndo();S.b.b=[c0+a/W*(c1-c0),c0+b/W*(c1-c0)];syncB();invalidate();logE('Aralık: '+sig(S.b.b[0],5)+' … '+sig(S.b.b[1],5)+'.');}else{S.sel=[c0+x/W*(c1-c0),0];selOut();V.chartNeed=true;}DR={};V.ovNeed=true;return;}
+ if(DR.v&&DR.moved){pushUndoFrom(DR.v);invalidate();DR={};return;}
+ if(!DR.moved){if(['m','j','n'].includes(S.mode)){S.sel=toC(px,py);selOut();V.ovNeed=true;V.chartNeed=true;if(S.mode==='m'){const p=S.m.fam==='z2'?period(S.sel[0],S.sel[1]):null;logE('c = '+cpx(S.sel[0],S.sel[1],4)+(p>0?', periyot '+p:p===0?', kaçıyor':'')+'.');}}
+  if(S.mode==='i'&&S.i.src==='kaos'){S.selV=null;selOut();V.ovNeed=true;}if(S.mode==='n'){S.selN=null;V.ovNeed=true;}}
+ DR={};});
+function pushUndoFrom(v){const o=JSON.parse(JSON.stringify(S));Object.assign(o[S.mode==='j'?'j':S.mode==='n'?'n':'m'],v);UNDO.push(JSON.stringify(o));$('undo').disabled=false;}
+cv.addEventListener('dblclick',e=>{const[px,py]=evPx(e);if(S.mode==='n'&&S.n.R.length<8&&hitRoot(px,py)<0){pushUndo();S.n.R.push(toC(px,py));S.selN=S.n.R.length-1;invalidate();selOut();logE('Kök eklendi ('+S.n.R.length+' kök).');}
+ if(S.mode==='i'&&S.i.src==='kaos'&&S.i.V.length<12&&hitVert(px,py)<0){pushUndo();S.i.V.push(iFromPx(px,py));S.selV=S.i.V.length-1;IF.reset=true;selOut();logE('Köşe eklendi ('+S.i.V.length+' köşe).');}});
+cv.addEventListener('wheel',e=>{e.preventDefault();const[px,py]=evPx(e);const f=Math.exp(e.deltaY*0.0015);if(S.mode==='l'&&LL.view){const[, ,x,y]=evPx(e);const v=LL.view;v.ox=x-(x-v.ox)/f;v.oy=y-(y-v.oy)/f;v.s/=f;V.need=true;return;}zoomAt(px,py,f);},{passive:false});
+function zoomAt(px,py,f){if(!['m','j','n'].includes(S.mode))return;const v=VW(),[x,y]=toC(px,py);const nw=Math.max(1e-13,Math.min(20,v.w*f));const k=nw/v.w;v.cx=x+(v.cx-x)*k;v.cy=y+(v.cy-y)*k;v.w=nw;invalidate([8,4,2,1]);clearTimeout(zoomAt.t);zoomAt.t=setTimeout(()=>{readout();},200);}
+cv.addEventListener('keydown',e=>{const v=VW();if(!['m','j','n'].includes(S.mode))return;const s=v.w*0.1;let h=true;if(e.key==='ArrowLeft')v.cx-=s;else if(e.key==='ArrowRight')v.cx+=s;else if(e.key==='ArrowUp')v.cy+=s;else if(e.key==='ArrowDown')v.cy-=s;else if(e.key==='+'||e.key==='=')v.w/=1.5;else if(e.key==='-')v.w*=1.5;else h=false;if(h){e.preventDefault();invalidate();}});
+function jFree(){if(S.pk&&S.pk.j!==''){S.pk.j='';press('pre','');}const ins=mandel(S.j.c[0],S.j.c[1],1000)<0;setStatus('c = '+cpx(S.j.c[0],S.j.c[1],3)+': bu c Mandelbrot kümesinin '+(ins?'içinde, Julia kümesi tek parça (bağlantılı).':'dışında, Julia kümesi bağlantısız bir toz.'));}
+function setJC(c){S.j.c=[Math.max(-2,Math.min(1,c[0])),Math.max(-1.5,Math.min(1.5,c[1]))];$('jr').value=S.j.c[0];$('ji').value=S.j.c[1];$('jrO').textContent=tr(S.j.c[0],4);$('jiO').textContent=tr(S.j.c[1],4);invalidate([6,2,1]);selOut();jFree();}
+
+// ================= YAN PANEL =================
+function setStatus(t){$('status').textContent=t;}
+function readout(){const md=S.mode,set=(i,l,v)=>{$('r'+i+'l').textContent=l;$('r'+i).textContent=v;};const bx=R.box,bd=bx&&isFinite(bx.dim)?tr(bx.dim,3):(R.done||md==='l'||md==='i'?'–':'ölçülüyor');
+ if(['m','j','n'].includes(md)){const v=VW(),z=3.4/v.w;set(1,'Yakınlaştırma',z<1e5?'×'+fi(z):'×'+ex10(z,1));set(2,'Merkez',cpx(v.cx,v.cy,Math.max(2,Math.min(12,Math.ceil(-Math.log10(v.w))+2))));set(3,md==='n'?'Havza sınırı boyutu':'Sınır boyutu (ekran)',bd);set(4,'En çok adım · süre',R.done?fi(v.it)+' · '+fi(R.ms)+' ms':'çiziliyor…');}
+ else if(md==='i'){set(1,'Nokta',fi(IF.n));set(2,'Dönüşüm',S.i.src==='kaos'?S.i.V.length+' köşe, r = '+tr(S.i.r,3):IFS[S.i.src].m.length+' dönüşüm');set(3,'Kutu boyutu (ekran)',bd);const ex=S.i.src==='kaos'?(S.i.rule==='yok'?moran(Array(S.i.V.length).fill(1-S.i.r)):NaN):IFS[S.i.src].dim;set(4,'Benzerlik boyutu',isFinite(ex)?(S.i.src==='kaos'&&S.i.V.length*(1-S.i.r)**2>1?'≥ 2 (kopyalar örtüşür)':tr(Math.min(2,ex),3)):'–');}
+ else if(md==='l'){set(1,'Parça',LL.seg?fi(LL.seg.length):'–');set(2,'Dizi uzunluğu',LL.len?fi(LL.len):'–');set(3,'Ölçülen boyut',bd+(bx&&bx.meth?' ('+bx.meth+')':''));const L=LS[S.l.key];set(4,'Kesin boyut',L&&L.dim&&S.l.key!=='ozel'?tr(L.dim,3):'–');}
+ else{const[c0,c1]=S.b.b;set(1,'Aralık',sig(c0,4)+' … '+sig(c1,4));set(2,'Genişlik',ex10(c1-c0,2));set(3,'Seçili c',S.sel?sig(S.sel[0],6):'–');set(4,'Periyot',S.sel?(()=>{const p=period(S.sel[0],0);return p>0?String(p):p===0?'kaçar':'kaos';})():'–');}}
+function selOut(){const el=$('selTxt'),md=S.mode;let h='';const b1=$('toJ'),b2=$('toC');b1.hidden=false;b2.hidden=false;
+ if(md==='m'&&S.sel){const[x,y]=S.sel,v=mandelF(x,y,2000,S.m.fam),p=S.m.fam==='z2'?period(x,y):null;h='<span>c</span><b>'+cpx(x,y,6)+'</b><span>Durum</span><b>'+(v<0?'kümede (2.000 adımda kaçmadı)':'dışarıda: '+fi(v)+'. adımda |z| > 16')+'</b>'+(p!=null?'<span>Çeken döngü</span><b>'+(p>0?'periyot '+p:p===0?'yok (kaçar)':'bulunamadı (sınıra yakın ya da kaotik)')+'</b>':'')+'<span>Julia kümesi</span><b>'+(v<0?'bağlantılı (tek parça)':'Cantor tozu (dağınık)')+'</b>';b1.textContent='Julia’sını aç';b2.textContent='Ortala';}
+ else if(md==='j'&&S.sel){const[x,y]=S.sel,v=escape(x,y,S.j.c[0],S.j.c[1],2000);h='<span>c</span><b>'+cpx(S.j.c[0],S.j.c[1],5)+'</b><span>z₀</span><b>'+cpx(x,y,5)+'</b><span>Durum</span><b>'+(v<0?'sınırlı kalıyor':'kaçıyor ('+fi(v)+'. adım)')+'</b><span>Bu c Mandelbrot’ta</span><b>'+(mandel(S.j.c[0],S.j.c[1],2000)<0?'içeride: Julia kümesi bağlantılı':'dışarıda: Julia kümesi toz')+'</b>';b1.textContent='Mandelbrot’ta göster';b2.textContent='Ortala';}
+ else if(md==='n'){if(S.selN!=null&&S.n.R[S.selN]){const r=S.n.R[S.selN];h='<span>Seçili kök</span><b>r'+(S.selN+1)+' = '+cpx(r[0],r[1],4)+'</b>';b1.textContent='Kökü sil';b2.textContent='Kökü 0’a taşı';}else if(S.sel){const r=newton(S.sel[0],S.sel[1],S.n.R,200,S.n.a);h='<span>z₀</span><b>'+cpx(S.sel[0],S.sel[1],4)+'</b><span>Sonuç</span><b>'+(r[0]>=0?'r'+(r[0]+1)+' köküne '+r[1]+' adımda':'200 adımda yakınsamadı')+'</b>';b1.hidden=true;b2.textContent='Ortala';}
+  h+='<span>Polinom</span><b>'+S.n.R.length+'. derece, kökler '+S.n.R.map((r,k)=>'r'+(k+1)).join(', ')+'</b>';}
+ else if(md==='i'){if(S.i.src==='kaos'&&S.selV!=null&&S.i.V[S.selV]){const v=S.i.V[S.selV];h='<span>Köşe</span><b>'+(S.selV+1)+' · ('+tr(v[0],3)+', '+tr(v[1],3)+')</b><span>Kullanım</span><b>%'+tr(100*(IF.use?IF.use[S.selV]:0)/Math.max(1,IF.n),1)+'</b>';b1.textContent='Köşeyi sil';b2.hidden=true;}
+  else{h='<span>Kaynak</span><b>'+(S.i.src==='kaos'?'kaos oyunu, '+S.i.V.length+' köşe':IFS[S.i.src].n)+'</b>'+(S.i.src==='kaos'?'<span>İpucu</span><b>köşeyi sürükle; boş yere çift tıkla: yeni köşe</b>':'<span>Dönüşümler</span><b>'+IFS[S.i.src].m.map(q=>'p = '+tr(q[6],2)).join(', ')+'</b>');b1.hidden=true;b2.hidden=true;}}
+ else if(md==='l'){const L=curL();h='<span>Aksiyom</span><b>'+L.ax+'</b><span>Kurallar</span><b>'+(Object.entries(L.r).map(([a,b])=>a+' → '+b).join('; ')||'yok')+'</b><span>Bir parçanın büyümesi</span><b>'+(LL.lens.length>2?'nesil başına ×'+tr(LL.lens[LL.lens.length-1][1]/Math.max(1,LL.lens[LL.lens.length-2][1]),2):'–')+'</b>';b1.hidden=true;b2.textContent='Sığdır';}
+ else if(md==='b'&&S.sel){const c=S.sel[0],p=period(c,0);h='<span>c</span><b>'+sig(c,7)+'</b><span>Lojistik harita karşılığı</span><b>r = '+tr(c2r(c),5)+'</b><span>Uzun vadede</span><b>'+(p>0?p+' noktalı döngü':p===0?'kaçar':'kaos ya da çok uzun döngü')+'</b>';b1.textContent='Julia’sını aç';b2.textContent='Mandelbrot’ta göster';}
+ el.innerHTML=h||'<p class="small" style="grid-column:1/-1">Görüntüde bir noktaya tıkla.</p>';}
+$('toJ').onclick=()=>{const md=S.mode;if(md==='m'||md==='b'){if(!S.sel)return;pushUndo();S.j.c=[S.sel[0],md==='b'?0:S.sel[1]];S.j.cx=0;S.j.cy=0;S.j.w=3.4;S.sel=[0,0];setMode('j',true);logE('Julia kümesi: c = '+cpx(S.j.c[0],S.j.c[1],4)+'.');}
+ else if(md==='j'){pushUndo();S.sel=S.j.c.slice();S.m.cx=S.sel[0];S.m.cy=S.sel[1];S.m.w=Math.min(S.m.w,0.6);S.m.fam='z2';setMode('m',true);}
+ else if(md==='n'&&S.selN!=null){if(S.n.R.length<=2)return;pushUndo();S.n.R.splice(S.selN,1);S.selN=null;invalidate();selOut();logE('Kök silindi.');}
+ else if(md==='i'&&S.selV!=null){if(S.i.V.length<=2)return;pushUndo();S.i.V.splice(S.selV,1);S.selV=null;IF.reset=true;selOut();logE('Köşe silindi.');}};
+$('toC').onclick=()=>{const md=S.mode;if(md==='l'){LL.view=null;V.need=true;return;}if(md==='b'){if(!S.sel)return;pushUndo();S.m.cx=S.sel[0];S.m.cy=0;S.m.w=0.3;S.m.fam='z2';S.sel=[S.sel[0],0];setMode('m',true);return;}
+ if(md==='n'&&S.selN!=null){pushUndo();S.n.R[S.selN]=[0,0];invalidate();selOut();return;}if(!S.sel)return;pushUndo();const v=VW();v.cx=S.sel[0];v.cy=S.sel[1];invalidate();};
+// ================= GRAFİKLER =================
+function drawCharts(){if(!R.W&&S.mode!=='l')return;drawFA();drawFB();drawFC();V.chartNeed=false;}
+function drawFA(){const md=S.mode;
+ if(md==='m'||md==='j'){$('c1t').textContent='Seçili noktanın yörüngesi: |zₙ|';if(!S.sel){frame('fA',0,1,0,1,'','').done();return;}const o=md==='m'?orbitF(0,0,S.sel[0],S.sel[1],80,S.m.fam):orbit(S.sel[0],S.sel[1],S.j.c[0],S.j.c[1],80);const ys=o.map(([x,y])=>Math.hypot(x,y));const top=Math.min(4,Math.max(2.2,...ys.filter(v=>v<4)))*1.05;
+  const F=frame('fA',0,80,0,top,'n','|zₙ|',{leg:1});F.line([[0,2],[80,2]],col.red,1,[4,4]);F.line(o.map(([x,y],i)=>[i,Math.min(top*1.2,Math.hypot(x,y))]),col.acc,1.6);o.forEach(([x,y],i)=>{if(i<80)F.dot(i,Math.min(top*1.2,Math.hypot(x,y)),col.acc,2.2);});F.done();F.leg([['|zₙ|',col.acc],['kaçış sınırı 2',col.red]]);}
+ else if(md==='n'){$('c1t').textContent='Seçili noktanın en yakın köke uzaklığı';if(!S.sel){frame('fA',0,1,0,1,'','').done();return;}const o=newtonPath(S.sel[0],S.sel[1]);const ds=o.map(([x,y])=>Math.max(1e-16,Math.min(...S.n.R.map(r=>Math.hypot(x-r[0],y-r[1])))));const F=frame('fA',0,Math.max(10,o.length),1e-16,10,'adım','uzaklık',{logy:1,yf:v=>p10(Math.log10(v)),leg:1});F.line(ds.map((d,i)=>[i,d]),col.acc,1.8);ds.forEach((d,i)=>F.dot(i,d,col.acc,2.5));F.done();F.leg([['uzaklık (kökün yakınında her adımda karesi alınır)',col.acc]]);}
+ else if(md==='i'){$('c1t').textContent='Dönüşümlerin kullanım payı';const m=ifsMaps();const k=IF.use?Math.min(IF.use.length,m?m.length:S.i.V.length):0;if(!k){frame('fA',0,1,0,1,'','').done();return;}const F=frame('fA',0,k,0,1,'dönüşüm / köşe','pay',{leg:1,xt:[],yf:v=>'%'+fi(v*100)});const tot=Math.max(1,IF.n);for(let i=0;i<k;i++){const u=IF.use[i]/tot;F.g.fillStyle=col.acc;F.g.fillRect(F.X(i+0.15),F.Y(u),F.X(i+0.85)-F.X(i+0.15),F.Y(0)-F.Y(u));const e=m?m[i][6]/m.reduce((s,q)=>s+q[6],0):null;if(e!=null)F.line([[i+0.1,e],[i+0.9,e]],col.c3,2);}F.done();F.leg([['ölçülen',col.acc]].concat(m?[['seçilme olasılığı',col.c3]]:[]));}
+ else if(md==='l'){$('c1t').textContent='Nesil başına çizgi parçası sayısı';const d=LL.lens;if(!d.length){frame('fA',0,1,0,1,'','').done();return;}const F=frame('fA',0,Math.max(1,d[d.length-1][0]),1,Math.max(10,d[d.length-1][1]*2),'nesil','parça',{logy:1,yf:v=>p10(Math.log10(v))});F.line(d.filter(p=>p[1]>0),col.acc,2);for(const p of d)if(p[1]>0)F.dot(p[0],p[1],col.acc,3.5);F.done();}
+ else{$('c1t').textContent='Seçili c için yörünge xₙ';if(!S.sel){frame('fA',0,1,-2,2,'','').done();return;}const c=S.sel[0];let x=0;const o=[];for(let i=0;i<60;i++){o.push([i,x]);x=x*x+c;if(Math.abs(x)>4)break;}const F=frame('fA',0,60,-2,2,'n','xₙ');F.line(o,col.acc,1.6);for(const p of o)F.dot(p[0],p[1],col.acc,2.5);F.done();}}
+function drawFB(){const md=S.mode,b=R.box;if(md==='b'){$('c2t').textContent='Periyot (gerçek eksen)';const[c0,c1]=S.b.b,pts=[];for(let i=0;i<=160;i++){const c=c0+(c1-c0)*i/160,p=period(c,0,1500,64,1e-7);pts.push([c,p>0?p:p===0?NaN:80]);}const F=frame('fB',c0,c1,0.8,100,'c','periyot',{logy:1,yf:v=>fi(v)});for(const[c,p]of pts)if(isFinite(p))F.dot(c,p,p===80?col.red:col.acc,2.2);F.done();return;}
+ $('c2t').textContent='Kutu sayma: log N(ε) – log(1/ε)';if(!b||!b.pts||b.pts.length<2||!b.fit){const F=frame('fB',0,1,0,1,'log(1/ε)','log N');F.done();F.g.fillStyle=col.mute;F.g.font='12px Inter,sans-serif';F.g.textAlign='center';F.g.fillText(R.done||md==='l'?'ölçülüyor…':'çizim bitince ölçülür',(F.l+F.r)/2,(F.t+F.b)/2);return;}
+ const xs=b.pts.map(p=>p[0]),ys=b.pts.map(p=>p[1]);const F=frame('fB',Math.min(...xs)-0.2,Math.max(...xs)+0.2,Math.min(...ys)-0.3,Math.max(...ys)+0.3,b.meth==='cetvel'?'log r':'log(1/ε)',b.meth==='cetvel'?'log L':'log N',{leg:1});
+ for(const p of b.pts)F.dot(p[0],p[1],col.acc,3.5);const f=b.fit;F.line([[xs[0]-0.2,f.b+f.m*(xs[0]-0.2)],[xs[xs.length-1]+0.2,f.b+f.m*(xs[xs.length-1]+0.2)]],col.red,1.5,[5,4]);F.done();F.leg([['eğim = '+tr(f.m,3)+' → D = '+tr(b.dim,3),col.red]]);}
+function drawFC(){const md=S.mode;
+ if(md==='m'||md==='j'){$('c3t').textContent='Kaçış süresi dağılımı';if(!R.done||!R.buf){frame('fC',0,1,0,1,'','').done();return;}const v=VW(),it=v.it,nb=40,h=new Float64Array(nb);let ins=0;const W=R.W,H=R.H,st=Math.max(1,Math.round(W/300));for(let y=0;y<H;y+=st)for(let x=0;x<W;x+=st){const re=v.cx+(x-W/2)*scale(),im=v.cy-(y-H/2)*scale();if(R.cls[y*W+x]){ins++;continue;}const e=md==='j'?escape(re,im,S.j.c[0],S.j.c[1],it):mandelF(re,im,it,S.m.fam);if(e>0){const k=Math.min(nb-1,Math.floor(Math.log(1+e)/Math.log(1+it)*nb));h[k]++;}}
+  const tot=h.reduce((a,b)=>a+b,0)+ins;const F=frame('fC',0,nb,0.0001,1,'adım','pay',{logy:1,xt:[],yf:v=>'%'+sig(v*100,2),leg:1});for(let k=0;k<nb;k++){const u=h[k]/tot;if(u>0){F.g.fillStyle=col.acc;F.g.fillRect(F.X(k),F.Y(u),F.X(k+1)-F.X(k)-1,F.Y(0.0001)-F.Y(u));}}F.done();F.leg([['içeride: %'+tr(100*ins/tot,1),col.ink]]);
+  const g=F.g;g.fillStyle=col.mute;g.font='10px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';for(const n of[1,10,100,1000])if(n<=it&&F.X(Math.log(1+n)/Math.log(1+it)*nb)<F.r-40)g.fillText(fi(n),F.X(Math.log(1+n)/Math.log(1+it)*nb),F.b+4);}
+ else if(md==='n'){$('c3t').textContent='Havzaların payı (görüntüde)';if(!R.done){frame('fC',0,1,0,1,'','').done();return;}const k=S.n.R.length,c=new Float64Array(k+1);for(let o=0;o<R.cls.length;o+=7)c[R.cls[o]+1]++;const tot=c.reduce((a,b)=>a+b,0);const F=frame('fC',0,k+1,0,1,'','pay',{xt:[],yf:v=>'%'+fi(v*100)});for(let i=0;i<=k;i++){const u=c[i]/tot;F.g.fillStyle=i?'rgb('+RCOL[(i-1)%8].join(',')+')':col.mute;F.g.fillRect(F.X(i+0.15),F.Y(u),F.X(i+0.85)-F.X(i+0.15),F.Y(0)-F.Y(u));}F.done();const g=F.g;g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';for(let i=0;i<=k;i++)g.fillText(i?'r'+i:'yakınsamaz',F.X(i+0.5),F.b+4);}
+ else if(md==='i'){$('c3t').textContent='Piksel başına nokta (çoklu fraktal)';if(!R.cnt||!IF.n){frame('fC',0,1,0,1,'','').done();return;}const h=new Map();let mx=1;for(let o=0;o<R.cnt.length;o+=3){const c=R.cnt[o];if(c){const k=Math.floor(Math.log2(c));h.set(k,(h.get(k)||0)+1);mx=Math.max(mx,k);}}const F=frame('fC',0,mx+1,1,Math.max(10,...h.values())*1.5,'log₂(nokta sayısı)','piksel',{logy:1,yf:v=>p10(Math.log10(v))});for(const[k,n]of h)F.dot(k+0.5,n,col.acc,4);F.done();}
+ else if(md==='l'){$('c3t').textContent='Dizi uzunluğu (karakter)';const L=curL();let s=L.ax;const d=[];for(let i=0;i<=Math.min(S.l.g+2,14);i++){d.push([i,s.length]);if(s.length>2e6)break;let t='';for(const ch of s)t+=L.r[ch]??ch;s=t;}const F=frame('fC',0,d[d.length-1][0],1,d[d.length-1][1]*2,'nesil','karakter',{logy:1,yf:v=>p10(Math.log10(v))});F.line(d,col.c2,2);for(const p of d)F.dot(p[0],p[1],col.c2,3);F.done();}
+ else{$('c3t').textContent='Süperkararlı cₖ ve Feigenbaum oranı';const s=superSeq(8);const F=frame('fC',0,8,-1.45,0.05,'k','cₖ',{leg:1});F.line(s.map((c,k)=>[k,c]),col.acc,2);s.forEach((c,k)=>F.dot(k,c,col.acc,3.5));F.line([[0,-1.401155],[8,-1.401155]],col.red,1,[4,4]);F.done();F.leg([['cₖ (periyot 2ᵏ)',col.acc],['c∞ = −1,401155',col.red]]);}}
+
+// ================= KONTROLLER =================
+chips('modes',MODES,S.mode,k=>{pushUndo();setMode(k);});
+for(const[k,v]of Object.entries(FAM)){const o=document.createElement('option');o.value=k;o.textContent=v.n;$('fam').appendChild(o);}
+for(const[k,v]of Object.entries(PALS)){const o=document.createElement('option');o.value=k;o.textContent=v.n;$('pal').appendChild(o);}
+{const o=document.createElement('option');o.value='kaos';o.textContent='Kaos oyunu (kendi köşelerin)';$('isrc').appendChild(o);for(const[k,v]of Object.entries(IFSPRE)){const q=document.createElement('option');q.value=k;q.textContent='IFS: '+v;$('isrc').appendChild(q);}}
+const HINT={m:'Sürükle: kaydır · tekerlek ya da iki parmak: yakınlaştır · tıkla: c’yi seç (yörüngesi ve Julia kümesi görünür) · ok tuşları ve + −.',j:'Sağ üstteki küçük Mandelbrot haritasında c’yi seç. Görüntüye tıkla: o başlangıç noktasının yörüngesi.',n:'Kökleri sürükle; boş yere çift tıkla: yeni kök. Renk hangi köke gidildiğini, parlaklık kaç adımda gidildiğini gösterir.',i:'Kaos oyununda köşeleri sürükle, çift tıklayarak köşe ekle; oranı ve kuralı değiştir. IFS kaynaklarında noktalar rastgele seçilen dönüşümlerle akar.',l:'Kuralı değiştir, nesli artır. Sürükle: kaydır, tekerlek: yakınlaştır, “Sığdır” ile ortala.',b:'Sürükleyerek bir c aralığı seç: o aralık büyür. Tıkla: c seçilir, yörüngesi grafikte görünür.'};
+function setMode(m,keepView){S.mode=m;press('modes',m);for(const k of['m','j','n','i','l','b'])$('mc-'+k).classList.toggle('on',k===m);$('hint').textContent=HINT[m];
+ const pk=(S.pk&&S.pk[m])||Object.keys(PRE[m])[0];chips('pre',Object.entries(PRE[m]).map(([k,p])=>[k,p.n]),pk,k=>applyPreset(k));setStatus(PRE[m][pk]?PRE[m][pk].note:'');$('zin').disabled=$('zout').disabled=!['m','j','n','l'].includes(m);
+ if(m==='m'&&!S.sel)S.sel=[-1,0];if(m==='l')LL.key='';ctlSync();R.img=null;invalidate();if(m==='i')IF.reset=true;selOut();readout();V.need=true;logE('Üretici: '+MODES.find(x=>x[0]===m)[1]+'.');}
+function applyPreset(k,silent){const m=S.mode,p=PRE[m][k];if(!p)return;if(!silent)pushUndo();S.pre=k;(S.pk=S.pk||{})[m]=k;
+ if(m==='m'){Object.assign(S.m,{cs:0.06,fam:'z2'},p.v);S.sel=p.sel.slice();}
+ else if(m==='j'){S.j.c=p.c.slice();S.j.it=p.it;S.j.cx=0;S.j.cy=0;S.j.w=3.4;S.sel=[0.1,0.1];S.j.spin=false;}
+ else if(m==='n'){S.n.R=p.R.map(r=>r.slice());S.n.a=p.a;S.n.cx=0;S.n.cy=0;S.n.w=4;S.selN=null;S.sel=[0.6,0.9];}
+ else if(m==='i'){S.i.src=p.src;if(p.V){S.i.V=p.V.map(v=>v.slice());S.i.r=p.r;S.i.rule=p.rule;}S.selV=null;IF.reset=true;}
+ else if(m==='l'){const L=LS[p.ls];S.l={ax:L.ax,ru:Object.entries(L.r).map(([a,b])=>a+'='+b).join(', '),dr:L.draw||'F',g:L.g,a:L.a,st:L.start||0,sp:S.l.sp,tree:L.tree||0,key:p.ls};LL.key='';}
+ else if(m==='b'){S.b.b=p.b.slice();S.sel=[(p.b[0]+p.b[1])/2,0];}
+ press('pre',k);ctlSync();invalidate();selOut();readout();V.need=true;setStatus(p.note||'');if(!silent)logE('Hazır: '+p.n+'.');}
+function bindR(id,get,set,fmt,undoable=true){const el=$(id);el.oninput=()=>{if(undoable&&!el._u){pushUndo();el._u=true;}set(+el.value);$(id+'O').textContent=fmt(+el.value);};el.onchange=()=>{el._u=false;};el._sync=()=>{el.value=get();$(id+'O').textContent=fmt(+get());};}
+bindR('it',()=>S.m.it,v=>{S.m.it=v;invalidate();},v=>fi(v));
+bindR('cs',()=>S.m.cs,v=>{S.m.cs=v;invalidate([4,1]);},v=>tr(v,3));
+bindR('jr',()=>S.j.c[0],v=>{S.j.c[0]=v;invalidate([6,2,1]);selOut();jFree();},v=>tr(v,4));
+bindR('ji',()=>S.j.c[1],v=>{S.j.c[1]=v;invalidate([6,2,1]);selOut();jFree();},v=>tr(v,4));
+bindR('jit',()=>S.j.it,v=>{S.j.it=v;invalidate();},v=>fi(v));
+bindR('na',()=>S.n.a,v=>{S.n.a=v;invalidate([6,2,1]);},v=>tr(v,2));
+bindR('nit',()=>S.n.it,v=>{S.n.it=v;invalidate();},v=>fi(v));
+bindR('ir',()=>S.i.r,v=>{S.i.r=v;IF.reset=true;readout();},v=>tr(v,3));
+bindR('isp',()=>S.i.sp,v=>{S.i.sp=v;},v=>fi(v),false);
+bindR('lg',()=>S.l.g,v=>{S.l.g=v;LL.key='';V.need=true;},v=>String(v));
+bindR('la',()=>S.l.a,v=>{S.l.a=v;LL.key='';V.need=true;},v=>tr(v,1)+'°');
+bindR('ls',()=>S.l.st,v=>{S.l.st=v;LL.key='';V.need=true;},v=>fi(v)+'°');
+bindR('lsp',()=>S.l.sp,v=>{S.l.sp=v;if(v>=1)LL.drawn=LL.seg?LL.seg.length:0;else{LL.drawn=0;}V.need=true;},v=>v>=1?'anında':tr(v,2),false);
+function syncB(){$('b0').value=S.b.b[0];$('b1').value=S.b.b[1];$('b0O').textContent=sig(S.b.b[0],5);$('b1O').textContent=sig(S.b.b[1],5);}
+for(const[id,i]of[['b0',0],['b1',1]]){$(id).oninput=()=>{if(!$(id)._u){pushUndo();$(id)._u=true;}let v=+$(id).value;if(i===0)v=Math.min(v,S.b.b[1]-0.001);else v=Math.max(v,S.b.b[0]+0.001);S.b.b[i]=v;syncB();invalidate();};$(id).onchange=()=>{$(id)._u=false;};}
+$('fam').onchange=e=>{pushUndo();S.m.fam=e.target.value;invalidate();selOut();logE('Formül: '+FAM[S.m.fam].n+'.');};
+$('pal').onchange=e=>{S.m.pal=e.target.value;makeLUT();MINI.key='';invalidate([4,1]);};
+$('isrc').onchange=e=>{pushUndo();S.i.src=e.target.value;S.selV=null;IF.reset=true;ctlSync();selOut();readout();};
+$('irule').onchange=e=>{pushUndo();S.i.rule=e.target.value;IF.reset=true;readout();logE('Kural: '+e.target.selectedOptions[0].textContent+'.');};
+$('jSpin').onchange=e=>{S.j.spin=e.target.checked;};
+for(const id of['lAx','lRu','lDr'])$(id).addEventListener('input',()=>{if(!$(id)._u){pushUndo();$(id)._u=true;}S.l[{lAx:'ax',lRu:'ru',lDr:'dr'}[id]]=$(id).value.slice(0,200);S.l.key='ozel';(S.pk=S.pk||{}).l='';S.l.tree=/\[/.test(S.l.ru)?1:0;press('pre','');clearTimeout(V.lt);V.lt=setTimeout(()=>{LL.key='';V.need=true;$(id)._u=false;},250);});
+$('nAdd').onclick=()=>{if(S.n.R.length>=8)return;pushUndo();const a=Math.random()*Math.PI*2;S.n.R.push([Math.cos(a)*0.8,Math.sin(a)*0.8]);S.selN=S.n.R.length-1;invalidate();selOut();logE('Kök eklendi.');};
+$('nDel').onclick=()=>$('toJ').click();
+function ctlSync(){for(const id of['it','cs','jr','ji','jit','na','nit','ir','isp','lg','la','ls','lsp'])$(id)._sync();syncB();$('fam').value=S.m.fam;$('pal').value=S.m.pal;$('isrc').value=S.i.src;$('irule').value=S.i.rule;$('jSpin').checked=!!S.j.spin;$('lAx').value=S.l.ax;$('lRu').value=S.l.ru;$('lDr').value=S.l.dr;
+ const kaos=S.i.src==='kaos';$('ir').disabled=!kaos;$('irule').disabled=!kaos;$('iNote').textContent=kaos?'Kural yokken n köşe ve oran r için kopya sayısı n, ölçek 1 − r: kopyalar örtüşmüyorsa boyut log n / log(1/(1 − r)).':'Bu IFS sabit dönüşümlerle tanımlı; oran ve kural yalnız kaos oyununda kullanılır.';
+ $('nDel').disabled=S.selN==null;const lay=$('layers');lay.innerHTML='';for(const[k,t]of LAYERS){const lb=document.createElement('label');lb.innerHTML='<input type="checkbox"'+(S.L[k]?' checked':'')+'> '+t;lb.querySelector('input').onchange=e=>{S.L[k]=e.target.checked;if(k==='sinir')invalidate([1]);V.ovNeed=true;};lay.appendChild(lb);}}
+$('play').onclick=()=>{V.run=!V.run;$('play').textContent=V.run?'Durdur':'Başlat';};
+$('zin').onclick=()=>{if(S.mode==='l'&&LL.view){const W=cv.getBoundingClientRect().width,H=cv.getBoundingClientRect().height,v=LL.view;v.ox=W/2-(W/2-v.ox)*1.6;v.oy=H/2-(H/2-v.oy)*1.6;v.s*=1.6;V.need=true;return;}pushUndo();zoomAt(R.W/2,R.H/2,1/2.5);};
+$('zout').onclick=()=>{if(S.mode==='l'&&LL.view){const W=cv.getBoundingClientRect().width,H=cv.getBoundingClientRect().height,v=LL.view;v.ox=W/2-(W/2-v.ox)/1.6;v.oy=H/2-(H/2-v.oy)/1.6;v.s/=1.6;V.need=true;return;}pushUndo();zoomAt(R.W/2,R.H/2,2.5);};
+$('reset').onclick=()=>applyPreset(Object.keys(PRE[S.mode])[0]);
+$('undo').onclick=()=>{if(!UNDO.length)return;const o=JSON.parse(UNDO.pop());const m=o.mode!==S.mode;S=o;if(m)setMode(S.mode,true);ctlSync();LL.key='';invalidate();IF.reset=true;selOut();readout();V.need=true;$('undo').disabled=!UNDO.length;logE('Geri alındı.');};
+// ================= ARAÇLAR =================
+const TOOLS=[['tA','Kıyı paradoksu'],['tB','Benzerlik boyutu'],['tC','Sonsuz çevre'],['tD','Feigenbaum'],['tE','Periyot haritası']];let curTool='tA';
+function showTool(k){curTool=k;for(const[t]of TOOLS)$(t).hidden=t!==k;press('tabs',k);toolDraw();}
+chips('tabs',TOOLS,curTool,k=>showTool(k));
+function toolDraw(){if(!col.ink)return;if(curTool==='tA')drawCoast();else if(curTool==='tB')drawSim();else if(curTool==='tC')drawSnow();else if(curTool==='tD')drawFeig();else drawPer();}
+// ---- A: kıyı ----
+const CO={key:'',V:null,res:null};
+function coastV(){const k=$('aK').value,H=+$('aH').value,key=k+H;if(CO.key===key)return CO.V;let V_;
+ if(k==='koch')V_=verts(turtle(LS.koch,6));else if(k==='kare')V_=verts(turtle({ax:'F',r:{F:'F+F-F-FF+F+F-F'},a:90},4));
+ else if(k==='cem'){V_=[];for(let i=0;i<=4000;i++){const a=Math.PI*i/4000;V_.push([0.5-0.5*Math.cos(a),0.5*Math.sin(a)]);}}
+ else if(k==='rk'){const rng=mulb(4);let s='F';for(let g=0;g<6;g++){let t='';for(const ch of s)t+=ch==='F'?(rng()<0.5?'F+F--F+F':'F-F++F-F'):ch;s=t;}const seg=[],a=Math.PI/3;let x=0,y=0,h=0;for(const ch of s){if(ch==='F'){const nx=x+Math.cos(h),ny=y+Math.sin(h);seg.push([x,y,nx,ny]);x=nx;y=ny;}else if(ch==='+')h+=a;else if(ch==='-')h-=a;}V_=verts(seg);}
+ else{const y=fbm(H,13,21);V_=[];for(let i=0;i<y.length;i++)V_.push([i/(y.length-1),y[i]*0.25]);}
+ // normalize: kirişi 1 yap
+ const a=V_[0],b=V_[V_.length-1],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,th=Math.atan2(b[1]-a[1],b[0]-a[0]),cs=Math.cos(-th),sn=Math.sin(-th);V_=V_.map(([x,y])=>{const u=(x-a[0])/L,v=(y-a[1])/L;return[u*cs-v*sn,u*sn+v*cs];});CO.key=key;CO.V=V_;
+ const pts=[];for(let r=0.3;r>=0.0015;r/=1.25)pts.push([Math.log(r),Math.log(divider(V_,r))]);const f=fit(pts.filter(p=>p[0]<Math.log(0.15)));CO.res={pts,fit:f,dim:1-f.m};return V_;}
+function drawCoast(){const k=$('aK').value;$('aHl').style.display=k==='fbm'?'':'none';$('aHO').textContent=tr(+$('aH').value,2);const r=Math.exp(+$('aR').value);$('aRO').textContent=tr(r,4)+' (kirişin %'+sig(r*100,2)+'’i)';const V_=coastV();
+ const{g,W,H}=fitc($('cA'));g.clearRect(0,0,W,H);let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;for(const[x,y]of V_){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}const s=Math.min((W-30)/(x1-x0),(H-30)/(y1-y0)),ox=(W-(x1-x0)*s)/2-x0*s,oy=(H+(y1-y0)*s)/2+y0*s;
+ g.strokeStyle=col.c2;g.lineWidth=1;g.beginPath();V_.forEach(([x,y],i)=>i?g.lineTo(ox+x*s,oy-y*s):g.moveTo(ox+x*s,oy-y*s));g.stroke();
+ // pergel adımları
+ let p=V_[0],i=1,n=0;const pts=[p];const r2=r*r;while(i<V_.length&&n<5000){while(i<V_.length&&(V_[i][0]-p[0])**2+(V_[i][1]-p[1])**2<r2)i++;if(i>=V_.length)break;const a=V_[i-1],b=V_[i],dx=b[0]-a[0],dy=b[1]-a[1],fx=a[0]-p[0],fy=a[1]-p[1],A=dx*dx+dy*dy,B=2*(fx*dx+fy*dy),C=fx*fx+fy*fy-r2,disc=Math.sqrt(Math.max(0,B*B-4*A*C));let t=(-B+disc)/(2*A);if(!(t>=0&&t<=1))t=1;p=[a[0]+t*dx,a[1]+t*dy];pts.push(p);n++;}
+ g.strokeStyle=col.red;g.lineWidth=2;g.beginPath();pts.forEach(([x,y],j)=>j?g.lineTo(ox+x*s,oy-y*s):g.moveTo(ox+x*s,oy-y*s));g.stroke();g.fillStyle=col.red;if(pts.length<400)for(const[x,y]of pts){g.beginPath();g.arc(ox+x*s,oy-y*s,2.5,0,7);g.fill();}
+ const L=divider(V_,r);const R2=CO.res;const F=frame('cA2',Math.min(...R2.pts.map(p=>p[0]))-0.2,Math.max(...R2.pts.map(p=>p[0]))+0.2,Math.min(...R2.pts.map(p=>p[1]))-0.2,Math.max(...R2.pts.map(p=>p[1]))+0.2,'log r','log L',{leg:1});for(const q of R2.pts)F.dot(q[0],q[1],col.acc,3);F.dot(Math.log(r),Math.log(L),col.red,6);const f=R2.fit;F.line(R2.pts.map(q=>[q[0],f.b+f.m*q[0]]),col.red,1.2,[5,4]);F.done();F.leg([['eğim '+tr(f.m,3)+' → D = 1 − eğim = '+tr(R2.dim,3),col.red]]);
+ const ex={koch:Math.log(4)/Math.log(3),kare:1.5,cem:1,rk:Math.log(4)/Math.log(3),fbm:NaN}[k];
+ $('aOut').innerHTML='<span>Pergel adımı</span><b>'+fi(n)+' adım</b><span>Ölçülen uzunluk L(r)</span><b>'+tr(L,3)+' (kiriş = 1)</b><span>Ölçülen boyut</span><b>'+tr(R2.dim,3)+'</b><span>Beklenen</span><b>'+(isFinite(ex)?tr(ex,3):'grafik değil, iz: H’ye bağlı, yaklaşık')+'</b><span>r ikiye bölünürse</span><b>L × '+tr(2**(R2.dim-1),3)+'</b>';}
+for(const id of['aK','aH','aR'])$(id).oninput=drawCoast;
+// ---- B: benzerlik ----
+const BPRE=[['Cantor',2,3],['Koch',4,3],['Vicsek',5,3],['Sierpinski',3,2],['Halı',8,3],['Kare (D = 2)',9,3],['Menger süngeri',20,3],['Küp (D = 3)',27,3]];
+chips('bPre',BPRE.map(b=>[b[0],b[0]]),'',k=>{const b=BPRE.find(x=>x[0]===k);$('bN').value=b[1];$('bS').value=b[2];press('bPre',k);drawSim();});
+function drawSim(){const N=+$('bN').value,s=+$('bS').value;$('bNO').textContent=N;$('bSO').textContent=tr(s,1);const D=Math.log(N)/Math.log(s);const rs=$('bM').value.split(/[,;\s]+/).map(Number).filter(v=>v>0&&v<1);const Dm=rs.length?moran(rs):NaN;
+ const{g,W,H}=fitc($('cBt'));g.clearRect(0,0,W,H);
+ // N kopyayı ızgarada göster: s×s ızgarada ilk N hücreyi doldur (2B ise), 3B ise katman
+ const sz=Math.min(W*0.55,H-40),x0=20,y0=(H-sz)/2;const k=Math.ceil(s);const cell=sz/s;g.strokeStyle=col.rule;g.strokeRect(x0,y0,sz,sz);
+ const layers=Math.ceil(N/(k*k));for(let i=0;i<N;i++){const L=Math.floor(i/(k*k)),j=i%(k*k),cx=j%k,cy=Math.floor(j/k);const off=L*6;g.fillStyle=rgba('acc',0.25+0.5/(L+1));g.fillRect(x0+cx*cell+off+1,y0+cy*cell-off+1,cell-2,cell-2);}
+ g.fillStyle=col.ink;g.font='600 14px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';const tx=x0+sz+24;g.fillText('N = '+N+' kopya',tx,y0);g.fillText('ölçek r = 1/'+tr(s,1),tx,y0+22);g.font='600 20px Inter,sans-serif';g.fillStyle=col.acc;g.fillText('D = '+tr(D,4),tx,y0+56);g.font='12px Inter,sans-serif';g.fillStyle=col.mute;g.fillText('log '+N+' / log '+tr(s,1),tx,y0+84);if(layers>1)g.fillText(layers+' katman (3B)',tx,y0+104);
+ if(N>s*s&&N<=s**3)g.fillText('D > 2: kopyalar düzleme sığmaz',tx,y0+124);
+ $('bOut').innerHTML='<span>Benzerlik boyutu</span><b>'+tr(D,4)+'</b><span>Bir kopyayı 1/r kat büyütünce</span><b>'+N+' kopya = (1/r)ᴰ</b><span>Moran (farklı oranlar)</span><b>'+(isFinite(Dm)?'Σ rᵢᴰ = 1 → D = '+tr(Dm,4)+' ('+rs.length+' oran)':'oranları 0 ile 1 arasında gir')+'</b>';}
+$('bN').oninput=drawSim;$('bS').oninput=drawSim;$('bM').oninput=drawSim;
+// ---- C: kar tanesi ----
+const CSH=[['kar','Koch kar tanesi'],['hali','Sierpinski halısı'],['menger','Menger süngeri']];let cSh='kar';chips('cShape',CSH,cSh,k=>{cSh=k;press('cShape',k);drawSnow();});
+function drawSnow(){const n=+$('cG').value;$('cGO').textContent=n;const{g,W,H}=fitc($('cCt'));g.clearRect(0,0,W,H);
+ if(cSh==='kar'){const seg=turtle(LS.kar,n);const V_=verts(seg);const s=Math.min(W,H)-40,ox=(W-s)/2,oy=(H+s)/2;g.fillStyle=rgba('acc',0.15);g.strokeStyle=col.acc;g.lineWidth=1.2;g.beginPath();V_.forEach(([x,y],i)=>i?g.lineTo(ox+x*s,oy-y*s):g.moveTo(ox+x*s,oy-y*s));g.closePath();g.fill();g.stroke();
+  $('cTh').innerHTML='<tr><th>nesil</th><th class="n">kenar sayısı</th><th class="n">kenar boyu</th><th class="n">çevre</th><th class="n">alan / ilk üçgen</th></tr>';$('cTb').innerHTML=Array.from({length:9},(_,k)=>{const q=snow(k);return'<tr'+(k===n?' style="font-weight:600"':'')+'><td>'+k+'</td><td class="n">'+fi(q.seg)+'</td><td class="n">1/'+fi(3**k)+'</td><td class="n">'+tr(q.per,3)+'</td><td class="n">'+tr(q.area/(Math.sqrt(3)/4),5)+'</td></tr>';}).join('')+'<tr><td>∞</td><td class="n">∞</td><td class="n">0</td><td class="n">∞</td><td class="n">1,6 = 8/5</td></tr>';}
+ else if(cSh==='hali'){const s=Math.min(W,H)-40,ox=(W-s)/2,oy=20;g.fillStyle=col.acc;g.fillRect(ox,oy,s,s);g.fillStyle=col.bg;const k=Math.min(n,5);const hole=(x,y,w,d)=>{if(d===0)return;const t=w/3;g.fillRect(x+t,y+t,t,t);for(let i=0;i<3;i++)for(let j=0;j<3;j++)if(i!==1||j!==1)hole(x+i*t,y+j*t,t,d-1);};hole(ox,oy,s,k);
+  $('cTh').innerHTML='<tr><th>nesil</th><th class="n">kare sayısı</th><th class="n">kalan alan</th><th class="n">deliklerin toplam çevresi</th></tr>';$('cTb').innerHTML=Array.from({length:9},(_,k)=>{let per=0;for(let j=0;j<k;j++)per+=8**j*4/3**(j+1);return'<tr'+(k===n?' style="font-weight:600"':'')+'><td>'+k+'</td><td class="n">'+fi(8**k)+'</td><td class="n">'+tr((8/9)**k,5)+'</td><td class="n">'+tr(per,3)+'</td></tr>';}).join('')+'<tr><td>∞</td><td class="n">∞</td><td class="n">0</td><td class="n">∞</td></tr>';}
+ else{const s=Math.min((H-30)/2,(W-30)/1.732),cx=W/2,cy=H/2+0.5*s,k=Math.min(n,3);const iso=(x,y,z)=>[cx+(x-z)*s*0.866,cy-y*s+(x+z)*s*0.5-s*0.5];const cubes=[];const rec=(x,y,z,w,d)=>{if(d===0){cubes.push([x,y,z,w]);return;}const t=w/3;for(let i=0;i<3;i++)for(let j=0;j<3;j++)for(let l=0;l<3;l++){if((i===1)+(j===1)+(l===1)>=2)continue;rec(x+i*t,y+j*t,z+l*t,t,d-1);}};rec(0,0,0,1,k);cubes.sort((a,b)=>(a[0]+a[2]+a[1])-(b[0]+b[2]+b[1]));const A=rgb.acc,sh=f=>'rgb('+A.map(v=>Math.round(f>1?v+(255-v)*(f-1):v*f)).join(',')+')';
+  for(const[x,y,z,w]of cubes){const P=(a,b,c)=>iso(x+a*w,y+b*w,z+c*w);const face=(pts,f)=>{g.fillStyle=sh(f);g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();if(k<3){g.strokeStyle='rgba(0,0,0,0.25)';g.lineWidth=0.6;g.stroke();}};face([P(0,1,0),P(1,1,0),P(1,1,1),P(0,1,1)],1.45);face([P(1,0,0),P(1,1,0),P(1,1,1),P(1,0,1)],1);face([P(0,0,1),P(1,0,1),P(1,1,1),P(0,1,1)],0.65);}
+  $('cTh').innerHTML='<tr><th>nesil</th><th class="n">küp sayısı</th><th class="n">hacim</th><th class="n">yüzey alanı</th></tr>';$('cTb').innerHTML=Array.from({length:8},(_,k)=>{const A=k===0?6:(2*(20/9)**k+4*(8/9)**k)*1;return'<tr'+(k===n?' style="font-weight:600"':'')+'><td>'+k+'</td><td class="n">'+fi(20**k)+'</td><td class="n">'+tr((20/27)**k,5)+'</td><td class="n">'+tr(A,2)+'</td></tr>';}).join('')+'<tr><td>∞</td><td class="n">∞</td><td class="n">0</td><td class="n">∞</td></tr>';
+  if(n>3){g.fillStyle=col.mute;g.font='12px Inter,sans-serif';g.textAlign='center';g.fillText('çizim 3. nesilde durur; tablo devam eder',W/2,H-8);}}}
+$('cG').oninput=drawSnow;
+// ---- D: Feigenbaum ----
+let FG=null;function drawFeig(){const F_=FG;const F=frame('cDt',0,10,-6,0,'k','log₁₀ |cₖ − c∞|',{leg:1,yf:v=>p10(v)});if(F_){const lim=F_.lim;F.line(F_.s.map((c,k)=>[k,Math.log10(Math.max(1e-16,Math.abs(c-lim)))]),col.acc,2);F_.s.forEach((c,k)=>F.dot(k,Math.log10(Math.max(1e-16,Math.abs(c-lim))),col.acc,4));F.line([[0,Math.log10(Math.abs(F_.s[0]-lim))],[10,Math.log10(Math.abs(F_.s[0]-lim))-10*Math.log10(4.669201609)]],col.red,1.2,[5,4]);}F.done();F.leg([['|cₖ − c∞|',col.acc],['eğim −log₁₀ δ',col.red]]);}
+$('dGo').onclick=()=>{const s=superSeq(11);const lim=s[10]+(s[10]-s[9])/(4.669201609-1);FG={s,lim};$('dTb').innerHTML=s.map((c,k)=>'<tr><td>'+k+'</td><td>'+fi(2**k)+'</td><td class="n">'+tr(c,12)+'</td><td class="n">'+tr(c2r(c),8)+'</td><td class="n">'+(k>=2?tr((s[k-1]-s[k-2])/(s[k]-s[k-1]),6):'–')+'</td></tr>').join('');
+ const a=[];for(let k=2;k<=10;k++){let x=0;const p=2**(k-1);for(let i=0;i<p;i++)x=x*x+s[k];a.push(x);}
+ $('dOut').innerHTML='<span>δ (son oran)</span><b>'+tr((s[9]-s[8])/(s[10]-s[9]),7)+' · kesin 4,6692016…</b><span>c∞ (Aitken)</span><b>'+tr(lim,9)+' · kesin −1,4011551890…</b><span>Lojistik haritada</span><b>r∞ = '+tr(c2r(lim),7)+' (3,5699456…)</b>';drawFeig();logE('Feigenbaum dizisi hesaplandı.');};
+// ---- E: periyot haritası ----
+const PCOL=['#888','#5b3a99','#1d5fb8','#0e7c66','#b87a00','#c1121f','#d94f9a','#4fc7a8','#f2c14e','#6aa8f0','#8fcf6a','#e08a3c'];
+let PM=null;function drawPer(){const{g,W,H}=fitc($('cEt'));g.clearRect(0,0,W,H);if(PM&&PM.W===Math.round(W)&&PM.H===Math.round(H))g.putImageData(PM.img,0,0);else{g.fillStyle=col.mute;g.font='13px Inter,sans-serif';g.textAlign='center';g.fillText('“Periyot haritasını çiz”e bas.',W/2,H/2);}
+ if(PM&&PM.done){g.font='600 11px Inter,sans-serif';g.textAlign='left';g.textBaseline='middle';for(let p=1;p<=11;p++){g.fillStyle=PCOL[p];g.fillRect(10,10+(p-1)*17,12,12);g.fillStyle=col.ink;g.fillText(p===11?'≥ 11':String(p),26,16+(p-1)*17);}}}
+$('eGo').onclick=()=>{const c=$('cEt'),r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);const W=Math.round(r.width),H=Math.round(r.height);const img=new ImageData(W*d,H*d),b=new Uint32Array(img.data.buffer);const cx=-0.65,sc=2.9/(W*d);let y=0;$('eGo').disabled=true;const t0=performance.now();const cnt={};
+ PM={W,H,img:null,done:false};const step=()=>{const t1=performance.now();for(;y<H*d&&performance.now()-t1<25;y++)for(let x=0;x<W*d;x++){const re=cx+(x-W*d/2)*sc,im=-(y-H*d/2)*sc;let p=period(re,im,1500,64,1e-8);let col_;if(p===0){const e=escape(0,0,re,im,60);col_=e<0?0xff202020:0xff000000|(Math.min(255,40+e*6)<<16)|(Math.min(255,40+e*6)<<8)|Math.min(255,40+e*6);}else{p=p<0?11:Math.min(11,p);cnt[p]=(cnt[p]||0)+1;const q=hex(PCOL[p]);col_=0xff000000|(q[2]<<16)|(q[1]<<8)|q[0];}b[y*W*d+x]=col_;}
+  $('eInfo').textContent='%'+fi(100*y/(H*d));if(y<H*d)setTimeout(step,0);else{const cv2=document.createElement('canvas');cv2.width=W*d;cv2.height=H*d;cv2.getContext('2d').putImageData(img,0,0);const g2=$('cEt').getContext('2d');PM.done=true;PM.img=null;PM.cv=cv2;drawPer2();$('eGo').disabled=false;$('eInfo').textContent=tr((performance.now()-t0)/1000,1)+' sn';const tot=Object.values(cnt).reduce((a,b)=>a+b,0);
+   $('eOut').innerHTML='<span>İçerideki piksellerin periyot payı</span><b>'+[1,2,3,4,5].map(p=>p+': %'+tr(100*(cnt[p]||0)/tot,1)).join(' · ')+'</b><span>Ana kardiyoid (periyot 1) alanı</span><b>3π/8 = '+tr(3*Math.PI/8,4)+' (tam)</b><span>Periyot-2 diski alanı</span><b>π/16 = '+tr(Math.PI/16,4)+' (tam)</b>';logE('Periyot haritası çizildi.');}};step();};
+function drawPer2(){const c=$('cEt'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);if(PM&&PM.cv)g.drawImage(PM.cv,0,0,W,H);PM.W=-1;g.font='600 11px Inter,sans-serif';g.textAlign='left';g.textBaseline='middle';for(let p=1;p<=11;p++){g.fillStyle='rgba(0,0,0,0.55)';g.fillRect(6,6+(p-1)*17,54,17);g.fillStyle=PCOL[p];g.fillRect(10,9+(p-1)*17,11,11);g.fillStyle='#fff';g.fillText(p===11?'≥ 11':String(p),26,15+(p-1)*17);}}
+const _dp=drawPer;drawPer=function(){if(PM&&PM.cv)drawPer2();else _dp();};
+$('eA').onclick=()=>{$('eA').disabled=true;const res=[];const Ns=[200,400,800,1600];let i=0;const t0=performance.now();const step=()=>{const N=Ns[i];res.push([N,mandelArea(N,N<1000?1500:3000)]);i++;$('eOut').innerHTML='<span>Piksel sayarak alan</span><b>'+res.map(([n,a])=>n+'×'+n/2+': '+tr(a,4)).join(' · ')+'</b><span>Doğru değer</span><b>1,50659… (Förstemann 2012)</b>';if(i<Ns.length)setTimeout(step,0);else{$('eA').disabled=false;$('eInfo').textContent=tr((performance.now()-t0)/1000,1)+' sn';logE('Alan ölçüldü: '+tr(res[res.length-1][1],4)+'.');}};setTimeout(step,0);};
+
+// ================= BAŞVURU =================
+const CAT=[['Cantor kümesi','doğruyu üçe böl, ortayı at',Math.log(2)/Math.log(3),'log 2 / log 3',null],
+ ['Feigenbaum çekeri','c∞’daki yörünge kümesi',0.538,'≈ 0,538 (sayısal)',()=>{S.mode='b';applyPreset('feig',true);}],
+ ['Gosper adası kıyısı','7 altıgen, √7 ölçek',Math.log(3)/Math.log(Math.sqrt(7)),'log 3 / log √7',null],
+ ['Koch eğrisi','4 kopya, ⅓ ölçek',Math.log(4)/Math.log(3),'log 4 / log 3',()=>L_('koch')],
+ ['Basilika Julia kümesi sınırı','c = −1',1.268352,'1,26835 (Pollicott 2025)',()=>J_('basilika')],
+ ['Brown hareketinin dış sınırı','düzlemde rastgele yürüyüşün kabuğu',4/3,'4/3 (Lawler, Schramm, Werner 2001)',null],
+ ['Vicsek fraktalı','5 kopya, ⅓ ölçek',Math.log(5)/Math.log(3),'log 5 / log 3',()=>I_('vicsek')],
+ ['Kare Koch adası','8 kopya, ¼ ölçek',1.5,'log 8 / log 4 = 3/2',()=>L_('mink')],
+ ['Brown hareketinin grafiği','x(t) eğrisi',1.5,'3/2 = 2 − H',()=>{$('aK').value='fbm';$('aH').value=0.5;showTool('tA');$('araclar').scrollIntoView();}],
+ ['Heighway ejderhasının sınırı','ejderhanın kenarı',1.5236,'≈ 1,5236 (kesin denklemden)',()=>I_('ejder')],
+ ['Sierpinski üçgeni','3 kopya, ½ ölçek',Math.log(3)/Math.log(2),'log 3 / log 2',()=>I_('ucgen')],
+ ['Difüzyon sınırlı kümelenme','rastgele yapışan parçacıklar',1.71,'≈ 1,71 (deneysel ve sayısal)',null],
+ ['Sierpinski halısı','8 kopya, ⅓ ölçek',Math.log(8)/Math.log(3),'log 8 / log 3',()=>I_('hali')],
+ ['Mandelbrot kümesinin sınırı','z² + c',2,'2 (Shishikura 1998)',()=>M_('tum')],
+ ['Hilbert ve Peano eğrileri','düzlemi dolduran eğriler',2,'2',()=>L_('hilbert')],
+ ['Lorenz çekeri','hava durumu modeli',2.06,'≈ 2,06 (sayısal)',null],
+ ['Menger süngeri','20 kopya, ⅓ ölçek',Math.log(20)/Math.log(3),'log 20 / log 3',()=>{cSh='menger';press('cShape','menger');showTool('tC');$('araclar').scrollIntoView();}]];
+function M_(k){pushUndo();setMode('m',true);applyPreset(k,true);$('lab').scrollIntoView();}
+function J_(k){pushUndo();setMode('j',true);applyPreset(k,true);$('lab').scrollIntoView();}
+function I_(k){pushUndo();setMode('i',true);applyPreset(k,true);$('lab').scrollIntoView();}
+function L_(k){pushUndo();setMode('l',true);applyPreset(k,true);$('lab').scrollIntoView();}
+$('catB').innerHTML=CAT.map((c,i)=>'<tr data-i="'+i+'"'+(c[4]?' style="cursor:pointer"':'')+'><td>'+(c[4]?'<b>'+c[0]+'</b>':c[0])+'</td><td>'+c[1]+'</td><td class="n">'+tr(c[2],4)+'</td><td>'+c[3]+'</td></tr>').join('');
+for(const tr_ of $('catB').children)tr_.onclick=()=>{const c=CAT[+tr_.dataset.i];if(c[4]){c[4]();if(S.mode==='b'){setMode('b',true);applyPreset('feig',true);$('lab').scrollIntoView();}}};
+const HIST=[['1872','Karl Weierstrass her yerde sürekli ama hiçbir yerde türevlenemeyen bir fonksiyon yayımlar: “canavar” eğrilerin ilki.'],['1883','Georg Cantor, doğrunun ortasından sonsuza dek üçte birini atarak elde edilen kümeyi tanımlar.'],['1904','Helge von Koch kar tanesi eğrisini verir: sonlu bir alanı çevreleyen sonsuz uzunlukta bir eğri.'],['1915–16','Wacław Sierpiński üçgenini ve halısını tanımlar.'],['1918','Felix Hausdorff kesirli boyutu tanımlar. Gaston Julia ve Pierre Fatou karmaşık fonksiyonların yinelenmesini inceler.'],['1926','Karl Menger süngerini tanımlar.'],['1961','Lewis Fry Richardson’un ölümünden sonra yayımlanan çalışması: kıyı uzunlukları cetvele bağlıdır.'],['1967','Benoit Mandelbrot, <i>Science</i>’ta “Britanya’nın kıyısı ne kadar uzun?” makalesini yayımlar.'],['1968','Aristid Lindenmayer bitki büyümesini yeniden yazma kurallarıyla modeller (L-sistemleri).'],['1975','Mandelbrot “fraktal” sözcüğünü Latince <i>fractus</i>’tan (kırık) türetir. Feigenbaum δ sabitini hesap makinesiyle bulur (yayın 1978).'],['1978–80','Brooks ve Matelski kümenin ilk kaba resmini basar (1978); Mandelbrot IBM’de ayrıntılı resimlerini üretir (1980).'],['1981','John Hutchinson yinelemeli fonksiyon sistemlerinin matematiğini kurar; Witten ve Sander difüzyon sınırlı kümelenmeyi önerir.'],['1982','Mandelbrot, <i>The Fractal Geometry of Nature</i>. Douady ve Hubbard Mandelbrot kümesinin bağlantılı olduğunu kanıtlar.'],['1988','Michael Barnsley, <i>Fractals Everywhere</i>: eğrelti otu ve kaos oyunu.'],['1998','Mitsuhiro Shishikura Mandelbrot kümesinin sınırının boyutunun 2 olduğunu kanıtlar.'],['2012','Thorsten Förstemann kümenin alanını yaklaşık 1,5065918849 olarak hesaplar.']];
+$('hist').innerHTML=HIST.map(([y,t])=>'<li><b>'+y+'</b> '+t+'</li>').join('');
+const MYTH=[['“Fraktal boyut hiçbir zaman tamsayı değildir.”','Hilbert eğrisinin ve Mandelbrot kümesinin sınırının boyutu tam 2’dir. Fraktalı tanımlayan, her ölçekte ayrıntı ve düzgün geometriyle ölçülemeyen bir yapıdır, boyutun kesirli olması değil.'],
+ ['“Mandelbrot kümesinde kendisinin tam kopyaları vardır.”','Mini Mandelbrot’lar birbirine çok benzer ama tam kopya değildir: biraz bükülmüşlerdir ve çevrelerindeki süslemeler bulundukları yere göre değişir. Koch eğrisi gibi tam kendine benzer değildir.'],
+ ['“Kıyının uzunluğu yalnızca kötü ölçülmüştür.”','Doğal kıyıda ölçek küçüldükçe yeni girintiler çıkar; “gerçek uzunluk” diye sabit bir sayı yoktur. Anlamlı olan, uzunluğun ölçekle nasıl değiştiğidir (boyut).'],
+ ['“Bilgisayarla Mandelbrot kümesine sonsuza kadar yakınlaşılabilir.”','Matematikte evet; bilgisayarda sayılar sonlu hassasiyettedir. 64 bitle yaklaşık 10¹³ katta görüntü bozulur; daha derini için özel çok hassas aritmetik gerekir.'],
+ ['“Kaos oyunu rastgele olduğu için her seferinde farklı şekil çıkar.”','Noktaların sırası her seferinde farklıdır ama hepsi aynı çekerin üstünde birikir. Rastlantı yalnızca resmi çizmenin aracıdır; şekli dönüşümler belirler.'],
+ ['“Fraktallar yalnız güzel bilgisayar resimleridir.”','Cep telefonu antenleri, akciğerin ve damarların dallanması, borsa fiyatlarının dalgalanması, kıyılar ve bulutlar fraktal geometriyle incelenir.'],
+ ['“Boyut 1,26 ise eğri %26 daha fazla yer kaplar.”','Boyut bir oran değil, ölçek davranışıdır: büyütme 3 kat olunca miktar 3¹·²⁶ = 4 kat artar.']];
+$('myth').innerHTML=MYTH.map(([a,b])=>'<li><b>'+a+'</b> '+b+'</li>').join('');
+// ================= KENDİN DENE =================
+const RW=STATIC.rows,rv=k=>(RW.find(r=>r[0]===k)||[])[3]||'?';
+const TRY=[
+ ['1. Kardiyoid ve disk','Mandelbrot görünümünde ana gövdeye (c = 0) ve soldaki diske (c = −1) tıkla. Yan panel periyodu verir: 1 ve 2. Sonra üst tomurcuğa (c ≈ −0,12 + 0,74i) tıkla: 3. Tomurcuğun dışındaki antenin kaç kolu var? Test sonucu: '+rv('Çeken döngü periyodu')+'.'],
+ ['2. Julia kümesi ne zaman parçalanır?','Julia görünümünde c’nin gerçel kısmını 0,24’ten 0,26’ya getir. 0,25’in altında küme bağlantılıdır; üstünde bir anda toz olur. Çünkü c = 0,25 Mandelbrot kümesinin en sağ noktasıdır.'],
+ ['3. Kıyıyı ölç','“Kıyı paradoksu” aracında Koch eğrisini seç ve pergeli küçült. Her ikiye bölmede ölçülen uzunluk 2^(D−1) ≈ 1,2 katına çıkar. Çembere geç: uzunluk π/2’ye yerleşir ve büyümez. Kesirli Brown kıyısında H’yi 0,9’dan 0,3’e indir: kıyı pürüzlendikçe boyut artar.'],
+ ['4. Kaos oyununun kuralı','IFS görünümünde “Kare, kurallı” düzeneğini aç. Kuralı “kural yok” yap: kare düzgünce dolar (D = 2). “Aynı köşe art arda seçilmez” yapınca boşluklar açılır. Test: bu kuralla ölçülen boyut '+rv('Kaos oyunu, kurallı')+'.'],
+ ['5. Beşinci köşe','“Kaos oyunu: üçgen”de boş bir yere çift tıklayarak dördüncü köşe ekle. r = ½’de dört köşe artık kareyi doldurmaz, ama başka bir desen çıkar. Oranı 0,6’ya çıkar: kopyalar birbirinden ayrılır ve D = log 4 / log 2,5 ≈ 1,51 olur.'],
+ ['6. Kökleri sürükle','Newton görünümünde z³ − 1’in bir kökünü diğerinin üstüne sürükle. İki kök yaklaşınca aralarındaki havza incelir ve yakınsama yavaşlar (çakışık kökte doğrusal yakınsama). “Havzaların payı” grafiğini izle.'],
+ ['7. Kendi L-sistemin','L-sistemlerinde aksiyomu F, kuralı F=F-F+F+FF-F-F+F, açıyı 90 yap. Her F, ¼ boyunda 8 parçaya dönüşür: D = log 8 / log 4 = 1,5. Kare Koch adası budur. Kuralı F=F+F-F-F+F yap: kaç parça, ne ölçek?'],
+ ['8. Feigenbaum’u yakala','Çatallanma görünümünde “Katlanmalar”ı aç ve sürükleyerek 4’ten 8’e katlanmanın etrafını büyüt. Aynı ağaç yine çıkar. “Feigenbaum” aracında sayılar: δ = '+rv('Feigenbaum δ')+', c∞ = '+rv('Feigenbaum noktası')+'.']];
+$('tryBox').innerHTML=TRY.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+// ================= DOĞRULAMA =================
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]==='geçti'?'<span class="ok">geçti</span>':'<span class="bad">'+r[5]+'</span>'}</td></tr>`).join('');}
+vtable(STATIC.rows);$('vnote').textContent=STATIC.rows.filter(r=>r[5]==='geçti').length+' / '+STATIC.rows.length+' test geçti.';
+$('runT').onclick=()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';setTimeout(async()=>{const t0=performance.now();const R2=await runTests(rows=>vtable(rows));vtable(R2);b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,1)+' sn); '+R2.filter(r=>r[5]==='geçti').length+' / '+R2.length+' geçti.';},30);};
+// ================= DIŞA AKTARMA, PAYLAŞ =================
+function csv(){const md=S.mode;let o='# uretici;'+md+'\n';
+ if(['m','j','n'].includes(md)){const v=VW();o+='merkez_re;merkez_im;genislik;adim\n'+[v.cx,v.cy,v.w,v.it].join(';')+'\n';if(md==='j')o+='c_re;c_im\n'+S.j.c.join(';')+'\n';if(md==='n')o+='\n# kokler\nre;im\n'+S.n.R.map(r=>r.join(';')).join('\n')+'\n';
+  if(S.sel){const orb=md==='m'?orbitF(0,0,S.sel[0],S.sel[1],100,S.m.fam):md==='j'?orbit(S.sel[0],S.sel[1],S.j.c[0],S.j.c[1],100):newtonPath(S.sel[0],S.sel[1]);o+='\n# yorunge\nn;re;im\n'+orb.map(([x,y],i)=>[i,x,y].join(';')).join('\n')+'\n';}}
+ if(md==='i'){const P=S.i.src==='kaos'?chaosGame(S.i.V,S.i.r,S.i.rule,5000,1):ifsPts(IFS[S.i.src].m,5000,1);o+='\n# ilk 5000 nokta\nx;y\n';for(let i=0;i<P.length;i+=2)o+=P[i].toFixed(6)+';'+P[i+1].toFixed(6)+'\n';}
+ if(md==='l'&&LL.seg){o+='aksiyom;'+S.l.ax+'\nkurallar;'+S.l.ru+'\naci;'+S.l.a+'\nnesil;'+LL.gUsed+'\n\n# parcalar (ilk 20000)\nx1;y1;x2;y2\n';for(const s of LL.seg.slice(0,20000))o+=s.map(v=>v.toFixed(5)).join(';')+'\n';}
+ if(md==='b'){o+='c_sol;c_sag\n'+S.b.b.join(';')+'\n';if(S.sel){let x=0;o+='\n# yorunge c = '+S.sel[0]+'\nn;x\n';for(let i=0;i<200;i++){o+=i+';'+x+'\n';x=x*x+S.sel[0];if(Math.abs(x)>4)break;}}}
+ if(R.box&&R.box.pts){o+='\n# kutu sayma (boyut '+R.box.dim+')\nlog_olcek;log_sayi\n'+R.box.pts.map(p=>p.join(';')).join('\n')+'\n';}return o;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent='CSV’yi kopyala',1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;for(const id of['csvBtn','pngBtn'])$(id).hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
 const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
-$('csvBtn').onclick=()=>save('fraktal.csv',csv(),$('csvBtn'));
-$('pngBtn').onclick=()=>{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const g=c.getContext('2d');g.drawImage(cv,0,0);if(P.mode!=='l')g.drawImage(ov,0,0,c.width,c.height);c.toBlob(b=>b&&save('fraktal.png',b,$('pngBtn')),'image/png');};
-// ---------- doğrulama ----------
-function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
-vtable(STATIC.rows);
-$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));
- b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';};
-// ---------- döngü ----------
-const red=matchMedia('(prefers-reduced-motion: reduce)');
-function loop(ts){const dt=last?Math.min(0.1,(ts-last)/1000):0;last=ts;
- if(P.mode==='l'){if(play){DRAW=red.matches?1:Math.min(1,DRAW+dt*0.45*P.sp);drawL();if(DRAW>=1){play=false;ui();}}}
- else{if(play){const f=Math.exp(-dt*0.55*P.sp);const tx=P.sel[0],ty=P.sel[1];P.cx+=(tx-P.cx)*(1-Math.exp(-dt*2));P.cy+=(ty-P.cy)*(1-Math.exp(-dt*2));P.w*=f;P.it=Math.max(P.it,Math.min(5000,Math.round(150+60*Math.log10(3.4/P.w)**1.6)));invalidate([6,3]);readouts();drawOv();ui();
-   if(P.w<2e-13){play=false;ui();invalidate();}}
-  else if(R.blocks.length<3&&R.pass>=R.blocks.length)invalidate();
-  renderStep(play?40:14);}
- requestAnimationFrame(loop);}
-function full(){ui();if(P.mode==='l'){if(!SEG)buildL();readouts();drawL();}else{invalidate();readouts();drawOv();scheduleJD();}drawCharts();}
-function redrawAll(){colors();if(P.mode==='l')drawL();drawOv();drawCharts();}
-const ro=new ResizeObserver(()=>{if(P.mode==='l')drawL();else{sizeMain();invalidate();drawOv();}drawCharts();});for(const id of['main','fA','fD','fB'])ro.observe($(id));
+$('csvBtn').onclick=()=>dl&&save('fraktal-'+S.mode+'.csv',csv(),$('csvBtn'));
+$('pngBtn').onclick=()=>{if(!dl)return;const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const g=c.getContext('2d');g.drawImage(cv,0,0);g.drawImage(ov,0,0,c.width,c.height);c.toBlob(q=>q&&save('fraktal-'+S.mode+'.png',q,$('pngBtn')),'image/png');};
+const shareObj=()=>{const o=JSON.parse(JSON.stringify(S));delete o.selN;delete o.selV;return o;};
+$('shCopy').onclick=async()=>{const code='FR10:'+JSON.stringify(shareObj());$('shIn').value=code;try{await navigator.clipboard.writeText(code);$('shCopy').textContent='Kopyalandı';}catch(e){$('shCopy').textContent='Kutudan kopyala';}setTimeout(()=>$('shCopy').textContent='Kodu kopyala',1600);logE('Paylaşım kodu üretildi.');};
+function fromObj(o){const n=newS();if(!o||typeof o!=='object')return n;const N=v=>typeof v==='number'&&isFinite(v),C=(v,a,b,d)=>N(v)?Math.max(a,Math.min(b,v)):d,P2=p=>Array.isArray(p)&&p.length===2&&N(p[0])&&N(p[1]);
+ if(MODES.some(m=>m[0]===o.mode))n.mode=o.mode;
+ if(o.m){n.m.cx=C(o.m.cx,-3,3,n.m.cx);n.m.cy=C(o.m.cy,-3,3,n.m.cy);n.m.w=C(o.m.w,1e-13,20,n.m.w);n.m.it=Math.round(C(o.m.it,50,5000,n.m.it));n.m.cs=C(o.m.cs,0.005,0.2,n.m.cs);if(o.m.fam in FAM)n.m.fam=o.m.fam;if(o.m.pal in PALS)n.m.pal=o.m.pal;}
+ if(o.j){n.j.cx=C(o.j.cx,-3,3,0);n.j.cy=C(o.j.cy,-3,3,0);n.j.w=C(o.j.w,1e-13,20,3.4);n.j.it=Math.round(C(o.j.it,50,3000,300));if(P2(o.j.c))n.j.c=[C(o.j.c[0],-2,1,-1),C(o.j.c[1],-1.5,1.5,0)];n.j.spin=!!o.j.spin;}
+ if(o.n){n.n.cx=C(o.n.cx,-5,5,0);n.n.cy=C(o.n.cy,-5,5,0);n.n.w=C(o.n.w,1e-13,20,4);n.n.it=Math.round(C(o.n.it,10,200,60));n.n.a=C(o.n.a,0.3,1.9,1);if(Array.isArray(o.n.R)){const R_=o.n.R.filter(P2).slice(0,8).map(p=>[C(p[0],-5,5,0),C(p[1],-5,5,0)]);if(R_.length>=2)n.n.R=R_;}}
+ if(o.i){if(o.i.src==='kaos'||o.i.src in IFS)n.i.src=o.i.src;n.i.r=C(o.i.r,0.2,0.8,0.5);if(['yok','ayni','komsu','ikiayni'].includes(o.i.rule))n.i.rule=o.i.rule;n.i.sp=Math.round(C(o.i.sp,1,20000,3000));if(Array.isArray(o.i.V)){const V_=o.i.V.filter(P2).slice(0,12).map(p=>[C(p[0],-1,2,0.5),C(p[1],-1,2,0.5)]);if(V_.length>=2)n.i.V=V_;}}
+ if(o.l){for(const k of['ax','ru','dr'])if(typeof o.l[k]==='string')n.l[k]=o.l[k].slice(0,200);n.l.g=Math.round(C(o.l.g,0,12,4));n.l.a=C(o.l.a,5,120,60);n.l.st=C(o.l.st,-180,180,0);n.l.sp=C(o.l.sp,0,1,1);n.l.tree=o.l.tree?1:0;n.l.key=typeof o.l.key==='string'&&(o.l.key in LS||o.l.key==='ozel')?o.l.key:'ozel';}
+ if(o.b&&Array.isArray(o.b.b)&&N(o.b.b[0])&&N(o.b.b[1])&&o.b.b[0]<o.b.b[1])n.b.b=[C(o.b.b[0],-2,0.25,-2),C(o.b.b[1],-2,0.25,0.25)];
+ if(P2(o.sel))n.sel=[C(o.sel[0],-5,5,0),C(o.sel[1],-5,5,0)];if(o.L&&typeof o.L==='object')for(const[k]of LAYERS)if(typeof o.L[k]==='boolean')n.L[k]=o.L[k];if(typeof o.pre==='string')n.pre=o.pre;if(o.pk&&typeof o.pk==='object')for(const[k,v]of Object.entries(o.pk))if(PRE[k]&&(v===''||v in PRE[k]))n.pk[k]=v;return n;}
+$('shLoad').onclick=()=>{const t=$('shIn').value.trim();try{if(!t.startsWith('FR10:'))throw 0;const o=JSON.parse(t.slice(5));if(!o||typeof o!=='object')throw 0;pushUndo();S=fromObj(o);makeLUT();setMode(S.mode,true);LL.key='';logE('Paylaşım kodundan yüklendi.');}catch(e){$('shLoad').textContent='Kod geçersiz';setTimeout(()=>$('shLoad').textContent='Koddan yükle',1600);}};
+// ================= DÖNGÜ =================
+function redrawAll(){colors();V.need=true;V.ovNeed=true;drawCharts();toolDraw();}
+let lastT=performance.now(),roT=0;
+function loop(now){requestAnimationFrame(loop);try{step(now);}catch(err){if(!loop.err){loop.err=1;console.error(err);}}}
+function step(now){const dt=Math.min(0.05,(now-lastT)/1000);lastT=now;const md=S.mode;
+ if(V.run){if(md==='j'&&S.j.spin){const r=Math.hypot(...S.j.c),a=Math.atan2(S.j.c[1],S.j.c[0])+dt*0.15;S.j.c=[r*Math.cos(a),r*Math.sin(a)];$('jr').value=S.j.c[0];$('ji').value=S.j.c[1];$('jrO').textContent=tr(S.j.c[0],4);$('jiO').textContent=tr(S.j.c[1],4);if(R.pass>=1||R.done)invalidate([6,3]);}
+  if(['m','j','n'].includes(md)){if(renderStep(14))V.ovNeed=true;}
+  else if(md==='b'){if(bifStep(14))V.ovNeed=true;}
+  else if(md==='i'){if(IF.n<4e7){ifsStep(Math.round(S.i.sp));V.ovNeed=true;roT+=dt;if(roT>0.6){roT=0;if(IF.n>20000){measureBox();}drawCharts();readout();}}}
+  else if(md==='l'){lBuild();if(LL.seg&&LL.drawn<LL.seg.length){LL.drawn+=Math.max(1,LL.seg.length*(0.05+S.l.sp*2)*dt*0.4);if(LL.drawn>=LL.seg.length)LL.drawn=LL.seg.length;V.need=true;}if(V.need){V.need=false;lDraw();V.ovNeed=true;}}}
+ else if(md==='l'&&V.need){V.need=false;lBuild();lDraw();V.ovNeed=true;}
+ if(V.ovNeed){V.ovNeed=false;drawOv();}if(V.chartNeed&&(R.done||md==='l')){drawCharts();readout();}}
+const ro=new ResizeObserver(()=>{R.img=null;LL.view=null;V.need=true;V.ovNeed=true;drawCharts();toolDraw();});for(const id of['mainW','fA','araclar'])ro.observe($(id));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
 new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-function start(d){if(d&&d.P)Object.assign(P,d.P);colors();makeLUT();if(P.mode==='l')buildL();full();requestAnimationFrame(loop);}
-hot?.snapshot?.(()=>({P}));
+if(location.search.includes('pwtest'))window.__t={get S(){return S;},R,IF,LL,applyPreset,setMode,fromObj,shareObj,csv,showTool,renderStep,bifStep,ifsStep,measureBox,readout,invalidate,zoomAt,toPx,toC,iToPx};
+function start(d){colors();makeLUT();ctlSync();
+ if(d&&d.S){try{S=fromObj(d.S);}catch(e){S=newS();}makeLUT();setMode(S.mode,true);}else{setMode('m',true);applyPreset('tum',true);UNDO.length=0;$('undo').disabled=true;}
+ $('log').innerHTML='';logE('Laboratuvar açıldı: 6 üretici, 5 araç.');showTool(curTool);redrawAll();requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S:shareObj()}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
 </script>

@@ -77,7 +77,7 @@ Sıra, sayfaların bugünkü sadeliğine göre belirlendi. Yapılanları işaret
 - [x] 03 · Kimya · Reaksiyon kinetiği ve kimyasal denge — 24 Aralık 2026
 - [x] 02 · Jeoloji · Levha tektoniği — 25 Aralık 2026
 - [x] 13 · Fizik · Çift yarık deneyi — 26 Aralık 2026
-- [ ] 10 · Matematik · Fraktallar
+- [x] 10 · Matematik · Fraktallar — 27 Aralık 2026
 - [ ] 14 · Kimya · Asit–baz titrasyonu
 - [ ] 32 · Coğrafya · Harita projeksiyonları
 - [ ] 21 · Kimya/Fizik · Gaz yasaları ve moleküler dinamik
