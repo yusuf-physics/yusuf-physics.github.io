@@ -50,6 +50,7 @@ const D={
 ,49:{tarih:'26 Aralık 2026',baslik:'Biyomlar ve iklim tipleri: on iki aydan bir manzaraya',ozet:'48 gerçek istasyonun 1991–2020 normalleri: adım adım Köppen karar ağacı, Whittaker biyomları, Walter–Lieth iklim diyagramı, Türkiye haritası. İklimi ısıt, yükselt, kendin çiz; faz haritası, yükseklik kuşakları, ısınma senaryosu ve su dengesi.'}
 ,50:{tarih:'27 Aralık 2026',baslik:'Sıralama ve arama algoritmaları',ozet:'13 sıralama algoritması dört kulvarda yarışıyor; her işlem sayılıyor, dizi elle çiziliyor. Arama laboratuvarı, Big-O hesap makinesi, turnuva matrisi, terazi oyunu ve log₂ n! alt sınırı.'}
 ,51:{tarih:'27 Aralık 2026',baslik:'Kalp ve dolaşım',ozet:'Dört odacıklı elastans kalbi ve dolaşım: Wiggers diyagramı, basınç–hacim döngüsü, ritim şeridine ekstra atım, dokuz ritim, on altı hasta, tansiyon ölçümü, EKG ekseni ve cetveli.'}
+,52:{tarih:'28 Aralık 2026',baslik:'Galaksi çarpışması',ozet:'Toomre yöntemiyle üç boyutlu galaksi çarpışmaları: gelgit kuyrukları, köprüler, halkalar ve kabuklar; on iki senaryo, kendi kurulumun, dinamik sürtünme, dönme eğrisi, öz-kütleçekimli N-cisim ve parametre tarayıcı.'}
 };
 const PREV=[
 ["Atom ve Molekül Orbital Simülatörü","Kuantum · orbitaller","https://claude.ai/artifact/8PhqyS1AKUjDywBJsjnPmE"],

@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 52 · Fizik · Galaksi çarpışması</title>
+<meta name="claude:search" content="Etkileşimli galaksi çarpışması laboratuvarı: Toomre ve Toomre (1972) tarzı kısıtlı N-cisim modeliyle gelgit kuyrukları ve köprüler; aynı yönde ve ters yönde dönen diskler; Anten galaksileri, Fareler, Girdap (M51), Araba tekerleği halka galaksisi, İribaş, kabuklu eliptikler, sıkı gruplar; Samanyolu–Andromeda çarpışması gerçek başlangıç koşullarıyla; Chandrasekhar dinamik sürtünmesi ve birleşme; galaksi ekle, sürükle, hız ver, disk eğimini ayarla; yıldızların bağlılığı, yıldız oluşumu göstergesi; dönme eğrisi, öz-kütleçekimli doğrudan N-cisim (Plummer küresi, soğuk çöküş, viryel teoremi), parametre tarayıcı, gelgit yarıçapı ve dürtü hesap makinesi; yıldızlar neden çarpışmaz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a galaxy-dynamics workbench: set two (or more) galaxies on a collision course, then watch gravity alone draw tails, bridges, rings and shells
+   IDEA tidal forces, not contact, shape colliding galaxies; disks that spin with the orbit are torn into tails, and dynamical friction turns a fly-by into a merger
+   PICTURE a deep-space view of thousands of glowing stars from each galaxy, rotatable in 3D, with the galaxy centres, their tracks and arrows you can drag
+   COLOUR Bilim Lab physics blue for the interface; the sky view is always dark like a telescope image, each galaxy its own pale hue, gas pink like H-alpha
+   TYPE Literata for prose, Inter for controls and figures
+   LAYOUT laptop: sky view two thirds with scenario chips and four charts under it, side column with readouts, galaxy list, selected galaxy, orbit builder, physics, layers, probe, log, summary, share; tools in tabs; reference and theory below */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#0b4f8a,#0a3a66);--acc:light-dark(#0b5fa8,#7cb8f2);--red:light-dark(#c1121f,#ff6b6b);--eq:light-dark(#0e7c66,#4fc7a8);
+--c2:light-dark(#b85c00,#f2a65a);--c3:light-dark(#6a3fb0,#b9a0f0);--c4:light-dark(#0e7c66,#4fc7a8);--c5:light-dark(#c1121f,#ff6b6b);--grid:light-dark(#eef0f3,#1b2028)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:10px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:auto;aspect-ratio:8/5;max-height:640px;min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cv{touch-action:none!important;cursor:grab}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.leg i.ln{width:16px;height:3px;border-radius:0;vertical-align:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--rule)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.row>.sub{margin:10px 0 0;min-width:72px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+#hint{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px;align-content:start}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:24px;letter-spacing:-.01em;white-space:normal;line-height:1.15}
+#status{font:14px/1.5 Inter,sans-serif;color:var(--ink);margin:0;min-height:4.5em;background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 4px 4px 0}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:280px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.data{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols,.data{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,1fr)}.row>.sub{margin:4px 0 0}}
+[hidden]{display:none!important}
+.sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){#main{aspect-ratio:4/3}}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:0 max(5vw,16px)}
+.nav .wrap{display:flex;gap:4px 18px;flex-wrap:wrap;font:500 14px/1 Inter,sans-serif;padding:12px 0}
+.nav a{color:var(--mute);text-decoration:none;padding:6px 0}.nav a:hover{color:var(--acc)}
+#main{aspect-ratio:4/3;max-height:720px}
+.small{font:13px/1.45 Inter,sans-serif;color:var(--mute);margin:0}
+#log{font:13px/1.45 Inter,sans-serif;max-height:150px;overflow:auto;margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+#log li{padding:5px 0;border-bottom:1px solid var(--rule);margin:0;max-width:none}
+#log b{color:var(--acc);font-weight:600}
+.box{border:1px solid var(--rule);border-radius:6px;padding:12px 14px;display:grid;gap:8px;font-family:Inter,sans-serif}
+.box h3{margin:0;font:600 15px Inter,sans-serif}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font:14px/1.4 Inter,sans-serif}.kv span{color:var(--mute)}.kv b{font-weight:600;font-variant-numeric:tabular-nums}
+.stack{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:13px Inter,sans-serif}
+.stack .it{border:1px solid var(--rule);border-radius:4px;padding:4px 8px;font-variant-numeric:tabular-nums;background:var(--panel)}
+.tool{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+.tool .fig{aspect-ratio:4/3;border:1px solid var(--rule);border-radius:6px;min-height:0}
+.tool .fig.half{aspect-ratio:auto;height:300px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.out{font:14px/1.5 Inter,sans-serif;display:grid;gap:10px;overflow-x:auto}
+.ref{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px}
+.tl{list-style:none;padding:0;margin:0;border-left:2px solid var(--acc)}
+.tl li{padding:0 0 12px 16px;position:relative;max-width:none}.tl li::before{content:'';position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tl b{font-family:Inter,sans-serif}
+@media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}#main{aspect-ratio:1/1}.mgrid{grid-template-columns:repeat(var(--n,2),minmax(0,64px))}}
+
+select{font:500 15px Inter,sans-serif;min-height:40px;padding:0 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);max-width:100%}
+.sel{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font:14px Inter,sans-serif}
+.sel label{display:flex;gap:8px;align-items:center}
+#main{aspect-ratio:auto;height:clamp(420px,62vh,640px);max-height:none}
+#cv{cursor:crosshair}
+#tlw{height:64px;min-height:0;border:1px solid var(--rule);border-radius:6px}
+#tlw canvas{cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{min-height:34px;padding:0 10px;font-size:13px}
+.grp{display:grid;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.grp:last-child{border-bottom:0;padding-bottom:0}
+.grp h4{margin:0;font:600 14px Inter,sans-serif;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.grp h4 output{font-weight:600;font-variant-numeric:tabular-nums}
+.ev{display:grid;gap:4px;font:13px/1.4 Inter,sans-serif;margin:0;padding:0;list-style:none}
+.ev li{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--rule);border-radius:4px;padding:4px 4px 4px 8px;margin:0;max-width:none}
+.ev li button{min-height:30px;padding:0 8px;font-size:13px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font:600 12px/1.6 Inter,sans-serif;background:color-mix(in srgb,var(--acc) 15%,var(--bg));color:var(--ink)}
+.pill.warn{background:color-mix(in srgb,var(--red) 15%,var(--bg))}
+th.sort{cursor:pointer;user-select:none}th.sort:hover{color:var(--acc)}
+.tbl-sm td,.tbl-sm th{padding:5px 8px}
+.read.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){#main{height:auto;aspect-ratio:3/4}}
+.ovl{position:absolute;right:8px;bottom:30px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
+.ovl button{font:500 12px Inter,sans-serif;padding:4px 9px;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:rgba(15,18,30,.72);color:#e6e9ef;cursor:pointer}
+.ovl button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:10px}
+.clock{display:flex;flex-direction:column;min-width:220px}.clock strong{font:600 20px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .ch{font:600 11px Inter,sans-serif;color:var(--mute);text-align:center;padding:2px 0}
+.cal .cd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border:1px solid var(--rule);border-radius:4px;background:var(--panel);cursor:pointer;color:var(--ink);font:500 12px Inter,sans-serif}
+.cal .cd:hover{border-color:var(--acc)}.cal .cd canvas{width:34px;height:34px}
+.ok{color:var(--eq);font-weight:600}.bad{color:var(--red);font-weight:600}
+input.num{width:96px}
+#eBody td:first-child{white-space:nowrap}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:14px;align-items:start}
+@media (max-width:700px){.cols2{grid-template-columns:1fr}}
+/* 52 */
+#mainW{height:clamp(400px,62vh,620px);min-height:0;border:1px solid var(--rule);border-radius:6px;background:#05070d;position:relative}
+#mainW canvas{cursor:grab;touch-action:pan-y}
+#mainW canvas.drag{cursor:grabbing}
+#mainW .ov{position:absolute;left:10px;top:8px;font:12px/1.4 Inter,sans-serif;color:#c9d3e0;pointer-events:none;text-shadow:0 0 3px #000}
+.charts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.charts .fig{height:230px}
+.glist{display:grid;gap:4px}
+.glist button{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;min-height:36px;padding:0 10px;font-size:13px}
+.glist i{width:12px;height:12px;border-radius:50%;display:block}
+.glist small{color:var(--mute);font-size:12px}
+.num3{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:4px 6px;align-items:center;font:13px Inter,sans-serif}
+.num3 input{width:100%;min-width:0;min-height:32px;font:13px Inter,sans-serif;padding:0 6px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.num3 span{color:var(--mute)}
+#tB .fig.sky{background:#05070d}
+#tB .fig.sky{aspect-ratio:1/1}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 28px;margin-top:18px}
+.calc>div{border-top:3px solid var(--acc);padding-top:10px;display:grid;gap:8px;align-content:start}
+.calc h4{margin:0;font:600 15px Inter,sans-serif}
+.calc label{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;font:13px Inter,sans-serif}
+.calc input{min-height:32px;min-width:0;font:13px Inter,sans-serif;padding:0 6px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.calc p{margin:0}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#mainW{height:440px}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 52 · Fizik</p>
+<h1>Galaksi çarpışması: gelgit kuyrukları, köprüler ve birleşmeler</h1>
+<p class="lead">İki galaksi çarpıştığında yıldızları neredeyse hiç birbirine değmez: aralarındaki boşluk o kadar büyüktür. Yine de galaksiler yüz milyonlarca yılda tanınmayacak hâle gelir: gelgit kuvvetleri disklerden uzun kuyruklar ve köprüler çeker, merkezden geçen küçük bir galaksi halka dalgası uyandırır, karanlık madde halelerinin sürtünmesi iki galaksiyi tek bir eliptik galaksiye dönüştürür. Burada galaksileri kendin yerleştir: kütlelerini, disklerinin eğimini, hızlarını ve yörüngelerini ayarla; Anten galaksilerini, Girdap’ı, Araba tekerleğini ve Samanyolu ile Andromeda’nın gerçek başlangıç koşullarını dene.</p>
+</div></header>
+<nav class="nav" aria-label="Bölümler"><div class="wrap"><a href="#lab">Laboratuvar</a><a href="#araclar">Araçlar</a><a href="#basvuru">Başvuru</a><a href="#teori">Teori</a><a href="#yontem">Doğrulama</a><a href="#dene">Kendin dene</a><a href="#ilgili">Bağlantılar</a></div></nav>
+<main>
+<section class="band" id="lab"><div class="wrap lab">
+ <div class="stage">
+  <div class="row"><p class="sub">Senaryo</p><div class="chips" id="pre"></div></div>
+  <div class="row"><p class="sub">Görünüm</p><div class="sw"><div class="seg" id="cam"></div><span class="sub" style="margin:0 0 0 8px">Merkez</span><div class="seg" id="tgt"></div></div></div>
+  <div class="row"><p class="sub">Renk</p><div class="seg" id="cmode"></div></div>
+  <div class="fig" id="mainW"><canvas id="cv" tabindex="0" aria-label="Gökyüzü görünümü: galaksilerin yıldızları, merkezleri, izleri ve hız okları. Sürükle: döndür; tekerlek: yakınlaştır; merkezi sürükle: galaksiyi taşı; okun ucunu sürükle: hız ver; yıldıza tıkla: ölç"></canvas><div class="ov" id="ov"></div></div>
+  <div class="bar"><button id="play" class="pri">Başlat</button><button id="stepB">1 adım</button>
+   <span class="sub" style="margin:0">Hız</span><div class="seg" id="spd"></div>
+   <button id="zin" aria-label="Yakınlaştır">+</button><button id="zout" aria-label="Uzaklaştır">−</button>
+   <button id="undo" disabled>Geri al</button><button id="reset">Başa sar</button>
+   <button id="csvBtn" hidden>CSV indir</button><button id="pngBtn" hidden>Görüntü indir</button><button id="copyBtn">CSV’yi kopyala</button></div>
+  <p id="hint" class="small">Boş yeri sürükle: görünümü döndür (Shift ile kaydır). Tekerlek ya da +/−: yakınlaştır. Bir galaksinin merkezini sürükle: taşı; seçili galaksinin hız okunun ucunu sürükle: hızını ve yönünü değiştir (ok, galaksinin 100 milyon yılda gideceği yeri gösterir). Boş yere çift tıkla: seçili türde galaksi ekle. Bir yıldıza tıkla: ölçüm sondası. Klavye: boşluk başlat/durdur, Z geri al.</p>
+  <div class="charts">
+   <div><p class="sub">Merkezler arası uzaklık (kpc)</p><div class="fig"><canvas id="fA" aria-label="Galaksi merkezleri arasındaki uzaklığın zamanla değişimi; en yakın geçişler işaretli"></canvas></div></div>
+   <div><p class="sub">Yörünge enerjisi ve sürtünme</p><div class="fig"><canvas id="fB" aria-label="Galaksilerin toplam yörünge enerjisi, dinamik sürtünmeyle harcanan enerji ve toplamları"></canvas></div></div>
+   <div><p class="sub">Yıldızlar nerede?</p><div class="fig"><canvas id="fC" aria-label="Kendi galaksisine bağlı, öbür galaksiye geçmiş ve serbest kalmış yıldızların oranı"></canvas></div></div>
+   <div><p class="sub">Yıldız oluşumu göstergesi</p><div class="fig"><canvas id="fD" aria-label="Gazın sıkışmasından hesaplanan yıldız oluşumu göstergesi, başlangıca oranla"></canvas></div></div>
+  </div>
+ </div>
+ <aside class="side">
+  <div class="read sticky">
+   <div><span>Zaman</span><strong id="oT">–</strong></div>
+   <div><span>Uzaklık (1–2)</span><strong id="oD">–</strong></div>
+   <div><span>Göreli hız</span><strong id="oV">–</strong></div>
+   <div><span>Kuyruk ve köprüde</span><strong id="oF">–</strong></div>
+  </div>
+  <p id="status" aria-live="polite"></p>
+  <div class="grp"><h4>Galaksiler <small id="gN" class="small"></small></h4><div class="glist" id="glist"></div>
+   <div class="bar" style="gap:6px"><select id="addT" aria-label="Eklenecek galaksi türü"></select><button id="addB">Ekle</button></div></div>
+  <div class="grp"><h4>Seçili galaksi</h4><div id="selBox"></div></div>
+  <div class="grp"><h4>Yörünge kurucu (1. ve 2. galaksi)</h4>
+   <div class="ctl" id="ctlO"></div>
+   <div class="bar" style="gap:6px"><button id="orbGo" class="pri">Kur</button><span class="small" id="orbInfo"></span></div></div>
+  <div class="grp"><h4>Fizik</h4><div class="tg"><label><input type="checkbox" id="dfOn"> Dinamik sürtünme (birleşme)</label></div><div class="ctl" id="ctlF"></div></div>
+  <div class="grp"><h4>Katmanlar</h4><div class="tg" id="layers"></div></div>
+  <div class="grp"><h4>Ölçüm sondası</h4><div id="probe" class="kv"><p class="small" style="grid-column:1/-1">Gökyüzünde bir yıldıza tıkla: nereden geldiği, nereye bağlı olduğu ve hızı burada görünür.</p></div></div>
+  <div class="grp"><h4>Olay günlüğü</h4><ul id="log"></ul></div>
+  <div class="grp"><h4>Sistem özeti</h4><div class="kv" id="sum"></div></div>
+  <div class="grp"><h4>Durumu paylaş</h4>
+   <div class="bar" style="gap:6px"><button id="shCopy">Kodu kopyala</button><button id="shLoad">Koddan yükle</button></div>
+   <input id="shIn" aria-label="Paylaşım kodu" placeholder="GX52:… kodunu buraya yapıştır" style="min-height:36px;font:13px Inter,sans-serif;padding:0 8px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink);min-width:0">
+   <p class="small">Kod, galaksilerin başlangıç kurulumunu (tür, kütle, konum, hız, disk yönü) ve ayarları taşır.</p></div>
+ </aside>
+</div></section>
+
+<section class="band alt" id="araclar"><div class="wrap">
+ <h2>Araçlar</h2>
+ <p>Galaksi dinamiğinin dört hesabı: bir galaksinin kütlesini dönme hızından okumak, yıldızların birbirini gerçekten çektiği küçük bir N-cisim sistemi kurmak, bir çarpışma parametresini taramak ve gelgit, dürtü ve sürtünme sürelerini elle hesaplamak.</p>
+ <div class="chips" id="tabs" role="tablist" aria-label="Araçlar"></div>
+
+ <div id="tA" class="tool">
+  <div><div class="fig"><canvas id="cA" aria-label="Seçilen galaksi modelinin dönme eğrisi: çekirdek, disk ve hale katkıları ve gerçek ölçümler"></canvas></div></div>
+  <div class="out">
+   <p><b>Dönme eğrisi ve görünmeyen kütle.</b> Bir yıldızın dairesel hızı, yörüngesinin içindeki kütleyi verir: v² = G M(&lt;r) / r. Yalnız görünen yıldızlar ve gaz olsaydı hız dışarıda düşerdi; ölçülen eğri ise neredeyse düzdür. Fark karanlık madde halesidir. Modeldeki galaksiler de bu yüzden kütlelerinin %90’dan fazlasını halede taşır.</p>
+   <div class="seg" id="rcT"></div>
+   <div class="ctl"><label>Yarıçap R <output id="rcRO"></output><input id="rcR" type="range" min="1" max="60" step="0.5" value="8.1"></label></div>
+   <div class="kv" id="rcOut"></div>
+  </div>
+ </div>
+
+ <div id="tB" class="tool" hidden>
+  <div><div class="fig sky"><canvas id="cB" aria-label="Öz-kütleçekimli N-cisim sistemi: parçacıkların izdüşümü"></canvas></div>
+   <div class="fig" style="aspect-ratio:auto;height:200px;margin-top:10px"><canvas id="cB2" aria-label="Viryel oranı 2K/|W| ve Lagrange yarıçaplarının zamanla değişimi"></canvas></div></div>
+  <div class="out">
+   <p><b>Yıldızların birbirini çektiği gerçek N-cisim.</b> Büyük laboratuvarda yıldızlar birbirini çekmez; yalnız galaksilerin alanında hareket ederler (Toomre’lerin kısıtlı yöntemi). Burada her parçacık her parçacığı çeker (N² kuvvet, yumuşatılmış Newton yasası). Dengede bir Plummer küresi, soğuk bir kürenin çöküşü (şiddetli durulma) ya da iki kürenin birleşmesi: viryel teoremi 2K + W = 0 her durumda kendini kurar.</p>
+   <div class="seg" id="nbK"></div>
+   <div class="ctl"><label>Parçacık sayısı N <output id="nbNO"></output><input id="nbN" type="range" min="100" max="1200" step="50" value="500"></label>
+    <label>Yumuşatma ε <output id="nbEO"></output><input id="nbE" type="range" min="0.01" max="0.2" step="0.005" value="0.04"></label></div>
+   <div class="bar"><button id="nbGo" class="pri">Durdur</button><button id="nbR">Yeniden kur</button></div>
+   <div class="kv" id="nbOut"></div>
+  </div>
+ </div>
+
+ <div id="tC" class="tool" hidden>
+  <div><div class="fig"><canvas id="cC" aria-label="Parametre tarayıcı: kuyruğa ve öbür galaksiye giden yıldız oranı parametreye karşı"></canvas></div></div>
+  <div class="out">
+   <p><b>Parametre tarayıcı.</b> Toomre’nin aynı yönde dönen geçişini temel alır ve tek bir parametreyi değiştirerek her değer için küçük bir benzetim koşar. Her koşuda en yakın geçişten 300 milyon yıl sonra, kendi galaksisinden kopan (öbür galaksiye geçen ya da serbest kalan) yıldızların oranı ölçülür.</p>
+   <div class="seg" id="scK"></div>
+   <p class="small" id="scTxt"></p>
+   <div class="bar"><button id="scGo" class="pri">Tara</button><span id="scInfo" class="small"></span></div>
+   <div class="kv" id="scOut"></div>
+  </div>
+ </div>
+
+ <div id="tD" hidden>
+  <div class="calc" id="calc"></div>
+ </div>
+</div></section>
+
+<section class="band" id="basvuru"><div class="wrap">
+ <h2>Başvuru</h2>
+ <h3>Gerçek etkileşen galaksiler</h3>
+ <p class="small">Satıra tıkla: o olayı taklit eden senaryo yüklenir. Senaryolar gerçek galaksilerin ayrıntılı modelleri değil, aynı fiziksel durumun sade benzerleridir.</p>
+ <div class="scroll"><table class="tbl-sm" id="realT"><thead><tr><th>Sistem</th><th>Takımyıldız</th><th class="n">Uzaklık</th><th>Ne görülür, neden?</th></tr></thead><tbody id="realB"></tbody></table></div>
+ <div class="ref" style="margin-top:28px">
+  <div><h3>Model galaksiler ve gerçek karşılıkları</h3>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Model</th><th class="n">Toplam kütle</th><th class="n">v<sub>dön</sub> (10 kpc)</th><th>Gerçek değerler</th></tr></thead><tbody id="typT"></tbody></table></div>
+   <p class="small" style="margin-top:8px">Gerçek değerler: Samanyolu yıldız kütlesi 6,08 ± 1,14 × 10¹⁰ M☉ (Licquia ve Newman 2015), dönme hızı Güneş’in yerinde 229,0 km/s (Eilers ve ark. 2019); Büyük Macellan Bulutu yıldız kütlesi ≈ 2,7 × 10⁹ M☉ (Kim ve ark. 1998), 8,7 kpc’de dönme hızı 91,7 ± 18,8 km/s (van der Marel ve Kallivayalil 2014). Andromeda için yıldız kütlesi tahminleri 7,8–15 × 10¹⁰ M☉ arasındadır. M33 ve eliptik galaksi satırlarındaki gerçek değerler kaynaktan kontrol edilmedi; yaklaşık değerlerdir.</p></div>
+  <div><h3>Ölçekler: neden yıldızlar çarpışmaz da galaksiler çarpışır?</h3>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Nesne</th><th class="n">Boyut</th><th class="n">Komşusuna uzaklık</th><th class="n">Oran</th></tr></thead><tbody>
+    <tr><td>Güneş benzeri yıldız</td><td class="n">1,4 milyon km</td><td class="n">≈ 1,3 pc = 40 trilyon km (Proxima)</td><td class="n">≈ 30 milyon çap</td></tr>
+    <tr><td>Samanyolu diski</td><td class="n">≈ 30 kpc</td><td class="n">≈ 760 kpc (Andromeda)</td><td class="n">≈ 25 çap</td></tr>
+    <tr><td>Sıkı grup galaksileri</td><td class="n">10–30 kpc</td><td class="n">30–100 kpc</td><td class="n">birkaç çap</td></tr></tbody></table></div>
+   <p class="small" style="margin-top:8px">Yıldızlar, boyutlarına göre birbirinden 10 milyonlarca kat uzaktadır: iki galaksi iç içe geçerken bile bir yıldızın başka bir yıldıza çarpma olasılığı ≈ 10⁻¹² mertebesindedir (Hesap makinesi aracında dene). Galaksiler ise boyutlarının yalnızca 20–30 katı aralıklarla dizilir; evrenin yaşı boyunca çoğu en az bir kez etkileşir. Andromeda uzaklığı 761 ± 11 kpc (Li ve ark. 2021, sefeid değişenleri).</p></div>
+ </div>
+ <div class="ref" style="margin-top:28px">
+  <div><h3>Tarihçe</h3><ul class="tl" id="hist"></ul></div>
+  <div><h3>Sık yapılan yanlışlar</h3><ul id="myth"></ul></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori</h2>
+  <h3>1. Galaksiler çarpışır, yıldızlar çarpışmaz</h3>
+  <p>Bir galaksi milyarlarca yıldızdan, gazdan ve hepsini saran, kütlenin büyük kısmını taşıyan bir karanlık madde halesinden oluşur. İki galaksi iç içe geçtiğinde yıldızlar birbirinin arasından geçer; değen tek şey gazdır. Galaksinin şeklini değiştiren temas değil, kütleçekimidir: her yıldız, öbür galaksinin çekimini kendi konumunda, galaksisinin merkezi ise kendi konumunda hisseder. Bu farka <b>gelgit kuvveti</b> denir.</p>
+  <h3>2. Gelgit kuvveti: neden iki kuyruk?</h3>
+  <p>D uzaklıktaki M kütleli bir galaksinin, merkezden d uzaklıktaki yıldıza uyguladığı çekim ile merkeze uyguladığı çekimin farkı yaklaşık</p>
+  <div class="eq">Δa ≈ 2 G M d / D³</div>
+  <p>kadardır. Yakın taraftaki yıldızlar merkezden daha çok, uzak taraftakiler daha az çekilir: galaksi bir eksen boyunca gerilir, tıpkı Ay’ın Dünya’nın okyanuslarını iki yandan kabartması gibi. Bu yüzden etkileşen galaksilerde çoğu zaman iki uzantı görülür: öbür galaksiye uzanan bir <b>köprü</b> ve ters yöne savrulan bir <b>kuyruk</b>. Etki D³ ile azaldığından yalnız yakın geçişler önemlidir.</p>
+  <h3>3. Toomre ve Toomre: dönüş yönü her şeydir</h3>
+  <p>Alar ve Juri Toomre (1972), bir galaksiyi nokta kütle çevresinde dönen test parçacıklarının halkalarıyla temsil edip ikinci bir nokta kütleyi yanından geçirdiler. Bulguları: diskin dönüşü yörüngeyle aynı yöndeyse, pertürbe eden galaksi yıldızların yanında uzun süre kalır, onları adeta “eşlik ederek” çeker; uzun ince kuyruklar ve köprüler oluşur. Ters yönde dönen diskte yıldızlar galaksiyi hızla geçer, etkiler birbirini götürür ve disk neredeyse bozulmadan kalır. Disk eğimi (i) ve perisentr açısı (ω) kuyruğun biçimini belirler. Bu sayfadaki büyük laboratuvar aynı “kısıtlı” yöntemi kullanır: yıldızlar galaksilerin alanında hareket eder ama birbirini çekmez.</p>
+  <h3>4. Dinamik sürtünme ve birleşme</h3>
+  <p>Ağır bir cisim yıldızların ve karanlık madde parçacıklarının arasından geçerken arkasında, çekimiyle topladığı yoğun bir iz bırakır. İzin çekimi cismi yavaşlatır. Chandrasekhar’ın (1943) formülüne göre bu ivme</p>
+  <div class="eq">a<sub>sür</sub> = −4π G² M ln Λ ρ [erf(X) − 2X e<sup>−X²</sup>/√π] <b>v</b>/v³, &nbsp; X = v / (√2 σ)</div>
+  <p>kadardır: cismin kütlesiyle (M) ve ortamın yoğunluğuyla (ρ) büyür. Bu yüzden ağır galaksilerin yörüngeleri her geçişte küçülür; iki ya da üç yakın geçişten sonra merkezler birleşir. Yörünge enerjisi yıldızların ve karanlık maddenin rastgele hareketine aktarılır.</p>
+  <h3>5. Şiddetli durulma ve eliptik galaksiler</h3>
+  <p>Birleşmede kütleçekim alanı hızla değişir; her yıldızın enerjisi rastgele değişir ve düzenli dönme hareketi rastgele yörüngelere dönüşür (Lynden-Bell 1967). Ortaya çoğu zaman düz bir disk yerine küremsi bir <b>eliptik galaksi</b> çıkar (Toomre 1977). Kararlı bir sistemde kinetik enerji K ile potansiyel enerji W arasındaki ilişki viryel teoremidir:</p>
+  <div class="eq">2K + W = 0 &nbsp;→&nbsp; 2K/|W| = 1</div>
+  <p>N-cisim aracında soğuk (hareketsiz) bir küre bırak: çökerken oran 1’in çok üstüne çıkar, sonra birkaç salınımla 1’e oturur.</p>
+  <h3>6. Halkalar ve kabuklar</h3>
+  <p>Küçük bir galaksi bir diskin tam ortasından dik geçerse, kısa süreli ek çekim bütün yıldızları içe çeker; galaksi geçip gidince yıldızlar geri seker. İç yörüngeler daha kısa olduğundan dışa doğru ilerleyen bir yoğunluk dalgası, yani bir <b>halka</b> oluşur (Lynds ve Toomre 1976). Araba tekerleği galaksisi bunun örneğidir. Küçük bir galaksi dev bir eliptiğe neredeyse doğrudan düşerse yıldızları dev galaksinin içinde ileri geri salınır; dönüş noktalarında yavaşlayıp yığıldıkları için iç içe <b>kabuklar</b> görünür (Quinn 1984).</p>
+ </div>
+ <div>
+  <h3>7. Gaz, yıldız patlaması ve kara delikler</h3>
+  <p>Yıldızlar birbirinin içinden geçebilir ama gaz bulutları çarpışır, sıkışır ve çekim kuvvetinin etkisiyle çöker. Yıldız oluşum hızı gaz yoğunluğunun yaklaşık 1,4–1,5’inci kuvvetiyle arttığından (Schmidt 1959, Kennicutt 1998) sıkışan gaz kısa bir <b>yıldız patlaması</b> (starburst) dönemine girer: Anten galaksilerindeki genç, mavi yıldız kümeleri böyle oluştu. Gaz merkeze akınca merkezdeki kara delikler beslenir ve sonunda onlar da birleşir. Bu sayfadaki “yıldız oluşumu göstergesi”, gaz parçacıklarının sıkışmasından hesaplanan basit bir ölçüdür; gazın gerçek fiziği (basınç, soğuma, şoklar) modellenmez.</p>
+  <h3>8. Samanyolu ve Andromeda</h3>
+  <p>Andromeda bize ≈ 110 km/s ile yaklaşıyor. 2012’de Hubble’la ölçülen yanal hareketi küçük çıktı (≈ 17 km/s): yörünge neredeyse kafa kafaya görünüyordu ve yaklaşık 4 milyar yıl sonra yakın geçiş, ≈ 6 milyar yıl sonra birleşme bekleniyordu (van der Marel ve ark. 2012). Gaia verileri ve M33 ile Büyük Macellan Bulutu’nun etkisi hesaba katılınca 2025’te bu kesinlik ortadan kalktı: Sawala ve ark. önümüzdeki 10 milyar yılda birleşme olasılığını yaklaşık %50 buldu. Belirsizliğin kaynağı Andromeda’nın yanal hızı ve galaksilerin kütleleridir. Laboratuvarda bu senaryoyu açıp Andromeda’nın yanal hızını değiştir: 17 km/s yerine 60 km/s olsaydı ilk yakın geçiş çok daha uzaktan olurdu.</p>
+  <h3>9. Samanyolu da birleşmelerle büyüdü</h3>
+  <p>Gaia uydusunun ölçtüğü yıldız hareketleri, Samanyolu’nun yaklaşık 10 milyar yıl önce kendisinin birkaçta biri kütlesinde bir galaksiyi yuttuğunu gösterdi (Gaia–Enceladus; Helmi ve ark. 2018). Yay cüce galaksisi bugün Samanyolu’nun çevresinde parçalanıyor ve gökyüzünde uzun bir yıldız akıntısı bırakıyor; laboratuvardaki “Küçük birleşme” senaryosu bu süreci gösterir.</p>
+  <h3>10. Simülasyonun içi</h3>
+  <p><b>Birimler:</b> uzunluk kpc (3.262 ışık yılı), zaman milyon yıl (Myr), kütle 10¹⁰ M☉; bu birimlerde G = 0,04499. <b>Galaksiler:</b> her galaksi üç bileşenli bir potansiyeldir: Hernquist çekirdek (bulge), Miyamoto–Nagai disk ve Hernquist karanlık madde halesi. Samanyolu modelinin dönme eğrisi 6–25 kpc arasında Eilers ve ark. (2019) ölçümüne 2 km/s içinde uyar. <b>Merkezler:</b> galaksi merkezleri, karşılıklı potansiyel enerjisi U = M<sub>küçük</sub> Φ<sub>büyük</sub>(r) olan kütleler gibi hareket eder (küçük galaksi, büyüğün genişlemiş potansiyelinde); böylece enerji ve momentum tam korunur. <b>Sürtünme:</b> küçük galaksiye Chandrasekhar formülü uygulanır; uydunun kütlesi olarak ayrılık içinde kalan kütlesi, ln Λ = ln(1 + M<sub>ev</sub>/M<sub>uydu</sub>) × çarpan alınır, tepki büyük galaksiye verilir (toplam momentum korunur). Merkezler 1,5 kpc’den ve halenin %12’sinden yakın ve yavaşsa birleşmiş sayılır. <b>Yıldızlar:</b> kütlesiz test parçacıklarıdır; disk yıldızları üstel yüzey yoğunluğuyla dağıtılır ve kendi galaksilerinin dairesel hızıyla, %4 hız dağılımıyla başlar. <b>Zaman adımı:</b> kick–drift–kick leapfrog (ikinci derece, simplektik), dt = 1 Myr. <b>Bağlılık:</b> her yıldızın her galaksiye göre enerjisi ½|v − v<sub>g</sub>|² + Φ<sub>g</sub> hesaplanır; en negatif olana bağlıdır, hiçbirine bağlı değilse serbesttir. <b>Yıldız oluşumu:</b> gaz parçacıkları 1,5 kpc’lik küplere sayılır; Σ n<sup>1,5</sup> başlangıç değerine bölünür.</p>
+ </div>
+</div></section>
+
+<section class="band" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <p>Testler yayımdan önce Node.js’te çalıştırıldı; sonuçlar aşağıda. “Testleri tekrar çalıştır” aynı kodu şimdi tarayıcında çalıştırır (birkaç saniye sürer).</p>
+ <div class="scroll"><table class="tbl-sm"><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th>Sonuç</th><th>Beklenen</th><th></th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <div class="bar" style="margin-top:10px"><button id="runT">Testleri tekrar çalıştır</button><span id="vnote" class="small"></span></div>
+ <h3>Basitleştirmeler</h3>
+ <ul>
+  <li><b>Kısıtlı N-cisim:</b> büyük laboratuvarda yıldızlar birbirini çekmez; yalnız galaksi merkezlerine bağlı, şekli değişmeyen potansiyellerin alanında hareket eder. Kuyruklar ve köprüler (Toomre’lerin gösterdiği gibi) doğru çıkar, ama diskin kendi çekimiyle oluşan sarmal kollar, çubuklar ve birleşme sonrası galaksinin iç yapısı doğru değildir. Öz-kütleçekimli N-cisim aracı bu eksiği küçük ölçekte gösterir.</li>
+  <li><b>Haleler katıdır:</b> galaksiler birbirinin halesinden kütle koparmaz; birleşmenin hızı yalnız Chandrasekhar formülüyle, yaklaşık olarak verilir. Gerçek birleşmeler ayrıntılı N-cisim hesaplarında da yörünge ayarına çok duyarlıdır; birleşme zamanları ±%30 belirsiz kabul edilmelidir.</li>
+  <li><b>Galaksi–galaksi kuvveti:</b> küçük galaksi, büyüğün potansiyelinde tek bir kütle gibi çekilir (U = M<sub>küçük</sub> Φ<sub>büyük</sub>); disk bu hesapta küresel ortalamasıyla girer. Tek bir U(r) kullanıldığı için kuvvetler eşit ve zıttır, enerji ve momentum korunur. Yıldızlar ise her galaksinin tam (yassı) disk potansiyelini hisseder.</li>
+  <li><b>Gaz</b> yıldızlar gibi çarpışmasız hareket eder; basınç, soğuma, şoklar ve gerçek yıldız oluşumu yoktur. Yıldız oluşumu göstergesi yalnız gaz parçacıklarının sıkışmasının bir ölçüsüdür.</li>
+  <li><b>Kara delikler, süpernova ve kara delik geri beslemesi</b> modellenmez; birleşen merkezler tek bir cisim olur.</li>
+  <li><b>Samanyolu–Andromeda:</b> yalnız iki galaksi alınır; M33 ve Büyük Macellan Bulutu’nun etkisi ve kütle belirsizlikleri yoktur. Sonuç tek bir olası geleceği gösterir. Model kütleleri (1,2 ve 1,7 × 10¹² M☉) yerel grup kütlesi tahminleriyle uyumludur, ama bu bölüşüm bir varsayımdır.</li>
+  <li>Senaryolardaki galaksi kütleleri, boyutları ve yörüngeleri gerçek sistemlerin ayrıntılı modellerinden değil, aynı fiziksel durumu gösteren sade seçimlerden gelir.</li>
+ </ul>
+ <p class="small">Kaynaklar: A. Toomre ve J. Toomre, “Galactic Bridges and Tails”, ApJ 178, 623 (1972); E. Holmberg, ApJ 94, 385 (1941); S. Chandrasekhar, ApJ 97, 255 (1943); J. Binney ve S. Tremaine, <i>Galactic Dynamics</i> (2. baskı, 2008); L. Hernquist, ApJ 356, 359 (1990); M. Miyamoto ve R. Nagai, PASJ 27, 533 (1975); H. C. Plummer, MNRAS 71, 460 (1911); S. J. Aarseth, M. Hénon ve R. Wielen, A&amp;A 37, 183 (1974); P. J. Quinn, ApJ 279, 596 (1984); J. E. Barnes ve L. Hernquist, ARA&amp;A 30, 705 (1992); A. M. Eilers ve ark., ApJ 871, 120 (2019); T. C. Licquia ve J. A. Newman, ApJ 806, 96 (2015); R. P. van der Marel ve ark., ApJ 753, 8 ve 753, 9 (2012); T. Sawala ve ark., “No certainty of a Milky Way–Andromeda collision”, Nature Astronomy (2025), doi:10.1038/s41550-025-02563-1; S. Li ve ark., ApJ 920, 84 (2021); F. Schweizer ve ark., AJ 136, 1482 (2008); K. B. W. McQuinn ve ark., ApJ 826, 21 (2016); J. L. Higdon, ApJ (1996), Araba tekerleğinin HI gözlemleri; R. P. van der Marel ve N. Kallivayalil, ApJ 781, 121 (2014); A. Helmi ve ark., Nature 563, 85 (2018); R. C. Kennicutt, ApJ 498, 541 (1998).</p>
+</div></section>
+
+<section class="band alt" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try" id="tryBox"></div>
+</div></section>
+
+<section class="band" id="ilgili"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/BMqWbUW4LV26jetUbywnYQ"><b>Kütleçekim Laboratuvarı</b><small>Cisim ekle, hız ver, yörüngeleri izle: aynı Newton yasası, gezegen ve yıldız ölçeğinde.</small></a>
+  <a href="https://claude.ai/artifact/XY5GxQJ7F5oBoWasFAM1y7"><b>Bilim Lab 31 · Friedmann evren simülatörü</b><small>Galaksiler arasındaki uzay genişlerken yerel grup neden birbirine düşüyor?</small></a>
+  <a href="https://claude.ai/artifact/SWsv3Hupe2XkGBF6pQMx1j"><b>Bilim Lab 25 · Yıldız evrimi ve HR diyagramı</b><small>Çarpışmanın sıkıştırdığı gazdan doğan yıldızların hayatı.</small></a>
+  <a href="https://claude.ai/artifact/431cevwTWfA6qTYPgFfVqH"><b>Bilim Lab 19 · Kara delik ışın izleme</b><small>Birleşen galaksilerin merkezindeki kara delikler.</small></a>
+  <a href="https://claude.ai/artifact/6powQztk679rcXygrU4xef"><b>Bilim Lab 43 · Kütleçekim dalgaları</b><small>Galaksiler birleştikten sonra merkezdeki kara delik çifti de birleşir.</small></a>
+  <a href="https://claude.ai/artifact/DvAyY9RNAAHn68bXJMxPXT"><b>Kozmos</b><small>Galaksilerin evrendeki yeri ve ölçekleri.</small></a>
+  <span class="soon"><b>Lagrange noktaları ve kısıtlı üç-cisim problemi</b><small>Bilim Lab 72 · test parçacığı iki kütlenin alanında: Toomre yönteminin temeli, yakında</small></span>
+  <span class="soon"><b>Gezegen halkaları ve Roche sınırı</b><small>Bilim Lab 99 · gelgit yarıçapının gezegen ölçeğindeki karşılığı, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 52 / Fizik · Tüm hesaplar tarayıcında yapılır, veri gönderilmez · Yapay zekâ (Claude) yardımıyla hazırlandı · <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const tr=(v,d)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const sig=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const sup=s=>String(s).replace('-','⁻').replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+const ex10=(v,d=2)=>{if(!isFinite(v)||v===0)return'–';const e=Math.floor(Math.log10(Math.abs(v)));if(e>=-2&&e<=4)return sig(v,d+1);return tr(v/10**e,Math.max(1,d-1))+' × 10'+sup(e);};
+const p10=v=>'10'+sup(Math.round(v*10)/10===Math.round(v)?Math.round(v):tr(v,1));
+const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+let col={},rgb={},dl=null;
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return{g,W:r.width,H:r.height,d};}
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9*s;v+=s)o.push(Math.abs(v)<1e-12*s?0:v);return o;}
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}
+ g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='bottom';g.fillText(yl,l+4,t-2);}
+function frame(id,x0,x1,y0,y1,xl,yl,o={}){const c=$(id),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const l=o.l??52,r=W-12,t=o.t??(o.leg?44:26),b=HH-26;
+ const lx=o.logx,ly=o.logy;const tx=v=>lx?Math.log10(v):v,ty=v=>ly?Math.log10(v):v;const X=x=>l+(tx(x)-tx(x0))/(tx(x1)-tx(x0))*(r-l),Y=y=>b-(ty(y)-ty(y0))/(ty(y1)-ty(y0))*(b-t);
+ const xt=o.xt||(lx?ticks(Math.log10(x0),Math.log10(x1),5).map(v=>10**v):ticks(x0,x1,5)),yt=o.yt||(ly?ticks(Math.log10(y0),Math.log10(y1),4).map(v=>10**v):ticks(y0,y1,4));
+ axes(g,l,r,t,b,xt.map(v=>[X(v),o.xf?o.xf(v):sig(v,3)]),yt.map(v=>[Y(v),o.yf?o.yf(v):sig(v,3)]),xl,yl);
+ const line=(pts,c,w=1.8,dash)=>{g.strokeStyle=c;g.lineWidth=w;if(dash)g.setLineDash(dash);g.beginPath();let f=true;for(const[x,y]of pts){if(!isFinite(y)||(ly&&y<=0)){f=true;continue;}f?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));f=false;}g.stroke();g.setLineDash([]);};
+ const dot=(x,y,c,r=3.5)=>{g.fillStyle=c;g.beginPath();g.arc(X(x),Y(y),r,0,7);g.fill();};
+ const leg=items=>{let lx2=l,ly2=3;g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';for(const[s,c]of items){const w=g.measureText(s).width;if(lx2+w>r&&lx2>l){lx2=l;ly2+=14;}g.fillStyle=c;g.fillText(s,lx2,ly2);lx2+=w+14;}};
+ g.save();g.beginPath();g.rect(l,t-2,r-l,b-t+4);g.clip();return{g,X,Y,l,r,t,b,W,H:HH,line,dot,leg,done:()=>g.restore()};}
+const STATIC=__STATIC__;
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','red','grid','panel','c2','c3','c4','c5','eq'])col[k]=rs('--'+k);el.remove();
+ for(const k in col){const m=col[k].match(/[\d.]+/g);rgb[k]=m?m.slice(0,3).map(Number):[0,0,0];}}
+const rgba=(k,a)=>'rgba('+rgb[k].join(',')+','+a+')';
+function chips(id,items,cur,fn){const el=$(id);el.innerHTML='';for(const[k,t]of items){const b=document.createElement('button');b.textContent=t;b.dataset.k=k;b.setAttribute('aria-pressed',String(k===cur));b.onclick=()=>fn(k,b);el.appendChild(b);}}
+const press=(id,k)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.k===k));};
+
+// ================= DURUM =================
+const fi=v=>String(Math.round(v)).replace('-','−').replace(/\B(?=(\d{3})+$)/g,'.');
+const fT=t=>t<995?fi(t)+' milyon yıl':tr(t/1000,2)+' milyar yıl';
+const fTs=t=>t<995?fi(t)+' Myr':tr(t/1000,2)+' Gyr';
+const D2R=Math.PI/180,EU=0.1902;// enerji birimi 10^10 M☉ (kpc/Myr)² = 1,902 × 10^52 J → ×0,1902 ile 10^53 J
+const NAMES={pro:['Disk','Pertürbe eden'],retro:['Disk','Pertürbe eden'],ant:['NGC 4038','NGC 4039'],mice:['NGC 4676A','NGC 4676B'],m51:['M51','NGC 5195'],cart:['Araba tekerleği','Davetsiz'],tad:['UGC 10214','Davetsiz'],mwm31:['Samanyolu','Andromeda'],shell:['Dev eliptik','Uydu'],fly:['Galaksi A','Galaksi B'],minor:['Ev sahibi','Uydu'],grp:['A','B','C','D']};
+const CAMS=[['top','Üstten'],['tilt','Eğik'],['side','Yandan']];
+const TGTS=[['com','Kütle merkezi'],['g0','1. galaksi'],['g1','2. galaksi']];
+const CMS=[['gal','Galaksiye göre'],['tur','Yıldız ve gaz'],['bag','Bağlılık'],['hiz','Hız']];
+const LAYERS=[['mer','Merkezler ve adlar',true],['iz','Merkezlerin izi',true],['ok','Hız okları',true],['gel','Gelgit yarıçapı',false],['olc','Ölçek ve yörünge düzlemi',true],['tah','Kestirilen yörünge',false],['par','Parıltı',true]];
+const SPD=[[1,'1×'],[3,'3×'],[8,'8×'],[20,'20×'],[50,'50×']];
+const newS=()=>({pre:'pro',set:{df:false,dt:1,lnL:1},cam:{v:'top',yaw:0,pitch:0,zoom:1,tgt:'com',pan:[0,0,0]},cm:'gal',L:Object.fromEntries(LAYERS.map(l=>[l[0],l[2]])),spd:3,sel:0,init:[]});
+let S=newS();
+const V={sim:null,run:false,need:true,drag:null,evIdx:0,probe:-1,ptrail:[],pred:null,predT:0,tailLogged:false,sbLogged:false,sfrMax:1,recK:0};
+const UNDO=[];
+function logE(t){const li=document.createElement('li');const sim=V.sim;li.innerHTML='<b>'+(sim?fTs(sim.t):'')+'</b> '+t;$('log').prepend(li);while($('log').children.length>60)$('log').lastChild.remove();}
+const gname=i=>{const g=V.sim.gal[i];return g?g.ad:'?';};
+// ================= BENZETİM =================
+function simFrom(specs,set){const s=new Sim({df:set.df,dt:set.dt,lnL:set.lnL});for(const sp of specs){const g=new Gal(sp.type,{...sp,x:sp.x.slice(),v:sp.v.slice(),n:sp.n.slice()});g.ad=sp.ad;s.add(g);}return s;}
+function specs(){return V.sim.gal.map(g=>{const o=g.spec();return{...o,x:o.x.slice(),v:o.v.slice(),n:o.n.slice()};});}
+function fresh(){V.evIdx=0;V.probe=-1;V.ptrail=[];V.tailLogged=false;V.sbLogged=false;V.sfrMax=1;V.pred=null;V.recK=0;V.sim.record();V.need=true;}
+function setInit(){if(V.sim.t===0)S.init=specs();}
+function rebuildFromInit(){V.sim=simFrom(S.init,S.set);fresh();}
+function loadPreset(k,silent){const p=PRE.find(q=>q.k===k);if(!p)return;if(!silent)pushUndo();
+ const sim=build(p);sim.gal.forEach((g,i)=>{g.ad=(NAMES[k]||[])[i]||g.ad;});S.pre=k;S.set={df:!!p.df,dt:p.dt||1,lnL:1};
+ S.init=sim.gal.map(g=>{const o=g.spec();return{...o,x:o.x.slice(),v:o.v.slice(),n:o.n.slice()};});V.sim=simFrom(S.init,S.set);
+ S.cam={v:p.cam.pitch===0?'top':p.cam.pitch<=-85?'side':'tilt',yaw:p.cam.yaw,pitch:p.cam.pitch,zoom:p.cam.zoom,tgt:'com',pan:[0,0,0]};S.sel=0;
+ fresh();press('pre',k);ctlSync();setStatus(p.not);V.run=!silent;$('play').textContent=V.run?'Durdur':'Başlat';
+ if(!silent)logE('Senaryo: '+p.ad+'.');if(V.sim.ic&&V.sim.ic.peri)logE('Beklenen ilk yakın geçiş: '+fT(V.sim.ic.peri.t)+' sonra.');}
+function setStatus(t){$('status').textContent=t;}
+// --- geri al: bütün durumu sakla
+function snap(){const s=V.sim,N=s.N;return{gal:s.gal.map(g=>({sp:{...g.spec(),x:g.x.slice(),v:g.v.slice(),n:g.n.slice()},lock:g.lock,trail:g.trail.slice(-400)})),x:s.x.slice(0,3*N),v:s.v.slice(0,3*N),own:s.own.slice(0,N),kind:s.kind.slice(0,N),cur:s.cur.slice(0,N),r0:s.r0.slice(0,N),N,t:s.t,hist:s.hist.slice(),events:s.events.slice(),rp:s.rp.slice(),E0:s.E0,Wdf:s.Wdf,merges:s.merges,sfr0:s.sfr0,set:{...S.set},init:S.init,pre:S.pre,sel:S.sel};}
+function restore(o){const s=new Sim({df:o.set.df,dt:o.set.dt,lnL:o.set.lnL});S.set={...o.set};
+ for(const q of o.gal){const g=new Gal(q.sp.type,{...q.sp,np:0});g.np=q.sp.np;g.ad=q.sp.ad;g.lock=q.lock;g.trail=q.trail;s.gal.push(g);}
+ s.alloc(o.N);s.x.set(o.x);s.v.set(o.v);s.own.set(o.own);s.kind.set(o.kind);s.cur.set(o.cur);s.r0.set(o.r0);
+ Object.assign(s,{t:o.t,hist:o.hist,events:o.events,rp:o.rp,E0:o.E0,Wdf:o.Wdf,merges:o.merges,sfr0:o.sfr0});s.ga=null;V.sim=s;S.init=o.init;S.pre=o.pre;S.sel=Math.min(o.sel,s.gal.length-1);
+ V.evIdx=s.events.length;V.probe=-1;V.ptrail=[];V.pred=null;V.need=true;}
+function pushUndo(){if(!V.sim)return;UNDO.push(snap());if(UNDO.length>15)UNDO.shift();$('undo').disabled=false;}
+// --- olaylar
+function procEvents(){const s=V.sim;while(V.evIdx<s.events.length){const e=s.events[V.evIdx++];
+  if(e.k==='peri')logE('En yakın geçiş: '+gname(e.i)+' – '+gname(e.j)+', '+tr(e.d,1)+' kpc, göreli hız '+fi(e.v/KMS)+' km/s.');
+  else if(e.k==='apo')logE('En uzak nokta: '+gname(e.i)+' – '+gname(e.j)+', '+fi(e.d)+' kpc; yeniden yaklaşıyorlar.');
+  else if(e.k==='merge'){logE('<span style="color:var(--red)">Birleşme:</span> '+gname(e.i)+' ve '+gname(e.j)+' merkezleri tek cisim oldu.');}}}
+function rec(){const s=V.sim,r=s.record();const tail=r.fc+r.ff;
+ if(!V.tailLogged&&tail>0.05&&s.gal.length>1){V.tailLogged=true;logE('Yıldızların %5’i diskinden savruldu: gelgit kuyruğu ve köprü oluşuyor.');}
+ if(r.sfr>V.sfrMax)V.sfrMax=r.sfr;if(!V.sbLogged&&r.sfr>2){V.sbLogged=true;logE('Yıldız oluşumu göstergesi başlangıcın 2 katını geçti: gaz sıkışıyor (yıldız patlaması).');}
+ for(const g of s.gal){g.trail.push(g.x.slice());if(g.trail.length>900)g.trail.splice(0,g.trail.length-900);}}
+function simStep(n){const s=V.sim,R=Math.max(1,Math.round(5/s.dt));for(let k=0;k<n;k++){s.step();if(++V.recK%R===0)rec();}procEvents();
+ if(V.probe>=0&&V.probe<s.N){V.ptrail.push([s.x[3*V.probe],s.x[3*V.probe+1],s.x[3*V.probe+2]]);if(V.ptrail.length>400)V.ptrail.shift();}V.need=true;}
+// ================= KAMERA =================
+function camR(){const c=S.cam;return{cy:Math.cos(c.yaw*D2R),sy:Math.sin(c.yaw*D2R),cp:Math.cos(c.pitch*D2R),sp:Math.sin(c.pitch*D2R)};}
+function tgtPos(){const s=V.sim,c=S.cam;let p,v;if(c.tgt==='g0'&&s.gal[0]){p=s.gal[0].x;v=s.gal[0].v;}else if(c.tgt==='g1'&&s.gal[1]){p=s.gal[1].x;v=s.gal[1].v;}else{const m=s.com();p=m.x;v=m.v;}return{p:[p[0]+c.pan[0],p[1]+c.pan[1],p[2]+c.pan[2]],v};}
+function rotInv(a,b,c,R){const y1=b*R.cp+c*R.sp,z1=-b*R.sp+c*R.cp,x1=a;return[x1*R.cy+y1*R.sy,-x1*R.sy+y1*R.cy,z1];}
+function camCtx(W,H){const R=camR(),T=tgtPos(),s=S.cam.zoom*Math.min(W,H)/200;
+ const P=(x,y,z)=>{x-=T.p[0];y-=T.p[1];z-=T.p[2];const x1=x*R.cy-y*R.sy,y1=x*R.sy+y*R.cy;return[W/2+s*x1,H/2-s*(y1*R.cp-z*R.sp),y1*R.sp+z*R.cp];};
+ return{R,T,s,P,W,H,ex:rotInv(1,0,0,R),ey:rotInv(0,1,0,R)};}
+// ================= ÇİZİM =================
+const SKY={oc:null,w:0,h:0,img:null,acc:null};
+const hex=h=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255];
+const GRGB=GCOL.map(hex);
+function cmap(u){u=Math.max(0,Math.min(1,u));// mavi → beyaz → turuncu
+ return u<0.5?[0.35+0.65*u*2,0.55+0.45*u*2,1]:[1,1-0.45*(u-0.5)*2,1-0.85*(u-0.5)*2];}
+function drawMain(){const c=$('cv'),{g,W,H}=fitc(c);const s=V.sim;if(!s)return;const C=camCtx(W,H);
+ g.fillStyle='#05070d';g.fillRect(0,0,W,H);
+ // yörünge düzlemi ızgarası
+ if(S.L.olc){const st=nice(200/S.cam.zoom/6),n=8,cx=Math.round(C.T.p[0]/st)*st,cy=Math.round(C.T.p[1]/st)*st;g.strokeStyle='rgba(120,150,190,0.13)';g.lineWidth=1;g.beginPath();
+  for(let k=-n;k<=n;k++){const a=C.P(cx+k*st,cy-n*st,0),b=C.P(cx+k*st,cy+n*st,0),d=C.P(cx-n*st,cy+k*st,0),e=C.P(cx+n*st,cy+k*st,0);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.moveTo(d[0],d[1]);g.lineTo(e[0],e[1]);}g.stroke();}
+ // yıldızlar: CSS piksel çözünürlüğünde birikimli tampon
+ const w=Math.max(1,Math.round(W)),h=Math.max(1,Math.round(H));if(SKY.w!==w||SKY.h!==h){SKY.w=w;SKY.h=h;SKY.oc=document.createElement('canvas');SKY.oc.width=w;SKY.oc.height=h;SKY.img=SKY.oc.getContext('2d').createImageData(w,h);SKY.acc=new Float32Array(w*h*3);}
+ const A=SKY.acc;A.fill(0);const N=s.N,X=s.x,Vv=s.v,R=C.R,T=C.T,sc=C.s;const wt=Math.max(0.35,Math.min(2.2,1.3*Math.sqrt(3000/Math.max(1,N))))*(S.cam.zoom>1.5?1.2:1);
+ const cm=S.cm,rootOf=s.gal.map((q,i)=>s.root(i));const vref=T.v;
+ for(let j=0;j<N;j++){const x=X[3*j]-T.p[0],y=X[3*j+1]-T.p[1],z=X[3*j+2]-T.p[2];const x1=x*R.cy-y*R.sy,y1=x*R.sy+y*R.cy;const px=(w/2+sc*x1)|0,py=(h/2-sc*(y1*R.cp-z*R.sp))|0;
+  if(px<0||py<0||px>=w||py>=h)continue;let r,gg,b;const k=s.kind[j];
+  if(cm==='gal'){const q=GRGB[s.gal[s.own[j]].col%GRGB.length];if(k===1){r=0.5*q[0]+0.5;gg=0.5*q[1]+0.22;b=0.5*q[2]+0.3;}else if(k===2){r=0.5*q[0]+0.5;gg=0.5*q[1]+0.45;b=0.5*q[2]+0.35;}else{r=q[0];gg=q[1];b=q[2];}}
+  else if(cm==='tur'){if(k===1){r=1;gg=0.35;b=0.55;}else if(k===2){r=1;gg=0.82;b=0.55;}else{r=0.72;gg=0.84;b=1;}}
+  else if(cm==='bag'){const cu=s.cur[j];if(cu===255){r=1;gg=0.33;b=0.33;}else if(cu===254){r=0.5;gg=1;b=0.55;}else if(cu===rootOf[s.own[j]]){r=0.45;gg=0.7;b=1;}else{r=1;gg=0.72;b=0.25;}}
+  else{const sp=Math.hypot(Vv[3*j]-vref[0],Vv[3*j+1]-vref[1],Vv[3*j+2]-vref[2])/KMS;[r,gg,b]=cmap(sp/450);}
+  const o=3*(py*w+px);A[o]+=r*wt;A[o+1]+=gg*wt;A[o+2]+=b*wt;}
+ const D=SKY.img.data;for(let i=0,o=0;i<w*h;i++,o+=3){const a=A[o],bb=A[o+1],cc=A[o+2];if(a===0&&bb===0&&cc===0){D[4*i+3]=0;continue;}
+  D[4*i]=255*(1-Math.exp(-a));D[4*i+1]=255*(1-Math.exp(-bb));D[4*i+2]=255*(1-Math.exp(-cc));D[4*i+3]=255;}
+ SKY.oc.getContext('2d').putImageData(SKY.img,0,0);
+ g.save();g.imageSmoothingEnabled=true;
+ if(S.L.par&&'filter'in g){g.globalCompositeOperation='lighter';g.filter='blur(3px)';g.globalAlpha=0.85;g.drawImage(SKY.oc,0,0,W,H);g.filter='blur(9px)';g.globalAlpha=0.5;g.drawImage(SKY.oc,0,0,W,H);g.filter='none';g.globalAlpha=1;}
+ g.globalCompositeOperation='lighter';g.drawImage(SKY.oc,0,0,W,H);g.restore();
+ const gs=s.gal;
+ // kestirilen yörünge
+ if(S.L.tah&&gs.length>1){if(!V.pred||V.need&&performance.now()-V.predT>800)predict();if(V.pred){g.setLineDash([5,5]);g.lineWidth=1.2;for(const[k,pts]of V.pred.entries()){g.strokeStyle=GCOL[gs[k].col%GCOL.length]+'99';g.beginPath();pts.forEach((p,i)=>{const q=C.P(...p);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});g.stroke();}g.setLineDash([]);}}
+ // izler
+ if(S.L.iz)for(const q of gs){if(q.trail.length<2)continue;g.strokeStyle=GCOL[q.col%GCOL.length]+'aa';g.lineWidth=1.3;g.beginPath();q.trail.forEach((p,i)=>{const z=C.P(...p);i?g.lineTo(z[0],z[1]):g.moveTo(z[0],z[1]);});const z=C.P(...q.x);g.lineTo(z[0],z[1]);g.stroke();}
+ // gelgit yarıçapı
+ if(S.L.gel&&gs.length>1)for(let i=0;i<gs.length;i++){if(s.root(i)!==i)continue;let best=-1,bd=1e9;for(let j=0;j<gs.length;j++){if(s.root(j)!==j||j===i)continue;const d=Math.hypot(gs[i].x[0]-gs[j].x[0],gs[i].x[1]-gs[j].x[1],gs[i].x[2]-gs[j].x[2]);if(d<bd){bd=d;best=j;}}
+  if(best<0)continue;const m=mgrp(i,bd),M=mgrp(best,bd);const rJ=bd*Math.cbrt(m/(3*M));const z=C.P(...gs[i].x);g.strokeStyle=GCOL[gs[i].col%GCOL.length];g.setLineDash([3,4]);g.lineWidth=1;g.beginPath();g.arc(z[0],z[1],Math.max(3,rJ*C.s),0,7);g.stroke();g.setLineDash([]);
+  if(rJ*C.s>30){g.fillStyle='#c9d3e0';g.font='11px Inter,sans-serif';g.textAlign='center';g.fillText('r_J ≈ '+fi(rJ)+' kpc',z[0],z[1]-rJ*C.s-4);}}
+ // sonda yıldızı
+ if(V.probe>=0&&V.probe<s.N){g.strokeStyle='#ffffff88';g.lineWidth=1;g.beginPath();V.ptrail.forEach((p,i)=>{const z=C.P(...p);i?g.lineTo(z[0],z[1]):g.moveTo(z[0],z[1]);});g.stroke();const z=C.P(s.x[3*V.probe],s.x[3*V.probe+1],s.x[3*V.probe+2]);g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(z[0],z[1],7,0,7);g.stroke();}
+ // merkezler, adlar, hız okları
+ const pos=[];for(let i=0;i<gs.length;i++){const q=gs[i],z=C.P(...q.x);pos.push(z);const root=s.root(i);const cl=GCOL[q.col%GCOL.length];
+  if(S.L.ok&&root===i){const vx=q.v[0]-T.v[0],vy=q.v[1]-T.v[1],vz=q.v[2]-T.v[2];const e=C.P(q.x[0]+vx*100,q.x[1]+vy*100,q.x[2]+vz*100);const L=Math.hypot(e[0]-z[0],e[1]-z[1]);
+   if(L>4){g.strokeStyle=cl;g.fillStyle=cl;g.lineWidth=1.8;g.beginPath();g.moveTo(z[0],z[1]);g.lineTo(e[0],e[1]);g.stroke();const an=Math.atan2(e[1]-z[1],e[0]-z[0]);g.beginPath();g.moveTo(e[0],e[1]);g.lineTo(e[0]-9*Math.cos(an-0.4),e[1]-9*Math.sin(an-0.4));g.lineTo(e[0]-9*Math.cos(an+0.4),e[1]-9*Math.sin(an+0.4));g.fill();}
+   if(i===S.sel&&!V.run){g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(e[0],e[1],6,0,7);g.stroke();}}
+  if(S.L.mer){g.strokeStyle=cl;g.lineWidth=i===S.sel?2.4:1.4;g.beginPath();g.arc(z[0],z[1],i===S.sel?9:6,0,7);g.stroke();
+   if(root===i){const mem=gs.map((_,k)=>k).filter(k=>s.root(k)===i);const nm=mem.map(k=>gs[k].ad).join(' + ');g.font='600 12px Inter,sans-serif';g.textAlign='left';g.fillStyle='#000a';const tw=g.measureText(nm).width;g.fillRect(z[0]+11,z[1]-20,tw+8,16);g.fillStyle=cl;g.fillText(nm,z[0]+15,z[1]-8);}}}
+ V.pos=pos;
+ // ölçek çubuğu ve zaman
+ g.font='12px Inter,sans-serif';g.textAlign='left';g.fillStyle='#c9d3e0';
+ g.fillText(fT(s.t)+(V.run?'':' · duraklatıldı'),12,20);
+ if(S.L.olc){const L=nice(W*0.18/C.s);const px=L*C.s;g.strokeStyle='#c9d3e0';g.lineWidth=2;g.beginPath();g.moveTo(14,H-16);g.lineTo(14+px,H-16);g.moveTo(14,H-21);g.lineTo(14,H-11);g.moveTo(14+px,H-21);g.lineTo(14+px,H-11);g.stroke();
+  g.fillText(fi(L)+' kpc ≈ '+(L*3261.56>=1e6?tr(L*3261.56/1e6,1)+' milyon':fi(L*3261.56))+' ışık yılı',22+px,H-12);}
+ const cmL={gal:'renk: kaynak galaksi',tur:'mavi-beyaz: disk yıldızı · sarı: çekirdek · pembe: gaz',bag:'mavi: diskte · yeşil: kuyrukta · turuncu: öbürüne geçmiş · kırmızı: serbest',hiz:'renk: hız (mavi yavaş → turuncu ≥ 450 km/s)'}[S.cm];
+ g.textAlign='right';g.fillStyle='#9aa6b6';{const nar=W<620;if(nar&&g.measureText(cmL).width>W-24){g.textAlign='left';g.fillText(cmL,12,H-32);}else g.fillText(cmL,W-12,nar?H-32:H-12);}g.textAlign='right';g.fillText(fi(s.N)+' yıldız · '+s.gal.filter((q,i)=>s.root(i)===i).length+' galaksi',W-12,20);}
+function mgrp(i,r){const s=V.sim;let m=0;for(let k=0;k<s.gal.length;k++)if(s.root(k)===i)m+=s.gal[k].Menc(r);return m;}
+// kestirilen yörünge: sürtünmesiz, yalnız merkezler, 2 milyar yıl
+function predict(){const s=V.sim;V.predT=performance.now();if(s.gal.length<2){V.pred=null;return;}
+ const t=new Sim({df:false,dt:2});for(const g of s.gal){const q=new Gal(g.type,{...g.spec(),np:0,x:g.x.slice(),v:g.v.slice(),n:g.n.slice()});q.lock=g.lock;t.gal.push(q);}
+ const out=new Map();for(let k=0;k<t.gal.length;k++)out.set(k,[t.gal[k].x.slice()]);for(let n=0;n<1000;n++){t.step();if(n%5===4)for(let k=0;k<t.gal.length;k++)out.get(k).push(t.gal[k].x.slice());}
+ V.pred=out;}
+// ================= FARE =================
+function evPos(e){const r=$('cv').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];}
+function hitGal(x,y){if(!V.pos)return-1;let b=-1,bd=14;V.pos.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;b=i;}});return b;}
+function hitArrow(x,y){const s=V.sim,i=S.sel,q=s.gal[i];if(!q||V.run||!S.L.ok)return false;const c=$('cv').getBoundingClientRect();const C=camCtx(c.width,c.height);const vx=q.v[0]-C.T.v[0],vy=q.v[1]-C.T.v[1],vz=q.v[2]-C.T.v[2];const e=C.P(q.x[0]+vx*100,q.x[1]+vy*100,q.x[2]+vz*100);return Math.hypot(e[0]-x,e[1]-y)<11;}
+function wireMain(){const c=$('cv');
+ c.addEventListener('pointerdown',e=>{const[x,y]=evPos(e);c.setPointerCapture(e.pointerId);const s=V.sim;
+  if(hitArrow(x,y)){pushUndo();V.drag={k:'vel',x,y,i:S.sel,moved:false};return;}
+  const hgal=hitGal(x,y);if(hgal>=0){const i=s.root(hgal);S.sel=i;selSync();V.need=true;V.drag={k:'move',x,y,i,moved:false,undo:false};return;}
+  V.drag={k:(e.shiftKey||e.button===2)?'pan':'rot',x,y,x0:x,y0:y,moved:false};c.classList.add('drag');});
+ c.addEventListener('pointermove',e=>{const d=V.drag;if(!d)return;const[x,y]=evPos(e);const dx=x-d.x,dy=y-d.y;if(!d.moved&&Math.hypot(dx,dy)<3)return;d.moved=true;d.x=x;d.y=y;
+  const r=c.getBoundingClientRect(),C=camCtx(r.width,r.height);
+  if(d.k==='rot'){S.cam.yaw=(S.cam.yaw+dx*0.4)%360;S.cam.pitch=Math.max(-90,Math.min(90,S.cam.pitch+dy*0.4));S.cam.v='free';press('cam','');}
+  else if(d.k==='pan'){for(let k=0;k<3;k++)S.cam.pan[k]-=(dx*C.ex[k]-dy*C.ey[k])/C.s;}
+  else if(d.k==='move'){if(!d.undo){pushUndo();d.undo=true;if(V.run){V.run=false;$('play').textContent='Başlat';}}const dw=[0,1,2].map(k=>(dx*C.ex[k]-dy*C.ey[k])/C.s);moveGroup(d.i,dw,[0,0,0]);selSync();}
+  else if(d.k==='vel'){const dv=[0,1,2].map(k=>(dx*C.ex[k]-dy*C.ey[k])/C.s/100);moveGroup(d.i,[0,0,0],dv);selSync();}
+  V.pred=null;V.need=true;});
+ const up=e=>{const d=V.drag;V.drag=null;c.classList.remove('drag');if(!d)return;
+  if(!d.moved&&(d.k==='rot'||d.k==='pan')){const[x,y]=evPos(e);pickStar(x,y);}
+  if(d.moved&&(d.k==='move'||d.k==='vel')){setInit();logE(gname(d.i)+(d.k==='move'?' taşındı.':' için yeni hız: '+fi(vmag(d.i))+' km/s.'));}};
+ c.addEventListener('pointerup',up);c.addEventListener('pointercancel',()=>{V.drag=null;c.classList.remove('drag');});
+ c.addEventListener('contextmenu',e=>e.preventDefault());
+ c.addEventListener('wheel',e=>{e.preventDefault();zoomBy(Math.exp(-e.deltaY*0.0015));},{passive:false});
+ c.addEventListener('dblclick',e=>{const[x,y]=evPos(e);if(hitGal(x,y)>=0)return;const r=c.getBoundingClientRect(),C=camCtx(r.width,r.height);const p=[0,1,2].map(k=>C.T.p[k]+((x-r.width/2)*C.ex[k]-(y-r.height/2)*C.ey[k])/C.s);addGal($('addT').value,p);});
+ c.addEventListener('keydown',e=>{const st=e.shiftKey?10:3;if(e.key==='ArrowLeft'){S.cam.yaw-=st;}else if(e.key==='ArrowRight'){S.cam.yaw+=st;}else if(e.key==='ArrowUp'){S.cam.pitch=Math.max(-90,S.cam.pitch-st);}else if(e.key==='ArrowDown'){S.cam.pitch=Math.min(90,S.cam.pitch+st);}else if(e.key==='+'||e.key==='='){zoomBy(1.2);}else if(e.key==='-'){zoomBy(1/1.2);}else return;e.preventDefault();S.cam.v='free';press('cam','');V.need=true;});}
+function zoomBy(f){S.cam.zoom=Math.max(0.02,Math.min(12,S.cam.zoom*f));V.need=true;}
+const vmag=i=>{const q=V.sim.gal[i],m=V.sim.com();return Math.hypot(q.v[0]-m.v[0],q.v[1]-m.v[1],q.v[2]-m.v[2])/KMS;};
+function moveGroup(i,dx,dv){const s=V.sim;for(let k=0;k<s.gal.length;k++)if(s.root(k)===i)s.shift(k,dx,dv);s.ga=null;}
+function pickStar(x,y){const s=V.sim,r=$('cv').getBoundingClientRect(),C=camCtx(r.width,r.height);let b=-1,bd=8;for(let j=0;j<s.N;j++){const p=C.P(s.x[3*j],s.x[3*j+1],s.x[3*j+2]);const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;b=j;}}
+ V.probe=b;V.ptrail=[];probeOut();V.need=true;}
+function addGal(type,p){const s=V.sim;if(s.gal.length>=6){logE('En çok 6 galaksi eklenebilir.');return;}pushUndo();
+ const used=new Set(s.gal.map(g=>g.col));let col=0;while(used.has(col)&&col<5)col++;const m=s.com();
+ if(!p){const a=Math.random()*2*Math.PI,d=80+40*Math.random();p=[m.x[0]+d*Math.cos(a),m.x[1]+d*Math.sin(a),0];}
+ const g=new Gal(type,{x:p,v:m.v.slice(),n:nrmTP(20,0),np:type==='ell'?1500:type==='dE'?300:1600,col,seed:Math.floor(Math.random()*1e6)});g.ad=TYPES[type].ad.split(' (')[0]+' '+(s.gal.length+1);
+ s.add(g);s.ga=null;S.sel=s.gal.length-1;setInit();ctlSync();logE('Eklendi: '+g.ad+'.');V.need=true;}
+
+// ================= YAN PANEL =================
+const OB={d0:120,rp:15,vinf:0,i1:0,w1:0,i2:0,w2:0};
+const OSL=[['d0','Başlangıç uzaklığı',30,800,5,v=>fi(v)+' kpc'],['rp','En yakın geçiş (perisentr)',0,80,0.5,v=>tr(v,1)+' kpc'],['vinf','Sonsuzdaki hız (− bağlı)',-150,1000,5,v=>v===0?'0 (parabolik)':fi(v)+' km/s'],
+ ['i1','1. disk eğimi i',0,180,1,v=>fi(v)+'°'+(v<60?' aynı yön':v>120?' ters yön':' dik')],['w1','1. disk ω',-180,180,1,v=>fi(v)+'°'],['i2','2. disk eğimi i',0,180,1,v=>fi(v)+'°'+(v<60?' aynı yön':v>120?' ters yön':' dik')],['w2','2. disk ω',-180,180,1,v=>fi(v)+'°']];
+const FSL=[['lnL','Sürtünme çarpanı',0.25,3,0.05,v=>tr(v,2)+'×'],['dt','Zaman adımı',0.25,2,0.25,v=>tr(v,2)+' Myr']];
+function mkSlider(host,k,lab,mn,mx,st,fm,get,set){const lb=document.createElement('label');lb.innerHTML=lab+' <output></output><input type="range" min="'+mn+'" max="'+mx+'" step="'+st+'">';const inp=lb.querySelector('input'),out=lb.querySelector('output');
+ inp.value=get();out.textContent=fm(+inp.value);inp.oninput=()=>{out.textContent=fm(+inp.value);set(+inp.value,false);};inp.onchange=()=>set(+inp.value,true);inp.dataset.k=k;host.appendChild(lb);return{inp,out,fm,get};}
+const CTL={};
+function ctlBuild(){chips('pre',PRE.map(p=>[p.k,p.kd||p.ad]),S.pre,k=>loadPreset(k));
+ chips('cam',CAMS,S.cam.v,k=>{S.cam.v=k;S.cam.pitch=k==='top'?0:k==='side'?-90:-60;if(k==='top')S.cam.yaw=0;press('cam',k);V.need=true;});
+ chips('tgt',TGTS,S.cam.tgt,k=>{S.cam.tgt=k;S.cam.pan=[0,0,0];press('tgt',k);V.need=true;});
+ chips('cmode',CMS,S.cm,k=>{S.cm=k;press('cmode',k);if(k==='bag')V.sim.classify();V.need=true;});
+ chips('spd',SPD.map(([n,t])=>[String(n),t]),String(S.spd),k=>{S.spd=+k;press('spd',k);});
+ const sel=$('addT');sel.innerHTML=Object.entries(TYPES).filter(([k])=>k!=='pt').map(([k,t])=>'<option value="'+k+'">'+t.ad+'</option>').join('');
+ const o=$('ctlO');o.innerHTML='';for(const[k,lab,mn,mx,st,fm]of OSL)CTL[k]=mkSlider(o,k,lab,mn,mx,st,fm,()=>OB[k],v=>{OB[k]=v;orbInfo();});
+ const f=$('ctlF');f.innerHTML='';for(const[k,lab,mn,mx,st,fm]of FSL)CTL[k]=mkSlider(f,k,lab,mn,mx,st,fm,()=>S.set[k],(v,fin)=>{S.set[k]=v;V.sim[k]=v;if(k==='dt'){V.sim.ga=null;V.recK=0;}if(fin)logE((k==='dt'?'Zaman adımı ':'Sürtünme çarpanı ')+fm(v)+'.');});
+ $('dfOn').onchange=()=>{S.set.df=$('dfOn').checked;V.sim.df=S.set.df;V.sim.ga=null;logE('Dinamik sürtünme '+(S.set.df?'açıldı: galaksiler birleşebilir.':'kapatıldı: galaksiler birbirinin içinden geçip gider.'));};
+ const ly=$('layers');ly.innerHTML='';for(const[k,lab]of LAYERS){const l=document.createElement('label');l.innerHTML='<input type="checkbox"> '+lab;const i=l.querySelector('input');i.checked=S.L[k];i.dataset.k=k;i.onchange=()=>{S.L[k]=i.checked;V.need=true;if(k==='tah')V.pred=null;};ly.appendChild(l);}
+ $('addB').onclick=()=>addGal($('addT').value);$('orbGo').onclick=orbGo;}
+function ctlSync(){press('pre',S.pre);press('cam',S.cam.v);press('tgt',S.cam.tgt);press('cmode',S.cm);press('spd',String(S.spd));$('dfOn').checked=S.set.df;
+ for(const k of['lnL','dt']){const c=CTL[k];c.inp.value=S.set[k];c.out.textContent=c.fm(S.set[k]);}
+ for(const i of $('layers').querySelectorAll('input'))i.checked=S.L[i.dataset.k];
+ // yörünge kurucuyu mevcut kuruluma göre doldur
+ const p=PRE.find(q=>q.k===S.pre);if(p&&p.o&&!p.head&&!p.mw&&!p.grp){OB.d0=p.o[0];OB.rp=p.o[1];OB.vinf=p.o[2];OB.i1=p.g[0][3];OB.w1=p.g[0][4];OB.i2=p.g[1][3];OB.w2=p.g[1][4];}
+ for(const[k]of OSL){const c=CTL[k];c.inp.value=OB[k];c.out.textContent=c.fm(OB[k]);}
+ orbInfo();glist();selSync();}
+function glist(){const s=V.sim,el=$('glist');el.innerHTML='';s.gal.forEach((g,i)=>{const b=document.createElement('button');const m=g.M*1e10;
+  b.innerHTML='<i style="background:'+GCOL[g.col%GCOL.length]+'"></i><span>'+g.ad+(s.root(i)!==i?' <small>(birleşti)</small>':'')+'</span><small>'+ex10(m,1)+' M☉</small>';b.setAttribute('aria-pressed',String(i===S.sel));b.onclick=()=>{S.sel=i;selSync();glist();V.need=true;};el.appendChild(b);});
+ $('gN').textContent=s.gal.length+' / 6';}
+function selSync(){const s=V.sim,i=S.sel,g=s.gal[i],el=$('selBox');if(!g){el.innerHTML='<p class="small">Galaksi yok.</p>';return;}
+ for(const b of $('glist').children)b.setAttribute('aria-pressed',String(b===$('glist').children[i]));
+ if(!el.dataset.built||+el.dataset.built!==i||el.dataset.type!==g.type){el.dataset.built=i;el.dataset.type=g.type;buildSel(i);}
+ const m=s.com();const f=(id,v)=>{const e=$(id);if(e&&document.activeElement!==e)e.value=v;};
+ ['x','y','z'].forEach((a,k)=>{f('sx'+a,tr(g.x[k]-m.x[k],1).replace('−','-').replace(',','.'));f('sv'+a,Math.round((g.v[k]-m.v[k])/KMS));});
+ const vc=g.disk?g.vcDisk(10):g.vcS(10);$('selInfo').innerHTML='<span>Toplam kütle</span><b>'+ex10(g.M*1e10,2)+' M☉</b><span>Yıldız kütlesi (çekirdek + disk)</span><b>'+ex10((g.Mb+g.Md)*1e10,2)+' M☉</b><span>Dönme hızı (10 kpc)</span><b>'+fi(vc/KMS)+' km/s</b><span>Hıza göre (kütle merkezine)</span><b>'+fi(vmag(i))+' km/s</b>';}
+function buildSel(i){const s=V.sim,g=s.gal[i],el=$('selBox');const[th,ph]=tpN(g.n);
+ el.innerHTML='<div class="bar" style="gap:6px"><select id="sT" aria-label="Galaksi türü">'+Object.entries(TYPES).map(([k,t])=>'<option value="'+k+'"'+(k===g.type?' selected':'')+'>'+t.ad+'</option>').join('')+'</select></div>'+
+  '<div class="ctl" id="sCtl" style="margin-top:8px"></div>'+
+  '<div class="num3" style="margin-top:8px"><span>Konum (kpc)</span><input id="sxx" aria-label="x konumu"><input id="sxy" aria-label="y konumu"><input id="sxz" aria-label="z konumu"><span>Hız (km/s)</span><input id="svx" aria-label="x hızı"><input id="svy" aria-label="y hızı"><input id="svz" aria-label="z hızı"></div>'+
+  '<p class="small">Konum ve hız, sistemin kütle merkezine göredir; yıldızlar galaksiyle birlikte taşınır.</p>'+
+  '<div class="kv" id="selInfo"></div><div class="bar" style="gap:6px;margin-top:6px"><button id="sCirc">Dairesel yörüngeye koy</button><button id="sFall">Hareketsiz bırak</button><button id="sDel">Sil</button></div>';
+ $('sT').onchange=()=>{pushUndo();const t=$('sT').value,o=g.spec();const ng=new Gal(t,{x:g.x.slice(),v:g.v.slice(),n:g.n.slice(),np:t==='dE'?Math.min(g.np,400):g.np,col:g.col,seed:g.seed});ng.ad=g.ad;ng.lock=g.lock;ng.trail=g.trail;s.gal[i]=ng;s.respawn(i);s.ga=null;setInit();selSync();glist();logE(g.ad+': tür '+TYPES[t].ad+'.');V.need=true;};
+ const c=$('sCtl');let und=false;const once=()=>{if(!und){pushUndo();und=true;}};
+ CTL.ss=mkSlider(c,'ss','Kütle (türün katı)',0.1,4,0.05,v=>tr(v,2)+'×',()=>g.scale,(v,fin)=>{if(!fin)return;once();g.setScale(v);g.ov=null;s.respawn(i);s.ga=null;setInit();selSync();glist();und=false;logE(g.ad+': kütle '+tr(v,2)+'× ('+ex10(g.M*1e10,2)+' M☉).');V.need=true;});
+ CTL.snp=mkSlider(c,'snp','Yıldız parçacığı',0,4000,100,v=>fi(v),()=>g.np,(v,fin)=>{if(!fin)return;once();g.np=v;s.respawn(i);setInit();und=false;V.need=true;});
+ if(g.disk){CTL.sth=mkSlider(c,'sth','Disk eğimi θ (z eksenine)',0,180,1,v=>fi(v)+'°'+(v>90?' (ters döner)':''),()=>Math.round(th),(v,fin)=>{if(!fin)return;once();const[,p]=tpN(g.n);g.n=nrmTP(v,p);s.respawn(i);setInit();und=false;V.need=true;});
+  CTL.sph=mkSlider(c,'sph','Disk yönü φ',0,360,1,v=>fi(v)+'°',()=>Math.round(ph),(v,fin)=>{if(!fin)return;once();const[t]=tpN(g.n);g.n=nrmTP(t,v);s.respawn(i);setInit();und=false;V.need=true;});}
+ const num=(id,k,isV)=>{$(id).onchange=()=>{const val=parseFloat($(id).value.replace(',','.').replace('−','-'));if(!isFinite(val))return selSync();pushUndo();const m=s.com();const d=[0,0,0],dv=[0,0,0];if(isV)dv[k]=val*KMS-(g.v[k]-m.v[k]);else d[k]=val-(g.x[k]-m.x[k]);moveGroup(s.root(i),d,dv);setInit();V.pred=null;selSync();V.need=true;};};
+ ['x','y','z'].forEach((a,k)=>{num('sx'+a,k,false);num('sv'+a,k,true);});
+ $('sDel').disabled=s.gal.length<2;$('sDel').onclick=()=>{if(s.gal.length<2)return;pushUndo();const nm=g.ad;s.remove(i);s.ga=null;S.sel=0;V.probe=-1;setInit();glist();selSync();logE('Silindi: '+nm+'.');V.need=true;};
+ $('sCirc').onclick=()=>{const j=heaviestOther(i);if(j<0)return;pushUndo();const A=s.gal[i],B=s.gal[j],r=[0,1,2].map(k=>A.x[k]-B.x[k]),d=Math.hypot(...r),mu=A.M*B.M/(A.M+B.M);const vc=Math.sqrt(d*dUpair(A,B,d)/mu);
+  let t=cross([0,0,1],r);if(Math.hypot(...t)<1e-6*d)t=cross([1,0,0],r);t=norm3(t);const vcm=[0,1,2].map(k=>(A.M*A.v[k]+B.M*B.v[k])/(A.M+B.M));const fa=B.M/(A.M+B.M),fb=A.M/(A.M+B.M);
+  moveGroup(s.root(i),[0,0,0],[0,1,2].map(k=>vcm[k]+fa*vc*t[k]-A.v[k]));moveGroup(s.root(j),[0,0,0],[0,1,2].map(k=>vcm[k]-fb*vc*t[k]-B.v[k]));setInit();V.pred=null;selSync();logE(A.ad+', '+B.ad+' çevresinde dairesel yörüngeye kondu: göreli hız '+fi(vc/KMS)+' km/s, uzaklık '+fi(d)+' kpc.');V.need=true;};
+ $('sFall').onclick=()=>{pushUndo();const m=s.com();moveGroup(s.root(i),[0,0,0],[0,1,2].map(k=>m.v[k]-g.v[k]));setInit();V.pred=null;selSync();logE(g.ad+' kütle merkezine göre durduruldu: çekimle düşecek.');V.need=true;};}
+function heaviestOther(i){const s=V.sim;let b=-1,bm=-1;for(let k=0;k<s.gal.length;k++){if(s.root(k)===s.root(i))continue;const r=s.root(k);let m=0;for(let q=0;q<s.gal.length;q++)if(s.root(q)===r)m+=s.gal[q].M;if(m>bm){bm=m;b=r;}}return b;}
+function orbInfo(){const s=V.sim;if(!s||s.gal.length<2){$('orbInfo').textContent='İki galaksi gerekli.';$('orbGo').disabled=true;return;}$('orbGo').disabled=false;
+ const ic=orbitIC(s.gal[0],s.gal[1],OB.d0,OB.rp,OB.vinf);if(!ic){$('orbInfo').textContent='Bu enerjiyle galaksiler bu kadar uzaklaşamaz: v∞’u artır ya da uzaklığı küçült.';return;}
+ $('orbInfo').textContent=ic.peri?'İlk yakın geçiş ≈ '+fT(ic.peri.t)+' sonra; o anda göreli hız '+fi(ic.vp/KMS)+' km/s.':'Bu ayarla en yakın geçiş bulunamadı.';}
+function orbGo(){const s=V.sim;if(s.gal.length<2)return;const A=s.gal[0],B=s.gal[1];const ic=orbitIC(A,B,OB.d0,OB.rp,OB.vinf);if(!ic){orbInfo();return;}pushUndo();
+ const sp=specs();sp[0].x=ic.xA;sp[0].v=ic.vA;sp[1].x=ic.xB;sp[1].v=ic.vB;if(A.disk)sp[0].n=toomreN(OB.i1,OB.w1,ic.peri);if(B.disk)sp[1].n=toomreN(OB.i2,OB.w2,ic.peri);
+ // öbür galaksiler (varsa) olduğu yerde kalır; birleşmeler çözülür
+ S.init=sp.map(q=>({...q}));V.sim=simFrom(S.init,S.set);V.sim.ic=ic;fresh();S.pre='';press('pre','');ctlSync();
+ logE('Yörünge kuruldu: '+fi(OB.d0)+' kpc, en yakın '+tr(OB.rp,1)+' kpc, v∞ = '+fi(OB.vinf)+' km/s, i = '+fi(OB.i1)+'° / '+fi(OB.i2)+'°.');setStatus('Kendi kurduğun yörünge. Başlat’a bas; yakın geçişten sonra kuyrukların oluşmasını izle.');
+ V.run=true;$('play').textContent='Durdur';}
+// ================= OKUMALAR =================
+function readout(){const s=V.sim,r=s.hist[s.hist.length-1];$('oT').textContent=fT(s.t);
+ const gs=s.gal;if(gs.length>1&&s.root(0)!==s.root(1)){$('oD').textContent=fi(r.d01)+' kpc';$('oV').textContent=fi(r.v01)+' km/s';}else{$('oD').textContent=gs.length>1?'birleşti':'–';$('oV').textContent='–';}
+ $('oF').textContent=r?'%'+tr((r.fc+r.ff+r.ft)*100,1):'–';
+ const e=s.energy(),err=s.E0!==null&&!s.df?Math.abs(e.E-s.E0)/Math.max(1e-12,Math.abs(e.U)||Math.abs(e.K)):s.E0!==null?Math.abs(e.E+s.Wdf-s.E0)/Math.max(1e-12,Math.abs(e.U)||Math.abs(e.K)):0;
+ const roots=gs.filter((g,i)=>s.root(i)===i).length;const M=gs.reduce((a,g)=>a+g.M,0);
+ $('sum').innerHTML='<span>Galaksi</span><b>'+gs.length+(roots<gs.length?' ('+roots+' cisim; '+s.merges+' birleşme)':'')+'</b><span>Toplam kütle</span><b>'+ex10(M*1e10,2)+' M☉</b><span>Yıldız parçacığı</span><b>'+fi(s.N)+' (%'+tr(100*cnt(s,1)/Math.max(1,s.N),0)+' gaz)</b>'+
+  '<span>Yörünge enerjisi</span><b>'+(gs.length>1?sig(e.E*EU,3)+' × 10⁵³ J':'–')+'</b><span>Sürtünmeyle harcanan</span><b>'+(s.df?sig(s.Wdf*EU,3)+' × 10⁵³ J':'kapalı')+'</b><span>Enerji bütçesi hatası</span><b>'+(gs.length>1&&s.E0!==null?ex10(err,1):'–')+'</b>'+
+  '<span>Yakın geçiş</span><b>'+s.rp.length+(s.rp.length?' (son: '+tr(s.rp[s.rp.length-1].d,1)+' kpc)':'')+'</b><span>Yıldız oluşumu (en yüksek)</span><b>'+tr(V.sfrMax,2)+'×</b>';
+ if(V.probe>=0)probeOut();}
+function cnt(s,k){let n=0;for(let j=0;j<s.N;j++)if(s.kind[j]===k)n++;return n;}
+function probeOut(){const s=V.sim,j=V.probe,el=$('probe');if(j<0||j>=s.N){el.innerHTML='<p class="small" style="grid-column:1/-1">Gökyüzünde bir yıldıza tıkla: nereden geldiği, nereye bağlı olduğu ve hızı burada görünür.</p>';return;}
+ s.classify();const o=s.own[j],cu=s.cur[j],kn=['disk yıldızı','gaz parçacığı','çekirdek yıldızı'][s.kind[j]];const st=cu===255?'serbest (hiçbir galaksiye bağlı değil)':cu===254?'kuyrukta (kendi galaksisine bağlı ama diskin çok dışına savrulmuş)':cu===s.root(o)?'kendi galaksisinin içinde':gname(cu)+' tarafından yakalanmış';
+ let h='<span>Tür</span><b>'+kn+'</b><span>Geldiği galaksi</span><b>'+gname(o)+'</b><span>Durum</span><b>'+st+'</b>';
+ for(let i=0;i<s.gal.length;i++){if(s.root(i)!==i)continue;const g=s.gal[i];const d=Math.hypot(s.x[3*j]-g.x[0],s.x[3*j+1]-g.x[1],s.x[3*j+2]-g.x[2]),v=Math.hypot(s.v[3*j]-g.v[0],s.v[3*j+1]-g.v[1],s.v[3*j+2]-g.v[2]);h+='<span>'+g.ad+'</span><b>'+fi(d)+' kpc, '+fi(v/KMS)+' km/s</b>';}
+ h+='<span>Başlangıç yarıçapı</span><b>'+tr(s.r0[j],1)+' kpc</b>';el.innerHTML=h;}
+// ================= GRAFİKLER =================
+function drawCharts(){const s=V.sim;if(!s)return;const H=s.hist;if(!H.length)return;const t0=H[0].t,t1=Math.max(H[H.length-1].t,t0+50);const big=t1>2500;const xf=v=>big?tr(v/1000,1):fi(v),xl=big?'milyar yıl':'milyon yıl';
+ const PC=[col.acc,col.c2,col.c3,col.c4,col.c5,col.red];
+ {const np=H[H.length-1].ds.length;let mx=10;for(const r of H)for(const d of r.ds)if(isFinite(d)&&d>mx)mx=d;
+  const F=frame('fA',t0,t1,0,nice(mx*1.05),xl,'kpc',{xf,leg:np>1});if(np){const gs=s.gal;const prs=[];for(let i=0;i<gs.length;i++)for(let j=i+1;j<gs.length;j++)prs.push([i,j]);
+   for(let k=0;k<Math.min(np,6);k++){F.line(H.filter(r=>r.ds.length===np).map(r=>[r.t,r.ds[k]]),PC[k%PC.length],k?1.3:2);}
+   for(const e of s.rp)F.dot(e.t,e.d,col.red,3.5);F.done();
+   if(np>1)F.leg(prs.slice(0,6).map(([i,j],k)=>[gs[i].ad+'–'+gs[j].ad,PC[k%PC.length]]));}else{F.done();}}
+ {let lo=0,hi=0;for(const r of H){lo=Math.min(lo,r.E*EU,(r.E+r.W)*EU);hi=Math.max(hi,r.E*EU,r.W*EU,(r.E+r.W)*EU);}if(hi-lo<1e-6){hi=1;lo=-1;}const pad=(hi-lo)*0.08;
+  const F=frame('fB',t0,t1,lo-pad,hi+pad,xl,'10⁵³ J',{xf,leg:true});F.line(H.map(r=>[r.t,r.E*EU]),col.acc,2);if(s.df||H.some(r=>r.W)){F.line(H.map(r=>[r.t,r.W*EU]),col.c2,1.6);F.line(H.map(r=>[r.t,(r.E+r.W)*EU]),col.eq,1.6,[5,4]);}F.done();
+  F.leg([['yörünge enerjisi E',col.acc],['sürtünmeyle harcanan',col.c2],['E + harcanan (sabit kalmalı)',col.eq]]);}
+ {let mx=10;for(const r of H)mx=Math.max(mx,100*(r.ft+r.fc+r.ff));mx=Math.min(100,nice(mx*1.15));const F=frame('fC',t0,t1,0,mx,xl,'%',{xf,leg:true});F.line(H.map(r=>[r.t,100*(r.ft+r.fc+r.ff)]),col.acc,2.2);F.line(H.map(r=>[r.t,r.ft*100]),col.eq,1.6);F.line(H.map(r=>[r.t,r.fc*100]),col.c2,1.6);F.line(H.map(r=>[r.t,r.ff*100]),col.red,1.6);F.done();
+  F.leg([['diskinden savrulan (toplam)',col.acc],['kuyrukta',col.eq],['öbürüne geçmiş',col.c2],['serbest',col.red]]);}
+ {let mx=1.5;for(const r of H)if(r.sfr>mx)mx=r.sfr;const F=frame('fD',t0,t1,0,nice(mx*1.1),xl,'başlangıca oran',{xf,leg:true});F.line([[t0,1],[t1,1]],col.mute,1,[3,4]);F.line(H.map(r=>[r.t,r.sfr]),col.c3,2);for(const e of s.rp)F.dot(e.t,1,col.red,3);F.done();
+  F.leg([['Σ n¹·⁵ (gazın sıkışması)',col.c3],['yakın geçiş',col.red]]);}}
+
+// ================= ARAÇLAR =================
+const TOOLS=[['tA','Dönme eğrisi'],['tB','Öz-kütleçekimli N-cisim'],['tC','Parametre tarayıcı'],['tD','Hesap makinesi']];let curTool='tA';
+function showTool(k){curTool=k;for(const[t]of TOOLS)$(t).hidden=t!==k;press('tabs',k);if(k==='tD')calcOut();toolDraw();}
+function toolDraw(){if(curTool==='tA')drawRC();else if(curTool==='tB'){drawNB();drawNB2();}else if(curTool==='tC')drawSc();}
+// --- A: dönme eğrisi
+const RC={t:'mw'};
+function rcGal(){if(RC.t==='sel'){const g=V.sim&&V.sim.gal[S.sel];if(g)return g;}return new Gal(RC.t==='sel'?'mw':RC.t);}
+function drawRC(){const g=rcGal(),Rm=60,R0=+$('rcR').value;const pts=[];for(let R=0.25;R<=Rm;R+=0.25)pts.push([R,g.comp(R)]);
+ let mx=0;for(const[,c]of pts)mx=Math.max(mx,c.t);const F=frame('cA',0,Rm,0,nice(mx*1.15),'yarıçap R (kpc)','km/s',{leg:true});
+ F.line(pts.map(([R,c])=>[R,c.b]),col.c2,1.5,[4,3]);F.line(pts.map(([R,c])=>[R,c.d]),col.c3,1.5,[4,3]);F.line(pts.map(([R,c])=>[R,c.h]),col.mute,1.5,[2,3]);F.line(pts.map(([R,c])=>[R,c.t]),col.acc,2.4);
+ const isMW=(RC.t==='mw'||(RC.t==='sel'&&g.type==='mw'&&!g.ov&&g.scale===1));if(isMW){F.line([[5,229-1.7*(5-8.122)],[25,229-1.7*(25-8.122)]],col.red,2.2);F.dot(8.122,229,col.red,4);}
+ if(RC.t==='lmc'){F.g.strokeStyle=col.red;F.g.lineWidth=1.5;F.g.beginPath();F.g.moveTo(F.X(8.7),F.Y(91.7-18.8));F.g.lineTo(F.X(8.7),F.Y(91.7+18.8));F.g.stroke();F.dot(8.7,91.7,col.red,4);}
+ F.g.strokeStyle=col.ink;F.g.setLineDash([2,3]);F.g.beginPath();F.g.moveTo(F.X(R0),F.t);F.g.lineTo(F.X(R0),F.b);F.g.stroke();F.g.setLineDash([]);F.done();
+ const L=[['çekirdek',col.c2],['disk',col.c3],['karanlık madde halesi',col.mute],['toplam',col.acc]];if(isMW)L.push(['Eilers ve ark. 2019',col.red]);if(RC.t==='lmc')L.push(['LMC ölçümü (2014)',col.red]);F.leg(L);
+ const c=g.comp(R0),Mi=g.Menc(R0),v=(g.disk?g.vcDisk(R0):g.vcS(R0)),ve=Math.sqrt(-2*(g.disk?potDisk(g,R0):g.phiS(R0)));
+ $('rcOut').innerHTML='<span>Dairesel hız v(R)</span><b>'+fi(v/KMS)+' km/s</b><span>R içindeki kütle</span><b>'+ex10(Mi*1e10,2)+' M☉</b><span>… bunun karanlık madde payı</span><b>%'+fi(100*(g.Mh*R0*R0/((R0+g.ah)**2))/Mi)+'</b><span>Bir dolanım</span><b>'+fT(2*Math.PI*R0/v)+'</b><span>Kaçış hızı</span><b>'+fi(ve/KMS)+' km/s</b><span>Toplam kütle (model)</span><b>'+ex10(g.M*1e10,2)+' M☉</b>'+(isMW?'<span>Güneş (8,12 kpc)</span><b>'+fi(g.vcDisk(8.122)/KMS)+' km/s; ölçüm 229,0 km/s</b>':'');}
+function potDisk(g,R){const n=g.n;let e=Math.abs(n[2])<0.9?[0,0,1]:[1,0,0];e=norm3(cross(n,e));return g.pot(e[0]*R,e[1]*R,e[2]*R);}
+// --- B: doğrudan N-cisim
+const NBS=[['eq','Denge (Plummer)'],['cold','Soğuk çöküş'],['warm','Ilık (Q = 0,4)'],['hot','Sıcak (dağılır)'],['merge','Kafa kafaya birleşme'],['mergeOff','Kayık birleşme']];
+const NBX={k:'cold',sys:null,run:true,hist:[],yaw:30,pitch:-20,acc:0};
+function nbReset(){const N=+$('nbN').value,e=+$('nbE').value;NBX.sys=new NB(nbSetup(NBX.k,N,7),e);NBX.hist=[];NBX.e0=NBX.sys.energy();nbRec();toolDraw();}
+function nbRec(){const s=NBX.sys,e=s.energy(),l=s.lag();NBX.hist.push({t:s.t,Q:e.Q,dE:Math.abs(e.E/NBX.e0.E-1),r:l,E:e.E});if(NBX.hist.length>3000)NBX.hist.shift();}
+function nbTick(dt){if(curTool!=='tB'||!NBX.sys||!NBX.run)return;const s=NBX.sys;const h=Math.min(0.01,0.25*s.eps);const n=s.N>800?1:2;for(let k=0;k<n;k++)s.step(h);NBX.acc+=n;if(NBX.acc>=4){NBX.acc=0;nbRec();}drawNB();if(NBX.hist.length%5===0)drawNB2();}
+function drawNB(){const c=$('cB');if(!c||!NBX.sys)return;const{g,W,H}=fitc(c);g.fillStyle='#05070d';g.fillRect(0,0,W,H);const s=NBX.sys,cy=Math.cos(NBX.yaw*D2R),sy=Math.sin(NBX.yaw*D2R),cp=Math.cos(NBX.pitch*D2R),sp=Math.sin(NBX.pitch*D2R),sc=Math.min(W,H)/6;
+ g.globalCompositeOperation='lighter';for(let i=0;i<s.N;i++){const x=s.x[3*i],y=s.x[3*i+1],z=s.x[3*i+2];const x1=x*cy-y*sy,y1=x*sy+y*cy;const px=W/2+sc*x1,py=H/2-sc*(y1*cp-z*sp);g.fillStyle=s.tag[i]?'rgba(255,180,110,0.8)':'rgba(130,200,255,0.8)';g.fillRect(px-1,py-1,2.2,2.2);}
+ g.globalCompositeOperation='source-over';const h=NBX.hist[NBX.hist.length-1];
+ g.strokeStyle='rgba(255,255,255,0.35)';g.setLineDash([3,4]);g.beginPath();g.arc(W/2,H/2,sc*h.r[1],0,7);g.stroke();g.setLineDash([]);
+ g.fillStyle='#c9d3e0';g.font='12px Inter,sans-serif';g.textAlign='left';g.fillText('t = '+tr(s.t,2)+' birim · N = '+s.N,10,18);g.fillText('kesikli çember: yarı kütle yarıçapı',10,H-10);
+ const e=h;$('nbOut').innerHTML='<span>Zaman</span><b>'+tr(s.t,2)+' birim ≈ '+fT(s.t*NBU)+'</b><span>Viryel oranı 2K/|W|</span><b>'+tr(e.Q,3)+'</b><span>Enerji hatası |ΔE/E|</span><b>'+ex10(e.dE,1)+'</b><span>Lagrange yarıçapları (%10 / 50 / 90)</span><b>'+e.r.map(v=>tr(v,2)).join(' / ')+'</b><span>Birim çevirisi</span><b>1 birim = '+fi(NBU)+' milyon yıl (10¹¹ M☉, 20 kpc)</b>';}
+const NBU=Math.sqrt(20**3/(G*10));
+function drawNB2(){if(!NBX.hist.length)return;const H=NBX.hist,t1=Math.max(1,H[H.length-1].t);let mx=2;for(const r of H)mx=Math.max(mx,r.Q,r.r[2]);mx=Math.min(mx,4);
+ const F=frame('cB2',0,t1,0,mx,'zaman (N-cisim birimi)','',{leg:true});F.line([[0,1],[t1,1]],col.mute,1,[3,4]);F.line(H.map(r=>[r.t,r.Q]),col.acc,2);F.line(H.map(r=>[r.t,r.r[0]]),col.c2,1.2,[4,3]);F.line(H.map(r=>[r.t,r.r[1]]),col.c2,1.6);F.line(H.map(r=>[r.t,r.r[2]]),col.c2,1.2,[4,3]);F.done();
+ F.leg([['2K/|W| (viryel = 1)',col.acc],['Lagrange yarıçapları',col.c2]]);}
+// --- C: tarayıcı
+const SCP=[['rp','En yakın mesafe',[8,12,16,20,25,30,40,55],v=>fi(v)+' kpc','Parabolik geçiş, eşit kütle, disk yörüngeyle aynı yönde. En yakın mesafe arttıkça gelgit D³ ile zayıflar.'],
+ ['inc','Disk eğimi i',[0,30,60,90,120,150,180],v=>fi(v)+'°','0° = disk yörüngeyle aynı yönde döner, 180° = ters. Toomre’lerin en ünlü sonucu: kuyruk yalnız aynı yönde dönen disklerde uzun olur.'],
+ ['vinf','Sonsuzdaki hız v∞',[0,100,200,300,500,700,1000],v=>fi(v)+' km/s','Galaksiler ne kadar hızlı geçerse etkileşim o kadar kısa sürer: kümelerdeki hızlı geçişler diskleri az bozar.'],
+ ['mr','Pertürbe edenin kütlesi',[0.1,0.25,0.5,0.75,1,1.5,2],v=>tr(v,2)+'×','Pertürbe eden galaksinin kütlesi, diskli galaksinin katı olarak. Hafif bir uydu yalnız dış kenarı bozar.']];
+const SC={k:'inc',res:{},busy:false};
+function scTxt(){const p=SCP.find(q=>q[0]===SC.k);$('scTxt').textContent=p[4];}
+async function scRun(){if(SC.busy)return;SC.busy=true;$('scGo').disabled=true;const p=SCP.find(q=>q[0]===SC.k);const out=[];SC.res[SC.k]=out;
+ for(let i=0;i<p[2].length;i++){$('scInfo').textContent='Koşu '+(i+1)+' / '+p[2].length+' …';await new Promise(r=>setTimeout(r,20));const r=scan(SC.k,p[2][i],{np:600});out.push([p[2][i],r]);drawSc();}
+ $('scInfo').textContent='Bitti: '+p[2].length+' koşu, her biri 600 yıldız.';SC.busy=false;$('scGo').disabled=false;
+ const best=out.reduce((a,b)=>b[1].ff+b[1].fc>a[1].ff+a[1].fc?b:a);logE('Tarayıcı ('+p[1]+'): en çok kopma '+p[3](best[0])+' için, %'+tr(100*(best[1].ff+best[1].fc),1)+'.');}
+function drawSc(){const p=SCP.find(q=>q[0]===SC.k);const xs=p[2],R=SC.res[SC.k]||[];let mx=10;for(const[,r]of R)mx=Math.max(mx,100*(r.ff+r.fc));
+ const F=frame('cC',xs[0],xs[xs.length-1],0,nice(mx*1.15),p[1],'%',{leg:true,xf:v=>p[3](v)});
+ if(R.length){F.line(R.map(([x,r])=>[x,100*(r.ff+r.fc)]),col.acc,2.2);F.line(R.map(([x,r])=>[x,100*r.fc]),col.c2,1.5,[4,3]);for(const[x,r]of R)F.dot(x,100*(r.ff+r.fc),col.acc,4);}F.done();
+ F.leg([['kopan yıldızlar (toplam)',col.acc],['öbür galaksiye geçen',col.c2]]);
+ $('scOut').innerHTML=R.map(([x,r])=>'<span>'+p[3](x)+'</span><b>%'+tr(100*(r.ff+r.fc),1)+' kopan (%'+tr(100*r.fc,1)+' öbürüne)</b>').join('')||'<span>Sonuç</span><b>Tara’ya bas.</b>';}
+// --- D: hesap makinesi
+const CF=[
+ {id:'j',h:'Gelgit (Jacobi) yarıçapı',p:'Uydunun bu yarıçapın dışındaki yıldızlarını büyük galaksi koparır.',in:[['m','Uydu kütlesi (10¹⁰ M☉)',10],['M','Ev sahibi kütlesi, D içinde (10¹⁰ M☉)',35],['D','Uzaklık D (kpc)',50]],f:v=>{const r=CALC.jacobi(v.m,v.M,v.D);return'<span>r_J = D (m/3M)^⅓</span><b>'+tr(r,2)+' kpc</b><span>ışık yılı</span><b>'+fi(r*3261.56)+'</b>';}},
+ {id:'k',h:'Dürtü yaklaşımı: hızlı geçiş',p:'Hızla geçen M kütleli cismin, b uzaklıktaki bir yıldıza verdiği hız Δv = 2GM/(bV). Yıldızın yörünge hızıyla karşılaştır.',in:[['M','Geçen kütle (10¹⁰ M☉)',10],['b','En yakın uzaklık b (kpc)',50],['V','Geçiş hızı V (km/s)',1000]],f:v=>{const d=CALC.kick(v.M,v.b,v.V*KMS)/KMS;return'<span>Δv</span><b>'+tr(d,1)+' km/s</b><span>Samanyolu’nda dönme hızına oranı</span><b>%'+tr(100*d/229,1)+(d/229<0.1?' (zayıf etki)':d/229<0.4?' (belirgin bozulma)':' (dürtü yaklaşımı geçersiz: yavaş/yakın)')+'</b>';}},
+ {id:'f',h:'Dinamik sürtünmeyle batma süresi',p:'Tekil izotermal halede dairesel yörüngedeki bir uydunun merkeze inme süresi (Binney ve Tremaine, denk. 8.13): t = (1,17 / ln Λ) r² v_c / (G M).',in:[['r','Başlangıç yarıçapı (kpc)',50],['vc','Ev sahibinin dönme hızı (km/s)',220],['M','Uydu kütlesi (10¹⁰ M☉)',10],['L','ln Λ',3]],f:v=>{const t=CALC.tfric(v.r,v.vc*KMS,v.M,v.L);return'<span>Batma süresi</span><b>'+fT(t)+'</b><span>Evrenin yaşına oranı</span><b>%'+fi(100*t/13800)+'</b>';}},
+ {id:'s',h:'Yıldızlar çarpışır mı?',p:'Bir yıldızın, yoğunluğu n olan yıldızların arasından L yol alırken bir yıldıza çarpma olasılığı P = n σ L; σ kütleçekimsel odaklamayla biraz büyür.',in:[['n','Yıldız yoğunluğu (yıldız/pc³)',0.1],['R','Yıldız yarıçapı (Güneş = 1)',1],['L','Yol (pc)',1000],['v','Göreli hız (km/s)',300],['N','Geçen yıldız sayısı',1e11]],f:v=>{const P=CALC.starHit(v.n,v.R,v.L,v.v);return'<span>Bir yıldız için olasılık</span><b>'+ex10(P,2)+'</b><span>Beklenen çarpışma sayısı</span><b>'+sig(P*v.N,2)+'</b>';}},
+ {id:'m',h:'Dönme hızından kütle',p:'Dairesel yörüngede M(<r) = v² r / G. Ölçülen v ve r’yi gir.',in:[['v','Dönme hızı (km/s)',229],['r','Yarıçap (kpc)',8.122]],f:v=>{const M=Menc(v.v,v.r);return'<span>M(&lt;r)</span><b>'+ex10(M*1e10,3)+' M☉</b><span>Dolanım süresi</span><b>'+fT(2*Math.PI*v.r/(v.v*KMS))+'</b>';}},
+ {id:'u',h:'Birim çevirici',p:'Galaksi biliminin birimleri: 1 pc = 3,2616 ışık yılı = 3,086 × 10¹³ km; 1 km/s ile 1 milyon yılda ≈ 1,02 pc yol alınır.',in:[['d','Uzaklık (kpc)',770],['v','Hız (km/s)',109.3]],f:v=>'<span>Işık yılı</span><b>'+ex10(v.d*3261.56,3)+'</b><span>Bu hızla bu yolun süresi</span><b>'+fT(v.d/(v.v*KMS))+'</b><span>Hız (kpc/Myr)</span><b>'+sig(v.v*KMS,4)+'</b>'}];
+function calcBuild(){$('calc').innerHTML=CF.map(c=>'<div><h4>'+c.h+'</h4><p class="small">'+c.p+'</p>'+c.in.map(([k,l,d])=>'<label>'+l+'<input type="number" step="any" id="c_'+c.id+'_'+k+'" value="'+d+'"></label>').join('')+'<div class="kv" id="c_'+c.id+'_o"></div></div>').join('');
+ for(const c of CF)for(const[k]of c.in)$('c_'+c.id+'_'+k).oninput=calcOut;}
+function calcOut(){for(const c of CF){const v={};let ok=true;for(const[k]of c.in){const x=parseFloat($('c_'+c.id+'_'+k).value);if(!isFinite(x)||x<=0)ok=false;v[k]=x;}$('c_'+c.id+'_o').innerHTML=ok?c.f(v):'<span>Girdi</span><b>pozitif sayılar gir</b>';}}
+function toolsWire(){chips('tabs',TOOLS,curTool,k=>showTool(k));
+ chips('rcT',[['mw','Samanyolu'],['m31','Andromeda'],['m33','M33'],['lmc','LMC'],['ell','Dev eliptik'],['sel','Seçili galaksi']],RC.t,k=>{RC.t=k;press('rcT',k);drawRC();});
+ $('rcR').oninput=()=>{$('rcRO').textContent=tr(+$('rcR').value,1)+' kpc';drawRC();};$('rcRO').textContent=tr(+$('rcR').value,1)+' kpc';
+ chips('nbK',NBS,NBX.k,k=>{NBX.k=k;press('nbK',k);nbReset();NBX.run=true;$('nbGo').textContent='Durdur';});
+ for(const[id,f]of[['nbN',v=>fi(v)],['nbE',v=>tr(v,3)]]){$(id+'O').textContent=f(+$(id).value);$(id).oninput=()=>{$(id+'O').textContent=f(+$(id).value);};$(id).onchange=nbReset;}
+ $('nbGo').onclick=()=>{NBX.run=!NBX.run;$('nbGo').textContent=NBX.run?'Durdur':'Sürdür';};$('nbR').onclick=nbReset;
+ const cB=$('cB');let dr=null;cB.addEventListener('pointerdown',e=>{dr=[e.clientX,e.clientY];cB.setPointerCapture(e.pointerId);});cB.addEventListener('pointermove',e=>{if(!dr)return;NBX.yaw+=(e.clientX-dr[0])*0.4;NBX.pitch=Math.max(-90,Math.min(90,NBX.pitch+(e.clientY-dr[1])*0.4));dr=[e.clientX,e.clientY];drawNB();});cB.addEventListener('pointerup',()=>dr=null);
+ chips('scK',SCP.map(p=>[p[0],p[1]]),SC.k,k=>{if(SC.busy)return;SC.k=k;press('scK',k);scTxt();drawSc();});scTxt();$('scGo').onclick=scRun;
+ calcBuild();}
+
+// ================= BAŞVURU =================
+const REAL=[['Anten galaksileri (NGC 4038/39)','Karga','22 ± 3 Mpc (≈ 72 milyon ışık yılı)','İki gaz zengini sarmal. İlk yakın geçişten yüz milyonlarca yıl sonra iki uzun, kavisli kuyruk; çarpışmanın sıkıştırdığı gazda binlerce genç yıldız kümesi.','ant'],
+ ['Fareler (NGC 4676)','Berenis’in Saçı','≈ 300 milyon ışık yılı','Benzer iki sarmal ilk geçişin hemen sonrasında: her birinin arkasında düz, uzun bir gelgit kuyruğu.','mice'],
+ ['Girdap (M51) ve NGC 5195','Av Köpekleri','8,58 Mpc (≈ 28 milyon ışık yılı)','Küçük eşlik eden galaksinin geçişi büyük diskte iki belirgin sarmal kol uyandırmış; kollardan biri eşlik edene uzanır.','m51'],
+ ['Araba tekerleği (ESO 350-40)','Heykeltıraş','≈ 500 milyon ışık yılı','Küçük bir galaksinin diskin ortasından geçişiyle oluşmuş, ≈ 50 km/s ile genişleyen yıldız oluşum halkası.','cart'],
+ ['İribaş (UGC 10214, Arp 188)','Ejderha','≈ 420 milyon ışık yılı','Küçük bir davetsiz galaksinin eğik geçişi: 280.000 ışık yılından uzun tek bir kuyruk.','tad'],
+ ['Samanyolu ve Andromeda (M31)','Andromeda','761 ± 11 kpc (≈ 2,5 milyon ışık yılı)','Andromeda ≈ 110 km/s ile yaklaşıyor. Yakın geçiş ve birleşme olasılığı yanal hıza ve kütlelere bağlı (≈ %50, Sawala ve ark. 2025).','mwm31'],
+ ['NGC 3923 (kabuklu eliptik)','Su Yılanı','kaynaktan kontrol edilmedi','Dev bir eliptiğin çevresinde iç içe 20’den fazla kabuk: neredeyse doğrudan düşen küçük bir galaksinin artığı.','shell'],
+ ['Başak kümesindeki galaksiler','Başak','≈ 16,5 Mpc (kaynaktan kontrol edilmedi)','Kümelerde galaksiler 1000 km/s’den hızlı geçer: tek tek geçişler zayıftır ama çok sayıda geçiş diskleri yavaşça ısıtır.','fly'],
+ ['Büyük Macellan Bulutu','Kılıçbalığı','≈ 50 kpc','Samanyolu’nun en büyük uydusu; gaz akıntısı (Macellan Akıntısı) ve yavaşça küçülen yörüngesiyle bir küçük birleşmenin başlangıcı.','minor'],
+ ['Stephan’ın Beşlisi','Kanatlı At','≈ 290 milyon ışık yılı (kaynaktan kontrol edilmedi)','Birbirine yakın dört galaksi (beşincisi önde, ilgisiz): gelgit kuyrukları, şok dalgası ve ortak bir yıldız artığı.','grp']];
+const HIST=[['1941','Erik Holmberg, galaksileri 37’şer ampulle temsil etti; ışık şiddeti de 1/r² ile azaldığından fotosellerle “kütleçekimi” ölçüp elle adım attı. Gelgit uzantılarının ilk benzetimi.'],
+ ['1966','Halton Arp’ın Tuhaf Galaksiler Atlası: 338 garip biçimli galaksi; çoğu sonradan etkileşen sistemler olarak anlaşıldı.'],
+ ['1972','Alar ve Juri Toomre, “Galactic Bridges and Tails”: köprü ve kuyrukların gelgit artıkları olduğunu kısıtlı üç-cisim hesaplarıyla gösterdiler; Fareler ve Anten için ilk modeller.'],
+ ['1976','Lynds ve Toomre: diskin ortasından geçen bir galaksinin halka dalgası yarattığını gösterdi (Araba tekerleği).'],
+ ['1977','Toomre’nin birleşme hipotezi: iki sarmal galaksinin birleşmesi bir eliptik galaksi bırakır.'],
+ ['1984','Peter Quinn, kabuklu eliptikleri küçük bir galaksinin radyal düşüşüyle açıkladı.'],
+ ['1992','Barnes ve Hernquist: gazın birleşmede merkeze akıp yıldız patlaması ve kuasar etkinliği başlattığını tam N-cisim + gaz benzetimleriyle gösterdi.'],
+ ['2012','van der Marel ve ark.: Hubble’la Andromeda’nın gökyüzündeki hareketini ölçtü; yörünge neredeyse kafa kafaya göründü.'],
+ ['2018','Helmi ve ark.: Gaia verisiyle Samanyolu’nun ≈ 10 milyar yıl önce yuttuğu Gaia–Enceladus galaksisinin izlerini buldu.'],
+ ['2025','Sawala ve ark.: M33 ve Büyük Macellan Bulutu’nun etkisi ve ölçüm belirsizlikleriyle, önümüzdeki 10 milyar yılda Samanyolu–Andromeda birleşmesi olasılığı ≈ %50.']];
+const MYTH=[['“Galaksiler çarpışınca yıldızlar da birbirine çarpar.”','Yıldızlar birbirinden boyutlarının on milyonlarca katı uzaktadır. Samanyolu ile Andromeda birleşirken bile birkaç yüz milyar yıldızdan beklenen çarpışma sayısı birden azdır (Hesap makinesinde dene). Çarpışan şey gazdır.'],
+ ['“Kuyruklar patlamayla savrulmuş maddedir.”','Kuyruk ve köprüler saf kütleçekiminin, gelgit kuvvetinin eseridir; Toomre’ler bunu yalnız Newton yasasıyla gösterdi. Laboratuvarda sürtünmeyi ve gazı kapat: kuyruklar yine oluşur.'],
+ ['“Ters dönen disk daha çok bozulur.”','Tam tersi: yıldızlar pertürbe eden galaksiyle aynı yönde dönüyorsa onun çekimini daha uzun süre aynı yönde hissederler. Ters dönen diskte etkiler birbirini götürür.'],
+ ['“İki galaksi bir kez geçince birleşir.”','Çoğu zaman önce uzaklaşırlar; dinamik sürtünme yörüngeyi küçültür ve ikinci, üçüncü geçişte birleşirler. Hızlı geçen galaksiler hiç birleşmeyebilir.'],
+ ['“Çarpışma bir anda olur.”','Bir galaksi çarpışması yüz milyonlarca ile birkaç milyar yıl sürer. Fotoğraflarda gördüğümüz her sistem bu uzun filmin tek bir karesidir; Toomre yöntemi hangi karede olduğumuzu bulmaya yarar.'],
+ ['“Andromeda ile çarpışma kesin, tarihi de belli.”','2012 ölçümleri ≈ 4 milyar yıl sonra yakın geçiş öneriyordu; 2025’te M33, Büyük Macellan Bulutu ve belirsizlikler hesaba katılınca 10 milyar yılda birleşme olasılığı ≈ %50’ye indi.'],
+ ['“Çarpışma Güneş Sistemi’ni yok eder.”','Güneş’in bir yıldıza çarpması olası değildir; en fazla galaksinin içinde başka bir yörüngeye, belki dış bölgelere savrulur. Gezegenleri Güneş’e sıkıca bağlı kalır.']];
+function refBuild(){$('realB').innerHTML=REAL.map(r=>'<tr data-k="'+r[4]+'" style="cursor:pointer"><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td class="n">'+r[2]+'</td><td>'+r[3]+'</td></tr>').join('');
+ for(const tr_ of $('realB').children)tr_.onclick=()=>{loadPreset(tr_.dataset.k);$('lab').scrollIntoView({behavior:'smooth'});};
+ const RV={mw:'yıldız: 6,08 × 10¹⁰ M☉; v = 229 km/s (8,1 kpc)',m31:'yıldız: 7,8–15 × 10¹⁰ M☉; v ≈ 250 km/s (kaynaktan kontrol edilmedi)',m33:'yıldız: ≈ 5 × 10⁹ M☉; v ≈ 120 km/s (kaynaktan kontrol edilmedi)',lmc:'yıldız: ≈ 2,7 × 10⁹ M☉; v = 91,7 km/s (8,7 kpc)',ell:'M87 gibi dev eliptikler: yıldız ≈ 10¹¹–10¹² M☉ (kaynaktan kontrol edilmedi)',dE:'M32 gibi kompakt cüceler (kaynaktan kontrol edilmedi)'};
+ $('typT').innerHTML=Object.entries(TYPES).filter(([k])=>k!=='pt').map(([k,t])=>{const g=new Gal(k);const v=g.disk?g.vcDisk(10):g.vcS(10);return'<tr><td>'+t.ad+'</td><td class="n">'+ex10(g.M*1e10,1)+' M☉</td><td class="n">'+fi(v/KMS)+' km/s</td><td>'+RV[k]+'</td></tr>';}).join('');
+ $('hist').innerHTML=HIST.map(([y,t])=>'<li><b>'+y+'</b> '+t+'</li>').join('');
+ $('myth').innerHTML=MYTH.map(([a,b])=>'<li><b>'+a+'</b> '+b+'</li>').join('');}
+// ================= KENDİN DENE =================
+function tryBuild(){const T=STATIC.tv;const pc=v=>'%'+tr(v*100,1);
+ const TRY=[['LMC benzeri model galaksi (toplam kütle '+ex10(T.jac.m*1e10,2)+' M☉) Samanyolu modelinden 50 kpc uzakta; Samanyolu’nun bu yarıçap içindeki kütlesi '+ex10(T.jac.M*1e10,2)+' M☉. Gelgit yarıçapı ne kadar? Uydunun yıldız diski (≈ 6 kpc) güvende mi?',
+   'r_J = D (m/3M)^⅓ = 50 × ('+tr(T.jac.m,1)+' / '+tr(3*T.jac.M,1)+')^⅓ ≈ <b>'+tr(T.jac.rJ,1)+' kpc</b>. Yıldız diski bunun çok içinde: güvende. Ama karanlık madde halesinin r_J dışındaki kısmı koparılır. Laboratuvarda “Küçük birleşme” senaryosunu aç ve Katmanlar’dan “Gelgit yarıçapı”nı aç: uydu yaklaştıkça çember küçülür ve yıldızlar sökülmeye başlar.'],
+  ['Bir galaksi kümesinde 10¹¹ M☉ kütleli bir galaksi, Samanyolu benzeri bir diskin 50 kpc yakınından 1000 km/s ile geçiyor. Bir disk yıldızına verdiği hız ne kadar?',
+   'Dürtü yaklaşımı: Δv = 2GM/(bV) ≈ <b>'+tr(T.kick.dv,1)+' km/s</b>; disk yıldızının dönme hızı ≈ '+fi(T.kick.vc)+' km/s, yani yalnız %'+tr(100*T.kick.dv/T.kick.vc,1)+'. Hızlı geçişler zayıftır. Parametre tarayıcıda v∞’u tara: hız arttıkça kopan yıldız oranı hızla düşer.'],
+  ['Toomre’nin aynı yönde ve ters yönde dönen geçişlerini 700 milyon yıl çalıştır. Kendi galaksisinden kopan yıldızların oranı her birinde ne olur?',
+   'Aynı yönde: <b>'+pc(T.pro[1]+T.pro[2])+'</b> (öbür galaksiye geçen '+pc(T.pro[1])+', serbest '+pc(T.pro[2])+'). Ters yönde: <b>'+pc(T.retro[1]+T.retro[2])+'</b>. Ters dönen diskte yıldızlar pertürbe edenle “rezonansa” giremez. Bunu “Bağlılık” renk kipinde görebilirsin.'],
+  ['Samanyolu–Andromeda senaryosunda Andromeda’nın yanal hızı 17 km/s yerine 60 km/s olsaydı ne değişirdi? (Seçili galaksi kutusunda hızı değiştir.)',
+   '17 km/s ile model ilk yakın geçişi <b>'+fT(T.mw17.tp)+'</b> sonra '+fi(T.mw17.dp)+' kpc’den yapar ve galaksiler '+fT(T.mw17.tm)+' sonra birleşir. 60 km/s ile ilk yakın geçiş '+fT(T.mw60.tp)+' sonra ve <b>'+fi(T.mw60.dp)+' kpc</b> uzaktan olur; 12 milyar yıl içinde birleşme olmaz. 100 km/s ile en yakın uzaklık '+fi(T.mw100.dp)+' kpc. Andromeda’nın yanal hızındaki birkaç on km/s’lik belirsizlik bu yüzden bu kadar önemlidir.'],
+  ['Samanyolu diskinde yıldız yoğunluğu ≈ 0,1 yıldız/pc³. Andromeda’dan gelen bir yıldız diskin içinden 1 kpc yol alırsa bir yıldıza çarpma olasılığı nedir? 10¹¹ yıldız geçerse kaç çarpışma beklenir?',
+   'P = n σ L ≈ <b>'+ex10(T.hit.P,1)+'</b>; 10¹¹ yıldız için beklenen çarpışma ≈ <b>'+tr(T.hit.n,1)+'</b>, yani muhtemelen hiç. Galaksiler çarpışır, yıldızlar çarpışmaz.'],
+  ['Anten senaryosunda dinamik sürtünme çarpanını 1’den 2’ye çıkar ya da 0,5’e indir. Birleşme zamanı nasıl değişir?',
+   'Çarpan 1: birleşme <b>'+fT(T.ant.l1)+'</b> sonra (ikinci yakın geçişten sonra). Çarpan 2: <b>'+fT(T.ant.l2)+'</b> (sürtünme ilk geçişten sonra yörüngeyi hemen küçültür). Çarpan 0,5: '+(T.ant.l05?fT(T.ant.l05):'4 milyar yıl içinde birleşme yok')+'. Birleşme zamanı, sürtünmenin ne kadar etkili olduğuna çok duyarlıdır; gerçek benzetimlerde de büyük bir belirsizlik kaynağıdır.'],
+  ['Öz-kütleçekimli N-cisim aracında “Soğuk çöküş”ü çalıştır. Birim çevirisiyle (10¹¹ M☉, 20 kpc) düzgün bir küre ne kadar sürede çöker? 2K/|W| en çok kaça çıkar ve nereye oturur?',
+   'Düzgün kürenin serbest düşme süresi t = (π/2)√(R³/2GM) ≈ 1,11 birim ≈ <b>'+fi(1.11*T.nbu)+' milyon yıl</b>. Çöküşte 2K/|W| ≈ 1,7’ye fırlar, birkaç salınımla ≈ 1,1’e oturur (bir kısım parçacık kaçtığı için 1’in biraz üstü). Bu, birleşen galaksilerin eliptik galaksiye dönüşmesinin kaba bir modelidir.']];
+ $('tryBox').innerHTML=TRY.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');}
+// ================= DOĞRULAMA =================
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]==='geçti'?'<span class="ok">geçti</span>':'<span class="bad">'+r[5]+'</span>'}</td></tr>`).join('');}
+$('runT').onclick=()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';setTimeout(async()=>{const t0=performance.now();const R2=await runTests();vtable(R2);b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,1)+' sn); '+R2.filter(r=>r[5]==='geçti').length+' / '+R2.length+' geçti.';},30);};
+// ================= İNDİRME VE PAYLAŞIM =================
+function csv(){const s=V.sim;let o='t_milyon_yil;uzaklik_1_2_kpc;goreli_hiz_km_s;yorunge_enerjisi_1e53_J;surtunmeyle_harcanan_1e53_J;diskte_oran;kuyrukta_oran;ote_galaksiye_gecen_oran;serbest_oran;yildiz_olusumu_gostergesi\n';
+ for(const r of s.hist)o+=[fi(r.t),isFinite(r.d01)?tr(r.d01,2):'',isFinite(r.v01)?tr(r.v01,1):'',tr(r.E*EU,5),tr(r.W*EU,5),tr(r.fb,4),tr(r.ft,4),tr(r.fc,4),tr(r.ff,4),tr(r.sfr,3)].join(';')+'\n';return o;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent='CSV’yi kopyala',1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;for(const id of['csvBtn','pngBtn'])$(id).hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>dl&&save('galaksi-carpismasi.csv',csv(),$('csvBtn'));
+$('pngBtn').onclick=()=>{if(!dl)return;drawMain();$('cv').toBlob(q=>q&&save('galaksi-'+(S.pre||'kurulum')+'-'+Math.round(V.sim.t)+'myr.png',q,$('pngBtn')),'image/png');};
+const shareObj=()=>({g:S.init.map(q=>({type:q.type,ad:q.ad,scale:q.scale,ov:q.ov||null,x:q.x.map(v=>Math.round(v*1e3)/1e3),v:q.v.map(v=>Math.round(v*1e6)/1e6),n:q.n.map(v=>Math.round(v*1e5)/1e5),np:q.np,col:q.col,seed:q.seed})),set:S.set,cam:S.cam,cm:S.cm,L:S.L,pre:S.pre});
+function fromObj(o){if(!o||typeof o!=='object'||!Array.isArray(o.g)||!o.g.length||o.g.length>6)throw 0;const N=v=>typeof v==='number'&&isFinite(v);const A3=a=>Array.isArray(a)&&a.length===3&&a.every(N);
+ const g=o.g.map((q,i)=>{if(!q||!(q.type in TYPES)||!A3(q.x)||!A3(q.v)||!A3(q.n))throw 0;const ov={};if(q.ov&&typeof q.ov==='object')for(const k of['Mh','ah'])if(N(q.ov[k])&&q.ov[k]>0&&q.ov[k]<1000)ov[k]=q.ov[k];
+  return{type:q.type,ad:typeof q.ad==='string'?q.ad.slice(0,40):TYPES[q.type].ad,scale:N(q.scale)?Math.max(0.1,Math.min(4,q.scale)):1,ov:Object.keys(ov).length?ov:null,x:q.x.map(v=>Math.max(-3000,Math.min(3000,v))),v:q.v.map(v=>Math.max(-3,Math.min(3,v))),n:norm3(q.n),np:N(q.np)?Math.max(0,Math.min(4000,Math.round(q.np))):1500,col:N(q.col)?Math.abs(Math.round(q.col))%6:i,seed:N(q.seed)?Math.round(q.seed):i+1};});
+ const set={df:!!(o.set&&o.set.df),dt:o.set&&[0.25,0.5,0.75,1,1.25,1.5,1.75,2].includes(o.set.dt)?o.set.dt:1,lnL:o.set&&N(o.set.lnL)?Math.max(0.25,Math.min(3,o.set.lnL)):1};
+ const n=newS();n.init=g;n.set=set;if(o.cam&&typeof o.cam==='object'){for(const k of['yaw','pitch','zoom'])if(N(o.cam[k]))n.cam[k]=o.cam[k];n.cam.pitch=Math.max(-90,Math.min(90,n.cam.pitch));n.cam.zoom=Math.max(0.02,Math.min(12,n.cam.zoom));if(['top','tilt','side','free'].includes(o.cam.v))n.cam.v=o.cam.v;if(TGTS.some(t=>t[0]===o.cam.tgt))n.cam.tgt=o.cam.tgt;}
+ if(CMS.some(c=>c[0]===o.cm))n.cm=o.cm;if(o.L&&typeof o.L==='object')for(const[k]of LAYERS)if(typeof o.L[k]==='boolean')n.L[k]=o.L[k];n.pre=PRE.some(p=>p.k===o.pre)?o.pre:'';return n;}
+function applyObj(o){S=fromObj(o);rebuildFromInit();V.run=false;$('play').textContent='Başlat';ctlSync();}
+$('shCopy').onclick=async()=>{const code='GX52:'+JSON.stringify(shareObj());$('shIn').value=code;try{await navigator.clipboard.writeText(code);$('shCopy').textContent='Kopyalandı';}catch(e){$('shCopy').textContent='Kutudan kopyala';}setTimeout(()=>$('shCopy').textContent='Kodu kopyala',1600);logE('Paylaşım kodu üretildi.');};
+$('shLoad').onclick=()=>{const t=$('shIn').value.trim();try{if(!t.startsWith('GX52:'))throw 0;const o=JSON.parse(t.slice(5));pushUndo();applyObj(o);logE('Paylaşım kodundan yüklendi: '+S.init.length+' galaksi.');setStatus('Paylaşım kodundan yüklenen kurulum. Başlat’a bas.');}catch(e){$('shLoad').textContent='Kod geçersiz';setTimeout(()=>$('shLoad').textContent='Koddan yükle',1600);}};
+// ================= DÜĞMELER =================
+$('play').onclick=()=>{V.run=!V.run;$('play').textContent=V.run?'Durdur':'Başlat';V.need=true;};
+$('stepB').onclick=()=>{V.run=false;$('play').textContent='Başlat';simStep(Math.max(1,Math.round(10/V.sim.dt)));readout();drawCharts();};
+$('zin').onclick=()=>zoomBy(1.3);$('zout').onclick=()=>zoomBy(1/1.3);
+$('reset').onclick=()=>{pushUndo();rebuildFromInit();V.run=false;$('play').textContent='Başlat';glist();selSync();readout();drawCharts();logE('Başa sarıldı (başlangıç kurulumu).');};
+$('undo').onclick=()=>{if(!UNDO.length)return;restore(UNDO.pop());$('undo').disabled=!UNDO.length;ctlSync();readout();drawCharts();logE('Geri alındı.');};
+document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea,button'))return;if(e.key===' '){e.preventDefault();$('play').click();}else if(e.key==='z'||e.key==='Z'){$('undo').click();}});
+// ================= DÖNGÜ =================
+function redrawAll(){colors();V.need=true;drawCharts();toolDraw();}
+let lastT=performance.now(),chartT=0,roT=0;
+function step(now){const dt=Math.min(0.1,(now-lastT)/1000);lastT=now;
+ if(V.run){simStep(S.spd);chartT+=dt;roT+=dt;}
+ if(V.need){V.need=false;drawMain();}
+ if(chartT>0.25){chartT=0;drawCharts();}if(roT>0.4){roT=0;readout();if(S.sel<V.sim.gal.length)selSync();}
+ nbTick(dt);}
+function loop(now){requestAnimationFrame(loop);try{step(now);}catch(e){console.error(e);V.run=false;$('play').textContent='Başlat';}}
+const ro=new ResizeObserver(()=>{V.need=true;drawCharts();toolDraw();});for(const id of['mainW','fA','araclar'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if(location.search.includes('pwtest'))window.__t={get S(){return S;},V,NBX,SC,loadPreset,fromObj,shareObj,applyObj,csv,simStep,showTool,readout,drawMain,drawCharts,addGal,pickStar,camCtx,orbGo,OB};
+function start(d){redrawAll();ctlBuild();toolsWire();refBuild();tryBuild();vtable(STATIC.rows);wireMain();
+ let ok=false;if(d&&d.S){try{applyObj(d.S);ok=true;}catch(e){}}
+ if(!ok){loadPreset('ant',true);V.run=true;$('play').textContent='Durdur';UNDO.length=0;$('undo').disabled=true;}
+ nbReset();readout();showTool(curTool);logE('Laboratuvar açıldı: '+(PRE.find(p=>p.k===S.pre)||{ad:'kurulum'}).ad+'.');requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S:shareObj()}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

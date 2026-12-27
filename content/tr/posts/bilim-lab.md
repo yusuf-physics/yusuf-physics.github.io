@@ -84,6 +84,7 @@ category: "Uygulama"
 | 49 | Coğrafya | [Biyomlar ve iklim tipleri](/posts/bilim-lab-49-biyomlar-ve-iklim-tipleri/) |
 | 50 | Bilgisayar | [Sıralama ve arama algoritmaları](/posts/bilim-lab-50-siralama-ve-arama-algoritmalari/) |
 | 51 | Biyoloji | [Kalp ve dolaşım](/posts/bilim-lab-51-kalp-ve-dolasim/) |
+| 52 | Fizik | [Galaksi çarpışması](/posts/bilim-lab-52-galaksi-carpismasi/) |
 
 ### Bilim Lab'den önce
 

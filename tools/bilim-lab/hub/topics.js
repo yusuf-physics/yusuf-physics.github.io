@@ -50,7 +50,7 @@ const T=[
 [49, "Coğrafya", "Biyomlar ve iklim tipleri", "https://claude.ai/artifact/1BtkcVfF5mcK6Mo9bkG8vL"],
 [50, "Bilgisayar", "Sıralama ve arama algoritmaları", "https://claude.ai/artifact/U4BBenVNov9T2svVNWMPxC"],
 [51, "Biyoloji", "Kalp ve dolaşım", "https://claude.ai/artifact/SrMTf2WxYi7xnXU1QfCynv"],
-[52, "Fizik", "Galaksi çarpışması", null],
+[52, "Fizik", "Galaksi çarpışması", "https://claude.ai/artifact/NW3ARZXPjyhfspHuHTKsUM"],
 [53, "Jeoloji", "Dünya'nın iç yapısı ve manyetik alanı", null],
 [54, "Kimya", "Molekül geometrisi", null],
 [55, "Matematik", "Topoloji", null],
