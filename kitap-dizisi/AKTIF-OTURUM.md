@@ -5,4 +5,4 @@ Bir oturum, burada başka bir oturuma ait geçerli bir satır görürse o kitaba
 
 | Hat | Kitap | Üstlenen oturum | Başlangıç (UTC) |
 |---|---|---|---|
-| Matematik | M3 Analiz II (yeni kitap) | 26 Aralık zamanlanmış görev (https://claude.ai/code/session_01MqEZC1zWj1dD9FGNAbGS5b) | 2026-12-26 01:56 |
+| Matematik | M3 Analiz II (yeni kitap; b09–b15, ekler, yayım) | 27 Aralık zamanlanmış görev (https://claude.ai/code/session_01MqEZBxkyZ5YkJjVvphzY2a) | 2026-12-27 09:58 |
