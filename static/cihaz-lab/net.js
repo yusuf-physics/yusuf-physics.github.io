@@ -146,4 +146,4 @@ class Cpu {
     if (op === 'JMP') J(1); if (op === 'JC') { J(this.c); if (!P('alu', 'cu', 'bay')) note = 'Bayrak hattı yok: koşullu atlama hiç çalışmaz.' } if (op === 'JZ') { J(this.z); if (!P('alu', 'cu', 'bay')) note = 'Bayrak hattı yok: koşullu atlama hiç çalışmaz.' } if (op === 'HLT') this.halt = true; else this.pc = nx; return note || (this.halt ? 'Program bitti.' : `${op}${x != null ? ' ' + x : ''} çalıştı.`)
   }
 }
-if (typeof module !== 'undefined') module.exports = { LAB, LABR, LABG, SYS, SYSP, KIND, flow, linkable, whyNot, Cpu, asm, ASMS };
+if (typeof module !== 'undefined') module.exports = { VOLT, feat, LAB, LABR, LABG, SYS, SYSP, KIND, flow, linkable, whyNot, Cpu, asm, ASMS };

@@ -13,3 +13,9 @@
     try { localStorage.setItem('theme', next); } catch (e) {}
   });
 })();
+
+// Dar ekranda menü yatay kayar: etkin öğeyi görünür yap
+(function () {
+  var a = document.querySelector('.nav a[aria-current="page"]'), u = a && a.closest('ul');
+  if (u && u.scrollWidth > u.clientWidth) u.scrollLeft = a.offsetLeft - u.offsetLeft - 24;
+})();

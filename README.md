@@ -71,7 +71,18 @@ PDF'ler `static/` içine kopyalanır; sitede: `/posts/formulun-hikayesi-dizisi/`
 
 ## Laboratuvarı Kur (cihaz ve elektronik oyunu)
 
-`static/cihaz-lab/` — 3B cihaz atölyesi (`devices.js`, `scene.js`), devre benzeticisi (`circuit.js`, MNA + Newton), bağlantı motoru ve 8 bitlik işlemci (`net.js`), arayüz (`app.js`). Derleme adımı yoktur. Sitede: `/cihaz-lab/`.
+`static/cihaz-lab/` — sitede: `/cihaz-lab/`. Derleme adımı yoktur, düz JavaScript.
+- `atolye.js`, `parcalar.js`, `devices.js`, `scene.js`: 67 cihazın 3B parçaları, yerleşimi, kablolaması ve ölçümü
+- `circuit.js`, `devre2.js`: devre çözücü (MNA + Newton), bileşenler, 25 proje
+- `net.js`, `net2.js`: serbest tezgah, sistem kartları, 8 bitlik işlemci
+- `bagintilar.js`: 50 hesaplayıcı · `oyun.js`: puan, görev, arıza avı, bilgi turu · `app.js`: arayüz
+- `ls/*.json`: LabSuite metinleri ve ölçüm eğrileri. LabSuite değişince yenile: `python3 tools/cihaz-lab/labsuite-aktar.py`.
+  LabSuite'e yeni cihaz eklenirse `parcalar.js` içindeki `LSD` tablosuna 3B yerleşim satırı da eklenmelidir.
+
+## Bilimsel Oyunlar sayfası
+
+`/oyunlar/` (İngilizce: `/en/games/`) — şablon `layouts/oyunlar/list.html`. Front matter'ında `oyun: true` olan yazılar burada listelenir; bunlar "Yazılar" ve "Simülasyonlar" listelerinde görünmez.
+Alanlar: `oyunLink`, `oyunGorsel`, `oyunSayilar`, `bolumler` (örnek: `content/tr/posts/laboratuvari-kur.md`).
 
 ## Simülasyonlar sayfası
 

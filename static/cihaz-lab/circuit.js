@@ -4,7 +4,7 @@ const two = [['a', -2, 0], ['b', 2, 0]], gate = [['a', -2, -1], ['b', -2, 1], ['
 // n ad, g grup, pin [ad,x,y], val seçenekler, u birim, w görevi, nasil bağlanışı, lim sınır
 const CT = {
   bat: { n: 'Pil', g: 'Kaynak', pin: two, val: [1.5, 3, 5, 9, 12], v: 9, u: 'V', w: 'Devreye enerji verir. Sol uç artı, sağ uç eksi.', h: 'Akım artıdan çıkar, devreyi dolaşıp eksiye döner. Uçları doğrudan birleştirme.' },
-  vac: { n: 'AC kaynak', g: 'Kaynak', pin: two, val: [.1, .5, 3, 6, 9, 12], v: 9, u: 'V', w: '50 Hz sinüs gerilimi. Trafonun ikincil sargısı gibi düşün. Değer tepe gerilimidir.', h: 'Artı eksi yönü sürekli değişir; DC isteyen devreye önce doğrultucu gerekir.' },
+  vac: { n: 'AC kaynak', g: 'Kaynak', pin: two, val: [.1, .5, 3, 6, 9, 12, 325], v: 9, u: 'V', w: '50 Hz sinüs gerilimi. Trafonun ikincil sargısı gibi düşün. Değer tepe gerilimidir.', h: 'Artı eksi yönü sürekli değişir; DC isteyen devreye önce doğrultucu gerekir.' },
   gnd: { n: 'Toprak', g: 'Kaynak', pin: [['a', 0, -1]], w: 'Devrenin 0 V kabul edilen noktası.', h: 'Bütün toprak sembolleri birbirine bağlı sayılır.' },
   vcc: { n: '+5 V hattı', g: 'Kaynak', pin: [['a', 0, 1]], w: 'Hazır 5 V besleme noktası.', h: 'Dönüşü toprak sembolüdür.' },
   res: { n: 'Direnç', g: 'Pasif', pin: two, val: dec(0, 6), v: 470, u: 'Ω', w: 'Akımı sınırlar, gerilimi böler: V = I·R.', h: 'Yönü yoktur. Üstünde harcanan güç 0,25 W’ı aşmamalı.' },
@@ -36,6 +36,7 @@ const CT = {
   seg: { n: '7 parçalı gösterge', g: 'Yük', pin: [['1', -2, -3], ['2', -2, -1], ['4', -2, 1], ['8', -2, 3]], w: 'Dört bitlik sayıyı 0–F olarak gösterir. Kod çözücüsü içindedir.', h: 'Üst bacak 1’ler basamağı, alttaki 8’ler.' }
 };
 const VT = .02585;
+const EK = { once: {}, dam: {}, son: {} }; // devre2.js yeni bileşenleri buraya ekler
 class Circ {
   constructor(cs, ws, rt) { this.cs = cs; this.ws = ws; this.rt = rt || {}; this.t = 0; this.build() }
   r(c) { return this.rt[c.id] || (this.rt[c.id] = {}) }
@@ -43,7 +44,7 @@ class Circ {
     const p = {}, f = k => { while (p[k] !== k) k = p[k] = p[p[k]]; return k }, u = (a, b) => { p[f(a)] = f(b) };
     p.G = 'G'; p.V = 'V'; for (const c of this.cs) for (const q of CT[c.t].pin) p[c.id + '.' + q[0]] = c.id + '.' + q[0];
     for (const w of this.ws) if (p[w[0]] && p[w[1]]) u(w[0], w[1]);
-    let g = false; for (const c of this.cs) { if (c.t === 'gnd') { u(c.id + '.a', 'G'); g = true } if (c.t === 'vcc') u(c.id + '.a', 'V'); if (['in', 'out', 'not', 'and', 'or', 'nand', 'nor', 'xor', 'dff', 'opa', 'seg', 'vcc'].includes(c.t)) g = true }
+    let g = false; for (const c of this.cs) { if (c.t === 'gnd') { u(c.id + '.a', 'G'); g = true } if (c.t === 'vcc') u(c.id + '.a', 'V'); if (['in', 'out', 'not', 'and', 'or', 'nand', 'nor', 'xor', 'dff', 'opa', 'seg', 'vcc', 'cmp', 'mul', 'cnt', 'mux', 'ray'].includes(c.t)) g = true }
     if (!g) { const b = this.cs.find(c => c.t === 'bat') || this.cs.find(c => c.t === 'vac'); if (b) u(b.id + '.b', 'G') }
     const id = {}; id[f('G')] = 0; let n = 1; this.net = {}; for (const k in p) { const q = f(k); if (id[q] == null) id[q] = n++; this.net[k] = id[q] }
     this.n = n; this.v = new Float64Array(n); this.M = Array.from({ length: n }, () => new Float64Array(n + 1)); this.hasV = this.cs.some(c => c.t === 'vcc')
@@ -53,8 +54,9 @@ class Circ {
   is(a, b, i) { const n = this.n; this.M[a][n] -= i; this.M[b][n] += i }
   gm(a, b, c, d, g) { const M = this.M; M[a][c] += g; M[a][d] -= g; M[b][c] -= g; M[b][d] += g }
   src(a, b, V, R) { this.gs(a, b, 1 / R); this.is(b, a, V / R) }
-  dj(a, b, Is, nv, s, k) { // eklem: sınırlamalı üstel
-    let v = this.v[a] - this.v[b], o = s[k] || 0; const vc = nv * Math.log(nv / (1.414 * Is)); if (v > vc && Math.abs(v - o) > 2 * nv) { v = o > 0 ? (1 + (v - o) / nv > 0 ? o + nv * Math.log(1 + (v - o) / nv) : vc) : nv * Math.log(Math.max(v / nv, 1e-9)); this.lim = 1 } if (v < -200) v = -200; s[k] = v;
+  dj(a, b, Is, nv, s, k) { return this.dj0(this.v[a] - this.v[b], Is, nv, s, k) }
+  dj0(v, Is, nv, s, k) { // eklem: sınırlamalı üstel
+    let o = s[k] || 0; const vc = nv * Math.log(nv / (1.414 * Is)); if (v > vc && Math.abs(v - o) > 2 * nv) { v = o > 0 ? (1 + (v - o) / nv > 0 ? o + nv * Math.log(1 + (v - o) / nv) : vc) : nv * Math.log(Math.max(v / nv, 1e-9)); this.lim = 1 } if (v < -200) v = -200; s[k] = v;
     const e = Math.exp(Math.min(v / nv, 80)), i = Is * (e - 1), g = Is * e / nv + 1e-12; return [i, g, v]
   }
   bjt(b, c, e, s, st) {
@@ -63,7 +65,7 @@ class Circ {
     const [C, Ee] = s > 0 ? [c, e] : [e, c]; this.gm(C, Ee, nb[0], nb[1], ge); this.gm(C, Ee, nc[0], nc[1], -gc); this.is(C, Ee, ie - ic - ge * ve + gc * vc); st.ic = ie - ic
   }
   mos(g, d, s, P, st) {
-    const v = this.v, sg = P ? -1 : 1; let D = d, S = s; if (sg * (v[d] - v[s]) < 0) { D = s; S = d } const vgs = sg * (v[g] - v[S]), vds = sg * (v[D] - v[S]), vo = vgs - 1.5, k = .1; let i = 0, gm = 0, gd = 1e-9;
+    const v = this.v, sg = P ? -1 : 1; let D = d, S = s; if (sg * (v[d] - v[s]) < 0) { D = s; S = d } const vgs = sg * (v[g] - v[S]), vds = sg * (v[D] - v[S]), vo = vgs - 1.5, k = P ? .01 : .025; let i = 0, gm = 0, gd = 1e-9;
     if (vo > 0) { if (vds < vo) { i = k * (vo * vds - vds * vds / 2); gm = k * vds; gd = k * (vo - vds) + 1e-9 } else { i = k / 2 * vo * vo * (1 + .01 * vds); gm = k * vo * (1 + .01 * vds); gd = k / 2 * vo * vo * .01 + 1e-9 } }
     this.gs(D, S, gd); this.gm(D, S, g, S, gm); this.is(D, S, sg * (i - gm * vgs - gd * vds)); st.i = (D === d ? 1 : -1) * sg * i
   }
@@ -73,7 +75,8 @@ class Circ {
       const s = this.r(c), H = p => this.V(c, p) > 2.5; switch (c.t) {
         case 'not': s.o = !H('a'); break; case 'and': s.o = H('a') && H('b'); break; case 'or': s.o = H('a') || H('b'); break; case 'nand': s.o = !(H('a') && H('b')); break; case 'nor': s.o = !(H('a') || H('b')); break; case 'xor': s.o = H('a') !== H('b'); break;
         case 'dff': { const k = H('clk'); if (k && !s.k) s.o = s.dp; s.k = k; s.dp = H('d'); break }
-        case 't555': { const V = this.V(c, 'vcc') - this.V(c, 'gnd'), g = this.V(c, 'gnd'); if (V > 3) { if (this.V(c, 'trg') - g < V / 3) s.o = true; else if (this.V(c, 'thr') - g > 2 * V / 3) s.o = false } else s.o = false }
+        case 't555': { const V = this.V(c, 'vcc') - this.V(c, 'gnd'), g = this.V(c, 'gnd'); if (V > 3) { if (this.V(c, 'trg') - g < V / 3) s.o = true; else if (this.V(c, 'thr') - g > 2 * V / 3) s.o = false } else s.o = false; break }
+        default: EK.once[c.t] && EK.once[c.t](this, c, s, H)
       }
     }
     let it = 0; for (; it < 80; it++) {
@@ -89,11 +92,12 @@ class Circ {
           case 'dio': case 'led': { const [i, g, vv] = this.dj(a, b, c.t === 'led' ? 2e-19 : 1e-12, c.t === 'led' ? .0517 : .03, s, 'vd'); this.gs(a, b, g); this.is(a, b, i - g * vv); break }
           case 'npn': this.bjt(P('b'), P('c'), P('e'), 1, s); break; case 'pnp': this.bjt(P('b'), P('c'), P('e'), -1, s); break;
           case 'nmos': case 'pmos': this.mos(P('g'), P('d'), P('s'), c.t === 'pmos', s); break;
-          case 'sw': this.gs(a, b, c.on ? 100 : 1e-10); break; case 'in': this.src(P('q'), 0, c.on ? 5 : 0, 20); break; case 'out': this.gs(a, 0, 1e-7); break;
+          case 'sw': this.gs(a, b, c.on ? 100 : 1e-10); break; case 'in': this.src(P('q'), 0, c.on ? 5 : 0, 5); break; case 'out': this.gs(a, 0, 1e-7); break;
           case 'not': case 'and': case 'or': case 'nand': case 'nor': case 'xor': this.gs(a, 0, 1e-7); if (b != null) this.gs(b, 0, 1e-7); this.src(P('q'), 0, s.o ? 5 : 0, 60); break;
           case 'dff': this.src(P('q'), 0, s.o ? 5 : 0, 60); this.src(P('nq'), 0, s.o ? 0 : 5, 60); break;
           case 't555': { const G = P('gnd'), Vc = P('vcc'); this.gs(Vc, G, 1e-4); if (s.o) this.gs(P('out'), Vc, .1); else { this.gs(P('out'), G, .1); this.gs(P('dis'), G, .1) } break }
-          case 'opa': { const p = P('p'), q = P('n'), o = P('o'), A = 5000, d = v[p] - v[q], x = A * d / 9, th = Math.tanh(x), g = Math.max(A * (1 - th * th), A * 1e-4) / 50, f = 9 * th; this.gs(o, 0, 1 / 50); this.gm(0, o, p, q, g); this.is(0, o, f / 50 - g * d); break }
+          case 'opa': { const p = P('p'), q = P('n'), o = P('o'), A = 5000, d = v[p] - v[q] + 1e-4, x = A * d / 9, th = Math.tanh(x), g = Math.max(A * (1 - th * th), A * 1e-4) / 50, f = 9 * th; this.gs(o, 0, 1 / 50); this.gm(0, o, p, q, g); this.is(0, o, f / 50 - g * d); break }
+          default: EK.dam[c.t] && EK.dam[c.t](this, c, s, P, dt)
         }
       }
       // yer değişimli Gauss eleme (0 düğümü toprak)
@@ -116,7 +120,8 @@ class Circ {
       case 'npn': case 'pnp': s.i = s.ic; hot = Math.abs(s.ic) > .8; why = 'Transistörün kolektör akımı 0,8 A’i aştı.'; { const ib = Math.abs(this.V(c, 'b') - this.V(c, 'e')); if (ib > .87) { hot = 1; why = 'Baz dirençsiz bağlandı: baz–emiter eklemi aşırı akımla yandı. Bazın önüne 1–10 kΩ koy.' } } break;
       case 'nmos': case 'pmos': hot = Math.abs(this.V(c, 'g') - this.V(c, 's')) > 20 || Math.abs(s.i) > 1.5; why = 'MOSFET sınırı aşıldı.'; break;
       case 'not': case 'and': case 'or': case 'nand': case 'nor': case 'xor': s.i = ((s.o ? 5 : 0) - this.V(c, 'q')) / 60; hot = Math.abs(s.i) > .035; why = `Kapı çıkışından ${fmt(Math.abs(s.i) * 1000)} mA istendi, sınırı 25 mA. İki çıkış birbirine bağlı olabilir ya da yük fazla; araya transistör koy.`; break;
-      case 'out': s.lv = this.V(c, 'a'); break; case 'seg': s.d = ['1', '2', '4', '8'].reduce((a, p, i) => a + (this.V(c, p) > 2.5 ? 1 << i : 0), 0); break
+      case 'out': s.lv = this.V(c, 'a'); break; case 'seg': s.d = ['1', '2', '4', '8'].reduce((a, p, i) => a + (this.V(c, p) > 2.5 ? 1 << i : 0), 0); break;
+      default: if (EK.son[c.t]) { const z = EK.son[c.t](this, c, s, dt, d); if (z) { hot = 1; why = z } }
     }
     s.heat = Math.max(0, (s.heat || 0) + (hot ? dt : -dt * 2)); if (s.heat > .12 && why !== 'short') { s.burn = why; s.heat = 0; this.onburn && this.onburn(c, why) } s.short = why === 'short' && hot
   }
@@ -143,4 +148,4 @@ const CP = [
   { id: 'sr', n: 'SR tutucu: ilk bellek', why: 'İki NOR birbirini besleyince devre son durumunu hatırlar. RAM ve yazmaçların kökeni budur.', real: 'S ve R aynı anda 1 olursa iki çıkış da 0’a düşer; birlikte bırakılınca hangi duruma geçeceği belirsizdir.', test: { ins: ['S', 'R'], outs: ['Q'], seq: [['10', '1'], ['00', '1'], ['01', '0'], ['00', '0'], ['10', '1'], ['00', '1']] }, st: [['S ve R girişleri, Q çıkışı ve 2 NOR koy', x => cnt(x.cs, 'nor') >= 2 && cnt(x.cs, 'in') >= 2 && cnt(x.cs, 'out')], ['Her NOR’un çıkışını ötekinin girişine çapraz bağla', x => x.join('nor', 'q', 'nor', 'a') || x.join('nor', 'q', 'nor', 'b')], ['Kur, bırak, sil, bırak dizisi tutsun', x => x.pass]], sol: [[['in', -8, -4, 0, 'R'], ['in', -8, 4, 0, 'S'], ['nor', 0, -3, 0], ['nor', 0, 3, 0], ['out', 7, -3, 0, 'Q']], ['0.q 2.a', '1.q 3.b', '2.q 3.a', '3.q 2.b', '2.q 4.a']] },
   { id: 'cnt', n: 'İki bitlik sayaç', why: 'Flip‑flop’lar zincirlenince saat darbelerini sayar. Bilgisayarın “sıradaki komut hangisi” diyen program sayacı bunun genişidir.', real: 'Mekanik düğmeyle saat verirsen tek basış birkaç darbe sayılır (sıçrama); RC süzgeç ya da tutucu gerekir.', test: { ins: ['K'], outs: ['Y', 'X'], seq: [['0', '--'], ['1', '01'], ['0', '01'], ['1', '10'], ['0', '10'], ['1', '11'], ['0', '11'], ['1', '00']] }, st: [['K girişi (saat), X (birler) ve Y (ikiler) çıkışları, 2 flip‑flop', x => cnt(x.cs, 'dff') >= 2 && cnt(x.cs, 'in') && cnt(x.cs, 'out') >= 2], ['Her flip‑flop’un nq’sunu kendi D’sine bağla', x => x.join('dff', 'nq', 'dff', 'd')], ['İlkinin nq’sunu ikincinin saatine ver', x => x.join('dff', 'nq', 'dff', 'clk')], ['00 → 01 → 10 → 11 → 00 saysın', x => x.pass]], sol: [[['in', -10, 1, 0, 'K'], ['dff', -4, 0, 0], ['dff', 5, 0, 0], ['out', 1, -6, 0, 'X'], ['out', 11, -6, 0, 'Y']], ['0.q 1.clk', '1.nq 1.d', '1.nq 2.clk', '2.nq 2.d', '1.q 3.a', '2.q 4.a']] }
 ];
-if (typeof module !== 'undefined') module.exports = { Circ, CT, CP, truth };
+if (typeof module !== 'undefined') module.exports = { Circ, CT, CP, truth, EK, two, gate, tt, cnt };

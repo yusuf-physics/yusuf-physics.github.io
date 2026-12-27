@@ -1,0 +1,45 @@
+{{ define "main" }}
+{{/*
+  Bilimsel Oyunlar sayfası. Front matter'da `oyun: true` olan her yazı burada büyük kart olarak görünür.
+  İsteğe bağlı alanlar: oyunLink, oyunGorsel, oyunSayilar [{sayi, ad}], bolumler [{ad, link, gorsel, metin}].
+*/}}
+{{ $isTr := eq site.Language.Lang "tr" }}
+{{ $games := slice }}{{ range where site.RegularPages "Section" "posts" }}{{ if .Params.oyun }}{{ $games = $games | append . }}{{ end }}{{ end }}
+<div class="container">
+  <header class="page-head">
+    <h1 class="page-title">{{ .Title }}</h1>
+    {{ with .Description }}<p class="page-subtitle">{{ . }}</p>{{ end }}
+  </header>
+  {{ with .Content }}<div class="prose">{{ . }}</div>{{ end }}
+  {{ range sort $games "Date" "desc" }}
+  <article class="game">
+    <a class="game-hero" href="{{ .Params.oyunLink }}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="{{ .Params.oyunGorsel }}" alt=""></a>
+    <div class="game-head">
+      <div>
+        <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+        <p>{{ .Summary | plainify }}</p>
+      </div>
+      <div class="sim-actions">
+        <a class="btn-sim game-play" href="{{ .Params.oyunLink }}" target="_blank" rel="noopener">{{ if $isTr }}Oyna{{ else }}Play{{ end }}</a>
+        <a class="btn-read" href="{{ .RelPermalink }}">{{ if $isTr }}Oyun hakkında{{ else }}About the game{{ end }} {{ partial "icon.html" "arrow" }}</a>
+      </div>
+    </div>
+    {{ with .Params.oyunSayilar }}<ul class="sim-stats">{{ range . }}<li><strong>{{ .sayi }}</strong> {{ .ad }}</li>{{ end }}</ul>{{ end }}
+    {{ with .Params.bolumler }}
+    <h3 class="game-sub">{{ if $isTr }}Doğrudan bir bölüme gir{{ else }}Jump straight into a section{{ end }}</h3>
+    <ul class="sim-grid">
+      {{ range . }}
+      <li class="sim-card">
+        <a class="sim-thumb" href="{{ .link }}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="{{ .gorsel }}" alt="" loading="lazy"></a>
+        <div class="sim-body">
+          <h4 class="sim-title"><a href="{{ .link }}" target="_blank" rel="noopener">{{ .ad }}</a></h4>
+          <p class="sim-summary">{{ .metin }}</p>
+        </div>
+      </li>
+      {{ end }}
+    </ul>
+    {{ end }}
+  </article>
+  {{ end }}
+</div>
+{{ end }}

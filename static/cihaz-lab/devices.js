@@ -10,6 +10,7 @@ function mats() {
     stone: m(0x59666a, .05, .85), screen: m(0x0a3a40, .1, .25, { emissive: 0x1d8f8a, emissiveIntensity: .55 }),
     glass: m(0xbfe3e6, .1, .1, { transparent: true, opacity: .22, depthWrite: false, side: THREE.DoubleSide }),
     shell: m(0xdfe5e6, .6, .35, { transparent: true, opacity: .2, depthWrite: false, side: THREE.DoubleSide }),
+    plaz: m(0xb06bff, 0, 1, { emissive: 0x8a3cff, emissiveIntensity: .9, transparent: true, opacity: .45, depthWrite: false }), isik: m(0xfff0c0, 0, 1, { emissive: 0xffd070, emissiveIntensity: 1 }), tel: m(0xc9d3d5, .7, .4, { wireframe: true }),
     beam: m(0xff5533, 0, 1, { emissive: 0xff3311, emissiveIntensity: 1, transparent: true, opacity: .7 })
   });
   // three r128 renkleri kendisi çevirmez: sRGB → doğrusal
