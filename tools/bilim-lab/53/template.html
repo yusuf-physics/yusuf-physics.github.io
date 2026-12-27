@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 53 · Jeoloji · Dünya'nın iç yapısı ve manyetik alanı</title>
+<meta name="claude:search" content="Etkileşimli Dünya’nın iç yapısı ve manyetik alanı laboratuvarı: PREM modeliyle kabuk, manto, dış ve iç çekirdek; yoğunluk, basınç, kütleçekim ivmesi, sıcaklık; sismik dalgaların Dünya içinden yolu, P ve S dalgaları, PcP, PKP, PKIKP, SKS, PP evreleri, P ve S gölge bölgesi, yol–zaman eğrileri, sismogram, S − P farkından deprem merkezini bulma; IGRF-14 ile yer manyetik alanı 1900–2030, manyetik kutup gezinmesi, Güney Atlantik anomalisi, eğim ve sapma; jeodinamo, Rikitake dinamosu, manyetik kutup terselmeleri, Brunhes–Matuyama; okyanus tabanı manyetik şeritleri, Vine–Matthews–Morley, deniz tabanı yayılması.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a geophysics bench: send seismic waves through a layered Earth, read the field of the dynamo in the core, and watch the ocean floor record its reversals
+   IDEA everything we know about the deep Earth comes from indirect signals: wave travel times reveal the layers, and magnetised rocks on the sea floor keep a tape recording of the field
+   PICTURE a cut-away Earth with coloured layers and fans of rays and wavefronts, a meridian slice with field lines that collapse and flip, and a spreading ridge with black and white stripes
+   COLOUR Bilim Lab geology rust for the interface; P waves blue, S waves red, core phases amber; normal polarity dark, reversed white
+   TYPE Literata for prose, Inter for controls and figures
+   LAYOUT laptop: stage two thirds with scene chips and two charts under it, side column with readouts and the controls of the active scene; tools in tabs; reference and theory below */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#a8551b,#7a3c12);--acc:light-dark(#a8551b,#e39a63);--red:light-dark(#c1121f,#ff6b6b);--eq:light-dark(#0e7c66,#4fc7a8);
+--c2:light-dark(#2f6fb0,#6cb4ee);--c3:light-dark(#c8423b,#ff7b6e);--c4:light-dark(#b7791f,#f2c14e);--c5:light-dark(#6a3fb0,#b9a0f0);--grid:light-dark(#eef0f3,#1b2028)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:10px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:auto;aspect-ratio:8/5;max-height:640px;min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cv{touch-action:none!important;cursor:grab}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.leg i.ln{width:16px;height:3px;border-radius:0;vertical-align:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--rule)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.row>.sub{margin:10px 0 0;min-width:72px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+#hint{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px;align-content:start}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:24px;letter-spacing:-.01em;white-space:normal;line-height:1.15}
+#status{font:14px/1.5 Inter,sans-serif;color:var(--ink);margin:0;min-height:4.5em;background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 4px 4px 0}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:280px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.data{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols,.data{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,1fr)}.row>.sub{margin:4px 0 0}}
+[hidden]{display:none!important}
+.sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){#main{aspect-ratio:4/3}}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:0 max(5vw,16px)}
+.nav .wrap{display:flex;gap:4px 18px;flex-wrap:wrap;font:500 14px/1 Inter,sans-serif;padding:12px 0}
+.nav a{color:var(--mute);text-decoration:none;padding:6px 0}.nav a:hover{color:var(--acc)}
+#main{aspect-ratio:4/3;max-height:720px}
+.small{font:13px/1.45 Inter,sans-serif;color:var(--mute);margin:0}
+#log{font:13px/1.45 Inter,sans-serif;max-height:150px;overflow:auto;margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+#log li{padding:5px 0;border-bottom:1px solid var(--rule);margin:0;max-width:none}
+#log b{color:var(--acc);font-weight:600}
+.box{border:1px solid var(--rule);border-radius:6px;padding:12px 14px;display:grid;gap:8px;font-family:Inter,sans-serif}
+.box h3{margin:0;font:600 15px Inter,sans-serif}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font:14px/1.4 Inter,sans-serif}.kv span{color:var(--mute)}.kv b{font-weight:600;font-variant-numeric:tabular-nums}
+.stack{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:13px Inter,sans-serif}
+.stack .it{border:1px solid var(--rule);border-radius:4px;padding:4px 8px;font-variant-numeric:tabular-nums;background:var(--panel)}
+.tool{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+.tool .fig{aspect-ratio:4/3;border:1px solid var(--rule);border-radius:6px;min-height:0}
+.tool .fig.half{aspect-ratio:auto;height:300px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.out{font:14px/1.5 Inter,sans-serif;display:grid;gap:10px;overflow-x:auto}
+.ref{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px}
+.tl{list-style:none;padding:0;margin:0;border-left:2px solid var(--acc)}
+.tl li{padding:0 0 12px 16px;position:relative;max-width:none}.tl li::before{content:'';position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tl b{font-family:Inter,sans-serif}
+@media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}#main{aspect-ratio:1/1}.mgrid{grid-template-columns:repeat(var(--n,2),minmax(0,64px))}}
+
+select{font:500 15px Inter,sans-serif;min-height:40px;padding:0 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);max-width:100%}
+.sel{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font:14px Inter,sans-serif}
+.sel label{display:flex;gap:8px;align-items:center}
+#main{aspect-ratio:auto;height:clamp(420px,62vh,640px);max-height:none}
+#cv{cursor:crosshair}
+#tlw{height:64px;min-height:0;border:1px solid var(--rule);border-radius:6px}
+#tlw canvas{cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{min-height:34px;padding:0 10px;font-size:13px}
+.grp{display:grid;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.grp:last-child{border-bottom:0;padding-bottom:0}
+.grp h4{margin:0;font:600 14px Inter,sans-serif;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.grp h4 output{font-weight:600;font-variant-numeric:tabular-nums}
+.ev{display:grid;gap:4px;font:13px/1.4 Inter,sans-serif;margin:0;padding:0;list-style:none}
+.ev li{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--rule);border-radius:4px;padding:4px 4px 4px 8px;margin:0;max-width:none}
+.ev li button{min-height:30px;padding:0 8px;font-size:13px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font:600 12px/1.6 Inter,sans-serif;background:color-mix(in srgb,var(--acc) 15%,var(--bg));color:var(--ink)}
+.pill.warn{background:color-mix(in srgb,var(--red) 15%,var(--bg))}
+th.sort{cursor:pointer;user-select:none}th.sort:hover{color:var(--acc)}
+.tbl-sm td,.tbl-sm th{padding:5px 8px}
+.read.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){#main{height:auto;aspect-ratio:3/4}}
+.ovl{position:absolute;right:8px;bottom:30px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
+.ovl button{font:500 12px Inter,sans-serif;padding:4px 9px;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:rgba(15,18,30,.72);color:#e6e9ef;cursor:pointer}
+.ovl button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:10px}
+.clock{display:flex;flex-direction:column;min-width:220px}.clock strong{font:600 20px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .ch{font:600 11px Inter,sans-serif;color:var(--mute);text-align:center;padding:2px 0}
+.cal .cd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border:1px solid var(--rule);border-radius:4px;background:var(--panel);cursor:pointer;color:var(--ink);font:500 12px Inter,sans-serif}
+.cal .cd:hover{border-color:var(--acc)}.cal .cd canvas{width:34px;height:34px}
+.ok{color:var(--eq);font-weight:600}.bad{color:var(--red);font-weight:600}
+input.num{width:96px}
+#eBody td:first-child{white-space:nowrap}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:14px;align-items:start}
+@media (max-width:700px){.cols2{grid-template-columns:1fr}}
+/* 53 */
+#mainW{height:clamp(420px,64vh,640px);min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--panel);position:relative}
+#mainW canvas{touch-action:pan-y;cursor:crosshair}
+.charts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.charts .fig{height:240px}
+.scn[hidden]{display:none}
+.ph{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px}
+.ph label{display:flex;gap:6px;align-items:center;font:13px Inter,sans-serif;min-height:30px}
+.ph i{width:14px;height:4px;border-radius:2px;display:inline-block}
+.arr{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}
+.arr td,.arr th{padding:3px 6px;border-bottom:1px solid var(--rule);text-align:left}
+.arr th{color:var(--mute);font-weight:500}
+.arr td.n{text-align:right;font-variant-numeric:tabular-nums}
+.cbar{height:10px;border-radius:3px;margin:4px 0 2px}
+.cbl{display:flex;justify-content:space-between;font:11px Inter,sans-serif;color:var(--mute)}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 28px;margin-top:18px}
+.calc>div{border-top:3px solid var(--acc);padding-top:10px;display:grid;gap:8px;align-content:start}
+.calc h4{margin:0;font:600 15px Inter,sans-serif}
+.calc label{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;font:13px Inter,sans-serif}
+.calc input{min-height:32px;min-width:0;font:13px Inter,sans-serif;padding:0 6px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.calc p{margin:0}
+.tool .fig.map{aspect-ratio:2/1}
+.tool .fig.sq{aspect-ratio:4/3}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#mainW{height:min(118vw,520px)}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 53 · Jeoloji</p>
+<h1>Dünya’nın iç yapısı ve manyetik alanı: katmanlar, sismik dalgalar, jeodinamo</h1>
+<p class="lead">En derin sondaj kuyusu 12 kilometreye indi; Dünya’nın yarıçapı ise 6371 kilometre. Geri kalan her şeyi dolaylı yoldan biliyoruz: depremlerin dalgaları içeriden geçerken hızlanır, kırılır, yansır ve bazı yerlere hiç ulaşmaz. Bu gölgeler sıvı bir dış çekirdeği ve katı bir iç çekirdeği ele verir. Sıvı demirin akışı da bir dinamo gibi Dünya’nın manyetik alanını üretir; bu alan birkaç yüz bin yılda bir yön değiştirir ve okyanus tabanındaki kayalar bunu bir teyp gibi kaydeder. Burada üçünü de kendin dene: depremi yerleştir, dalgaları izle; alanın son 125 yıldaki değişimini ve bir terselmeyi gör; okyanus sırtını aç, şeritleri oku.</p>
+</div></header>
+<nav class="nav" aria-label="Bölümler"><div class="wrap"><a href="#lab">Laboratuvar</a><a href="#araclar">Araçlar</a><a href="#basvuru">Başvuru</a><a href="#teori">Teori</a><a href="#yontem">Doğrulama</a><a href="#dene">Kendin dene</a><a href="#ilgili">Bağlantılar</a></div></nav>
+<main>
+<section class="band" id="lab"><div class="wrap lab">
+ <div class="stage">
+  <div class="row"><p class="sub">Sahne</p><div class="chips" id="scn"></div></div>
+  <div class="row"><p class="sub">Senaryo</p><div class="chips" id="pre"></div></div>
+  <div class="fig" id="mainW"><canvas id="cv" tabindex="0" aria-label="Ana görünüm"></canvas></div>
+  <div class="bar"><button id="play" class="pri">Başlat</button>
+   <span class="sub" style="margin:0">Hız</span><div class="seg" id="spd"></div>
+   <button id="undo" disabled>Geri al</button><button id="reset">Başa sar</button>
+   <button id="csvBtn" hidden>CSV indir</button><button id="pngBtn" hidden>Görüntü indir</button><button id="copyBtn">CSV’yi kopyala</button></div>
+  <div class="ctl" id="ctlT"></div>
+  <p id="hint" class="small"></p>
+  <div class="charts">
+   <div><p class="sub" id="fAt"></p><div class="fig"><canvas id="fA"></canvas></div></div>
+   <div><p class="sub" id="fBt"></p><div class="fig"><canvas id="fB"></canvas></div></div>
+  </div>
+ </div>
+ <aside class="side">
+  <div class="read sticky">
+   <div><span id="oL1"></span><strong id="oV1">–</strong></div>
+   <div><span id="oL2"></span><strong id="oV2">–</strong></div>
+   <div><span id="oL3"></span><strong id="oV3">–</strong></div>
+   <div><span id="oL4"></span><strong id="oV4">–</strong></div>
+  </div>
+  <p id="status" aria-live="polite"></p>
+  <!-- Sismik -->
+  <div class="scn" id="sideS">
+   <div class="grp"><h4>Deprem</h4><div class="ctl" id="ctlS"></div></div>
+   <div class="grp"><h4>Evreler</h4><div class="ph" id="phs"></div><p class="small">Harfler dalganın yolunu anlatır: P ve S mantoda, K dış çekirdekte P, I iç çekirdekte P, J iç çekirdekte S; c çekirdekten, i iç çekirdekten yansıma.</p></div>
+   <div class="grp"><h4>Görünüm</h4><div class="seg" id="sCol"></div><div id="sBar"></div><div class="tg" id="sLay"></div></div>
+   <div class="grp"><h4>İstasyonlar</h4><div class="ctl" id="ctlSt"></div><div id="arrT"></div></div>
+  </div>
+  <!-- Manyetik -->
+  <div class="scn" id="sideM" hidden>
+   <div class="grp"><h4>Alan</h4><div class="ctl" id="ctlM"></div></div>
+   <div class="grp"><h4>Yerde ölçüm</h4><select id="city" aria-label="Yer" style="min-height:36px;width:100%"></select><div class="kv" id="cityOut"></div></div>
+   <div class="grp"><h4>Gauss katsayıları (nT)</h4><div class="kv" id="gOut"></div></div>
+   <div class="grp"><h4>Görünüm</h4><div class="tg" id="mLay"></div></div>
+  </div>
+  <!-- Okyanus -->
+  <div class="scn" id="sideO" hidden>
+   <div class="grp"><h4>Sırt</h4><div class="ctl" id="ctlO"></div></div>
+   <div class="grp"><h4>Kutupluluk dizisi</h4><div class="seg" id="oSrc"></div><div class="ctl" id="ctlO2"></div></div>
+   <div class="grp"><h4>Şerit ölçümü</h4><div class="kv" id="oOut"></div></div>
+   <div class="grp"><h4>Görünüm</h4><div class="tg" id="oLay"></div></div>
+  </div>
+  <div class="grp"><h4>Olay günlüğü</h4><ul id="log"></ul></div>
+  <div class="grp"><h4>Durumu paylaş</h4>
+   <div class="bar" style="gap:6px"><button id="shCopy">Kodu kopyala</button><button id="shLoad">Koddan yükle</button></div>
+   <input id="shIn" aria-label="Paylaşım kodu" placeholder="YI53:… kodunu buraya yapıştır" style="min-height:36px;font:13px Inter,sans-serif;padding:0 8px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink);min-width:0">
+   <p class="small">Kod, üç sahnenin bütün ayarlarını taşır.</p></div>
+ </aside>
+</div></section>
+
+<section class="band alt" id="araclar"><div class="wrap">
+ <h2>Araçlar</h2>
+ <p>Dünya’nın içini okumanın beş yolu: katman katman özellikler, üç istasyonla deprem merkezini bulmak, yer manyetik alanının haritası, kendiliğinden yön değiştiren bir oyuncak dinamo ve elle yapılacak hesaplar.</p>
+ <div class="chips" id="tabs" role="tablist" aria-label="Araçlar"></div>
+
+ <div id="tA" class="tool">
+  <div><div class="fig sq"><canvas id="cA" aria-label="Derinliğe karşı PREM özellikleri: seçili büyüklükler ve katman sınırları"></canvas></div></div>
+  <div class="out">
+   <p><b>Katman profilleri.</b> PREM (Önsel Referans Dünya Modeli, Dziewonski ve Anderson 1981) binlerce depremin varış sürelerinden ve Dünya’nın kütlesi ile eylemsizlik momentinden çıkarılmıştır. Yoğunluktan kütle, kütleden kütleçekim ivmesi, ikisinden de basınç hesaplanır. Derinliği kaydır ya da grafiğe tıkla.</p>
+   <div class="seg" id="paK"></div>
+   <div class="ctl"><label>Derinlik <output id="paDO"></output><input id="paD" type="range" min="0" max="6371" step="1" value="2891"></label></div>
+   <div class="kv" id="paOut"></div>
+  </div>
+ </div>
+
+ <div id="tB" class="tool" hidden>
+  <div><div class="fig map"><canvas id="cB" aria-label="Dünya haritası: üç istasyon, S − P sürelerinden çizilen uzaklık çemberleri ve tahmin edilen deprem merkezi"></canvas></div></div>
+  <div class="out">
+   <p><b>Deprem merkezini bul.</b> Bir yerde gizli bir deprem oldu. Üç istasyonun sismogramında P ve S dalgalarının varış farkı ölçüldü. Her farktan uzaklık çıkar (PREM yol–zaman eğrileriyle); uzaklık çemberlerinin kesiştiği yer depremin merkezidir. Haritaya tıklayarak tahminini koy, sonra çemberleri aç.</p>
+   <div class="bar"><button id="eqNew" class="pri">Yeni deprem</button><button id="eqCir">Çemberleri göster</button><button id="eqAns">Cevabı göster</button></div>
+   <div id="eqOut"></div>
+  </div>
+ </div>
+
+ <div id="tC" class="tool" hidden>
+  <div><div class="fig map"><canvas id="cC" aria-label="Dünya haritası üzerinde yer manyetik alanı: eş değer eğrileri, manyetik ekvator, eğim kutupları ve kutbun 1900’den bu yana yolu"></canvas></div></div>
+  <div class="out">
+   <p><b>Yer manyetik alanı haritası.</b> IGRF-14 (Uluslararası Jeomanyetik Referans Alanı) uydu ve gözlemevi ölçümlerinden her beş yılda bir hesaplanan küresel harmonik modeldir. Yılı kaydır: kuzey eğim kutbunun Kanada’dan Sibirya’ya doğru koşuşunu, Güney Atlantik’teki zayıf bölgenin büyüyüşünü izle. Haritaya tıkla: o noktadaki alan.</p>
+   <div class="seg" id="mpK"></div>
+   <div class="ctl"><label>Yıl <output id="mpYO"></output><input id="mpY" type="range" min="1900" max="2030" step="1" value="2025"></label></div>
+   <div class="tg"><label><input type="checkbox" id="mpTr" checked> Kutupların 1900–2030 yolu</label></div>
+   <div class="kv" id="mpOut"></div>
+  </div>
+ </div>
+
+ <div id="tD" class="tool" hidden>
+  <div><div class="fig sq"><canvas id="cD" aria-label="Rikitake dinamosu: birinci diskin akımı zamana karşı ve kutupluluk aralıklarının dağılımı"></canvas></div></div>
+  <div class="out">
+   <p><b>Rikitake dinamosu.</b> İki bakır diskin her biri ötekinin bobininden geçen akımla mıknatıslanır ve aynı torkla döndürülür. Üç basit denklem, düzenli bir kuvvet altında bile akımın yönünü düzensiz aralıklarla değiştirdiği kaotik bir davranış verir. Gerçek jeodinamo çok daha karmaşıktır, ama “kendiliğinden terselme” fikrinin en sade örneğidir.</p>
+   <div class="ctl"><label>Sönüm μ <output id="rkMO"></output><input id="rkM" type="range" min="0.5" max="2" step="0.05" value="1"></label>
+    <label>Asimetri K <output id="rkKO"></output><input id="rkK" type="range" min="1.2" max="4" step="0.05" value="2"></label>
+    <label>Süre <output id="rkTO"></output><input id="rkT" type="range" min="200" max="3000" step="100" value="1000"></label></div>
+   <div class="seg" id="rkV"></div>
+   <div class="kv" id="rkOut"></div>
+  </div>
+ </div>
+
+ <div id="tE" hidden>
+  <div class="calc" id="calc"></div>
+ </div>
+</div></section>
+<section class="band" id="basvuru"><div class="wrap">
+ <h2>Başvuru</h2>
+ <h3>Katmanlar (PREM)</h3>
+ <p class="small">Değerler bu sayfadaki PREM tablosundan ve integrallerinden hesaplanır; sıcaklıklar yaklaşıktır (belirsizlik ± 300–500 K). Satıra tıkla: katman profilinde o derinlik açılır.</p>
+ <div class="scroll"><table class="tbl-sm"><thead><tr><th>Katman</th><th class="n">Derinlik (km)</th><th class="n">ρ (g/cm³)</th><th class="n">V<sub>P</sub> / V<sub>S</sub> (km/s)</th><th class="n">Basınç (GPa)</th><th class="n">Sıcaklık (K)</th><th>Hâl ve bileşim</th></tr></thead><tbody id="layT"></tbody></table></div>
+ <div class="ref" style="margin-top:28px">
+  <div><h3>Derinlik ölçüleri</h3>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Ne?</th><th class="n">Değer</th><th>Not</th></tr></thead><tbody>
+    <tr><td>En derin sondaj (Kola SG-3, Rusya)</td><td class="n">12,262 km</td><td>1989; yarıçapın %0,2’si. 180 °C’de kaya plastikleşti, devam edilemedi.</td></tr>
+    <tr><td>Okyanus kabuğu</td><td class="n">≈ 7 km</td><td>Bazalt ve gabro; en fazla ≈ 200 milyon yaşında.</td></tr>
+    <tr><td>Kıta kabuğu</td><td class="n">30–50 km</td><td>Granit benzeri; Himalaya ve Tibet altında ≈ 70 km. Anadolu’da çoğunlukla 30–45 km.</td></tr>
+    <tr><td>Çekirdek–manto sınırı</td><td class="n">2891 km</td><td>Gutenberg 1913: 2900 km. Yeryüzündeki en büyük yoğunluk sıçraması (5,57 → 9,90 g/cm³).</td></tr>
+    <tr><td>İç çekirdek sınırı</td><td class="n">5150 km</td><td>Lehmann 1936. İç çekirdek yarıçapı 1221 km, Ay’ın ≈ %70’i.</td></tr>
+    <tr><td>Merkezdeki basınç</td><td class="n" id="refPc">–</td><td>Deniz düzeyindeki hava basıncının ≈ 3,6 milyon katı.</td></tr>
+   </tbody></table></div></div>
+  <div><h3>Manyetik alan: ölçülen ve kayıtlı</h3>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th>Ne?</th><th class="n">Değer</th><th>Not</th></tr></thead><tbody id="magT"></tbody></table></div>
+   <p class="small" style="margin-top:8px">IGRF-14 satırları bu sayfadaki modelle hesaplanır. Terselme tarihleri: Cande ve Kent (1995) zaman ölçeği; Brunhes–Matuyama için daha yeni bir ⁴⁰Ar/³⁹Ar tarihi 773 bin yıldır (Singer ve ark. 2019). Laschamp ekskürsiyonu ≈ 41 bin yıl önce, alanın kısa süre neredeyse terse döndüğü ama kalıcı bir terselmeye varmadığı bir olaydır.</p></div>
+ </div>
+ <div class="ref" style="margin-top:28px">
+  <div><h3>Tarihçe</h3><ul class="tl" id="hist"></ul></div>
+  <div><h3>Sık yapılan yanlışlar</h3><ul id="myth"></ul></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori</h2>
+  <h3>1. Yalnız iki tür cisim dalgası</h3>
+  <p>Bir deprem kayada iki tür dalga yayar. P (birincil) dalgası sıkışma–genleşme dalgasıdır: kaya, dalganın ilerleme yönünde ileri geri hareket eder. S (ikincil) dalgası kesme dalgasıdır: kaya yana kayar. Hızları kayanın sıkıştırılamazlık modülü K, kesme modülü μ ve yoğunluğu ρ ile belirlenir:</p>
+  <div class="eq">V<sub>P</sub> = √((K + 4μ/3) / ρ),   V<sub>S</sub> = √(μ / ρ)</div>
+  <p>Sıvıların kesmeye direnci yoktur (μ = 0): S dalgası sıvıdan geçemez. Bu tek cümle, dış çekirdeğin sıvı olduğunu kanıtlar.</p>
+  <h3>2. Kırılma, Snell yasası ve ışın parametresi</h3>
+  <p>Dalga, hızın değiştiği her sınırda kırılır. Küresel katmanlı bir Dünya’da Snell yasası her yerde aynı kalan bir sayı verir:</p>
+  <div class="eq">p = r sin i / V(r) = sabit = dT / dΔ</div>
+  <p>Hız derine indikçe arttığı için ışınlar aşağıya doğru bükülür ve bir dönüm noktasından yeniden yüzeye çıkar. Bu yüzden ışınlar yay biçimindedir. p aynı zamanda yol–zaman eğrisinin eğimidir: istasyonların varış sürelerinden ışın parametresi, ondan da hızın derinlikle değişimi çıkarılabilir (Herglotz–Wiechert yöntemi).</p>
+  <h3>3. Gölge bölgeleri</h3>
+  <p>Çekirdek–manto sınırında P hızı 13,7’den 8,1 km/s’ye düşer. Çekirdeğe giren ışınlar içe doğru sert kırılır ve çok uzağa sapar: depremden ≈ 98° (kırınımla ≈ 103°) ile 145° arasına doğrudan P dalgası ulaşmaz. S dalgası ise çekirdeğe hiç giremez; ≈ 100°’den ötede doğrudan S yoktur. Oldham 1906’da, Gutenberg 1913’te bu gölgeden çekirdeğin yarıçapını buldu.</p>
+  <h3>4. Lehmann ve iç çekirdek</h3>
+  <p>Inge Lehmann 1936’da gölge bölgesine yine de zayıf P dalgalarının geldiğini fark etti ve bunları çekirdeğin içindeki daha hızlı bir bölgeden yansıyan dalgalarla açıkladı. İç çekirdek katıdır: dış çekirdekten daha yüksek basınç, demirin erime sıcaklığını oradaki sıcaklığın üstüne çıkarır. İç çekirdek, Dünya soğudukça yılda ≈ 1 mm büyür; yaşı 0,5–1,5 milyar yıl arasında tahmin edilir (tartışmalı).</p>
+  <h3>5. Yoğunluk, basınç ve kütleçekim</h3>
+  <p>Kabuk kayalarının yoğunluğu ≈ 2,7 g/cm³; Dünya’nın ortalama yoğunluğu ise 5,51. Ağır bir çekirdek olmalı. Eylemsizlik momenti bunu doğrular: düzgün bir küre için I/MR² = 0,4; Dünya için 0,3307. Kütle merkeze yığılmıştır. Hidrostatik denge</p>
+  <div class="eq">dP/dr = −ρ(r) g(r),   g(r) = G M(r) / r²</div>
+  <p>ile basınç hesaplanır. Kütleçekim ivmesi derine inerken önce neredeyse sabit kalır, çekirdek–manto sınırında en büyük değerine (10,7 m/s²) çıkar, sonra merkeze doğru sıfıra iner.</p>
+  <h3>6. Jeodinamo</h3>
+  <p>Dış çekirdekteki sıvı demir–nikel alaşımı, iç çekirdeğin büyürken bıraktığı hafif elementlerin yükselmesi ve ısı kaybıyla konveksiyon yapar. Dünya’nın dönmesi (Coriolis kuvveti) bu akışı dönme eksenine paralel sütunlara düzenler. Hareket eden iletken sıvı, var olan bir manyetik alanı gerer ve büker (indüksiyon); uygun bir akış alanı kendi kaybını karşılayacak kadar alan üretir. Bu kendi kendini besleyen dinamodur (Larmor 1919). Akış olmasa alan ≈ 20 bin yılda sönerdi; oysa en az 3,5 milyar yıldır vardır.</p>
+  <h3>7. Gauss’un küresel harmonikleri</h3>
+  <p>Çekirdeğin dışında akım yoktur; alan bir potansiyelin gradyanıdır ve küresel harmoniklerle yazılır:</p>
+  <div class="eq">V = a Σ<sub>n</sub> Σ<sub>m</sub> (a/r)<sup>n+1</sup> [g<sub>n</sub><sup>m</sup> cos mλ + h<sub>n</sub><sup>m</sup> sin mλ] P<sub>n</sub><sup>m</sup>(cos θ)</div>
+  <p>Gauss 1839’da bu yöntemle alanın neredeyse tamamen içeriden geldiğini gösterdi. n = 1 dipoldür (bugün alanın ≈ %90’ı); g<sub>1</sub><sup>0</sup> eksenel dipolün gücüdür ve 1900’den bu yana ≈ %7 azaldı. Dipol ekseni dönme ekseniyle ≈ 9° açı yapar; kuzey eğim kutbu (iğnenin dik durduğu yer) ise dipolün kutbundan farklıdır, çünkü daha yüksek dereceli terimler de katkıda bulunur.</p>
+  <h3>8. Terselmeler</h3>
+  <p>Alan düzenli değil, rastgele aralıklarla yön değiştirir: son 5 milyon yılda ≈ 20 kez; Kretase’de ise ≈ 38 milyon yıl hiç değişmedi (süper kron). Terselme sırasında dipol zayıflar, birkaç bin yıl boyunca alan daha karmaşık ve zayıf olur, sonra dipol ters yönde yeniden güçlenir. Glatzmaier ve Roberts 1995’te bilgisayarda ilk kendiliğinden terselmeyi elde etti. Rikitake’nin iki diskli dinamosu aynı düzensiz davranışı üç denklemle gösterir.</p>
+  <h3>9. Okyanus tabanı bir teyptir</h3>
+  <p>Okyanus ortası sırtta yükselen bazalt soğurken Curie sıcaklığının (manyetit için ≈ 580 °C) altına iner ve o anki alanın yönünde mıknatıslanır. Levhalar iki yana açıldıkça yeni kabuk ortaya eklenir: deniz tabanı, sırta göre simetrik normal ve ters mıknatıslı şeritlerle kaplanır. Vine ve Matthews (1963) ve Morley bu şeritleri, Hess ve Dietz’in deniz tabanı yayılması fikrinin kanıtı olarak yorumladı. Şerit genişliği / yaş = yayılma hızı.</p>
+  <div class="eq">x = u · t   ⟹   u = (şerit sınırına uzaklık) / (terselme yaşı)</div>
+  <h3>10. Simülasyonun içi</h3>
+  <p><b>Dünya modeli:</b> PREM’in izotropik, okyanussuz sürümü (TauP ile dağıtılan tablo, 91 düğüm); düğümler arasında doğrusal. Kütle, eylemsizlik momenti, g ve basınç 1 km aralıklarla Simpson integraliyle hesaplanır. <b>Işınlar:</b> her katman ≤ 40 km’lik kabuklara bölünür; her kabukta hız V = A r<sup>b</sup> (Bullen yasası) kabul edilir, bu durumda Δ ve T integralleri tam çözülür: Δ = [arccos(p/η)]/ζ, T = [√(η² − p²)]/ζ, η = r/V, ζ = 1 − b. Evreler, katmanlardaki yarım ışınların toplamıdır; p 1400 değer ve kritik noktalar çevresinde sıklaştırılarak taranır. Süreksizlikten tam yansıyan ışınlar ayrı bir evre sayılıp çıkarılır. <b>Manyetik alan:</b> IGRF-14 katsayıları (1900–2030, 2000 öncesi 10., sonrası 13. dereceye kadar), Schmidt yarı normalize Legendre fonksiyonları, jeodezik koordinatlar (WGS84). Meridyen kesitindeki alan çizgileri, eksenel (zonal) katsayılardan hesaplanan akı fonksiyonunun eş değer eğrileridir. <b>Okyanus tabanı:</b> her kutupluluk bloğu, üst yüzü yaşa göre derinleşen 0,5 km kalınlığında iki boyutlu bir çokgendir; alan, kenarlardaki manyetik yüklerin (σ = M·n) tam integraliyle hesaplanır; deniz yüzeyinde toplam alan anomalisi ΔT = F̂ · ΔB.</p>
+ </div>
+</div></section>
+
+<section class="band" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <p>Testler yayımdan önce Node.js’te çalıştırıldı; sonuçlar aşağıda. Varış süreleri aynı PREM tablosunu kullanan TauP programıyla (ObsPy), manyetik alan değerleri IGRF-14’ü uygulayan ppigrf paketiyle karşılaştırıldı. “Testleri tekrar çalıştır” aynı kodu şimdi tarayıcında çalıştırır.</p>
+ <div class="scroll"><table class="tbl-sm"><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th>Sonuç</th><th>Beklenen</th><th></th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <div class="bar" style="margin-top:10px"><button id="runT">Testleri tekrar çalıştır</button><span id="vnote" class="small"></span></div>
+ <h3>Basitleştirmeler</h3>
+ <ul>
+  <li><b>Küresel, katmanlı Dünya:</b> hız yalnız derinliğe bağlıdır. Basıklık, dalan levhalar, sıcak manto sorguçları, iç çekirdeğin yöne bağlı hızı (anizotropi) ve okyanus tabakası yoktur; üst kabuk 15 km’lik tek bir katmandır.</li>
+  <li><b>Yalnız varış süreleri:</b> dalgaların genliği, sönümü ve kırınımı hesaplanmaz. Sismogramdaki atımlar yalnız varış anlarını gösterir; yüzey dalgaları (Love, Rayleigh) yoktur. Gölge bölgesinin kenarında gerçekte kırınmış zayıf dalgalar (P<sub>diff</sub>) görülür.</li>
+  <li><b>Sıcaklık profili</b> birkaç noktadan geçen yaklaşık bir eğridir; ölçülmez, deneyler ve modellerle tahmin edilir.</li>
+  <li><b>Alan çizgileri:</b> meridyen kesitinde yalnız eksenel (zonal) terimlerle çizilir; boylama bağlı terimler harita ve ölçüm değerlerinde vardır. Çekirdeğin içindeki akış ve alan şematiktir.</li>
+  <li><b>Terselme filmi</b> gözlem değil, bir senaryodur: dipol (g<sub>1</sub><sup>0</sup>) birkaç bin yılda işaret değiştirirken diğer terimler sabit tutulur. Gerçek terselmelerin ayrıntısı bilinmez.</li>
+  <li><b>Rikitake dinamosu</b> gerçek çekirdeğin modeli değil, kaotik terselmenin en sade örneğidir; zaman birimi boyutsuzdur.</li>
+  <li><b>Okyanus tabanı:</b> mıknatıslanma her blokta düzgün, kalınlık sabit, sırt düz ve dönüşüm fayı yoktur; gerçek anomaliler daha gürültülüdür. Yayılma hızları ve sırt yönleri yaklaşık değerlerdir. Deniz yüzeyindeki manyetometre tek bir profili ölçer.</li>
+ </ul>
+ <p class="small">Kaynaklar: A. M. Dziewonski ve D. L. Anderson, “Preliminary reference Earth model”, Phys. Earth Planet. Inter. 25, 297 (1981); H. P. Crotwell, T. J. Owens ve J. Ritsema, “The TauP Toolkit”, Seismol. Res. Lett. 70, 154 (1999); IAGA V-MOD, IGRF-14 katsayıları (2024), doi:10.5281/zenodo.14012302; S. C. Cande ve D. V. Kent, J. Geophys. Res. 100, 6093 (1995); F. J. Vine ve D. H. Matthews, Nature 199, 947 (1963); B. Parsons ve J. G. Sclater, J. Geophys. Res. 82, 803 (1977); T. Rikitake, Proc. Camb. Phil. Soc. 54, 89 (1958); G. A. Glatzmaier ve P. H. Roberts, Nature 377, 203 (1995); I. Lehmann, “P′”, Publ. Bur. Centr. Séism. Internat. A14, 87 (1936); B. Gutenberg (1913); J. G. Williams, Astron. J. 108, 711 (1994); B. S. Singer ve ark., Science Advances 5, eaaw4621 (2019); Y. Cao, B. Romanowicz ve N. Takeuchi, Science 308, 1453 (2005); F. D. Stacey ve P. M. Davis, <i>Physics of the Earth</i> (4. baskı, 2008); kıyı çizgileri: Natural Earth (kamu malı).</p>
+</div></section>
+
+<section class="band alt" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try" id="tryBox"></div>
+</div></section>
+
+<section class="band" id="ilgili"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/AUnKGe1GuutUEqp8QQmNgd"><b>Bilim Lab 11 · Depremler ve sismik dalgalar</b><small>Fayın kırılması, P, S ve yüzey dalgaları, büyüklük ölçekleri: burada içeriden geçen dalgaların kaynağı.</small></a>
+  <a href="https://claude.ai/artifact/UVVBZ1T3dFCvNCjmLvUSfs"><b>Bilim Lab 02 · Levha tektoniği ve kıtaların kayması</b><small>Manyetik şeritlerin kanıtladığı deniz tabanı yayılması, levhaların hareketi.</small></a>
+  <a href="https://claude.ai/artifact/AsSUMP48und16oUAaB4igy"><b>Bilim Lab 05 · Volkanların oluşumu</b><small>Okyanus sırtlarında ve sıcak noktalarda mantodan yükselen magma.</small></a>
+  <a href="https://claude.ai/artifact/Tn5wwSQm4cg2SAphqLayuz"><b>Bilim Lab 23 · Dağ oluşumu</b><small>Kıta kabuğunun neden dağların altında kalınlaştığı (izostazi).</small></a>
+  <a href="https://claude.ai/artifact/9PAnDEBEmySBRzs8ubk9gW"><b>Bilim Lab 18 · Kayaç döngüsü ve mineraller</b><small>Bazalt, gabro, peridotit: kabuğun ve mantonun kayaçları.</small></a>
+  <a href="https://claude.ai/artifact/Ba8gKrnFbyqziJFA8oriCx"><b>Bilim Lab 38 · Tsunami</b><small>Aynı depremin okyanusta yarattığı dalga.</small></a>
+  <span class="soon"><b>Kaotik sistemler</b><small>Bilim Lab 67 · Rikitake dinamosu gibi düzensiz ama belirlenimci sistemler, yakında</small></span>
+  <span class="soon"><b>Kayaçların yaşı: radyometrik tarihleme</b><small>Bilim Lab 133 · terselme zaman ölçeğinin tarihleri nasıl ölçülür, yakında</small></span>
+  <span class="soon"><b>Bénard konveksiyonu ve bulut sokakları</b><small>Bilim Lab 134 · manto ve çekirdekteki ısı taşınımının masa üstü örneği, yakında</small></span>
+  <span class="soon"><b>Jeotermal enerji: yerin ısısı ve Ege’nin sıcak suları</b><small>Bilim Lab 149 · Dünya’nın iç ısısının yüzeydeki yansıması, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 53 / Jeoloji · Tüm hesaplar tarayıcında yapılır, veri gönderilmez · Yapay zekâ (Claude) yardımıyla hazırlandı · <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const tr=(v,d)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const sig=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const sup=s=>String(s).replace('-','⁻').replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+const ex10=(v,d=2)=>{if(!isFinite(v)||v===0)return'–';const e=Math.floor(Math.log10(Math.abs(v)));if(e>=-2&&e<=4)return sig(v,d+1);return tr(v/10**e,Math.max(1,d-1))+' × 10'+sup(e);};
+const p10=v=>'10'+sup(Math.round(v*10)/10===Math.round(v)?Math.round(v):tr(v,1));
+const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+let col={},rgb={},dl=null;
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return{g,W:r.width,H:r.height,d};}
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9*s;v+=s)o.push(Math.abs(v)<1e-12*s?0:v);return o;}
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}
+ g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='bottom';g.fillText(yl,l+4,t-2);}
+function frame(id,x0,x1,y0,y1,xl,yl,o={}){const c=$(id),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const l=o.l??52,r=W-12,t=o.t??(o.leg?44:26),b=HH-26;
+ const lx=o.logx,ly=o.logy;const tx=v=>lx?Math.log10(v):v,ty=v=>ly?Math.log10(v):v;const X=x=>l+(tx(x)-tx(x0))/(tx(x1)-tx(x0))*(r-l),Y=y=>b-(ty(y)-ty(y0))/(ty(y1)-ty(y0))*(b-t);
+ const xt=o.xt||(lx?ticks(Math.log10(x0),Math.log10(x1),5).map(v=>10**v):ticks(x0,x1,5)),yt=o.yt||(ly?ticks(Math.log10(y0),Math.log10(y1),4).map(v=>10**v):ticks(y0,y1,4));
+ axes(g,l,r,t,b,xt.map(v=>[X(v),o.xf?o.xf(v):sig(v,3)]),yt.map(v=>[Y(v),o.yf?o.yf(v):sig(v,3)]),xl,yl);
+ const line=(pts,c,w=1.8,dash)=>{g.strokeStyle=c;g.lineWidth=w;if(dash)g.setLineDash(dash);g.beginPath();let f=true;for(const[x,y]of pts){if(!isFinite(y)||(ly&&y<=0)){f=true;continue;}f?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));f=false;}g.stroke();g.setLineDash([]);};
+ const dot=(x,y,c,r=3.5)=>{g.fillStyle=c;g.beginPath();g.arc(X(x),Y(y),r,0,7);g.fill();};
+ const leg=items=>{let lx2=l,ly2=3;g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';for(const[s,c]of items){const w=g.measureText(s).width;if(lx2+w>r&&lx2>l){lx2=l;ly2+=14;}g.fillStyle=c;g.fillText(s,lx2,ly2);lx2+=w+14;}};
+ g.save();g.beginPath();g.rect(l,t-2,r-l,b-t+4);g.clip();return{g,X,Y,l,r,t,b,W,H:HH,line,dot,leg,done:()=>g.restore()};}
+const STATIC=__STATIC__;
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','red','grid','panel','c2','c3','c4','c5','eq'])col[k]=rs('--'+k);el.remove();
+ for(const k in col){const m=col[k].match(/[\d.]+/g);rgb[k]=m?m.slice(0,3).map(Number):[0,0,0];}}
+const rgba=(k,a)=>'rgba('+rgb[k].join(',')+','+a+')';
+function chips(id,items,cur,fn){const el=$(id);el.innerHTML='';for(const[k,t]of items){const b=document.createElement('button');b.textContent=t;b.dataset.k=k;b.setAttribute('aria-pressed',String(k===cur));b.onclick=()=>fn(k,b);el.appendChild(b);}}
+const press=(id,k)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.k===k));};
+
+// ================= DURUM =================
+const fi=v=>Math.round(v).toLocaleString('tr-TR');
+const fS=s=>{s=Math.max(0,s);const m=Math.floor(s/60),r=Math.round(s-60*m);return r===60?(m+1)+' dk 0 sn':(m?m+' dk ':'')+r+' sn';};
+const fMa=t=>t<=1e-6?'bugün':t<1?fi(t*1000)+' bin yıl önce':tr(t,2)+' milyon yıl önce';
+const SCN=[['S','Sismik dalgalar'],['M','Manyetik alan'],['O','Okyanus tabanı']];
+const PHC={p:'c2',s:'c3',k:'c4',i:'c5'};
+const PRE={S:[{k:'sig',ad:'Sığ deprem',dep:15,st:[35,70,95],ph:['P','S','PcP','PKP','PKIKP','SKS'],not:'15 km derinlikte sığ bir deprem. İstasyonlar 35°, 70° ve 95° uzakta: hepsine doğrudan P ve S gelir; S − P farkı uzaklıkla büyür.'},
+  {k:'golge',ad:'Gölge bölgesi',dep:15,st:[100,120,140],ph:['P','S','PP','PKP','PKIKP','PKiKP','SKS'],not:'İstasyonlar 98°–145° arasındaki P gölgesinde: doğrudan P ve S gelmez. Ulaşanlar yüzeyden yansıyan PP ve çekirdekten geçen dalgalardır.'},
+  {k:'lehmann',ad:'Lehmann’ın keşfi',dep:15,st:[110,125,150],ph:['P','PKP','PKIKP','PKiKP'],not:'Inge Lehmann 1936’da gölgedeki zayıf varışları iç çekirdekten yansıyan ve geçen dalgalarla açıkladı. PKIKP ve PKiKP’yi aç-kapa: gölgeye yalnız onlar ulaşıyor.'},
+  {k:'derin',ad:'Derin deprem (600 km)',dep:600,st:[30,60,90],ph:['P','S','PcP','ScS','PKP','PKIKP'],not:'Dalan levhalarda 700 km’ye kadar deprem olur. Kaynak derindeyken yüzeye çıkan ışınlar kısalır, varışlar erkene kayar.'},
+  {k:'karsi',ad:'Karşı noktaya',dep:15,st:[60,150,180],ph:['P','PKP','PKIKP','PKiKP','PP'],not:'Depremin tam karşısındaki noktaya (180°) ilk ulaşan dalga Dünya’nın merkezinden geçen PKIKP’dir: ≈ 20 dakika.'},
+  {k:'yans',ad:'Çekirdekten yansıma',dep:15,st:[5,25,45],ph:['P','S','PcP','ScS','PKiKP'],not:'Depreme yakın istasyonlar çekirdekten neredeyse dik yansıyan PcP ve ScS’yi de kaydeder: çekirdeğin derinliği bu sürelerden ölçülür.'}],
+ M:[{k:'bugun',ad:'Bugünkü alan',mode:'igrf',yr:2025,not:'IGRF-14’e göre 2025 alanı. Meridyen kesitinde alan çizgileri dış çekirdekten çıkar; pusula iğneleri yüzeydeki alanın yönünü, yani eğimi gösterir.'},
+  {k:'y1900',ad:'1900’den bugüne',mode:'igrf',yr:1900,not:'Başlat’a bas: 1900’den 2030’a alan. Dipol zayıflıyor, kuzey eğim kutbu Kanada’dan Sibirya’ya doğru gidiyor, Güney Atlantik’teki zayıf bölge büyüyor.'},
+  {k:'dipol',ad:'Yalnız dipol',mode:'dip',yr:2025,not:'Yalnız eksenel dipol terimi (g₁⁰). Alan çizgileri r = L sin²θ eğrileridir; eğim tan I = 2 tan(enlem) bağıntısına uyar.'},
+  {k:'tersel',ad:'Bir terselme',mode:'rev',yr:2025,not:'Senaryo: dipol birkaç bin yılda işaret değiştirir, diğer terimler kalır. Ortada alan zayıf ve karmaşık olur, kutuplar ekvatora kadar gezinir. Başlat’a bas.'},
+  {k:'rik',ad:'Rikitake dinamosu',mode:'rik',yr:2025,not:'Dipolün gücünü Rikitake’nin iki diskli dinamosu sürüyor: düzensiz aralıklarla kendiliğinden yön değiştirir. Başlat’a bas.'}],
+ O:[{k:'reyk',ad:'Reykjanes sırtı',u:10,lat:60,str:36,src:'gpts',not:'İzlanda’nın güneyindeki yavaş sırt (yarı hız ≈ 10 mm/yıl). 1963’te Vine ve Matthews’in yorumladığı türden simetrik anomaliler.'},
+  {k:'atl',ad:'Orta Atlas sırtı',u:12,lat:25,str:0,src:'gpts',not:'Kuzey–güney uzanan yavaş sırt (yarı hız ≈ 12 mm/yıl). Şeritler dar, anomaliler birbirine yakın.'},
+  {k:'epr',ad:'Doğu Pasifik yükselimi',u:70,lat:-15,str:10,src:'gpts',not:'Dünyanın en hızlı sırtlarından biri (yarı hız ≈ 70 mm/yıl). Aynı zaman ölçeği altı kat daha geniş şeritler çizer.'},
+  {k:'ekv',ad:'Ekvatorda K–G sırt',u:30,lat:0,str:0,src:'gpts',not:'Ekvatorda alan yatay ve sırta paralel: iki boyutlu bloklar dışarıya alan üretmez, anomali neredeyse sıfır. Gerçekten de ekvatordaki K–G sırtları zor okunur.'},
+  {k:'ekvd',ad:'Ekvatorda D–B sırt',u:30,lat:0,str:90,src:'gpts',not:'Ekvatorda doğu–batı uzanan sırt: alan profil boyunca yatay. Anomaliler şerit sınırlarında tepe yapar ve biçimi bozulur.'},
+  {k:'poi',ad:'Rastgele terselmeler',u:20,lat:45,str:0,src:'poi',not:'Kutupluluk dizisi Poisson süreciyle üretilir: terselmeler “belleksiz”, ortalama aralık ayarlanabilir. Gerçek zaman ölçeğine çok benzer bir desen çıkar.'}]};
+const CITIES=[['ist','İstanbul',41.01,28.98],['ank','Ankara',39.93,32.86],['van','Van',38.5,43.38],['izm','İzmir',38.42,27.14],['rey','Reykjavik',64.15,-21.94],['sin','Singapur',1.35,103.82],['sao','São Paulo',-23.55,-46.63],['syd','Sidney',-33.87,151.21],['res','Resolute (Kanada)',74.7,-94.83],['mcm','McMurdo (Antarktika)',-77.85,166.67],['cap','Cape Town',-33.92,18.42],['tok','Tokyo',35.68,139.69]];
+const newS=()=>({scn:'S',pre:{S:'sig',M:'bugun',O:'reyk'},spd:2,
+ s:{dep:15,th:0,ph:{P:1,S:1,PcP:1,ScS:0,PKP:1,PKiKP:0,PKIKP:1,SKS:1,PP:0,SS:0,PKJKP:0},nr:36,col:'lay',L:{rays:true,wf:true,shadow:true,labels:true},st:[35,70,95],t:0},
+ m:{mode:'igrf',yr:2025,rv:0,rt:0,city:'ist',L:{lines:true,compass:true,core:true,tilt:true}},
+ o:{u:10,lat:60,str:36,M:5,src:'gpts',tau:0.3,seed:3,T0:GPTS_MAX,t:0,L:{map:true,sect:true,mirror:true}}});
+let S=newS();
+const V={run:false,need:true,C:{},rays:[],stT:0,mz:null,rk:null,oc:null};
+const UNDO=[];
+function snap(){return JSON.stringify(S);}
+function pushUndo(){UNDO.push(snap());if(UNDO.length>20)UNDO.shift();$('undo').disabled=false;}
+function setStatus(t){$('status').textContent=t;}
+function logE(t){const li=document.createElement('li');li.innerHTML=t;$('log').prepend(li);while($('log').children.length>40)$('log').lastChild.remove();}
+// ================= SİSMİK SAHNE =================
+const rsrc=()=>RE-S.s.dep;
+function seisCompute(){const rs=rsrc();const key=rs;if(V.cKey!==key){V.C={};for(const ph of PHASES)V.C[ph.k]=ttCurve(ph,rs,900);V.cKey=key;}
+ // ışın yelpazesi: her evre için geçerli p aralığında eşit kalkış açılı ışınlar
+ V.rays=[];for(const ph of PHASES){if(!S.s.ph[ph.k])continue;const w=ph.L[0][1];const v0=prem(rs-1e-6)[w==='P'?'vp':'vs'];const pm=rs/v0;
+  const cur=V.C[ph.k];const val=cur.filter(Boolean);if(!val.length)continue;let pa=Infinity,pb=-Infinity;for(const q of val){pa=Math.min(pa,q[2]);pb=Math.max(pb,q[2]);}
+  const n=Math.max(4,Math.round(S.s.nr*(pb-pa)/pm*1.2)),ia=Math.asin(Math.min(1,pa/pm)),ib=Math.asin(Math.min(1,pb/pm));
+  for(let k=0;k<=n;k++){const p=pm*Math.sin(ia+(ib-ia)*k/n);const path=rayPath(ph,p,rs);if(!path)continue;const D=path[path.length-1][1];if(D>2*Math.PI)continue;path.ph=ph;path.p=p;V.rays.push(path);}}
+ V.stT=0;for(const d of S.s.st)for(const ph of PHASES)if(S.s.ph[ph.k])for(const a of arrivals(V.C[ph.k],d))V.stT=Math.max(V.stT,a.t);V.stT=Math.max(600,V.stT+60);V.need=true;}
+function stArr(d){const out=[];for(const ph of PHASES){if(!S.s.ph[ph.k])continue;const a=arrivals(V.C[ph.k],d);if(a.length)out.push({ph,t:a[0].t,n:a.length});}return out.sort((a,b)=>a.t-b.t);}
+function geo(W,H){const R=Math.min(W,H)/2-26;return{cx:W/2,cy:H/2,R};}
+const polar=(G,r,ang)=>[G.cx+G.R*r/RE*Math.sin(ang),G.cy-G.R*r/RE*Math.cos(ang)];
+const PCOL={lay:null,vp:[0,14,'km/s'],vs:[0,7.5,'km/s'],rho:[0,13.5,'g/cm³'],T:[0,6000,'K']};
+function propVal(k,r){const q=prem(r);return k==='vp'?q.vp:k==='vs'?q.vs:k==='rho'?q.rho:temp(RE-r);}
+function heat(f){f=Math.max(0,Math.min(1,f));const st=[[0,[30,40,90]],[0.25,[60,110,190]],[0.5,[90,180,160]],[0.75,[235,190,70]],[1,[200,50,40]]];for(let i=1;i<st.length;i++)if(f<=st[i][0]){const a=st[i-1],b=st[i],u=(f-a[0])/(b[0]-a[0]);return'rgb('+a[1].map((v,j)=>Math.round(v+(b[1][j]-v)*u)).join(',')+')';}return'rgb(200,50,40)';}
+const LCOL=[[RE,'#8a6a4a'],[RE-24.4,'#b9643a'],[RE-670,'#a24a2e'],[RE-2741,'#8c3b26'],[RCMB,'#e0952b'],[RICB,'#f3d46b']];
+function drawEarth(g,G){const k=S.s.col;
+ if(k==='lay'){for(const[r,c]of LCOL){g.fillStyle=c;g.beginPath();g.arc(G.cx,G.cy,G.R*r/RE,0,7);g.fill();}
+  g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=1;for(const d of [24.4,410,670,2741])if(d){g.beginPath();g.arc(G.cx,G.cy,G.R*(RE-d)/RE,0,7);g.stroke();}}
+ else{const[a,b]=PCOL[k];const n=Math.min(400,Math.round(G.R));for(let i=n;i>=1;i--){const r=RE*i/n;g.fillStyle=heat((propVal(k,r-0.5*RE/n)-a)/(b-a));g.beginPath();g.arc(G.cx,G.cy,G.R*i/n,0,7);g.fill();}}
+ g.strokeStyle=col.ink;g.lineWidth=1.5;g.beginPath();g.arc(G.cx,G.cy,G.R,0,7);g.stroke();}
+function drawSeis(g,W,H){const G=geo(W,H);drawEarth(g,G);const th=S.s.th*Math.PI/180,t=S.s.t;
+ // gölge bölgeleri
+ if(S.s.L.shadow){let pm=0;for(const q of V.C.P||[])if(q&&q[0]<180)pm=Math.max(pm,q[0]);let km=180;for(const q of V.C.PKP||[])if(q)km=Math.min(km,q[0]>180?360-q[0]:q[0]);let sm=0;for(const q of V.C.S||[])if(q&&q[0]<180)sm=Math.max(sm,q[0]);
+  g.lineWidth=9;for(const sg of [1,-1]){g.strokeStyle=rgba('c2',0.45);g.beginPath();g.arc(G.cx,G.cy,G.R+8,th+sg*pm*Math.PI/180-Math.PI/2,th+sg*km*Math.PI/180-Math.PI/2,sg<0);g.stroke();
+   g.strokeStyle=rgba('c3',0.45);g.beginPath();g.arc(G.cx,G.cy,G.R+17,th+sg*sm*Math.PI/180-Math.PI/2,th+sg*Math.PI-Math.PI/2,sg<0);g.stroke();}
+  V.shadow={pm,km,sm};}
+ // ışınlar
+ const wf={};g.lineWidth=1;
+ for(const path of V.rays){const c=col[PHC[path.ph.c]];if(S.s.L.rays){g.strokeStyle=c;g.globalAlpha=0.28;for(const sg of [1,-1]){g.beginPath();for(let i=0;i<path.length;i++){const[x,y]=polar(G,path[i][0],th+sg*path[i][1]);i?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();}g.globalAlpha=1;}
+  if(S.s.L.wf&&t>0){const L=path.length;if(t<=path[L-1][2]){let i=1;while(i<L&&path[i][2]<t)i++;const a=path[i-1],b=path[i],f=(t-a[2])/Math.max(1e-9,b[2]-a[2]);const r=a[0]+(b[0]-a[0])*f,D=a[1]+(b[1]-a[1])*f;(wf[path.ph.k]=wf[path.ph.k]||[]).push([r,D,path.p]);}}}
+ if(S.s.L.wf)for(const k in wf){const pts=wf[k].sort((a,b)=>a[2]-b[2]),c=col[PHC[PH[k].c]];g.strokeStyle=c;g.fillStyle=c;g.lineWidth=2.6;
+  for(const sg of [1,-1]){g.beginPath();let prev=null;for(const q of pts){const xy=polar(G,q[0],th+sg*q[1]);if(prev&&Math.hypot(xy[0]-prev[0],xy[1]-prev[1])<G.R*0.12)g.lineTo(...xy);else g.moveTo(...xy);prev=xy;}g.stroke();
+   for(const q of pts){const xy=polar(G,q[0],th+sg*q[1]);g.beginPath();g.arc(xy[0],xy[1],1.8,0,7);g.fill();}}}
+ // istasyonlar
+ g.font='600 12px Inter,sans-serif';g.textBaseline='middle';
+ S.s.st.forEach((d,i)=>{const a=th+d*Math.PI/180;const[x,y]=polar(G,RE,a);const arr=stArr(d);const hit=arr.some(q=>t>=q.t&&t<q.t+25);
+  g.save();g.translate(x,y);g.rotate(a);g.fillStyle=hit?col.red:col.ink;g.beginPath();g.moveTo(0,-14);g.lineTo(-7,-1);g.lineTo(7,-1);g.closePath();g.fill();g.restore();
+  const[lx,ly]=polar(G,RE+(G.R>200?40:30)*RE/G.R,a);g.fillStyle=col.ink;g.textAlign='center';const lt='İ'+(i+1)+' · '+Math.round(d)+'°',lw=g.measureText(lt).width/2+3;g.fillText(lt,Math.max(lw,Math.min(W-lw,lx)),Math.max(10,Math.min(H-6,ly)));});
+ // kaynak
+ {const[x,y]=polar(G,rsrc(),th);g.fillStyle=col.red;g.strokeStyle='#fff';g.lineWidth=1.5;star(g,x,y,9);const[lx,ly]=polar(G,RE+(G.R>200?40:30)*RE/G.R,th);g.fillStyle=col.ink;g.textAlign='center';g.fillText('Deprem · '+fi(S.s.dep)+' km',lx,ly);}
+ // etiketler
+ if(S.s.L.labels&&S.s.col==='lay'){g.font='12px Inter,sans-serif';g.textAlign='center';const la=th+Math.PI;const lab=[[RE-12,'kabuk'],[RE-1500,'manto'],[RE-4000,'dış çekirdek (sıvı)'],[0,'iç çekirdek']];
+  for(const[r,s]of lab){const[x,y]=polar(G,r,la);g.fillStyle=r<RICB+1?'#3a2a05':'#fff';if(r>RE-30){const[x2,y2]=polar(G,RE-260,la);g.fillText(s,x2,y2);}else g.fillText(s,x,y);}}
+ // saat
+ g.font='600 13px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillStyle=col.ink;g.fillText('Depremden sonra '+fS(t),10,8);
+ if(S.s.col!=='lay'){g.font='12px Inter,sans-serif';g.fillStyle=col.mute;g.fillText({vp:'renk: P dalgası hızı',vs:'renk: S dalgası hızı',rho:'renk: yoğunluk',T:'renk: sıcaklık (yaklaşık)'}[S.s.col],10,26);}
+ if(S.s.L.shadow&&V.shadow){g.font='12px Inter,sans-serif';g.textAlign='right';g.fillStyle=col.mute;g.fillText('mavi yay: P gölgesi '+tr(V.shadow.pm,0)+'°–'+tr(V.shadow.km,0)+'° · kırmızı yay: S gölgesi > '+tr(V.shadow.sm,0)+'°',W-10,H-18);}}
+function star(g,x,y,r){g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2?r*0.45:r;g.lineTo(x+rr*Math.cos(a),y+rr*Math.sin(a));}g.closePath();g.fill();g.stroke();}
+function seisCharts(){const xl='Δ (derece)';const F=frame('fA',0,180,0,25,xl,'dakika',{leg:true});
+ const leg=[];for(const ph of PHASES){if(!S.s.ph[ph.k])continue;const c=col[PHC[ph.c]];const cur=V.C[ph.k];const segs=[];let cs=[];
+  for(const q of cur){if(!q){if(cs.length)segs.push(cs);cs=[];continue;}const d=q[0]>180?360-q[0]:q[0];if(cs.length&&Math.abs(cs[cs.length-1][0]-d)>8){segs.push(cs);cs=[];}cs.push([d,q[1]/60]);}if(cs.length)segs.push(cs);
+  for(const s of segs)F.line(s,c,ph.k.length>2?1.4:2);leg.push([ph.ad,c]);}
+ for(const d of S.s.st){F.line([[d,0],[d,25]],col.mute,1,[3,3]);}F.line([[0,S.s.t/60],[180,S.s.t/60]],col.red,1);
+ if(V.shadow){F.g.fillStyle=rgba('c2',0.08);F.g.fillRect(F.X(V.shadow.pm),F.t,F.X(V.shadow.km)-F.X(V.shadow.pm),F.b-F.t);}
+ F.done();F.leg(leg);
+ // sismogramlar
+ const T1=V.stT;const n=S.s.st.length;const G2=frame('fB',0,T1/60,0,n,'dakika','',{yt:[],t:18});const g=G2.g;
+ S.s.st.forEach((d,i)=>{const y0=n-i-0.5;const arr=stArr(d);const pts=[];for(let k=0;k<=600;k++){const tt=T1*k/600;let v=0;for(const a of arr){const u=(tt-a.t)/(a.ph.c==='s'?9:5);if(Math.abs(u)<4){const amp=a.ph.k.length===1?0.42:a.ph.k==='PKJKP'?0.12:0.25;v+=amp*(1-2*u*u)*Math.exp(-u*u)*(a.ph.c==='s'?-1:1);}}pts.push([tt/60,y0+v]);}
+  G2.line(pts,col.ink,1.2);g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.fillStyle=col.mute;g.fillText('İ'+(i+1)+' · '+Math.round(d)+'°',G2.l+4,Math.max(G2.t+12,G2.Y(y0+0.45)));
+  for(const a of arr){if(a.t>T1)continue;const x=G2.X(a.t/60);g.fillStyle=col[PHC[a.ph.c]];g.fillRect(x-0.5,G2.Y(y0+0.3),1.5,G2.Y(y0-0.3)-G2.Y(y0+0.3));g.textAlign='center';g.fillText(a.ph.ad,x,G2.Y(y0+0.3));}});
+ G2.line([[S.s.t/60,0],[S.s.t/60,n]],col.red,1);G2.done();}
+function seisTable(){let h='<table class="arr"><tr><th>İstasyon</th><th>Evre</th><th class="n">Varış</th></tr>';
+ S.s.st.forEach((d,i)=>{const arr=stArr(d);if(!arr.length)h+='<tr><td>İ'+(i+1)+' · '+Math.round(d)+'°</td><td colspan="2" class="small">seçili evrelerden hiçbiri ulaşmıyor</td></tr>';
+  arr.forEach((a,j)=>{h+='<tr'+(S.s.t>=a.t?' style="font-weight:600"':'')+'><td>'+(j?'':'İ'+(i+1)+' · '+Math.round(d)+'°')+'</td><td><i style="display:inline-block;width:10px;height:3px;background:'+col[PHC[a.ph.c]]+';margin-right:6px;vertical-align:middle"></i>'+a.ph.ad+'</td><td class="n">'+fS(a.t)+'</td></tr>';});
+  const p=arr.find(a=>a.ph.k==='P'),s=arr.find(a=>a.ph.k==='S');if(p&&s)h+='<tr><td></td><td class="small">S − P</td><td class="n small">'+fS(s.t-p.t)+'</td></tr>';});
+ $('arrT').innerHTML=h+'</table>';}
+
+// ================= MANYETİK SAHNE =================
+const REVK=5000;// terselme filmi: ± 5000 yıl
+const smooth=s=>s<=0?0:s>=1?1:s*s*(3-2*s);
+function magG(){const m=S.m;const G0=gaussAt(m.mode==='igrf'?m.yr:2025);const G={g:G0.g.map(a=>Float64Array.from(a)),h:G0.h.map(a=>Float64Array.from(a)),N:G0.N};
+ const g10=G0.g[1][0];
+ if(m.mode==='dip'){for(let n=1;n<=G.N;n++){G.g[n].fill(0);G.h[n].fill(0);}G.g[1][0]=g10;}
+ else if(m.mode==='rev')G.g[1][0]=g10*Math.cos(Math.PI*smooth(m.rv));
+ else if(m.mode==='rik'){const x=rikX(m.rt);G.g[1][0]=-29350*x/2;}
+ return G;}
+function rikRun(){if(!V.rk)V.rk=rikitake(1,2,3000,0.005);return V.rk;}
+function rikX(t){const d=rikRun().data;const n=d.length/4;const i=Math.max(0,Math.min(n-2,Math.floor(t/0.025)));const f=Math.max(0,Math.min(1,(t-d[4*i])/(d[4*i+4]-d[4*i])));return d[4*i+1]*(1-f)+d[4*i+5]*f;}
+const magTime=()=>S.m.mode==='igrf'?S.m.yr:S.m.mode==='rev'?(S.m.rv-0.5)*2*REVK:S.m.mode==='rik'?S.m.rt:2025;
+// akı fonksiyonu ızgarası ve eş değer eğrileri
+function contour(Fv,nx,ny,lev){const segs=[];for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const a=Fv[j*nx+i]-lev,b=Fv[j*nx+i+1]-lev,c=Fv[(j+1)*nx+i+1]-lev,d=Fv[(j+1)*nx+i]-lev;
+  const P=[];const e=(u,v,x0,y0,x1,y1)=>{if((u<0)!==(v<0)){const f=u/(u-v);P.push([x0+(x1-x0)*f,y0+(y1-y0)*f]);}};
+  e(a,b,i,j,i+1,j);e(b,c,i+1,j,i+1,j+1);e(d,c,i,j+1,i+1,j+1);e(a,d,i,j,i,j+1);
+  if(P.length===2)segs.push(P);else if(P.length===4){segs.push([P[0],P[1]]);segs.push([P[2],P[3]]);}}return segs;}
+function drawMag(g,W,H){const G=magG();const gz=[0];for(let n=1;n<=Math.min(6,G.N);n++)gz.push(G.g[n][0]);
+ const R=Math.min(W,H)*0.24,cx=W/2,cy=H/2,rmax=Math.hypot(W,H)/2/R+0.05,rc=RCMB/RE;
+ g.fillStyle=col.panel;g.fillRect(0,0,W,H);
+ // Dünya
+ g.fillStyle=rgba('acc',0.10);g.beginPath();g.arc(cx,cy,R,0,7);g.fill();g.strokeStyle=col.ink;g.lineWidth=1.5;g.stroke();
+ g.fillStyle='#e0952b';g.beginPath();g.arc(cx,cy,R*rc,0,7);g.fill();g.fillStyle='#f3d46b';g.beginPath();g.arc(cx,cy,R*RICB/RE,0,7);g.fill();
+ // çekirdekte konveksiyon sütunları (şematik)
+ if(S.m.L.core){const ph=(performance.now()/1000)*0.6;g.strokeStyle='rgba(120,40,0,.55)';g.lineWidth=1.3;const ri=R*RICB/RE,ro=R*rc;
+  for(let k=0;k<8;k++){const side=k<4?1:-1,j=k%4;const y=cy+(j-1.5)*ro*0.42,x=cx+side*(ri+(ro-ri)*0.5)*Math.sqrt(Math.max(0.2,1-((j-1.5)*0.42)**2));const rr=(ro-ri)*0.32;
+   g.beginPath();g.ellipse(x,y,rr*0.8,rr*0.55,0,0,7);g.stroke();const a=ph*(j%2?1:-1)*side;g.fillStyle='rgba(120,40,0,.8)';g.beginPath();g.arc(x+rr*0.8*Math.cos(a),y+rr*0.55*Math.sin(a),2.2,0,7);g.fill();}}
+ // alan çizgileri
+ const nr=110,nt=150,Fv=new Float64Array(nr*nt);let mx=0;const rr=i=>rc*Math.pow(rmax/rc,i/(nr-1)),tt=j=>Math.PI*j/(nt-1);
+ for(let j=0;j<nt;j++)for(let i=0;i<nr;i++){const v=fluxZ(gz,rr(i),tt(j));Fv[j*nr+i]=v;}
+ for(let j=0;j<nt;j++)mx=Math.max(mx,Math.abs(Fv[j*nr]));
+ const toXY=(i,j,sg)=>{const r=rc*Math.pow(rmax/rc,i/(nr-1)),th=Math.PI*j/(nt-1);return[cx+sg*R*r*Math.sin(th),cy-R*r*Math.cos(th)];};
+ if(S.m.L.lines&&mx>0){const NL=9;// sabit akı aralığı: dipol zayıflayınca çizgiler azalır
+  const step=29350/rc/NL*0.98;g.lineWidth=1.4;
+  for(let k=-40;k<=40;k++){if(!k)continue;const lev=k*step;if(Math.abs(lev)>mx)continue;const segs=contour(Fv,nr,nt,lev);g.strokeStyle=col.acc;
+   for(const sg of [1,-1]){g.beginPath();for(const[a,b]of segs){const p=toXY(a[0],a[1],sg),q=toXY(b[0],b[1],sg);g.moveTo(...p);g.lineTo(...q);}g.stroke();}
+   // ok başları: ekvator yakınındaki bir noktada alan yönü
+   if(segs.length){const s0=segs[Math.floor(segs.length/2)];const i=s0[0][0],j=s0[0][1];const r=rc*Math.pow(rmax/rc,i/(nr-1)),th=Math.PI*j/(nt-1);if(r<rmax*0.9){const B=fieldZ(gz,r,th);
+     for(const sg of [1,-1]){const[x,y]=toXY(i,j,sg);const bx=sg*(B.Br*Math.sin(th)+B.Bt*Math.cos(th)),by=-B.Br*Math.cos(th)+B.Bt*Math.sin(th),m=Math.hypot(bx,by)||1;arrow(g,x,y,bx/m,by/m,col.acc);}}}}}
+ // dönme ve dipol ekseni
+ g.setLineDash([5,4]);g.strokeStyle=col.mute;g.lineWidth=1;g.beginPath();g.moveTo(cx,cy-R*1.5);g.lineTo(cx,cy+R*1.5);g.stroke();
+ const g10=G.g[1][0],g11=G.g[1][1],h11=G.h[1][1],B0=Math.hypot(g10,g11,h11);let tilt=0;
+ if(S.m.L.tilt&&B0>200){tilt=Math.acos(Math.abs(g10)/B0);const L=R*1.4;g.strokeStyle=col.red;g.beginPath();g.moveTo(cx-Math.sin(tilt)*L,cy+Math.cos(tilt)*L);g.lineTo(cx+Math.sin(tilt)*L,cy-Math.cos(tilt)*L);g.stroke();}
+ g.setLineDash([]);
+ // pusulalar (sağ yarı): yüzeyde alanın yönü
+ if(S.m.L.compass)for(let la=-75;la<=75;la+=15){const th=(90-la)*Math.PI/180;const B=fieldZ(gz,1,th);const[x,y]=[cx+R*Math.sin(th)*1.0,cy-R*Math.cos(th)];
+  const bx=B.Br*Math.sin(th)+B.Bt*Math.cos(th),by=-B.Br*Math.cos(th)+B.Bt*Math.sin(th),m=Math.hypot(bx,by);if(m<1)continue;const ux=bx/m,uy=by/m,L=13;
+  // iğnenin kuzeyi (kırmızı) alan yönünü gösterir
+  g.lineWidth=3;g.strokeStyle=col.red;g.beginPath();g.moveTo(x,y);g.lineTo(x+ux*L,y+uy*L);g.stroke();g.strokeStyle=col.ink;g.beginPath();g.moveTo(x,y);g.lineTo(x-ux*L,y-uy*L);g.stroke();
+  g.fillStyle=col.ink;g.beginPath();g.arc(x,y,2.2,0,7);g.fill();}
+ // yazılar
+ g.font='600 12px Inter,sans-serif';g.fillStyle=col.ink;g.textAlign='center';g.textBaseline='bottom';g.fillText('Coğrafi kuzey',cx,cy-R*1.5-4);g.textBaseline='top';g.fillText('Coğrafi güney',cx,cy+R*1.5+4);
+ g.textAlign='left';g.textBaseline='top';g.font='600 13px Inter,sans-serif';
+ const m=S.m;g.fillText(m.mode==='igrf'?'Yıl '+Math.round(m.yr):m.mode==='dip'?'Yalnız eksenel dipol ('+Math.round(m.yr)+')':m.mode==='rev'?'Terselme: '+(m.rv<0.5?fi(-(m.rv-0.5)*2*REVK)+' yıl önce':m.rv>0.5?fi((m.rv-0.5)*2*REVK)+' yıl sonra':'tam ortası'):'Rikitake: t = '+tr(m.rt,1)+' (boyutsuz)',10,8);
+ g.font='12px Inter,sans-serif';g.fillStyle=col.mute;g.fillText('g₁⁰ = '+fi(g10)+' nT'+(tilt?' · dipol eğikliği '+tr(tilt*180/Math.PI,1)+'°':''),10,26);
+ g.textAlign='right';g.textBaseline='bottom';g.fillText('çizgiler: eksenel terimler (n ≤ 6) · iğnenin kırmızı ucu alan yönünü gösterir',W-10,H-8);
+ if(S.m.L.tilt&&tilt){g.fillStyle=col.red;g.textAlign='left';g.textBaseline='middle';g.fillText('dipol ekseni',cx+Math.sin(tilt)*R*1.42+6,cy-Math.cos(tilt)*R*1.42);}}
+function arrow(g,x,y,ux,uy,c){g.fillStyle=c;g.beginPath();g.moveTo(x+ux*7,y+uy*7);g.lineTo(x-ux*4+uy*4,y-uy*4-ux*4);g.lineTo(x-ux*4-uy*4,y-uy*4+ux*4);g.closePath();g.fill();}
+// IGRF zaman serileri (önbellek)
+let MSER=null;function magSeries(){if(MSER)return MSER;MSER={y:[],M:[],cityI:{},cityD:{}};for(let y=1900;y<=2030;y+=2.5){MSER.y.push(y);MSER.M.push(dipole(y).M/1e22);}return MSER;}
+function citySeries(k){const s=magSeries();if(!s.cityI[k]){const c=CITIES.find(q=>q[0]===k);s.cityI[k]=[];s.cityD[k]=[];for(const y of s.y){const f=field(c[2],c[3],0,y);s.cityI[k].push(f.I);s.cityD[k].push(f.D);}}return[s.cityI[k],s.cityD[k]];}
+function magCharts(){const m=S.m,c=CITIES.find(q=>q[0]===m.city);$('fAt').textContent={igrf:'Dipol momenti, 1900–2030',dip:'Dipol momenti, 1900–2030',rev:'Eksenel dipolün gücü',rik:'Rikitake: dipolün yönü'}[m.mode];$('fBt').textContent={igrf:'Eğim ve sapma · '+c[1],dip:'Eğim ve sapma · '+c[1],rev:'Terselme sırasında · '+c[1],rik:'Faz uzayı'}[m.mode];
+ if(m.mode==='igrf'||m.mode==='dip'){const s=magSeries();const F=frame('fA',1900,2030,7.4,8.5,'yıl','× 10²² A·m²',{leg:true,xf:v=>String(Math.round(v))});F.line(s.y.map((y,i)=>[y,s.M[i]]),col.acc,2);F.dot(m.yr,dipole(m.yr).M/1e22,col.red,4);F.done();F.leg([['dipol momenti (IGRF-14)',col.acc],['2025 sonrası öngörü',col.mute]]);
+  const[I,D]=citySeries(m.city);let a=Math.min(...I,...D),b=Math.max(...I,...D);a=Math.floor(a/10)*10;b=Math.ceil(b/10)*10;const F2=frame('fB',1900,2030,a,b,'yıl','derece',{leg:true,xf:v=>String(Math.round(v))});
+  F2.line(s.y.map((y,i)=>[y,I[i]]),col.c2,2);F2.line(s.y.map((y,i)=>[y,D[i]]),col.c3,2);const f=field(c[2],c[3],0,m.yr);F2.dot(m.yr,f.I,col.c2,4);F2.dot(m.yr,f.D,col.c3,4);F2.done();F2.leg([['eğim I ('+c[1]+')',col.c2],['sapma D',col.c3]]);}
+ else if(m.mode==='rev'){const g0=gaussAt(2025);const pts=[],pI=[];const G=magG();for(let k=0;k<=100;k++){const s=k/100;pts.push([(s-0.5)*2*REVK/1000,g0.g[1][0]*Math.cos(Math.PI*smooth(s))]);}
+  const F=frame('fA',-REVK/1000,REVK/1000,-32000,32000,'bin yıl','g₁⁰ (nT)',{leg:true});F.line(pts,col.acc,2);F.line([[-5,0],[5,0]],col.mute,1,[3,3]);F.dot((m.rv-0.5)*2*REVK/1000,G.g[1][0],col.red,4);F.done();F.leg([['eksenel dipol g₁⁰',col.acc]]);
+  const Gk=gaussAt(2025);const tmp={g:Gk.g.map(a=>Float64Array.from(a)),h:Gk.h,N:Gk.N};const ser=[],serF=[];for(let k=0;k<=60;k++){const s=k/60;tmp.g[1][0]=Gk.g[1][0]*Math.cos(Math.PI*smooth(s));const f=field(c[2],c[3],0,2025,tmp);ser.push([(s-0.5)*2*REVK/1000,f.I]);serF.push([(s-0.5)*2*REVK/1000,f.F/1000]);}
+  const F2=frame('fB',-REVK/1000,REVK/1000,-90,90,'bin yıl','derece / µT',{leg:true});F2.line(ser,col.c2,2);F2.line(serF,col.c4,2);const f=field(c[2],c[3],0,2025,G);F2.dot((m.rv-0.5)*2*REVK/1000,f.I,col.c2,4);F2.done();F2.leg([['eğim I ('+c[1]+')',col.c2],['toplam alan F (µT)',col.c4]]);}
+ else{const d=rikRun().data;const t1=Math.max(60,m.rt+5),t0=Math.max(0,t1-150);const pts=[],ph=[];for(let i=0;i<d.length;i+=4){const t=d[i];if(t<t0||t>m.rt)continue;pts.push([t,d[i+1]]);ph.push([d[i+1],d[i+3]]);}
+  const F=frame('fA',t0,t1,-5,5,'boyutsuz zaman','x (akım)',{leg:true});F.line([[t0,0],[t1,0]],col.mute,1,[3,3]);F.line(pts,col.acc,1.6);F.done();F.leg([['1. diskin akımı x: işareti = kutupluluk',col.acc]]);
+  const F2=frame('fB',-5,5,0,8,'x','z (dönme hızı)',{leg:true});F2.line(ph,col.c5,1);if(ph.length)F2.dot(...ph[ph.length-1],col.red,4);F2.done();F2.leg([['faz uzayı (x, z): iki kanatlı garip çeker',col.c5]]);}}
+function magSide(){const m=S.m,c=CITIES.find(q=>q[0]===m.city);const G=magG();const yr=m.mode==='igrf'?m.yr:2025;const f=field(c[2],c[3],0,yr,G);
+ const kv=(a,b)=>'<span>'+a+'</span><b>'+b+'</b>';
+ let h=kv('Toplam alan F',fi(f.F)+' nT ('+tr(f.F/1000,1)+' µT)')+kv('Yatay H / düşey Z',fi(f.H)+' / '+fi(f.Z)+' nT')+kv('Eğim I',tr(f.I,1)+'°')+kv('Sapma D',(f.D>=0?tr(f.D,1)+'° doğu':tr(-f.D,1)+'° batı'));
+ if(m.mode==='igrf'){const f2=field(c[2],c[3],0,Math.min(2030,yr+1));h+=kv('Yıllık değişim',(f2.F-f.F>=0?'+':'−')+fi(Math.abs(f2.F-f.F))+' nT; D: '+(f2.D-f.D>=0?'+':'−')+tr(Math.abs(f2.D-f.D)*60,1)+'′');}
+ h+=kv('Eksenel dipolden beklenen eğim',tr(CALC.incl(c[2]),1)+'°');$('cityOut').innerHTML=h;
+ const g=(n,k)=>G.g[n][k],hh=(n,k)=>G.h[n][k];let p2=0,pt=0;for(let n=1;n<=G.N;n++){let s=0;for(let k=0;k<=n;k++)s+=g(n,k)**2+hh(n,k)**2;s*=(n+1);if(n===1)p2=s;pt+=s;}
+ $('gOut').innerHTML=kv('g₁⁰',fi(g(1,0)))+kv('g₁¹ / h₁¹',fi(g(1,1))+' / '+fi(hh(1,1)))+kv('g₂⁰',fi(g(2,0)))+kv('g₃⁰',fi(g(3,0)))+kv('Dipolün yüzeydeki enerji payı','%'+tr(100*p2/(pt||1),1));}
+
+// ================= OKYANUS TABANI SAHNESİ =================
+function oPolFn(){const o=S.o;if(o.src==='gpts')return gptsPol;
+ if(o.src==='poi'){const rv=poissonRev(o.tau,o.T0+1,o.seed);return t=>seqPol(rv,t);}
+ const rk=rikRun();const mean=rk.rev.length>1?(rk.rev[rk.rev.length-1]-rk.rev[0])/(rk.rev.length-1):1;const off=rk.rev[0]||0;const rv=rk.rev.map(t=>(t-off)*o.tau/mean+o.tau*0.6).filter(t=>t<o.T0+1);return t=>seqPol(rv,t);}
+const oTau=()=>Math.max(0,S.o.T0-S.o.t);// şimdiki anın kaç milyon yıl önce olduğu
+function oceanCompute(){const o=S.o,tau=oTau();const key=[Math.round(tau*400),o.u,o.lat,o.str,o.M,o.src,o.tau,o.seed,o.T0].join(',');if(V.oc&&V.oc.key===key)return V.oc;
+ const P=oPolFn();const Xw=o.u*o.T0;const md=ridgeModel({u:o.u,X:Xw,lat:o.lat,strike:o.str,M:o.M,pol:a=>P(tau+a),tmax:o.T0-tau,res:Math.max(0.25,Xw/260)});
+ const N=260,prof=[];let amax=0;for(let i=0;i<=N;i++){const x=-Xw+2*Xw*i/N;const a=md.anom(x);prof.push([x,a]);amax=Math.max(amax,Math.abs(a));}
+ // kutupluluk sınırları (bugün sırta uzaklık – yaş)
+ const bnd=[];let last=P(tau);for(let k=1;k<=1500;k++){const a=(o.T0-tau)*k/1500,p=P(tau+a);if(p!==last){bnd.push([a,o.u*a,tau+a]);last=p;}}
+ V.oc={key,md,prof,amax,Xw,bnd,P,tau};return V.oc;}
+function drawOcean(g,W,H){const o=S.o,oc=oceanCompute(),md=oc.md;g.fillStyle=col.panel;g.fillRect(0,0,W,H);
+ const l=14,r=W-14,X=x=>l+(x+oc.Xw)/(2*oc.Xw)*(r-l);const y1=0.30*H,y2=0.34*H,y3=0.60*H,y4=0.64*H,y5=H-10;
+ // profil
+ const am=Math.max(100,nice(oc.amax*1.1)),Yp=v=>(y1+18)/2+6-(v/am)*((y1-24)/2);
+ g.strokeStyle=col.rule;g.lineWidth=1;g.beginPath();g.moveTo(l,Yp(0));g.lineTo(r,Yp(0));g.stroke();
+ g.fillStyle=rgba('ink',0.10);g.beginPath();g.moveTo(X(-oc.Xw),Yp(0));for(const[x,a]of oc.prof)g.lineTo(X(x),Yp(a));g.lineTo(X(oc.Xw),Yp(0));g.closePath();g.fill();
+ g.strokeStyle=col.ink;g.lineWidth=1.8;g.beginPath();oc.prof.forEach(([x,a],i)=>i?g.lineTo(X(x),Yp(a)):g.moveTo(X(x),Yp(a)));g.stroke();
+ g.font='600 12px Inter,sans-serif';g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='top';g.fillText('Deniz yüzeyinde manyetik anomali (± '+fi(am)+' nT)',l,6);
+ // harita görünümü: şeritler
+ const nowW=o.u*(o.T0-oc.tau);
+ g.fillStyle=col.bg;g.fillRect(l,y2,r-l,y3-y2);
+ for(const p of md.polys){const x0=Math.min(p.x0,p.x1),x1=Math.max(p.x0,p.x1);g.fillStyle=p.p>0?'#1e1e22':'#f4f1ea';g.fillRect(X(x0),y2,X(x1)-X(x0)+0.5,y3-y2);}
+ g.strokeStyle=col.rule;g.strokeRect(l,y2,r-l,y3-y2);
+ g.strokeStyle=col.red;g.lineWidth=3;g.beginPath();g.moveTo(X(0),y2);g.lineTo(X(0),y3);g.stroke();
+ g.fillStyle=col.red;g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='bottom';g.fillText('sırt',X(0),y2-1);
+ // gemi izi
+ const ym=(y2+y3)/2;g.setLineDash([4,4]);g.strokeStyle=col.c4;g.lineWidth=1.5;g.beginPath();g.moveTo(l,ym);g.lineTo(r,ym);g.stroke();g.setLineDash([]);
+ // açılma okları
+ g.strokeStyle=col.c2;g.fillStyle=col.c2;g.lineWidth=2;for(const sg of [1,-1]){const xa=X(sg*Math.min(nowW,oc.Xw)*0.5);g.beginPath();g.moveTo(X(sg*4)+sg*6,y3-12);g.lineTo(xa,y3-12);g.stroke();arrow(g,xa,y3-12,sg,0,col.c2);}
+ // kesit
+ const dmax=7,Yd=d=>y4+(d/dmax)*(y5-y4);
+ g.fillStyle='rgba(60,130,200,.25)';g.fillRect(l,y4,r-l,Yd(depthAge(0))-y4);
+ g.fillStyle='#6b6f78';g.beginPath();g.moveTo(X(-oc.Xw),y5);for(let i=0;i<=200;i++){const x=-oc.Xw+2*oc.Xw*i/200,a=Math.abs(x)/o.u;g.lineTo(X(x),Yd(a<=o.T0-oc.tau?depthAge(a)+0.5:depthAge(0)+0.5));}g.lineTo(X(oc.Xw),y5);g.closePath();g.fill();
+ for(const p of md.polys){g.fillStyle=p.p>0?'#1e1e22':'#f4f1ea';g.beginPath();for(let i=0;i<p.v.length;i+=2)g.lineTo(X(p.v[i]),Yd(p.v[i+1]));g.closePath();g.fill();}
+ // su–taban sınırı ve magma odası
+ g.fillStyle='rgba(60,130,200,.25)';g.beginPath();g.moveTo(X(-oc.Xw),y4);for(let i=0;i<=200;i++){const x=-oc.Xw+2*oc.Xw*i/200,a=Math.abs(x)/o.u;g.lineTo(X(x),Yd(a<=o.T0-oc.tau?depthAge(a):depthAge(0)));}g.lineTo(X(oc.Xw),y4);g.closePath();g.fill();
+ g.fillStyle='rgba(220,60,30,.85)';g.beginPath();g.ellipse(X(0),Yd(depthAge(0)+1.6),Math.max(6,(r-l)*0.012),(y5-y4)*0.1,0,0,7);g.fill();
+ g.fillStyle=col.ink;g.font='12px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(W<600?'Kesit: deniz, mıknatıslı bazalt, magma odası':'Kesit (düşey abartılı): deniz, mıknatıslı bazalt katmanı (0,5 km), alt kabuk; ortada magma odası',l,y4+2);
+ g.textBaseline='bottom';g.fillText(W<600?'Üstten: siyah normal, beyaz ters':'Üstten görünüm: siyah normal (bugünkü gibi), beyaz ters mıknatıslı · kesikli çizgi: geminin rotası',l,y3+16);
+ // ölçek ve zaman
+ g.textAlign='right';g.textBaseline='top';g.font='600 13px Inter,sans-serif';g.fillText(fMa(oc.tau),r,6);
+ const sk=nice(oc.Xw/3);g.strokeStyle=col.ink;g.lineWidth=1.5;g.beginPath();g.moveTo(r-(X(sk)-X(0)),y5-6);g.lineTo(r,y5-6);g.stroke();g.font='12px Inter,sans-serif';g.textBaseline='bottom';g.fillText(fi(sk)+' km',r,y5-8);}
+function oceanCharts(){const o=S.o,oc=oceanCompute();const am=Math.max(100,nice(oc.amax*1.1));
+ const F=frame('fA',-oc.Xw,oc.Xw,-am,am,'sırta uzaklık (km)','nT',{leg:true});F.line([[-oc.Xw,0],[oc.Xw,0]],col.rule,1);
+ if(o.L.mirror)F.line(oc.prof.map(([x,a])=>[-x,a]),col.c3,1.4,[5,4]);F.line(oc.prof,col.ink,1.8);F.done();F.leg([['hesaplanan anomali',col.ink]].concat(o.L.mirror?[['ayna görüntüsü (−x): simetri',col.c3]]:[]));
+ const T=o.T0;const F2=frame('fB',0,T,0,Math.max(1,o.u*T),'yaş (milyon yıl)','sırta uzaklık (km)',{leg:true,t:56});const g=F2.g;
+ // kutupluluk çubuğu
+ for(let k=0;k<400;k++){const a=T*k/400,b=T*(k+1)/400;g.fillStyle=oc.P(a)>0?'#1e1e22':'#f4f1ea';g.fillRect(F2.X(a),F2.t-14,F2.X(b)-F2.X(a)+0.6,10);}
+ g.strokeStyle=col.rule;g.strokeRect(F2.l,F2.t-14,F2.r-F2.l,10);
+ F2.line([[0,0],[T,o.u*T]],col.acc,2);for(const b of oc.bnd)F2.dot(b[0],b[1],col.c3,3.5);F2.done();F2.leg([['x = u · t (yarı yayılma hızı '+fi(o.u)+' mm/yıl)',col.acc],['şerit sınırları',col.c3]]);}
+function oceanSide(){const o=S.o,oc=oceanCompute(),I=Math.atan(2*Math.tan(o.lat*Math.PI/180))*180/Math.PI;const kv=(a,b)=>'<span>'+a+'</span><b>'+b+'</b>';
+ const b1=oc.bnd[0];$('oOut').innerHTML=kv('Ortadaki şeridin genişliği',b1?fi(2*b1[1])+' km':'–')+kv('Bu şeridin yaşı',b1?'0 – '+tr(b1[0],2)+' milyon yıl':'–')+kv('Tam yayılma hızı',fi(2*o.u)+' mm/yıl = '+tr(2*o.u/10,1)+' cm/yıl')+kv('Alanın eğimi (enlemden)',tr(I,1)+'°')+kv('Profil yönü','sırta dik, kuzeyden '+fi((o.str+90)%180)+'°')+kv('En yaşlı kabuk',tr(o.T0-oc.tau,2)+' milyon yıl, sırttan '+fi(o.u*(o.T0-oc.tau))+' km')+kv('Şerit sınırı',oc.bnd.length+' adet (her iki yanda)');}
+
+// ================= ARAÇLAR =================
+const COAST=[[-59.5,-80,-60,-80.5,-60,-81,-62.5,-81,-64.5,-81,-65.5,-80.5,-66.5,-80.5,-64,-80.5,-62,-80.5,-61,-80,-60.5,-79.5,-59.5,-80],[-159,-79.5,-161,-79.5,-162.5,-79.5,-163,-79,-163.5,-78.5,-163,-78,-161,-78.5,-160,-78.5,-159.5,-79,-159,-79.5],[-45,-78,-44,-78.5,-43.5,-79,-43.5,-79.5,-43.5,-80,-45,-80.5,-46.5,-80.5,-48.5,-81,-50.5,-81,-53,-81,-54,-80.5,-54,-80,-52,-80,-51,-79.5,-50.5,-79,-50,-79,-49.5,-78.5,-48.5,-78,-48,-78,-46.5,-78,-45,-78],[-121,-73.5,-120,-73.5,-118.5,-73.5,-119.5,-74,-120,-74,-121.5,-74,-122.5,-73.5,-121,-73.5],[-125.5,-73.5,-124,-74,-124.5,-74,-126,-73.5,-127.5,-73.5,-126.5,-73,-125.5,-73.5],[-99,-72,-98,-72,-97,-72,-96,-72.5,-97,-72.5,-98,-72.5,-99.5,-72.5,-101,-72.5,-102,-72.5,-102.5,-72,-101.5,-71.5,-100.5,-72,-99,-72],[-68.5,-71,-68.5,-71.5,-68.5,-72,-69,-72,-70,-72.5,-71,-72.5,-72.5,-72.5,-72,-72,-73,-72,-74,-72.5,-75,-72,-75,-71.5,-74,-71.5,-73,-71,-72,-71,-72,-70.5,-71.5,-70.5,-71.5,-69.5,-71,-69,-70.5,-69,-69.5,-69.5,-69,-70,-68.5,-70.5,-68.5,-71],[-180,-84.5,-179,-84,-177.5,-84.5,-177,-84.5,-176.5,-84,-176,-84,-174.5,-84.5,-173,-84,-170,-84,-169,-84,-168.5,-84,-167,-84.5,-164,-85,-162,-85,-158,-85.5,-155,-85,-151,-85.5,-148.5,-85.5,-146,-85.5,-143,-85,-143,-84.5,-147,-84.5,-150,-84.5,-151,-84,-153.5,-83.5,-153.5,-83,-153,-83,-152.5,-82.5,-153,-82,-154.5,-82,-155.5,-81.5,-157,-81,-154.5,-81,-152,-81,-150.5,-81.5,-149,-81,-147,-80.5,-146.5,-80.5,-147,-80,-148,-79.5,-149.5,-79.5,-151.5,-79.5,-153.5,-79,-155.5,-79,-156,-78.5,-157.5,-78.5,-158,-78,-158.5,-77,-158,-77,-157,-77.5,-155.5,-77,-153.5,-77,-153,-77.5,-151.5,-77.5,-150,-77,-148.5,-77,-147.5,-76.5,-146,-76.5,-146,-76,-146.5,-75.5,-146,-75.5,-145,-75,-144.5,-75.5,-143,-75.5,-141.5,-75,-140,-75,-139,-75,-137.5,-74.5,-136.5,-74.5,-135,-74.5,-134.5,-74.5,-133.5,-74.5,-132.5,-74.5,-131,-74.5,-129.5,-74.5,-128,-74.5,-127,-74.5,-125.5,-74.5,-124,-74.5,-122.5,-74.5,-121,-74.5,-119.5,-74.5,-118.5,-74,-117.5,-74,-116,-74,-115,-74,-114,-73.5,-113.5,-74,-113,-74.5,-112.5,-74.5,-111.5,-74.5,-110,-75,-108.5,-75,-107.5,-75,-106,-75,-105,-75,-103.5,-75,-102,-75,-100.5,-75.5,-100,-75,-101,-74.5,-101.5,-74,-102.5,-74,-103,-73.5,-103.5,-73.5,-103.5,-72.5,-103,-73,-101.5,-73,-100.5,-73,-99,-73,-98,-73,-97.5,-73.5,-96.5,-73.5,-95,-73.5,-93.5,-73.5,-92.5,-73,-91.5,-73.5,-90,-73.5,-89,-72.5,-88.5,-73,-87.5,-73,-86,-73,-85,-73.5,-84,-73.5,-82.5,-73.5,-81.5,-74,-80.5,-73.5,-80.5,-73,-79.5,-73.5,-78,-73.5,-77,-73.5,-76,-74,-75,-74,-74,-73.5,-73,-73.5,-71.5,-73.5,-70,-73,-69,-73,-68,-73,-67.5,-72.5,-67,-72,-67.5,-71.5,-67.5,-71,-68,-71,-68,-70.5,-68.5,-70,-68.5,-69.5,-68,-69,-67.5,-68.5,-67.5,-68,-67.5,-67.5,-67.5,-67,-66.5,-66.5,-66,-66,-65.5,-66,-64.5,-65.5,-64,-65,-63.5,-65,-63,-64.5,-62,-64.5,-61.5,-64.5,-60.5,-64,-60,-64,-59,-63.5,-58.5,-63.5,-58,-63.5,-57,-63.5,-57.5,-64,-58.5,-64,-59,-64.5,-60,-64,-60.5,-64.5,-61.5,-64.5,-62,-65,-62.5,-65,-62.5,-65.5,-62.5,-66,-62,-66,-63,-66.5,-63.5,-66.5,-64.5,-67,-65,-67,-65.5,-67.5,-65.5,-68,-65.5,-68.5,-65,-68.5,-64,-69,-63,-69,-63,-69.5,-62.5,-70,-62.5,-70.5,-62,-70.5,-61.5,-71,-61.5,-72,-61,-72.5,-61,-73,-60.5,-73,-61,-73.5,-61.5,-74,-62,-74.5,-63.5,-74.5,-63.5,-75,-64.5,-75.5,-66,-75.5,-67,-76,-68.5,-76,-70,-76,-70.5,-76.5,-72,-76.5,-74,-76.5,-75.5,-76.5,-77,-76.5,-77,-77,-75.5,-77.5,-74.5,-77.5,-73.5,-78,-75,-78,-76.5,-78,-78,-78.5,-78,-79,-77,-79.5,-76.5,-80,-75.5,-80.5,-73,-80.5,-71.5,-80.5,-70,-81,-68,-81.5,-65.5,-81.5,-63.5,-81.5,-61.5,-82,-59.5,-82.5,-58.5,-83,-58,-83,-57,-83,-55.5,-82.5,-53.5,-82.5,-51.5,-82,-50,-81.5,-47.5,-81.5,-45,-82,-43,-82,-42,-81.5,-41,-81.5,-38,-81.5,-36.5,-81,-34.5,-81,-32.5,-81,-30,-80.5,-28.5,-80.5,-29.5,-80,-29.5,-79.5,-31.5,-79.5,-33.5,-79.5,-35.5,-79.5,-36,-79,-36,-78.5,-35.5,-78,-34,-78,-32,-77.5,-31,-77.5,-30,-77,-29,-76.5,-27.5,-76.5,-26,-76.5,-25.5,-76.5,-24,-76,-22.5,-76,-21,-76,-20,-75.5,-19,-75.5,-17.5,-75,-16.5,-75,-15.5,-74.5,-15.5,-74,-16.5,-74,-16,-73.5,-15.5,-73,-14.5,-73,-13.5,-72.5,-12.5,-72.5,-11.5,-72,-11,-71.5,-10.5,-71.5,-9,-71.5,-8.5,-71.5,-7.5,-71.5,-7,-71,-6,-71,-5.5,-71.5,-4.5,-71.5,-3,-71.5,-2,-71,-0.5,-71,0,-71.5,1,-71.5,2,-71,3,-71,4,-71,5,-70.5,6.5,-70.5,7,-70,7.5,-70,8.5,-70,9.5,-70,10.5,-70.5,11,-71,12,-70.5,12.5,-70,13.5,-70,14.5,-70,15,-70.5,16,-70,17,-70,18,-70,19.5,-70,20.5,-70,21.5,-70,22,-70.5,22.5,-70.5,23.5,-70.5,25,-70.5,26,-70.5,27,-70.5,28,-70.5,29,-70,30,-70,31,-70,32,-69.5,33,-69.5,33.5,-69,34,-68.5,35,-68.5,35.5,-69,36,-69,37,-69,38,-69.5,38.5,-70,39.5,-69.5,40,-69,41,-69,42,-68.5,43,-68.5,44,-68.5,45,-68,45.5,-68,46.5,-67.5,47.5,-67.5,48.5,-67.5,49,-67,50,-67,51,-67,51,-66.5,52,-66,52.5,-66,53.5,-66,54.5,-66,55.5,-66,56.5,-66,57,-66,57.5,-66.5,58,-67,58.5,-67.5,60,-67.5,60.5,-67.5,61.5,-68,62.5,-68,63,-68,64,-67.5,65,-67.5,66,-67.5,67,-68,68,-68,69,-68,69.5,-69,69.5,-69.5,68.5,-70,68,-70.5,69,-70.5,69,-71,68.5,-71.5,68,-72,68.5,-72,70,-72.5,71,-72,71.5,-71.5,72,-71.5,72.5,-71,73,-70.5,73.5,-70.5,74,-70,74.5,-70,75.5,-69.5,76.5,-69.5,77.5,-69.5,78,-69,78.5,-68.5,79,-68.5,80,-68,81,-68,81.5,-67.5,82,-67.5,83,-67,84,-67.5,84.5,-67,85.5,-67,87,-67,87.5,-67,88,-66,88.5,-66.5,89,-67,89.5,-67,90.5,-67,91.5,-67,92.5,-67,93.5,-67,94,-67,95,-67,96,-67.5,96.5,-67,98,-67,98.5,-67,99.5,-67,100.5,-67,101,-66.5,101.5,-66.5,103,-65.5,103.5,-65.5,104,-66,105,-66.5,106,-67,107,-67,108,-67,109,-67,110,-66.5,111,-66.5,111.5,-66,113,-66,113.5,-66,114.5,-66,115,-66.5,115.5,-66.5,116.5,-66.5,117.5,-67,118.5,-67,120,-67.5,121,-67,121.5,-67,122.5,-66.5,123,-66.5,124,-66.5,125,-66.5,126,-66.5,127,-66.5,128,-66.5,129,-67,129.5,-66.5,131,-66.5,132,-66.5,133,-66.5,134,-66.5,135,-66,135,-65.5,135.5,-65.5,136,-66,136,-66.5,136.5,-67,137.5,-67,138.5,-67,140,-67,141,-67,142,-67,143,-67,144.5,-67,145.5,-67,146,-67,146,-67.5,146.5,-68,147.5,-68,149,-68.5,150,-68.5,151.5,-68.5,152.5,-69,153.5,-69,154.5,-68.5,155,-69,156,-69,157,-69.5,158,-69.5,159,-69.5,159.5,-70,161,-70,161.5,-70.5,162.5,-70.5,164,-70.5,165,-71,166,-71,167.5,-71,168.5,-71,169.5,-71,170.5,-71.5,171,-71.5,171,-72,170.5,-72.5,170,-73,169.5,-73.5,168,-74,167.5,-74,166,-74.5,165.5,-75,165,-75,164,-75.5,164,-76,163.5,-76,163.5,-76.5,163.5,-77,164,-77.5,164.5,-78,166.5,-78.5,167,-79,165,-79,163.5,-79,162,-79,161,-79.5,160.5,-80,160.5,-80.5,160,-81,161,-81.5,161.5,-81.5,162.5,-82,163.5,-82.5,165,-82.5,166.5,-83,169,-83.5,169.5,-84,172.5,-84,173,-84.5,176,-84,178.5,-84.5,-180,-84.5],[-68,-54,-66.5,-54.5,-65,-54.5,-65.5,-55,-66.5,-55,-67,-55,-67.5,-55.5,-68,-55.5,-69,-55.5,-70,-55,-71,-55,-72.5,-54.5,-73.5,-54,-74.5,-53,-74,-53,-72.5,-53.5,-71,-54,-70.5,-53.5,-70.5,-53,-69.5,-52.5,-68.5,-52.5,-68.5,-53,-68,-54],[-58.5,-51,-57.5,-51.5,-58,-52,-59.5,-52,-60,-52,-60.5,-52.5,-61,-52,-60,-51.5,-59,-51.5,-58.5,-51],[70.5,-49.5,68.5,-50,68.5,-49,69,-49,69,-48.5,69.5,-49,70.5,-49,70.5,-49.5],[145.5,-41,146.5,-41,147,-41,147.5,-41,148.5,-41,148.5,-42,148,-42.5,148,-43,147.5,-43,147,-43.5,146.5,-43.5,146,-43.5,145.5,-42.5,145.5,-42,144.5,-41,144.5,-40.5,145.5,-41],[173,-41,173,-41.5,174,-41,174,-41.5,174,-42,173,-43,172.5,-43.5,173,-44,172.5,-44,171.5,-44,171,-45,170.5,-46,170,-46.5,169.5,-46.5,168.5,-46.5,168,-46.5,166.5,-46,167,-45,168.5,-44,169,-44,169.5,-43.5,170.5,-43,171,-42.5,171.5,-42,172,-41.5,172,-41,173,-40.5,173,-41],[174.5,-36,175.5,-37,175.5,-36.5,176,-37,176,-37.5,177,-38,177.5,-38,178,-37.5,178.5,-37.5,178.5,-38.5,178,-39,177,-39,177,-39.5,177,-40,176.5,-40.5,176,-41.5,175,-41.5,174.5,-41.5,175,-40.5,175,-40,174,-39.5,174,-39,174.5,-39,174.5,-38,174.5,-37.5,174.5,-36.5,174,-36,173,-35,172.5,-34.5,173,-34.5,173.5,-35,174.5,-35.5,174.5,-36],[167,-22,166.5,-22.5,166,-22,165.5,-21.5,165,-21,164,-20.5,164,-20,164.5,-20,165,-20.5,165.5,-21,166,-21,166.5,-21.5,167,-22],[178.5,-17.5,178.5,-18,178,-18.5,177.5,-18,177.5,-17.5,178,-17.5,178.5,-17.5],[-180,-16.5,179.5,-17,178.5,-17,178.5,-16.5,179,-16.5,179.5,-16.5,-180,-16,-180,-16.5],[168,-16.5,167.5,-16.5,167,-16,168,-16.5],[167,-15,167.5,-15.5,167,-15.5,166.5,-15.5,166.5,-14.5,167,-15],[50,-13.5,50,-15,50.5,-15,50.5,-15.5,50,-16,50,-15.5,49.5,-15.5,50,-16.5,50,-17,49.5,-17,49.5,-18,49,-19,48.5,-20.5,48,-22.5,47.5,-24,47,-25,46.5,-25,45.5,-25.5,45,-25.5,44,-25,44,-24.5,43.5,-23.5,43.5,-23,43.5,-22,43.5,-21.5,44,-21,44.5,-20,44.5,-19.5,44,-19,44,-18.5,44,-17.5,44.5,-17,44.5,-16,45,-16,45.5,-16,46,-16,46.5,-16,47,-15,47.5,-14.5,48,-14,48,-13.5,48.5,-14,49,-13,49,-12.5,49,-12,49.5,-12.5,50,-13,50,-13.5],[143.5,-14,144,-14.5,144.5,-14,145,-14.5,145.5,-15,145.5,-15.5,145.5,-16.5,145.5,-17,146,-17,146,-18,146,-18.5,146.5,-19,147.5,-19.5,148,-20,149,-20.5,148.5,-20.5,149.5,-21.5,149.5,-22.5,150,-22,150.5,-22.5,151,-23.5,151.5,-24,152,-24.5,153,-25.5,153,-26,153,-26.5,153,-27.5,153.5,-28,153.5,-29,153.5,-29.5,153,-30.5,153,-31,153,-31.5,152.5,-32.5,151.5,-33,151.5,-34,151,-34.5,150.5,-35,150.5,-35.5,150,-36.5,150,-37,150,-37.5,149.5,-38,148.5,-38,147.5,-38,147,-38.5,146.5,-39,145.5,-38.5,145,-38.5,145,-38,144.5,-38,143.5,-39,142.5,-38.5,142,-38.5,141.5,-38.5,140.5,-38,140,-37.5,140,-36.5,139.5,-36,139,-35.5,138,-35.5,138.5,-35,138,-34.5,137.5,-35,137,-35.5,137.5,-34.5,137.5,-34,138,-33.5,138,-33,137,-34,136.5,-34,136,-35,135,-34.5,135,-34,134.5,-33,134,-33,134.5,-32.5,133,-32,132.5,-32,131.5,-31.5,129.5,-31.5,128,-32,127,-32.5,126,-32,125,-32.5,124,-33,124,-33.5,123.5,-34,123,-34,122,-34,121.5,-34,120.5,-34,120,-34,119.5,-34.5,119,-34.5,118.5,-34.5,118,-35,117.5,-35,116.5,-35,115.5,-34.5,115,-34,115,-33.5,115.5,-33.5,115.5,-33,116,-32,115.5,-31.5,115,-30.5,115,-30,115,-29.5,114.5,-29,114.5,-28.5,114,-28,114,-27.5,113.5,-26.5,113.5,-26,114,-26.5,113.5,-25.5,114,-26,114,-26.5,114,-26,113.5,-25,113.5,-24.5,113.5,-24,113.5,-23.5,114,-23,113.5,-22.5,114,-22,114,-22.5,114.5,-22,115.5,-21.5,116,-21,116.5,-20.5,117,-20.5,117.5,-20.5,118,-20.5,119,-20.5,119,-20,119.5,-20,120,-20,121,-19.5,121.5,-19,121.5,-18.5,122,-18,122.5,-18,122.5,-17.5,123,-16.5,123.5,-17.5,124,-17,123.5,-16.5,124,-16,124.5,-16.5,124.5,-15.5,125,-15,125,-14.5,125.5,-14.5,125.5,-14,126,-14.5,126,-14,126.5,-14,127,-14,128,-14.5,128.5,-15,129,-15,129.5,-15,129.5,-14.5,130,-13.5,130.5,-13.5,130,-13,130.5,-12.5,131,-12,131.5,-12.5,132.5,-12,132.5,-11.5,132,-11.5,132.5,-11,133,-11.5,133.5,-12,134.5,-12,135.5,-12,136,-12,136.5,-12,137,-12.5,136.5,-13,136.5,-13.5,136,-13.5,136,-14,135.5,-14.5,135.5,-15,136.5,-15.5,137,-16,137.5,-16,138.5,-17,139,-17,139.5,-17.5,140,-17.5,141,-17.5,141,-17,141.5,-16.5,141.5,-16,141.5,-15,141.5,-14.5,141.5,-13.5,141.5,-13,142,-12.5,141.5,-12.5,142,-12,142,-11.5,142,-11,142.5,-10.5,143,-11,143,-12,143,-12.5,143.5,-13,143.5,-13.5,143.5,-14],[162,-10.5,162.5,-11,161.5,-11,161.5,-10,162,-10.5],[120.5,-10,120.5,-10.5,119,-9.5,120,-9.5,120.5,-9.5,121,-10,120.5,-10],[161,-10,160.5,-10,160,-10,159.5,-9.5,159.5,-9,160.5,-9.5,161,-10],[161.5,-9.5,161.5,-10,161,-9,160.5,-8.5,161,-8.5,161.5,-9,161.5,-9.5],[124.5,-10,123.5,-10.5,123.5,-10,124,-9.5,125,-9,125,-8.5,126,-8.5,126.5,-8.5,127,-8.5,127.5,-8.5,127,-8.5,126,-9,125,-9.5,124.5,-10],[118,-8,118.5,-8.5,119,-8.5,118,-9,117.5,-9,116.5,-9,117,-8.5,117.5,-8.5,118,-8],[123,-8,123,-8.5,121.5,-9,120,-9,120,-8.5,120.5,-8,121.5,-8.5,122,-8.5,123,-8],[160,-8.5,159,-8,158.5,-8,158,-7.5,158.5,-7.5,159,-7.5,159.5,-8,160,-8.5],[157.5,-7.5,157,-7,156.5,-7,156.5,-6.5,157,-7,157.5,-7.5],[108.5,-7,110.5,-7,111,-6.5,112.5,-7,113,-7.5,114.5,-8,115.5,-8.5,114.5,-9,113.5,-8.5,112.5,-8.5,111.5,-8.5,110.5,-8,109.5,-7.5,108.5,-7.5,108.5,-8,106.5,-7.5,106.5,-7,105.5,-7,106,-6,107.5,-6,108,-6.5,108.5,-6.5,108.5,-7],[134.5,-6,134,-7,134,-6,134.5,-6,134.5,-5.5,134.5,-6],[156,-7,155.5,-7,155,-6.5,154.5,-6,154.5,-5,155,-5.5,155.5,-6,156,-6.5,156,-7],[152,-5.5,151.5,-5.5,151.5,-6,151,-6,150,-6.5,149.5,-6.5,149,-6,148.5,-5.5,149.5,-5.5,150,-5.5,150,-5,150,-5.5,151,-5.5,151,-5,151.5,-5,151.5,-4,152,-4,152.5,-4.5,152.5,-5,152,-5.5],[127,-3.5,127,-4,126,-3.5,126,-3,127,-3,127,-3.5],[130.5,-3,131,-4,130,-3.5,129,-3.5,128.5,-3.5,128,-3.5,128,-3,129.5,-3,130.5,-3],[153,-4.5,153,-5,152.5,-4,152,-3.5,151.5,-3,150.5,-2.5,151,-2.5,151.5,-3,152,-3,152.5,-3.5,153,-4,153,-4.5],[134,-1,134.5,-3,135.5,-3.5,136.5,-2.5,137.5,-1.5,138.5,-1.5,139,-2,140,-2.5,141,-2.5,142.5,-3.5,144.5,-4,145.5,-4.5,146,-5,146,-5.5,147.5,-6,148,-6.5,147,-6.5,147,-7.5,148,-8,148.5,-9,149.5,-9,149.5,-9.5,150,-9.5,149.5,-10,151,-10.5,150.5,-10.5,150,-10.5,149,-10.5,148,-10,147,-9.5,146.5,-9,146,-8,144.5,-7.5,144,-8,143.5,-8,143.5,-9,142.5,-9.5,142,-9,141,-9,140,-8.5,139,-8,139,-8.5,137.5,-8.5,138,-7.5,138.5,-7.5,138.5,-6,138,-5.5,136,-4.5,135,-4.5,133.5,-3.5,133.5,-4,133,-4,133,-3.5,132,-3,133,-2.5,134,-2.5,133.5,-2,132,-2,132,-1.5,131,-1.5,130.5,-1,132,-0.5,132.5,-0.5,134,-1],[125,1.5,124.5,0.5,123.5,0,122.5,0.5,121,0.5,120,0,120,-0.5,121,-1.5,121.5,-1,123.5,-0.5,123.5,-1,123,-1,122.5,-1.5,121.5,-2,122.5,-3,122.5,-3.5,123,-4.5,123,-5.5,122.5,-5.5,122,-5.5,122.5,-4.5,121.5,-5,121.5,-4.5,121.5,-4,121,-3.5,121,-2.5,120.5,-3,120.5,-4,120.5,-5.5,120,-5.5,119.5,-5.5,119.5,-4.5,119.5,-3.5,119,-3.5,119,-3,119,-2,119.5,-1.5,120,0,120,0.5,121,1.5,121.5,1,123,1,124,1,125,1.5],[128.5,1,128.5,0.5,128,0.5,128,-0.5,128.5,-1,128,-1,127.5,-0.5,127.5,1,127.5,2,128,2,128,1.5,128.5,1.5,128.5,1],[106,-6,104.5,-6,104,-5,102.5,-4,102,-3.5,101.5,-3,101,-2,100,-0.5,99.5,0,99,1,98.5,2,97.5,2.5,97,3.5,96.5,4,95.5,5,95.5,5.5,96,5.5,97.5,5,98.5,4.5,99,3.5,99.5,3,100.5,2,101.5,2,102.5,1.5,103,0.5,104,0,103.5,-0.5,104,-1,104.5,-1,104.5,-2,105,-2.5,105.5,-2.5,106,-3,106,-4.5,106,-6],[118,2,119,1,118,1,117.5,0,117.5,-1,116.5,-1.5,116.5,-2.5,116,-4,116,-3.5,115,-4,114.5,-3.5,114,-3.5,113.5,-3,112,-3.5,111.5,-3,111,-3,110,-3,110,-1.5,109.5,-1.5,109,-0.5,109,0.5,109,1.5,109.5,2,110.5,1.5,111,2,111.5,2.5,112,3,113,3,113.5,4,114,4.5,114.5,5,115.5,5.5,116,6,116.5,7,117,7,117.5,6.5,117.5,6,118.5,5.5,119,5.5,119,5,118.5,5,118.5,4.5,118,4,117.5,3,118,2.5,118,2],[126.5,8.5,126.5,8,126.5,7,126,6.5,126,7.5,125.5,7,125.5,6,125.5,5.5,124,6,124,7,124,7.5,123.5,8,123.5,7.5,123,7.5,122,7,122.5,8,123,8.5,123.5,8.5,124,8,124.5,8.5,125,9,125.5,9,125.5,10,126,9.5,126.5,9,126.5,8.5],[81,6,80.5,6,80,7,79.5,8,80,10,81,9.5,81.5,8.5,82,7.5,81.5,6.5,81,6],[-61,10,-62,10,-61.5,10.5,-61.5,11,-61,11,-61,10],[124,10.5,123.5,10,123.5,9.5,123,9,122.5,9.5,122.5,10,123,10.5,123,11,123.5,11,123.5,10.5,124,11,124,10.5],[118.5,9.5,117,8.5,117.5,9,118.5,9.5,119,10.5,119.5,11.5,119.5,10.5,119,10,118.5,9.5],[122,12,122.5,11.5,123,11.5,123,11,122.5,10.5,122,10.5,122,11,122,11.5,122,12],[125.5,12,126,11,125,11.5,125,11,125.5,10.5,125,10,125,11,124.5,11,124.5,11.5,125,11.5,125,12,124.5,12.5,125,12.5,125.5,12],[121.5,13,121.5,12,121,12.5,120.5,13.5,121,13.5,121.5,13],[121.5,18.5,122,18,122,18.5,122.5,18,122,18,122.5,17,122.5,16.5,121.5,16,121.5,15,121.5,14.5,122.5,14,122.5,14.5,124,14,124,13,124,12.5,123.5,13,123,13.5,122.5,13,122,14,121,13.5,120.5,14,120.5,14.5,121,14.5,120.5,15,120.5,14.5,120,15,120,15.5,120,16.5,120.5,16,120.5,17.5,120.5,18.5,121.5,18.5],[-65.5,18,-66,18,-66.5,18,-67,18,-67,18.5,-66.5,18.5,-66,18.5,-65.5,18],[-77,18,-77,17.5,-78,18,-78.5,18,-78,18.5,-77.5,18.5,-77,18.5,-76.5,18,-76,18,-77,18],[-72.5,20,-71.5,19.5,-71.5,20,-71,20,-70,19.5,-69,19.5,-69.5,19,-69,19,-68.5,18.5,-68.5,18,-69,18.5,-69.5,18.5,-70,18.5,-70,18,-70.5,18,-70.5,18.5,-71,18.5,-71.5,17.5,-71.5,18,-72.5,18,-73,18,-73.5,18,-74,18,-74.5,18.5,-73.5,18.5,-72.5,18.5,-73,19,-73,19.5,-73.5,19.5,-73,20,-72.5,20],[110.5,18.5,109.5,18,108.5,18.5,108.5,19.5,109,20,110,20,111,20,111,19.5,110.5,19.5,110.5,18.5],[-155.5,19,-156,19,-156,19.5,-156,20,-156,20.5,-156,20,-155.5,20,-155,20,-155,19.5,-155,19,-155.5,19],[-156,20.5,-156.5,20.5,-156.5,21,-156,21,-156,20.5],[-157.5,21.5,-158,21.5,-158.5,21.5,-158,21.5,-157.5,21.5],[-79.5,23,-79.5,22.5,-78.5,22.5,-78,22.5,-77,21.5,-76.5,21,-76,21,-75.5,21,-75.5,20.5,-75,20.5,-74,20.5,-74.5,20,-75,20,-75.5,20,-76.5,20,-78,20,-77,20.5,-77.5,20.5,-78,20.5,-78.5,21,-78.5,21.5,-79.5,21.5,-80,22,-80.5,22,-82,22,-82,22.5,-83,22.5,-83.5,22,-84,22,-84.5,22,-85,22,-84.5,22,-84,22.5,-84,23,-83.5,23,-82.5,23,-81.5,23,-80.5,23,-79.5,23],[-77.5,24,-78,23.5,-78,24.5,-78.5,24.5,-78,25,-77.5,24.5,-77.5,24],[121,23,120.5,22,120,23,120,23.5,120.5,24.5,121.5,25.5,122,25,122,24.5,121,23],[-78,26.5,-79,26.5,-79,27,-78.5,27,-78,27,-78,26.5],[-77,26.5,-77,26,-77.5,26,-77.5,26.5,-78,27,-77,26.5],[134.5,34,135,34,134,33,134,33.5,133.5,33.5,133,32.5,132.5,33,132.5,33.5,133,34,133.5,34,134,34.5,134.5,34],[34.5,35.5,34,35,33,34.5,32.5,34.5,32.5,35,33,35,33,35.5,33.5,35.5,34.5,35.5],[23.5,35.5,24,35.5,25,35.5,26,35.5,25.5,35,26.5,35.5,26,35,24.5,35,23.5,35.5],[15.5,38,15,37.5,15.5,37,15,36.5,14.5,37,14,37,12.5,37.5,12.5,38,13.5,38,15,38,15.5,38],[9,41,10,40.5,9.5,39,9,39,8.5,39,8.5,40.5,8,41,8.5,41,9,41],[141,37,140.5,36.5,141,36,140.5,35,139,34.5,137,34.5,136,33.5,135,34,135,34.5,133.5,34.5,132,34,131,34,132,33,131.5,31.5,130.5,31,130,31.5,130.5,32.5,130,32.5,129.5,33.5,130.5,33.5,131,34,132,35,132.5,35.5,134.5,35.5,135.5,35.5,136.5,37.5,137.5,37,139,38,139.5,38,140,39.5,140,40.5,140.5,41,141.5,41.5,142,40,142,39,141,38,141,37],[9.5,42,9,41.5,8.5,42.5,9.5,43,9.5,42],[144,44,144.5,44,145.5,44.5,145.5,43.5,144,43,143,42,141.5,42.5,141,41.5,140,41.5,140,42.5,140.5,43.5,141.5,43.5,141.5,45,142,45.5,143,44.5,144,44],[-63.5,46.5,-63,46.5,-62,46.5,-62.5,46,-63,46,-64,46.5,-64.5,46.5,-64,47,-63.5,46.5],[-62,49,-62.5,49,-63.5,49.5,-64.5,50,-64,50,-63,49.5,-62,49.5,-62,49],[-123.5,48.5,-124,48.5,-125.5,49,-126,49,-127,49.5,-127,50,-128,50,-128.5,50.5,-128.5,51,-127.5,50.5,-126.5,50.5,-126,50.5,-125.5,50,-125,49.5,-124,49,-123.5,48.5],[-56,50.5,-57,50,-56,50,-55.5,50,-56,49.5,-55,49.5,-54.5,49.5,-53.5,49,-54,48.5,-53,48.5,-53,48,-52.5,47.5,-53,46.5,-53.5,46.5,-54,47,-54,47.5,-54,48,-55.5,47,-56,47,-55.5,47.5,-56.5,47.5,-57.5,47.5,-59.5,47.5,-59.5,48,-59,48.5,-58.5,49,-57.5,50.5,-56.5,51.5,-56,51.5,-55.5,51.5,-56,50.5],[-132.5,54,-131.5,54,-132,53,-131,52,-131.5,52,-132,52.5,-132.5,53,-133,53.5,-133,54,-132.5,54],[143.5,50.5,144.5,49,143,49.5,142.5,48,143.5,47,143.5,46,142.5,46.5,142,46,142,47,142,48,142,49,142,49.5,142,51,141.5,52,141.5,53.5,142.5,54,142,54,142.5,54.5,143,53.5,143.5,52.5,143,52,143.5,50.5],[-7,52.5,-8.5,51.5,-10,52,-9,53,-9.5,54,-8.5,54.5,-7.5,55,-6.5,55,-5.5,54.5,-6,54,-6,53,-7,52.5],[12.5,55.5,12,55,11,55.5,11,56,12.5,56,12.5,55.5],[-153,57,-154,56.5,-154.5,57,-154.5,57.5,-154,58,-153,58,-152.5,58,-152,57.5,-153,57],[-3,58.5,-4,57.5,-3,57.5,-2,57.5,-2,57,-3,56,-2,56,-1,54.5,-0.5,54.5,0,53.5,0.5,53,1.5,52.5,1.5,52,1,52,1.5,51.5,0.5,51,-1,51,-2.5,50.5,-3,50.5,-3.5,50,-4.5,50.5,-5,50,-6,50,-4.5,51,-3.5,51.5,-5,51.5,-5.5,52,-4,52.5,-5,53,-4.5,53.5,-3,53.5,-3,54,-3.5,54.5,-5,55,-4.5,55.5,-5,56,-5.5,55.5,-5.5,56.5,-6,57,-6,58,-5,58.5,-4,58.5,-3,58.5],[-165.5,60,-166,60,-167,60,-167.5,60,-166.5,60.5,-165.5,60.5,-165.5,60],[-79.5,62,-79.5,61.5,-80,61.5,-80.5,62,-80,62.5,-79.5,62.5,-79.5,62],[-82,62.5,-83,62,-84,62,-84,62.5,-83,63,-82,63,-82,62.5],[-171.5,64,-171,63.5,-170.5,63.5,-169.5,63.5,-168.5,63.5,-169,63,-169.5,63,-170.5,63,-170.5,63.5,-171.5,63.5,-172,63.5,-171.5,64],[-85,65.5,-85,65,-84.5,65.5,-84,65,-83,65,-81.5,64.5,-81.5,64,-81,64,-80,63.5,-81,63.5,-82.5,63.5,-83,64,-84,63.5,-85.5,63,-86,63.5,-87,63.5,-86.5,64,-86,65,-86,65.5,-85,65.5],[-14.5,66.5,-14.5,66,-13.5,65,-15,64.5,-18,63.5,-18.5,63.5,-20,63.5,-23,64,-22,64.5,-24,65,-22,65,-22,65.5,-24.5,65.5,-23.5,66.5,-22,66.5,-20.5,65.5,-19,66.5,-18,66,-16,66.5,-14.5,66.5],[-76,67,-77,67,-77,67.5,-77,68,-76,68.5,-75,68,-75,67.5,-76,67],[-180,69,-177.5,68,-175,67,-175,66.5,-174.5,66.5,-174.5,67,-172,67,-170,66,-171,65.5,-172.5,65.5,-172.5,64.5,-173,64.5,-174,64.5,-174.5,64.5,-176,65,-176,65.5,-177,65.5,-178.5,65.5,-179,65.5,-178.5,66,-180,66,-179.5,65.5,-180,65,180,65,178.5,64.5,177.5,64.5,178.5,64,179,63.5,179.5,63,179.5,62.5,179,62.5,177.5,62.5,174.5,62,173.5,61.5,172,61,170.5,60.5,170.5,60,169,60.5,166.5,60,166,60,165,59.5,163.5,60,163,59,162,58,163,57.5,163,56,162,56,161.5,55.5,162,55,160.5,54.5,160,53,158.5,53,158,52,157,51,156.5,51.5,156,53,155.5,55.5,156,57,157,57.5,157,58,158.5,58,160,59.5,162,60.5,163.5,61,164.5,62.5,163.5,62.5,162.5,61.5,160,60.5,159.5,62,156.5,61.5,154,60,155,59,153,59,151.5,59,151.5,59.5,150,59.5,148.5,59,145.5,59.5,142,59,139,57,135,54.5,136.5,54.5,137,54,138,54,139,54.5,140,54,141.5,53,141.5,52,140.5,51,140.5,50,140,48.5,138.5,47,138,46.5,137,45,135.5,44,135,43.5,133.5,43,133,43,132.5,43.5,131,42.5,131,42,130.5,42.5,130,42,129.5,41.5,129.5,41,129,40.5,128.5,40,128,40,127.5,40,127.5,39.5,127.5,39,128,39,128.5,38.5,129,37.5,129.5,37,129.5,35.5,129,35,128,35,127.5,34.5,126.5,34.5,126.5,35,126.5,35.5,126,36.5,127,37,126,37.5,125.5,38,125.5,37.5,125,38,124.5,38,125,38.5,125,39,125.5,39.5,124.5,39.5,124.5,40,123,39.5,122,39,121,39,121.5,39.5,121.5,40,122,40.5,121.5,41,121,40.5,119.5,40,119,39.5,118,39,117.5,38.5,118,38,119,38,119,37.5,119.5,37,121,38,121.5,37.5,122.5,37.5,122.5,37,121,36.5,120.5,36,119.5,35.5,119,35,120,34.5,120.5,33.5,121,32.5,122,31.5,122,31,121.5,30.5,121.5,30,122,30,122,29,121.5,28,121,28,120.5,27,119.5,25.5,118.5,24.5,117.5,23.5,116,23,115,22.5,114,22,114,22.5,113,22,112,21.5,111,21.5,110.5,20.5,110,20.5,109.5,21,110,21.5,108.5,21.5,108,21.5,106.5,20.5,106,20,105.5,19,106.5,18,107.5,16.5,108.5,16,109,15.5,109.5,13.5,109,11.5,108.5,11,107,10.5,106.5,9.5,105,8.5,105,9,105,10,104.5,10.5,103.5,10.5,103,11,102.5,12,101.5,12.5,101,12.5,101,13.5,100,13.5,100,12.5,99.5,11,99,10,99,9,100,9,100.5,8.5,100.5,7.5,101,7,101.5,6.5,102,6,102.5,6,103,5.5,103.5,5,103.5,4,103.5,3.5,103.5,3,104,2.5,104,1.5,103.5,1,102.5,2,101.5,3,101.5,3.5,100.5,4,100.5,5,100,5.5,100.5,6,100,6.5,99.5,7,99.5,7.5,99,8,98.5,8.5,98.5,8,98,8.5,98.5,9,98.5,10,98.5,10.5,99,11.5,98.5,12,98.5,13,98,13.5,98,15,97.5,16,97,17,96.5,16.5,95.5,15.5,95,16,94,16,94.5,17.5,94.5,18,93.5,19.5,93,20,92.5,20.5,92,21,92,21.5,92,22,91.5,23,90.5,23,90.5,22.5,90.5,22,90,22,89.5,22,89,22,89,21.5,88,21.5,87,21.5,87,20.5,86.5,20,85,19.5,84,18.5,83,17.5,82,17,82,16.5,81.5,16.5,81,16,80.5,16,80,15,80,14,80.5,13,80,12,80,10.5,79.5,10.5,79,9.5,79,9,78.5,9,78,8.5,77.5,8,76.5,9,76,10.5,75.5,11.5,75.5,12,75,12.5,74.5,14,74.5,14.5,73.5,16,73,18,73,19,73,20.5,72.5,21.5,71,21,70.5,21,69,22,69.5,22.5,69.5,23,68,23.5,67.5,24,67,24.5,66.5,25.5,64.5,25,63,25,61.5,25,59.5,25.5,58.5,25.5,57.5,25.5,57,27,56.5,27,55.5,27,54.5,26.5,53.5,27,52.5,27.5,51.5,28,51,29,50,30,49.5,30,49,30.5,48.5,30,48,30,48,29.5,48.5,28.5,49,27.5,49.5,27.5,49.5,27,50,26.5,50,26,50,25.5,50.5,25.5,50.5,25,51,25,50.5,25.5,51,26,51.5,26,51.5,25,51.5,24.5,51.5,24,52,24.5,52,24,52.5,24,53.5,24,54,24,54.5,25,55.5,25.5,56,26,56.5,26.5,56.5,26,56.5,25.5,56.5,25,57,24,57.5,24,58,23.5,58.5,23.5,59,23,59.5,22.5,60,22.5,59.5,21.5,59,21,58.5,20.5,58,20.5,58,20,57.5,19.5,58,19,57.5,19,57,19,56.5,18.5,56.5,18,55.5,18,55.5,17.5,55.5,17,55,17,54,17,53.5,16.5,53,16.5,52.5,16.5,52,16,52,15.5,51,15,49.5,14.5,48.5,14,48,14,47.5,13.5,46.5,13.5,46,13.5,45.5,13.5,45.5,13,45,13,45,12.5,44.5,12.5,44,12.5,43.5,12.5,43,13,43.5,14,43,14,43,15,42.5,15,43,15.5,42.5,15.5,43,16,43,16.5,42.5,17,42.5,17.5,42,18,41,18.5,41,19.5,40,20,40,20.5,39,21.5,39,22,39,22.5,38.5,23.5,38,24,37.5,24.5,37,25,37,25.5,36.5,26,36.5,26.5,35.5,27.5,35,28,34.5,28,35,28.5,35,29,35,29.5,34.5,29,34.5,28.5,34,28,34,27.5,33.5,28,33,28.5,32.5,30,32.5,28.5,33.5,27.5,34,26,34.5,25.5,35,25,35.5,24,35.5,23,36.5,22,37,22,37,21,37,20,37.5,18.5,38,18.5,38.5,18,39,17,39.5,16,40,15.5,41,14.5,41.5,14,42.5,13.5,42.5,13,43,12.5,43.5,12.5,43.5,12,42.5,11.5,43,11.5,43.5,11.5,43.5,11,44,10.5,44.5,10.5,45.5,10.5,46.5,11,47.5,11,48,11,48.5,11.5,49,11.5,49.5,11.5,50.5,11.5,50.5,12,51,12,51,11.5,51,11,51,10.5,50.5,9,50,8,49.5,7,48.5,5.5,47.5,4,46.5,3,45.5,2,44,1,43,0.5,42,-1,42,-1.5,41.5,-1.5,41,-2,40.5,-2.5,40,-3.5,39.5,-4.5,39,-4.5,38.5,-6,39,-6.5,39.5,-7,39,-7.5,39.5,-8,39,-8.5,39.5,-9,40,-10,40.5,-10.5,40.5,-11,40.5,-12,40.5,-12.5,40.5,-14,41,-14.5,40.5,-15.5,40,-16,39.5,-16.5,38.5,-17,37.5,-17.5,36.5,-18.5,36,-19,35,-19.5,35,-20,34.5,-20.5,35,-21.5,35.5,-22,35.5,-23,35.5,-23.5,35.5,-24,35,-24.5,34,-25,33,-25.5,32.5,-25.5,32.5,-26,33,-26,33,-26.5,32.5,-27.5,32.5,-28.5,32,-29,31.5,-29.5,31,-30,30.5,-30.5,30,-31,29,-32,28,-33,27.5,-33,26.5,-33.5,26,-33.5,26,-34,25,-34,24.5,-34,23.5,-34,23,-34,22.5,-34,21.5,-34.5,20.5,-34.5,20,-35,19.5,-35,19,-34.5,18.5,-34,18,-34,18.5,-33.5,18,-32.5,18,-31.5,17.5,-30.5,17,-30,16.5,-28.5,15.5,-28,15,-27,15,-26,14.5,-25.5,14.5,-24,14.5,-22.5,14.5,-22,14,-21.5,13.5,-21,13,-19.5,12.5,-19,12,-18,11.5,-17.5,11.5,-16.5,12,-16,12,-15,12,-14.5,12.5,-13.5,12.5,-13,13.5,-12.5,13.5,-12,13.5,-11.5,13.5,-10.5,13,-10,13,-9,13,-8.5,13,-7.5,12.5,-7,12,-6.5,12.5,-6,12,-6,12,-5,11,-4,10,-3,9.5,-2,9,-1,9,-0.5,9.5,0.5,9.5,1,9.5,2.5,10,3,9.5,3.5,9,4,8.5,4.5,8.5,5,7.5,4.5,7,4.5,6.5,4,6,4.5,5.5,5,5,5.5,4.5,6.5,3.5,6.5,2.5,6.5,2,6,1,6,-0.5,5.5,-1,5,-2,4.5,-3,5,-3.5,5,-4,5,-4.5,5,-6,5,-6.5,4.5,-7.5,4.5,-8,4.5,-9,5,-10,5.5,-11,6,-11.5,7,-12.5,7.5,-13,8,-13,9,-13.5,9.5,-14,10,-14.5,10,-14.5,10.5,-15,11,-15.5,11.5,-16,11.5,-16.5,12,-16.5,12.5,-17,13,-16.5,13.5,-17,14.5,-17.5,14.5,-17,15,-16.5,15.5,-16.5,16,-16.5,16.5,-16.5,17,-16,18,-16.5,19,-16.5,19.5,-16.5,20,-16.5,20.5,-17,21,-17,21.5,-17,22,-16.5,22,-16.5,22.5,-16.5,23,-16,23.5,-15.5,24.5,-15,24.5,-15,25,-15,25.5,-14.5,26.5,-14,26.5,-13,27.5,-12.5,28,-11.5,28,-11,29,-10.5,29,-9.5,30,-10,31,-9.5,32,-9.5,32.5,-8.5,33,-7.5,33.5,-7,34,-6,35,-6,36,-5,36,-4.5,35.5,-3.5,35.5,-2.5,35,-2,35,-1,35.5,0,36,0.5,36.5,1.5,36.5,3,37,5,37,5.5,36.5,6.5,37,7.5,37,8.5,37,9.5,37.5,10,37,10,36.5,11,37,10.5,36.5,10.5,36,11,35.5,11,35,10,34.5,10.5,34,11,34,11,33.5,11.5,33,12.5,33,13,33,14,32.5,15,32.5,15.5,31.5,16.5,31,18,31,19,30.5,19.5,30.5,20,31,20,32,21,32.5,21.5,33,23,32.5,23,32,23.5,32,24,32,25,32,25,31.5,26.5,31.5,27.5,31.5,28.5,31,29,31,29.5,31,30,31.5,31,31.5,31.5,31.5,32,31,32,31.5,33,31,34,31,34.5,31,34.5,31.5,35,32,35,33,35.5,34,36,34.5,36,35.5,36,36,36,36.5,35.5,36.5,34.5,37,34,36,32.5,36,31.5,36.5,30.5,36.5,29.5,36,28.5,36.5,27.5,36.5,27,37.5,26.5,38,27,39,26,39.5,27.5,40.5,29,40.5,29,41,31,41,32.5,41.5,33.5,42,35,42,37,41.5,38.5,41,39.5,41,40.5,41,41.5,41.5,41.5,42,41.5,42.5,41,43,40.5,43,40,43.5,38.5,44.5,37.5,44.5,36.5,45,37.5,45.5,38,46,37.5,46.5,39,47,39,47.5,38,47,37.5,47,37,46.5,36,46.5,35,46.5,35,45.5,35.5,45.5,36.5,45.5,36.5,45,35,45,34,44.5,33.5,44.5,33.5,45,32.5,45.5,33.5,46,31.5,46.5,30.5,46.5,30.5,46,29.5,45.5,29.5,45,29,45,28.5,43.5,28,43.5,27.5,42.5,28,42,28,41.5,29,41.5,29,41,27.5,41,27,40.5,26.5,40,26,40.5,26,41,25.5,41,25,41,23.5,40.5,24.5,40,24,40,23.5,40,23,40.5,22.5,40.5,23,39.5,23.5,39,23,39,23.5,38.5,24,38,24,37.5,23,38,23.5,37.5,23,37.5,23,36.5,22.5,36.5,21.5,37,21.5,37.5,21,38.5,20.5,39,20,39.5,20,40,19.5,40.5,19.5,41.5,19.5,42,19,42,19,42.5,18.5,42.5,17.5,43,17,43,16,43.5,15,44,15.5,44.5,15,44.5,15,45,14.5,45,14,45,13.5,45,13.5,45.5,14,45.5,13,45.5,12.5,45.5,12.5,45,12.5,44.5,12.5,44,13.5,43.5,14,43,15,42,16,42,16,41.5,17,41,17.5,41,18.5,40.5,18.5,40,17.5,40.5,17,40.5,16.5,40,17,39.5,17,39,16.5,39,16,38,15.5,38,16,39,15.5,39.5,15.5,40,15,40,14.5,40.5,14,41,13.5,41,13,41.5,12,41.5,11,42.5,10.5,43,10,44,9.5,44,9,44.5,8.5,44,8,44,7.5,43.5,6.5,43,4.5,43.5,3,43,3,42.5,3,42,2,41,1,41,0.5,40.5,0,40,-0.5,39.5,0,38.5,-0.5,38.5,-0.5,37.5,-1.5,37.5,-2,36.5,-3.5,36.5,-4.5,36.5,-5,36.5,-5.5,36,-6,36,-6,36.5,-6.5,37,-7.5,37,-8,37,-8.5,37,-9,37,-8.5,37.5,-9,38.5,-9.5,38.5,-9.5,39.5,-9,40,-9,41,-9,41.5,-9,42,-9,42.5,-9.5,43,-8,43.5,-7,43.5,-5.5,43.5,-4.5,43.5,-3.5,43.5,-2,43.5,-1.5,44,-1,46,-2,47,-3,47.5,-4.5,48,-4.5,48.5,-3.5,49,-1.5,48.5,-2,50,-1,49.5,1.5,50,1.5,51,2.5,51,3.5,51.5,4,51.5,4.5,53,6,53.5,7,53.5,8,53.5,9,54,8.5,54.5,8.5,55,8,55.5,8,56.5,8.5,57,9.5,57,10,57.5,10.5,57.5,10.5,57,10.5,56.5,11,56.5,10.5,56,9.5,55.5,10,55,10,54.5,11,54.5,11,54,12,54,12.5,54.5,13.5,54,14,54,15,54,16.5,54.5,17.5,55,18.5,54.5,19.5,54.5,20,55,21.5,55,21,56,21,57,21.5,57.5,22.5,58,23.5,57,24,57,24.5,58,24.5,58.5,24,58.5,23.5,58.5,23.5,59,24.5,59.5,26,59.5,27,59.5,28,59.5,29,60,28,60.5,26.5,60.5,24.5,60,23,60,22.5,60.5,21.5,60.5,21.5,61.5,21,62.5,21.5,63,22.5,64,24.5,65,25.5,65,25.5,65.5,24,66,22,65.5,21,65,21.5,64.5,20,63.5,18,62.5,17,61.5,18,60.5,19,60,18,59,17,58.5,16.5,57,16,56,14.5,56,14,55.5,13,55.5,12.5,56.5,12,57.5,11,59,10.5,59.5,8.5,58.5,7,58,5.5,58.5,5.5,59.5,5,62,6,62.5,8.5,63.5,10.5,64.5,12.5,66,15,68,16.5,68.5,19,70,21.5,70.5,23,70,24.5,71,26.5,71,28,71,31.5,70.5,30,70,31,69.5,32,70,34,69.5,36.5,69,40.5,68,41,67.5,41,67,40,66.5,38.5,66,34,67,33,66.5,35,66,35,64.5,36,64,37,64,37,64.5,36.5,65,37,65,39.5,64.5,40.5,65,40,65.5,42,66.5,43,66.5,44,66,44.5,67,43.5,67.5,44,68,43.5,68.5,46.5,68,47,67.5,45.5,67.5,45.5,67,46.5,66.5,48,67,48,67.5,50,68,53.5,69,54.5,69,53.5,68,54.5,68,55.5,68.5,57.5,68.5,59,69,60,68.5,61,69,60,69.5,60.5,70,63.5,69.5,65,69,68.5,68,69,68.5,68,69,68,69.5,67,69.5,67.5,70,66.5,70.5,66.5,71,68.5,72,69,73,70,73,72.5,73,73,72,72,71.5,72.5,71,73,70.5,72.5,69,73.5,68.5,73,67.5,71.5,66.5,72.5,66,73,66.5,74,67,74,67.5,75,68,74.5,68.5,75,69,74,69,73.5,69.5,74.5,70.5,73,71.5,75,72,74.5,73,75,73,75.5,72.5,75.5,71.5,76.5,71,76,72,77.5,72.5,79.5,72.5,81.5,71.5,80.5,72.5,80.5,73.5,82.5,74,84.5,74,87,74,86,74.5,87,75,88.5,75,90.5,75.5,93,76,96,76,96.5,76,99,76.5,101,76.5,101,77,102,77.5,104.5,77.5,106,77.5,104.5,77,107,77,107,76.5,108,76.5,111,76.5,113.5,76,114,76,114,75.5,113,75,110,74.5,109.5,74,110.5,74,112,74,113,74,113.5,73.5,114,73.5,115.5,74,119,73.5,119,73,123,73,123.5,73.5,125.5,73.5,127,73.5,128.5,73,129,72.5,128.5,72,129.5,71,131.5,71,132.5,72,134,71.5,135.5,71.5,137.5,71.5,138,71.5,140,71.5,139,72.5,140.5,73,149.5,72,150.5,71.5,153,71,157,71,159,71,160,70.5,159.5,69.5,161,69.5,162.5,69.5,164,69.5,166,69.5,168,69.5,169.5,68.5,171,69,170,69.5,170.5,70,173.5,70,175.5,70,178.5,69.5,-180,69],[49,41.5,49.5,40.5,50,40.5,50.5,40.5,49.5,40,49.5,39.5,49,39,49,38.5,49,37.5,50,37.5,51,37,52.5,36.5,54,37,53.5,38,54,39,53,39.5,53.5,40,52.5,40,53,41,54,40.5,54.5,41,54,41.5,53.5,42,53,42,53,41,52.5,42,52.5,42.5,52.5,43,51.5,43,51,44,50.5,44.5,51.5,44.5,51.5,45,52,45.5,53,45.5,53,46,53,47,52,47,51,47,50,46.5,49,46.5,48.5,46,47.5,45.5,46.5,44.5,47.5,43.5,47.5,43,48.5,42,49,41.5],[-95.5,69,-96.5,69,-97.5,69,-98.5,69,-100,69.5,-99,69.5,-98,70,-97,70,-96.5,69.5,-95.5,69],[-180,71.5,180,71,179,71,178.5,71,-180,71.5],[-180,71.5,-179,71.5,-177.5,71.5,-177.5,71,-178.5,71,-180,71,-180,71.5],[-90.5,69.5,-90.5,68.5,-89,69.5,-88,68.5,-88.5,68,-87.5,67,-86.5,68,-85.5,69,-85.5,70,-84,70,-82.5,69.5,-81.5,69,-81,68.5,-82,68,-81.5,67.5,-81.5,67,-83.5,66.5,-84.5,66.5,-86,66.5,-86,66,-87,65,-87.5,65,-88.5,64,-90,64,-90.5,63.5,-91,63,-92,63,-93,62,-94,61,-94.5,60,-94.5,59,-93,59,-93,58,-92.5,57,-91,57.5,-89,57,-88,56.5,-87.5,56,-86,55.5,-85,55.5,-83.5,55,-82.5,55,-82.5,54.5,-82,53.5,-81.5,52,-80,51,-79,51.5,-78.5,52.5,-79,54,-80,54.5,-78,55,-77,56,-76.5,56.5,-76.5,57,-77.5,58,-78.5,59,-77.5,60,-78,61,-78,62.5,-77.5,62.5,-75.5,62.5,-74.5,62,-74,62.5,-73,62,-71.5,61.5,-71.5,61,-69.5,61,-69.5,60,-69.5,59,-68.5,59,-67.5,58,-66,59,-65,60,-64.5,60.5,-64,59.5,-62.5,58,-61.5,57,-62,56.5,-60.5,56,-59.5,55,-58,55,-57.5,54.5,-57,54,-56,53.5,-55.5,52,-56.5,52,-57,51.5,-59,51,-60,50,-61.5,50,-64,50.5,-65.5,50.5,-66.5,50,-67,49.5,-68.5,49,-70,47.5,-71,47,-70.5,47,-68.5,48.5,-66.5,49,-65,49,-64,48.5,-65,48,-65,47,-64.5,46,-63,45.5,-61.5,46,-60.5,47,-60.5,46.5,-60,46,-61,45.5,-63.5,44.5,-64,44.5,-65.5,43.5,-66,43.5,-66,44.5,-64.5,45.5,-66,45.5,-67,45,-68,44.5,-69,44,-70,43.5,-70.5,43,-71,43,-71,42.5,-70.5,42,-70,42,-70,41.5,-70.5,41.5,-71,41.5,-72,41.5,-72.5,41.5,-73,41,-73.5,41,-72,41,-73.5,40.5,-74,40.5,-74,41,-74.5,40.5,-74,40.5,-74,39.5,-75,39,-75.5,39.5,-75.5,39,-75,39,-75,38.5,-75.5,38,-76,37,-76,37.5,-75.5,38,-76,38.5,-76.5,39,-76.5,38.5,-76.5,38,-77,38,-76.5,38,-76.5,37,-76,37,-76,36.5,-75.5,35.5,-76.5,35,-77.5,34.5,-78,34,-78.5,34,-79,33.5,-79,33,-80.5,32.5,-81,32,-81.5,31.5,-81.5,30.5,-81.5,30,-81,29,-80.5,28.5,-80.5,28,-80,27,-80,26,-80.5,25,-81,25,-81.5,25.5,-81.5,26,-82,26.5,-82.5,27.5,-83,28,-82.5,28.5,-83,29,-83.5,30,-84,30,-85,29.5,-85.5,29.5,-86,30,-86.5,30.5,-87.5,30.5,-88.5,30.5,-89,30.5,-89.5,30,-89.5,29.5,-89,29.5,-89.5,29,-90,29.5,-90,29,-91,29,-91.5,29.5,-92.5,29.5,-93,30,-94,29.5,-94.5,29.5,-95.5,28.5,-96.5,28.5,-97,28,-97.5,27.5,-97.5,26.5,-97.5,26,-97,26,-97.5,25,-97.5,24.5,-98,23,-98,22.5,-97.5,22,-97.5,21.5,-97,20.5,-96.5,20,-96.5,19.5,-96,19,-95,18.5,-94.5,18,-93.5,18.5,-93,18.5,-92,18.5,-91.5,19,-91,19.5,-90.5,20,-90.5,20.5,-90.5,21,-89.5,21.5,-88.5,21.5,-87.5,21.5,-87,21.5,-87,21,-87.5,20.5,-87.5,19.5,-87.5,19,-88,18.5,-88.5,18.5,-88,18.5,-88,18,-88.5,17.5,-88,17.5,-88.5,17,-88,17,-88.5,16.5,-88.5,16,-89,16,-88.5,15.5,-88.5,16,-88,15.5,-88,16,-87.5,16,-87,16,-86.5,16,-86,16,-85.5,16,-85,16,-84.5,16,-84,15.5,-83.5,15.5,-83,15,-83.5,14.5,-83,14.5,-83.5,14,-83.5,13.5,-83.5,13,-83.5,12.5,-83.5,12,-83.5,11.5,-84,11.5,-84,11,-83.5,11,-83.5,10.5,-83,10,-82.5,9.5,-82,9,-81.5,9,-81,9,-80.5,9,-80,9.5,-79.5,9.5,-79,9.5,-78.5,9.5,-78,9,-77.5,9,-77.5,8.5,-77,8.5,-76,9.5,-75.5,9.5,-75.5,10,-75.5,10.5,-75,11,-74.5,11,-74,11.5,-73.5,11,-72.5,11.5,-72,12,-72,12.5,-71.5,12.5,-71,12,-71.5,12,-71.5,11.5,-72,11.5,-71.5,11,-71.5,10.5,-72,10,-71.5,9,-71,10,-71.5,10,-71.5,11,-70,11.5,-70.5,12,-70,12,-69.5,11.5,-69,11.5,-68,11,-68,10.5,-67.5,10.5,-66,10.5,-65.5,10,-65,10,-64.5,10.5,-63,10.5,-62,10.5,-62.5,10.5,-62.5,10,-61.5,10,-61,9.5,-60.5,8.5,-60,8.5,-59,8,-58.5,7.5,-58.5,7,-58,7,-57.5,6.5,-57,6,-56,6,-55,6,-54,6,-53.5,5.5,-53,5.5,-52,4.5,-51.5,4,-51,3.5,-50.5,2,-50,1.5,-50,1,-50.5,0,-48.5,0,-48.5,-1,-48,-0.5,-46.5,-1,-45,-1.5,-44.5,-2,-44.5,-2.5,-43.5,-2.5,-41.5,-3,-40,-3,-38.5,-3.5,-37,-5,-36.5,-5,-35.5,-5,-35,-5.5,-35,-6.5,-34.5,-7.5,-35,-9,-35.5,-9.5,-37,-11,-37.5,-12,-38.5,-13,-39,-14,-39,-15.5,-39,-17,-39.5,-18,-39.5,-18.5,-40,-19.5,-41,-21,-41,-22,-42,-22.5,-42,-23,-43,-23,-44.5,-23.5,-45.5,-24,-46.5,-24,-47.5,-25,-48.5,-26,-48.5,-26.5,-48.5,-27,-48.5,-28,-49,-28.5,-49.5,-29,-50.5,-31,-51.5,-32,-52.5,-32,-52.5,-33,-53.5,-34,-54,-34.5,-55,-35,-55.5,-35,-56,-35,-57,-34.5,-58,-34.5,-58.5,-34,-58.5,-34.5,-57,-35.5,-57.5,-36,-56.5,-36.5,-57,-37,-57.5,-38,-59,-38.5,-61,-39,-62.5,-39,-62,-39.5,-62.5,-40,-62,-40.5,-62.5,-41,-64,-41,-64.5,-41,-65,-41,-65,-42,-64.5,-42.5,-64,-42,-63.5,-42.5,-64.5,-43,-65,-43.5,-65.5,-44.5,-65.5,-45,-66.5,-45,-67.5,-45.5,-67.5,-46.5,-66.5,-47,-65.5,-47,-66,-48,-67,-48.5,-68,-50,-68.5,-50.5,-69,-50.5,-69,-52,-68,-52.5,-68.5,-52.5,-69.5,-52.5,-70,-52.5,-71,-53,-71,-54,-71.5,-54,-72.5,-53.5,-73.5,-53,-75,-52.5,-75.5,-51.5,-75,-51,-75.5,-50.5,-75.5,-48.5,-75,-47.5,-74,-47,-75.5,-46.5,-74.5,-46,-74.5,-44,-73,-44.5,-72.5,-42.5,-73.5,-42,-73.5,-43.5,-74.5,-43,-74,-42,-73.5,-40,-73,-39.5,-73.5,-38.5,-73.5,-37,-73,-37,-72.5,-35.5,-72,-34,-71.5,-32.5,-71.5,-31,-71.5,-30,-71.5,-29,-71,-27.5,-70.5,-25.5,-70.5,-23.5,-70,-21.5,-70,-20,-70.5,-18.5,-71.5,-18,-71.5,-17.5,-73.5,-16.5,-75,-15.5,-76,-14.5,-76.5,-14,-76.5,-13.5,-77,-12,-78,-10.5,-79,-8.5,-79.5,-8,-80,-7,-80.5,-6.5,-81.5,-6,-81,-5.5,-81.5,-4.5,-81,-4,-80.5,-3.5,-80,-2.5,-80,-2,-80.5,-2.5,-81,-2,-81,-1,-80.5,-1,-80.5,-0.5,-80,0.5,-80,1,-79.5,1,-79,1.5,-78.5,2,-78.5,2.5,-78,2.5,-77.5,3.5,-77,4,-77.5,4,-77.5,4.5,-77.5,5.5,-77.5,6,-77.5,6.5,-78,7,-78,7.5,-78.5,8,-78,8.5,-78.5,8.5,-79,9,-79.5,9,-80,8.5,-80.5,8.5,-80.5,8,-80,7.5,-80.5,7.5,-81,7,-81,8,-81,7.5,-81.5,7.5,-81.5,8,-82,8,-82.5,8.5,-83,8.5,-83,8,-83.5,8.5,-83.5,9,-84,9.5,-84.5,9.5,-84.5,10,-85,10,-85,9.5,-85.5,10,-86,10,-86,10.5,-85.5,11,-86,11,-85.5,11,-86,11.5,-86.5,12,-87,12.5,-87.5,13,-87.5,13.5,-88,13.5,-88,13,-88.5,13,-89,13.5,-89.5,13.5,-90,13.5,-90.5,14,-91,14,-91.5,14,-92,14.5,-93.5,15.5,-94,16,-94.5,16,-95.5,16,-96,16,-96.5,15.5,-97.5,16,-98,16,-99,16.5,-99.5,16.5,-101,17,-101.5,17.5,-102,18,-102.5,18,-103.5,18.5,-104,18.5,-105,19.5,-105.5,20,-105.5,20.5,-105.5,21,-105.5,21.5,-105.5,22,-105.5,22.5,-106,23,-107,24,-108,24.5,-108.5,25,-109.5,25.5,-109.5,26,-109.5,26.5,-110,26.5,-110.5,27,-110.5,28,-111,28,-112,28.5,-112,29,-112.5,29.5,-113,30,-113,31,-114,31.5,-115,32,-115,31.5,-115,31,-114.5,30,-113.5,29,-113,28.5,-113,28,-112.5,27.5,-112,27,-111.5,26.5,-111.5,25.5,-111,25.5,-110.5,25,-110.5,24.5,-110,24.5,-110,24,-109.5,23.5,-109.5,23,-110,23,-110.5,23.5,-111,24,-111.5,24.5,-112,24.5,-112,25.5,-112.5,26,-113,26.5,-113.5,27,-113.5,26.5,-114,27,-114.5,27,-115,27.5,-115,28,-114.5,27.5,-114,28,-114,28.5,-115,29.5,-115.5,29.5,-116,30,-116.5,31,-116.5,31.5,-117,32.5,-117.5,33,-118,33.5,-118.5,33.5,-118.5,34,-119,34,-119.5,34.5,-120.5,34.5,-120.5,35,-121.5,36,-122.5,37.5,-122.5,38,-123,38,-123.5,39,-124,40,-124.5,40.5,-124,41,-124,42,-124.5,43,-124,43.5,-124,45.5,-124,47,-124.5,47.5,-124.5,48,-124.5,48.5,-123,48,-122.5,47,-122.5,47.5,-122.5,48,-123,49,-125,50,-125.5,50.5,-127.5,51,-128,51.5,-128,52.5,-129,53,-129.5,53.5,-130.5,54.5,-130.5,55,-131,55,-132,55.5,-132,56.5,-133.5,57,-134,58,-135,58,-136.5,58,-138,58.5,-140,59.5,-141,59.5,-142.5,60,-144,60,-146,60.5,-147,61,-148,60.5,-148,60,-148.5,60,-149.5,59.5,-150.5,59.5,-151.5,59,-152,59.5,-151.5,60.5,-150.5,61,-150.5,61.5,-152,60.5,-152.5,60,-154,59.5,-153.5,59,-154,58,-155.5,57.5,-156.5,57.5,-156.5,57,-158,56.5,-158.5,56,-159.5,55.5,-160.5,55.5,-161,55.5,-162,55,-163,54.5,-165,54.5,-164,55,-163,55.5,-162,56,-160.5,56,-160,56.5,-158.5,57,-157.5,57.5,-157.5,58.5,-157,59,-158,58.5,-158.5,59,-159,58.5,-159.5,59,-160,58.5,-160.5,59,-161.5,58.5,-162,58.5,-162,59.5,-162.5,60,-164,60,-164.5,60.5,-165.5,60.5,-165.5,61,-166,61.5,-165.5,62,-165,62.5,-164.5,63,-164,63,-163,63,-162.5,63.5,-161.5,63.5,-161,64,-161.5,64.5,-161,65,-161.5,65,-162.5,64.5,-163,64.5,-163.5,64.5,-165,64.5,-166.5,64.5,-167,65,-168,65.5,-166.5,66,-164.5,66.5,-163.5,66.5,-164,66,-161.5,66,-162.5,66.5,-163.5,67,-164.5,67.5,-165.5,68,-167,68.5,-166,69,-164.5,69,-163,69.5,-163,70,-162,70.5,-161,70.5,-159,71,-158,71,-156.5,71.5,-155,71,-154.5,70.5,-154,71,-152,71,-152.5,70.5,-150.5,70.5,-149.5,70.5,-147.5,70,-145.5,70,-145,70,-143.5,70,-142,70,-141,69.5,-139,69.5,-137.5,69,-136.5,69,-135.5,69.5,-134.5,69.5,-133,69.5,-131.5,70,-130,70,-129,70,-128.5,70,-128,70.5,-127.5,70.5,-126,69.5,-124.5,70,-124.5,69.5,-123,69.5,-122.5,70,-121.5,70,-120,69.5,-117.5,69,-116,69,-115,69,-114,68.5,-115.5,68,-113.5,67.5,-111,68,-110,68,-109,67.5,-108,68,-109,68.5,-108,68.5,-107,68.5,-106,69,-105.5,68.5,-104.5,68,-103,68,-101.5,67.5,-100,68,-98.5,68,-98.5,68.5,-97.5,68.5,-96,68,-96,67.5,-95.5,68,-94.5,68,-94,69,-95.5,69.5,-96.5,70,-96.5,71,-95,72,-94,72,-93,71.5,-91.5,70,-92.5,69.5,-90.5,69.5],[-114,73,-114.5,72.5,-112.5,73,-111,72.5,-110,73,-109,72.5,-108,71.5,-107.5,72,-108.5,73,-107.5,73,-106.5,73,-105.5,72.5,-105,71.5,-104.5,71,-103,70.5,-101,70,-101,69.5,-102.5,69.5,-102,69,-102.5,69,-104,69,-106,69,-107,69,-109,69,-112,68.5,-113.5,68.5,-114,69,-115,69.5,-116,69,-117.5,70,-116.5,70,-115,70,-113.5,70,-112.5,70.5,-114.5,70.5,-116.5,70.5,-118,70.5,-118.5,71,-116,71.5,-117.5,71.5,-119.5,71.5,-118.5,72.5,-118,72.5,-115,73.5,-114,73],[-104.5,73.5,-105.5,73,-107,73.5,-106.5,73.5,-105.5,73.5,-104.5,73.5],[-76.5,73,-77.5,73,-78.5,73,-79.5,72.5,-80,73,-81,73.5,-80.5,74,-78,73.5,-76.5,73],[-86.5,73,-86,72.5,-85,73.5,-82.5,74,-80.5,72.5,-81,72,-79,72.5,-78,73,-75.5,72,-74,72,-74,71.5,-72,71.5,-71,71,-69,70.5,-68,70,-67,69,-69,68.5,-66.5,68,-65,68,-63.5,67,-62,67,-62,66,-64,65,-65,65.5,-66.5,66.5,-68,66.5,-68,65.5,-67,65,-65.5,64.5,-64.5,63.5,-65,62.5,-66.5,63,-69,63.5,-67.5,63,-66.5,62.5,-66,62,-69,62.5,-71,63,-72,63.5,-73.5,64,-75,64.5,-77.5,64,-78.5,64.5,-78,65.5,-76,65.5,-74,65.5,-74.5,66,-74,66.5,-72.5,67.5,-73,67.5,-73.5,68,-75,68.5,-77,69,-76,69,-77.5,70,-78,70,-79,70,-79.5,70,-81.5,69.5,-85,70,-87,70.5,-88.5,70.5,-89.5,71,-88.5,71,-90,71,-90,72,-89.5,73,-88.5,73.5,-86,74,-86.5,73],[-100.5,74,-99,73.5,-97.5,74,-97,73.5,-98,73,-96.5,72.5,-96.5,71.5,-98.5,71.5,-99.5,71.5,-100,71.5,-102.5,72.5,-102.5,73,-100.5,72.5,-101.5,73.5,-100.5,74],[143.5,73,142,73,140,73.5,141,74,142,74,143.5,73.5,143.5,73],[-93,73,-94.5,72,-95.5,72,-96,73,-96,73.5,-95.5,74,-94.5,74,-92.5,74,-90.5,74,-92,73,-93,73],[-120.5,71.5,-123,71,-123.5,71.5,-126,72,-125.5,72,-125,73,-124,73.5,-125,74.5,-121.5,74.5,-120,74,-117.5,74,-116.5,74,-115.5,73.5,-117,73,-119,72.5,-120.5,72,-120.5,71.5],[150.5,75,149.5,74.5,148,75,146,75,146.5,75.5,148,75.5,150.5,75],[-93.5,75,-94,74.5,-95.5,74.5,-97,75,-96.5,75.5,-95,75.5,-94,75.5,-93.5,75],[145,75.5,144.5,75,140.5,75,139,74.5,137,75.5,137.5,76,139,76,141.5,76,145,75.5],[-98.5,76.5,-97.5,76.5,-97.5,75.5,-98,75,-100,75,-101,75,-101,75.5,-102.5,75.5,-102.5,76.5,-101.5,76.5,-100,76.5,-98.5,76.5],[-108,76,-107,76,-106,76,-105.5,75.5,-106.5,75,-109.5,75,-112,74.5,-113.5,74.5,-114,74.5,-112,75,-116.5,75,-117.5,75,-116.5,76,-115.5,76.5,-112.5,76,-111,75.5,-109,75.5,-110.5,76.5,-109.5,77,-108.5,76.5,-108,76],[57.5,70.5,57,70.5,53.5,71,51.5,71.5,51.5,72,52.5,72,52.5,73,54.5,73.5,53.5,74,56,74.5,55.5,75,58,75.5,61,76.5,64.5,76.5,66,77,68,77,69,76.5,68,76,64.5,75.5,61.5,75.5,58.5,74.5,57,73.5,55.5,72.5,55.5,71.5,57.5,70.5],[-94.5,77,-93.5,77,-91.5,77,-90.5,76.5,-91,76,-90,76,-89,75.5,-88,75.5,-86.5,75.5,-85,75.5,-83,76,-81,75.5,-80,75.5,-80,75,-80.5,74.5,-82,74.5,-83,74.5,-86,74.5,-88,74.5,-90,74.5,-92.5,75,-93,75.5,-93,76,-94,76.5,-96,76.5,-97,77,-96.5,77,-94.5,77],[-116,77.5,-116.5,77,-117,76.5,-118,76.5,-120,76,-121.5,76,-123,76,-121,77,-119,77.5,-117.5,77.5,-116,77.5],[-94,77.5,-94.5,77.5,-96,77.5,-96.5,78,-94.5,78,-93.5,77.5,-94,77.5],[-110,77.5,-112,77.5,-113.5,77.5,-112.5,78,-111.5,78,-110,78,-110,77.5],[24.5,78,22.5,77.5,20.5,77.5,21.5,78,21,78.5,23,78.5,23.5,78,24.5,78],[-109.5,78.5,-111,78.5,-112.5,78.5,-111.5,79,-111,79,-109.5,78.5],[-96,78,-97.5,78,-98,78,-98.5,78.5,-98.5,79,-97.5,79,-97,79,-95.5,78.5,-96,78],[-100,78.5,-99.5,78,-101.5,78,-103,78.5,-105,78.5,-104,78.5,-105.5,79,-105.5,79.5,-103.5,79,-101,79,-100,78.5],[105,78.5,99.5,78,101.5,79,102,79.5,103,79.5,105.5,78.5,105,78.5],[18.5,79.5,21.5,79,19,78.5,18.5,78,17.5,77.5,17,77,16,77,14,77.5,14.5,77.5,13,78,11,79,10.5,79.5,13,80,13.5,79.5,15,79.5,15.5,80,17,80,18.5,79.5],[25.5,80.5,27.5,80,26,79.5,23,79.5,20,79.5,20,80,18.5,80,17.5,80.5,20.5,80.5,22,80.5,23,80.5,25.5,80.5],[51,80.5,50,80.5,49,80.5,49,80,47.5,80,46.5,80,47,80.5,45,80.5,47,81,48.5,81,48.5,80.5,49,81,50,81,51.5,80.5,51,80.5],[100,79,98,79,95,79,93.5,79.5,92.5,80,91,80.5,94,81,96,81.5,98,80.5,100,80,100,79],[-87,79.5,-86,79.5,-87,79,-89,78.5,-91,78,-93,78.5,-94,79,-93,79.5,-95,79.5,-96,79.5,-96.5,80,-96,80.5,-95.5,81,-94.5,81,-92.5,81.5,-91,80.5,-89.5,80.5,-88,80.5,-87,79.5],[-68.5,83,-66,83,-63.5,83,-62,82.5,-64.5,82,-67,81.5,-67.5,81.5,-65.5,81.5,-68,81,-69.5,80.5,-71,80,-73,79.5,-74,79.5,-77,79.5,-75.5,79,-76,79,-75.5,78.5,-76.5,78,-78,78,-78.5,77.5,-80,77,-79.5,77,-78,77,-80.5,76,-83,76.5,-86,76.5,-87.5,76.5,-89.5,76.5,-89.5,77,-88,77,-88.5,78,-87.5,78,-85,77.5,-86.5,78,-88,78.5,-87,79,-85.5,79,-85,79.5,-86.5,79.5,-87,80.5,-84,80,-83.5,80,-82,80.5,-84,80.5,-87.5,80.5,-89.5,81,-90,81.5,-91.5,81.5,-91.5,82,-90,82,-89,82,-87,82.5,-85.5,82.5,-84.5,82.5,-83,82.5,-82.5,83,-81,83,-79.5,83,-76.5,83,-75.5,83,-73,83,-70.5,83,-68.5,83],[-27,83.5,-21,82.5,-22.5,82.5,-26.5,82.5,-32,82,-31.5,82,-28,82,-25,82,-23,82,-22,81.5,-23,81,-20.5,81.5,-16,82,-13,81.5,-12,81.5,-16.5,80.5,-17,80.5,-20,80,-17.5,80,-19,79.5,-19.5,79,-19.5,77.5,-18.5,77,-20,77,-21.5,76.5,-20,76,-19.5,75,-20.5,75,-19.5,74.5,-21.5,74,-20.5,74,-21,73.5,-22,73.5,-23.5,73.5,-22.5,72.5,-22.5,72,-24.5,72.5,-25,72.5,-23.5,72,-22,71.5,-22,70.5,-23.5,70.5,-24.5,71,-25.5,71.5,-25,71,-26.5,70,-23.5,70,-22.5,70,-25,69.5,-27.5,68.5,-30.5,68,-32,68,-33,67.5,-34,66.5,-36.5,66,-37,66,-38.5,65.5,-40,65.5,-40.5,65,-40.5,64,-41,63.5,-43,62.5,-42.5,62,-43,61,-43.5,60,-45,60,-46.5,61,-48.5,61,-49,61.5,-50,62.5,-51.5,63.5,-52,64.5,-52.5,65,-53.5,66,-53.5,67,-54,67,-53,68.5,-51.5,68.5,-51,69,-51,70,-52,69.5,-52.5,69.5,-53.5,69.5,-54.5,69.5,-55,70.5,-54.5,71,-53.5,71,-51.5,70.5,-53,71,-54,71.5,-55,71.5,-56,71.5,-54.5,72.5,-55.5,73,-56,73.5,-57.5,74.5,-58.5,75,-58.5,75.5,-61.5,76,-63.5,76,-66,76,-68.5,76,-69.5,76.5,-71.5,77,-69,77.5,-67,77.5,-71,77.5,-73.5,78,-73,78.5,-69.5,79,-65.5,79.5,-65.5,80,-68,80,-67,80.5,-63.5,81,-62,81.5,-62.5,82,-60.5,82,-57,82,-54,82,-53,82,-50.5,82.5,-48,82,-46.5,82,-44.5,81.5,-47,82,-47,82.5,-43.5,83,-40,83,-38.5,83.5,-35,83.5,-27,83.5]];
+const TOOLS=[['tA','Katman profilleri'],['tB','Deprem merkezini bul'],['tC','Manyetik alan haritası'],['tD','Rikitake dinamosu'],['tE','Hesap makinesi']];let curTool='tA';
+function showTool(k){curTool=k;for(const[t]of TOOLS)$(t).hidden=t!==k;press('tabs',k);if(k==='tE')calcOut();toolDraw();}
+function toolDraw(){if(curTool==='tA')drawPA();else if(curTool==='tB')drawEQ();else if(curTool==='tC')drawMap();else if(curTool==='tD')drawRK();}
+// --- A: PREM profilleri
+const PA={k:'hiz',d:2891};const PAK=[['hiz','Hızlar'],['rho','Yoğunluk'],['g','Kütleçekim'],['P','Basınç'],['T','Sıcaklık']];
+function drawPA(){const k=PA.k;const ymax={hiz:14,rho:14,g:11,P:380,T:6000}[k],yl={hiz:'km/s',rho:'g/cm³',g:'m/s²',P:'GPa',T:'K'}[k];
+ const F=frame('cA',0,RE,0,ymax,'derinlik (km)',yl,{leg:true,xf:v=>fi(v)});const g=F.g;
+ for(const L of LAYERS){if(L.d0>0){g.strokeStyle=col.rule;g.setLineDash([3,3]);g.beginPath();g.moveTo(F.X(L.d0),F.t);g.lineTo(F.X(L.d0),F.b);g.stroke();g.setLineDash([]);}}
+ g.fillStyle=rgba('c4',0.10);g.fillRect(F.X(2891),F.t,F.X(5149.5)-F.X(2891),F.b-F.t);
+ const pts=(f)=>{const o=[];for(let d=0;d<=RE;d+=4){const r=RE-d;o.push([d,f(r,d)]);}return o;};
+ // süreksizliklerde basamak görünsün diye her iki yanı
+ const dense=f=>{const o=[];for(const s of SEGS.slice().reverse()){for(let k=0;k<=8;k++){const r=s.r1-(s.r1-s.r0)*k/8;o.push([RE-r,f(r,s,k/8)]);}}return o;};
+ const lin=(j)=>(r,s,f)=>s.t[j]+(s.b[j]-s.t[j])*f;
+ if(k==='hiz'){F.line(dense(lin(0)),col.c2,2.2);F.line(dense(lin(1)),col.c3,2.2);}
+ else if(k==='rho')F.line(dense(lin(2)),col.acc,2.2);
+ else if(k==='g')F.line(pts(r=>at(EARTH.g,r)),col.acc,2.2);
+ else if(k==='P')F.line(pts(r=>at(EARTH.P,r)/1e9),col.acc,2.2);
+ else F.line(pts((r,d)=>temp(d)),col.red,2.2);
+ F.line([[PA.d,0],[PA.d,ymax]],col.ink,1.2);F.done();
+ F.leg(k==='hiz'?[['P dalgası V_P',col.c2],['S dalgası V_S (dış çekirdekte 0)',col.c3]]:k==='T'?[['sıcaklık (yaklaşık, ± 300–500 K)',col.red]]:[[{rho:'yoğunluk ρ',g:'kütleçekim ivmesi g',P:'basınç'}[k],col.acc]]);
+ g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';g.fillText('dış çekirdek',F.X(4020),F.t+2);
+ paOut();}
+function paOut(){const d=PA.d,r=RE-d,q=prem(Math.max(0,r-1e-6)),L=layerAt(d);const kv=(a,b)=>'<span>'+a+'</span><b>'+b+'</b>';const P=at(EARTH.P,r);
+ $('paOut').innerHTML=kv('Katman',L.ad+' ('+L.hal+')')+kv('Derinlik / yarıçap',fi(d)+' / '+fi(r)+' km')+kv('V_P / V_S',tr(q.vp,2)+' / '+tr(q.vs,2)+' km/s')+kv('Yoğunluk',tr(q.rho,2)+' g/cm³')+kv('Kütleçekim g',tr(at(EARTH.g,r),2)+' m/s²')
+  +kv('Basınç',tr(P/1e9,1)+' GPa ≈ '+ex10(P/101325,2)+' atm')+kv('Sıcaklık (yaklaşık)',fi(temp(d))+' K ≈ '+fi(temp(d)-273)+' °C')+kv('İçindeki kütle',tr(100*at(EARTH.m,r)/EARTH.M,1)+' %')+kv('Bir P dalgası buradan merkeze',fS(seisToCenter(r)));}
+function seisToCenter(r){let t=0;for(let x=r;x>0;x-=5){const v=prem(x-2.5).vp;t+=5/v;}return t;}
+// --- Harita yardımcıları
+function mapFrame(id){const c=$(id),{g,W,H}=fitc(c);const l=0,r=W,t=0,b=H;const X=lo=>l+(lo+180)/360*(r-l),Y=la=>t+(90-la)/180*(b-t);return{g,W,H,X,Y,inv:(x,y)=>[90-(y-t)/(b-t)*180,(x-l)/(r-l)*360-180]};}
+function drawCoast(M,c,w=1){const g=M.g;g.strokeStyle=c;g.lineWidth=w;for(const ring of COAST){g.beginPath();let px=null;for(let i=0;i<ring.length;i+=2){const x=M.X(ring[i]),y=M.Y(ring[i+1]);if(px!==null&&Math.abs(x-px)>M.W/2)g.moveTo(x,y);else if(i)g.lineTo(x,y);else g.moveTo(x,y);px=x;}g.stroke();}}
+function gridLines(M){const g=M.g;g.strokeStyle=rgba('ink',0.08);g.lineWidth=1;for(let lo=-180;lo<=180;lo+=30){g.beginPath();g.moveTo(M.X(lo),0);g.lineTo(M.X(lo),M.H);g.stroke();}for(let la=-60;la<=60;la+=30){g.beginPath();g.moveTo(0,M.Y(la));g.lineTo(M.W,M.Y(la));g.stroke();}}
+const gc=(a,b,c,d)=>{const r=Math.PI/180;const x=Math.sin(a*r)*Math.sin(c*r)+Math.cos(a*r)*Math.cos(c*r)*Math.cos((d-b)*r);return Math.acos(Math.max(-1,Math.min(1,x)))/r;};
+function dest(la,lo,brg,dd){const r=Math.PI/180;const p1=la*r,l1=lo*r,b=brg*r,d=dd*r;const p2=Math.asin(Math.sin(p1)*Math.cos(d)+Math.cos(p1)*Math.sin(d)*Math.cos(b));const l2=l1+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(p1),Math.cos(d)-Math.sin(p1)*Math.sin(p2));return[p2/r,((l2/r+540)%360)-180];}
+// --- B: deprem merkezini bul
+const STN=[['İstanbul',41.0,29.0],['Tokyo',35.7,139.7],['Santiago',-33.4,-70.6],['Cape Town',-33.9,18.4],['Anchorage',61.2,-149.9],['Sidney',-33.9,151.2],['Reykjavik',64.1,-21.9],['Nairobi',-1.3,36.8],['Lima',-12.0,-77.0],['Honolulu',21.3,-157.9],['Yeni Delhi',28.6,77.2],['Lizbon',38.7,-9.1],['Meksiko',19.4,-99.1],['Cakarta',-6.2,106.8],['Moskova',55.8,37.6],['Perth',-31.9,115.9]];
+const EQ={seed:7,q:null,st:[],guess:null,cir:false,ans:false,n:0,err:[]};
+function eqNew(){const rn=mulberry(EQ.seed++*7919+13);for(let tries=0;tries<2000;tries++){const la=Math.asin(2*rn()-1)*180/Math.PI*0.9,lo=360*rn()-180;const idx=[];while(idx.length<3){const k=Math.floor(rn()*STN.length);if(!idx.includes(k))idx.push(k);}
+  const st=idx.map(k=>{const s=STN[k];const d=gc(la,lo,s[1],s[2]);return{s,d};});if(st.every(q=>q.d>12&&q.d<92)){const sep=Math.min(gc(st[0].s[1],st[0].s[2],st[1].s[1],st[1].s[2]),gc(st[0].s[1],st[0].s[2],st[2].s[1],st[2].s[2]),gc(st[1].s[1],st[1].s[2],st[2].s[1],st[2].s[2]));if(sep<25)continue;
+   const T=spTable();for(const q of st){let k=1;while(k<T.length&&T[k][0]<q.d)k++;const a=T[k-1],b=T[k]||a,f=(q.d-a[0])/Math.max(1e-9,b[0]-a[0]);q.tp=a[1]+(b[1]-a[1])*f;q.ts=a[2]+(b[2]-a[2])*f;q.sp=q.ts-q.tp;q.dd=distFromSP(q.sp).d;}
+   EQ.q=[la,lo];EQ.st=st;EQ.guess=null;EQ.cir=false;EQ.ans=false;EQ.n++;break;}}
+ drawEQ();}
+function drawEQ(){if(!EQ.q)eqNew();const M=mapFrame('cB'),g=M.g;g.fillStyle=col.panel;g.fillRect(0,0,M.W,M.H);gridLines(M);drawCoast(M,col.mute,1);
+ const cols=[col.c2,col.c3,col.c5];
+ EQ.st.forEach((q,i)=>{const x=M.X(q.s[2]),y=M.Y(q.s[1]);
+  if(EQ.cir){g.strokeStyle=cols[i];g.lineWidth=2;g.beginPath();let px=null;for(let b=0;b<=360;b+=2){const[la,lo]=dest(q.s[1],q.s[2],b,q.dd);const X=M.X(lo),Y=M.Y(la);if(px!==null&&Math.abs(X-px)<M.W/2)g.lineTo(X,Y);else g.moveTo(X,Y);px=X;}g.stroke();}
+  g.fillStyle=cols[i];g.beginPath();g.moveTo(x,y-8);g.lineTo(x-6,y+4);g.lineTo(x+6,y+4);g.closePath();g.fill();g.fillStyle=col.ink;g.font='600 12px Inter,sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText(q.s[0],x+8,y);});
+ if(EQ.guess){const x=M.X(EQ.guess[1]),y=M.Y(EQ.guess[0]);g.strokeStyle=col.ink;g.lineWidth=2;g.beginPath();g.moveTo(x-7,y-7);g.lineTo(x+7,y+7);g.moveTo(x+7,y-7);g.lineTo(x-7,y+7);g.stroke();}
+ if(EQ.ans){g.fillStyle=col.red;g.strokeStyle='#fff';star(g,M.X(EQ.q[1]),M.Y(EQ.q[0]),10);}
+ let h='<table class="arr"><tr><th>İstasyon</th><th class="n">S − P</th><th class="n">Uzaklık</th></tr>';EQ.st.forEach((q,i)=>{h+='<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+cols[i]+';margin-right:6px"></i>'+q.s[0]+'</td><td class="n">'+fS(q.sp)+'</td><td class="n">'+(EQ.cir||EQ.ans?tr(q.dd,1)+'° ≈ '+fi(q.dd*111.19)+' km':'?')+'</td></tr>';});h+='</table>';
+ if(EQ.guess){const e=gc(EQ.guess[0],EQ.guess[1],EQ.q[0],EQ.q[1])*111.19;h+='<p class="small">Tahminin: '+tr(Math.abs(EQ.guess[0]),1)+'° '+(EQ.guess[0]>=0?'K':'G')+', '+tr(Math.abs(EQ.guess[1]),1)+'° '+(EQ.guess[1]>=0?'D':'B')+(EQ.ans?' · gerçek merkeze uzaklık <b>'+fi(e)+' km</b>':'')+'</p>';}
+ if(EQ.ans){const o=EQ.st[0];h+='<p class="small">Deprem '+tr(Math.abs(EQ.q[0]),1)+'° '+(EQ.q[0]>=0?'K':'G')+', '+tr(Math.abs(EQ.q[1]),1)+'° '+(EQ.q[1]>=0?'D':'B')+'. '+o.s[0]+'’a P dalgası '+fS(o.tp)+' sonra ulaştı: oluş zamanı, ilk varıştan bu süre geri gidilerek bulunur.</p>';}
+ else h+='<p class="small">İpucu: S − P farkı her dakika için kabaca 8–9° uzaklık demektir (yakın uzaklıklarda). Çemberler PREM eğrilerinden hesaplanır.</p>';
+ $('eqOut').innerHTML=h;}
+// --- C: manyetik harita
+const MP={k:'F',y:2025,tr:true,sel:null};const MPK=[['F','Toplam alan F'],['I','Eğim I'],['D','Sapma D'],['Z','Düşey Z']];let MPC=null,POLES=null;
+function mapGrid(){const key=MP.k+MP.y;if(MPC&&MPC.key===key)return MPC;const nx=145,ny=73,v=new Float64Array(nx*ny);const G=gaussAt(MP.y);
+ for(let j=0;j<ny;j++){const la=90-180*j/(ny-1);for(let i=0;i<nx;i++){const lo=-180+360*i/(nx-1);const f=field(Math.max(-89.9,Math.min(89.9,la)),lo,0,MP.y,G);v[j*nx+i]=MP.k==='F'?f.F/1000:MP.k==='Z'?f.Z/1000:MP.k==='I'?f.I:f.D;}}
+ let mn=Infinity,mx=-Infinity,mnAt=null;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=v[j*nx+i];if(x<mn){mn=x;mnAt=[90-180*j/(ny-1),-180+360*i/(nx-1)];}mx=Math.max(mx,x);}
+ MPC={key,nx,ny,v,mn,mx,mnAt};return MPC;}
+function polesCalc(){if(POLES)return;POLES={N:[],S:[]};let y=1900;const step=()=>{if(y>2030){if(curTool==='tC')drawMap();return;}POLES.N.push([y,dipPole(y,true)]);POLES.S.push([y,dipPole(y,false)]);y+=5;if(curTool==='tC'&&y%25===0)drawMap();setTimeout(step,0);};step();}
+function divColor(f){// −1..1 mavi–beyaz–kırmızı
+ f=Math.max(-1,Math.min(1,f));const a=[49,104,176],w=[246,244,240],b=[196,60,52];const c=f<0?a.map((x,i)=>w[i]+(x-w[i])*(-f)):b.map((x,i)=>w[i]+(x-w[i])*f);return c.map(Math.round);}
+function drawMap(){const M=mapFrame('cC'),g=M.g;const Gd=mapGrid();polesCalc();
+ const off=document.createElement('canvas');off.width=Gd.nx;off.height=Gd.ny;const og=off.getContext('2d');const im=og.createImageData(Gd.nx,Gd.ny);
+ const rng=MP.k==='F'?[22,68]:MP.k==='Z'?[-70,70]:MP.k==='I'?[-90,90]:[-40,40];
+ for(let k=0;k<Gd.nx*Gd.ny;k++){const v=Gd.v[k];const f=MP.k==='F'?((v-rng[0])/(rng[1]-rng[0]))*2-1:v/rng[1];const c=divColor(f);im.data[4*k]=c[0];im.data[4*k+1]=c[1];im.data[4*k+2]=c[2];im.data[4*k+3]=255;}
+ og.putImageData(im,0,0);g.imageSmoothingEnabled=true;g.drawImage(off,0,0,Gd.nx,Gd.ny,M.X(-180)-M.W/(2*(Gd.nx-1)),M.Y(90)-M.H/(2*(Gd.ny-1)),M.W*(Gd.nx)/(Gd.nx-1),M.H*Gd.ny/(Gd.ny-1));
+ // eş değer eğrileri
+ const st=MP.k==='F'?5:MP.k==='Z'?10:10;const toXY=(i,j)=>[M.X(-180+360*i/(Gd.nx-1)),M.Y(90-180*j/(Gd.ny-1))];
+ for(let lev=Math.ceil(Gd.mn/st)*st;lev<=Gd.mx;lev+=st){if(MP.k==='D'&&Math.abs(lev)>60)continue;const segs=contour(Gd.v,Gd.nx,Gd.ny,lev);g.strokeStyle=lev===0?col.ink:'rgba(30,30,35,.45)';g.lineWidth=lev===0?2.2:0.8;g.beginPath();for(const[a,b]of segs){g.moveTo(...toXY(...a));g.lineTo(...toXY(...b));}g.stroke();}
+ drawCoast(M,'rgba(20,20,25,.8)',1);
+ // kutuplar
+ if(MP.tr&&POLES){for(const k of ['N','S']){const P=POLES[k];g.strokeStyle=col.ink;g.lineWidth=1.6;g.beginPath();let px=null;for(const[y,p]of P){const x=M.X(p.lon),yy=M.Y(p.lat);if(px!==null&&Math.abs(x-px)<M.W/2)g.lineTo(x,yy);else g.moveTo(x,yy);px=x;}g.stroke();
+   for(const[y,p]of P)if(y%25===0||y===2030){g.fillStyle=col.ink;g.beginPath();g.arc(M.X(p.lon),M.Y(p.lat),2.5,0,7);g.fill();if(k==='N'&&(y===1900||y===2000||y===2025)){g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText(String(y),M.X(p.lon)+4,M.Y(p.lat)+(y===2025?8:0));}}}}
+ const pN=dipPoleC(MP.y,true),pS=dipPoleC(MP.y,false);for(const p of [pN,pS]){g.fillStyle=col.red;g.strokeStyle='#fff';star(g,M.X(p.lon),M.Y(p.lat),8);}
+ if(MP.k==='F'){g.strokeStyle=col.ink;g.lineWidth=2;g.beginPath();g.arc(M.X(Gd.mnAt[1]),M.Y(Gd.mnAt[0]),7,0,7);g.stroke();}
+ if(MP.sel){g.fillStyle=col.ink;g.beginPath();g.arc(M.X(MP.sel[1]),M.Y(MP.sel[0]),4,0,7);g.fill();}
+ g.font='600 12px Inter,sans-serif';g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='bottom';g.fillText({F:'Toplam alan (µT), eğriler 5 µT aralıklı',I:'Eğim (°): kalın eğri manyetik ekvator (I = 0)',D:'Sapma (°): kalın eğri, pusulanın tam kuzeyi gösterdiği yerler',Z:'Düşey bileşen (µT), aşağı pozitif'}[MP.k]+' · '+MP.y,6,M.H-4);
+ const kv=(a,b)=>'<span>'+a+'</span><b>'+b+'</b>';const dp=dipole(MP.y);let h=kv('Dipol momenti',tr(dp.M/1e22,2)+' × 10²² A·m²')+kv('Jeomanyetik kuzey kutbu',tr(dp.lat,1)+'° K, '+tr(Math.abs(dp.lon),1)+'° '+(dp.lon<0?'B':'D'))+kv('Kuzey eğim kutbu',tr(pN.lat,1)+'° K, '+tr(Math.abs(pN.lon),1)+'° '+(pN.lon<0?'B':'D'))+kv('Güney eğim kutbu',tr(-pS.lat,1)+'° G, '+tr(Math.abs(pS.lon),1)+'° '+(pS.lon<0?'B':'D'));
+ if(MP.k==='F')h+=kv('En zayıf alan (Güney Atlantik)',tr(Gd.mn,1)+' µT, '+tr(Math.abs(Gd.mnAt[0]),0)+'° G, '+tr(Math.abs(Gd.mnAt[1]),0)+'° B');
+ if(MP.y<2029){const a=dipPoleC(MP.y,true),b=dipPoleC(MP.y+1,true);h+=kv('Kuzey eğim kutbunun hızı',fi(gc(a.lat,a.lon,b.lat,b.lon)*111.19)+' km/yıl');}
+ if(MP.sel){const f=field(MP.sel[0],MP.sel[1],0,MP.y);h+=kv('Seçilen nokta',tr(Math.abs(MP.sel[0]),1)+'° '+(MP.sel[0]>=0?'K':'G')+', '+tr(Math.abs(MP.sel[1]),1)+'° '+(MP.sel[1]>=0?'D':'B'))+kv('F / I / D',fi(f.F)+' nT / '+tr(f.I,1)+'° / '+tr(f.D,1)+'°');}
+ $('mpOut').innerHTML=h;}
+const DPC={};function dipPoleC(y,n){const k=y+(n?'N':'S');if(!DPC[k])DPC[k]=dipPole(y,n);return DPC[k];}
+// --- D: Rikitake
+const RK={mu:1,K:2,T:1000,v:'zaman',run:null};
+function rkCompute(){RK.run=rikitake(RK.mu,RK.K,RK.T,0.005);}
+function drawRK(){if(!RK.run)rkCompute();const R=RK.run,d=R.data;const c=$('cD'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);
+ const iv=[];for(let i=1;i<R.rev.length;i++)iv.push(R.rev[i]-R.rev[i-1]);const mean=iv.length?iv.reduce((a,b)=>a+b,0)/iv.length:0;const sd=iv.length>1?Math.sqrt(iv.reduce((a,b)=>a+(b-mean)**2,0)/(iv.length-1)):0;
+ if(RK.v==='zaman'){const h1=H*0.55;
+  const F=frameIn(g,W,0,h1,0,RK.T,-6,6,'boyutsuz zaman','x');F.g.fillStyle=rgba('ink',0.07);{let s0=null;for(let i=0;i<d.length;i+=4){const pos=d[i+1]>0;if(pos&&s0===null)s0=d[i];if((!pos||i+4>=d.length)&&s0!==null){F.g.fillRect(F.X(s0),F.t,F.X(d[i])-F.X(s0),F.b-F.t);s0=null;}}}
+  const pts=[];for(let i=0;i<d.length;i+=4*Math.max(1,Math.floor(d.length/4/1500)))pts.push([d[i],d[i+1]]);F.line(pts,col.acc,1.2);F.done();
+  // aralık dağılımı
+  const nb=12,mxr=4;const hist=new Array(nb).fill(0);for(const x of iv){const r=x/(mean||1);const k=Math.min(nb-1,Math.floor(r/mxr*nb));hist[k]++;}const tot=iv.length||1;
+  const F2=frameIn(g,W,h1+26,H,0,mxr,0,1.2,'aralık / ortalama','olasılık yoğunluğu');for(let k=0;k<nb;k++){const y=hist[k]/tot/(mxr/nb);F2.g.fillStyle=rgba('acc',0.45);F2.g.fillRect(F2.X(k*mxr/nb)+1,F2.Y(y),F2.X((k+1)*mxr/nb)-F2.X(k*mxr/nb)-2,F2.b-F2.Y(y));}
+  const ex=[];for(let x=0;x<=mxr;x+=0.05)ex.push([x,Math.exp(-x)]);F2.line(ex,col.red,1.8);
+  const gi=gptsIntervals(),gm=gi.reduce((a,b)=>a+b,0)/gi.length;for(const x of gi){F2.g.fillStyle=col.ink;F2.g.fillRect(F2.X(x/gm)-1,F2.b-6,2,6);}F2.done();
+  g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='top';g.fillText(W<600?'Gri: x > 0 · çubuk: Rikitake · kırmızı: Poisson · siyah: gerçek':'Gri bantlar: x > 0. Altta çubuklar: Rikitake aralıkları · kırmızı: Poisson (üstel) · kısa siyah çizgiler: gerçek kronlar',W<600?8:52,h1+4);}
+ else{const F=frameIn(g,W,0,H,-6,6,-6,6,'x (1. disk)','y (2. disk)');const pts=[];for(let i=0;i<d.length;i+=4)pts.push([d[i+1],d[i+2]]);F.line(pts,col.c5,0.7);F.dot(R.fix[0],R.fix[1],col.red,4);F.dot(-R.fix[0],-R.fix[1],col.red,4);F.done();}
+ const gi=gptsIntervals(),gm=gi.reduce((a,b)=>a+b,0)/gi.length,gs=Math.sqrt(gi.reduce((a,b)=>a+(b-gm)**2,0)/(gi.length-1));
+ const kv=(a,b)=>'<span>'+a+'</span><b>'+b+'</b>';$('rkOut').innerHTML=kv('Terselme sayısı',String(R.rev.length))+kv('Ortalama aralık',tr(mean,1)+' birim')+kv('Değişkenlik (σ / ortalama)',tr(sd/(mean||1),2)+' (Poisson: 1)')+kv('Denge noktaları',' x = ±'+tr(R.fix[0],2)+', y = ±'+tr(R.fix[1],2)+', z = '+tr(R.fix[2],2))
+  +kv('Gerçek kronlar (0–6,9 milyon yıl)',gi.length+' aralık, ortalama '+fi(gm*1000)+' bin yıl, σ / ortalama '+tr(gs/gm,2));}
+function gptsIntervals(){const b=[];for(const[a,c]of GPTS){if(a>0)b.push(a);b.push(c);}b.sort((x,y)=>x-y);const o=[];for(let i=1;i<b.length;i++)o.push(b[i]-b[i-1]);return o;}
+function frameIn(g,W,top,bot,x0,x1,y0,y1,xl,yl){const l=52,r=W-12,t=top+26,b=bot-26;const X=x=>l+(x-x0)/(x1-x0)*(r-l),Y=y=>b-(y-y0)/(y1-y0)*(b-t);
+ axes(g,l,r,t,b,ticks(x0,x1,5).map(v=>[X(v),sig(v,3)]),ticks(y0,y1,4).map(v=>[Y(v),sig(v,3)]),xl,yl);
+ const line=(pts,c,w=1.8,dash)=>{g.strokeStyle=c;g.lineWidth=w;if(dash)g.setLineDash(dash);g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.stroke();g.setLineDash([]);};
+ const dot=(x,y,c,r=3.5)=>{g.fillStyle=c;g.beginPath();g.arc(X(x),Y(y),r,0,7);g.fill();};g.save();g.beginPath();g.rect(l,t-2,r-l,b-t+4);g.clip();return{g,X,Y,l,r,t,b,line,dot,done:()=>g.restore()};}
+// --- E: hesap makinesi
+const CF=[
+ {k:'pl',h:'Eğimden eski enlem (paleomanyetizma)',d:'Bir lav akıntısının mıknatıslanma eğimi I ise, kayanın oluştuğu enlem tan λ = ½ tan I bağıntısından bulunur (eksenel dipol).',in:[['I','Ölçülen eğim I (°)',50]],f:v=>{const la=CALC.paleolat(v.I);return[['Eski enlem',tr(la,1)+'°'],['Bugünkü İstanbul (41°) için beklenen eğim',tr(CALC.incl(41),1)+'°']];}},
+ {k:'in',h:'Enlemden eğim ve alan',d:'Eksenel dipolün yüzeydeki alanı B = B₀ √(1 + 3 sin²λ); ekvatorda B₀, kutuplarda 2B₀.',in:[['la','Enlem (°)',41],['B0','Ekvatorda alan B₀ (µT)',29.4]],f:v=>[['Eğim I',tr(CALC.incl(v.la),1)+'°'],['Alan B',tr(CALC.dipB(v.la,v.B0),1)+' µT'],['Kutupta',tr(2*v.B0,1)+' µT']]},
+ {k:'sp',h:'Şeritten yayılma hızı',d:'Sırttan bir şerit sınırına uzaklık ve o terselmenin yaşı: u = x / t.',in:[['x','Uzaklık (km)',7.8],['t','Terselme yaşı (milyon yıl)',0.78]],f:v=>{const u=CALC.rate(v.x,v.t);return[['Yarı hız',tr(u,1)+' mm/yıl'],['Tam hız',tr(2*u,1)+' mm/yıl = '+tr(2*u/10,2)+' cm/yıl'],['Atlas’ın 6000 km açılması',fi(6000/(2*u))+' milyon yıl']];}},
+ {k:'dp',h:'Okyanus tabanının derinliği',d:'Levha soğudukça büzülür ve çöker: d ≈ 2,5 + 0,35 √t km (Parsons ve Sclater 1977, t < 70 milyon yıl).',in:[['t','Kabuğun yaşı (milyon yıl)',50]],f:v=>[['Derinlik',tr(depthAge(v.t),2)+' km'],['Sırttan farkı',tr(depthAge(v.t)-2.5,2)+' km']]},
+ {k:'sm',h:'S − P farkından uzaklık',d:'İki dalga aynı anda çıkar; S daha yavaş olduğu için arayı açar. Fark PREM yol–zaman eğrilerinden uzaklığa çevrilir.',in:[['s','S − P (saniye)',300]],f:v=>{const r=distFromSP(v.s);return r?[['Uzaklık',tr(r.d,1)+'° ≈ '+fi(r.d*111.19)+' km'],['P’nin yolculuğu',fS(r.tp)],['Deprem oluş zamanı','P varışından '+fS(r.tp)+' önce']]:[['Uzaklık','bu fark 0,5°–98° aralığının dışında']];}},
+ {k:'pc',h:'Merkezdeki basınç: neden çekirdek ağır?',d:'Yoğunluk her yerde aynı olsaydı merkez basıncı P = 3GM²/(8πR⁴) olurdu. PREM’deki gerçekçi yoğunluk dağılımı bunu ikiye katlar.',in:[],f:()=>[['Düzgün Dünya',tr(CALC.uniformPc()/1e9,0)+' GPa'],['PREM',tr(EARTH.P[0]/1e9,0)+' GPa'],['Eylemsizlik momenti',tr(EARTH.C,4)+' (düzgün: 0,4)']]},
+ {k:'mm',h:'Dipol momentinden alan',d:'Ekvatordaki alan B₀ = μ₀ M / (4π R³).',in:[['M','Dipol momenti (× 10²² A·m²)',7.69]],f:v=>{const B0=1e-7*v.M*1e22/Math.pow(6371.2e3,3);return[['B₀ (ekvator)',tr(B0*1e6,2)+' µT'],['Kutupta',tr(2*B0*1e6,2)+' µT'],['2025’ten farkı',tr(100*(v.M/7.69-1),1)+' %']];}}];
+function calcBuild(){$('calc').innerHTML=CF.map(c=>'<div><h4>'+c.h+'</h4><p class="small">'+c.d+'</p>'+c.in.map(([k,l,v])=>'<label>'+l+'<input type="number" step="any" data-c="'+c.k+'" data-k="'+k+'" value="'+v+'"></label>').join('')+'<div class="kv" id="co_'+c.k+'"></div></div>').join('');
+ for(const el of $('calc').querySelectorAll('input'))el.oninput=calcOut;}
+function calcOut(){for(const c of CF){const v={};for(const el of $('calc').querySelectorAll('input[data-c="'+c.k+'"]'))v[el.dataset.k]=parseFloat(String(el.value).replace(',','.'));
+  let o;try{o=c.in.some(([k])=>!isFinite(v[k]))?[['Sonuç','sayı gir']]:c.f(v);}catch(e){o=[['Sonuç','–']];}$('co_'+c.k).innerHTML=o.map(([a,b])=>'<span>'+a+'</span><b>'+b+'</b>').join('');}}
+function toolsWire(){chips('tabs',TOOLS,curTool,k=>showTool(k));
+ chips('paK',PAK,PA.k,k=>{PA.k=k;press('paK',k);drawPA();});
+ const pd=$('paD');pd.oninput=()=>{PA.d=+pd.value;$('paDO').textContent=fi(PA.d)+' km';drawPA();};$('paDO').textContent=fi(PA.d)+' km';
+ $('cA').onclick=e=>{const r=$('cA').getBoundingClientRect();const l=52,rr=r.width-12;const d=Math.max(0,Math.min(RE,(e.clientX-r.left-l)/(rr-l)*RE));PA.d=Math.round(d);pd.value=PA.d;$('paDO').textContent=fi(PA.d)+' km';drawPA();};
+ $('eqNew').onclick=()=>eqNew();$('eqCir').onclick=()=>{EQ.cir=!EQ.cir;$('eqCir').textContent=EQ.cir?'Çemberleri gizle':'Çemberleri göster';drawEQ();};$('eqAns').onclick=()=>{EQ.ans=true;EQ.cir=true;$('eqCir').textContent='Çemberleri gizle';drawEQ();if(EQ.guess)logE('Deprem bulmacası: tahmin '+fi(gc(EQ.guess[0],EQ.guess[1],EQ.q[0],EQ.q[1])*111.19)+' km uzakta.');};
+ $('cB').onclick=e=>{const r=$('cB').getBoundingClientRect();const M={W:r.width,H:r.height};EQ.guess=[90-(e.clientY-r.top)/M.H*180,(e.clientX-r.left)/M.W*360-180];drawEQ();};
+ chips('mpK',MPK,MP.k,k=>{MP.k=k;press('mpK',k);drawMap();});
+ const my=$('mpY');my.oninput=()=>{MP.y=+my.value;$('mpYO').textContent=String(MP.y);};my.onchange=()=>drawMap();$('mpYO').textContent=String(MP.y);
+ $('mpTr').onchange=()=>{MP.tr=$('mpTr').checked;drawMap();};
+ $('cC').onclick=e=>{const r=$('cC').getBoundingClientRect();MP.sel=[90-(e.clientY-r.top)/r.height*180,(e.clientX-r.left)/r.width*360-180];drawMap();};
+ const rs=(id,key,fm)=>{const el=$(id),o=$(id+'O');el.oninput=()=>{RK[key]=+el.value;o.textContent=fm(RK[key]);};el.onchange=()=>{rkCompute();drawRK();};o.textContent=fm(+el.value);};
+ rs('rkM','mu',v=>tr(v,2));rs('rkK','K',v=>tr(v,2));rs('rkT','T',v=>fi(v));
+ chips('rkV',[['zaman','Zaman ve aralıklar'],['faz','Faz uzayı (x, y)']],RK.v,k=>{RK.v=k;press('rkV',k);drawRK();});
+ calcBuild();}
+
+// ================= KONTROLLER =================
+const SPD=[['1','1×'],['2','3×'],['3','10×'],['4','30×']];
+const RATE={S:[10,30,100,300],igrf:[3,8,20,50],dip:[3,8,20,50],rev:[0.02,0.05,0.12,0.3],rik:[1,3,8,20],O:[0.03,0.1,0.3,0.8]};
+function mkSlider(host,lab,mn,mx,st,fm,get,set,live=true){const lb=document.createElement('label');lb.innerHTML=lab+' <output></output><input type="range" min="'+mn+'" max="'+mx+'" step="'+st+'">';const inp=lb.querySelector('input'),out=lb.querySelector('output');
+ inp.value=get();out.textContent=fm(+inp.value);inp.oninput=()=>{out.textContent=fm(+inp.value);if(live)set(+inp.value,false);};inp.onchange=()=>set(+inp.value,true);host.appendChild(lb);return{inp,out,sync:()=>{inp.value=get();out.textContent=fm(+inp.value);}};}
+const CT={};
+function tog(id,obj,items){const h=$(id);h.innerHTML='';for(const[k,t]of items){const lb=document.createElement('label');lb.innerHTML='<input type="checkbox"> '+t;const c=lb.querySelector('input');c.checked=!!obj()[k];c.onchange=()=>{obj()[k]=c.checked;V.need=true;redrawScene();};h.appendChild(lb);}}
+function ctlBuild(){chips('scn',SCN,S.scn,k=>setScene(k));chips('spd',SPD,String(S.spd),k=>{S.spd=+k;press('spd',k);});
+ // sismik
+ const cs=$('ctlS');cs.innerHTML='';
+ CT.dep=mkSlider(cs,'Odak derinliği',0,700,5,v=>fi(v)+' km',()=>S.s.dep,(v,fin)=>{S.s.dep=v;if(fin){pushUndo();seisCompute();redrawScene();logE('Odak derinliği '+fi(v)+' km.');}},false);
+ CT.th=mkSlider(cs,'Deprem konumu (açı)',0,359,1,v=>fi(v)+'°',()=>S.s.th,v=>{S.s.th=v;V.need=true;});
+ CT.nr=mkSlider(cs,'Işın sıklığı',10,90,2,v=>fi(v),()=>S.s.nr,(v,fin)=>{S.s.nr=v;if(fin){seisCompute();redrawScene();}},false);
+ $('phs').innerHTML='';for(const ph of PHASES){const lb=document.createElement('label');lb.title=ph.ack;lb.innerHTML='<input type="checkbox"><i style="background:'+col[PHC[ph.c]]+'"></i>'+ph.ad;const c=lb.querySelector('input');c.checked=!!S.s.ph[ph.k];c.onchange=()=>{S.s.ph[ph.k]=c.checked?1:0;seisCompute();redrawScene();};$('phs').appendChild(lb);}
+ chips('sCol',[['lay','Katmanlar'],['vp','V_P'],['vs','V_S'],['rho','Yoğunluk'],['T','Sıcaklık']],S.s.col,k=>{S.s.col=k;press('sCol',k);cbar();V.need=true;});cbar();
+ tog('sLay',()=>S.s.L,[['rays','Işınlar'],['wf','Dalga cepheleri'],['shadow','Gölge bölgeleri'],['labels','Katman adları']]);
+ const st=$('ctlSt');st.innerHTML='';CT.st=[0,1,2].map(i=>mkSlider(st,'İstasyon '+(i+1)+' uzaklığı',0,180,1,v=>fi(v)+'°',()=>S.s.st[i],v=>{S.s.st[i]=v;stUpd();}));
+ // manyetik
+ const cm=$('ctlM');cm.innerHTML='';const sg=document.createElement('div');sg.className='seg';sg.id='mMode';cm.appendChild(sg);
+ chips('mMode',[['igrf','IGRF'],['dip','Yalnız dipol'],['rev','Terselme'],['rik','Rikitake']],S.m.mode,k=>{S.m.mode=k;press('mMode',k);buildTimeCtl();redrawScene();});
+ $('city').innerHTML=CITIES.map(c=>'<option value="'+c[0]+'">'+c[1]+'</option>').join('');$('city').value=S.m.city;$('city').onchange=()=>{S.m.city=$('city').value;redrawScene();};
+ tog('mLay',()=>S.m.L,[['lines','Alan çizgileri'],['compass','Pusula iğneleri'],['core','Çekirdekte akış'],['tilt','Dipol ekseni']]);
+ // okyanus
+ const co=$('ctlO');co.innerHTML='';const oc=(fin)=>{V.oc=null;if(fin)pushUndo();redrawScene();};
+ CT.u=mkSlider(co,'Yarı yayılma hızı',2,90,1,v=>fi(v)+' mm/yıl',()=>S.o.u,(v,fin)=>{S.o.u=v;oc(fin);},false);
+ CT.lat=mkSlider(co,'Enlem',-80,80,1,v=>(v>=0?fi(v)+'° K':fi(-v)+'° G'),()=>S.o.lat,(v,fin)=>{S.o.lat=v;oc(fin);},false);
+ CT.str=mkSlider(co,'Sırtın doğrultusu (kuzeyden)',0,179,1,v=>fi(v)+'°',()=>S.o.str,(v,fin)=>{S.o.str=v;oc(fin);},false);
+ CT.M=mkSlider(co,'Mıknatıslanma',1,15,0.5,v=>tr(v,1)+' A/m',()=>S.o.M,(v,fin)=>{S.o.M=v;oc(fin);},false);
+ chips('oSrc',[['gpts','Gerçek (CK95)'],['poi','Rastgele'],['rik','Rikitake']],S.o.src,k=>{S.o.src=k;press('oSrc',k);V.oc=null;oSrcCtl();redrawScene();});oSrcCtl();
+ tog('oLay',()=>S.o.L,[['mirror','Ayna profili (simetri)']]);
+ buildTimeCtl();}
+function oSrcCtl(){const h=$('ctlO2');h.innerHTML='';if(S.o.src==='gpts'){h.innerHTML='<p class="small">Cande ve Kent (1995) zaman ölçeği, son 6,9 milyon yıl.</p>';return;}
+ CT.tau=mkSlider(h,'Ortalama kron süresi',0.05,1.5,0.05,v=>fi(v*1000)+' bin yıl',()=>S.o.tau,(v,fin)=>{S.o.tau=v;V.oc=null;if(fin)redrawScene();},false);
+ if(S.o.src==='poi'){const b=document.createElement('button');b.textContent='Yeni rastgele dizi';b.onclick=()=>{S.o.seed++;V.oc=null;redrawScene();logE('Yeni rastgele kutupluluk dizisi.');};h.appendChild(b);}}
+function cbar(){const k=S.s.col;if(k==='lay'){$('sBar').innerHTML='';return;}const[a,b,u]=PCOL[k];let gr='linear-gradient(90deg';for(let i=0;i<=10;i++)gr+=','+heat(i/10);gr+=')';$('sBar').innerHTML='<div class="cbar" style="background:'+gr+'"></div><div class="cbl"><span>'+sig(a,2)+'</span><span>'+sig(b,2)+' '+u+'</span></div>';}
+function buildTimeCtl(){const h=$('ctlT');h.innerHTML='';const sc=S.scn;
+ if(sc==='S')CT.t=mkSlider(h,'Depremden sonra geçen süre',0,Math.ceil(V.stT||1500),1,v=>fS(v),()=>S.s.t,v=>{S.s.t=v;V.need=true;seisSide();});
+ else if(sc==='M'){const m=S.m.mode;if(m==='igrf'||m==='dip')CT.t=mkSlider(h,'Yıl',1900,2030,1,v=>String(v),()=>S.m.yr,v=>{S.m.yr=v;V.need=true;magTick();});
+  else if(m==='rev')CT.t=mkSlider(h,'Terselmenin ilerleyişi',0,1,0.005,v=>(v<0.5?fi((0.5-v)*2*REVK)+' yıl önce':v>0.5?fi((v-0.5)*2*REVK)+' yıl sonra':'orta nokta'),()=>S.m.rv,v=>{S.m.rv=v;V.need=true;magTick();});
+  else CT.t=mkSlider(h,'Rikitake zamanı',0,2950,0.5,v=>tr(v,1),()=>S.m.rt,v=>{S.m.rt=v;V.need=true;magTick();});}
+ else CT.t=mkSlider(h,'Zaman (kabuğun oluşmaya başlamasından beri)',0,S.o.T0,0.005,v=>fMa(S.o.T0-v),()=>S.o.t,v=>{S.o.t=v;V.need=true;oTick();});}
+let magT=0,ocT=0;function magTick(){const n=performance.now();if(n-magT>120){magT=n;magCharts();magSide();readout();}}
+function oTick(){const n=performance.now();if(n-ocT>120){ocT=n;oceanCharts();oceanSide();readout();}}
+function stUpd(){V.stT=0;for(const d of S.s.st)for(const a of stArr(d))V.stT=Math.max(V.stT,a.t);V.stT=Math.max(600,V.stT+60);V.need=true;seisSide();seisCharts();}
+const PREHINT={S:'Sürükle: deprem yıldızını yüzey boyunca taşı; istasyon üçgenlerini sürükleyerek uzaklıklarını değiştir. Başlat: dalgalar yayılır; istasyon kırmızıya döndüğünde bir dalga ulaşmıştır.',M:'Sağdaki pusula iğneleri yüzeydeki alanın yönünü gösterir: kırmızı ucu alan yönünde. Ekvatorda yatay, kutuplarda dik. Yer seç: o yerdeki alanın 1900’den bu yana değişimi grafikte.',O:'Başlat: sırt açılır, yeni kabuk o anki alanın yönünde mıknatıslanır. Üstte geminin ölçtüğü anomali, ortada üstten görünüş, altta kesit.'};
+const INIT={};function setScene(k,silent){S.scn=k;press('scn',k);if(!INIT[k]){INIT[k]=1;if(!(k==='S'&&S.s.t>0)){loadPreset(S.pre[k],true);if(!silent)logE('Sahne: '+SCN.find(s=>s[0]===k)[1]+'.');return;}}const pp=PRE[k].find(p=>p.k===S.pre[k]);if(pp)setStatus(pp.not);for(const[s]of SCN)$('side'+s).hidden=s!==k;
+ chips('pre',PRE[k].map(p=>[p.k,p.ad]),S.pre[k],q=>loadPreset(q));$('hint').textContent=PREHINT[k];
+ $('fAt').textContent={S:'Yol–zaman eğrileri (seçili evreler)',M:'',O:'Deniz yüzeyinde anomali profili'}[k];$('fBt').textContent={S:'Sismogramlar (varış anları)',M:'',O:'Kutupluluk: yaş ve sırta uzaklık'}[k];
+ $('cv').setAttribute('aria-label',{S:'Dünya’nın kesiti: katmanlar, depremin yeri, sismik ışınlar ve dalga cepheleri, istasyonlar ve gölge bölgeleri. Deprem yıldızını ve istasyonları sürükleyebilirsin.',M:'Dünya’nın meridyen kesiti: çekirdek, alan çizgileri, dönme ve dipol ekseni, yüzeyde pusula iğneleri.',O:'Okyanus ortası sırt: üstte manyetik anomali profili, ortada üstten şeritler, altta kesit.'}[k]);
+ V.run=false;$('play').textContent='Başlat';if(k==='S'&&!V.rays.length)seisCompute();buildTimeCtl();redrawScene();if(!silent)logE('Sahne: '+SCN.find(s=>s[0]===k)[1]+'.');}
+function loadPreset(k,silent){const sc=S.scn;const p=PRE[sc].find(q=>q.k===k);if(!p)return;if(!silent)pushUndo();S.pre[sc]=k;press('pre',k);V.run=false;$('play').textContent='Başlat';
+ if(sc==='S'){S.s.dep=p.dep;S.s.st=p.st.slice();for(const ph of PHASES)S.s.ph[ph.k]=p.ph.includes(ph.k)?1:0;S.s.t=0;seisCompute();}
+ else if(sc==='M'){S.m.mode=p.mode;S.m.yr=p.yr;S.m.rv=0;S.m.rt=0;}
+ else{S.o.u=p.u;S.o.lat=p.lat;S.o.str=p.str;S.o.src=p.src;S.o.t=S.o.T0;V.oc=null;}
+ ctlBuild();setScene(sc,true);setStatus(p.not);if(!silent)logE('Senaryo: '+p.ad+'.');}
+function redrawScene(){V.need=true;if(CT.t)CT.t.sync();const sc=S.scn;if(sc==='S'){seisCharts();seisSide();}else if(sc==='M'){magCharts();magSide();}else{oceanCharts();oceanSide();}readout();}
+function seisSide(){seisTable();readout();}
+function readout(){const sc=S.scn;const L=(a,b,c,d)=>{$('oL1').textContent=a[0];$('oV1').textContent=a[1];$('oL2').textContent=b[0];$('oV2').textContent=b[1];$('oL3').textContent=c[0];$('oV3').textContent=c[1];$('oL4').textContent=d[0];$('oV4').textContent=d[1];};
+ if(sc==='S'){const a=stArr(S.s.st[0]);const p=a.find(q=>q.ph.k==='P'),s=a.find(q=>q.ph.k==='S');L(['Depremden sonra',fS(S.s.t)],['Odak derinliği',fi(S.s.dep)+' km'],['İ1’e ilk varış',a[0]?a[0].ph.ad+' · '+fS(a[0].t):'yok'],['İ1’de S − P',p&&s?fS(s.t-p.t):'–']);}
+ else if(sc==='M'){const G=magG();const B0=Math.hypot(G.g[1][0],G.g[1][1],G.h[1][1]);const c=CITIES.find(q=>q[0]===S.m.city);const f=field(c[2],c[3],0,S.m.mode==='igrf'?S.m.yr:2025,G);const m=S.m.mode;
+  L([m==='igrf'||m==='dip'?'Yıl':'Zaman',m==='igrf'||m==='dip'?String(Math.round(S.m.yr)):m==='rev'?fi((S.m.rv-0.5)*2*REVK)+' yıl':tr(S.m.rt,1)],['Dipol momenti',tr(1e7*Math.pow(AREF*1e3,3)*B0*1e-9/1e22,2)+' × 10²²'],['Eğim · '+c[1],tr(f.I,1)+'°'],['Alan · '+c[1],tr(f.F/1000,1)+' µT']);}
+ else{const oc=oceanCompute();const b=oc.bnd[0];L(['Zaman',fMa(oc.tau)],['Yarı yayılma hızı',fi(S.o.u)+' mm/yıl'],['Ortadaki şerit',b?fi(2*b[1])+' km':'–'],['En büyük anomali','± '+fi(oc.amax)+' nT']);}}
+// ana tuval etkileşimi (sismik)
+function wireMain(){const c=$('cv');let drag=null;
+ const pos=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top,r.width,r.height];};
+ c.addEventListener('pointerdown',e=>{if(S.scn!=='S')return;const[x,y,W,H]=pos(e);const G=geo(W,H);const th=S.s.th*Math.PI/180;
+  const[sx,sy]=polar(G,rsrc(),th);if(Math.hypot(x-sx,y-sy)<18){drag={k:'src'};}
+  else S.s.st.forEach((d,i)=>{const[px,py]=polar(G,RE,th+d*Math.PI/180);if(!drag&&Math.hypot(x-px,y-py)<18)drag={k:'st',i};});
+  if(drag){pushUndo();c.setPointerCapture(e.pointerId);e.preventDefault();}});
+ c.addEventListener('pointermove',e=>{if(!drag)return;const[x,y,W,H]=pos(e);const G=geo(W,H);let a=Math.atan2(x-G.cx,-(y-G.cy))*180/Math.PI;
+  if(drag.k==='src'){S.s.th=Math.round((a+360)%360);CT.th.sync();V.need=true;}
+  else{let d=((a-S.s.th)%360+360)%360;if(d>180)d=360-d;S.s.st[drag.i]=Math.round(d);CT.st[drag.i].sync();stUpd();}});
+ const up=()=>{if(drag){logE(drag.k==='src'?'Deprem taşındı.':'İstasyon '+(drag.i+1)+': '+S.s.st[drag.i]+'°.');drag=null;}};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+ c.addEventListener('keydown',e=>{if(S.scn!=='S')return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){S.s.th=(S.s.th+(e.key==='ArrowRight'?2:-2)+360)%360;CT.th.sync();V.need=true;e.preventDefault();}});}
+function drawMain(){const c=$('cv'),{g,W,H}=fitc(c);g.clearRect(0,0,W,H);if(S.scn==='S'){g.fillStyle=col.panel;g.fillRect(0,0,W,H);drawSeis(g,W,H);}else if(S.scn==='M')drawMag(g,W,H);else drawOcean(g,W,H);}
+// ================= BAŞVURU =================
+const HIST=[['1600','William Gilbert, De Magnete: Dünya’nın kendisi büyük bir mıknatıstır; küçük mıknatıslı bir küre (terrella) üzerinde eğimi ölçtü.'],
+ ['1831','James Clark Ross, Kanada’nın kuzeyinde (Boothia Yarımadası) iğnenin dik durduğu kuzey manyetik kutbuna ulaştı.'],
+ ['1839','Carl Friedrich Gauss, küresel harmoniklerle alanın neredeyse tamamen Dünya’nın içinden geldiğini gösterdi.'],
+ ['1906','Richard Oldham, depremlerin gölge bölgesinden bir çekirdeğin varlığını çıkardı. Bernard Brunhes, ters yönde mıknatıslanmış lavlar buldu.'],
+ ['1909','Andrija Mohorovičić, Kupa vadisi depreminin kayıtlarından kabuk ile manto arasındaki sınırı (Moho) keşfetti.'],
+ ['1913','Beno Gutenberg, çekirdek–manto sınırının derinliğini ≈ 2900 km olarak hesapladı.'],
+ ['1926','Harold Jeffreys, gelgit ölçümleri ve S dalgalarının yokluğundan dış çekirdeğin sıvı olduğunu gösterdi.'],
+ ['1929','Motonori Matuyama, Japonya ve Mançurya’daki ters mıknatıslı kayaların daha yaşlı olduğunu fark etti.'],
+ ['1936','Inge Lehmann, gölge bölgesindeki zayıf varışlardan iç çekirdeği keşfetti.'],
+ ['1958','Tsuneji Rikitake, iki diskli dinamonun kendiliğinden yön değiştirebildiğini gösterdi.'],
+ ['1963','Fred Vine ve Drummond Matthews (ve bağımsız olarak Lawrence Morley), okyanus tabanındaki manyetik şeritleri deniz tabanı yayılmasıyla açıkladı. Cox, Doell ve Dalrymple ilk terselme zaman ölçeğini kurmaya başladı.'],
+ ['1981','Dziewonski ve Anderson, Önsel Referans Dünya Modeli’ni (PREM) yayımladı.'],
+ ['1995','Glatzmaier ve Roberts, bilgisayarda üç boyutlu jeodinamoda ilk kendiliğinden terselmeyi elde etti.'],
+ ['2005','Cao, Romanowicz ve Takeuchi, iç çekirdekte S dalgası olarak ilerleyen PKJKP evresinin gözlendiğini bildirdi: iç çekirdeğin katı olduğunun doğrudan kanıtı.'],
+ ['2024','IGRF-14 yayımlandı: kuzey eğim kutbu artık Sibirya’ya doğru yılda ≈ 35–40 km hızla ilerliyor.']];
+const MYTH=[['“Dünya’nın içi magma okyanusudur.”','Manto katıdır: S dalgaları içinden geçer. Yalnız çok yavaş, yılda birkaç santimetre akar. Sıvı olan tek büyük katman dış çekirdektir; magma yalnız sığ ve yerel ceplerde oluşur.'],
+ ['“Çekirdek dev bir mıknatıs çubuğudur.”','Çekirdek demirin Curie sıcaklığının (≈ 770 °C) binlerce derece üstündedir; kalıcı mıknatıs olamaz. Alan, akan sıvı demirin sürekli ürettiği bir elektrik akımı sistemidir.'],
+ ['“Pusula coğrafi kuzeyi gösterir.”','Pusula yerel alanın yatay yönünü gösterir; aradaki açıya sapma denir. İstanbul’da 1900’de ≈ 3° batıydı, bugün ≈ 6° doğu. Kanada’nın kuzeyinde 30°’yi aşar.'],
+ ['“Terselme bir gecede olur.”','Bir terselme birkaç bin yıl sürer. Bu sürede alan zayıflar ve karmaşıklaşır; pusula birden döndürülmüş gibi davranmaz.'],
+ ['“Terselmeler kitlesel yok oluşlara yol açar.”','Fosil kaydında terselmelerle yok oluşlar arasında bir bağ bulunmamıştır; atmosfer kozmik ışınların çoğunu yine durdurur. Zayıf alan döneminde uydular ve elektrik şebekeleri daha çok etkilenir.'],
+ ['“Gölge bölgesine hiç dalga gelmez.”','Doğrudan P ve S gelmez; ama yüzeyden yansıyan PP, çekirdekten geçen PKP ve PKIKP gelir. Lehmann iç çekirdeği tam da bu gölgedeki zayıf varışlardan buldu.'],
+ ['“Derine indikçe kütleçekim azalır.”','Önce neredeyse sabit kalır, hatta artar: ağır çekirdeğe yaklaşırsın. En büyük değeri çekirdek–manto sınırındadır (≈ 10,7 m/s²); ancak çekirdeğin içinde sıfıra iner.']];
+function refBuild(){const rows=LAYERS.map(L=>{const a=prem(RE-L.d0-1e-6),b=prem(RE-L.d1+1e-6);const P0=at(EARTH.P,RE-L.d0)/1e9,P1=at(EARTH.P,RE-L.d1)/1e9;
+  const comp={uk:'granit ve tortul kayalar (kıtada), bazalt (okyanusta)',ak:'gabro, granülit',lit:'peridotit (olivin, piroksen); levhanın alt kısmı',ast:'peridotit; az miktarda erimiş olabilir, levhaların üzerinde kaydığı katman',um:'peridotit',gb:'olivinin yüksek basınç biçimleri (vadsleyit, ringvudit)',am:'bridgmanit ve ferroperiklaz',dpp:'sıcak sınır katmanı; büyük düşük hız bölgeleri',dc:'sıvı demir–nikel + %10 hafif element (O, S, Si…)',ic:'katı demir–nikel'}[L.k];
+  return'<tr data-d="'+((L.d0+L.d1)/2)+'" style="cursor:pointer"><td><b>'+L.ad+'</b></td><td class="n">'+fi(L.d0)+'–'+fi(L.d1)+'</td><td class="n">'+tr(a.rho,2)+'–'+tr(b.rho,2)+'</td><td class="n">'+tr(a.vp,1)+'–'+tr(b.vp,1)+' / '+(a.vs>0?tr(a.vs,1)+'–'+tr(b.vs,1):'0')+'</td><td class="n">'+tr(P0,1)+'–'+tr(P1,1)+'</td><td class="n">'+fi(temp(L.d0))+'–'+fi(temp(L.d1))+'</td><td>'+L.hal+'; '+comp+'</td></tr>';});
+ $('layT').innerHTML=rows.join('');for(const tr_ of $('layT').children)tr_.onclick=()=>{PA.d=Math.round(+tr_.dataset.d);$('paD').value=PA.d;$('paDO').textContent=fi(PA.d)+' km';showTool('tA');$('araclar').scrollIntoView({behavior:'smooth'});};
+ $('refPc').textContent=tr(EARTH.P[0]/1e9,0)+' GPa';
+ const T=STATIC.tv;const kv=(a,b,c)=>'<tr><td>'+a+'</td><td class="n">'+b+'</td><td>'+c+'</td></tr>';
+ $('magT').innerHTML=kv('Dipol momenti (2025)',tr(T.dip.m25/1e22,2)+' × 10²² A·m²','1900’den bu yana %'+tr(100*(1-T.dip.m25/T.dip.m00),1)+' azaldı (IGRF-14).')
+  +kv('Jeomanyetik kuzey kutbu (2025)',tr(T.dip.lat,1)+'° K, '+tr(-T.dip.lon,1)+'° B','Dipol ekseninin yüzeyi deldiği yer; Grönland’ın kuzeybatısı.')
+  +kv('Kuzey eğim kutbu (2025)',tr(T.pole.lat,1)+'° K, '+tr(T.pole.lon,1)+'° D','İğnenin dik durduğu yer; 2020–2025 arası ortalama hız ≈ '+fi(T.pole.v)+' km/yıl.')
+  +kv('İstanbul’da alan (2025)',fi(T.ist.F)+' nT','Eğim '+tr(T.ist.I,1)+'°, sapma '+tr(T.ist.D,1)+'° doğu.')
+  +kv('Güney Atlantik anomalisi (2025)',fi(T.saa[0])+' nT','En zayıf nokta ≈ '+Math.abs(T.saa[1])+'° G, '+Math.abs(T.saa[2])+'° B (Paraguay–Arjantin üstü); uydular bu bölgede daha çok parçacık çarpmasına uğrar.')
+  +kv('Son terselme (Brunhes–Matuyama)','780 bin yıl önce','CK95 ölçeği; daha yeni tarih 773 bin yıl.')+kv('Son 5 milyon yılda terselme',String(T.nrev5),'CK95; çok kısa olaylar (Réunion, Cobb Dağı) sayılmadan.')
+  +kv('Laschamp ekskürsiyonu','≈ 41 bin yıl önce','Alan birkaç yüz yıl neredeyse tersine döndü, sonra geri geldi.')+kv('Kretase süper kronu','≈ 121–83 milyon yıl önce','≈ 38 milyon yıl hiç terselme olmadı.');
+ $('hist').innerHTML=HIST.map(([y,t])=>'<li><b>'+y+'</b> '+t+'</li>').join('');$('myth').innerHTML=MYTH.map(([a,b])=>'<li><b>'+a+'</b> '+b+'</li>').join('');}
+// ================= KENDİN DENE =================
+function tryBuild(){const T=STATIC.tv;
+ const TRY=[['Bir deprem 70° uzaktaki bir istasyonda kaydedildi. P ve S dalgaları arasında ne kadar süre olur? (Sismik sahnede bir istasyonu 70°’ye getir.)','P '+fS(T.sp70.p)+' sonra, S '+fS(T.sp70.s)+' sonra gelir: fark <b>'+fS(T.sp70.s-T.sp70.p)+'</b>. Bu fark uzaklıkla büyüdüğü için, tek bir istasyon bile depremin ne kadar uzakta olduğunu söyler; yönünü bulmak için üç istasyon gerekir (Araçlar: Deprem merkezini bul).'],
+  ['Depremden 120° uzaktaki bir istasyona ilk hangi dalga ulaşır?','Doğrudan P ulaşamaz: 120° gölge bölgesindedir. İlk varış iç çekirdekten geçen <b>'+T.f120[0][0]+'</b>, '+fS(T.f120[0][1])+' sonra; hemen ardından '+T.f120[1][0]+' ve '+fS(T.f120[2][1])+' sonra yüzeyden yansıyan '+T.f120[2][0]+'. “Gölge bölgesi” senaryosunu dene.'],
+  ['Aynı uzaklıkta (60°) 600 km derinlikteki bir deprem ile sığ bir deprem arasında P varışı ne kadar farklıdır?','Sığ depremde P '+fS(T.deep.p0)+', derin depremde <b>'+fS(T.deep.p6)+'</b> sonra gelir: '+fi(T.deep.p0-T.deep.p6)+' saniye erken. Dalga yavaş üst mantoyu bir kez atlar. S için fark '+fi(T.deep.s0-T.deep.s6)+' saniye.'],
+  ['Eski bir lav akıntısının mıknatıslanma eğimi 30° ölçüldü. Kaya hangi enlemde soğumuştu?','tan λ = ½ tan I → λ = <b>'+tr(T.paleo,1)+'°</b>. Bugün aynı kaya 41°’de duruyorsa, levha o zamandan beri kuzeye ≈ '+fi((41-T.paleo)*111)+' km kaymıştır. Paleomanyetizma kıtaların kaymasının ilk nicel kanıtlarından biridir.'],
+  ['Brunhes kronunun (son 780 bin yıl) şeridi Reykjanes sırtında (yarı hız 10 mm/yıl) ve Doğu Pasifik yükseliminde (70 mm/yıl) ne kadar geniştir?','Genişlik = 2 × u × 0,78 milyon yıl: Reykjanes’te <b>'+tr(T.bm.reyk,1)+' km</b>, Doğu Pasifik’te <b>'+fi(T.bm.epr)+' km</b>. Aynı manyetik geçmiş hızlı sırtlarda geniş, yavaş sırtlarda dar şeritler çizer; okyanus sahnesinde iki senaryoyu karşılaştır.'],
+  ['İstanbul’da pusulanın gösterdiği yön 1900’den 2025’e ne kadar değişti?','Sapma 1900’de '+tr(-T.istD.d1900,1)+'° batı, 2025’te <b>'+tr(T.istD.d2025,1)+'° doğu</b>: ≈ '+tr(T.istD.d2025-T.istD.d1900,1)+'° değişim. Haritalar ve havaalanı pist numaraları bu yüzden zaman zaman güncellenir. Manyetik sahnede yer olarak İstanbul’u seç ve IGRF kipinde grafiğe bak.'],
+  ['Dünya her yerde aynı yoğunlukta olsaydı merkezdeki basınç ne olurdu?','P = 3GM²/(8πR⁴) ≈ <b>'+fi(T.pc.u)+' GPa</b>. PREM ile '+fi(T.pc.p)+' GPa: iki kattan fazla. Kütlenin merkeze yığılması (ağır demir çekirdek) basıncı artırır; eylemsizlik momentinin 0,4 değil 0,33 olması da bunu gösterir.'],
+  ['Ekvatorda kuzey–güney uzanan bir sırtın üstünde manyetik anomali neden neredeyse sıfırdır?','Ekvatorda alan yataydır ve kuzeyi gösterir; sırt da kuzey–güney uzanıyorsa mıknatıslanma şeritlere paraleldir. Sonsuz uzun bir şeridin uçları olmadığı için dışarıya alan sızmaz. Hesap: Reykjanes’te ± '+fi(T.amp.reyk)+' nT, ekvatorda K–G sırtta <b>≈ 0 nT</b>, D–B sırtta ± '+fi(T.amp.ekvd)+' nT.']];
+ $('tryBox').innerHTML=TRY.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');}
+// ================= DOĞRULAMA =================
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]==='geçti'?'<span class="ok">geçti</span>':'<span class="bad">'+r[5]+'</span>'}</td></tr>`).join('');}
+$('runT').onclick=()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';setTimeout(async()=>{const t0=performance.now();const R2=await runTests();vtable(R2);b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,1)+' sn); '+R2.filter(r=>r[5]==='geçti').length+' / '+R2.length+' geçti.';},30);};
+// ================= İNDİRME VE PAYLAŞIM =================
+function csv(){const sc=S.scn;let o='';
+ if(sc==='S'){o='istasyon;uzaklik_derece;evre;varis_s\n';S.s.st.forEach((d,i)=>{for(const a of stArr(d))o+=['I'+(i+1),d,a.ph.ad,tr(a.t,2)].join(';')+'\n';});
+  o+='\nevre;uzaklik_derece;sure_s;isin_parametresi_s_rad\n';for(const ph of PHASES){if(!S.s.ph[ph.k])continue;for(const q of V.C[ph.k]){if(!q)continue;const d=q[0]>180?360-q[0]:q[0];o+=[ph.ad,tr(d,3),tr(q[1],2),tr(q[2],3)].join(';')+'\n';}}}
+ else if(sc==='M'){const c=CITIES.find(q=>q[0]===S.m.city);o='yil;dipol_momenti_1e22_Am2;F_nT;egim_derece;sapma_derece;yer\n';for(let y=1900;y<=2030;y+=1){const f=field(c[2],c[3],0,y);o+=[y,tr(dipole(y).M/1e22,4),tr(f.F,1),tr(f.I,3),tr(f.D,3),c[1]].join(';')+'\n';}}
+ else{const oc=oceanCompute();o='sirta_uzaklik_km;anomali_nT;kabugun_yasi_milyon_yil;kutupluluk\n';for(const[x,a]of oc.prof){const age=Math.abs(x)/S.o.u;o+=[tr(x,2),tr(a,2),age<=S.o.T0-oc.tau?tr(age,4):'',age<=S.o.T0-oc.tau?(oc.P(oc.tau+age)>0?'normal':'ters'):''].join(';')+'\n';}}
+ return o;}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent='CSV’yi kopyala',1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;for(const id of['csvBtn','pngBtn'])$(id).hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+const FN={S:'sismik-varislar',M:'manyetik-alan',O:'okyanus-tabani-profili'};
+$('csvBtn').onclick=()=>dl&&save(FN[S.scn]+'.csv',csv(),$('csvBtn'));
+$('pngBtn').onclick=()=>{if(!dl)return;drawMain();$('cv').toBlob(q=>q&&save(FN[S.scn]+'.png',q,$('pngBtn')),'image/png');};
+function fromObj(o){if(!o||typeof o!=='object')throw 0;const n=newS();const N=v=>typeof v==='number'&&isFinite(v);const cl=(v,a,b,d)=>N(v)?Math.max(a,Math.min(b,v)):d;
+ if(['S','M','O'].includes(o.scn))n.scn=o.scn;if(o.pre&&typeof o.pre==='object')for(const k of['S','M','O'])if(PRE[k].some(p=>p.k===o.pre[k]))n.pre[k]=o.pre[k];n.spd=[1,2,3,4].includes(o.spd)?o.spd:2;
+ const s=o.s||{};n.s.dep=cl(s.dep,0,700,15);n.s.th=cl(s.th,0,359,0);n.s.nr=cl(s.nr,10,90,36);if(['lay','vp','vs','rho','T'].includes(s.col))n.s.col=s.col;if(s.ph&&typeof s.ph==='object')for(const ph of PHASES)n.s.ph[ph.k]=s.ph[ph.k]?1:0;
+ if(Array.isArray(s.st)&&s.st.length===3)n.s.st=s.st.map(v=>cl(v,0,180,60));if(s.L)for(const k in n.s.L)if(typeof s.L[k]==='boolean')n.s.L[k]=s.L[k];n.s.t=cl(s.t,0,3000,0);
+ const m=o.m||{};if(['igrf','dip','rev','rik'].includes(m.mode))n.m.mode=m.mode;n.m.yr=cl(m.yr,1900,2030,2025);n.m.rv=cl(m.rv,0,1,0);n.m.rt=cl(m.rt,0,2950,0);if(CITIES.some(c=>c[0]===m.city))n.m.city=m.city;if(m.L)for(const k in n.m.L)if(typeof m.L[k]==='boolean')n.m.L[k]=m.L[k];
+ const q=o.o||{};n.o.u=cl(q.u,2,90,10);n.o.lat=cl(q.lat,-80,80,60);n.o.str=cl(q.str,0,179,36);n.o.M=cl(q.M,1,15,5);if(['gpts','poi','rik'].includes(q.src))n.o.src=q.src;n.o.tau=cl(q.tau,0.05,1.5,0.3);n.o.seed=Math.round(cl(q.seed,0,1e6,3));n.o.t=cl(q.t,0,GPTS_MAX,GPTS_MAX);if(q.L)for(const k in n.o.L)if(typeof q.L[k]==='boolean')n.o.L[k]=q.L[k];
+ return n;}
+function applyObj(o){S=fromObj(o);for(const k in INIT)INIT[k]=1;INIT[S.scn]=1;V.oc=null;V.cKey=null;seisCompute();ctlBuild();setScene(S.scn,true);}
+$('shCopy').onclick=async()=>{const code='YI53:'+JSON.stringify(S);$('shIn').value=code;try{await navigator.clipboard.writeText(code);$('shCopy').textContent='Kopyalandı';}catch(e){$('shCopy').textContent='Kutudan kopyala';}setTimeout(()=>$('shCopy').textContent='Kodu kopyala',1600);logE('Paylaşım kodu üretildi.');};
+$('shLoad').onclick=()=>{const t=$('shIn').value.trim();try{if(!t.startsWith('YI53:'))throw 0;const o=JSON.parse(t.slice(5));pushUndo();applyObj(o);logE('Paylaşım kodundan yüklendi.');setStatus('Paylaşım kodundan yüklenen durum.');}catch(e){$('shLoad').textContent='Kod geçersiz';setTimeout(()=>$('shLoad').textContent='Koddan yükle',1600);}};
+// ================= DÜĞMELER VE DÖNGÜ =================
+$('play').onclick=()=>{V.run=!V.run;if(V.run){const sc=S.scn;if(sc==='S'&&S.s.t>=V.stT-1)S.s.t=0;if(sc==='O'&&S.o.t>=S.o.T0-1e-6){S.o.t=0;V.oc=null;}if(sc==='M'){if(S.m.mode==='igrf'&&S.m.yr>=2030)S.m.yr=1900;if(S.m.mode==='rev'&&S.m.rv>=1)S.m.rv=0;if(S.m.mode==='rik'&&S.m.rt>=2949)S.m.rt=0;}}$('play').textContent=V.run?'Durdur':'Başlat';};
+$('reset').onclick=()=>{pushUndo();if(S.scn==='S')S.s.t=0;else if(S.scn==='M'){S.m.yr=S.m.mode==='igrf'?1900:S.m.yr;S.m.rv=0;S.m.rt=0;}else{S.o.t=0;V.oc=null;}V.run=false;$('play').textContent='Başlat';CT.t.sync();redrawScene();logE('Başa sarıldı.');};
+$('undo').onclick=()=>{if(!UNDO.length)return;S=JSON.parse(UNDO.pop());$('undo').disabled=!UNDO.length;V.oc=null;V.cKey=null;seisCompute();ctlBuild();setScene(S.scn,true);logE('Geri alındı.');};
+document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea,button'))return;if(e.key===' '){e.preventDefault();$('play').click();}else if(e.key==='z'||e.key==='Z'){$('undo').click();}});
+function redrawAll(){colors();V.need=true;if($('phs').children.length){ctlBuild();press('scn',S.scn);}redrawScene();toolDraw();}
+let lastT=performance.now(),chT=0;
+function step(now){const dt=Math.min(0.1,(now-lastT)/1000);lastT=now;const sc=S.scn;
+ if(V.run){const k=S.spd-1;
+  if(sc==='S'){S.s.t+=RATE.S[k]*dt;if(S.s.t>=V.stT){S.s.t=V.stT;V.run=false;}}
+  else if(sc==='M'){const m=S.m;if(m.mode==='igrf'||m.mode==='dip'){m.yr=Math.min(2030,m.yr+RATE.igrf[k]*dt);if(m.yr>=2030)V.run=false;}else if(m.mode==='rev'){m.rv=Math.min(1,m.rv+RATE.rev[k]*dt);if(m.rv>=1)V.run=false;}else{m.rt=Math.min(2950,m.rt+RATE.rik[k]*dt);if(m.rt>=2950)V.run=false;}}
+  else{S.o.t=Math.min(S.o.T0,S.o.t+RATE.O[k]*dt);if(S.o.t>=S.o.T0)V.run=false;}
+  if(!V.run)$('play').textContent='Başlat';
+  V.need=true;chT+=dt;if(CT.t)CT.t.sync();
+  if(chT>0.25||!V.run){chT=0;if(sc==='S'){seisCharts();seisSide();}else if(sc==='M'){if(S.m.mode!=='igrf'||Math.round(S.m.yr)%2===0){magCharts();magSide();}readout();}else{oceanCharts();oceanSide();readout();}}}
+ if(V.need||(sc==='M'&&S.m.L.core&&V.run)){V.need=false;drawMain();}}
+function loop(now){requestAnimationFrame(loop);try{step(now);}catch(e){console.error(e);V.run=false;$('play').textContent='Başlat';}}
+const ro=new ResizeObserver(()=>{V.need=true;redrawScene();toolDraw();});for(const id of['mainW','fA','araclar'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if(location.search.includes('pwtest'))window.__t={get S(){return S;},V,loadPreset,setScene,fromObj,applyObj,csv,showTool,drawMain,redrawScene,EQ,MP,RK,seisCompute,oceanCompute};
+function start(d){colors();ctlBuild();toolsWire();refBuild();tryBuild();vtable(STATIC.rows);wireMain();
+ let ok=false;if(d&&d.S){try{applyObj(d.S);ok=true;}catch(e){}}
+ if(!ok){seisCompute();setScene('S',true);loadPreset('sig',true);S.s.t=0;V.run=true;$('play').textContent='Durdur';UNDO.length=0;$('undo').disabled=true;}
+ showTool(curTool);logE('Laboratuvar açıldı.');requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S:JSON.parse(JSON.stringify(S))}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

@@ -85,6 +85,7 @@ category: "App"
 | 50 | Computer science | [Sorting and searching algorithms](/en/posts/bilim-lab-50-siralama-ve-arama-algoritmalari/) |
 | 51 | Biology | [The heart and circulation](/en/posts/bilim-lab-51-kalp-ve-dolasim/) |
 | 52 | Physics | [Colliding galaxies](/en/posts/bilim-lab-52-galaksi-carpismasi/) |
+| 53 | Geology | [Earth's interior and magnetic field](/en/posts/bilim-lab-53-dunyanin-ic-yapisi/) |
 
 ### Before Bilim Lab
 

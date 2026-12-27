@@ -1,0 +1,22 @@
+const K=require('./core.js'),fs=require('fs');
+(async()=>{const t0=Date.now();const rows=await K.runTests();rows.forEach(r=>console.log(r.join(' | ')));
+ const tv={};const C={};for(const ph of K.PHASES)C[ph.k]=K.ttCurve(ph,K.RE);
+ const a=(k,d,c=C)=>{const x=K.arrivals(c[k],d)[0];return x?x.t:null;};
+ tv.sp70={p:a('P',70),s:a('S',70)};
+ const f120=K.PHASES.map(ph=>[ph.k,a(ph.k,120)]).filter(x=>x[1]).sort((x,y)=>x[1]-y[1]);tv.f120=f120.slice(0,4);
+ const Cd={};for(const k of ['P','S'])Cd[k]=K.ttCurve(K.PH[k],K.RE-600);tv.deep={p0:a('P',60),p6:a('P',60,Cd),s0:a('S',60),s6:a('S',60,Cd)};
+ tv.bm={reyk:2*10*0.78,epr:2*70*0.78};
+ const D=y=>K.field(41.01,28.98,0,y).D;tv.istD={d1900:D(1900),d2025:D(2025)};
+ tv.pc={u:K.CALC.uniformPc()/1e9,p:K.EARTH.P[0]/1e9};
+ const amp=o=>{const m=K.ridgeModel(o);let mx=0;for(let x=-60;x<=60;x+=0.5)mx=Math.max(mx,Math.abs(m.anom(x)));return mx;};
+ tv.amp={reyk:amp({u:10,X:69,lat:60,strike:36,res:0.5}),ekv:amp({u:30,X:207,lat:0,strike:0,res:1}),ekvd:amp({u:30,X:207,lat:0,strike:90,res:1})};
+ tv.paleo=K.CALC.paleolat(30);
+ const d00=K.dipole(1900),d25=K.dipole(2025);tv.dip={m00:d00.M,m25:d25.M,lat:d25.lat,lon:d25.lon};
+ const p20=K.dipPole(2020),p25=K.dipPole(2025);const gc=(a,b,c,d)=>{const r=Math.PI/180;return Math.acos(Math.sin(a*r)*Math.sin(c*r)+Math.cos(a*r)*Math.cos(c*r)*Math.cos((d-b)*r))/r;};
+ tv.pole={lat:p25.lat,lon:p25.lon,v:gc(p20.lat,p20.lon,p25.lat,p25.lon)*111.19/5};
+ // Güney Atlantik minimumu
+ let mn=[1e9];for(let la=-50;la<=0;la+=1)for(let lo=-90;lo<=10;lo+=1){const f=K.field(la,lo,0,2025);if(f.F<mn[0])mn=[f.F,la,lo];}tv.saa=mn;
+ const ist=K.field(41.01,28.98,0,2025);tv.ist={F:ist.F,I:ist.I,D:ist.D};
+ let nr=0;for(const[x,y]of K.GPTS){if(x>0&&x<5)nr++;if(y<5)nr++;}tv.nrev5=nr;
+ console.log(JSON.stringify(tv));console.log('süre',(Date.now()-t0)/1000,'s');
+ fs.writeFileSync(__dirname+'/static.json',JSON.stringify({rows,tv}));})();
