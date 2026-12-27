@@ -91,6 +91,11 @@ PDF'ler `static/` içine kopyalanır; sitede: `/posts/formulun-hikayesi-dizisi/`
 `/oyunlar/` (İngilizce: `/en/games/`) — şablon `layouts/oyunlar/list.html`. Front matter'ında `oyun: true` olan yazılar burada listelenir; bunlar "Yazılar" ve "Simülasyonlar" listelerinde görünmez.
 Alanlar: `oyunLink`, `oyunGorsel`, `oyunSayilar`, `bolumler` (örnek: `content/tr/posts/laboratuvari-kur.md`).
 
+## Sosyal Bağ Haritası sayfası
+
+`/sosyal-bag-haritasi/` (İngilizce: `/en/social-network-map/`) — şablon `layouts/sosyal-bag-haritasi/list.html`. Haritanın kendisi ve verisi
+[akademik-bag-haritasi](https://github.com/yusuf-physics/akademik-bag-haritasi) deposundadır; bu sayfa yayındaki haritayı gösterir, o depo güncellenince burada bir şey yapmak gerekmez.
+
 ## Simülasyonlar sayfası
 
 `/simulasyonlar/` (İngilizce: `/en/simulations/`) — bütün simülasyonları kartlarla listeleyen sayfa; şablon `layouts/simulasyonlar/list.html`, kart `layouts/partials/sim-card.html`.

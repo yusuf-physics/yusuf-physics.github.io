@@ -1,0 +1,48 @@
+{{ define "main" }}
+{{/*
+  Sosyal Bağ Haritası: yayındaki haritayı (yusuf-physics/akademik-bag-haritasi) çerçeve içinde gösterir.
+  Harita aynı alan adında olduğu için tema renkleri ve adres (#/kisi/…, #/kurum/…) buradan eşlenir; veri kopyalanmaz.
+*/}}
+<h1 class="sr-only">{{ .Title }}</h1>
+<iframe class="map-frame" title="{{ .Title }}" data-src="/akademik-bag-haritasi/"></iframe>
+<noscript><p class="container"><a href="/akademik-bag-haritasi/">{{ .Title }}</a></p></noscript>
+<script>
+(function () {
+  var frame = document.querySelector('.map-frame'), root = document.documentElement, title = frame.title;
+  var dark = matchMedia('(prefers-color-scheme: dark)');
+  var vars = { '--bg': '--bg', '--soft': '--surface-2', '--line': '--border', '--ink': '--text', '--ink2': '--muted', '--link': '--accent' };
+  function inner() { try { return frame.contentDocument && frame.contentWindow.location.host === location.host ? frame.contentWindow : null; } catch (e) { return null; } }
+
+  function paint() {
+    var w = inner(); if (!w) return;
+    var from = getComputedStyle(root), to = w.document.documentElement.style;
+    for (var k in vars) to.setProperty(k, from.getPropertyValue(vars[k]).trim());
+    var t = root.getAttribute('data-theme') || (dark.matches ? 'dark' : 'light');
+    to.colorScheme = t;
+    to.setProperty('--c-both', t === 'dark' ? '#338ced' : '#257de0');
+    to.setProperty('--c-far', t === 'dark' ? '#e76624' : '#f47230');
+    to.setProperty('--c-near', t === 'dark' ? '#00a888' : '#00b894');
+  }
+  // Haritada açılan kişi ya da kurum üstteki adrese yazılır; böylece bağlantı paylaşılabilir.
+  function mirror() {
+    var w = inner(); if (!w) return;
+    var h = w.location.hash;
+    if (h !== location.hash) history.replaceState(history.state, '', location.pathname + location.search + (h === '#/' ? '' : h));
+  }
+  frame.addEventListener('load', function () {
+    var w = inner(); if (!w) return;
+    paint();
+    var brand = w.document.querySelector('.brand'); if (brand) brand.textContent = title;
+    w.addEventListener('hashchange', mirror);
+    w.document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (a && a.host !== location.host) { a.target = '_blank'; a.rel = 'noopener'; }
+    }, true);
+  });
+  window.addEventListener('hashchange', function () { var w = inner(); if (w && w.location.hash !== location.hash) w.location.replace(location.hash || '#/'); });
+  new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  dark.addEventListener('change', paint);
+  frame.src = frame.getAttribute('data-src') + (location.hash.indexOf('#/') === 0 ? location.hash : '');
+})();
+</script>
+{{ end }}
