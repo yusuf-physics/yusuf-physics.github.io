@@ -74,7 +74,7 @@ Her projenin kontrol listesi var; her adımda ne yapıldığı ve neden yapıld�
 
 ### İçeri girerken
 
-Önce giyinir, hava tünelinden geçer, lab defterine tarih, sıcaklık, nem ve planını yazarsın. Çözücüler yangın dolabından, asitler asit dolabından, rezistler patlama korumalı buzdolabından alınır; asit yalnız çalışan çeker ocakta açılır. Her işlem saatiyle deftere geçer, defteri dosya olarak indirebilirsin. Rehberde ISO sınıfları, hava akışı, sarı ışık ve temiz oda kuralları anlatılır.
+Önce giyinir, hava tünelinden geçer, lab defterine tarih, sıcaklık, nem ve planını yazarsın. Çözücüler yangın dolabından, asitler asit dolabından, rezistler patlama korumalı buzdolabından alınır; asit yalnız çalışan çeker ocakta açılır. Sıvılar pipetle çekilip bırakılır, her sıvıya yeni uç takılır. Her işlem saatiyle deftere geçer, defteri dosya olarak indirebilirsin. Rehberde ISO sınıfları, hava akışı, sarı ışık ve temiz oda kuralları anlatılır.
 
 ### Arkasındaki fizik
 

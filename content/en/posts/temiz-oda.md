@@ -69,7 +69,7 @@ Ten guided projects with checklists: first clean, thermal-probe writing, graphen
 
 ### Entering the room
 
-You gown up, pass the air shower and write the date, temperature, humidity and your plan in the lab notebook. Solvents come from the fire cabinet, acids from the acid cabinet and resists from the explosion-proof fridge; acids are opened only in a running fume hood. Every step is logged with its time, and the notebook can be downloaded.
+You gown up, pass the air shower and write the date, temperature, humidity and your plan in the lab notebook. Solvents come from the fire cabinet, acids from the acid cabinet and resists from the explosion-proof fridge; acids are opened only in a running fume hood. Liquids are drawn and dispensed with pipettes, with a fresh tip for each. Every step is logged with its time, and the notebook can be downloaded.
 
 ### The physics behind it
 

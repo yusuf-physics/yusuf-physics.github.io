@@ -1,4 +1,6 @@
 // 3 boyutlu sahne: kamera, sürükleme, seçme. Atölye ve serbest tezgah aynı sahneyi kullanır.
+// Sayfa kaydırılabiliyorsa tekerlek sayfayı kaydırır, Ctrl + tekerlek yakınlaştırır
+const kayar = () => document.documentElement.scrollHeight > innerHeight + 4;
 const G3 = {
   ok: false, root: null, th: .6, ph: 1.25, d: 12, tg: null, objs: {}, anims: [], on: {}, still: matchMedia('(prefers-reduced-motion:reduce)').matches,
   init(cv) {
@@ -31,7 +33,7 @@ const G3 = {
       else if (mode === 'drag') { if (mv > 5) this.on.move && this.on.move(st, e.clientX, e.clientY) } else if (mode === 'orbit') { if (e.shiftKey || e.buttons === 2) this.pan(dx, dy); else { this.th -= dx * .008; this.ph = Math.max(.12, Math.min(1.62, this.ph - dy * .008)) } } P.set(e.pointerId, [e.clientX, e.clientY])
     });
     const up = e => { if (!P.has(e.pointerId)) return; P.delete(e.pointerId); if (mode === 'drag') this.on.up && this.on.up(st, mv, e.clientX, e.clientY); else if (mode === 'orbit' && mv < 8) this.on.tap && this.on.tap(e.clientX, e.clientY); if (!P.size) mode = null; else mode = 'wait' }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('contextmenu', e => e.preventDefault());
-    cv.addEventListener('wheel', e => { e.preventDefault(); this.zoom(Math.exp(e.deltaY * .001)) }, { passive: false })
+    cv.addEventListener('wheel', e => { if (kayar() && !e.ctrlKey) return; e.preventDefault(); this.zoom(Math.exp(e.deltaY * .001)) }, { passive: false })
   },
   zoom(k) { this.d = Math.max(2.5, Math.min(22, this.d * k)) },
   pan(dx, dy) { const k = this.d * .0014, r = new THREE.Vector3().setFromMatrixColumn(this.c.matrix, 0), u = new THREE.Vector3().setFromMatrixColumn(this.c.matrix, 1); this.tg.addScaledVector(r, -dx * k).addScaledVector(u, dy * k); this.tg.clampLength(0, 8) },
