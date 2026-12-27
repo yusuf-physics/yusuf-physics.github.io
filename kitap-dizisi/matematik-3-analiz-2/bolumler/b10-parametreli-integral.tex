@@ -1,0 +1,638 @@
+% =====================================================================
+\chapter{İntegral İşareti Altında Türev}
+\label{b10:ch}
+% =====================================================================
+
+\epigraph{Alet kutum herkesinkinden farklıydı.}{--- Richard P.~Feynman, \textit{Surely You're Joking, Mr.~Feynman!} (1985)}
+
+\begin{hikaye}[Arka sıradaki kitap]
+1930'ların ilk yarısında, New York'un Far Rockaway semtindeki lisede fizik öğretmeni Bader, derslerde durmadan konuşan ve gürültü yapan bir öğrenciyi bir gün dersten sonra alıkoydu. Richard Feynman'ın yıllar sonra anlattığına göre öğretmen, onun çok konuştuğunu ve bunun nedeninin sıkılmak olduğunu söylemiş, eline bir kitap vermiş ve sınıfın arkasına oturup kitaptaki her şeyi öğrenene kadar susmasını istemişti. Kitap, Frederick S.~Woods'un \textit{Advanced Calculus}'ıydı (1926): üniversitenin son sınıfları için yazılmış, Fourier serileri, Bessel fonksiyonları, eliptik fonksiyonlar gibi lise öğrencisinin adını bile duymadığı konularla dolu bir kitap. Feynman fizik dersleri boyunca arka sırada bu kitapla oturdu.
+
+Feynman, 1985'te yayımlanan anı kitabı \textit{Surely You're Joking, Mr.~Feynman!}'in ``Başka bir alet kutusu'' başlıklı kısmında, kitabın kendisine bir de ``integral işareti altında parametreye göre türev almayı'' öğrettiğini anlatır. Üniversitelerde pek öğretilmeyen, üzerinde durulmayan bir işlemdi bu; Feynman ise onu kavradı ve kendi deyişiyle ``o tek aleti tekrar tekrar kullandı''. Sonuç tuhaf bir ün oldu. MIT'de ya da Princeton'da biri bir integralde takılıp kaldığında, bunun nedeni çoğu kez integralin okulda öğrenilen standart yöntemlerle (kontur integrali, seri açılımı) alınamamasıydı. Sonra Feynman gelir, integral işareti altında türev almayı dener ve sık sık başarırdı. İntegral almakta büyük bir ün kazanmasının tek nedeninin, alet kutusunun herkesinkinden farklı olması olduğunu söyler: Ötekiler kendi aletlerini denemiş, tükettikten sonra sorunu ona getirmişlerdi.
+
+Peki nedir bu alet? Bir örnekle görelim. $\int_0^1\frac{x-1}{\ln x}\,dx$ integralinin ilkeli temel fonksiyonlarla yazılamaz. Ama içine bir parametre sokarsak, $I(t)=\int_0^1\frac{x^t-1}{\ln x}\,dx$, ve $t$'ye göre türevi integralin içinde alırsak, $\frac{\partial}{\partial t}\frac{x^t-1}{\ln x}=x^t$ olduğundan $I'(t)=\int_0^1x^t\,dx=\frac1{t+1}$ buluruz. $I(0)=0$ olduğundan $I(t)=\ln(1+t)$ ve aradığımız sayı $I(1)=\ln2$'dir. Zor bir integral, tek bir sayı olmaktan çıkıp bir fonksiyon ailesinin üyesi olunca kolaylaştı: Fonksiyonların türevi vardır.
+
+Kural bugün Leibniz'in adını taşır. Kısmi türev kavramı 1690--1740 arasında, Leibniz'in ve Bernoulli kardeşlerin bir parametreye bağlı eğri aileleri (zarflar, dik yörüngeler) üzerindeki çalışmalarında doğdu; bir integralin, içindeki parametre değiştikçe nasıl değiştiği sorusu da bu sorunlardan biriydi. Leibniz'in 1690'ların sonunda Johann Bernoulli'yle yazışırken bu işlemi ``eğriden eğriye türev'' adıyla kullandığı anlatılır. On sekizinci yüzyılda Euler ve çağdaşları onu, limitler, seriler ve integrallerle yaptıkları her şey gibi, duraksamadan kullandılar. Ama işlem her zaman doğru değildir: Bu bölümde, integrandın her noktada türevlenebildiği halde integral işareti altında türev almanın yanlış sonuç verdiği bir örnek göreceğiz. Ne zaman doğru olduğunu söyleyen koşullar, düzgün süreklilik ve düzgün yakınsaklık kavramlarıyla (M2, Bölüm~13) ancak on dokuzuncu yüzyılda açıklığa kavuştu.
+
+Bu bölümde önce kompakt aralıklar üzerinde parametreye bağlı integrallerin sürekliliğini ve türevlenebilirliğini kanıtlayacağız; sınırların da parametreye bağlı olduğu genel Leibniz kuralını çıkaracağız. Sonra sonsuz aralıklara geçip Weierstrass'ın M-ölçütünü integraller için kuracağız. Ödüllerimiz şunlar: M2'de (Bölüm~12) yakınsaklığını gösterip değerini ``M3'e'' bıraktığımız Dirichlet integrali $\int_0^\infty\frac{\sin x}x\,dx=\frac\pi2$; Gauss integralinin bütün ailesi; ve Euler'in Beta fonksiyonuyla Gamma fonksiyonu arasındaki bağıntı. Bu sonuncusunun kanıtını Jacobi 1833'te tek sayfalık bir notta verdi; o kanıt, Bölüm~8'in Fubini teoremi ile Bölüm~9'un değişken değiştirme teoreminin bir araya geldiği yerdir.
+\end{hikaye}
+
+\section{Parametreye bağlı integraller ve süreklilik}\label{b10:surekli}
+
+Analizde ve fizikte karşılaşılan pek çok fonksiyon bir integralle tanımlanır:
+\[
+F(t)=\int_a^bf(x,t)\,dx .
+\]
+Burada $x$ integralin değişkeni, $t$ ise bir \emph{parametredir} \eng{parameter}; integral her $t$ için ayrı ayrı alınır. Gamma fonksiyonu $\Gamma(s)=\int_0^\infty t^{s-1}e^{-t}dt$ (M2, Bölüm~12) böyle bir fonksiyondur. Bölüm~8'deki ardışık integrallerde içteki integral, dıştaki değişkene bağlı bir fonksiyondu. Bölüm~9'daki kabuk teoreminde çekim kuvveti, bir integralin noktanın konumuna bağlı değeriydi. Üç soru doğal olarak sorulur: $F$ sürekli midir? Türevlenebilir midir ve türevi $\int\pdiff ft\,dx$ midir? $F$'nin integrali, $f$'yi önce $t$'ye göre integrallemekle aynı şey midir? Üçü de bir \emph{limitlerin yer değiştirmesi} sorusudur (Bölüm~3'teki ``Euler'in sessizce değiştirdiği iki limit''). Örneğin süreklilik,
+\[
+\lim_{t\to t_0}\int_a^bf(x,t)\,dx=\int_a^b\lim_{t\to t_0}f(x,t)\,dx
+\]
+eşitliğidir. Bu tür sorularda anahtar her zaman bir düzgünlüktür. İlk adım şu lemmadır.
+
+\begin{lemma}[Düzgünlük lemması]\label{b10:duzgunluk}
+$T\subseteq\R^k$ herhangi bir küme, $f\colon[a,b]\times T\to\R$ sürekli ve $\mathbf t_0\in T$ olsun. Her $\eps>0$ için, $\mathbf t\in T$ ve $\norm{\mathbf t-\mathbf t_0}<\delta$ iken
+\[
+\abs{f(x,\mathbf t)-f(x,\mathbf t_0)}<\eps\qquad\text{her }x\in[a,b]\text{ için}
+\]
+olacak bir $\delta>0$ vardır.
+\end{lemma}
+
+Önemli olan, $\delta$'nın $x$'e bağlı olmamasıdır: $t\mapsto f(x,t)$ kesitleri $t_0$'da ``aynı hızla'' süreklidir.
+
+\begin{kanit}
+Olmadığını varsayalım. O zaman öyle bir $\eps>0$ vardır ki her $n$ için, $\norm{\mathbf t_n-\mathbf t_0}<\frac1n$ olan bir $\mathbf t_n\in T$ ve bir $x_n\in[a,b]$ için $\abs{f(x_n,\mathbf t_n)-f(x_n,\mathbf t_0)}\ge\eps$ olur. $(x_n)$, kompakt $[a,b]$ aralığında bir dizidir; Bolzano--Weierstrass teoremine (M2, Bölüm~3; Teorem~2.8) göre bir $(x_{n_j})$ alt dizisi bir $x^*\in[a,b]$ noktasına yakınsar. O zaman $(x_{n_j},\mathbf t_{n_j})\to(x^*,\mathbf t_0)$ ve $(x_{n_j},\mathbf t_0)\to(x^*,\mathbf t_0)$; iki dizi de $[a,b]\times T$'dedir. $f$ sürekli olduğundan dizisel ölçüte (Teorem~2.10) göre $f(x_{n_j},\mathbf t_{n_j})$ ve $f(x_{n_j},\mathbf t_0)$ dizilerinin ikisi de $f(x^*,\mathbf t_0)$'a yakınsar; farkları sıfıra gider. Bu, farkın her terimde en az $\eps$ olmasıyla çelişir.
+\end{kanit}
+
+$T$ kompakt olsaydı lemma, $[a,b]\times T$ üzerinde $f$'nin düzgün sürekliliğinden (Heine--Cantor, Teorem~2.17) hemen çıkardı; Bölüm~8'de Sonuç~8.17'nin kanıtında bunu kullanmıştık. Lemmanın gücü, $T$'nin açık bir aralık ya da $\R^k$'nın herhangi bir parçası olabilmesidir. Kanıtta kompaktlığın tamamı $x$ değişkeninden gelir.
+
+\begin{teorem}[Parametreye bağlı integralin sürekliliği]\label{b10:sureklilik}
+$T\subseteq\R^k$ ve $f\colon[a,b]\times T\to\R$ sürekli ise
+\[
+F(\mathbf t)=\int_a^bf(x,\mathbf t)\,dx
+\]
+$T$ üzerinde süreklidir. Yani her $\mathbf t_0\in T$ için $\lim_{\mathbf t\to\mathbf t_0}\int_a^bf(x,\mathbf t)\,dx=\int_a^bf(x,\mathbf t_0)\,dx$.
+\end{teorem}
+
+\begin{kanit}
+Her $\mathbf t$ için $x\mapsto f(x,\mathbf t)$ süreklidir, dolayısıyla $F(\mathbf t)$ tanımlıdır (M2, Bölüm~10). $\eps>0$ verilsin ve $\delta$, düzgünlük lemmasının (Lemma~\ref{b10:duzgunluk}) verdiği sayı olsun. $\norm{\mathbf t-\mathbf t_0}<\delta$ ise integralin sıralama özelliğiyle
+\[
+\abs{F(\mathbf t)-F(\mathbf t_0)}\le\int_a^b\abs{f(x,\mathbf t)-f(x,\mathbf t_0)}\,dx\le(b-a)\,\eps .\qedhere
+\]
+\end{kanit}
+
+Teoremin varsayımı, $f$'nin iki değişkenli bir fonksiyon olarak sürekli olmasıdır. Her kesitin ayrı ayrı sürekli olması yetmez; yetmediğini en iyi, integrandın ``kütlesinin'' bir noktaya toplandığı örnekler gösterir.
+
+\begin{ornek}[Bir noktaya toplanan kütle]\label{b10:orn-poisson}
+$(x,t)\ne(0,0)$ için $f(x,t)=\dfrac{t}{x^2+t^2}$, $f(0,0)=0$ olsun. $t>0$ için
+\[
+F(t)=\int_0^1\frac{t}{x^2+t^2}\,dx=\Big[\arctan\frac xt\Big]_{x=0}^{x=1}=\arctan\frac1t ,
+\]
+$F(0)=0$ ve $F$ tek fonksiyondur. $t\to0^+$ iken $F(t)\to\frac\pi2$, $t\to0^-$ iken $F(t)\to-\frac\pi2$: $F$, $0$'da süreksizdir. Oysa her $x>0$ için $\lim_{t\to0}f(x,t)=0=f(x,0)$; integrandın noktasal limiti sıfırdır, ama integrallerin limiti $\frac\pi2$'dir. Neler olduğu grafikten anlaşılır: $x\mapsto f(x,t)$, yüksekliği $\frac1t$, genişliği $t$ mertebesinde bir tümsektir ve altındaki alan hep $\arctan\frac1t\approx\frac\pi2$ dolayındadır. $t$ küçüldükçe tümsek daralıp yükselir ve kütlesinin tamamı $x=0$'a sıkışır. $f$, $(0,0)$'da sürekli midir? Hayır: $x=0$ doğrusu üzerinde $f(0,t)=\frac1t$ sınırsızdır. Düzgünlük lemmasının çöktüğü yer tam burasıdır. ($\frac1\pi\frac t{x^2+t^2}$, tüm doğru üzerinde integrali $1$ olan \emph{Poisson çekirdeğidir}; $t\to0^+$ iken fizikçilerin Dirac deltası dediği ``nesneye'' yaklaşır. M2'nin Bölüm~13'ündeki kayan tümsek örnekleri aynı olgunun dizi biçimidir.)
+\end{ornek}
+
+\section{İntegral işareti altında türev: Leibniz kuralı}\label{b10:leibniz}
+
+Şimdi asıl soruya, türeve geçelim. Bu kesimde $I\subseteq\R$ bir aralıktır (açık, kapalı ya da yarı açık); $I$'nın bir uç noktasında türev, tek yanlı türev olarak anlaşılır.
+
+\begin{teorem}[Leibniz kuralı]\label{b10:leibniz-teorem}
+$f$ ve $\pdiff ft$, $[a,b]\times I$ üzerinde sürekli olsun. O zaman $F(t)=\int_a^bf(x,t)\,dx$, $I$ üzerinde türevlenebilirdir,
+\[
+F'(t)=\int_a^b\frac{\partial f}{\partial t}(x,t)\,dx ,
+\]
+ve $F'$ süreklidir; yani $F\in C^1(I)$.
+\end{teorem}
+
+\begin{kanit}
+$t_0\in I$ ve $\eps>0$ verilsin. Düzgünlük lemmasını (Lemma~\ref{b10:duzgunluk}) sürekli $\partial_tf$ fonksiyonuna uygulayalım: $t\in I$ ve $\abs{t-t_0}<\delta$ iken her $x$ için $\abs{\partial_tf(x,t)-\partial_tf(x,t_0)}<\eps$ olacak bir $\delta>0$ vardır. $0<\abs h<\delta$ ve $t_0+h\in I$ olsun. Her $x\in[a,b]$ için $t\mapsto f(x,t)$, $t_0$ ile $t_0+h$ arasında türevlenebilir olduğundan, ortalama değer teoremi (M2, Bölüm~8) bu ikisi arasında bir $\xi=\xi(x)$ verir:
+\[
+\frac{f(x,t_0+h)-f(x,t_0)}h-\partial_tf(x,t_0)=\partial_tf(x,\xi)-\partial_tf(x,t_0).
+\]
+$\abs{\xi-t_0}<\delta$ olduğundan sağ yanın mutlak değeri $\eps$'dan küçüktür. Sol yan $x$'in sürekli bir fonksiyonudur (ara noktanın $x$'e nasıl bağlı olduğu önemsizdir: tahmini her $x$ için ayrı ayrı yaptık). Sol yanı integralleyelim:
+\[
+\Big|\frac{F(t_0+h)-F(t_0)}h-\int_a^b\partial_tf(x,t_0)\,dx\Big|\le\int_a^b\Big|\frac{f(x,t_0+h)-f(x,t_0)}h-\partial_tf(x,t_0)\Big|\,dx\le(b-a)\,\eps .
+\]
+Demek ki fark bölümü $h\to0$ iken $\int_a^b\partial_tf(x,t_0)\,dx$'e yakınsar. $F'$'nün sürekliliği, süreklilik teoreminin (Teorem~\ref{b10:sureklilik}) $\partial_tf$'ye uygulanmasıdır.
+\end{kanit}
+
+Aynı teoremin, Bölüm~8'in Fubini teoremini kullanan ikinci bir kanıtı vardır. Bu kanıt, türevi integralin içine sokmanın aslında iki integralin sırasını değiştirmek olduğunu gösterir.
+
+\begin{kanit}[Fubini ile ikinci kanıt]
+$G(t)=\int_a^b\partial_tf(x,t)\,dx$ diyelim; Teorem~\ref{b10:sureklilik} gereği $G$, $I$ üzerinde süreklidir. $t_0,t\in I$ ise $\partial_sf$, $[a,b]\times[t_0,t]$ dikdörtgeninde süreklidir ($t<t_0$ ise dikdörtgen $[a,b]\times[t,t_0]$'dır ve integraller işaret değiştirir). Fubini teoremi (Sonuç~8.17(b)) ve M2'nin temel teoremi (Bölüm~11) ile
+\[
+\begin{aligned}
+\int_{t_0}^tG(s)\,ds&=\int_{t_0}^t\!\int_a^b\partial_sf(x,s)\,dx\,ds=\int_a^b\!\int_{t_0}^t\partial_sf(x,s)\,ds\,dx\\
+&=\int_a^b\big(f(x,t)-f(x,t_0)\big)\,dx=F(t)-F(t_0).
+\end{aligned}
+\]
+$G$ sürekli olduğundan temel teoremin birinci kısmı, sol yanın $t$'ye göre türevinin $G(t)$ olduğunu söyler. Öyleyse $F'=G$.
+\end{kanit}
+
+Birden çok parametre olduğunda teorem her değişkene ayrı ayrı uygulanır.
+
+\begin{sonuc}[Çok parametreli Leibniz kuralı]\label{b10:cok-parametre}
+$T\subseteq\R^k$ açık; $f$ ve bütün $\partial f/\partial t_j$ kısmi türevleri $[a,b]\times T$ üzerinde sürekli olsun. O zaman $F(\mathbf t)=\int_a^bf(x,\mathbf t)\,dx$, $T$ üzerinde $C^1$'dir ve $\partial_jF(\mathbf t)=\int_a^b\partial_{t_j}f(x,\mathbf t)\,dx$. Daha genel olarak, $f$'nin $\mathbf t$'ye göre $r$'inci mertebeye kadar bütün kısmi türevleri $[a,b]\times T$'de sürekliyse $F\in C^r(T)$ ve her kısmi türev integralin içinde alınabilir.
+\end{sonuc}
+
+\begin{kanit}
+$\mathbf t_0\in T$ olsun ve $\mathbf t_0$ merkezli, $T$'de kalan açık bir küp seçelim. Öbür değişkenleri sabit tutup $t_j$'yi bu küpün içindeki bir aralıkta değiştirirsek Teorem~\ref{b10:leibniz-teorem} gereği $\partial_jF(\mathbf t)=\int_a^b\partial_{t_j}f(x,\mathbf t)\,dx$ vardır. Teorem~\ref{b10:sureklilik} ($T$ üzerinde, $\partial_{t_j}f$ ile) bu kısmi türevlerin sürekli olduğunu söyler; Teorem~4.4 gereği $F$ türevlenebilirdir ve $C^1$'dir. Yüksek mertebeler için aynı akıl yürütme $\partial_jF$'ye, yani $\partial_{t_j}f$'nin integraline tekrar tekrar uygulanır.
+\end{kanit}
+
+Hikâyedeki örneğe şimdi kesin bir kanıt verebiliriz. Önce bir uyarı: Teoremin varsayımları kapalı dikdörtgen $[a,b]\times I$ üzerindedir, oysa $\frac{x^t-1}{\ln x}$, $x=0$ ve $x=1$'de tanımlı değildir. Bu tür ``kaldırılabilir'' sorunlar uç noktalarda değer atanarak giderilir; ama atanan değerlerle fonksiyonun gerçekten iki değişkenli olarak sürekli olduğu denetlenmelidir.
+
+\begin{ornek}[$\int_0^1\frac{x^t-1}{\ln x}\,dx=\ln(1+t)$]\label{b10:orn-xt}
+$\varphi(u)=\frac{e^u-1}u$ ($u\ne0$), $\varphi(0)=1$ olsun; $\varphi$ süreklidir ve $u<0$ için $0<\varphi(u)\le\frac1{\abs u}$ (çünkü $0<1-e^u<1$). $t\ge0$ ve $0<x\le1$ için
+\[
+f(x,t)=t\,\varphi(t\ln x)=\begin{cases}\dfrac{x^t-1}{\ln x},&0<x<1,\\[4pt] t,&x=1,\end{cases}\qquad f(0,t)=0
+\]
+tanımlayalım. $(0,1]\times[0,\infty)$ üzerinde $f$, sürekli fonksiyonların bileşkesi olarak süreklidir. $x=0$ yakınında: $0<x<1$ ve $t>0$ için $\abs{f(x,t)}=t\,\varphi(t\ln x)\le\frac t{t\abs{\ln x}}=\frac1{\abs{\ln x}}$ ve $t=0$ için $f=0$; dolayısıyla $(x,t)\to(0,t_0)$ iken $f(x,t)\to0=f(0,t_0)$. Böylece $f$, $[0,1]\times[0,\infty)$ üzerinde süreklidir ve Teorem~\ref{b10:sureklilik} gereği $I(t)=\int_0^1f(x,t)\,dx$, $[0,\infty)$ üzerinde süreklidir.
+
+Türev: $0<x\le1$ için $\partial_tf(x,t)=\frac{x^t\ln x}{\ln x}=x^t$ ($x=1$'de $\partial_t t=1=1^t$) ve $\partial_tf(0,t)=0$. $t\ge\delta>0$ iken $0\le x^t\le x^\delta\to0$ ($x\to0^+$) olduğundan $\partial_tf$, $[0,1]\times(0,\infty)$ üzerinde süreklidir. ($t=0$'da süreklilik bozulur: $x^0=1$ ama $\partial_tf(0,0)=0$. Bu yüzden türevi yalnızca $t>0$ için alıyoruz.) Leibniz kuralı $I=(0,\infty)$ üzerinde
+\[
+I'(t)=\int_0^1x^t\,dx=\frac1{t+1}
+\]
+verir. Öyleyse $(0,\infty)$'da $I(t)-\ln(1+t)$ sabittir (M2, Bölüm~8); $t\to0^+$ iken $I$'nın sürekliliği ve $I(0)=\int_0^10\,dx=0$ bu sabitin $0$ olduğunu gösterir:
+\[
+\int_0^1\frac{x^t-1}{\ln x}\,dx=\ln(1+t)\qquad(t\ge0),\qquad\text{örneğin}\qquad\int_0^1\frac{x-1}{\ln x}\,dx=\ln2\approx0{,}6931 .
+\]
+Aynı sonuca Fubini ile de varılır, ki bu, ikinci kanıtın somut bir örneğidir: $0<x<1$ için $\frac{x^t-1}{\ln x}=\int_0^tx^s\,ds$ ve $t>0$ için
+\[
+\int_0^1\!\!\int_0^tx^s\,ds\,dx=\int_0^t\!\!\int_0^1x^s\,dx\,ds=\int_0^t\frac{ds}{s+1}=\ln(1+t).
+\]
+(Sıra değişimini kesin kılmak için, $x^s$'nin $(0,0)$'daki süreksizliğinden kaçınarak Fubini $[0,1]\times[\eta,t]$ üzerinde uygulanır ve $\eta\to0^+$ alınır.)
+\end{ornek}
+
+Leibniz kuralının varsayımı yalnızca $\partial_tf$'nin \emph{var olması} değil, $(x,t)$'nin fonksiyonu olarak \emph{sürekli olmasıdır}. Bu fark süs değildir.
+
+\begin{ornek}[Türev her yerde var, kural yanlış]\label{b10:orn-karsi}
+$[0,1]\times[0,\infty)$ üzerinde
+\[
+f(x,t)=2x\,e^{-x^2/t}\quad(t>0),\qquad f(x,0)=0
+\]
+olsun. $\abs{f(x,t)}\le2x$ olduğundan $f$, $(0,0)$'da da süreklidir; başka her noktada sürekliliği açıktır ($x_0>0$ iken $t\to0^+$ için $e^{-x^2/t}\to0$). $t>0$ için $u=x^2/t$ yerine koymasıyla
+\[
+F(t)=\int_0^12x\,e^{-x^2/t}\,dx=t\big(1-e^{-1/t}\big),\qquad F(0)=0,
+\]
+dolayısıyla $F'(0)=\lim_{t\to0^+}\big(1-e^{-1/t}\big)=1$ (sağdan türev). Öte yandan her $x>0$ için $\partial_tf(x,0)=\lim_{t\to0^+}\frac{2x\,e^{-x^2/t}}t=0$ ve $f(0,t)=0$ olduğundan $\partial_tf(0,0)=0$. Yani $\partial_tf$ her noktada vardır, ama
+\[
+\int_0^1\frac{\partial f}{\partial t}(x,0)\,dx=0\ne1=F'(0).
+\]
+Kusur, $\partial_tf(x,t)=\frac{2x^3}{t^2}e^{-x^2/t}$'nin $(0,0)$ yakınında sınırsız olmasıdır: $x=\sqrt t$ eğrisi boyunca değeri $\frac2{e\sqrt t}$'dir. Noktaya toplanan kütle olgusu (Örnek~\ref{b10:orn-poisson}) bir kez daha karşımızdadır: $t>0$ için $\int_0^1\partial_tf(x,t)\,dx=F'(t)=1-e^{-1/t}(1+\frac1t)\to1$ iken $\partial_tf(\cdot,t)$'nin ``kütlesi'' $x=0$ civarına, genişliği $\sqrt t$ mertebesinde bir bölgeye sıkışır ve limitte kaybolur.
+\end{ornek}
+
+\begin{felsefe}[Hile ne zaman teorem olur?]
+Feynman'ın anlattığı alet, bir problemi \emph{bir aileye gömmektir}. Tek bir sayı olan $\int_0^1\frac{x-1}{\ln x}dx$, $t$'ye bağlı bir fonksiyonun $t=1$'deki değeri yapılır; sayının bilmediğimiz bir özelliği yoktur, ama fonksiyonun türevi vardır ve türev integralin içinde daha basit bir biçim alır. Bölüm~9'daki Gauss integrali kanıtı da benzer bir hamleydi: Tek boyutlu bir integrali ikinci bir boyuta taşıyıp orada dönme simetrisini kullandık. İki hamlede de problem daha \emph{genel} ve görünüşte daha \emph{zor} bir probleme dönüştürülür; genellik yapı getirir, yapı da kolaylık. Matematik tarihinin pek çok büyük adımı, bu ilkenin büyük ölçekli bir biçimidir.
+
+Ama hile ile teorem arasında bir fark vardır ve bu fark, yukarıdaki karşıt örnekte görünür hâle gelir. On sekizinci yüzyıl türevi integralin içine çekinmeden sokuyordu ve çoğu zaman doğru sonuç alıyordu, çünkü karşılaştığı fonksiyonlar ``iyi'' fonksiyonlardı. Teorem~\ref{b10:leibniz-teorem}, hilenin ne zaman güvenilir olduğunu söyler: Türev, iki değişkenin birlikte sürekli bir fonksiyonu olmalıdır. Feynman'ın kendi anlatımı da ``denedim ve çoğu zaman işe yaradı'' biçimindedir; fizikçinin denetimi, sonucun deneyle ya da başka bir yoldan bulunan sonuçla tutarlılığıdır. Matematikçinin denetimi ise kanıttır. İkisi birbirinin rakibi değil, tamamlayıcısıdır: Hile neyin doğru olabileceğini sezdirir, teorem neden doğru olduğunu ve sınırlarının nerede olduğunu gösterir.
+\end{felsefe}
+
+\section{Hareketli sınırlar}\label{b10:sinirlar}
+
+Parametre çoğu zaman yalnızca integrandda değil, sınırlarda da bulunur. Örneğin bir kabın içindeki sıvı miktarı hem yoğunluk değiştiği için hem de sıvının yüzeyi yükseldiği için değişir. İki etkinin toplamını şu teorem verir.
+
+\begin{teorem}[Genel Leibniz kuralı]\label{b10:genel-leibniz}
+$I$ açık bir aralık, $\alpha<\beta$ olsun; $f$ ve $\pdiff ft$, $[\alpha,\beta]\times I$ üzerinde sürekli, $a,b\colon I\to[\alpha,\beta]$ türevlenebilir olsun. O zaman
+\[
+F(t)=\int_{a(t)}^{b(t)}f(x,t)\,dx
+\]
+$I$ üzerinde türevlenebilirdir ve
+\[
+F'(t)=f\big(b(t),t\big)\,b'(t)-f\big(a(t),t\big)\,a'(t)+\int_{a(t)}^{b(t)}\frac{\partial f}{\partial t}(x,t)\,dx .
+\]
+\end{teorem}
+
+\begin{kanit}
+Önce $f$'yi bütün $\R\times I$'ya genişletelim: $x<\alpha$ için $f(x,t)=f(\alpha,t)$, $x>\beta$ için $f(x,t)=f(\beta,t)$. Genişletilmiş $f$ ve $\partial_tf$ (ki $x<\alpha$ için $\partial_tf(\alpha,t)$, $x>\beta$ için $\partial_tf(\beta,t)$'dir) $\R\times I$ üzerinde süreklidir, çünkü üç kapalı parçada süreklidir ve parçaların ortak noktalarında değerleri uyuşur. Açık $U=\R^2\times I$ kümesi üzerinde
+\[
+H(u,v,t)=\int_u^vf(x,t)\,dx
+\]
+tanımlayalım; $F(t)=H\big(a(t),b(t),t\big)$ olur. $H$'nin üç kısmi türevi şunlardır: M2'nin temel teoremine (Bölüm~11) göre $\partial_vH=f(v,t)$ ve $\partial_uH=-f(u,t)$; Leibniz kuralına (Teorem~\ref{b10:leibniz-teorem}) göre $\partial_tH=\int_u^v\partial_tf(x,t)\,dx$. İlk ikisi açıkça süreklidir. Üçüncüsünün sürekliliği için $g=\partial_tf$, $(u_0,v_0,t_0)\in U$ ve $[t_0-r,t_0+r]\subseteq I$ olsun; $A>\max(\abs{u_0},\abs{v_0})+1$ alalım ve $M$, $\abs g$'nin kompakt $[-A,A]\times[t_0-r,t_0+r]$ üzerindeki en büyük değeri olsun. $\abs{u-u_0},\abs{v-v_0}<1$ ve $\abs{t-t_0}\le r$ iken
+\[
+\Big|\int_u^vg(x,t)\,dx-\int_{u_0}^{v_0}g(x,t_0)\,dx\Big|\le2A\max_{\abs x\le A}\abs{g(x,t)-g(x,t_0)}+M\big(\abs{u-u_0}+\abs{v-v_0}\big),
+\]
+ve düzgünlük lemmasına (Lemma~\ref{b10:duzgunluk}, $[-A,A]$ üzerinde) göre sağ yan sıfıra gider. Demek ki $H$'nin bütün kısmi türevleri $U$'da süreklidir ve Teorem~4.4 gereği $H$ türevlenebilirdir. $\gamma(t)=\big(a(t),b(t),t\big)$ türevlenebilir olduğundan zincir kuralı (Teorem~4.6) $F=H\circ\gamma$'nın türevlenebilir olduğunu ve
+\[
+F'(t)=\partial_uH\cdot a'(t)+\partial_vH\cdot b'(t)+\partial_tH\cdot1
+\]
+olduğunu verir. $a(t),b(t)\in[\alpha,\beta]$ olduğundan burada genişletme hiçbir rol oynamaz ve iddia edilen formül çıkar.
+\end{kanit}
+
+Formüldeki üç terimin her birinin geometrik bir anlamı vardır (Şekil~\ref{b10:sekil-sinirlar}): Üst sınır ilerledikçe sağ uçta bir şerit eklenir, alt sınır ilerledikçe sol uçta bir şerit çıkar ve integrand değiştikçe aradaki alan şişer ya da söner. $f$, $t$'ye bağlı değilse son terim düşer ve geriye M2'nin temel teoreminin zincir kuralıyla birleşmiş hâli kalır; $a$ ile $b$ sabitse ilk iki terim düşer ve Leibniz kuralı geri gelir.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.45cm,y=1.6cm,>=Stealth]
+  \fill[acikmavi] plot[domain=1.95:5,samples=60] (\x,{1.35+0.35*sin(deg(\x+0.25))+0.07*\x}) -- plot[domain=5:1.95,samples=60] (\x,{1.0+0.35*sin(deg(\x))+0.05*\x}) -- cycle;
+  \fill[acikturuncu] (5,0) -- plot[domain=5:5.75,samples=20] (\x,{1.35+0.35*sin(deg(\x+0.25))+0.07*\x}) -- (5.75,0) -- cycle;
+  \fill[acikmor] (1.2,0) -- plot[domain=1.2:1.95,samples=20] (\x,{1.0+0.35*sin(deg(\x))+0.05*\x}) -- (1.95,0) -- cycle;
+  \draw[->] (0,0) -- (6.6,0) node[right] {$x$};
+  \draw[->] (0,0) -- (0,2.2);
+  \draw[lacivert,thick,domain=0.3:6.2,samples=80] plot (\x,{1.0+0.35*sin(deg(\x))+0.05*\x}) node[right,font=\small] {$f(x,t)$};
+  \draw[bordo,thick,dashed,domain=0.3:6.2,samples=80] plot (\x,{1.35+0.35*sin(deg(\x+0.25))+0.07*\x}) node[right,font=\small] {$f(x,t+h)$};
+  \foreach \p/\l in {1.2/a(t),5/b(t)} \draw[gray] (\p,0) -- (\p,1.9) ; 
+  \draw (1.1,0) node[below,font=\scriptsize] {$a(t)$};
+  \draw (2.05,0) node[below,font=\scriptsize] {$a(t{+}h)$};
+  \draw (4.9,0) node[below,font=\scriptsize] {$b(t)$};
+  \draw (5.85,0) node[below,font=\scriptsize] {$b(t{+}h)$};
+  \draw[gray,dashed] (1.95,0) -- (1.95,1.9);
+  \draw[gray,dashed] (5.75,0) -- (5.75,1.9);
+  \node[font=\scriptsize,align=center] at (3.3,0.45) {$\approx h\displaystyle\int_a^b\partial_tf\,dx$\\(mavi şerit)};
+  \draw[->,font=\scriptsize] (6.1,0.55) node[right,align=left] {$\approx f(b,t)\,b'(t)\,h$\\(eklenir)} -- (5.4,0.6);
+  \draw[->] (1.5,-0.5) -- (1.57,0.3);
+  \node[below,font=\scriptsize,align=center] at (1.5,-0.5) {$\approx f(a,t)\,a'(t)\,h$ (çıkar)};
+  \draw[->] (3.3,0.8) -- (3.3,1.25);
+\end{tikzpicture}
+\caption{Genel Leibniz kuralının üç terimi. $F(t+h)-F(t)$, sağdaki turuncu şeridin alanı ($\approx f(b,t)\,b'h$) eksi soldaki mor şeridin alanı ($\approx f(a,t)\,a'h$) artı iki eğri arasındaki mavi bölgenin alanıdır ($\approx h\int_a^b\partial_tf$). $h$'ye bölüp $h\to0$ alınca formül çıkar; kanıt bu sezgiyi zincir kuralıyla kesinleştirir.}
+\label{b10:sekil-sinirlar}
+\end{figure}
+
+\begin{ornek}[Duhamel ilkesi: Zorlanmış salınıcı]\label{b10:orn-duhamel}
+Durgun hâlden başlayan ve $g(t)$ dış kuvvetiyle sürülen bir yay--kütle sistemini düşünelim (F1, F3): $y''+y=g(t)$, $y(0)=y'(0)=0$; $g$ sürekli olsun. Çözümün
+\[
+y(t)=\int_0^t\sin(t-s)\,g(s)\,ds
+\]
+olduğunu iddia ediyoruz. Genel Leibniz kuralını $f(s,t)=\sin(t-s)\,g(s)$, $a(t)=0$, $b(t)=t$ ile uygulayalım ($\partial_tf=\cos(t-s)g(s)$ süreklidir; $[\alpha,\beta]$ olarak ilgilenilen $t$'leri içeren bir aralık alınır):
+\[
+\begin{aligned}
+y'(t)&=\underbrace{\sin(0)\,g(t)}_{=0}+\int_0^t\cos(t-s)\,g(s)\,ds,\\
+y''(t)&=\cos(0)\,g(t)-\int_0^t\sin(t-s)\,g(s)\,ds=g(t)-y(t).
+\end{aligned}
+\]
+$y(0)=0$ ve $y'(0)=0$ da açıktır. Formülün fiziksel anlamı açıktır: $s$ anında, $ds$ süresince etkiyen kuvvet sisteme $g(s)\,ds$ büyüklüğünde bir itme verir; durgun bir salınıcının birim itmeye yanıtı $\sin(t-s)$'dir ($t\ge s$ için). Sistem doğrusal olduğundan toplam yanıt, bütün geçmiş itmelerin yanıtlarının toplamı, yani bir integraldir. Mühendislikte ``dürtü yanıtı'' ve ``evrişim'' \eng{convolution} adlarıyla bilinen bu düşünce, ısı ve dalga denklemlerinde \emph{Duhamel ilkesi} adıyla kullanılır.
+\end{ornek}
+
+\begin{ornek}[Cauchy'nin ardışık integral formülü]\label{b10:orn-cauchy}
+$g\colon[a,b]\to\R$ sürekli ve $n\ge1$ için
+\[
+J_ng(x)=\frac1{(n-1)!}\int_a^x(x-s)^{n-1}g(s)\,ds
+\]
+olsun. $J_1g(x)=\int_a^xg$'dir. $n\ge2$ için genel Leibniz kuralı, sınır terimi $(x-x)^{n-1}g(x)=0$ olduğundan,
+\[
+(J_ng)'(x)=\frac{(n-1)}{(n-1)!}\int_a^x(x-s)^{n-2}g(s)\,ds=J_{n-1}g(x)
+\]
+verir. $J_ng(a)=0$ olduğundan tümevarımla $J_ng$, $g$'nin $a$'dan başlayan $n$ katlı ardışık integralidir:
+\[
+\int_a^x\!\int_a^{x_{n-1}}\!\!\cdots\int_a^{x_1}g(s)\,ds\,dx_1\cdots dx_{n-1}=\frac1{(n-1)!}\int_a^x(x-s)^{n-1}g(s)\,ds .
+\]
+$n$ katlı bir integral tek bir integrale indi. Örneğin $g\equiv1$ ise iki yan da $\frac{(x-a)^n}{n!}$'dir. Taylor formülünün integral kalanı (M2, Bölüm~11), $g=f^{(n)}$ alınınca bu formülün bir okunuşudur. Formülde $(n-1)!$ yerine $\Gamma(n)$ yazılabileceğini görmek, $n$'yi kesirli bir $\alpha>0$ ile değiştirmeye davet eder: $J_\alpha g(x)=\frac1{\Gamma(\alpha)}\int_a^x(x-s)^{\alpha-1}g(s)\,ds$, Riemann ve Liouville'in \emph{kesirli integralidir}. $J_\alpha J_\beta=J_{\alpha+\beta}$ bağıntısı, bu bölümün sonundaki Beta--Gamma bağıntısına dayanır (Alıştırma~\ref{b10:al-kesirli}).
+\end{ornek}
+
+Leibniz kuralının ikinci kanıtı, parametreye göre türevin, integral sırasının değiştirilmesiyle yakından ilişkili olduğunu gösterdi. Kompakt bir dikdörtgen üzerinde sürekli bir fonksiyon için sıra değişimi Bölüm~8'de (Sonuç~8.17(b)) halledildi:
+\[
+\int_c^d\!\!\int_a^bf(x,t)\,dx\,dt=\int_a^b\!\!\int_c^df(x,t)\,dt\,dx .
+\]
+Yeni bir şey gerekmez. Asıl zorluk, aralıklardan biri sonsuz olduğunda başlar: Bu bölümün en ilginç integralleri, $\int_0^\infty\frac{\sin x}x\,dx$ ve $\int_{-\infty}^\infty e^{-x^2}\cos tx\,dx$ gibi, sonsuz aralıklar üzerindedir.
+
+\section{Sonsuz aralıklar: Düzgün yakınsaklık ve M-ölçütü}\label{b10:sonsuz}
+
+Kompakt aralıklarda süreklilik kendiliğinden geçiyordu; sonsuz aralıkta geçmez. $t\ge0$ için
+\[
+F(t)=\int_0^\infty t\,e^{-tx}\,dx=\begin{cases}1,&t>0,\\0,&t=0\end{cases}
+\]
+olur; integrand $[0,\infty)\times[0,\infty)$ üzerinde süreklidir, ama $F$, $0$'da süreksizdir. Bu kez kütle bir noktaya değil, sonsuza kaçar: $t$ küçüldükçe $te^{-tx}$ basık ve geniş bir ``halı'' olur, alanı $1$ kalır, ama her sabit $x$'te yüksekliği sıfıra gider. Bir noktaya toplanan kütle örneğinde (Örnek~\ref{b10:orn-poisson}) kütle bir noktada toplanıyordu, burada ise sonsuza yayılıyor; iki durumda da limitlerin yer değiştirmesi bozulur. Çare, M2'nin (Bölüm~13) fonksiyon dizileri için kurduğu çarenin aynısıdır: düzgün yakınsaklık.
+
+\begin{tanim}[Düzgün yakınsak genelleştirilmiş integral]\label{b10:tanim-duzgun}
+$T$ bir küme ve $f\colon[a,\infty)\times T\to\R$, her $t\in T$ için $x\mapsto f(x,t)$ sürekli olacak biçimde verilsin; her $t\in T$ için $\int_a^\infty f(x,t)\,dx$ yakınsasın. Her $\eps>0$ için
+\[
+R\ge R_0\ \text{ ve }\ t\in T\quad\Longrightarrow\quad\Big|\int_R^\infty f(x,t)\,dx\Big|<\eps
+\]
+olacak bir $R_0$ varsa integrale $T$ üzerinde \emph{düzgün yakınsak} \eng{uniformly convergent} denir.
+\end{tanim}
+
+Başka bir deyişle, $F_R(t)=\int_a^Rf(x,t)\,dx$ ``kesik integralleri'', $R\to\infty$ iken $F(t)=\int_a^\infty f(x,t)\,dx$'e $T$ üzerinde düzgün yakınsar: $\sup_{t\in T}\abs{F(t)-F_R(t)}\to0$. Yukarıdaki örnekte $\int_R^\infty te^{-tx}dx=e^{-tR}$ ve $\sup_{t\in(0,1]}e^{-tR}=1$; yakınsaklık $[0,1]$ üzerinde düzgün değildir, ama her $\delta>0$ için $[\delta,\infty)$ üzerinde düzgündür ($\sup=e^{-\delta R}\to0$). Düzgünlüğü denetlemenin en kullanışlı aracı, Weierstrass'ın seriler için M-testinin (M2, Bölüm~13) integral biçimidir.
+
+\begin{teorem}[Weierstrass M-ölçütü, integraller için]\label{b10:m-olcutu}
+$f$, Tanım~\ref{b10:tanim-duzgun} ile aynı biçimde verilsin (yakınsaklık varsayılmadan) ve $M\colon[a,\infty)\to[0,\infty)$ sürekli bir fonksiyon için
+\[
+\abs{f(x,t)}\le M(x)\quad(x\ge a,\ t\in T),\qquad\int_a^\infty M(x)\,dx<\infty
+\]
+olsun. O zaman her $t\in T$ için $\int_a^\infty f(x,t)\,dx$ mutlak yakınsar ve integral $T$ üzerinde düzgün yakınsaktır.
+\end{teorem}
+
+\begin{kanit}
+Her $t$ için $\abs{f(\cdot,t)}\le M$ olduğundan karşılaştırma testi (M2, Bölüm~12) $\int_a^\infty\abs{f(x,t)}\,dx$'in, dolayısıyla $\int_a^\infty f(x,t)\,dx$'in yakınsadığını verir. $R<S$ için $\big|\int_R^Sf(x,t)\,dx\big|\le\int_R^SM(x)\,dx$; $S\to\infty$ iken
+\[
+\Big|\int_R^\infty f(x,t)\,dx\Big|\le\int_R^\infty M(x)\,dx .
+\]
+Sağ yan $t$'ye bağlı değildir ve yakınsak bir integralin kuyruğu olarak $R\to\infty$ iken sıfıra gider. Verilen $\eps$ için $\int_{R_0}^\infty M<\eps$ olan $R_0$, tanımdaki (Tanım~\ref{b10:tanim-duzgun}) koşulu sağlar.
+\end{kanit}
+
+M-ölçütü mutlak yakınsaklık gerektirir; $\int_0^\infty\frac{\sin x}x\,dx$ gibi koşullu yakınsak integraller için düzgünlüğü elle, genellikle kısmi integrasyonla göstermek gerekir (Dirichlet integralinin kanıtında yapacağımız gibi). Düzgünlük elde edilince, kompakt aralıklar için kanıtladığımız üç sonuç sonsuz aralıklara taşınır.
+
+\begin{teorem}[Genelleştirilmiş parametreli integraller]\label{b10:genel-param}
+$I\subseteq\R$ bir aralık, $f\colon[a,\infty)\times I\to\R$ sürekli olsun ve her $t\in I$ için $F(t)=\int_a^\infty f(x,t)\,dx$ yakınsasın.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item İntegral $I$ üzerinde düzgün yakınsaksa $F$ süreklidir.
+\item $\partial_tf$ de $[a,\infty)\times I$ üzerinde sürekliyse ve $\int_a^\infty\partial_tf(x,t)\,dx$, $I$ üzerinde düzgün yakınsaksa $F$ türevlenebilirdir ve
+\[
+F'(t)=\int_a^\infty\frac{\partial f}{\partial t}(x,t)\,dx .
+\]
+\item $I=[c,d]$ kompakt ve integral $I$ üzerinde düzgün yakınsaksa
+\[
+\int_c^d\!\Big(\int_a^\infty f(x,t)\,dx\Big)dt=\int_a^\infty\!\Big(\int_c^df(x,t)\,dt\Big)dx ,
+\]
+burada sağdaki genelleştirilmiş integralin yakınsaklığı da sonucun bir parçasıdır.
+\end{enumerate}
+\end{teorem}
+
+\begin{kanit}
+$F_n(t)=\int_a^{a+n}f(x,t)\,dx$ olsun. Düzgün yakınsaklık, $\sup_{t\in I}\abs{F(t)-F_n(t)}=\sup_t\big|\int_{a+n}^\infty f(x,t)\,dx\big|\to0$, yani $F_n\rightrightarrows F$ demektir.
+
+(a) Her $F_n$, kompakt $[a,a+n]$ üzerinde bir integral olarak süreklidir (Teorem~\ref{b10:sureklilik}). Düzgün limit sürekli olduğundan (M2, Bölüm~13) $F$ süreklidir.
+
+(b) Leibniz kuralına (Teorem~\ref{b10:leibniz-teorem}) göre $F_n$, $C^1$'dir ve $F_n'(t)=\int_a^{a+n}\partial_tf(x,t)\,dx$. Varsayıma göre bu, $G(t)=\int_a^\infty\partial_tf(x,t)\,dx$'e $I$ üzerinde düzgün yakınsar; ayrıca her $t$ için $F_n(t)\to F(t)$. $I$'nın kompakt bir $[\alpha,\beta]$ alt aralığında M2'nin limit ve türev teoremi (Bölüm~13: $f_n\in C^1$, $f_n'$ düzgün yakınsak ve bir noktada $f_n$ yakınsaksa limit türevlenebilir ve türevi $\lim f_n'$'dir) $F'=G$ verir. $I$'nın her noktası böyle bir alt aralıktadır (uç noktalarda tek yanlı).
+
+(c) $\varphi(x)=\int_c^df(x,t)\,dt$, Teorem~\ref{b10:sureklilik} gereği süreklidir. $R>a$ için Fubini teoremi (Sonuç~8.17(b)) $\int_a^R\varphi(x)\,dx=\int_c^dF_R(t)\,dt$ verir; burada $F_R(t)=\int_a^Rf(x,t)\,dx$. Öyleyse
+\[
+\Big|\int_c^dF(t)\,dt-\int_a^R\varphi(x)\,dx\Big|\le\int_c^d\abs{F(t)-F_R(t)}\,dt\le(d-c)\sup_{t\in[c,d]}\Big|\int_R^\infty f(x,t)\,dx\Big| .
+\]
+($F$ süreklidir, (a); dolayısıyla integrallenebilirdir.) Sağ yan $R\to\infty$ iken sıfıra gider: $\int_a^\infty\varphi$ yakınsar ve $\int_c^dF$'ye eşittir.
+\end{kanit}
+
+Teorem ve kanıtı başka genelleştirilmiş integral türleri için de aynen geçerlidir: $(a,b]$ gibi bir uçta sınırsız integrand içeren aralıklar için düzgünlük $\sup_t\big|\int_a^{a+\eta}f(x,t)\,dx\big|\to0$ ($\eta\to0^+$) biçiminde tanımlanır; $(0,\infty)$ ya da $(-\infty,\infty)$ üzerindeki integraller iki uçta ayrı ayrı ele alınır. M-ölçütünde $M$'nin ilgili aralıkta (genelleştirilmiş anlamda) integrallenebilir olması yeter. Uygulamalarda parametre aralığı çoğu kez açıktır ve düzgünlük ancak kompakt alt aralıklarda ya da $[\delta,\infty)$ biçimindeki aralıklarda sağlanır; türev yerel bir kavram olduğundan bu yeter.
+
+\begin{ornek}[Faktöriyel, kısmi integrasyonsuz]\label{b10:orn-faktoriyel}
+$t>0$ için $\int_0^\infty e^{-tx}\,dx=\frac1t$. $\delta>0$ ve $t\ge\delta$ ise $k$'inci türev için $\big|\partial_t^k e^{-tx}\big|=x^ke^{-tx}\le x^ke^{-\delta x}$ ve $\int_0^\infty x^ke^{-\delta x}dx<\infty$ (M2, Bölüm~12: $x^ke^{-\delta x/2}$ sınırlıdır). M-ölçütü her türevin integralinin $[\delta,\infty)$ üzerinde düzgün yakınsadığını söyler; Teorem~\ref{b10:genel-param}(b) art arda $n$ kez uygulanınca
+\[
+(-1)^n\int_0^\infty x^ne^{-tx}\,dx=\frac{d^n}{dt^n}\,\frac1t=\frac{(-1)^nn!}{t^{n+1}},\qquad\text{yani}\qquad\int_0^\infty x^ne^{-tx}\,dx=\frac{n!}{t^{n+1}} .
+\]
+$t=1$ alınınca $\Gamma(n+1)=n!$ (M2'de, Bölüm~12, $n$ kez kısmi integrasyonla bulunmuştu). Feynman'ın aletinin tipik bir kullanımı budur: Zor görünen $\int x^ne^{-x}$, kolay $\int e^{-tx}$'in türevidir; ``$x$ çarpanı'', parametreye göre türevle üretilir.
+\end{ornek}
+
+\begin{ornek}[Frullani integrali, sıra değişimiyle]\label{b10:orn-frullani}
+$0<a<b$ olsun. $x>0$ için $\frac{e^{-ax}-e^{-bx}}x=\int_a^be^{-tx}\,dt$ ve $x=0$'da iki yanın sürekli değeri $b-a$'dır. $f(x,t)=e^{-tx}$, $[0,\infty)\times[a,b]$ üzerinde süreklidir ve $\abs{f}\le e^{-ax}$; M-ölçütü düzgünlüğü verir. Teorem~\ref{b10:genel-param}(c):
+\[
+\int_0^\infty\frac{e^{-ax}-e^{-bx}}x\,dx=\int_0^\infty\!\!\int_a^be^{-tx}\,dt\,dx=\int_a^b\!\!\int_0^\infty e^{-tx}\,dx\,dt=\int_a^b\frac{dt}t=\ln\frac ba .
+\]
+M2'de (Bölüm~12) Frullani teoremini bambaşka bir yoldan, integrali ``katlayarak'' kanıtlamıştık; burada aynı sonuç bir sıra değişiminin yan ürünüdür. İki terimin integralleri ayrı ayrı ıraksar ($\int_0^1\frac{dx}x=\infty$); farkın sonlu olması, sıfır yakınındaki iki sonsuzluğun birbirini götürmesindendir.
+\end{ornek}
+
+\begin{kuramnotu}[Lebesgue'in baskın yakınsaklığı ve yetmediği yer]
+Henri Lebesgue'in 1902'deki tezi ``Intégrale, longueur, aire'' ile başlayan integral kuramında, bu kesimin teoremleri tek bir genel teoremin, \emph{baskın yakınsaklık teoreminin} özel durumlarıdır: $\abs{f(x,t)}\le M(x)$ ve $\int M<\infty$ ise, her $x$ için $f(x,t)\to f(x,t_0)$ olması $\int f(x,t)\,dx\to\int f(x,t_0)\,dx$ için yeter; türev için aynı koşulu $\partial_tf$'nin sağlaması gerekir. M-ölçütündeki $M$, Lebesgue'in ``baskın fonksiyonudur''. Kuram, sürekliliği bile gerektirmez; Riemann integralinin dar kalıbını aşar. Ama bir sürpriz vardır: Dirichlet integrali $\int_0^\infty\frac{\sin x}x\,dx$, Lebesgue anlamında hiç yoktur, çünkü Lebesgue integrali yalnızca mutlak integrallenebilir fonksiyonlar için tanımlıdır ve $\int_0^\infty\big|\frac{\sin x}x\big|\,dx=\infty$ (M2, Bölüm~12). Koşullu yakınsak integraller, Riemann'ın genelleştirilmiş integrali olarak, yani bir limit olarak kalır ve onlar için düzgün yakınsaklığa elle bakmak gerekir. Seriler kuramında koşullu yakınsak serilerin mutlak yakınsak serilerden farklı davranması gibi, burada da daha güçlü bir kuram, daha zayıf bir yakınsaklık türünü dışarıda bırakır.
+\end{kuramnotu}
+
+\section{Dirichlet integrali}\label{b10:dirichlet}
+
+M2'de (Bölüm~12) $\int_0^\infty\frac{\sin x}x\,dx$'in yakınsadığını ama mutlak yakınsamadığını kanıtlamış, kısmi integralleri sayısal olarak izleyip değerin $\frac\pi2=1{,}5707963\ldots$ olduğunu görmüş, kanıtı ise sonraya bırakmıştık. İntegral, Dirichlet'nin 1829'daki Fourier serileri makalesinde merkezî bir rol oynar ve bu yüzden onun adıyla anılır. İntegrandın temel fonksiyonlarla yazılan bir ilkeli yoktur. Feynman'ın aleti burada, integrali bir aileye gömerek, işe yarar: İntegranda sönümleyici bir $e^{-tx}$ çarpanı ekleriz.
+
+\begin{teorem}[Dirichlet integrali]\label{b10:dirichlet-teorem}
+\[
+\int_0^\infty\frac{\sin x}x\,dx=\frac\pi2 .
+\]
+Daha genel olarak her $t\ge0$ için
+\[
+I(t)=\int_0^\infty e^{-tx}\,\frac{\sin x}x\,dx=\frac\pi2-\arctan t .
+\]
+\end{teorem}
+
+\begin{kanit}
+$f(x,t)=e^{-tx}\frac{\sin x}x$ ($x>0$), $f(0,t)=1$ olsun; $\frac{\sin x}x$, $x=0$'da $1$ değeriyle sürekli olduğundan $f$, $[0,\infty)\times[0,\infty)$ üzerinde süreklidir. $t>0$ için integral, $\abs f\le e^{-tx}$ olduğundan mutlak yakınsar; $t=0$ için yakınsaklığı M2'de gösterdik. Kanıt dört adımdır.
+
+\emph{1. adım: $[0,\infty)$ üzerinde düzgün yakınsaklık.} $0<R<S$ ve $t\ge0$ olsun. $g(x)=\frac{e^{-tx}}x$, $[R,S]$ üzerinde pozitif, $C^1$ ve azalandır ($g'<0$). Kısmi integrasyonla
+\[
+\int_R^Sg(x)\sin x\,dx=\Big[-g(x)\cos x\Big]_R^S+\int_R^Sg'(x)\cos x\,dx .
+\]
+İlk terimin mutlak değeri en çok $g(R)+g(S)$'dir; ikincininki en çok $\int_R^S(-g')=g(R)-g(S)$. Toplam en çok $2g(R)\le\frac2R$'dir. $S\to\infty$ iken
+\[
+\Big|\int_R^\infty e^{-tx}\frac{\sin x}x\,dx\Big|\le\frac2R\qquad\text{her }t\ge0\text{ için.}
+\]
+Sınır $t$'ye bağlı değildir: İntegral $[0,\infty)$ üzerinde düzgün yakınsar ve Teorem~\ref{b10:genel-param}(a) gereği $I$, $[0,\infty)$ üzerinde, özellikle $t=0$'da süreklidir.
+
+\emph{2. adım: $t>0$ için türev.} $\partial_tf(x,t)=-e^{-tx}\sin x$ süreklidir ve $t\ge\delta>0$ iken $\abs{\partial_tf}\le e^{-\delta x}$, $\int_0^\infty e^{-\delta x}dx=\frac1\delta$. M-ölçütü (Teorem~\ref{b10:m-olcutu}) ve Teorem~\ref{b10:genel-param}(b), $[\delta,\infty)$ üzerinde, dolayısıyla ($\delta$ keyfi olduğundan) $(0,\infty)$ üzerinde
+\[
+I'(t)=-\int_0^\infty e^{-tx}\sin x\,dx=-\frac1{1+t^2}
+\]
+verir. Son integral için türev alarak denetlenebilen $\frac d{dx}\Big[-\frac{e^{-tx}(t\sin x+\cos x)}{1+t^2}\Big]=e^{-tx}\sin x$ ilkelini kullandık; ilkel $x=0$'da $-\frac1{1+t^2}$, $x\to\infty$ iken $0$ değerini alır.
+
+\emph{3. adım: sabitin belirlenmesi.} $(0,\infty)$ üzerinde $\frac d{dt}\big(I(t)+\arctan t\big)=0$; ortalama değer teoremine göre (M2, Bölüm~8) bir $C$ sabiti için $I(t)=C-\arctan t$. Öte yandan $\abs{\sin x}\le x$ olduğundan $\abs{f(x,t)}\le e^{-tx}$ ve
+\[
+\abs{I(t)}\le\int_0^\infty e^{-tx}\,dx=\frac1t\xrightarrow[t\to\infty]{}0 .
+\]
+$\arctan t\to\frac\pi2$ olduğundan $C=\frac\pi2$.
+
+\emph{4. adım: $t=0$.} 1.~adımdaki süreklilikle $I(0)=\lim_{t\to0^+}\big(\frac\pi2-\arctan t\big)=\frac\pi2$.
+\end{kanit}
+
+Kanıtın yapısına dikkat edelim. Türev bilgisi (2.~adım) yalnızca $t>0$ için elde edilebildi, çünkü $t=0$'da $\int_0^\infty\sin x\,dx$ ıraksaktır: $e^{-tx}$ çarpanı olmadan türevin integrali anlamsızdır. Bizi asıl ilgilendiren $t=0$ değerine ise süreklilikle, yani düzgün yakınsaklıkla ulaştık. Bu iki ayrı bilginin, ``içeride türev, sınırda süreklilik'' ayrımının, birleştirilmesi Feynman'ın aletinin olağan biçimidir. $e^{-tx}$ çarpanının integrandları nasıl ``evcilleştirdiği'' bir şekilde (Şekil~\ref{b10:sekil-aile}), $I(t)$'nin grafiği bir başkasında (Şekil~\ref{b10:sekil-I}) görülüyor.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12cm,height=5.2cm,xmin=0,xmax=20,ymin=-0.3,ymax=1.05,xlabel={$x$},
+  tick label style={font=\scriptsize},label style={font=\small},grid=major,grid style={gray!20},
+  legend style={font=\scriptsize,at={(0.98,0.97)},anchor=north east},
+  xtick={0,3.1416,6.2832,9.4248,12.566,15.708,18.850},xticklabels={$0$,$\pi$,$2\pi$,$3\pi$,$4\pi$,$5\pi$,$6\pi$}]
+\addplot[lacivert,thick,domain=0.001:20,samples=200] {sin(deg(x))/x};
+\addplot[zeytin,thick,domain=0.001:20,samples=200] {exp(-0.15*x)*sin(deg(x))/x};
+\addplot[bordo,thick,domain=0.001:20,samples=200] {exp(-0.5*x)*sin(deg(x))/x};
+\addplot[gray,dashed,domain=0.8:20,samples=60] {1/x};
+\addplot[gray,dashed,domain=4:20,samples=60,forget plot] {-1/x};
+\legend{$t=0$,$t=0{,}15$,$t=0{,}5$,$\pm1/x$}
+\end{axis}
+\end{tikzpicture}
+\caption{$x\mapsto e^{-tx}\frac{\sin x}x$ integrand ailesi. $t=0$'da lobların alanları harmonik seri gibi azalır ve toplamları ancak koşullu olarak yakınsar; $t>0$ iken $e^{-tx}$ çarpanı lobları üstel hızla söndürür ve integral mutlak yakınsar. Kanıt, $t>0$ için kolay olan türev hesabını, $t\to0^+$ iken düzgün yakınsaklıkla birleştirir.}
+\label{b10:sekil-aile}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm,height=5.2cm,xmin=0,xmax=5,ymin=0,ymax=1.75,xlabel={$t$},
+  tick label style={font=\scriptsize},label style={font=\small},grid=major,grid style={gray!20},
+  ytick={0,0.5,0.7854,1,1.5708},yticklabels={$0$,$0{,}5$,$\frac\pi4$,$1$,$\frac\pi2$},
+  legend style={font=\scriptsize,at={(0.98,0.97)},anchor=north east}]
+\addplot[lacivert,very thick,domain=0:5,samples=80] {pi/2-rad(atan(x))};
+\addplot[gray,dashed,domain=0.6:5,samples=60] {1/x};
+\addplot[bordo,only marks,mark=*,mark size=2pt] coordinates {(0,1.5708) (1,0.7854)};
+\legend{$I(t)=\frac\pi2-\arctan t$,$1/t$ (3.~adımdaki sınır)}
+\end{axis}
+\end{tikzpicture}
+\caption{$I(t)=\int_0^\infty e^{-tx}\frac{\sin x}x\,dx=\frac\pi2-\arctan t=\arctan\frac1t$. Kesik eğri, sabiti belirleyen $\abs{I(t)}\le\frac1t$ sınırıdır. İşaretli noktalar: $I(0)=\frac\pi2$ (Dirichlet integrali) ve $I(1)=\frac\pi4\approx0{,}7854$; ikisi de sayısal integrasyonla denetlenmiştir.}
+\label{b10:sekil-I}
+\end{figure}
+
+Teorem, kısmi integrasyon ve basit yerine koymalarla bir dizi başka integrali de verir: $a>0$ için $x=au$ ile $\int_0^\infty\frac{\sin ax}x\,dx=\frac\pi2$ ve $a<0$ için $-\frac\pi2$; dolayısıyla $\int_0^\infty\frac{\sin ax}x\,dx=\frac\pi2\sgn a$. Bu fonksiyon $a=0$'da süreksizdir; integral, $a$'nın $0$'ı içeren hiçbir aralığında düzgün yakınsak olamaz (Teorem~\ref{b10:genel-param}(a)). Bunu ``integral işareti altında'' türevlemeye kalkmak, ıraksak $\int_0^\infty\cos ax\,dx$'i verir (Alıştırma~\ref{b10:al-sgn}).
+
+\begin{derinlik}[$e^{-tx}$ çarpanı: Laplace dönüşümü ve Abel'in teoremi]
+$\mathcal Lf(t)=\int_0^\infty e^{-tx}f(x)\,dx$ ifadesine $f$'nin \emph{Laplace dönüşümü} denir; diferansiyel denklemleri cebirsel denklemlere çevirdiği için mühendisliğin temel araçlarından biridir. Teoremin söylediği, $\frac{\sin x}x$'in Laplace dönüşümünün $\arctan\frac1t$ olduğudur. Kanıtın 4.~adımı ise genel bir olgunun özel hâlidir: $\int_0^\infty f$ yakınsıyorsa $\lim_{t\to0^+}\mathcal Lf(t)=\int_0^\infty f$. Bu, M2'deki (Bölüm~14) Abel teoreminin integral biçimidir: $\sum a_n$ yakınsıyorsa $\lim_{x\to1^-}\sum a_nx^n=\sum a_n$. ($x=e^{-t}$ yazınca $x^n=e^{-tn}$ olur; seri, kesikli bir Laplace dönüşümüdür.) Kanıtı da aynı fikre, kısmi integrasyona (seride Abel'in kısmi toplamına) dayanır. Ama tersi yanlıştır: $\int_0^\infty e^{-tx}\cos x\,dx=\frac t{1+t^2}\to0$ ($t\to0^+$), oysa $\int_0^\infty\cos x\,dx$ ıraksaktır. Sönümleyici çarpan, ıraksak bir integrale bile bir ``değer'' atayabilir; bu değerin gerçek bir integral olduğunu söyleyen ek koşullara \emph{Tauber türü teoremler} denir. Iraksak seri ve integrallere anlamlı değerler atama sanatı, Euler'in $1-1+1-\cdots=\frac12$'sinden kuantum alan kuramının ``düzenleme'' \eng{regularization} yöntemlerine kadar uzanır; fizikçilerin integrallere ekledikleri $e^{-\eps x}$ çarpanları bu geleneğin parçasıdır.
+\end{derinlik}
+
+\begin{sasirtan}[Borwein integralleri: Örüntü on üçte bozulur]
+$\operatorname{sinc}x=\frac{\sin x}x$ yazalım. Dirichlet integrali $\int_0^\infty\operatorname{sinc}x\,dx=\frac\pi2$'dir. David ve Jonathan Borwein (baba ve oğul) 2001'de şunu dikkat çekici bir örüntü olarak yayımladılar:
+\[
+\int_0^\infty\operatorname{sinc}x\,\operatorname{sinc}\frac x3\,dx=\frac\pi2,\qquad\int_0^\infty\operatorname{sinc}x\,\operatorname{sinc}\frac x3\,\operatorname{sinc}\frac x5\,dx=\frac\pi2,\qquad\dots
+\]
+ve bu, $\operatorname{sinc}\frac x{13}$'e kadar sürer. Ama bir sonraki çarpanla
+\[
+\int_0^\infty\operatorname{sinc}x\,\operatorname{sinc}\frac x3\cdots\operatorname{sinc}\frac x{15}\,dx=\frac\pi2-2{,}31\ldots\times10^{-11}
+\]
+olur. Fark o kadar küçüktür ki sayısal hesap yapan biri onu yuvarlama hatası sanabilir. Açıklama Fourier analizindedir: $\operatorname{sinc}(ax)$, genişliği $2a$ olan bir ``kutu'' fonksiyonunun Fourier dönüşümüdür; çarpım, kutuların evrişimine karşılık gelir ve integral, bu evrişimin sıfırdaki değeridir. İlk kutunun yarı genişliği $1$'dir; eklenen kutuların yarı genişlikleri toplamı $1$'i aşmadıkça evrişim sıfırın çevresinde sabit kalır. $\frac13+\frac15+\dots+\frac1{13}\approx0{,}955<1$, ama $\frac13+\dots+\frac1{15}\approx1{,}022>1$. Sapma, bu aşımın yedinci kuvvetiyle orantılıdır ve tam olarak hesaplanabilir; bölüm için yaptığımız kesin kesirli hesap $\frac\pi2-I=\pi\cdot7{,}353\ldots\times10^{-12}$ verir. Ders: Çok sayıda doğrulanmış örnek, bir kanıt değildir.
+\end{sasirtan}
+
+\section{Gauss integralinin ailesi}\label{b10:gauss}
+
+Bölüm~9'da (Teorem~9.11) $\int_{-\infty}^\infty e^{-x^2}dx=\sqrt\pi$ eşitliğini kutupsal koordinatlarla kanıtladık; doğrusal bir yerine koyma her $a>0$ için $\int_{-\infty}^\infty e^{-ax^2}dx=\sqrt{\pi/a}$ verir. Leibniz kuralı bu tek eşitlikten bütün bir aile üretir. Aşağıdaki iki örnekte integraller $(-\infty,\infty)$ üzerindedir; Teorem~\ref{b10:genel-param} iki uca ayrı ayrı uygulanır.
+
+\begin{ornek}[Gauss fonksiyonunun kosinüs dönüşümü]\label{b10:orn-gauss-cos}
+Her $t\in\R$ için
+\[
+G(t)=\int_{-\infty}^\infty e^{-x^2}\cos tx\,dx=\sqrt\pi\,e^{-t^2/4}.
+\]
+$f(x,t)=e^{-x^2}\cos tx$ ve $\partial_tf=-xe^{-x^2}\sin tx$ süreklidir; $\abs f\le e^{-x^2}$ ve $\abs{\partial_tf}\le\abs x\,e^{-x^2}$ olduğundan ve sağdaki fonksiyonların $\R$ üzerindeki integralleri sonlu ($\sqrt\pi$ ve $1$) olduğundan, M-ölçütü iki integralin de bütün $t\in\R$ üzerinde düzgün yakınsadığını söyler. Teorem~\ref{b10:genel-param}(b) ve ardından $u=\sin tx$, $dv=-xe^{-x^2}dx$ ($v=\frac12e^{-x^2}$) ile kısmi integrasyon:
+\[
+G'(t)=\int_{-\infty}^\infty\big(-xe^{-x^2}\big)\sin tx\,dx=\Big[\tfrac12e^{-x^2}\sin tx\Big]_{-\infty}^{\infty}-\frac t2\int_{-\infty}^\infty e^{-x^2}\cos tx\,dx=-\frac t2\,G(t).
+\]
+Öyleyse $\frac d{dt}\big(e^{t^2/4}G(t)\big)=e^{t^2/4}\big(G'(t)+\frac t2G(t)\big)=0$, yani $e^{t^2/4}G(t)$ sabittir ve $t=0$'daki değeri $G(0)=\sqrt\pi$'dir. Sayısal denetim: $G(1)=\sqrt\pi\,e^{-1/4}\approx1{,}38039$, $G(3)\approx0{,}18682$. İntegrand tek olduğundan $\int_{-\infty}^\infty e^{-x^2}\sin tx\,dx=0$; karmaşık üstelle yazarsak $\int e^{-x^2}e^{itx}dx=\sqrt\pi\,e^{-t^2/4}$: \emph{Gauss fonksiyonunun Fourier dönüşümü yine bir Gauss fonksiyonudur.} Genişliği $1$ olan $e^{-x^2}$'nin dönüşümü $e^{-t^2/4}$'ün genişliği $2$'dir; $e^{-x^2/(2\sigma^2)}$ ile yapılan aynı hesap (yerine koymayla) dönüşümün genişliğinin $1/\sigma$ ile orantılı olduğunu gösterir. Bir fonksiyon ne kadar dar ise Fourier dönüşümü o kadar geniştir.
+\end{ornek}
+
+\begin{ornek}[Gauss momentleri ve enerjinin eş bölüşümü]\label{b10:orn-moment}
+$a>0$ için $J(a)=\int_{-\infty}^\infty e^{-ax^2}dx=\sqrt\pi\,a^{-1/2}$. $a\ge a_0>0$ iken $\big|\partial_a^ke^{-ax^2}\big|=x^{2k}e^{-ax^2}\le x^{2k}e^{-a_0x^2}$ ve sağ yanın $\R$ üzerindeki integrali sonludur (M2, Bölüm~12). Teorem~\ref{b10:genel-param}(b), $[a_0,\infty)$ üzerinde $n$ kez:
+\[
+\int_{-\infty}^\infty x^{2n}e^{-ax^2}dx=(-1)^nJ^{(n)}(a)=\sqrt\pi\cdot\frac12\cdot\frac32\cdots\frac{2n-1}2\;a^{-n-\frac12}=\frac{(2n-1)!!}{2^n}\sqrt{\frac\pi{a^{2n+1}}} ,
+\]
+burada $(2n-1)!!=1\cdot3\cdots(2n-1)$. Örneğin $a=2$, $n=1,2,3$ için integraller $0{,}31333$, $0{,}23500$, $0{,}29375$'tir (sayısal integrasyonla uyumlu). $a=1$ alınınca, $t=x^2$ ile M2'de bulduğumuz $\int_{-\infty}^\infty x^{2n}e^{-x^2}dx=\Gamma(n+\frac12)$ değerine varılır. Tek kuvvetlerin integralleri simetriden sıfırdır.
+
+Fizikteki karşılığı şudur. Maxwell--Boltzmann dağılımında bir gaz molekülünün hızının $x$ bileşeni $e^{-mv^2/(2kT)}$ ile orantılı bir yoğunlukla dağılır ($m$ kütle, $T$ sıcaklık, $k$ Boltzmann sabiti). $a=\frac m{2kT}$ ile ortalama
+\[
+\langle v_x^2\rangle=\frac{\int v^2e^{-av^2}dv}{\int e^{-av^2}dv}=\frac{\frac12\sqrt\pi\,a^{-3/2}}{\sqrt\pi\,a^{-1/2}}=\frac1{2a}=\frac{kT}m,\qquad\text{yani}\qquad\Big\langle\frac12mv_x^2\Big\rangle=\frac12kT .
+\]
+Her serbestlik derecesine $\frac12kT$ enerji düşer: \emph{eş bölüşüm teoremi}. İstatistik fizikçilerin $\int x^2e^{-ax^2}$'yi ``$-\frac d{da}$'' diye hesaplaması, Feynman'ın aletinin gündelik kullanımıdır.
+\end{ornek}
+
+\begin{etki}[Isı çekirdeği ve belirsizlik ilkesi]
+Kosinüs dönüşümü örneğindeki formülün iki ünlü fiziksel yüzü vardır. Birincisi ısı denklemidir (Bölüm~3). $\kappa>0$ için
+\[
+u(x,t)=\frac1{\sqrt{4\pi\kappa t}}\,e^{-x^2/(4\kappa t)}\qquad(t>0)
+\]
+fonksiyonunun $u_t=\kappa u_{xx}$ denklemini sağladığı doğrudan türev alarak denetlenir ($u_t=u\big(\frac{x^2}{4\kappa t^2}-\frac1{2t}\big)=\kappa u_{xx}$) ve Gauss integraline göre her $t$ için $\int u\,dx=1$'dir. $t\to0^+$ iken $u$, Poisson çekirdeği gibi kütlesini $x=0$'a toplar: Bu, başlangıçta bir noktaya bırakılan bir birim ısının zamanla yayılmasıdır. Fourier dönüşümü tarafında yayılma, her frekans bileşeninin $e^{-\kappa k^2t}$ çarpanıyla sönmesidir ve kosinüs dönüşümü formülü iki tarafı birbirine bağlar. İkincisi kuantum mekaniğidir: Konum dalga fonksiyonu $e^{-x^2/(2\sigma^2)}$ olan bir parçacığın momentum dalga fonksiyonu yine bir Gauss fonksiyonudur ve genişliği $1/\sigma$ ile orantılıdır. Olasılık yoğunluklarının standart sapmaları $\sigma/\sqrt2$ ve $1/(\sigma\sqrt2)$'dir (dalga sayısı biriminde); çarpımları $\frac12$'dir ve $\sigma$'dan bağımsızdır. Heisenberg'in belirsizlik ilkesi $\Delta x\,\Delta p\ge\frac\hbar2$'yi eşitlikle sağlayan durumlar tam olarak Gauss dalga paketleridir. Bir fonksiyonun ve Fourier dönüşümünün aynı anda dar olamayacağı, Gauss integralinin ailesinde en sade biçimini bulur.
+\end{etki}
+
+\section{Beta fonksiyonu ve Gamma ile bağı}\label{b10:beta}
+
+Euler, faktöriyeli enterpolasyon sorusu üzerinde çalışırken (M2, Bölüm~12) iki integral ailesiyle uğraştı. Biri bugünkü Gamma fonksiyonudur; öbürü aşağıdaki integraldir. Legendre bu ikisine ``birinci ve ikinci tür Euler integralleri'' dedi; birincisine Beta adını Jacques Binet verdi.
+
+\begin{tanim}[Beta fonksiyonu]\label{b10:tanim-beta}
+$a,b>0$ için
+\[
+B(a,b)=\int_0^1x^{a-1}(1-x)^{b-1}\,dx .
+\]
+\end{tanim}
+
+$a<1$ ise integrand $0$'da, $b<1$ ise $1$'de sınırsızdır ve integral genelleştirilmiştir. Yakınsaklık: $(0,\frac12]$ üzerinde $(1-x)^{b-1}\le C=\max(1,2^{1-b})$, dolayısıyla integrand en çok $Cx^{a-1}$'dir ve $\int_0^{1/2}x^{a-1}dx$, $a>0$ olduğundan yakınsar (M2, Bölüm~12); $[\frac12,1)$ üzerinde de aynı akıl yürütme $(1-x)^{b-1}$ ile işler. M2'deki Beta lemması, tam sayı $b=n+1$ için $B(s,n+1)=\frac{n!}{s(s+1)\cdots(s+n)}$ değerini vermişti.
+
+\begin{lemma}[Beta fonksiyonunun üç yüzü]\label{b10:beta-yuz}
+$a,b>0$ için
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item $B(a,b)=B(b,a)$;
+\item $B(a,b)=2\displaystyle\int_0^{\pi/2}\sin^{2a-1}\theta\,\cos^{2b-1}\theta\,d\theta$;
+\item $B(a,b)=\displaystyle\int_0^\infty\frac{u^{a-1}}{(1+u)^{a+b}}\,du$.
+\end{enumerate}
+\end{lemma}
+
+\begin{kanit}
+Üçü de yerine koymadır. Genelleştirilmiş integrallerde yerine koyma, kompakt bir $[\eps,1-\eps]$ aralığında M2'nin (Bölüm~11) kuralıyla yapılır ve sonra $\eps\to0^+$ alınır; sınırlar dönüşümle birlikte uçlara gider. (a) $x=1-y$. (b) $x=\sin^2\theta$, $\theta\in(0,\frac\pi2)$: $dx=2\sin\theta\cos\theta\,d\theta$ ve $x^{a-1}(1-x)^{b-1}=\sin^{2a-2}\theta\cos^{2b-2}\theta$. (c) $x=\frac u{1+u}$, $u\in(0,\infty)$: $1-x=\frac1{1+u}$, $dx=\frac{du}{(1+u)^2}$ ve
+\[
+x^{a-1}(1-x)^{b-1}\,dx=\frac{u^{a-1}}{(1+u)^{a-1}}\cdot\frac1{(1+u)^{b-1}}\cdot\frac{du}{(1+u)^2}=\frac{u^{a-1}}{(1+u)^{a+b}}\,du .\qedhere
+\]
+\end{kanit}
+
+\begin{teorem}[Euler'in Beta--Gamma bağıntısı]\label{b10:beta-gamma}
+Her $a,b>0$ için
+\[
+B(a,b)=\frac{\Gamma(a)\,\Gamma(b)}{\Gamma(a+b)} .
+\]
+\end{teorem}
+
+Bağıntının tam sayı durumları Euler'in hesaplarında vardır (M2'deki Beta lemması bunun bir biçimidir). Aşağıdaki kanıtın fikri Jacobi'nindir: 1833'te Crelle'in dergisinde yayımladığı bir sayfalık ``Demonstratio formulae\dots'' notunda, $\Gamma(a)\Gamma(b)$ çarpımını bir çift integral olarak yazıp $x+y=r$, $x=rw$ yerine koymasını yaptı. Biz aynı yolu, Bölüm~8 ve Bölüm~9'un teoremleriyle ve genelleştirilmiş integralleri kompakt kümelerle sıkıştırarak kesin biçimde yürüteceğiz.
+
+\begin{kanit}
+$Q=(0,\infty)^2$ açık çeyrek düzlemi üzerinde $g(x,y)=x^{a-1}y^{b-1}e^{-x-y}$ olsun; $g$ sürekli ve pozitiftir. Kısaltma olarak $0<\eps<R$ için $\gamma_s(\eps,R)=\int_\eps^Rt^{s-1}e^{-t}dt$ ve $\beta(\delta)=\int_\delta^{1-\delta}w^{a-1}(1-w)^{b-1}dw$ yazalım; integrandlar pozitif olduğundan bunlar sırasıyla $\Gamma(s)$'den ve $B(a,b)$'den küçüktür ve $\eps,\delta\to0^+$, $R\to\infty$ iken onlara yakınsar.
+
+\emph{Kareler.} $g(x,y)$, $x$'e ve $y$'ye bağlı iki fonksiyonun çarpımıdır; Fubini teoremi (Sonuç~8.17(b)) $[\eps,R]^2$ karesinde
+\[
+\iint_{[\eps,R]^2}g=\gamma_a(\eps,R)\,\gamma_b(\eps,R)
+\]
+verir.
+
+\emph{Jacobi'nin dönüşümü.} $U=(0,\infty)\times(0,1)$ üzerinde $\varphi(r,w)=\big(rw,\ r(1-w)\big)$ olsun. $\varphi$, $C^1$'dir, $U$'yu $Q$'ya bire bir götürür (tersi $r=x+y$, $w=\frac x{x+y}$) ve
+\[
+\det\D\varphi(r,w)=\det\begin{pmatrix}w&r\\1-w&-r\end{pmatrix}=-r\ne0 .
+\]
+$0<\rho<R'$ ve $0<\delta<\frac12$ için $S=[\rho,R']\times[\delta,1-\delta]\subseteq U$ kompakt ve Jordan ölçülebilirdir. Değişken değiştirme teoremi (Teorem~9.8) ve ardından Fubini, $g(\varphi(r,w))\,r=r^{a+b-1}e^{-r}\,w^{a-1}(1-w)^{b-1}$ olduğundan,
+\[
+\iint_{\varphi(S)}g=\iint_Sr^{a+b-1}e^{-r}\,w^{a-1}(1-w)^{b-1}\,dr\,dw=\gamma_{a+b}(\rho,R')\,\beta(\delta)
+\]
+verir; $\varphi(S)$ kompakt ve Jordan ölçülebilirdir.
+
+\emph{Sıkıştırma.} İki kapsama kullanacağız. (i) $(r,w)\in S$ ise $x=rw\ge\rho\delta$, $y=r(1-w)\ge\rho\delta$ ve $x,y\le r\le R'$; yani $\varphi(S)\subseteq[\rho\delta,R']^2$. (ii) $x,y\in[\eps,R]$ ise $r=x+y\in[2\eps,2R]$ ve $w=\frac x{x+y}\ge\frac\eps{2R}$, $1-w=\frac y{x+y}\ge\frac\eps{2R}$; yani $[\eps,R]^2\subseteq\varphi(S')$, burada $S'=[2\eps,2R]\times[\frac\eps{2R},1-\frac\eps{2R}]$. $g\ge0$ olduğundan içerik ve integralin monotonluğu (Teorem~8.15(a)) iki eşitsizlik verir:
+\begin{align*}
+\gamma_{a+b}(\rho,R')\,\beta(\delta)&=\iint_{\varphi(S)}g\le\iint_{[\rho\delta,R']^2}g\le\Gamma(a)\Gamma(b),\\
+\gamma_a(\eps,R)\,\gamma_b(\eps,R)&=\iint_{[\eps,R]^2}g\le\iint_{\varphi(S')}g=\gamma_{a+b}(2\eps,2R)\,\beta\big(\tfrac\eps{2R}\big)\le\Gamma(a+b)B(a,b).
+\end{align*}
+Birincide $\rho,\delta\to0^+$, $R'\to\infty$ alınınca $\Gamma(a+b)B(a,b)\le\Gamma(a)\Gamma(b)$; ikincide $\eps\to0^+$, $R\to\infty$ alınınca $\Gamma(a)\Gamma(b)\le\Gamma(a+b)B(a,b)$. $\Gamma(a+b)>0$ olduğundan iddia çıkar.
+\end{kanit}
+
+Kanıtın her parçası daha önce kurulmuş bir araçtır: Gamma'nın tanımı ve yakınsaklığı M2'den, çarpımın çift integral olması Fubini'den (Bölüm~8), $dx\,dy=r\,dr\,dw$ Bölüm~9'dan; genelleştirilmiş integraller ise, Bölüm~9'daki Gauss integrali kanıtında olduğu gibi, pozitiflik sayesinde kompakt kümelerle sıkıştırıldı. Jacobi'nin iki satırlık hesabı, bu üç bölümün toplamıdır.
+
+\begin{sonuc}[$\Gamma(\frac12)$ ve Wallis integralleri]\label{b10:gamma-yarim}
+$\Gamma(\frac12)=\sqrt\pi$ ve her doğal sayı $n$ için
+\[
+\int_0^{\pi/2}\sin^n\theta\,d\theta=\frac12B\Big(\frac{n+1}2,\frac12\Big)=\frac{\sqrt\pi}2\,\frac{\Gamma\big(\frac{n+1}2\big)}{\Gamma\big(\frac n2+1\big)} .
+\]
+\end{sonuc}
+
+\begin{kanit}
+Lemma~\ref{b10:beta-yuz}(b) ile $B(\frac12,\frac12)=2\int_0^{\pi/2}d\theta=\pi$; teorem $\Gamma(\frac12)^2=\Gamma(1)B(\frac12,\frac12)=\pi$ verir ve $\Gamma(\frac12)>0$. Wallis integralleri için lemmanın (b) şıkkında (Lemma~\ref{b10:beta-yuz}) $a=\frac{n+1}2$, $b=\frac12$ alınır ve teorem uygulanır.
+\end{kanit}
+
+$\Gamma(\frac12)=\sqrt\pi$'ye böylece üçüncü bir yoldan ulaştık: M2'de Wallis integralleriyle kıstırarak, Bölüm~9'da kutupsal koordinatlarla, burada Beta fonksiyonuyla. Son ikisi aslında akrabadır; $t=x^2$ yerine koyması $\Gamma(\frac12)$'yi Gauss integraline, Jacobi dönüşümü de kutupsal koordinatlara çevirir (Alıştırma~\ref{b10:al-kutupsal}). Sonuçtaki formül $n=2$ için $\frac{\sqrt\pi}2\cdot\frac{\sqrt\pi/2}{1}=\frac\pi4$, $n=3$ için $\frac{\sqrt\pi}2\cdot\frac{1}{\frac34\sqrt\pi}=\frac23$ verir ve bunlar M2'deki indirgeme formülünün değerleridir.
+
+\begin{ornek}[$\frac{22}7$, $\pi$'den ne kadar büyüktür?]\label{b10:orn-227}
+Polinom bölmesiyle
+\[
+\frac{x^4(1-x)^4}{1+x^2}=x^6-4x^5+5x^4-4x^2+4-\frac4{1+x^2},
+\]
+ve $[0,1]$ üzerinde integral alınca $\frac17-\frac23+1-\frac43+4-\pi=\frac{22}7-\pi$ bulunur. İntegrand pozitif olduğundan $\pi<\frac{22}7$: Arşimet'in üst sınırı, tek bir integralle. Ne kadar küçük? $[0,1]$ üzerinde $\frac12\le\frac1{1+x^2}\le1$ ve teoreme göre
+\[
+\int_0^1x^4(1-x)^4\,dx=B(5,5)=\frac{\Gamma(5)\Gamma(5)}{\Gamma(10)}=\frac{4!\,4!}{9!}=\frac1{630}.
+\]
+Öyleyse $\frac1{1260}\le\frac{22}7-\pi\le\frac1{630}$, yani $3{,}14127<\pi<3{,}14206$. Gerçek fark $\frac{22}7-\pi\approx0{,}0012645$'tir; iki sınırın, $0{,}000794$ ile $0{,}001587$'nin, arasındadır.
+\end{ornek}
+
+Lemma~\ref{b10:beta-yuz}(c) ve teorem birlikte, $0<s<1$ için $\Gamma(s)\Gamma(1-s)=B(s,1-s)=\int_0^\infty\frac{u^{s-1}}{1+u}\,du$ verir. Son integralin $\frac\pi{\sin\pi s}$ olduğunu söyleyen \emph{Euler'in yansıma formülü},
+\[
+\Gamma(s)\,\Gamma(1-s)=\frac\pi{\sin\pi s}\qquad(0<s<1),
+\]
+M2'de (Bölüm~12) Euler--Gauss çarpımı ve sinüsün çarpım açılımı aracılığıyla anılmıştı; en doğal kanıtı karmaşık integrasyonla (M8) verilir ve burada yalnızca ifade ediyoruz. $s=\frac12$ yine $\Gamma(\frac12)^2=\pi$ verir.
+
+\begin{etki}[Bader'in kitabından kuantum elektrodinamiğine]
+Feynman'ın lise sırasında öğrendiği alet, onun en önemli işine de girdi. Kuantum elektrodinamiğinde ilmek \eng{loop} diyagramlarının hesabı, paydaları farklı kesirlerin çarpımlarını integrallemeyi gerektirir. Feynman 1949'daki kuantum elektrodinamiği makalesinde bunun için
+\[
+\frac1{AB}=\int_0^1\frac{dx}{\big[xA+(1-x)B\big]^2}\qquad(A,B>0)
+\]
+özdeşliğini kullandı; sağ yan doğrudan integrallenerek denetlenir. Bugün bu tür gösterimlere \emph{Feynman parametreleri} denir ve her kuantum alan kuramı ders kitabının ilk hesaplarındandır. Genel biçimi Beta fonksiyonudur (Alıştırma~\ref{b10:al-feynman}):
+\[
+\frac1{A^aB^b}=\frac1{B(a,b)}\int_0^1\frac{x^{a-1}(1-x)^{b-1}}{\big[xA+(1-x)B\big]^{a+b}}\,dx .
+\]
+Paydaları birleştirdikten sonra ilmek momentumu üzerinden integral, Gauss integrallerine benzer biçimde alınır ve parametrelere göre türev almak, karmaşık integralleri basitlerinden üretmenin olağan yolu olur. Arka sıradaki çocuğun Woods'un kitabından öğrendiği ``başka alet'', yirmi yıl geçmeden yeni bir fizik kuramının hesaplarına girmişti.
+\end{etki}
+
+\begin{ozet}
+\begin{itemize}
+\item \textbf{Süreklilik:} $f$, $[a,b]\times T$ üzerinde sürekliyse $F(\mathbf t)=\int_a^bf(x,\mathbf t)\,dx$ süreklidir (Teorem~\ref{b10:sureklilik}); anahtar, $x$'e göre düzgün olan düzgünlük lemmasıdır (Lemma~\ref{b10:duzgunluk}). Yalnızca kesitlerin sürekliliği yetmez: $\int_0^1\frac t{x^2+t^2}dx=\arctan\frac1t$.
+\item \textbf{Leibniz kuralı:} $f$ ve $\partial_tf$ sürekliyse $F'(t)=\int_a^b\partial_tf(x,t)\,dx$ (Teorem~\ref{b10:leibniz-teorem}); ikinci kanıt Fubini'dir. $\partial_tf$'nin her yerde var olması yetmez (Örnek~\ref{b10:orn-karsi}). Örnek: $\int_0^1\frac{x^t-1}{\ln x}dx=\ln(1+t)$.
+\item \textbf{Hareketli sınırlar:} $\frac d{dt}\int_{a(t)}^{b(t)}f(x,t)\,dx=f(b,t)\,b'-f(a,t)\,a'+\int_a^b\partial_tf$ (Teorem~\ref{b10:genel-leibniz}); Duhamel ilkesi, Cauchy'nin ardışık integral formülü.
+\item \textbf{Sonsuz aralıklar:} Düzgün yakınsaklık (Tanım~\ref{b10:tanim-duzgun}); M-ölçütü: $\abs{f(x,t)}\le M(x)$, $\int M<\infty$ (Teorem~\ref{b10:m-olcutu}). Düzgünlük altında süreklilik, türev ve sıra değişimi geçerlidir (Teorem~\ref{b10:genel-param}). $\int_0^\infty x^ne^{-tx}dx=\frac{n!}{t^{n+1}}$; Frullani: $\int_0^\infty\frac{e^{-ax}-e^{-bx}}xdx=\ln\frac ba$.
+\item \textbf{Dirichlet integrali:} $\int_0^\infty e^{-tx}\frac{\sin x}x\,dx=\frac\pi2-\arctan t$, özellikle $\int_0^\infty\frac{\sin x}x\,dx=\frac\pi2$ (Teorem~\ref{b10:dirichlet-teorem}): içeride türev, sınırda düzgün yakınsaklık.
+\item \textbf{Gauss ailesi:} $\int_{-\infty}^\infty e^{-x^2}\cos tx\,dx=\sqrt\pi\,e^{-t^2/4}$; $\int_{-\infty}^\infty x^{2n}e^{-ax^2}dx=\frac{(2n-1)!!}{2^n}\sqrt{\pi/a^{2n+1}}$; eş bölüşüm $\langle\frac12mv_x^2\rangle=\frac12kT$.
+\item \textbf{Beta fonksiyonu:} $B(a,b)=\int_0^1x^{a-1}(1-x)^{b-1}dx=2\int_0^{\pi/2}\sin^{2a-1}\cos^{2b-1}=\int_0^\infty\frac{u^{a-1}}{(1+u)^{a+b}}du$ (Lemma~\ref{b10:beta-yuz}); $B(a,b)=\frac{\Gamma(a)\Gamma(b)}{\Gamma(a+b)}$ (Teorem~\ref{b10:beta-gamma}; Jacobi'nin $x=rw$, $y=r(1-w)$ dönüşümü, Fubini ve Bölüm~9); $\Gamma(\frac12)=\sqrt\pi$; $\frac1{1260}\le\frac{22}7-\pi\le\frac1{630}$; yansıma formülü $\Gamma(s)\Gamma(1-s)=\frac\pi{\sin\pi s}$ (ifade).
+\end{itemize}
+\end{ozet}
+
+\alistirmalar
+\begin{alist}
+\item (a) $t>0$ için $\int_0^1x^t\,dx=\frac1{t+1}$ eşitliğini $n$ kez türevleyerek $\int_0^1x^t(\ln x)^n\,dx=\frac{(-1)^nn!}{(t+1)^{n+1}}$ olduğunu gösterin; Leibniz kuralının varsayımlarını $[0,1]\times[\delta,\infty)$ üzerinde denetleyin. (b) $x=e^{-u}$ yerine koymasıyla aynı sonucu faktöriyel örneğinden (Örnek~\ref{b10:orn-faktoriyel}) çıkarın ve $t\to0^+$ alarak Euler'in 1730 formülünü, $n!=\int_0^1(-\ln x)^n\,dx$, elde edin.
+\item $t>1$ için $F(t)=\displaystyle\int_t^{t^2}\frac{\sin tx}x\,dx$ olsun. $F'(t)$'yi genel Leibniz kuralıyla hesaplayın; sonucu $u=tx$ yerine koymasından sonra M2'nin temel teoremiyle denetleyin.
+\item $\omega>0$ ve $g$ sürekli olsun. $y(t)=\frac1\omega\int_0^t\sin\big(\omega(t-s)\big)\,g(s)\,ds$ fonksiyonunun $y''+\omega^2y=g$, $y(0)=y'(0)=0$ problemini çözdüğünü gösterin. $g\equiv1$ için $y$'yi açıkça bulun ve fiziksel olarak yorumlayın.
+\item\label{b10:al-frullani} $0<a<b$ için $\frac{\arctan bx-\arctan ax}x=\int_a^b\frac{dt}{1+t^2x^2}$ olduğunu gösterin ve Teorem~\ref{b10:genel-param}(c) ile
+\[
+\int_0^\infty\frac{\arctan bx-\arctan ax}x\,dx=\frac\pi2\ln\frac ba
+\]
+olduğunu kanıtlayın. Düzgün yakınsaklığı M-ölçütüyle denetleyin.
+\item $a>0$, $b\in\R$ için $\int_0^\infty e^{-ax}\frac{\sin bx}x\,dx=\arctan\frac ba$ olduğunu, $b$'ye göre türev alarak kanıtlayın. ($b=1$ alınırsa sonuç, Dirichlet teoremindeki (Teorem~\ref{b10:dirichlet-teorem}) $I(a)$ ile nasıl ilişkilidir?)
+\item\label{b10:al-sgn} (a) $\int_0^\infty\frac{\sin ax}x\,dx=\frac\pi2\sgn a$ olduğunu gösterin. (b) Bu eşitliğin iki yanını $a$'ya göre ``türevlemek'' neden anlamsızdır? Teorem~\ref{b10:genel-param}(b) içindeki hangi varsayım, hangi aralıkta bozulur? (c) Kısmi integrasyonla $\int_0^\infty\frac{\sin^2x}{x^2}\,dx=\frac\pi2$ olduğunu kanıtlayın.
+\item (Laplace) $a\ge0$ için $J(a)=\int_0^\infty e^{-x^2-a^2/x^2}\,dx$ olsun. $a>0$ için türevi integral işareti altında alıp $x=a/u$ yerine koymasıyla $J'(a)=-2J(a)$ olduğunu gösterin (varsayımları $[\delta,A]$ üzerinde denetleyin) ve $J(a)=\frac{\sqrt\pi}2e^{-2a}$ sonucuna varın.
+\item $a>0$, $b\in\R$ için kareye tamamlayarak $\int_{-\infty}^\infty e^{-ax^2+bx}\,dx=\sqrt{\pi/a}\;e^{b^2/(4a)}$ olduğunu gösterin. $b$'ye göre türev alarak $\int_{-\infty}^\infty xe^{-ax^2+bx}dx$'i ve $\int_{-\infty}^\infty x^2e^{-ax^2+bx}dx$'i bulun; $b=0$'da Örnek~\ref{b10:orn-moment} ile karşılaştırın.
+\item Beta--Gamma bağıntısıyla hesaplayın: (a) $\int_0^{\pi/2}\sin^5\theta\cos^3\theta\,d\theta$; (b) $\int_0^1\sqrt{x(1-x)}\,dx$ (sonucu geometrik olarak yorumlayın); (c) $\int_0^1\frac{x^2}{\sqrt{1-x^2}}\,dx$.
+\item $n\ge2$ için $u=x^n$ yerine koyması ve Lemma~\ref{b10:beta-yuz}(c) ile $\int_0^\infty\frac{dx}{1+x^n}=\frac1n\Gamma\big(\frac1n\big)\Gamma\big(1-\frac1n\big)$ olduğunu gösterin. Yansıma formülünü kabul ederek bunun $\frac{\pi/n}{\sin(\pi/n)}$ olduğunu ve $n=2$ için bilinen değeri verdiğini görün.
+\item (Dirichlet'nin simpleks integrali) $a,b\ge1$ ve $\Delta=\set{(x,y)}{x,y\ge0,\ x+y\le1}$ için Fubini (Teorem~8.18) ve Beta fonksiyonuyla $\iint_\Delta x^{a-1}y^{b-1}\,dx\,dy=\frac{\Gamma(a)\Gamma(b)}{\Gamma(a+b+1)}$ olduğunu kanıtlayın.
+\item\label{b10:al-kutupsal} Beta--Gamma kanıtında $x=u^2$, $y=v^2$ yazarak $\Gamma(a)\Gamma(b)=4\iint_Qu^{2a-1}v^{2b-1}e^{-(u^2+v^2)}\,du\,dv$ olduğunu ve kutupsal koordinatların, Lemma~\ref{b10:beta-yuz}(b) ile birlikte, teoremin ikinci bir kanıtını verdiğini gösterin. Jacobi'nin $(r,w)$ değişkenleri kutupsal $(\rho,\theta)$ ile nasıl ilişkilidir? $a=b=\frac12$ için kanıtın Bölüm~9'daki Gauss integrali kanıtına dönüştüğünü görün.
+\item $f(x,t)=\frac{xt^3}{(x^2+t^2)^2}$, $f(0,0)=0$ olsun. $F(t)=\int_0^1f(x,t)\,dx=\frac t{2(1+t^2)}$ olduğunu, $\partial_tf(x,0)=0$ olduğu halde $F'(0)=\frac12$ olduğunu gösterin. Karşıt örnekten (Örnek~\ref{b10:orn-karsi}) farklı olarak burada $f$'nin kendisi de $(0,0)$'da süreksizdir; gösterin.
+\item (Legendre'nin ikileme formülü) $B(a,a)=2\int_0^{1/2}(x-x^2)^{a-1}dx$ integralinde $x=\frac{1-\sqrt s}2$ yazarak $B(a,a)=2^{1-2a}B\big(a,\frac12\big)$ olduğunu ve buradan $\Gamma(a)\Gamma\big(a+\frac12\big)=2^{1-2a}\sqrt\pi\,\Gamma(2a)$ çıktığını kanıtlayın.
+\item\zor\label{b10:al-kesirli} (Kesirli integraller) $g\colon[a,b]\to\R$ sürekli, $\alpha\ge1$ ve $J_\alpha g(x)=\frac1{\Gamma(\alpha)}\int_a^x(x-s)^{\alpha-1}g(s)\,ds$ olsun (Örnek~\ref{b10:orn-cauchy}). $\alpha,\beta\ge1$ için $J_\alpha(J_\beta g)=J_{\alpha+\beta}g$ olduğunu kanıtlayın. (İpucu: Üçgen üzerinde Fubini; iç integralde $u=s+(x-s)v$ yazınca $\int_s^x(x-u)^{\alpha-1}(u-s)^{\beta-1}du=(x-s)^{\alpha+\beta-1}B(\alpha,\beta)$.)
+\item\zor (Poisson integrali) $\abs t\ne1$ için $P(t)=\int_0^\pi\ln\big(1-2t\cos x+t^2\big)\,dx$ olsun. $\int_0^\pi\frac{dx}{1-2t\cos x+t^2}=\frac\pi{\abs{1-t^2}}$ eşitliğini ($\tan\frac x2$ yerine koymasıyla) kullanarak $\abs t<1$ için $P'(t)=0$, dolayısıyla $P(t)=0$ olduğunu gösterin. $\abs t>1$ için $1-2t\cos x+t^2=t^2\big(1-2t^{-1}\cos x+t^{-2}\big)$ yazarak $P(t)=2\pi\ln\abs t$ olduğunu çıkarın.
+\item\zor\label{b10:al-feynman} (Feynman parametreleri) $A,B,a,b>0$ olsun. Beta fonksiyonunun üçüncü yüzünde (Lemma~\ref{b10:beta-yuz}(c)) $u=\frac ABs$, sonra $s=\frac x{1-x}$ yazarak
+\[
+\frac1{A^aB^b}=\frac1{B(a,b)}\int_0^1\frac{x^{a-1}(1-x)^{b-1}}{\big[xA+(1-x)B\big]^{a+b}}\,dx
+\]
+olduğunu kanıtlayın. $a=b=1$ durumunu doğrudan integrallemeyle denetleyin. Formülü $A$'ya göre türevleyerek $a$'yı $a+1$'e çıkarmanın, $B(a+1,b)=\frac a{a+b}B(a,b)$ bağıntısıyla tutarlı olduğunu gösterin.
+\end{alist}
