@@ -1,2 +1,13 @@
 const K=require('./core.js'),fs=require('fs');
-(async()=>{const rows=await K.runTests();rows.forEach(r=>console.log(r.join(' | ')));fs.writeFileSync(__dirname+'/static.json',JSON.stringify({rows}));})();
+(async()=>{const t0=Date.now();const rows=await K.runTests();rows.forEach(r=>console.log(r.join(' | ')));
+ const st=(cs,t,Ct,o={})=>({cs,Va:o.Va??25,t,Ct,co3:o.co3||0,T:o.T??25,act:!!o.act});const tv={};
+ tv.gg={eq:K.pHat(st([['hcl',0.1]],'naoh',0.1),25)};tv.ac={eq:K.pHat(st([['asetik',0.1]],'naoh',0.1),25)};
+ const A=st([['hcl',0.1]],'naoh',0.1),B=st([['hcl',0.001]],'naoh',0.001);tv.dil={a0:K.pHat(A,24.75),a1:K.pHat(A,25.25),b0:K.pHat(B,24.75),b1:K.pHat(B,25.25)};
+ tv.mo=K.indError(st([['asetik',0.1]],'naoh',0.1),'metiloranj',50).err;
+ const P=st([['fosforik',0.1]],'naoh',0.1);tv.p3={pH:K.pHat(P,75),jump:K.pHat(P,75.75)-K.pHat(P,74.25)};
+ const C=st([['hcl',0.1]],'naoh',0.1,{co3:0.05});tv.co3={f:100*(K.endPoint(C,'fenol',40)-25)/25,m:100*(K.endPoint(C,'metiloranj',40)-25)/25};
+ const r=K.solveM({sys:{},ion:{cl:0.1},q:-0.1},{act:true});tv.act={hcl:r.pH,pk2:7.198+Math.log10(K.gam(2,0.1,25))};
+ tv.t37={kw:K.pKwT(37)};
+ const W=st([['naoh',0.05],['na2co3',0.05]],'hcl',0.1);const e1=K.endPoint(W,'fenol',60),e2=K.endPoint(W,'metiloranj',60,30);tv.wd={e1,e2,c:(e2-e1)*0.1/25,o:(2*e1-e2)*0.1/25};
+ console.log(JSON.stringify(tv));console.log('süre',(Date.now()-t0)/1000);
+ fs.writeFileSync(__dirname+'/static.json',JSON.stringify({rows,tv}));})();

@@ -78,7 +78,7 @@ Sıra, sayfaların bugünkü sadeliğine göre belirlendi. Yapılanları işaret
 - [x] 02 · Jeoloji · Levha tektoniği — 25 Aralık 2026
 - [x] 13 · Fizik · Çift yarık deneyi — 26 Aralık 2026
 - [x] 10 · Matematik · Fraktallar — 27 Aralık 2026
-- [ ] 14 · Kimya · Asit–baz titrasyonu
+- [x] 14 · Kimya · Asit–baz titrasyonu — 28 Aralık 2026
 - [ ] 32 · Coğrafya · Harita projeksiyonları
 - [ ] 21 · Kimya/Fizik · Gaz yasaları ve moleküler dinamik
 - [ ] 16 · Matematik · Olasılık ve merkezi limit teoremi
