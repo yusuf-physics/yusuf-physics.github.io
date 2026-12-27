@@ -27,6 +27,7 @@ Bütün kitap: `kitap.tex`'in başındaki komut (kum havuzu yüzünden kitap-diz
 | b06-ters-kapali | 69,9 | 9 | 3 | 10 | 15 | 6 | 19 | 8 | ✅ 25 Aralık (Kepler denklemi, Lagrange serisi, Cauchy 1831, Dini, Banach 1922; Banach T6.2; Neumann L6.4, S6.5; ters fonksiyon T6.6; kapalı fonksiyon T6.9; C¹ yüzey Tnm 6.4; seviye kümeleri T6.10) |
 | b07-lagrange | 72,5 | 8 | 3 | 11 | 15 | 6 | 19 | 8+ | ✅ 25 Aralık (Dido, Zenodoros, Steiner–Weierstrass, Perron 1913, Karush 1939–Kuhn–Tucker; kısıtlı Fermat L7.1; Lagrange T7.3; AO–GO Ö7.5; spektral teorem T7.7; Sylvester'e ikinci bakış T7.9; çarpanın anlamı T7.10; KKT T7.11–7.12) |
 | b08-katli-integral | 75,5 | 14 | 3 | 19 | 14 | 6 | 20 | 8 | ✅ 25 Aralık (Cavalieri, Zu Gengzhi, Liu Hui, Yöntem, Euler 1769, Cauchy 1814, Peano–Jordan, Fubini–Tonelli; katlı integral Tnm 8.2; Riemann ölçütü T8.3; sürekli⇒integrallenebilir T8.4; Lebesgue T8.10; Jordan içeriği T8.12; Fubini T8.16; I/II tipi T8.18; Cavalieri T8.19) |
+| b09-degisken-degistirme | 70,9 | 6 | 4 | 14 | 16 | 6 | 19 | 8+ | ✅ 27 Aralık (Euler 1769, Lagrange 1773, Jacobi 1841, Laplace 1774, Poisson–Sturm kutupsal hile, Kelvin anekdotu (Thompson 1910, II, s. 1139), Principia 70–71; |det A| temel matrislerle, küçük küpler lemması, değişken değiştirme teoremi, kutupsal/silindirik/küresel, Gauss integrali, V_n, kabuk teoremi) |
 
 ## Kalan iş (sıradaki çalışma buradan sürdürür)
 1. Tabloda olmayan bölümleri sırayla yaz (her biri bir yazar alt ajanıyla, `notlar/YAZAR-YONERGESI.md`).
