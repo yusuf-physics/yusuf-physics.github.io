@@ -76,6 +76,16 @@ PDF'ler `static/` içine kopyalanır; sitede: `/posts/formulun-hikayesi-dizisi/`
 - `cihazlar.js`, `cihazlar2.js`, `cihazlar3.js`: istasyonların yeri, parçaları, açıklamaları; `islem.js`: cihaz panelleri; `kumanda.js`: fare, klavye ve dokunma; `pc.js`: ölçüm programı; `tarif.js`: projeler ve rehber.
 - three.js `static/cihaz-lab/vendor/` içinden, tepkime motoru `static/kimya/js/` içinden yüklenir; bu klasörler taşınırsa `index.html` güncellenmeli.
 
+## Satranç Odası (satranç öğretme programı)
+
+`static/satranc/` — sitede: `/satranc/`. Derleme adımı yoktur, düz JavaScript modülleri.
+- `js/motor.js`: Stockfish 19 (`motor/`). Tam ağ 4 sıkıştırılmış parça hâlinde durur, tarayıcıda birleştirilip saklanır; inene kadar küçük ağ oynar. Güç ayarı bilerek yoktur.
+- `sw.js`: yalnız bu klasörün servis çalışanı; çok çekirdekli motorun gerektirdiği başlıkları ekler, çevrimdışı kopya tutar.
+- `js/koc.js`: hamle ve konum açıklamaları; `js/dersler.js`: ders metinleri ve konumları; `js/oyun.js`, `js/inceleme.js`, `js/bulmaca.js`, `js/gelisim.js`: sayfalar.
+- Bulmaca eklemek: `tools/satranc/bulmaca-uret.mjs` ve `mat-uret.cpp` ham bulmaca üretir, `bulmaca-topla.mjs` denetleyip `veri/bulmacalar.json` sonuna ekler (eski numaralar değişmez).
+- Açılış tablosu: `tools/satranc/acilis-uret.mjs` (kaynak: lichess-org/chess-openings, CC0).
+- Lisanslar: Stockfish GPLv3 (`motor/LISANS-GPLv3.txt`), chess.js BSD-2, taş çizimleri Cburnett CC BY-SA 3.0 (`taslar.svg` içinde), Alegreya OFL.
+
 ## Laboratuvarı Kur (cihaz ve elektronik oyunu)
 
 `static/cihaz-lab/` — sitede: `/cihaz-lab/`. Derleme adımı yoktur, düz JavaScript.
