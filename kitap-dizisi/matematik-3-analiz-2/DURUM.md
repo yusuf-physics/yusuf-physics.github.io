@@ -29,6 +29,7 @@ Bütün kitap: `kitap.tex`'in başındaki komut (kum havuzu yüzünden kitap-diz
 | b08-katli-integral | 75,5 | 14 | 3 | 19 | 14 | 6 | 20 | 8 | ✅ 25 Aralık (Cavalieri, Zu Gengzhi, Liu Hui, Yöntem, Euler 1769, Cauchy 1814, Peano–Jordan, Fubini–Tonelli; katlı integral Tnm 8.2; Riemann ölçütü T8.3; sürekli⇒integrallenebilir T8.4; Lebesgue T8.10; Jordan içeriği T8.12; Fubini T8.16; I/II tipi T8.18; Cavalieri T8.19) |
 | b09-degisken-degistirme | 70,9 | 6 | 4 | 14 | 16 | 6 | 19 | 8+ | ✅ 27 Aralık (Euler 1769, Lagrange 1773, Jacobi 1841, Laplace 1774, Poisson–Sturm kutupsal hile, Kelvin anekdotu (Thompson 1910, II, s. 1139), Principia 70–71; |det A| temel matrislerle, küçük küpler lemması, değişken değiştirme teoremi, kutupsal/silindirik/küresel, Gauss integrali, V_n, kabuk teoremi) |
 | b10-parametreli-integral | 67,3 | 10 | 3 | 12 | 17 | 6 | 20 | 5+ | ✅ 27 Aralık (Feynman–Bader–Woods 1926, Leibniz–Bernoulli (anlatılır), Jacobi 1833, Binet'nin Beta adı; süreklilik, Leibniz kuralı, hareketli sınırlar, M-ölçütü, Dirichlet ve Borwein integralleri, Gauss ailesi, Beta–Gamma) |
+| b11-egri-integralleri | 73,5 | 9 | 3 | 16 | 16 | 6 | 20 | 7+ | ✅ 27 Aralık (Coriolis 1829, Green 1828 potansiyel, Gauss 1840, Lagrange 1777, Gauss'un 1833 bağlantı sayısı notu, Wren 1658; yay uzunluğu, temel teorem, korunumlu ⇔ yoldan bağımsız, açı formu, Poincaré lemması (B3'ün sözü), sarım sayısı, merkezcil kuvvetler) |
 
 ## Kalan iş (sıradaki çalışma buradan sürdürür)
 1. Tabloda olmayan bölümleri sırayla yaz (her biri bir yazar alt ajanıyla, `notlar/YAZAR-YONERGESI.md`).
