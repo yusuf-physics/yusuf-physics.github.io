@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratuvarı kur</title>
+<meta name="description" content="Türkçe, tarayıcıda çalışan 3 boyutlu laboratuvar ve elektronik oyunu. Oyuncu seyreltmeli buzdolabı, VNA, VSM, XRD ve AFM cihazlarını parça parça kurar, vidaları sıkar, ölçüm yapar ve hataların sonucunu görür. Devre benzeticisinde transistörden sayaca kadar devreler, sistem kartında çalışan 8 bitlik bilgisayar ve telefon kurulur. Koyu petrol zemin üstünde bakır ve altın parçalar.">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:dark;--deep:#07262b;--pet:#0d393f;--pet2:#164d54;--bone:#f4f0e6;--ink:#10292d;--mut:#4d6468;--line:#d5cfbf;--cop:#f0793a;--copd:#b3480f;--gold:#e9b44c;--ok:#1b7a5a;--bad:#b3261e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--deep);color:var(--bone);font:16px/1.5 Barlow,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+h1,h2,h3{font-family:'Barlow Semi Condensed',Barlow,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--cop);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{display:flex;gap:4px;align-items:stretch;background:var(--deep);padding:0 8px;overflow-x:auto;flex:none;scrollbar-width:none}
+header button{flex:none;min-height:48px;padding:0 12px;background:none;border:0;border-bottom:3px solid transparent;font-weight:600;color:#a9c4c5;white-space:nowrap}
+header button[aria-current=true]{color:var(--bone);border-color:var(--cop)}
+main{flex:1;display:flex;flex-direction:column;min-height:0;position:relative}
+#stage{flex:1 1 50%;position:relative;min-height:0;background:radial-gradient(circle at 50% 40%,#1a5a61,var(--pet) 55%,#092c31);overflow:hidden}
+#gl,#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#cv{background-color:var(--pet);user-select:none;-webkit-user-select:none}
+#panel{flex:1 1 50%;background:var(--bone);color:var(--ink);overflow-y:auto;padding:0 16px 28px;color-scheme:light;overscroll-behavior:contain}
+#panel.big{flex-basis:82%}#stage.small{flex-basis:18%}
+@media(min-width:860px){main{flex-direction:row}#panel,#panel.big{flex:0 0 420px}#stage,#stage.small{flex:1}#grow{display:none}}
+[hidden]{display:none!important}
+</style></head><body>
+<header id="top"><button data-tab="home">Laboratuvarı kur</button><button data-tab="cihaz">Cihaz atölyesi</button><button data-tab="tezgah">Serbest tezgah</button><button data-tab="devre">Devre tezgahı</button><button data-tab="kart">Sistem kartı</button></header>
+<main><style>
+#hud{position:absolute;left:12px;right:12px;top:10px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start;pointer-events:none}
+#hud>div{pointer-events:auto}#ttl{font-weight:600;background:#07262bcc;padding:6px 12px;border-radius:6px;max-width:62%;pointer-events:none!important;line-height:1.3}
+.tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.tools button{min-height:44px;min-width:44px;padding:0 12px;background:#07262bdd;border:1px solid #ffffff33;border-radius:6px;font-weight:600;font-size:15px}.tools button[aria-pressed=true]{background:var(--cop);color:#1c0d03;border-color:var(--cop)}
+#ex{position:absolute;left:12px;bottom:12px;background:#07262bcc;border-radius:6px;padding:4px 12px;display:flex;gap:10px;align-items:center;font-size:14px;min-height:44px}#ex input{width:110px;accent-color:var(--cop)}
+#toast{position:absolute;left:12px;right:12px;bottom:66px;margin:auto;max-width:520px;background:var(--bone);color:var(--ink);padding:12px 16px;border-radius:8px;box-shadow:0 8px 24px #0008;line-height:1.4;pointer-events:none}
+#toast.bad{background:#ffe0d6}#toast.ok{background:#d9f2e4}
+#tq{position:absolute;inset:auto 12px 12px;margin:auto;max-width:460px;background:var(--bone);color:var(--ink);border-radius:10px;padding:14px;box-shadow:0 10px 30px #000a;color-scheme:light}
+#tq b{display:block;margin-bottom:6px}#gau{height:22px;border-radius:4px;background:#ddd6c6;position:relative;overflow:hidden;margin:8px 0}#gz{position:absolute;top:0;bottom:0;background:#5fc39a}#gv{position:absolute;top:0;bottom:0;width:4px;background:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.b{min-height:44px;padding:8px 16px;border-radius:6px;border:1.5px solid var(--ink);background:none;font-weight:600;line-height:1.2}.b.p{background:var(--copd);border-color:var(--copd);color:#fff}.b.s{padding:6px 12px;font-size:15px}.b:disabled{opacity:.45;cursor:default}
+#hold{user-select:none;-webkit-user-select:none;touch-action:none;flex:1}
+#home{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:20px;background:linear-gradient(#07262b00 25%,#07262bf5 68%);pointer-events:none;overflow-y:auto}
+#home>div{max-width:980px;width:100%;margin:0 auto;pointer-events:auto}#home h1{font-size:clamp(36px,8vw,60px);margin-bottom:8px}#home p{max-width:58ch}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin-top:18px}
+.doors button{text-align:left;border:0;border-radius:8px;padding:14px 16px;background:var(--bone);color:var(--ink);min-height:72px}.doors button:first-child{background:var(--cop);color:#1c0d03}.doors b{display:block;font:700 20px/1.15 'Barlow Semi Condensed',Barlow,sans-serif}.doors span{font-size:15px;line-height:1.35;display:block;margin-top:3px}
+</style>
+<section id="stage" aria-label="Çalışma alanı"><canvas id="gl"></canvas><svg id="cv" hidden></svg>
+<div id="hud"><div id="ttl"></div><div class="tools" id="tools"></div></div>
+<label id="ex" hidden>Patlat <input id="exr" type="range" min="0" max="1" step=".01" value="0"></label>
+<div id="toast" role="status" hidden></div>
+<div id="tq" hidden><b id="tqn"></b><div id="gau"><i id="gz"></i><i id="gv"></i></div><p id="tqv" style="margin-bottom:8px"></p><div class="row"><button class="b p" id="hold">Sıkmak için basılı tut</button><button class="b" id="tqa">Tork anahtarına bırak</button></div></div>
+<div id="home"><div><h1>Laboratuvarı kur</h1><p>Fizik cihazlarını parça parça birleştir, vidasını sık, ölçümü başlat. Yanlış taktığında gerçekte ne olacağını gör. Sonra elektroniğe geç: tek transistörden çalışan bir bilgisayara çık.</p>
+<div class="doors"><button data-tab="cihaz"><b>Cihaz atölyesi</b><span>Seyreltmeli buzdolabı, VNA, VSM, XRD, AFM</span></button><button data-tab="tezgah"><b>Serbest tezgah</b><span>32 parçayı bağla, kendi deneyini tasarla</span></button><button data-tab="devre"><b>Devre tezgahı</b><span>31 bileşen, gerçek zamanlı benzetim</span></button><button data-tab="kart"><b>Sistem kartı</b><span>Bilgisayar, telefon, kübit denetimi</span></button></div></div></div>
+</section>
+<style>
+#panel h2{font-size:26px;margin:14px 0 4px}#panel h3{font-size:19px;margin:18px 0 6px}#panel p+p{margin-top:8px}
+.bar{position:sticky;top:0;background:var(--bone);display:flex;gap:2px;margin:0 -16px;padding:0 10px;border-bottom:1px solid var(--line);z-index:2;overflow-x:auto;scrollbar-width:none}.bar button{flex:none;min-height:46px;padding:0 9px;border:0;background:none;font-weight:600;color:var(--mut);border-bottom:3px solid transparent}.bar button[aria-selected=true]{color:var(--ink);border-color:var(--copd)}#grow{margin-left:auto}
+.chips{position:relative;display:flex;gap:6px;overflow-x:auto;margin:10px -16px 4px;padding:3px 16px;scrollbar-width:none}.chips button{flex:none;min-height:44px;border-radius:6px;border:1.5px solid var(--line);background:#fff;padding:4px 12px;font-weight:600}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bone);border-color:var(--ink)}
+.step{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.step.now{background:#fff;margin:0 -16px;padding:12px 16px}
+.tick{width:24px;height:24px;border-radius:50%;border:2px solid var(--mut);display:grid;place-items:center;font-size:14px;font-weight:700}.done .tick{background:var(--ok);border-color:var(--ok);color:#fff}.err .tick{background:var(--bad);border-color:var(--bad);color:#fff}
+.now .tick{border-color:var(--copd);border-width:4px}.done>div{color:var(--mut)}
+.card{background:#fff;border-radius:8px;padding:14px;margin:12px 0}.card h3{margin:0 0 6px!important}dl{margin:8px 0 0}dt{font-weight:700;margin-top:8px}dd{margin:0}.spec{list-style:none;margin:8px 0;padding:0}.spec li{border-top:1px solid var(--line);padding:4px 0}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0}.kp div{border-top:3px solid var(--ink);padding-top:4px;font-size:14px;line-height:1.25}.kp b{display:block;font:700 23px/1.15 'Barlow Semi Condensed',Barlow,sans-serif}
+.msg{list-style:none;padding:0;margin:10px 0}.msg li{padding:8px 10px 8px 34px;position:relative;border-radius:6px;margin-bottom:6px;background:#fbeccb;line-height:1.4}.msg li::before{content:'!';position:absolute;left:12px;font-weight:700}.msg .bad{background:#ffdcd2}.msg .bad::before{content:'×'}.msg .ok{background:#d3efe0}.msg .ok::before{content:'✓'}
+.par{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:7px 0}.par input[type=range]{grid-column:1/-1;width:100%;height:32px;accent-color:var(--copd);margin:0}.par output{font-weight:700}select,textarea,input[type=text]{background:#fff;border:1.5px solid var(--mut);border-radius:6px;min-height:44px;padding:6px 10px;max-width:100%;font-size:16px}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px}.pal button{min-height:48px;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:6px;padding:6px 10px;line-height:1.2;font-weight:500}.pal button.on{background:#d3efe0;border-color:#8cc9ab}.pal button.wr{background:#ffdcd2;border-color:#e79b86}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.leg i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+#panel svg.ch{width:100%;height:230px;display:block}#panel canvas{width:100%;border-radius:6px;display:block}
+table{border-collapse:collapse;width:100%;margin:8px 0}td,th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums}
+.phone{width:210px;height:400px;margin:12px auto;background:#0b1214;border-radius:28px;padding:12px;color:#fff}.scr{height:100%;border-radius:18px;background:#05080a;padding:18px 14px;display:flex;flex-direction:column;gap:10px;font-size:14px;color:#5c6b6e}.scr.on{background:linear-gradient(160deg,#146d73,#e07a3e);color:#fff}.scr .ap{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}.scr .ap span{background:#ffffff2b;border-radius:10px;padding:8px;line-height:1.2}.scr .ap span.no{background:#0005;color:#ffffffb0;text-decoration:line-through}
+.seg{font:700 54px/1 'Barlow Semi Condensed',monospace;background:#200a04;color:#ff6a3c;border-radius:8px;padding:12px 16px;text-align:right;min-height:78px;font-variant-numeric:tabular-nums}
+.wire{fill:none;stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round}.hit{fill:none;stroke:transparent;stroke-width:18}.sym{stroke:#f4f0e6;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}.cl{fill:#f4f0e6;font:600 13px Barlow,sans-serif;text-anchor:middle}.pinh{fill:transparent}.pin{fill:#e9b44c;stroke:#07262b;stroke-width:1.5;pointer-events:none}
+.flow{stroke-dasharray:7 9;animation:fl .7s linear infinite}@keyframes fl{to{stroke-dashoffset:-16}}
+</style>
+<aside id="panel" aria-label="Rehber ve ayarlar"></aside></main>
+<script src="vendor/three.min.js"></script>
+<script src="devices.js"></script><script src="circuit.js"></script><script src="net.js"></script><script src="scene.js"></script><script src="app.js"></script>
+</body></html>

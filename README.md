@@ -69,6 +69,10 @@ Ortak önsöz ve her fizik kitabını açan "Fiziksel Model Nasıl Kurulur?" kı
 Derleme (TeX Live, Türkçe heceleme kalıplarıyla): `cd kitap-dizisi/fizik-1-mekanik && latexmk -xelatex kitap.tex`.
 PDF'ler `static/` içine kopyalanır; sitede: `/posts/formulun-hikayesi-dizisi/`.
 
+## Laboratuvarı Kur (cihaz ve elektronik oyunu)
+
+`static/cihaz-lab/` — 3B cihaz atölyesi (`devices.js`, `scene.js`), devre benzeticisi (`circuit.js`, MNA + Newton), bağlantı motoru ve 8 bitlik işlemci (`net.js`), arayüz (`app.js`). Derleme adımı yoktur. Sitede: `/cihaz-lab/`.
+
 ## Simülasyonlar sayfası
 
 `/simulasyonlar/` (İngilizce: `/en/simulations/`) — bütün simülasyonları kartlarla listeleyen sayfa; şablon `layouts/simulasyonlar/list.html`, kart `layouts/partials/sim-card.html`.
