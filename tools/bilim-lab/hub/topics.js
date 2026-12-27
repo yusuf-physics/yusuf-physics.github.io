@@ -147,5 +147,17 @@ const T=[
 [146, "Fizik", "Topaç ve jiroskop: presesyon ve nütasyon", null],
 [147, "Matematik", "Olasılık paradoksları: Monty Hall, doğum günü ve Simpson", null],
 [148, "Kimya", "Polimerler: lastik neden esner, plastik neden erir?", null],
-[149, "Jeoloji", "Jeotermal enerji: yerin ısısı ve Ege’nin sıcak suları", null]
+[149, "Jeoloji", "Jeotermal enerji: yerin ısısı ve Ege’nin sıcak suları", null],
+[150, "Fizik", "Bağlı salınıcılar: Huygens’in saatleri ve metronomların senkronizasyonu", null],
+[151, "Matematik", "Sürekli kesirler: π ≈ 355/113, altın oran ve takvimdeki artık yıllar", null],
+[152, "Kimya", "Yanma ve alev: bir mumun içinde neler olur?", null],
+[153, "Coğrafya", "Deltalar: Kızılırmak, Göksu ve Nil deltası nasıl büyür?", null],
+[154, "Fizik", "Işığın polarizasyonu: güneş gözlüğü, gökyüzü ve plastik cetveldeki renkler", null],
+[155, "Matematik", "Lojistik harita ve kaos: tek satırlık bir formül nasıl öngörülemez olur?", null],
+[156, "Kimya", "Sabun, miseller ve yüzey gerilimi: yağ suyla nasıl temizlenir?", null],
+[157, "Jeoloji", "Katmanların dili: stratigrafi, Steno ilkeleri ve uyumsuzluklar", null],
+[158, "Fizik", "Çift sarkaç: kelebek etkisinin elle tutulur hâli", null],
+[159, "Fizik", "Isı denklemi: sıcaklık nasıl yayılır, toprak neden gecikir?", null],
+[160, "Fizik", "Uzay aracı yörüngeleri: Hohmann transferi ve kütleçekim yardımı", null],
+[161, "Matematik", "Zincir eğrisi ve brakistokron: en iyi eğriyi bulmak", null]
 ];
