@@ -68,6 +68,7 @@ verilir (iki bölüm verilince bağlam şişip çok token harcıyor), hedef çı
    - Tarih ve atıflarda yalnızca emin olunan bilgiler; şüpheli anekdotları "anlatılır/söylenceye göre" diye işaretle ya da yazma. Belirsiz tarih ve sayıları web aramasıyla doğrula.
    - Alıntılar kısa, Türkçeye çevrilmiş ve kaynaklı. Telifli metinlerden uzun alıntı yapma.
    - Bölümleri ayrı dosyalara yaz (`bolumler/bNN-ad.tex`), her bölümden sonra derle ve `DURUM.md`'yi güncelle; ara ara `kitap-dizisi-taslak` dalına it (yarıda kalırsa sonraki çalışma sürdürür).
+   - Yeni bir kitabın ekleri (özet, kronoloji, kim kimdir, yanıtlar) ve kaynakçası `python3 araclar/ekleri_olustur.py KITAP --yaz` ile `notlar/bNN.md`'lerden baştan üretilir (M3, 27 Aralık; derinleştirmede ise `araclar/ekleri_birlestir.py`).
 6. **Denetim:** `latexmk -xelatex kitap.tex` (ya da xelatex ×3). `pdfinfo` ile **en az 200 sayfa** (kenar boşluğu, yazı tipi ya da aralık oynanmadan). 200'ün altındaysa yayımlama; anlamlı içerik ekle (daha fazla kanıt, örnek, bölüm). Tanımsız gönderim (`??`) ve 10 pt'den büyük taşan kutu kalmamalı. Şekilli birkaç sayfayı görüntüye çevirip gözle bak.
 7. **Yayım** (yalnızca kitap tamamsa; iki hattın kitapları birbirinden bağımsız yayımlanır):
    - PDF'yi `static/<Ad>.pdf` olarak kopyala (ASCII dosya adı, ör. `Fizik_2_Elektrik_ve_Manyetizma.pdf`).

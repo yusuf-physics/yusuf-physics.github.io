@@ -6,14 +6,14 @@ Tek bölüm sınaması (kitap-dizisi dizininden): `bash araclar/derle.sh matemat
 Bütün kitap: `kitap.tex`'in başındaki komut (kum havuzu yüzünden kitap-dizisi dizininden `\input@path` ile; her geçişten önce
 çıktı dizinindeki eski .pdf/.log/.out silinir).
 
-**Durum: 🔄 yazılıyor** (başlangıç 25 Aralık 2026, zamanlanmış görev).
+**Durum: ✅ tamam ve yayımlandı (27 Aralık 2026): 397 sayfa (A4, 11 pt).** Başlangıç 25 Aralık 2026 (b01–b08), 27 Aralık'ta b09–b15, ekler ve yayım (zamanlanmış görevler).
 
 | Dosya | Durum |
 |---|---|
 | notlar/PLAN.md, notlar/YAZAR-YONERGESI.md, kitap.tex, m3-makrolar.tex, test-bolum.tex | bitti (25 Aralık) |
 | kapak, onsoz-metni | bitti (önsözdeki hikâye listesi bölümler bitince denetlenecek) |
 | b01--b15 | aşağıdaki tabloya bakın |
-| ekler (ek-ozet, kronoloji, kim kimdir, yanıtlar), kaynakca | kitap bitince notlardan birleştirilecek |
+| ekler (ek-ozet, kronoloji, kim kimdir, yanıtlar), kaynakca | bitti (27 Aralık; `araclar/ekleri_olustur.py` ile notlardan üretildi: 122 özet maddesi, 193 kronoloji satırı, 138 kişi, 190 kaynak + Kısım 0 kaynakları) |
 
 ## Bölümler
 
@@ -35,9 +35,29 @@ Bütün kitap: `kitap.tex`'in başındaki komut (kum havuzu yüzünden kitap-diz
 | b14-gauss-stokes | 77,6 | 6 | 3 | 18 | 17 | 6 | 20 | 10+ | ✅ 27 Aralık (Lagrange 1762, Gauss 1813, Ostrogradski 1826–31, Poisson 1828, Kelvin'in 2 Temmuz 1850 mektubu, 1854 Smith Ödülü 8. soru ve Maxwell, Hankel 1861, Maxwell 1871 adları, Helmholtz 1858; div/rot, akı ve dolaşım yoğunluğu, diverjans teoremi, Stokes (Green'e indirgeme), Arşimet, süreklilik, ısı, Maxwell, Green özdeşlikleri, teklik, ortalama değer) |
 | b15-formlar | 76,5 | 8 | 3 | 19 | 14 | 5 | 20 | 9+ | ✅ 27 Aralık (Grassmann, Poincaré 1887/1890/1895/1899, Volterra 1889, Cartan 1899, de Rham 1931, Brouwer–Hadamard, Milnor 1978, Spivak 1965; dış cebir, dış türev, d∘d=0, geri çekme, küpler ve zincirler, genel Stokes, Poincaré lemması, de Rham kohomolojisi, Brouwer, tüylü top, Maxwell dF=0) |
 
-## Kalan iş (sıradaki çalışma buradan sürdürür)
-1. Tabloda olmayan bölümleri sırayla yaz (her biri bir yazar alt ajanıyla, `notlar/YAZAR-YONERGESI.md`).
-2. Bütün bölümler bitince: `bolumler/ek-ozet.tex` (notlardaki `## Özet için`), `bolumler/ekler.tex` (kronoloji, kim kimdir,
-   yanıtlar: `../ortak/kuram-kurma-yanitlar` + `yanit-b01..b15`) ve `bolumler/kaynakca.tex`'i (`../ortak/kuram-kurma-kaynaklar`
-   dahil) notlardan birleştir (M2'nin `ekler.tex`/`kaynakca.tex` biçimi); önsözü denetle; bütün kitabı derle (≥200 s., tanımsız
-   gönderim yok); `araclar/olc.py` çıktısını buraya yaz; yayımla.
+## Son denetim (27 Aralık 2026)
+Bütün kitap (`kitap.tex`, kitap-dizisi dizininden `\input@path` ile, 3 geçiş): **397 sayfa** (`pdfinfo`, A4); hata yok, tanımsız
+gönderim ve `??` yok, 10 pt'den büyük taşan kutu yok. Şekilli sayfalar (206, 272, 288, 335. sayfalar) görüntüye çevrilip denetlendi.
+`araclar/olc.py` çıktısı:
+```
+
+== matematik-3-analiz-2: 15 bölüm; ortalama KB 73.1, kanıt 228, örnek 141, şekil 47, alıştırma 236
+  b01-vektorler.tex                   82.3 KB  kanıt 23  örnek 10  şekil  3  alıştırma 17  kutu  7  tamam
+  b02-topoloji.tex                    75.2 KB  kanıt 22  örnek 13  şekil  3  alıştırma 16  kutu  7  tamam
+  b03-kismi-turev.tex                 68.8 KB  kanıt 13  örnek 11  şekil  3  alıştırma 17  kutu  6  tamam
+  b04-turev.tex                       70.6 KB  kanıt 15  örnek 11  şekil  3  alıştırma 16  kutu  5  tamam
+  b05-ekstremum.tex                   70.7 KB  kanıt 13  örnek 10  şekil  3  alıştırma 16  kutu  6  tamam
+  b06-ters-kapali.tex                 69.9 KB  kanıt 10  örnek  9  şekil  3  alıştırma 15  kutu  6  tamam
+  b07-lagrange.tex                    72.5 KB  kanıt 11  örnek  8  şekil  3  alıştırma 15  kutu  6  tamam
+  b08-katli-integral.tex              75.5 KB  kanıt 19  örnek 14  şekil  3  alıştırma 14  kutu  6  tamam
+  b09-degisken-degistirme.tex         70.9 KB  kanıt 14  örnek  6  şekil  4  alıştırma 16  kutu  6  tamam
+  b10-parametreli-integral.tex        67.3 KB  kanıt 12  örnek 10  şekil  3  alıştırma 17  kutu  6  tamam
+  b11-egri-integralleri.tex           73.5 KB  kanıt 16  örnek  9  şekil  3  alıştırma 16  kutu  6  tamam
+  b12-green.tex                       73.6 KB  kanıt 10  örnek  8  şekil  4  alıştırma 14  kutu  5  tamam
+  b13-yuzey-integralleri.tex          71.6 KB  kanıt 13  örnek  8  şekil  3  alıştırma 16  kutu  5  tamam
+  b14-gauss-stokes.tex                77.6 KB  kanıt 18  örnek  6  şekil  3  alıştırma 17  kutu  6  tamam
+  b15-formlar.tex                     76.5 KB  kanıt 19  örnek  8  şekil  3  alıştırma 14  kutu  5  tamam
+```
+
+## Kalan iş
+Yok. Kitap yayımlandı: https://yusuf-physics.github.io/posts/analiz-2-akisin-hikayesi/ (PDF: `static/Analiz_2_Akisin_Hikayesi.pdf`).
