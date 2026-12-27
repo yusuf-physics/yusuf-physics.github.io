@@ -69,6 +69,13 @@ Ortak önsöz ve her fizik kitabını açan "Fiziksel Model Nasıl Kurulur?" kı
 Derleme (TeX Live, Türkçe heceleme kalıplarıyla): `cd kitap-dizisi/fizik-1-mekanik && latexmk -xelatex kitap.tex`.
 PDF'ler `static/` içine kopyalanır; sitede: `/posts/formulun-hikayesi-dizisi/`.
 
+## Temiz Oda (nanofabrikasyon oyunu)
+
+`static/temiz-oda/` — sitede: `/temiz-oda/`. Derleme adımı yoktur, düz JavaScript.
+- `veri.js`: malzeme, alttaş, kimyasal, rezist, litografi cihazı ve desen tabloları; `model.js`: süreç fiziği.
+- `cihazlar.js`, `cihazlar2.js`, `cihazlar3.js`: istasyonların yeri, parçaları, açıklamaları; `islem.js`: cihaz panelleri; `pc.js`: ölçüm programı; `tarif.js`: projeler ve rehber.
+- three.js `static/cihaz-lab/vendor/` içinden, tepkime motoru `static/kimya/js/` içinden yüklenir; bu klasörler taşınırsa `index.html` güncellenmeli.
+
 ## Laboratuvarı Kur (cihaz ve elektronik oyunu)
 
 `static/cihaz-lab/` — sitede: `/cihaz-lab/`. Derleme adımı yoktur, düz JavaScript.
