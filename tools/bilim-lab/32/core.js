@@ -52,11 +52,11 @@ PJ.wintri.inv=(x,y,g)=>{const r=newton2(PJ.wintri.f,x,y,g&&isFinite(g[0])?g:[x*1
 // Sınırlar: çerçeve koordinatlarında örnekle
 function bounds(P){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const add=q=>{if(!q)return;x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);};
  if(P.cmax!==undefined){for(let i=0;i<=360;i++){const a=i*D2R;const c=P.cmax;add(P.f(Math.atan2(Math.sin(c)*Math.cos(a),Math.cos(c)),Math.asin(Math.sin(c)*Math.sin(a))));}}
- else{const pm=P.latMax||HP;for(let i=0;i<=180;i++){const p=-pm+2*pm*i/180;add(P.f(-PI,p));add(P.f(PI,p));add(P.f(0,p));}for(let i=0;i<=180;i++){const l=-PI+2*PI*i/180;add(P.f(l,pm));add(P.f(l,-pm));add(P.f(l,0));}}
+ else{const pm=P.latMax||HP,pn=P.latMin!==undefined?P.latMin:-pm;for(let i=0;i<=180;i++){const p=pn+(pm-pn)*i/180;add(P.f(-PI,p));add(P.f(PI,p));add(P.f(0,p));}for(let i=0;i<=180;i++){const l=-PI+2*PI*i/180;add(P.f(l,pm));add(P.f(l,pn));add(P.f(l,(pm+pn)/2));}}
  return{x0,x1,y0,y1};}
 // Sınır çizgisi (çerçeve koordinatlarında çokgen)
 function outline(P){const o=[];if(P.cmax!==undefined){const c=Math.min(P.cmax,PI-1e-3);for(let i=0;i<=360;i++){const a=i*D2R;o.push([Math.atan2(Math.sin(c)*Math.cos(a),Math.cos(c)),Math.asin(Math.sin(c)*Math.sin(a))]);}}
- else{const pm=P.latMax||HP,e=1e-9;for(let i=0;i<=90;i++)o.push([-PI+e,-pm+2*pm*i/90]);for(let i=0;i<=90;i++)o.push([-PI+e+(2*PI-2*e)*i/90,pm]);for(let i=0;i<=90;i++)o.push([PI-e,pm-2*pm*i/90]);for(let i=0;i<=90;i++)o.push([PI-e-(2*PI-2*e)*i/90,-pm]);}
+ else{const pm=P.latMax||HP,pn=P.latMin!==undefined?P.latMin:-pm,e=1e-9;for(let i=0;i<=90;i++)o.push([-PI+e,pn+(pm-pn)*i/90]);for(let i=0;i<=90;i++)o.push([-PI+e+(2*PI-2*e)*i/90,pm]);for(let i=0;i<=90;i++)o.push([PI-e,pm-(pm-pn)*i/90]);for(let i=0;i<=90;i++)o.push([PI-e-(2*PI-2*e)*i/90,pn]);}
  return o.map(q=>P.f(q[0],q[1])).filter(Boolean);}
 // ---------- bozulma (Tissot) ----------
 // çerçeve koordinatlarında (λ', φ') yerel ölçekler; döndürme açıları korur, bu yüzden h, k, s, ω her yönelimde böyle hesaplanabilir
@@ -97,19 +97,99 @@ function countryCells(M,ci,maxN=3000){const o=[];for(let r=0;r<MH;r++)for(let q=
  if(o.length>maxN){const st=o.length/maxN,s=[];for(let i=0;i<maxN;i++)s.push(o[Math.floor(i*st)]);return s;}return o;}
 // Taşınmış ülkenin haritadaki alan çarpanı (ortalama s, alan ağırlıklı)
 function apparent(P,rot,cells,mv){let sw=0,ss=0;for(const q of cells){const v=mv?ll(mv(vec(q[0],q[1]))):[q[0],q[1]];const f=rot.f(v[0],v[1]);const T=tissotF(P,f[0],f[1]);if(!T||!isFinite(T.s))continue;sw+=q[2];ss+=q[2]*T.s;}return sw?ss/sw:NaN;}
-async function runTests(cb){const rows=[];const push=r=>{rows.push(r);cb&&cb(rows.slice());};const tick=()=>new Promise(r=>setTimeout(r,0));
+// ===== Sürüm 2 (29 Aralık 2026): konikler, yeni dünya haritaları, elipsoit, UTM =====
+Object.assign(REF,{"lcc":[[29,41,0.362039016,-0.001213275],[-74,40.7,-0.819580231,0.335623585],[151.2,-33.9,2.672744708,1.832728446],[-170,-75,-6.512951128,4.968362847],[10,5,0.209812086,-0.716931872]],"aea":[[29,41,0.363499853,-0.008630415],[-74,40.7,-0.832409508,0.315483683],[151.2,-33.9,2.111168493,1.498573207],[-170,-75,-2.181115957,2.069713718],[10,5,0.199589942,-0.665736563]],"eqdc":[[29,41,0.362725021,-0.004964703],[-74,40.7,-0.826005284,0.325416054],[151.2,-33.9,2.266314191,1.613970804],[-170,-75,-2.690500876,2.458592257],[10,5,0.203879477,-0.685678738]],"bonne":[[29,41,0.373927376,-0.002336538],[-74,40.7,-0.849288307,0.340879326],[151.2,-33.9,1.893285415,-0.437326444],[-170,-75,-0.760073289,-1.999594914],[10,5,0.173565146,-0.689238412]],"eck4":[[29,41,0.383825501,0.802965137],[-74,40.7,-0.98103998,0.797746646],[151.2,-33.9,2.073123024,-0.675702519],[-170,-75,-1.645080114,-1.25979701],[10,5,0.147165319,0.103259032]],"hammer":[[29,41,0.406272408,0.705262422],[-74,40.7,-1.018480413,0.727824434],[151.2,-33.9,2.07022689,-0.718128702],[-170,-75,-0.721176501,-1.350874155],[10,5,0.173978883,0.087321727]],"aitoff":[[29,41,0.415992215,0.722135373],[-74,40.7,-1.055341565,0.754166077],[151.2,-33.9,2.239576697,-0.776873451],[-170,-75,-0.798579898,-1.495862585],[10,5,0.174089202,0.087377097]],"natearth":[[29,41,0.404721379,0.723281714],[-74,40.7,-1.034135389,0.718022272],[151.2,-33.9,2.171387155,-0.598175735],[-170,-75,-1.851514481,-1.270834487],[10,5,0.151790259,0.087907073]],"kav7":[[29,41,0.402779842,0.715584993],[-74,40.7,-1.029163353,0.710349006],[151.2,-33.9,2.160376007,-0.591666616],[-170,-75,-1.778689822,-1.308996939],[10,5,0.150974904,0.087266463]],"vdg":[[29,41,0.477123692,0.761418799],[-74,40.7,-1.223170699,0.778535903],[151.2,-33.9,2.562323472,-0.694872499],[-170,-75,-2.085253385,-2.184496148],[10,5,0.174398438,0.087341384]]});
+const REFU=[["Galata",28.9741,41.0256,35,665965.1855,4543476.0313,0.999939017,30,413718.4712,4543923.3397,1.000091587],["Ankara",32.8597,39.9334,36,488012.4053,4420374.7339,0.999601769,33,488007.6083,4422143.5912,1.00000177],["Van",43.38,38.49,38,358715.6304,4261427.1115,0.999845823,42,620400.5105,4262791.0862,1.000178449],["Sidney",151.21,-33.87,56,334435.7061,6250816.3978,0.999937927,150,611958.7708,-3749900.5955,1.000154461],["Reykjavik",-21.94,64.15,27,454270.4648,7114066.8462,0.999625606,-21,454252.1657,7116913.6115,1.000025616],["Hatay",35.95,36.2,36,765239.2673,4010166.6005,1.000466919,36,495503.226,4007736.0003,1.000000249]],REFG=[[28.98,41.01,-74.006,40.713,8090073.773,-50.7080264],[28.98,41.01,139.69,35.69,8965300.3419,50.3536195],[32.86,39.93,43.38,38.49,921992.859,96.6200478],[151.21,-33.87,-70.67,-33.45,11368700.7477,145.3342831],[0,0,0.5,0.5,78451.248,45.1913275]];
+// Konik parametreleri (standart paraleller, radyan); harita merkezi φ0 = (φ1+φ2)/2
+const CON={p1:30*D2R,p2:60*D2R};
+function setConic(a,b){CON.p1=a*D2R;CON.p2=b*D2R;CON.k='';}
+function conicK(kind){const key=kind+CON.p1+','+CON.p2;if(CON[kind]&&CON[kind].key===key)return CON[kind];const p1=CON.p1,p2=CON.p2,p0=(p1+p2)/2;let n,F,r0;
+ const T=p=>Math.tan(PI/4+p/2);
+ if(kind==='lcc'){n=Math.abs(p1-p2)<1e-9?Math.sin(p1):Math.log(Math.cos(p1)/Math.cos(p2))/Math.log(T(p2)/T(p1));if(Math.abs(n)<0.05)n=n<0?-0.05:0.05;F=Math.cos(p1)*Math.pow(T(p1),n)/n;r0=F/Math.pow(T(p0),n);}
+ else if(kind==='aea'){n=(Math.sin(p1)+Math.sin(p2))/2;if(Math.abs(n)<0.05)n=n<0?-0.05:0.05;F=Math.cos(p1)**2+2*n*Math.sin(p1);r0=Math.sqrt(Math.max(0,F-2*n*Math.sin(p0)))/n;}
+ else{n=Math.abs(p1-p2)<1e-9?Math.sin(p1):(Math.cos(p1)-Math.cos(p2))/(p2-p1);if(Math.abs(n)<0.05)n=n<0?-0.05:0.05;F=Math.cos(p1)/n+p1;r0=F-p0;}
+ return CON[kind]={key,n,F,r0};}
+function conic(kind){const rho=(c,p)=>kind==='lcc'?c.F/Math.pow(Math.tan(PI/4+p/2),c.n):kind==='aea'?Math.sqrt(Math.max(0,c.F-2*c.n*Math.sin(p)))/c.n:c.F-p;
+ const phi=(c,r)=>kind==='lcc'?2*Math.atan(Math.pow(c.F/r,1/c.n))-HP:kind==='aea'?Math.asin(Math.max(-1,Math.min(1,(c.F-(r*c.n)**2)/(2*c.n)))):c.F-r;
+ const P={conic:true,
+  f(l,p){const c=conicK(kind);if(kind==='lcc'&&(c.n>0?p<-80*D2R:p>80*D2R))return null;const r=rho(c,p),t=c.n*l;return[r*Math.sin(t),c.r0-r*Math.cos(t)];},
+  inv(x,y){const c=conicK(kind),s=Math.sign(c.n);let r=s*Math.hypot(x,c.r0-y);const t=Math.atan2(s*x,s*(c.r0-y)),l=t/c.n;if(Math.abs(l)>PI+1e-9)return null;if(kind==='lcc'&&Math.abs(r)<1e-15)return[l,s*HP];
+   const p=phi(c,r);if(!isFinite(p)||Math.abs(p)>HP+1e-12)return null;if(kind==='lcc'&&(c.n>0?p<-80*D2R:p>80*D2R))return null;if(kind!=='lcc'){const q=P.f(l,p);if(!q||Math.hypot(q[0]-x,q[1]-y)>1e-7)return null;}return[l,p];}};
+ Object.defineProperty(P,'latMin',{get(){return kind==='lcc'&&conicK(kind).n>0?-80*D2R:-HP;}});Object.defineProperty(P,'latMax',{get(){return kind==='lcc'&&conicK(kind).n<0?80*D2R:undefined;}});return P;}
+// Eckert IV
+const E4C=2/Math.sqrt(PI*(4+PI)),E4D=2*Math.sqrt(PI/(4+PI)),E4K=2+PI/2;
+function eck4f(l,p){const k=E4K*Math.sin(p);let t=p/2;for(let i=0;i<50;i++){const f=t+Math.sin(t)*Math.cos(t)+2*Math.sin(t)-k,d=1+Math.cos(2*t)+2*Math.cos(t);if(Math.abs(d)<1e-14)break;const s=f/d;t-=s;if(Math.abs(s)<1e-14)break;}return[E4C*l*(1+Math.cos(t)),E4D*Math.sin(t)];}
+function eck4i(x,y){const st=y/E4D;if(Math.abs(st)>1)return null;const t=Math.asin(st),p=Math.asin(Math.max(-1,Math.min(1,(t+st*Math.cos(t)+2*st)/E4K))),l=x/(E4C*(1+Math.cos(t)));return Math.abs(l)>PI+1e-9?null:[l,p];}
+// Hammer
+function hamf(l,p){const c=Math.cos(p),d=Math.sqrt(1+c*Math.cos(l/2));return[2*Math.SQRT2*c*Math.sin(l/2)/d,Math.SQRT2*Math.sin(p)/d];}
+function hami(x,y){if((x/(2*Math.SQRT2))**2+(y/Math.SQRT2)**2>1+1e-12)return null;const z=Math.sqrt(Math.max(0,1-(x/4)**2-(y/2)**2));return[2*Math.atan2(z*x,2*(2*z*z-1)),Math.asin(Math.max(-1,Math.min(1,z*y)))];}
+// Natural Earth (Šavrič, Jenny, Patterson, Petrovič ve Hurni 2011)
+const NA=[0.8707,-0.131979,-0.013791,0.003971,-0.001529],NB=[1.007226,0.015085,-0.044475,0.028874,-0.005916];
+function natf(l,p){const p2=p*p,p4=p2*p2;return[l*(NA[0]+p2*(NA[1]+p2*(NA[2]+p4*p2*(NA[3]+p2*NA[4])))),p*(NB[0]+p2*(NB[1]+p4*(NB[2]+NB[3]*p2+NB[4]*p4)))];}
+function nati(x,y){let p=y;for(let i=0;i<40;i++){const p2=p*p,p4=p2*p2;const f=p*(NB[0]+p2*(NB[1]+p4*(NB[2]+NB[3]*p2+NB[4]*p4)))-y,d=NB[0]+p2*(3*NB[1]+p4*(7*NB[2]+9*NB[3]*p2+11*NB[4]*p4));const s=f/d;p-=s;if(Math.abs(s)<1e-14)break;}
+ if(Math.abs(p)>HP+1e-9)return null;p=Math.max(-HP,Math.min(HP,p));const p2=p*p,p4=p2*p2;const l=x/(NA[0]+p2*(NA[1]+p2*(NA[2]+p4*p2*(NA[3]+p2*NA[4]))));return Math.abs(l)>PI+1e-9?null:[l,p];}
+// Kavrayskiy VII
+function kav7f(l,p){return[1.5*l/PI*Math.sqrt(PI*PI/3-p*p),p];}
+function kav7i(x,y){if(Math.abs(y)>HP)return null;const l=x*PI/(1.5*Math.sqrt(PI*PI/3-y*y));return Math.abs(l)>PI+1e-9?null:[l,y];}
+// Van der Grinten I (Snyder 1987, s. 239)
+function vdgf(l,p){if(Math.abs(p)<1e-12)return[l,0];const th=Math.asin(Math.min(1,Math.abs(2*p/PI)));if(Math.abs(l)<1e-12||Math.abs(Math.abs(p)-HP)<1e-12)return[0,Math.sign(p)*PI*Math.tan(th/2)];
+ const A=0.5*Math.abs(PI/l-l/PI),G=Math.cos(th)/(Math.sin(th)+Math.cos(th)-1),Pp=G*(2/Math.sin(th)-1),Q=A*A+G;const x=PI*(A*(G-Pp*Pp)+Math.sqrt(A*A*(G-Pp*Pp)**2-(Pp*Pp+A*A)*(G*G-Pp*Pp)))/(Pp*Pp+A*A);
+ const y=PI*(Pp*Q-A*Math.sqrt((A*A+1)*(Pp*Pp+A*A)-Q*Q))/(Pp*Pp+A*A);return[Math.sign(l)*x,Math.sign(p)*y];}
+// Bonne (φ1 = 45°)
+const BO1=45*D2R,BOC=1/Math.tan(BO1);
+function bonf(l,p){const r=BOC+BO1-p;if(Math.abs(r)<1e-12)return[0,BOC];const E=l*Math.cos(p)/r;return[r*Math.sin(E),BOC-r*Math.cos(E)];}
+function boni(x,y){const r=Math.hypot(x,BOC-y),p=BOC+BO1-r;if(Math.abs(p)>HP+1e-12)return null;const c=Math.cos(p);if(c<1e-12)return Math.hypot(x,y-bonf(0,p)[1])<1e-9?[0,p]:null;const l=r*Math.atan2(x,BOC-y)/c;return Math.abs(l)>PI+1e-9?null:[l,p];}
+const NEWP=[
+ {id:'lcc',ad:'Lambert konform konik',yil:1772,tur:'konik',ozl:'açı korur',...conic('lcc')},
+ {id:'aea',ad:'Albers eşalan konik',yil:1805,tur:'konik',ozl:'alan korur',...conic('aea')},
+ {id:'eqdc',ad:'Eşuzaklık konik',yil:150,tur:'konik',ozl:'meridyen boyunca uzaklık',...conic('eqdc')},
+ {id:'bonne',ad:'Bonne',yil:1752,tur:'yalancı konik',ozl:'alan korur',f:bonf,inv:boni},
+ {id:'eck4',ad:'Eckert IV',yil:1906,tur:'yalancı silindirik',ozl:'alan korur',f:eck4f,inv:eck4i},
+ {id:'natearth',ad:'Natural Earth',yil:2011,tur:'yalancı silindirik',ozl:'uzlaşma',f:natf,inv:nati},
+ {id:'kav7',ad:'Kavrayskiy VII',yil:1939,tur:'yalancı silindirik',ozl:'uzlaşma',f:kav7f,inv:kav7i},
+ {id:'hammer',ad:'Hammer',yil:1892,tur:'yalancı azimutal',ozl:'alan korur',f:hamf,inv:hami},
+ {id:'aitoff',ad:'Aitoff',yil:1889,tur:'yalancı azimutal',ozl:'uzlaşma',f:aitoff,inv:null},
+ {id:'vdg',ad:'Van der Grinten',yil:1904,tur:'çokkonik',ozl:'uzlaşma',f:vdgf,inv:null,latMax:89*D2R}];
+// konik nesneleri: getter'lar yayılmada (spread) kaybolur; yeniden tanımla
+for(const q of NEWP)if(['lcc','aea','eqdc'].includes(q.id)){const c=conic(q.id);q.f=c.f;q.inv=c.inv;Object.defineProperty(q,'latMin',Object.getOwnPropertyDescriptor(c,'latMin'));Object.defineProperty(q,'latMax',Object.getOwnPropertyDescriptor(c,'latMax'));}
+for(const q of NEWP){PROJ.push(q);PJ[q.id]=q;}
+for(const id of['aitoff','vdg'])PJ[id].inv=(x,y,g)=>{const c=v=>Math.max(-PI*0.999,Math.min(PI*0.999,v));const r=newton2(PJ[id].f,x,y,g&&isFinite(g[0])?g:id==='vdg'?[c(x),Math.max(-1.5,Math.min(1.5,y))]:[c(x*1.05),y*0.9]);if(!r||Math.abs(r[0])>PI+1e-9||Math.abs(r[1])>HP)return null;const q=PJ[id].f(r[0],r[1]);return Math.hypot(q[0]-x,q[1]-y)<1e-8?r:null;};
+// ===== Elipsoit: UTM, Türkiye 3° TM, Vincenty =====
+const ELL={WGS84:[6378137,1/298.257223563],GRS80:[6378137,1/298.257222101]};
+function tmFwd(lon,lat,lon0,k0,E0,N0,ell='WGS84'){const[a,f]=ELL[ell],n=f/(2-f),A=a/(1+n)*(1+n*n/4+n**4/64),e=2*Math.sqrt(n)/(1+n);
+ const al=[n/2-2*n*n/3+5*n**3/16+41*n**4/180,13*n*n/48-3*n**3/5+557*n**4/1440,61*n**3/240-103*n**4/140,49561*n**4/161280];
+ const ph=lat*D2R,dl=(lon-lon0)*D2R,s=Math.sin(ph);const t=Math.sinh(Math.atanh(s)-e*Math.atanh(e*s));const xi=Math.atan2(t,Math.cos(dl)),eta=Math.atanh(Math.sin(dl)/Math.sqrt(1+t*t));
+ let x=xi,y=eta;for(let j=1;j<=4;j++){x+=al[j-1]*Math.sin(2*j*xi)*Math.cosh(2*j*eta);y+=al[j-1]*Math.cos(2*j*xi)*Math.sinh(2*j*eta);}return[E0+k0*A*y,N0+k0*A*x];}
+function tmScale(lon,lat,lon0,k0,ell='WGS84'){const[a,f]=ELL[ell],e2=f*(2-f),ph=lat*D2R,nu=a/Math.sqrt(1-e2*Math.sin(ph)**2),h=1e-6;const p=tmFwd(lon+h,lat,lon0,k0,0,0,ell),q=tmFwd(lon-h,lat,lon0,k0,0,0,ell);return Math.hypot(p[0]-q[0],p[1]-q[1])/(2*h*D2R*nu*Math.cos(ph));}
+function utm(lon,lat){const z=Math.min(60,Math.floor((lon+180)/6)+1),cm=-183+6*z;const[E,N]=tmFwd(lon,lat,cm,0.9996,500000,lat<0?1e7:0);return{z,h:lat<0?'G':'K',cm,E,N,k:tmScale(lon,lat,cm,0.9996)};}
+function tm3(lon,lat){const cm=Math.round(lon/3)*3;const[E,N]=tmFwd(lon,lat,cm,1,500000,0,'GRS80');return{cm,E,N,k:tmScale(lon,lat,cm,1,'GRS80')};}
+function vincenty(l1,p1,l2,p2,ell='WGS84'){const[a,f]=ELL[ell],b=a*(1-f);const L=(l2-l1)*D2R,U1=Math.atan((1-f)*Math.tan(p1*D2R)),U2=Math.atan((1-f)*Math.tan(p2*D2R));const sU1=Math.sin(U1),cU1=Math.cos(U1),sU2=Math.sin(U2),cU2=Math.cos(U2);
+ let lam=L,it=0,sl,cl,ss,cs,sg,sa,c2a,c2m;do{sl=Math.sin(lam);cl=Math.cos(lam);ss=Math.sqrt((cU2*sl)**2+(cU1*sU2-sU1*cU2*cl)**2);if(ss===0)return{d:0,az:0};cs=sU1*sU2+cU1*cU2*cl;sg=Math.atan2(ss,cs);sa=cU1*cU2*sl/ss;c2a=1-sa*sa;c2m=c2a?cs-2*sU1*sU2/c2a:0;
+  const C=f/16*c2a*(4+f*(4-3*c2a));const lp=lam;lam=L+(1-C)*f*sa*(sg+C*ss*(c2m+C*cs*(-1+2*c2m*c2m)));if(Math.abs(lam-lp)<1e-13)break;}while(++it<200);
+ if(it>=200)return null;const u2=c2a*(a*a-b*b)/(b*b),A=1+u2/16384*(4096+u2*(-768+u2*(320-175*u2))),B=u2/1024*(256+u2*(-128+u2*(74-47*u2)));
+ const ds=B*ss*(c2m+B/4*(cs*(-1+2*c2m*c2m)-B/6*c2m*(-3+4*ss*ss)*(-3+4*c2m*c2m)));return{d:b*A*(sg-ds),az:Math.atan2(cU2*sl,cU1*sU2-sU1*cU2*cl)/D2R};}
+// Küresel çokgen alanı (köşeler [λ,φ] radyan, büyük çember kenarlar): L'Huilier ile üçgen yelpazesi
+function sphPolyArea(P){if(P.length<3)return 0;const v=P.map(q=>vec(q[0],q[1]));let s=0;const a=v[0];for(let i=1;i<v.length-1;i++){const b=v[i],c=v[i+1];const tri=2*Math.atan2(a[0]*(b[1]*c[2]-b[2]*c[1])+a[1]*(b[2]*c[0]-b[0]*c[2])+a[2]*(b[0]*c[1]-b[1]*c[0]),1+(a[0]*b[0]+a[1]*b[1]+a[2]*b[2])+(b[0]*c[0]+b[1]*c[1]+b[2]*c[2])+(c[0]*a[0]+c[1]*a[1]+c[2]*a[2]));s+=tri;}return Math.abs(s);}
+// Konik ölçek: bir paraleldeki k (ve h) — kapalı formül
+function conicScale(kind,p){const c=conicK(kind);if(kind==='lcc')return c.n*c.F/(Math.cos(p)*Math.pow(Math.tan(PI/4+p/2),c.n));if(kind==='aea')return Math.sqrt(Math.max(0,c.F-2*c.n*Math.sin(p)))/Math.cos(p);return c.n*(c.F-p)/Math.cos(p);}
+// Bir enlem bandı için en iyi standart paraleller: en büyük |ln k| en küçük (ızgara + yerel arama)
+function bestParallels(kind,a,b){const sv=[CON.p1,CON.p2];const err=(x,y)=>{setConic(x,y);let m=0;for(let i=0;i<=60;i++){const k=conicScale(kind,(a+(b-a)*i/60)*D2R);m=Math.max(m,Math.abs(Math.log(k)));}return m;};
+ let best=[a,b],be=1e9;for(let x=a;x<=b;x+=0.25)for(let y=x;y<=b;y+=0.25){const e=err(x,y);if(e<be){be=e;best=[x,y];}}
+ let st=0.1;while(st>1e-4){let imp=false;for(const[dx,dy]of[[st,0],[-st,0],[0,st],[0,-st]]){const x=best[0]+dx,y=best[1]+dy;if(y<x)continue;const e=err(x,y);if(e<be){be=e;best=[x,y];imp=true;}}if(!imp)st/=2;}
+ CON.p1=sv[0];CON.p2=sv[1];return{p1:best[0],p2:best[1],err:be};}
+async function runTests(cb){const CS=[CON.p1,CON.p2];setConic(30,60);const rows=[];const push=r=>{rows.push(r);cb&&cb(rows.slice());};const tick=()=>new Promise(r=>setTimeout(r,0));
  const f=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');const e=v=>{if(v===0)return'0';const k=Math.floor(Math.log10(Math.abs(v)));return f(v/10**k,1)+'·10'+String(k).replace('-','⁻').replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);};
  const km=v=>Math.round(v).toLocaleString('tr-TR');
  // 1 PROJ ile karşılaştırma
- let mx=0,mxR=0,mxW=0;for(const P of PROJ){for(const[lo,la,x,y]of REF[P.id]){const q=P.f(lo*D2R,la*D2R);const d=Math.hypot(q[0]-x,q[1]-y);if(P.id==='robin')mxR=Math.max(mxR,d);else if(P.id==='wintri')mxW=Math.max(mxW,d);else mx=Math.max(mx,d);}}
- push(['İleri dönüşüm: PROJ ile karşılaştırma','15 projeksiyon, R = 1, her birinde 4–5 nokta (İstanbul, New York, Sidney…)','en büyük fark: 13 projeksiyon · Robinson · Winkel',e(mx)+' · '+e(mxR)+' · '+e(mxW),'PROJ 9.8 değerleri 10⁻⁹’a yuvarlı; Robinson’da fark tablonun ara değerlemesinden']);await tick();
+ let mx=0,mxR=0,mxW=0;for(const P of PROJ){for(const[lo,la,x,y]of REF[P.id]){const q=P.f(lo*D2R,la*D2R);const d=Math.hypot(q[0]-x,q[1]-y);if(P.id==='robin')mxR=Math.max(mxR,d);else if(['wintri','aitoff','vdg'].includes(P.id))mxW=Math.max(mxW,d);else mx=Math.max(mx,d);}}
+ push(['İleri dönüşüm: PROJ ile karşılaştırma',PROJ.length+' projeksiyon, R = 1, her birinde 4–5 nokta (İstanbul, New York, Sidney…); konikler φ₁ = 30°, φ₂ = 60°','en büyük fark: '+(PROJ.length-4)+' projeksiyon · Robinson · Winkel, Aitoff, Van der Grinten',e(mx)+' · '+e(mxR)+' · '+e(mxW),'PROJ 9.8 değerleri 10⁻⁹’a yuvarlı; Robinson’da fark tablonun ara değerlemesinden']);await tick();
  {const r1=makeRot(28.98*D2R,41.01*D2R,0);let m1=0;for(const[lo,la,x,y]of REF.aeqd_ist){const q=PJ.aeqd.f(...r1.f(lo*D2R,la*D2R));m1=Math.max(m1,Math.hypot(q[0]-x,q[1]-y));}
   const r2=makeRot(27*D2R,0,HP);let m2=0;for(const[lo,la,x,y]of REF.tmerc27){const q=PJ.merc.f(...r2.f(lo*D2R,la*D2R));m2=Math.max(m2,Math.hypot(q[1]-x,-q[0]-y));}
   push(['Eğik ve enine konumlar','İstanbul merkezli azimutal eşuzaklık; 27° D boylamında enine Mercator (UTM 35. dilim ekseni)','en büyük fark',e(m1)+' · '+e(m2),'PROJ aeqd ve tmerc (küre)']);}
  await tick();
  // 2 ters dönüşüm
- {let m=0,wm=0;let sd=12345;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};for(const P of PROJ){for(let i=0;i<400;i++){const l=(rnd()*2-1)*PI*0.999,p=Math.asin((rnd()*2-1)*0.999);const q=P.f(l,p);if(!q)continue;const g=P.inv(q[0],q[1]);if(!g){m=Infinity;continue;}const d=gcDist([l,p],g);if(P.id==='wintri')wm=Math.max(wm,d);else m=Math.max(m,d);}}
-  push(['Ters dönüşüm','15 projeksiyon × 400 rastgele nokta: ileri, sonra geri','en büyük açısal hata (radyan): kapalı formül / Winkel (Newton yöntemi)',e(m)+' / '+e(wm),'< 10⁻⁹']);}
+ {let m=0,wm=0;let sd=12345;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};for(const P of PROJ){for(let i=0;i<400;i++){const l=(rnd()*2-1)*PI*0.999,p=Math.asin((rnd()*2-1)*0.999);const q=P.f(l,p);if(!q)continue;const g=P.inv(q[0],q[1]);if(!g){m=Infinity;continue;}const d=gcDist([l,p],g);if(['wintri','aitoff','vdg'].includes(P.id))wm=Math.max(wm,d);else m=Math.max(m,d);}}
+  push(['Ters dönüşüm',PROJ.length+' projeksiyon × 400 rastgele nokta: ileri, sonra geri','en büyük açısal hata (radyan): kapalı formül / Winkel, Aitoff, Van der Grinten (Newton yöntemi)',e(m)+' / '+e(wm),'< 10⁻⁹']);}
  await tick();
  // 3 açı ve alan korunumu
  {let wc=0,sa=0;for(let j=1;j<60;j++)for(let i=0;i<60;i++){const l=-PI+2*PI*(i+0.5)/60,p=-HP+PI*j/60;for(const id of['merc','stere']){const T=tissotF(PJ[id],l,p);if(T)wc=Math.max(wc,T.w);}for(const id of['cea','gall','sinu','moll','eqearth','laea']){const T=tissotF(PJ[id],l,p);if(T)sa=Math.max(sa,Math.abs(T.s-1));}}
@@ -140,6 +220,27 @@ async function runTests(cb){const rows=[];const push=r=>{rows.push(r);cb&&cb(row
   await tick();
   const merc=PJ.merc,rot=makeRot(0,0,0);let ga=0,gt=0,aa=0,at=0;for(const c of COUNTRIES){if(c.iso!=='GRL'&&c.kit!==0)continue;const ci=COUNTRIES.indexOf(c);const cells=countryCells(M,ci,4000);const ar=countryArea(c);const s=apparent(merc,rot,cells);if(c.iso==='GRL'){ga=ar*s;gt=ar;}else{aa+=ar*s;at+=ar;}}
   push(['Grönland ve Afrika','Mercator haritasında görünen alan (ekvatordaki ölçekle)','Afrika / Grönland: gerçek · haritada',f(at/gt,1)+' · '+f(aa/ga,2),'Afrika 14 kat büyük, Mercator’da neredeyse eşit görünür']);}
+ await tick();
+ // 7 Sürüm 2: konikler ve yeni eşalan / konform projeksiyonlar
+ {let wc=0;const ea=['aea','eck4','hammer','bonne'];let smin=1e9,smax=0;for(let j=1;j<40;j++)for(let i=0;i<40;i++){const l=-PI*0.95+1.9*PI*(i+0.5)/40,p=(-80+160*j/40)*D2R;const T=tissotF(PJ.lcc,l,p);if(T)wc=Math.max(wc,T.w);for(const id of ea){const U=tissotF(PJ[id],l,p);if(U&&isFinite(U.s)){smin=Math.min(smin,U.s);smax=Math.max(smax,U.s);}}}
+  const ks=['lcc','aea','eqdc'].map(k=>[conicScale(k,30*D2R),conicScale(k,60*D2R)]);const kt=tissotF(PJ.lcc,0.3,30*D2R);
+  push(['Konikler ve yeni eşalan haritalar','Lambert konform konik ω; Albers, Eckert IV, Hammer, Bonne alan çarpanı (1600 nokta); standart paralellerde ölçek','ω en büyük · alan çarpanı aralığı · k(30°), k(60°) üç konikte',f(wc/D2R,6)+'° · '+f(smin,6)+'–'+f(smax,6)+' · '+ks.map(q=>f(q[0],9)+', '+f(q[1],9)).join(' / ')+' (sayısal türevle: '+f(kt.k,6)+')','0 · 1 · hepsi 1']);}
+ await tick();
+ {const b=bestParallels('lcc',36,42),c=bestParallels('aea',36,42);
+  push(['En iyi standart paraleller','Türkiye bandı 36°–42° K; bandın içindeki en büyük |ln k| en küçük olsun','Lambert konform · Albers: φ₁, φ₂ ve en büyük ölçek hatası',f(b.p1,2)+'°, '+f(b.p2,2)+'° (±%'+f((Math.exp(b.err)-1)*100,3)+') · '+f(c.p1,2)+'°, '+f(c.p2,2)+'° (±%'+f((Math.exp(c.err)-1)*100,3)+')','altıda bir kuralı: 37°, 41°']);}
+ await tick();
+ // 8 elipsoit
+ {let mE=0,mK=0,mE2=0,mK2=0;for(const r of REFU){const u=utm(r[1],r[2]);mE=Math.max(mE,Math.abs(u.E-r[4]),Math.abs(u.N-r[5]));mK=Math.max(mK,Math.abs(u.k-r[6]));if(u.z!==r[3])mE=Infinity;const t=tm3(r[1],r[2]);if(t.cm!==r[7])mE2=Infinity;mE2=Math.max(mE2,Math.abs(t.E-r[8]),Math.abs(t.N-r[9]));mK2=Math.max(mK2,Math.abs(t.k-r[10]));}
+  push(['UTM ve Türkiye 3° TM','WGS84 / GRS80 elipsoidi, Krüger serisi (n⁴); Galata, Ankara, Van, Hatay, Sidney, Reykjavik','en büyük fark: E, N (mm) · ölçek k; UTM / TM',f(mE*1000,2)+' · '+e(mK)+' / '+f(mE2*1000,2)+' · '+e(mK2),'PROJ (pyproj 3.8): < 1 mm, < 10⁻⁸']);
+  let mD=0,mA=0;for(const g of REFG){const v=vincenty(g[0],g[1],g[2],g[3]);mD=Math.max(mD,Math.abs(v.d-g[4]));mA=Math.max(mA,Math.abs(v.az-g[5]));}
+  const sk=gcDist([28.98*D2R,41.01*D2R],[-74.006*D2R,40.713*D2R])*RE*1000-REFG[0][4];
+  push(['Elipsoit üzerinde uzaklık (Vincenty)','İstanbul–New York, İstanbul–Tokyo, Ankara–Van, Sidney–Santiago, 0,5° çapraz','en büyük fark: uzaklık (mm) · kalkış açısı · küre eksi elipsoit (İst.–NY)',f(mD*1000,3)+' · '+e(mA)+'° · '+f(sk/1000,2)+' km','PROJ Geod (Karney): < 1 mm']);}
+ await tick();
+ // 9 küresel çokgen
+ {const o=sphPolyArea([[0,0],[HP,0],[0,HP]])/(4*PI);const T=[[28.98,41.01],[32.86,39.93],[27.14,38.42]].map(q=>[q[0]*D2R,q[1]*D2R]);const a1=sphPolyArea(T),a2=Math.abs(ringArea(T.flat()));
+  push(['Çizilen çokgenin alanı','sekizde bir küre (üç dik büyük çember); İstanbul–Ankara–İzmir üçgeni','alan / küre · üçgen (km²): yelpaze ile / kenar integrali ile',f(o,12)+' · '+km(a1*RE*RE)+' / '+km(a2*RE*RE),'1/8 = 0,125 · ikisi aynı']);}
+ setConic(CS[0]/D2R,CS[1]/D2R);
+
  return rows;}
 /*CORE-END*/
-if(typeof module!=="undefined")module.exports={COUNTRIES,PROJ,PJ,makeRot,tissotF,ggIndex,gcDist,gcPath,rhumb,rhumbPath,ringArea,countryArea,centroid,rotBetween,buildMask,maskAt,countryCells,apparent,bounds,outline,vec,ll,wrap,RE,D2R,runTests};
+if(typeof module!=="undefined")module.exports={COUNTRIES,PROJ,PJ,makeRot,tissotF,ggIndex,gcDist,gcPath,rhumb,rhumbPath,ringArea,countryArea,centroid,rotBetween,buildMask,maskAt,countryCells,apparent,bounds,outline,CON,setConic,conicK,conicScale,bestParallels,utm,tm3,tmFwd,tmScale,vincenty,sphPolyArea,REFU,REFG,vec,ll,wrap,RE,D2R,runTests};
