@@ -159,5 +159,9 @@ const T=[
 [158, "Fizik", "Çift sarkaç: kelebek etkisinin elle tutulur hâli", null],
 [159, "Fizik", "Isı denklemi: sıcaklık nasıl yayılır, toprak neden gecikir?", null],
 [160, "Fizik", "Uzay aracı yörüngeleri: Hohmann transferi ve kütleçekim yardımı", null],
-[161, "Matematik", "Zincir eğrisi ve brakistokron: en iyi eğriyi bulmak", null]
+[161, "Matematik", "Zincir eğrisi ve brakistokron: en iyi eğriyi bulmak", null],
+[162, "Fizik", "Elektromanyetik indüksiyon: dinamo, transformatör ve düşen mıknatıs", null],
+[163, "Matematik", "Origami matematiği: katlayarak küp kökü almak ve Miura katlaması", null],
+[164, "Kimya", "Kromatografi: siyah mürekkep kaç renkten oluşur?", null],
+[165, "Coğrafya", "Yamaçların iklimi: bakı, eğim ve Güneş’in açısı", null]
 ];
