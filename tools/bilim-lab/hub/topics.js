@@ -52,7 +52,7 @@ const T=[
 [51, "Biyoloji", "Kalp ve dolaşım", "https://claude.ai/artifact/SrMTf2WxYi7xnXU1QfCynv"],
 [52, "Fizik", "Galaksi çarpışması", "https://claude.ai/artifact/NW3ARZXPjyhfspHuHTKsUM"],
 [53, "Jeoloji", "Dünya'nın iç yapısı ve manyetik alanı", "https://claude.ai/artifact/AjK8naKX7Co4tuRCLTs6WF"],
-[54, "Kimya", "Molekül geometrisi", null],
+[54, "Kimya", "Molekül geometrisi", "https://claude.ai/artifact/67DDH84L8YZeJgHD4NurfB"],
 [55, "Matematik", "Topoloji", null],
 [56, "Fizik", "Kuantum dolanıklık ve Bell eşitsizliği", null],
 [57, "Coğrafya", "Trafik ve kentleşme", null],

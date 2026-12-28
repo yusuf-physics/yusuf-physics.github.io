@@ -52,6 +52,7 @@ const D={
 ,51:{tarih:'27 Aralık 2026',baslik:'Kalp ve dolaşım',ozet:'Dört odacıklı elastans kalbi ve dolaşım: Wiggers diyagramı, basınç–hacim döngüsü, ritim şeridine ekstra atım, dokuz ritim, on altı hasta, tansiyon ölçümü, EKG ekseni ve cetveli.'}
 ,52:{tarih:'28 Aralık 2026',baslik:'Galaksi çarpışması',ozet:'Toomre yöntemiyle üç boyutlu galaksi çarpışmaları: gelgit kuyrukları, köprüler, halkalar ve kabuklar; on iki senaryo, kendi kurulumun, dinamik sürtünme, dönme eğrisi, öz-kütleçekimli N-cisim ve parametre tarayıcı.'}
 ,53:{tarih:'28 Aralık 2026',baslik:'Dünya’nın iç yapısı ve manyetik alanı',ozet:'Deprem dalgalarıyla Dünya’nın içi (PREM, 11 sismik evre, gölge bölgeleri), IGRF-14 ile 1900–2030 manyetik alan, terselmeler, Rikitake dinamosu ve okyanus tabanında manyetik şeritler.'}
+,54:{tarih:'29 Aralık 2026',baslik:'Molekül geometrisi',ozet:'Molekülü kendin kur: VSEPR ile elektron çiftlerinin yerleşmesi, açı sıkışması, nokta grupları ve simetri işlemleri, bağ dipolleri ve elektrik alanında dönen polar moleküller, Coulson hibritleşmesi; 49 tür NIST CCCBDB ile karşılaştırıldı.'}
 };
 const PREV=[
 ["Atom ve Molekül Orbital Simülatörü","Kuantum · orbitaller","https://claude.ai/artifact/8PhqyS1AKUjDywBJsjnPmE"],

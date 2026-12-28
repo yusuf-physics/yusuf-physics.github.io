@@ -86,6 +86,7 @@ category: "App"
 | 51 | Biology | [The heart and circulation](/en/posts/bilim-lab-51-kalp-ve-dolasim/) |
 | 52 | Physics | [Colliding galaxies](/en/posts/bilim-lab-52-galaksi-carpismasi/) |
 | 53 | Geology | [Earth's interior and magnetic field](/en/posts/bilim-lab-53-dunyanin-ic-yapisi/) |
+| 54 | Chemistry | [Molecular geometry](/en/posts/bilim-lab-54-molekul-geometrisi/) |
 
 ### Before Bilim Lab
 
