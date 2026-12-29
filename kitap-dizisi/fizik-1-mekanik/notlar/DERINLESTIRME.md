@@ -93,7 +93,7 @@ düzeyinde kalır.
 | b01 | 70,7 | 7 | 4 | 9 | 17 | 8 | 21 | 8 | ✅ derinleştirildi: Gauss hata yasası, Δ/√12, eğim/kesişim belirsizliği, ağırlıklı ortalama (kanıtlar); Michelson 1879 histogramı ve CODATA 2018 G ölçümleri (gerçek veri), sarkaç doğrusu; ``Ölçümleri birleştirmek'' ve ``Meridyeni ölçmek'' kesimleri; 0,2 mm kısalığın nedeni çekül sapması olarak düzeltildi |
 | b02 | 75,0 | 11 | 4 | 17 | 18 | 7 | 22 | 9 | ✅ derinleştirildi: Maxwell→Heaviside kutusu, ε–δ lemması, BAC–CAB'ın ikinci kanıtı, Binet–Cauchy, Ricci–Levi-Civita kutusu; kesenden teğete (Bolt 2009 verisiyle şekil), Riemann toplamları şekli; Taylor teoremi kesimi (kalanlı kanıt, Bîrûnî ufuk örneği); integral çarpanı, yön alanı şekli, Euler yöntemi yakınsama kanıtı |
 | b03 | 71,5 | 6 | 4 | 12 | 15 | 10 | 20 | 8 | ✅ derinleştirildi: 6 örnek (havada ve gliserinde Aristoteles yasası, ortalama hız teoremi, folyo 107v tek sayılar ve üs uydurma, folyo 116v ve yuvarlanma 5/7, topçu kadranı); folyo 107v (artıklarla) ve 116v gerçek veri şekilleri; Swineshead–Oresme Σn/2ⁿ=2, ölçekleme argümanı, Discorsi IV Önerme 5, 7, 8, 10 kanıtları; Drake'in uyruğu ve ekvator hızı düzeltildi |
-| b04 | 29,1 | 5 | 1 | 7 | 12 | 3 | – | – | ⏳ |
+| b04 | 68,9 | 12 | 5 | 15 | 18 | 5 | 20 | 8 | ✅ derinleştirildi: Highway Code durma mesafeleri (gerçek veri şekli), iki durak arası en kısa süre teoremi ve metro şekli, sarsıntı kutusu; Torricelli 1644 ve güvenlik parabolü (teğetlik, doğrultman, odak; şekil), eğrilik teoremi ve klotoid; kutupsal vektörler ve hodograf (Hamilton teoremi, şekil); Galileo dönüşümlerinin bileşimi, en yakın geçiş ve COLREG kerteriz kuralı |
 | b05 | 31,0 | 4 | 0 | 1 | 10 | 7 | 10 | – | ⏳ |
 | b06 | 30,6 | 5 | 0 | 5 | 12 | 3 | – | – | ⏳ |
 | b07 | 28,3 | 6 | 1 | 4 | 12 | 2 | – | – | ⏳ |
