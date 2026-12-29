@@ -102,6 +102,6 @@ düzeyinde kalır.
 | b10 | 64,0 | 7 | 5 | 13 | 15 | 4 | 18 | 6 | ✅ derinleştirildi: 7 örnek (buz patencisi, dönen tabure, jiroskop yalpalaması, ekinoks presesyonu, Ay'ın uzaklaşması ve günün uzaması vb.), eylemsizlik tensörü ve asal eksenler, Euler denklemleri ve ara eksen kararsızlığı (kanıtlar); jiroskop, tenis raketi, gelgit çıkıntısı, mevsimler şekilleri; gün uzaması 1,8 ms (gözlenen) / 2,3 ms (gelgit) olarak düzeltildi |
 | b11 | 61,9 | 7 | 4 | 12 | 13 | 5 | 19 | 5 | ✅ derinleştirildi: sanal iş ilkesi kesimi (Johann Bernoulli–Varignon mektubu, kanıt), zincir eğrisi ve ters çevrilmiş kemer (Hooke'un anagramı, cosh kanıtı), Euler burkulmasının tam kuramı; yeni örnekler ve şekiller; Hooke'un 1675 kitabının konusu (helioskoplar) ve anagram çözümünün yılı (1678) düzeltildi |
 | b12 | 65,5 | 6 | 3 | 10 | 14 | 8 | 20 | 4 | ✅ derinleştirildi: atmosfer ve kaçış hızı örneği, Galileo uydularıyla Jüpiter'in ve gezegenlerle Güneş'in kütlesi (J2 notu), vis-viva, Hohmann aktarması teoremi (ölçekli şekil, Dünya–Mars örneği), Roche sınırı (önerme ve kanıt; Satürn halkaları, SL9) |
-| b13 | 32,0 | 0 | 3 | 6 | 12 | 2 | – | – | ⏳ |
+| b13 | 63,8 | 7 | 5 | 9 | 17 | 4 | 18 | 4 | ✅ derinleştirildi: Q'nun üç anlamı (kanıt) ve Lorentz eğrisi şekli, kuru sürtünmeli salınıcı (teorem ve şekil), saatlerin fiziği (ızgara sarkaç, Harrison H4), Millennium Köprüsü ve kuvars saat kutuları; araba süspansiyonu, sarkaç Q'su, kadeh ve akort örnekleri; amortisör Q ifadesi düzeltildi |
 | b14 | 29,4 | 3 | 0 | 6 | 12 | 5 | – | – | ⏳ |
 | b15 | 27,7 | 1 | 0 | 5 | 10 | 4 | – | – | ⏳ |
