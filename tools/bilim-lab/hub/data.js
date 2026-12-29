@@ -54,6 +54,7 @@ const D={
 ,53:{tarih:'28 Aralık 2026',baslik:'Dünya’nın iç yapısı ve manyetik alanı',ozet:'Deprem dalgalarıyla Dünya’nın içi (PREM, 11 sismik evre, gölge bölgeleri), IGRF-14 ile 1900–2030 manyetik alan, terselmeler, Rikitake dinamosu ve okyanus tabanında manyetik şeritler.'}
 ,54:{tarih:'29 Aralık 2026',baslik:'Molekül geometrisi',ozet:'Molekülü kendin kur: VSEPR ile elektron çiftlerinin yerleşmesi, açı sıkışması, nokta grupları ve simetri işlemleri, bağ dipolleri ve elektrik alanında dönen polar moleküller, Coulson hibritleşmesi; 49 tür NIST CCCBDB ile karşılaştırıldı.'}
 ,55:{tarih:'29 Aralık 2026',baslik:'Topoloji',ozet:'Möbius şeridinde ayna görüntüsüne dönen karınca, Klein şişesi ve Boy yüzeyi; çokyüzlüleri kesip biçince değişmeyen V − E + F; düğümleri döndür ve gevşet: Alexander polinomu ve renklendirmeler değişmez. Şerit kesme, Gauss–Bonnet, Königsberg; Knot Atlas ile karşılaştırıldı.'}
+,56:{tarih:'30 Aralık 2026',baslik:'Kuantum dolanıklık ve Bell eşitsizliği',ozet:'Bell testi tezgâhı: dolanık foton ve spin çiftleri, Bell durumları, gürültü, uzaklık, fiber kaybı, dedektör verimi ve ışık konisi. S’yi ölç; yerel gizli değişken modelleri, tespit hilesi ve haberleşen model; CHSH oyunu, GHZ–Mermin, E91 kuantum anahtarı ve boşluk avcısı. Aspect 1982’den ETH 2023’e deneylerle karşılaştırıldı, 18 test.'}
 };
 const PREV=[
 ["Atom ve Molekül Orbital Simülatörü","Kuantum · orbitaller","https://claude.ai/artifact/8PhqyS1AKUjDywBJsjnPmE"],

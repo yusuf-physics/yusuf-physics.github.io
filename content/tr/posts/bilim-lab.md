@@ -88,6 +88,7 @@ category: "Uygulama"
 | 53 | Jeoloji | [Dünya'nın iç yapısı ve manyetik alanı](/posts/bilim-lab-53-dunyanin-ic-yapisi/) |
 | 54 | Kimya | [Molekül geometrisi](/posts/bilim-lab-54-molekul-geometrisi/) |
 | 55 | Matematik | [Topoloji](/posts/bilim-lab-55-topoloji/) |
+| 56 | Fizik | [Kuantum dolanıklık ve Bell eşitsizliği](/posts/bilim-lab-56-kuantum-dolaniklik/) |
 
 ### Bilim Lab'den önce
 

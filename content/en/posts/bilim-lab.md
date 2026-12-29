@@ -88,6 +88,7 @@ category: "App"
 | 53 | Geology | [Earth's interior and magnetic field](/en/posts/bilim-lab-53-dunyanin-ic-yapisi/) |
 | 54 | Chemistry | [Molecular geometry](/en/posts/bilim-lab-54-molekul-geometrisi/) |
 | 55 | Mathematics | [Topology](/en/posts/bilim-lab-55-topoloji/) |
+| 56 | Physics | [Quantum entanglement and Bell's inequality](/en/posts/bilim-lab-56-kuantum-dolaniklik/) |
 
 ### Before Bilim Lab
 

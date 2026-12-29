@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>if(!window.claude)window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.csv')?'text/csv':'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}}:null};</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 56 · Fizik · Kuantum dolanıklık ve Bell eşitsizliği</title>
+<meta name="claude:search" content="Etkileşimli Bell testi laboratuvarı: dolanık foton ve spin çiftleri, Bell durumları Φ⁺ Φ⁻ Ψ⁺ Ψ⁻, kısmen dolanık durumlar, Werner durumu ve dekoherans; polarizör açıları, rastgele ayar seçimi, çakışma sayımı, CHSH eşitsizliği S ≤ 2, Tsirelson sınırı 2√2, Horodecki ölçütü, eşleşme (concurrence) ve negatiflik; yerel gizli değişken modelleri (Bell’in doğrusal modeli, Malus modeli), tespit boşluğu ve adil örnekleme, yerellik boşluğu ve ışık konisi, PR kutusu; CHSH oyunu, GHZ durumu ve Mermin eşitsizliği, E91 kuantum anahtar dağıtımı ve dinleyici; Aspect 1982, Weihs 1998, Delft 2015, Micius 2017, BIG Bell Test, ETH 2023 deneyleri; 2022 Nobel Fizik Ödülü">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE an optics bench at night: a crystal glows in the middle, two analysers wait at the ends, counters tick, and a single number decides between Einstein's world and ours
+   IDEA local hidden variables can never push S beyond 2; entangled pairs reach 2√2; every loophole (lost photons, slow switches, signals) is a dial on the bench you can turn to see the bound rescued or broken
+   PICTURE a horizontal bench: source in the centre, Alice left, Bob right, each with a random switch, a rotating polariser with two knobs, a beam splitter and two lamps; under it a space-time diagram with light cones
+   COLOUR Bilim Lab physics blue for the interface; outcome + teal, outcome − amber; classical bound and violations in red
+   TYPE Literata for prose, Inter for controls and figures
+   LAYOUT laptop: bench two thirds with three charts under it, side column with readouts and grouped controls; tools in tabs; reference and theory below */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#0b4f8a,#0a3a66);--acc:light-dark(#0b5fa8,#7cb8f2);--red:light-dark(#c1121f,#ff6b6b);--eq:light-dark(#0e7c66,#4fc7a8);
+--c2:light-dark(#1d5fb8,#6aa8f0);--c3:light-dark(#b87a00,#f2c14e);--c4:light-dark(#0e7c66,#4fc7a8);--c5:light-dark(#c1121f,#ff6b6b);--grid:light-dark(#eef0f3,#1b2028)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:10px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:auto;aspect-ratio:8/5;max-height:640px;min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cv{touch-action:none!important;cursor:grab}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.leg i.ln{width:16px;height:3px;border-radius:0;vertical-align:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--rule)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.row>.sub{margin:10px 0 0;min-width:72px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+#hint{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px;align-content:start}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:24px;letter-spacing:-.01em;white-space:normal;line-height:1.15}
+#status{font:14px/1.5 Inter,sans-serif;color:var(--ink);margin:0;min-height:4.5em;background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 4px 4px 0}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:280px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.data{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols,.data{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,1fr)}.row>.sub{margin:4px 0 0}}
+[hidden]{display:none!important}
+.sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){#main{aspect-ratio:4/3}}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:0 max(5vw,16px)}
+.nav .wrap{display:flex;gap:4px 18px;flex-wrap:wrap;font:500 14px/1 Inter,sans-serif;padding:12px 0}
+.nav a{color:var(--mute);text-decoration:none;padding:6px 0}.nav a:hover{color:var(--acc)}
+#main{aspect-ratio:4/3;max-height:720px}
+.small{font:13px/1.45 Inter,sans-serif;color:var(--mute);margin:0}
+#log{font:13px/1.45 Inter,sans-serif;max-height:150px;overflow:auto;margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+#log li{padding:5px 0;border-bottom:1px solid var(--rule);margin:0;max-width:none}
+#log b{color:var(--acc);font-weight:600}
+.box{border:1px solid var(--rule);border-radius:6px;padding:12px 14px;display:grid;gap:8px;font-family:Inter,sans-serif}
+.box h3{margin:0;font:600 15px Inter,sans-serif}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font:14px/1.4 Inter,sans-serif}.kv span{color:var(--mute)}.kv b{font-weight:600;font-variant-numeric:tabular-nums}
+.stack{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:13px Inter,sans-serif}
+.stack .it{border:1px solid var(--rule);border-radius:4px;padding:4px 8px;font-variant-numeric:tabular-nums;background:var(--panel)}
+.tool{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+.tool .fig{aspect-ratio:4/3;border:1px solid var(--rule);border-radius:6px;min-height:0}
+.tool .fig.half{aspect-ratio:auto;height:300px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.out{font:14px/1.5 Inter,sans-serif;display:grid;gap:10px;overflow-x:auto}
+.ref{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px}
+.tl{list-style:none;padding:0;margin:0;border-left:2px solid var(--acc)}
+.tl li{padding:0 0 12px 16px;position:relative;max-width:none}.tl li::before{content:'';position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tl b{font-family:Inter,sans-serif}
+@media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}#main{aspect-ratio:1/1}.mgrid{grid-template-columns:repeat(var(--n,2),minmax(0,64px))}}
+
+select{font:500 15px Inter,sans-serif;min-height:40px;padding:0 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);max-width:100%}
+.sel{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font:14px Inter,sans-serif}
+.sel label{display:flex;gap:8px;align-items:center}
+#main{aspect-ratio:auto;height:clamp(420px,62vh,640px);max-height:none}
+#cv{cursor:crosshair}
+#tlw{height:64px;min-height:0;border:1px solid var(--rule);border-radius:6px}
+#tlw canvas{cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{min-height:34px;padding:0 10px;font-size:13px}
+.grp{display:grid;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.grp:last-child{border-bottom:0;padding-bottom:0}
+.grp h4{margin:0;font:600 14px Inter,sans-serif;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.grp h4 output{font-weight:600;font-variant-numeric:tabular-nums}
+.ev{display:grid;gap:4px;font:13px/1.4 Inter,sans-serif;margin:0;padding:0;list-style:none}
+.ev li{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--rule);border-radius:4px;padding:4px 4px 4px 8px;margin:0;max-width:none}
+.ev li button{min-height:30px;padding:0 8px;font-size:13px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font:600 12px/1.6 Inter,sans-serif;background:color-mix(in srgb,var(--acc) 15%,var(--bg));color:var(--ink)}
+.pill.warn{background:color-mix(in srgb,var(--red) 15%,var(--bg))}
+th.sort{cursor:pointer;user-select:none}th.sort:hover{color:var(--acc)}
+.tbl-sm td,.tbl-sm th{padding:5px 8px}
+.read.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){#main{height:auto;aspect-ratio:3/4}}
+.ovl{position:absolute;right:8px;bottom:30px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
+.ovl button{font:500 12px Inter,sans-serif;padding:4px 9px;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:rgba(15,18,30,.72);color:#e6e9ef;cursor:pointer}
+.ovl button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:10px}
+.clock{display:flex;flex-direction:column;min-width:220px}.clock strong{font:600 20px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .ch{font:600 11px Inter,sans-serif;color:var(--mute);text-align:center;padding:2px 0}
+.cal .cd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border:1px solid var(--rule);border-radius:4px;background:var(--panel);cursor:pointer;color:var(--ink);font:500 12px Inter,sans-serif}
+.cal .cd:hover{border-color:var(--acc)}.cal .cd canvas{width:34px;height:34px}
+.ok{color:var(--eq);font-weight:600}.bad{color:var(--red);font-weight:600}
+input.num{width:96px}
+#eBody td:first-child{white-space:nowrap}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:14px;align-items:start}
+@media (max-width:700px){.cols2{grid-template-columns:1fr}}
+
+/* 56 */
+#mainW{height:clamp(440px,64vh,640px);min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--panel);position:relative}
+#mainW canvas{touch-action:none;cursor:default}
+.charts{grid-template-columns:repeat(3,minmax(0,1fr))}
+.charts .fig{height:270px}
+#oV1{color:var(--acc)}
+.ang{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font:12px Inter,sans-serif;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-2px}
+.kt tr[data-p]{cursor:pointer}
+.kt tr[data-p]:hover td{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.kt td.p{font-variant-numeric:tabular-nums;white-space:nowrap}
+.calc{display:grid;gap:14px}
+.calc .cr{border:1px solid var(--rule);border-radius:6px;padding:10px 12px;display:grid;gap:8px;font:14px/1.4 Inter,sans-serif;background:var(--bg)}
+.calc .cr h4{margin:0;font:600 14px Inter,sans-serif}
+.calc .in{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.calc .in label{display:flex;gap:6px;align-items:center}
+.calc input{width:92px;min-height:36px;font:14px Inter,sans-serif;padding:0 8px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.calc .res{font-weight:600;font-variant-numeric:tabular-nums}
+.bits{font:600 13px/1.6 ui-monospace,Menlo,Consolas,monospace;word-break:break-all;letter-spacing:.06em}
+.bits .e{color:var(--red);text-decoration:underline}
+.gbit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.gbit button{min-height:38px;font-size:13px;padding:0 6px}
+.sel2{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font:14px Inter,sans-serif}
+.sel2 select{min-height:36px}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#mainW{height:min(118vw,520px)}.ang{grid-template-columns:minmax(0,1fr)}.gbit{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="/bilim-lab/">Bilim Lab</a> · 56 · Fizik</p>
+<h1>Kuantum dolanıklık ve Bell eşitsizliği</h1>
+<p class="lead">Bir kristal aynı anda iki foton doğurur ve onları zıt yönlere yollar. İki uçta iki gözlemci, Alice ve Bob, polarizörlerini birbirinden habersiz döndürür ve fotonun geçip geçmediğine bakar. Sonuçlar tek tek rastgeledir, ama birlikte bakınca öyle güçlü bir uyum çıkar ki hiçbir “önceden kararlaştırılmış talimat” bunu açıklayamaz. Bell’in eşitsizliği bu uyumu tek bir sayıya çevirir: yerel ve gerçekçi her dünyada S ≤ 2, kuantum dünyasında S = 2√2’ye kadar. Bu laboratuvarda kaynağı, açıları, uzaklığı, dedektörleri ve hatta doğanın yasasını değiştirip S’yi kendin ölç; boşlukları kapat ve klasik modellerin nerede çöktüğünü gör.</p>
+</div></header>
+<nav class="nav" aria-label="Bölümler"><div class="wrap"><a href="#lab">Laboratuvar</a><a href="#araclar">Araçlar</a><a href="#basvuru">Başvuru</a><a href="#teori">Teori</a><a href="#yontem">Doğrulama</a><a href="#dene">Kendin dene</a><a href="#ilgili">Bağlantılar</a></div></nav>
+<main>
+<section class="band" id="lab"><div class="wrap lab">
+ <div class="stage">
+  <div class="row"><p class="sub">Hazır</p><div class="chips" id="pre"></div></div>
+  <div class="fig" id="mainW"><canvas id="cv" tabindex="0" aria-label="Bell testi düzeneği: ortada kaynak, solda Alice, sağda Bob. Polarizör tutamaklarını sürükleyerek açıları, istasyonları yatay sürükleyerek uzaklığı değiştir; bir nesneye tıklayarak seç."></canvas></div>
+  <div class="bar"><button id="play" class="pri">Başlat</button>
+   <span class="sub" style="margin:0">Hız</span><div class="seg" id="spd"></div>
+   <button id="step">Tek çift</button><button id="clear">Sayımları sıfırla</button><button id="undo" disabled>Geri al</button>
+   <button id="csvBtn" hidden>CSV indir</button><button id="pngBtn" hidden>Görüntü indir</button><button id="copyBtn">CSV’yi kopyala</button></div>
+  <p id="hint" class="small">Polarizörlerdeki dolu tutamak birinci ayarı (a ya da b), boş tutamak ikinci ayarı (a′ ya da b′) gösterir; sürükleyerek döndür. İstasyonu yatay sürükleyince uzaklık değişir. Kaynağa ya da bir istasyona tıklayınca ayrıntıları yan panelde açılır.</p>
+  <div class="charts">
+   <div><p class="sub">İlişki E(α, β): α = a sabit, β değişiyor</p><div class="fig"><canvas id="fA" aria-label="İlişki eğrileri: kuantum, Bell’in doğrusal modeli ve Malus modeli; ölçülen noktalar hata çubuklarıyla"></canvas></div></div>
+   <div><p class="sub">S’nin gelişimi (çakışma sayısıyla)</p><div class="fig"><canvas id="fB" aria-label="Ölçülen en büyük |S| ve 1σ bandı; klasik sınır 2, Tsirelson sınırı 2√2"></canvas></div></div>
+   <div><p class="sub">Dört ayar çiftinde sonuçlar</p><div class="fig"><canvas id="fC" aria-label="Her ayar çifti için ++, +−, −+, −− oranları"></canvas></div></div>
+  </div>
+ </div>
+ <aside class="side">
+  <div class="read sticky">
+   <div><span>|S| (en büyük biçim)</span><strong id="oV1">–</strong></div>
+   <div><span>Klasik sınırın üstü</span><strong id="oV2">–</strong></div>
+   <div><span>Çakışma (çift)</span><strong id="oV3">–</strong></div>
+   <div><span>Simüle edilen süre</span><strong id="oV4">–</strong></div>
+  </div>
+  <p id="status" aria-live="polite"></p>
+  <div class="grp"><h4>Kaynak</h4>
+   <div class="seg" id="ptSeg"></div>
+   <div class="seg" id="stSeg"></div>
+   <div class="ctl" id="ctlSrc"></div>
+   <p class="sub" style="margin:6px 0 0">Doğanın yasası (model)</p><div class="seg" id="mdSeg"></div>
+   <p class="small" id="mdNote"></p>
+  </div>
+  <div class="grp"><h4>Ölçüm ayarları <button id="bestB" style="min-height:30px;font-size:13px;padding:0 10px">En iyi açılar</button></h4>
+   <div class="ang ctl" id="ctlAng"></div>
+   <p class="sub" style="margin:4px 0 0">Ayar seçimi</p><div class="seg" id="swSeg"></div>
+  </div>
+  <div class="grp"><h4>Kanal ve dedektörler</h4>
+   <div class="sel2"><label>Kanal <select id="chSel"></select></label></div>
+   <div class="ctl" id="ctlCh"></div>
+   <div class="tg"><label><input type="checkbox" id="foldC"> Tıklamayanları da say (∅ = +1, adil örnekleme varsayma)</label></div>
+  </div>
+  <div class="grp" id="selG"><h4 id="selH">Seçili nesne</h4><div class="kv" id="selOut"></div></div>
+  <div class="grp"><h4>Katmanlar</h4><div class="tg" id="lay"></div></div>
+  <div class="grp"><h4>Olay günlüğü</h4><ul id="log"></ul></div>
+  <div class="grp"><h4>Durumu paylaş</h4>
+   <div class="bar" style="gap:6px"><button id="shCopy">Kodu kopyala</button><button id="shLoad">Koddan yükle</button></div>
+   <input id="shIn" aria-label="Paylaşım kodu" placeholder="BL56:… kodunu buraya yapıştır" style="min-height:36px;font:13px Inter,sans-serif;padding:0 8px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink);min-width:0">
+   <p class="small">Kod; kaynağı, modeli, açıları, uzaklıkları, kanalı, dedektörleri ve katmanları taşır (sayımları taşımaz).</p></div>
+ </aside>
+</div></section>
+
+<section class="band alt" id="araclar"><div class="wrap">
+ <h2>Araçlar</h2>
+ <p>Altı deney: bir iki kübitlik durumun ne kadar dolanık olduğunu ölçmek, CHSH oyununu oynamak, üç parçacıkla tek atışta karar veren GHZ testi, dolanıklıkla gizli anahtar paylaşmak, boşlukları bilerek açıp kapatmak ve elle yapılacak hesaplar.</p>
+ <div class="chips" id="tabs" role="tablist" aria-label="Araçlar"></div>
+
+ <div id="tA" class="tool">
+  <div><div class="fig"><canvas id="cA" aria-label="Solda dolanıklık haritası: yatayda görünürlük p, dikeyde dolanıklık açısı θ; ayrılabilir, dolanık ama Bell’i ihlal etmeyen ve ihlal eden bölgeler. Sağda yoğunluk matrisinin gerçek kısmı."></canvas></div></div>
+  <div class="out">
+   <p><b>Durum analizörü.</b> Laboratuvardaki kaynağın ürettiği durumu çözümler. Haritada, saf durum cos θ|HH⟩ + sin θ|VV⟩’ye p oranında karışmamış ışık eklenmiş durumlar var: sol alt köşe ayrılabilir (dolanık değil), orta bant dolanık ama CHSH’i ihlal edemez, sağ üst ihlal eder. Haritaya tıklayınca o durum laboratuvara yüklenir.</p>
+   <div class="kv" id="anOut"></div>
+   <div class="bar" style="gap:6px"><button id="anApply">Bu durumun en iyi açılarını uygula</button></div>
+  </div>
+ </div>
+
+ <div id="tB" class="tool" hidden>
+  <div><div class="fig"><canvas id="cB" aria-label="CHSH oyununda tur sayısıyla kazanma oranı: klasik strateji, kuantum strateji ve PR kutusu"></canvas></div></div>
+  <div class="out">
+   <p><b>CHSH oyunu.</b> Hakem Alice’e rastgele bir bit x, Bob’a rastgele bir bit y verir. Konuşamadan birer bit a ve b söylerler. Kazanma kuralı: a ⊕ b = x ∧ y (ikisi de 1 aldıysa cevaplar farklı, yoksa aynı olmalı). Önceden anlaşılan hiçbir strateji %75’i aşamaz. Paylaşılan dolanık bir çift %85,4’e çıkar.</p>
+   <p class="sub" style="margin:0">Klasik strateji: hangi bite ne cevap verilecek</p>
+   <div class="gbit" id="gStrat"></div>
+   <div class="bar" style="gap:6px"><button id="gPlay" class="pri">1000 tur oyna</button><button id="gReset">Sıfırla</button></div>
+   <div class="kv" id="gOut"></div>
+  </div>
+ </div>
+
+ <div id="tC" class="tool" hidden>
+  <div><div class="fig"><canvas id="cC" aria-label="GHZ testi: üç ölçüm istasyonu, dört ayar birleşimi ve sonuçların çarpımı; Mermin büyüklüğünün görünürlükle değişimi"></canvas></div></div>
+  <div class="out">
+   <p><b>GHZ ve Mermin.</b> Üç parçacık (|000⟩ + |111⟩)/√2 durumunda. Her biri X ya da Y yönünde ölçülür. Kuantum mekaniği kesin olarak şunu söyler: XXX’in çarpımı +1, XYY, YXY ve YYX’in çarpımı −1. Her parçacığa önceden x ve y cevapları yazan hiçbir talimat seti dördünü birden sağlayamaz: en fazla üçü. Bir talimat seti seç ve dene.</p>
+   <p class="sub" style="margin:0">Talimat seti: parçacık 1, 2, 3 için X ve Y cevapları</p>
+   <div class="gbit" id="ghzStrat" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+   <div class="ctl" id="ctlGhz"></div>
+   <div class="bar" style="gap:6px"><button id="ghzRun" class="pri">400 üçlü ölç</button></div>
+   <div class="kv" id="ghzOut"></div>
+  </div>
+ </div>
+
+ <div id="tD" class="tool" hidden>
+  <div><div class="fig"><canvas id="cD" aria-label="E91 protokolü: dokuz ayar çiftinde ilişkiler, anahtar bitleri ve dinleyicinin etkisi"></canvas></div></div>
+  <div class="out">
+   <p><b>Kuantum anahtar (E91).</b> Ekert’in 1991 protokolü: Alice üç, Bob üç açıdan birini rastgele seçer. Aynı açıya denk gelen çiftler gizli anahtar olur. Farklı açılardaki çiftlerle S hesaplanır. Arada Eve çiftleri yakalayıp ölçer ve yerine kendi fotonlarını yollarsa ilişki klasikleşir: S düşer, anahtarda hata çıkar. S, hattın güvenli olup olmadığını cihazların içine bakmadan söyler.</p>
+   <div class="ctl" id="ctlE91"></div>
+   <div class="bar" style="gap:6px"><button id="e91Run" class="pri">Anahtar dağıt</button></div>
+   <div class="kv" id="e91Out"></div>
+   <div><p class="sub" style="margin:0">Anahtarın ilk 64 biti (Alice / Bob, hatalar altı çizili)</p><p class="bits" id="e91Bits"></p></div>
+  </div>
+ </div>
+
+ <div id="tE" class="tool" hidden>
+  <div><div class="fig"><canvas id="cE" aria-label="Dedektör verimine göre S: yerel hile modeli yalnızca çakışmalarla, aynı model tıklamayanlar sayılınca, kuantum çift tıklamayanlar sayılınca"></canvas></div></div>
+  <div class="out">
+   <p><b>Boşluk avcısı.</b> Bir Bell testi ancak üç kapı kapalıysa yerel gerçekçiliği dışlar. <b>Tespit boşluğu:</b> fotonların çoğu kaybolursa, yalnızca yakalananlara bakmak bir hileye izin verir. Yerel bir model, “uygun olmayan” ayarlarda kendini kaybettirerek S’yi 2√2’ye çıkarabilir. <b>Yerellik boşluğu:</b> ayar seçimi ile öteki uçtaki ölçüm arasında ışık gidip gelebiliyorsa, bir sinyal her şeyi açıklayabilir. <b>Seçim özgürlüğü:</b> ayarlar kaynaktan bağımsız seçilmelidir.</p>
+   <div class="ctl" id="ctlLh"></div>
+   <div class="kv" id="lhOut"></div>
+  </div>
+ </div>
+
+ <div id="tF" class="tool" hidden>
+  <div class="calc" id="calc"></div>
+  <div class="out"><p><b>Hesaplar.</b> Her satır bir formül. Değerleri değiştir, sonuç hemen güncellenir. Formüllerin nereden geldiği Teori bölümünde.</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="basvuru"><div class="wrap">
+ <h2>Başvuru</h2>
+ <h3>Önemli Bell deneyleri</h3>
+ <p class="small">S değerleri ve uzaklıklar yayımlanmış makalelerden alındı (kaynaklar Doğrulama bölümünde). “Kapanan boşluklar” sütunu deneyin hangi varsayımı kendi düzeneğiyle dışladığını gösterir. Bir satıra tıklayınca laboratuvar o deneye benzer bir düzene geçer (değerler yaklaşık bir canlandırmadır).</p>
+ <div class="scroll"><table class="tbl-sm kt" id="exT"><thead><tr><th>Yıl</th><th>Deney</th><th>Sistem</th><th>Uzaklık</th><th>Sonuç</th><th>Kapanan boşluklar</th></tr></thead><tbody></tbody></table></div>
+ <h3 style="margin-top:28px">Durum kataloğu</h3>
+ <p class="small">Fotonda H yatay, V dikey polarizasyondur; polarizör açısı α ile ölçüm, Bloch küresinde 2α yönünde ölçüme karşılık gelir. E(α, β), iki sonucun çarpımının ortalamasıdır. Bir satıra tıklayınca kaynak o duruma geçer.</p>
+ <div class="scroll"><table class="tbl-sm kt" id="stT"><thead><tr><th>Durum</th><th>Yazılışı</th><th>E(α, β) (foton)</th><th class="n">En büyük S</th><th class="n">Eşleşme C</th><th>Not</th></tr></thead><tbody></tbody></table></div>
+ <div class="ref" style="margin-top:28px">
+  <div><h3>Tarihçe</h3><ul class="tl" id="hist"></ul></div>
+  <div><h3>Sık yapılan yanlışlar</h3><ul id="myth"></ul></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori</h2>
+  <h3>1. EPR: “Fiziksel gerçekliğin tam tarifi”</h3>
+  <p>1935’te Einstein, Podolsky ve Rosen, birlikte doğmuş iki parçacığın ölçümlerinin birbirine kusursuzca bağlı olabileceğini fark etti. Birinin sonucunu ölçen, ötekinin sonucunu ona dokunmadan kesinlikle bilir. Onlara göre bu, sonucun en baştan belirli olduğunu, yani kuantum mekaniğinin tarifinin eksik olduğunu gösteriyordu: parçacıklar yanlarında “gizli değişkenler” taşımalıydı. Aynı yıl Schrödinger bu bağa <b>dolanıklık</b> (Verschränkung) adını verdi ve onu kuantum mekaniğinin en karakteristik özelliği saydı. Bohm 1951’de düşünce deneyini iki spin ½ parçacıkla yeniden yazdı; bugünkü Bell testlerinin dili budur.</p>
+  <h3>2. Bell durumları</h3>
+  <p>İki kübitlik dört <b>Bell durumu</b> en çok dolanık durumlardır:</p>
+  <div class="eq">|Φ<sup>±</sup>⟩ = (|HH⟩ ± |VV⟩)/√2 &nbsp; &nbsp; |Ψ<sup>±</sup>⟩ = (|HV⟩ ± |VH⟩)/√2</div>
+  <p>Hiçbiri iki ayrı fotonun durumunun çarpımı olarak yazılamaz. Tek bir fotona bakan herkes tamamen rastgele sonuç görür (yarı yarıya geçer), ama iki sonuç birlikte bakıldığında sıkıca ilişkilidir. Φ⁺ için iki polarizör aynı açıdaysa sonuçlar her zaman aynıdır, dik açıdaysa her zaman farklıdır. Ara açılarda ilişki şudur:</p>
+  <div class="eq">E(α, β) = P(aynı) − P(farklı) = cos 2(α − β)</div>
+  <p>Spin ½ singletinde Stern–Gerlach mıknatısları a ve b yönündeyse E = −cos(a − b) olur. Fotondaki 2 çarpanı, polarizasyonun 180°’de kendini tekrarlamasından gelir: 90° dönmüş polarizör, spinde 180° dönmüş mıknatısa karşılık gelir.</p>
+  <h3>3. Yerel gizli değişkenler ve Bell’in teoremi</h3>
+  <p>Bell (1964) EPR’nin önerisini ciddiye aldı ve sınanabilir bir biçime soktu. Her çift, kaynaktan bir λ değeri (talimat seti) alsın. Alice’in sonucu yalnızca kendi ayarına ve λ’ya, Bob’unki yalnızca kendi ayarına ve λ’ya bağlı olsun (<b>yerellik</b>). Ayarlar λ’dan bağımsız seçilsin (<b>seçim özgürlüğü</b>). O zaman ilişki şu biçimde yazılabilir:</p>
+  <div class="eq">E(a, b) = ∫ A(a, λ) B(b, λ) ρ(λ) dλ</div>
+  <p>Bell, bu biçimdeki her ilişkinin kuantum öngörüsüyle bazı açılarda çeliştiğini gösterdi. Önemli olan hangi λ’nın seçildiği değil, yalnızca bu yapıdır; dolayısıyla teorem bütün yerel gizli değişken kuramlarını birden kapsar.</p>
+  <h3>4. CHSH eşitsizliği</h3>
+  <p>Clauser, Horne, Shimony ve Holt (1969) teoremi deneye uygun hâle getirdi. Alice a ya da a′, Bob b ya da b′ ölçer. Her λ için sonuçlar ±1 olduğundan:</p>
+  <div class="eq">A(B + B′) + A′(B − B′) = ±2 &nbsp;⇒&nbsp; S = E(a,b) + E(a,b′) + E(a′,b) − E(a′,b′) ≤ 2</div>
+  <p>B + B′ ile B − B′’den biri sıfır, öteki ±2 olmak zorundadır; ortalama alınınca |S| ≤ 2 çıkar. Eksi işaretinin hangi terimde durduğu bir tercihtir. Laboratuvar dört yerleşimi ve genel işareti tarayıp en büyüğünü gösterir (8 CHSH biçimi).</p>
+  <h3>5. Kuantum öngörüsü ve Tsirelson sınırı</h3>
+  <p>Φ⁺ ve polarizörler a = 0°, a′ = 45°, b = 22,5°, b′ = −22,5° iken dört ilişki de ±cos 45° = ±0,707 olur ve S = 4 × 0,707 = 2√2 ≈ 2,828 çıkar. Tsirelson (1980) kuantum mekaniğinde hiçbir durum ve hiçbir ölçümle 2√2’nin aşılamayacağını kanıtladı. Yerel olmayan ama yine de ışıktan hızlı sinyal göndermeyen kuramsal bir “PR kutusu” (Popescu–Rohrlich 1994) S = 4’e çıkabilirdi. Doğanın neden 2√2’de durduğu hâlâ araştırılıyor.</p>
+  <h3>6. Gürültü, Werner durumu ve Horodecki ölçütü</h3>
+  <p>Gerçek bir kaynak saf bir Bell durumu üretmez. Bir kısmı gürültüdür. Werner durumu ρ = p|Ψ⁻⟩⟨Ψ⁻| + (1 − p)I/4, p > 1/3 iken dolanıktır, ama CHSH’i ancak p > 1/√2 ≈ 0,707 iken ihlal eder: S = 2√2 p. Aradaki bölgede durum dolanıktır, ama bu dolanıklık bu testle görünmez. Genel bir iki kübitlik durumun en büyük S’sini Horodecki ailesi (1995) verdi:</p>
+  <div class="eq">S<sub>en büyük</sub> = 2 √(u₁ + u₂), &nbsp; T<sub>ij</sub> = Tr[ρ σ<sub>i</sub> ⊗ σ<sub>j</sub>]</div>
+  <p>Burada u₁ ve u₂, TᵀT matrisinin en büyük iki özdeğeridir. Saf durum cos θ|HH⟩ + sin θ|VV⟩ için S = 2√(1 + sin² 2θ): dolanık her saf durum, ne kadar az dolanık olursa olsun, Bell’i ihlal eder (Gisin 1991). Dolanıklığın kendisini <b>eşleşme</b> C (Wootters 1998) ve <b>negatiflik</b> N ölçer. Kısmi devrik alınan matrisin negatif bir özdeğeri varsa durum dolanıktır (Peres–Horodecki ölçütü).</p>
+  <h3>7. Boşluklar</h3>
+  <p><b>Tespit:</b> fotonların bir kısmı kaybolur. Yalnızca iki tarafın da yakaladığı çiftlere bakmak (adil örnekleme varsayımı), yerel bir modelin kendini “uygun olmayan” ayarlarda kaybettirmesine izin verir. Maksimum dolanık çiftlerle bu kapıyı kapatmak için CHSH’te verimin 2(√2 − 1) ≈ %82,8’i aşması gerekir. Eberhard (1993) az dolanık durumlarla eşiği %66,7’ye indirdi. <b>Yerellik:</b> bir taraftaki ayar seçimi ile öteki taraftaki ölçümün bitişi ışıkla bağlanamamalıdır (uzay benzeri ayrık). <b>Seçim özgürlüğü:</b> ayarı seçen rastgele sayılar kaynaktaki λ ile ilişkili olmamalıdır. BIG Bell Test (2018) bunun için yaklaşık 100 000 gönüllünün seçimlerini kullandı. Üç boşluğun birlikte kapatıldığı ilk deneyler 2015’te Delft, Viyana ve Boulder’da yapıldı.</p>
+  <h3>8. Sinyal gönderilemez</h3>
+  <p>Dolanıklık “ışıktan hızlı” bir etki gibi görünse de mesaj taşıyamaz. Alice’in sonuçlarının dağılımı Bob’un ayarına bağlı değildir:</p>
+  <div class="eq">P(A = + | a, b) = P(A = + | a, b′)</div>
+  <p>İlişki ancak iki taraf sonuçlarını sıradan bir kanaldan (ışık hızıyla) karşılaştırınca görünür. Laboratuvarda bir istasyonu seçince bu iki olasılık yan yana gösterilir; sayım arttıkça aradaki fark istatistiksel gürültüye iner.</p>
+  <h3>9. GHZ, anahtar dağıtımı ve rastgelelik</h3>
+  <p>Greenberger, Horne ve Zeilinger (1989) üç parçacıkla eşitsizliğe bile gerek olmadığını gösterdi: GHZ durumunda dört ölçümün öngörüsü kesin ±1’dir ve hiçbir talimat seti dördünü birden sağlayamaz. Mermin (1990) bunu M ≤ 2 eşitsizliğine çevirdi; kuantum değeri 4’tür. Ekert (1991) Bell ihlalini güvenlik testi olarak kullanan anahtar dağıtımını önerdi: S yüksekse, kanaldaki dinleyici fotonlar hakkında bilgi edinmemiş demektir. Bugün aynı fikir, cihazlara güvenmeye gerek bırakmayan (cihazdan bağımsız) kuantum kriptografisinin ve sertifikalı rastgele sayı üretiminin temelidir.</p>
+  <h3>10. Simülasyonun içi</h3>
+  <p><b>Durum:</b> kaynak 4 × 4 karmaşık bir yoğunluk matrisi ρ = p[(1 − γ)|ψ⟩⟨ψ| + γ diag(|ψ⟩⟨ψ|)] + (1 − p)I/4 üretir. Burada |ψ⟩ = cos θ|a⟩ + e<sup>iφ</sup> sin θ|b⟩, p görünürlük, γ dekoherans (ilişkili ama dolanık olmayan karışım) oranıdır. <b>Ölçüm:</b> açısı α olan polarizör, Bloch küresinde (sin 2α, 0, cos 2α) yönünde bir izdüşümdür. Dört sonucun olasılığı P = Tr[ρ Π<sub>A</sub> ⊗ Π<sub>B</sub>] ile tam hesaplanır. <b>Kayıp:</b> her foton η = (kanal geçirgenliği) × (dedektör verimi) olasılıkla yakalanır. Yakalanmazsa, karanlık sayım olasılığıyla rastgele bir sonuç verir, yoksa “∅” olur. Kanal geçirgenliği 10<sup>−αL/10</sup>’dur. Böylece her ayar çifti için 3 × 3 = 9 sonuçlu bir dağılım çıkar. Her çiftte ayarlar rastgele seçilir ve sonuç bu dağılımdan çekilir. <b>Modeller:</b> Bell’in doğrusal modeli λ’yı çember üzerinde düzgün seçer ve A = sgn cos(2α − λ) verir. Malus modelinde her foton cos² yasasıyla bağımsız geçer. Hile modeli tespit boşluğunu, haberleşen model yerellik boşluğunu kullanır. PR kutusu kuramsal bir sınır olarak eklendi. <b>İstatistik:</b> E = (N<sub>aynı</sub> − N<sub>farklı</sub>)/N, σ<sub>E</sub> = √((1 − E²)/N), σ<sub>S</sub> dört terimin σ’larının karesel toplamıdır.</p>
+ </div>
+</div></section>
+
+<section class="band" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <p>Testler yayımdan önce Node.js’te çalıştırıldı; sonuçlar aşağıda. “Testleri tekrar çalıştır” aynı kodu şimdi tarayıcında çalıştırır.</p>
+ <div class="scroll"><table class="tbl-sm"><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th>Sonuç</th><th>Beklenen</th><th></th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <div class="bar" style="margin-top:10px"><button id="runT">Testleri tekrar çalıştır</button><span id="vnote" class="small"></span></div>
+ <h3>Basitleştirmeler</h3>
+ <ul>
+  <li><b>Ölçüm düzlemi:</b> polarizörler ve Stern–Gerlach mıknatısları Bloch küresinin bir büyük çemberinde (x–z düzlemi) döner. Faz φ sıfırdan farklıyken ilişkinin bir kısmı y yönüne kayar. Gerçek deneylerde bu bir dalga plakasıyla düzeltilir; analizör hem düzlemle sınırlı hem de üç boyutlu en büyük S’yi gösterir.</li>
+  <li><b>Kaynak:</b> her “çift” tek bir foton çiftidir. Aynı anda iki çift üretilmesi, zamanlama penceresi ve rastgele (aksidental) çakışmalar yalnızca karanlık sayımlarla temsil edilir.</li>
+  <li><b>Deney canlandırmaları:</b> Başvuru tablosundaki ön ayarlar, yayımlanmış S değerine ulaşacak bir görünürlük p ile kurulur. Uzaklık, kayıp ve dedektör verimi yaklaşık değerlerdir; gerçek düzenekler (atom kaskadı, olay hazır (event-ready) spin dolanıklığı, uydu bağlantısı) çok daha karmaşıktır.</li>
+  <li><b>Hile ve haberleşme modelleri</b> öğretici amaçlıdır: CHSH’in dört ayarına göre kurulmuşlardır, keyfi açılarda kuantum eğrisini taklit etmezler.</li>
+  <li><b>Hata çubukları</b> ikiterimli dağılımdan gelir (1σ). Bir ihlalin gerçekten anlamlı olması için deneylerde ayrıca p değeri hesaplanır ve ayarların önceden kestirilebilirliği hesaba katılır.</li>
+ </ul>
+ <p class="small" id="srcs">Kaynaklar: A. Einstein, B. Podolsky, N. Rosen, Phys. Rev. 47, 777 (1935); J. S. Bell, Physics 1, 195 (1964); J. F. Clauser, M. A. Horne, A. Shimony, R. A. Holt, Phys. Rev. Lett. 23, 880 (1969); S. J. Freedman, J. F. Clauser, Phys. Rev. Lett. 28, 938 (1972); B. S. Tsirelson (Cirel’son), Lett. Math. Phys. 4, 93 (1980); A. Aspect, P. Grangier, G. Roger, Phys. Rev. Lett. 49, 91 (1982); A. Aspect, J. Dalibard, G. Roger, Phys. Rev. Lett. 49, 1804 (1982); D. M. Greenberger, M. A. Horne, A. Zeilinger (1989) ve N. D. Mermin, Phys. Rev. Lett. 65, 1838 (1990); A. K. Ekert, Phys. Rev. Lett. 67, 661 (1991); N. Gisin, Phys. Lett. A 154, 201 (1991); P. H. Eberhard, Phys. Rev. A 47, R747 (1993); S. Popescu, D. Rohrlich, Found. Phys. 24, 379 (1994); R. Horodecki, P. Horodecki, M. Horodecki, Phys. Lett. A 200, 340 (1995); W. K. Wootters, Phys. Rev. Lett. 80, 2245 (1998); G. Weihs ve ark., Phys. Rev. Lett. 81, 5039 (1998); M. A. Rowe ve ark., Nature 409, 791 (2001); A. Acín ve ark., Phys. Rev. Lett. 98, 230501 (2007); B. Hensen ve ark., Nature 526, 682 (2015); M. Giustina ve ark., Phys. Rev. Lett. 115, 250401 (2015); L. K. Shalm ve ark., Phys. Rev. Lett. 115, 250402 (2015); J. Yin ve ark., Science 356, 1140 (2017); The BIG Bell Test Collaboration, Nature 557, 212 (2018); S. Storz ve ark., Nature 617, 265 (2023). Fiberde 1550 nm için 0,2 dB/km standart telekom değeridir; 810 nm değeri yaklaşıktır (kaynaktan kontrol edilmedi).</p>
+</div></section>
+
+<section class="band alt" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try" id="tryBox"></div>
+</div></section>
+
+<section class="band" id="ilgili"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="/bilim-lab/37/"><b>Bilim Lab 37 · Spin ve Bloch küresi</b><small>Tek bir kübit: Stern–Gerlach, Bloch küresi ve ölçüm yönleri. Bu sayfadaki her polarizör o kürenin bir yönüdür.</small></a>
+  <a href="/bilim-lab/13/"><b>Bilim Lab 13 · Çift yarık deneyi</b><small>Tek parçacık girişimi ve ölçümün girişimi silmesi; dolanıklık aynı soruyu iki parçacığa taşır.</small></a>
+  <a href="/bilim-lab/01/"><b>Bilim Lab 01 · Schrödinger denklemi ve tünelleme</b><small>Dalga fonksiyonu ve olasılık genliği; burada iki parçacığın ortak dalga fonksiyonuna genişliyor.</small></a>
+  <a href="/bilim-lab/16/"><b>Bilim Lab 16 · Olasılık ve merkezi limit teoremi</b><small>Hata çubuklarının kaynağı: sayım arttıkça S’nin belirsizliği 1/√N ile küçülür.</small></a>
+  <a href="/bilim-lab/46/"><b>Bilim Lab 46 · Atomik spektrumlar</b><small>İlk Bell deneylerinde dolanık fotonlar kalsiyum atomunun art arda iki geçişinden doğuyordu.</small></a>
+  <span class="soon"><b>Ising modeli</b><small>Bilim Lab 59 · komşu spinlerin birbirini etkilemesi ve faz geçişi, yakında</small></span>
+  <span class="soon"><b>Özel görelilik</b><small>Bilim Lab 61 · ışık konileri ve uzay benzeri ayrık olaylar, yakında</small></span>
+  <span class="soon"><b>Oyun teorisi</b><small>Bilim Lab 63 · klasik stratejiler ve Nash dengesi; CHSH oyununun klasik sınırı, yakında</small></span>
+  <span class="soon"><b>Işığın polarizasyonu</b><small>Bilim Lab 154 · polarizörler, Malus yasası ve dalga plakaları, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 56 / Fizik · Tüm hesaplar tarayıcında yapılır, veri gönderilmez · Yapay zekâ (Claude) yardımıyla hazırlandı · <a href="/bilim-lab/" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE-START*/
+// ================= ÇEKİRDEK: iki kübitlik durumlar, ölçüm, CHSH, modeller =================
+const PI=Math.PI,SQ2=Math.SQRT2,TSI=2*SQ2,C_LIGHT=299792.458; // km/s
+// --- karmaşık 4x4 matris: {re:Float64Array(16), im:Float64Array(16)} ---
+const cm=()=>({re:new Float64Array(16),im:new Float64Array(16)});
+const PAU=[[[1,0,0,1],[0,0,0,0]],[[0,1,1,0],[0,0,0,0]],[[0,0,0,0],[0,-1,1,0]],[[1,0,0,-1],[0,0,0,0]]]; // I,X,Y,Z (re,im) 2x2 satır sırası
+function kron2(A,B){const o=cm();for(let i=0;i<2;i++)for(let j=0;j<2;j++)for(let k=0;k<2;k++)for(let l=0;l<2;l++){const ar=A[0][2*i+j],ai=A[1][2*i+j],br=B[0][2*k+l],bi=B[1][2*k+l];const r=2*i+k,c=2*j+l;o.re[4*r+c]=ar*br-ai*bi;o.im[4*r+c]=ar*bi+ai*br;}return o;}
+function trProd(R,M){let s=0;for(let i=0;i<4;i++)for(let j=0;j<4;j++){s+=R.re[4*i+j]*M.re[4*j+i]-R.im[4*i+j]*M.im[4*j+i];}return s;}
+const SIG=[[0,1,2,3].map(j=>kron2(PAU[0],PAU[j])),[1,2,3].map(i=>[0,1,2,3].map(j=>kron2(PAU[i],PAU[j])))];
+// Durum ailesi: |ψ⟩ = cos θ |a⟩ + s e^{iφ} sin θ |b⟩ ; ρ = p[(1−γ)|ψ⟩⟨ψ| + γ diag] + (1−p) I/4  (hepsi X-durumu)
+const STATES={phip:{ad:'Φ⁺',a:0,b:3,s:1,tx:'(|HH⟩ + |VV⟩)/√2'},phim:{ad:'Φ⁻',a:0,b:3,s:-1,tx:'(|HH⟩ − |VV⟩)/√2'},psip:{ad:'Ψ⁺',a:1,b:2,s:1,tx:'(|HV⟩ + |VH⟩)/√2'},psim:{ad:'Ψ⁻ (singlet)',a:1,b:2,s:-1,tx:'(|HV⟩ − |VH⟩)/√2'},prod:{ad:'Çarpım |HH⟩',a:0,b:3,s:1,tx:'|H⟩|H⟩ (dolanık değil)',prod:true}};
+function rho(st){const D=STATES[st.k]||STATES.phip;const th=D.prod?0:st.th,ph=st.ph||0,p=st.p,g=st.g||0;const R=cm();
+ const c=Math.cos(th),s=Math.sin(th);const amp=[[0,0],[0,0],[0,0],[0,0]];amp[D.a]=[c,0];amp[D.b]=[D.s*s*Math.cos(ph),D.s*s*Math.sin(ph)];
+ for(let i=0;i<4;i++)for(let j=0;j<4;j++){let re=amp[i][0]*amp[j][0]+amp[i][1]*amp[j][1],im=amp[i][1]*amp[j][0]-amp[i][0]*amp[j][1];if(i!==j){re*=(1-g);im*=(1-g);}R.re[4*i+j]=p*re+(i===j?(1-p)/4:0);R.im[4*i+j]=p*im;}
+ return R;}
+// Bloch açısı t (x–z düzleminde): n = (sin t, 0, cos t). Fotonda polarizör açısı α → t = 2α.
+function proj(t,s){const c=Math.cos(t),n=Math.sin(t);return[(1+s*c)/2,s*n/2,s*n/2,(1-s*c)/2];}
+function pq(R,ta,tb){const o=[0,0,0,0];let k=0;for(const sa of[1,-1])for(const sb of[1,-1]){const A=proj(ta,sa),B=proj(tb,sb);let v=0;
+  for(let i=0;i<2;i++)for(let j=0;j<2;j++)for(let k2=0;k2<2;k2++)for(let l=0;l<2;l++){v+=R.re[4*(2*i+k2)+(2*j+l)]*A[2*j+i]*B[2*l+k2];}o[k++]=Math.max(0,v);}
+ const z=o[0]+o[1]+o[2]+o[3];return o.map(v=>v/z);} // [++,+−,−+,−−]
+const Ecorr=P=>P[0]-P[1]-P[2]+P[3];
+function Tmat(R){const T=[[0,0,0],[0,0,0],[0,0,0]];for(let i=0;i<3;i++)for(let j=0;j<3;j++)T[i][j]=trProd(R,SIG[1][i][j+1]);return T;}
+function blochA(R){return[1,2,3].map(i=>trProd(R,SIG[1][i-1][0]));}
+function blochB(R){return[1,2,3].map(j=>trProd(R,SIG[0][j]));}
+function jacobi3(A){const a=A.map(r=>r.slice());const V=[[1,0,0],[0,1,0],[0,0,1]];for(let sw=0;sw<60;sw++){let off=0;for(let p=0;p<3;p++)for(let q=p+1;q<3;q++)off+=a[p][q]**2;if(off<1e-24)break;
+  for(let p=0;p<3;p++)for(let q=p+1;q<3;q++){if(Math.abs(a[p][q])<1e-30)continue;const th=(a[q][q]-a[p][p])/(2*a[p][q]);const t=Math.sign(th||1)/(Math.abs(th)+Math.sqrt(th*th+1));const c=1/Math.sqrt(t*t+1),s=t*c;
+   for(let k=0;k<3;k++){const akp=a[k][p],akq=a[k][q];a[k][p]=c*akp-s*akq;a[k][q]=s*akp+c*akq;}for(let k=0;k<3;k++){const apk=a[p][k],aqk=a[q][k];a[p][k]=c*apk-s*aqk;a[q][k]=s*apk+c*aqk;}
+   for(let k=0;k<3;k++){const vkp=V[k][p],vkq=V[k][q];V[k][p]=c*vkp-s*vkq;V[k][q]=s*vkp+c*vkq;}}}return{w:[a[0][0],a[1][1],a[2][2]],V};}
+function horodecki(R){const T=Tmat(R);const U=[[0,0,0],[0,0,0],[0,0,0]];for(let i=0;i<3;i++)for(let j=0;j<3;j++)for(let k=0;k<3;k++)U[i][j]+=T[k][i]*T[k][j];const w=jacobi3(U).w.sort((x,y)=>y-x);return{T,u:w,S:2*Math.sqrt(Math.max(0,w[0]+w[1]))};}
+// x–z düzlemi kısıtlı en iyi açılar (2x2 SVD)
+function bestAngles(R){const T=Tmat(R);const M=[[T[0][0],T[0][2]],[T[2][0],T[2][2]]];// satır: Alice (x,z), sütun: Bob (x,z)
+ const a=M[0][0]**2+M[1][0]**2,b=M[0][0]*M[0][1]+M[1][0]*M[1][1],c=M[0][1]**2+M[1][1]**2;const tr=a+c,dt=Math.sqrt(Math.max(0,((a-c)/2)**2+b*b));const l1=tr/2+dt,l2=Math.max(0,tr/2-dt);
+ let v1=Math.abs(b)>1e-14?[b,l1-a]:(a>=c?[1,0]:[0,1]);const nv=Math.hypot(...v1);v1=[v1[0]/nv,v1[1]/nv];const v2=[-v1[1],v1[0]];const s1=Math.sqrt(l1),s2=Math.sqrt(l2);
+ const mv=v=>[M[0][0]*v[0]+M[0][1]*v[1],M[1][0]*v[0]+M[1][1]*v[1]];let u1=mv(v1),u2=mv(v2);const nu=u=>{const n=Math.hypot(...u);return n>1e-12?[u[0]/n,u[1]/n]:null;};u1=nu(u1)||[1,0];u2=nu(u2)||[-u1[1],u1[0]];
+ const w=Math.atan2(s2,s1);const b1=[Math.cos(w)*v1[0]+Math.sin(w)*v2[0],Math.cos(w)*v1[1]+Math.sin(w)*v2[1]],b2=[Math.cos(w)*v1[0]-Math.sin(w)*v2[0],Math.cos(w)*v1[1]-Math.sin(w)*v2[1]];
+ const ang=v=>Math.atan2(v[0],v[1]);return{t:[ang(u1),ang(u2),ang(b1),ang(b2)],S:2*Math.hypot(s1,s2)};}
+// X-durumu ölçüleri
+function xMeasures(R){const r=(i,j)=>Math.hypot(R.re[4*i+j],R.im[4*i+j]),d=i=>R.re[5*i];
+ const C=2*Math.max(0,r(0,3)-Math.sqrt(d(1)*d(2)),r(1,2)-Math.sqrt(d(0)*d(3)));
+ const ev=[(d(0)+d(3))/2+Math.hypot((d(0)-d(3))/2,r(1,2)),(d(0)+d(3))/2-Math.hypot((d(0)-d(3))/2,r(1,2)),(d(1)+d(2))/2+Math.hypot((d(1)-d(2))/2,r(0,3)),(d(1)+d(2))/2-Math.hypot((d(1)-d(2))/2,r(0,3))];
+ const N=ev.reduce((s,v)=>s+(v<0?-v:0),0);let pur=0;for(let k=0;k<16;k++)pur+=R.re[k]**2+R.im[k]**2;return{C,N,ptMin:Math.min(...ev),pur};}
+function fidelityBell(R,k){const D=STATES[k];if(D.prod)return R.re[0];const a=D.a,b=D.b,s=D.s;return(R.re[5*a]+R.re[5*b]+2*s*R.re[4*a+b])/2;}
+// --- modeller: P(vA, vB | x, y) ; x,y ∈ {0,1} ayar indisi ; açılar Bloch açısı ---
+// m: 'qm','lhv','malus','cheat','comm','pr' ; ctx: {R, t:[a,a',b,b'], sgn (taklit edilen işaret), q (hile oranı), spacelike}
+function pairProb(m,ctx,x,y){const ta=ctx.t[x],tb=ctx.t[2+y];
+ if(m==='qm')return pq(ctx.R,ta,tb);
+ if(m==='lhv'){let d=Math.abs(((ta-tb)%(2*PI)+3*PI)%(2*PI)-PI);const same=1-d/PI;const ps=ctx.sgn>0?same:1-same;return[ps/2,(1-ps)/2,(1-ps)/2,ps/2];}
+ if(m==='malus'){const E=ctx.sgn*0.5*Math.cos(ta-tb);return[(1+E)/4,(1-E)/4,(1-E)/4,(1+E)/4];}
+ if(m==='pr'){const s=(x&y)?-1:1;return s>0?[0.5,0,0,0.5]:[0,0.5,0.5,0];}
+ if(m==='comm'){if(!ctx.spacelike)return pq(ctx.R,ta,tb);// mesaj zamanında gelir: Bob Alice'in ayarını ve sonucunu bilir
+  const o=[0,0,0,0];for(const g of[0,1]){const Pg=pq(ctx.R,ctx.t[g],tb);for(const[ia,va]of[[0,1],[1,-1]]){const pa=Pg[2*ia]+Pg[2*ia+1];for(const[ib]of[[0],[1]]){const cond=pa>1e-15?Pg[2*ia+ib]/pa:0.5;o[2*ia+ib]+=0.5*0.5*cond;}}}return o;}
+ return pq(ctx.R,ta,tb);}
+// 9'lu dağılım: (A ∈ {+,−,∅}) × (B ∈ {+,−,∅}); fiziksel kayıp η ve karanlık sayım d eklenir
+function dist9(m,ctx,x,y,ph){const o=new Float64Array(9);const side=(v,eta,d)=>{const q=[0,0,0];const iv=v>0?0:1;q[iv]+=eta;q[0]+=(1-eta)*d/2;q[1]+=(1-eta)*d/2;q[2]+=(1-eta)*(1-d);return q;};
+ const add=(P,etA,etB)=>{const vs=[[1,1],[1,-1],[-1,1],[-1,-1]];for(let k=0;k<4;k++){if(P[k]<=0)continue;const qa=side(vs[k][0],etA,ph.d),qb=side(vs[k][1],etB,ph.d);for(let i=0;i<3;i++)for(let j=0;j<3;j++)o[3*i+j]+=P[k]*qa[i]*qb[j];}};
+ if(m==='cheat'){const q=ctx.q;// (1−q): hep tıklar, hep +1 ; q: λ bir (i*,j*) seçer, yalnızca ayar eşleşirse tıklar, PR ilişkisi
+  add([1,0,0,0],ph.eA,ph.eB);const tmp=o.slice();o.fill(0);for(let k=0;k<9;k++)o[k]=(1-q)*tmp[k];
+  for(let i=0;i<2;i++)for(let j=0;j<2;j++){const w=q/4;const s=(i&j)?-1:1;const ca=i===x,cb=j===y;// tıklama yalnızca eşleşmede
+   const P=s>0?[0.5,0,0,0.5]:[0,0.5,0.5,0];const vs=[[1,1],[1,-1],[-1,1],[-1,-1]];
+   for(let k=0;k<4;k++){if(!P[k])continue;const qa=ca?side(vs[k][0],ph.eA,ph.d):[ph.d/2,ph.d/2,1-ph.d],qb=cb?side(vs[k][1],ph.eB,ph.d):[ph.d/2,ph.d/2,1-ph.d];for(let a=0;a<3;a++)for(let b=0;b<3;b++)o[3*a+b]+=w*P[k]*qa[a]*qb[b];}}
+  return o;}
+ add(pairProb(m,ctx,x,y),ph.eA,ph.eB);return o;}
+// sayımlardan E, S, σ ; fold: ∅ → +1 sayılır mı
+function evalCounts(C,fold){const E=[],N=[],sg=[];for(let i=0;i<4;i++){const c=C[i];let pp,pm,mp,mm;
+  if(fold){pp=c[0]+c[2]+c[6]+c[8];pm=c[1]+c[7];mp=c[3]+c[5];mm=c[4];}else{pp=c[0];pm=c[1];mp=c[3];mm=c[4];}
+  const n=pp+pm+mp+mm;N.push(n);const e=n?(pp+mm-pm-mp)/n:0;E.push(e);sg.push(n?Math.sqrt(Math.max(1e-12,1-e*e)/n):Infinity);}
+ const S=E[0]+E[1]+E[2]-E[3];const sS=Math.sqrt(sg.reduce((s,v)=>s+v*v,0));const B=bestS(E);return{E,N,sg,S,sS,best:B.S,form:B.k,n:N.reduce((a,b)=>a+b,0)};}
+// 8 CHSH biçiminden en büyüğü: eksi işaretin yeri (4) × genel işaret (2)
+function bestS(E){let m=-1e9,k=0;for(let i=0;i<4;i++){let s=0;for(let j=0;j<4;j++)s+=(j===i?-1:1)*E[j];for(const g of[1,-1])if(g*s>m){m=g*s;k=i*2+(g>0?0:1);}}return{S:m,k};}
+const Sform=E=>E[0]+E[1]+E[2]-E[3];
+function expectedS(m,ctx,ph,fold){const C=[];for(let i=0;i<4;i++)C.push(Array.from(dist9(m,ctx,i>>1,i&1,ph)));return evalCounts(C,fold);}
+// rastgele sayı (tekrarlanabilir)
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296;};}
+function pick9(P,u){let a=0;for(let k=0;k<9;k++){a+=P[k];if(u<a)return k;}return 8;}
+function simulate(m,ctx,ph,n,R,fixed){const D=[0,1,2,3].map(i=>dist9(m,ctx,i>>1,i&1,ph));const C=[0,1,2,3].map(()=>new Array(9).fill(0));
+ for(let k=0;k<n;k++){const i=fixed!=null?fixed:Math.floor(R()*4);C[i][pick9(D[i],R())]++;}return C;}
+// ---- yerellik geometrisi ----
+// LA, LB: kaynaktan uzaklık (km); v: kanaldaki hız (km/s); ts: ayar seçimi ölçümden ne kadar önce (s); tm: okuma süresi (s)
+function locality(LA,LB,v,ts,tm){const D=LA+LB;const tA=LA/v,tB=LB/v;const cA=tA-ts,eB=tB+tm,cB=tB-ts,eA=tA+tm;
+ const m1=D/C_LIGHT-Math.abs(eB-cA),m2=D/C_LIGHT-Math.abs(eA-cB);return{ok:m1>0&&m2>0,m1,m2,light:D/C_LIGHT,tA,tB};}
+// kanal geçirgenliği
+const trans=(L,dbkm,fix)=>10**(-(L*dbkm+(fix||0))/10);
+// ---- CHSH oyunu ----
+function gameClassicalBest(){let best=0;for(let s=0;s<256;s++){const a=[s&1,(s>>1)&1],b=[(s>>2)&1,(s>>3)&1];let w=0;for(let x=0;x<2;x++)for(let y=0;y<2;y++)if(((a[x]^b[y])===(x&y)))w++;best=Math.max(best,w/4);}return best;}
+function gameWin(E){return 0.5+Sform(E)/8;}
+// ---- GHZ (3 kübit, 8 bileşenli vektör) ----
+function ghzExp(ops,v){// ops: 'XXX' gibi; |GHZ⟩=(|000⟩+|111⟩)/√2 ; görünürlük v
+ const P={X:[[0,1],[1,0]],Y:[[0,-1],[1,0]]};// Y = [[0,−i],[i,0]] : (re,im) ayrı
+ const op=c=>c==='X'?{re:[0,1,1,0],im:[0,0,0,0]}:{re:[0,0,0,0],im:[0,-1,1,0]};const O=[...ops].map(op);
+ const psi={re:new Float64Array(8),im:new Float64Array(8)};psi.re[0]=1/SQ2;psi.re[7]=1/SQ2;
+ let out={re:new Float64Array(8),im:new Float64Array(8)};for(let i=0;i<8;i++){const bi=[(i>>2)&1,(i>>1)&1,i&1];for(let j=0;j<8;j++){const bj=[(j>>2)&1,(j>>1)&1,j&1];let r=1,im=0;
+   for(let k=0;k<3;k++){const e=2*bi[k]+bj[k];const ar=O[k].re[e],ai=O[k].im[e];const nr=r*ar-im*ai,ni=r*ai+im*ar;r=nr;im=ni;}out.re[i]+=r*psi.re[j]-im*psi.im[j];out.im[i]+=r*psi.im[j]+im*psi.re[j];}}
+ let e=0;for(let i=0;i<8;i++)e+=psi.re[i]*out.re[i]+psi.im[i]*out.im[i];return v*e;}
+function mermin(v){return ghzExp('XXX',v)-ghzExp('XYY',v)-ghzExp('YXY',v)-ghzExp('YYX',v);}
+function merminLHVBest(){let best=-9;for(let s=0;s<64;s++){const x=[0,1,2].map(k=>(s>>k)&1?-1:1),y=[0,1,2].map(k=>(s>>(k+3))&1?-1:1);const M=x[0]*x[1]*x[2]-x[0]*y[1]*y[2]-y[0]*x[1]*y[2]-y[0]*y[1]*x[2];best=Math.max(best,M);}return best;}
+// ---- E91 ----
+const E91A=[0,PI/4,PI/2],E91B=[PI/4,PI/2,3*PI/4];
+function e91E(i,j,v,f){const d=E91A[i]-E91B[j];return(1-f)*v*Math.cos(d)+f*0.5*Math.cos(d);}
+function e91Theory(v,f){const E=[e91E(0,0,v,f),e91E(0,2,v,f),e91E(2,0,v,f),e91E(2,2,v,f)];const qber=(1-e91E(1,0,v,f))/2;return{S:Math.abs(E[0]-E[1]+E[2]+E[3]),qber};}
+function e91Run(n,v,f,R){const C={};const key={a:[],b:[]};for(let k=0;k<n;k++){const i=Math.floor(R()*3),j=Math.floor(R()*3);const E=e91E(i,j,v,f);const va=R()<0.5?1:-1;const vb=R()<(1+E)/2?va:-va;
+  const id=i+''+j;(C[id]=C[id]||[0,0]);C[id][0]++;C[id][1]+=va*vb;if((i===1&&j===0)||(i===2&&j===1)){key.a.push(va>0?0:1);key.b.push(vb>0?0:1);}}
+ const Ex=id=>C[id]?C[id][1]/C[id][0]:0;const S=Math.abs(Ex('00')-Ex('02')+Ex('20')+Ex('22'));let err=0;for(let k=0;k<key.a.length;k++)if(key.a[k]!==key.b[k])err++;return{S,key,qber:key.a.length?err/key.a.length:0,C};}
+// ---- Werner sınırları ----
+const wernerS=p=>TSI*p, wernerC=p=>Math.max(0,(3*p-1)/2);
+// ================= TESTLER =================
+async function runTests(){const rows=[];const R=rng(20261230);const f=(v,d=6)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+ const ok=(c)=>c?'geçti':'kaldı';const ph0={eA:1,eB:1,d:0};
+ // 1 Φ+ foton
+ {const Rr=rho({k:'phip',th:PI/4,p:1});let e=0;for(let k=0;k<200;k++){const a=R()*PI,b=R()*PI;e=Math.max(e,Math.abs(Ecorr(pq(Rr,2*a,2*b))-Math.cos(2*(a-b))));}
+  rows.push(['Φ⁺ fotonda ilişki','200 rastgele polarizör çifti α, β','|E − cos 2(α − β)| en büyük',f(e,12),'< 10⁻¹²',ok(e<1e-12)]);}
+ // 2 singlet spin
+ {const Rr=rho({k:'psim',th:PI/4,p:1});let e=0;for(let k=0;k<200;k++){const a=R()*2*PI,b=R()*2*PI;e=Math.max(e,Math.abs(Ecorr(pq(Rr,a,b))+Math.cos(a-b)));}
+  rows.push(['Singlet spinde ilişki','200 rastgele Stern–Gerlach yönü a, b','|E + cos(a − b)| en büyük',f(e,12),'< 10⁻¹²',ok(e<1e-12)]);}
+ // 3 Tsirelson
+ {const ctx={R:rho({k:'phip',th:PI/4,p:1}),t:[0,PI/2,PI/4,-PI/4].map(v=>v)};const X=expectedS('qm',ctx,ph0,false);
+  rows.push(['Tsirelson sınırı','Φ⁺, polarizörler 0°, 45°, 22,5°, −22,5°','S',f(X.S,9),'2√2 = 2,828427125',ok(Math.abs(X.S-TSI)<1e-12)]);}
+ // 4 Horodecki vs sayısal; hiçbir durum 2√2'yi aşmıyor
+ {let e=0,mx=0;const ks=Object.keys(STATES);for(let k=0;k<300;k++){const st={k:ks[Math.floor(R()*ks.length)],th:R()*PI/2,ph:0,p:R(),g:R()};const Rr=rho(st);const H=horodecki(Rr),B=bestAngles(Rr);
+   const ctx={R:Rr,t:B.t};const X=expectedS('qm',ctx,ph0,false);e=Math.max(e,Math.abs(X.S-H.S),Math.abs(B.S-H.S));mx=Math.max(mx,X.best);}
+  rows.push(['Horodecki ölçütü','300 rastgele durum (θ, p, γ, dört Bell türü); bulunan açılarla','|S(açılar) − 2√(u₁ + u₂)| · en büyük S',f(e,10)+' · '+f(mx,6),'< 10⁻⁹ · ≤ 2,828427',ok(e<1e-9&&mx<=TSI+1e-9)]);}
+ // 5 Werner
+ {let e=0;for(const p of[0,0.2,1/3,0.5,0.6,1/SQ2,0.8,1]){const Rr=rho({k:'psim',th:PI/4,p});const H=horodecki(Rr),M=xMeasures(Rr);e=Math.max(e,Math.abs(H.S-wernerS(p)),Math.abs(M.C-wernerC(p)),Math.abs(M.N-Math.max(0,(3*p-1)/4)));}
+  rows.push(['Werner durumu','p = 0 … 1 (8 değer)','S = 2√2 p ; C = (3p − 1)/2 ; N = (3p − 1)/4',f(e,12),'< 10⁻¹²',ok(e<1e-12)]);}
+ // 6 kısmi dolanık
+ {let e=0,ec=0;for(let k=0;k<20;k++){const th=k/19*PI/4;const Rr=rho({k:'phip',th,p:1});const B=bestAngles(Rr);const X=expectedS('qm',{R:Rr,t:B.t},ph0,false);e=Math.max(e,Math.abs(X.S-2*Math.sqrt(1+Math.sin(2*th)**2)));ec=Math.max(ec,Math.abs(xMeasures(Rr).C-Math.sin(2*th)));}
+  rows.push(['Kısmen dolanık saf durum','cos θ|HH⟩ + sin θ|VV⟩, θ = 0 … 45°','S − 2√(1 + sin² 2θ) ; C − sin 2θ',f(e,12)+' ; '+f(ec,12),'< 10⁻¹²',ok(e<1e-12&&ec<1e-12)]);}
+ // 7 LHV
+ {const cb=4*gameClassicalBest()*2-4;// 4(2w−1)
+  const ctx={R:rho({k:'phip',th:PI/4,p:1}),t:[0,PI/2,PI/4,-PI/4],sgn:1};const L=expectedS('lhv',ctx,ph0,false),M=expectedS('malus',ctx,ph0,false);let mx=0;
+  for(let k=0;k<2000;k++){const c2={t:[R()*2*PI,R()*2*PI,R()*2*PI,R()*2*PI],sgn:R()<0.5?1:-1};mx=Math.max(mx,expectedS('lhv',c2,ph0,false).best,expectedS('malus',c2,ph0,false).best);}
+  rows.push(['Yerel gizli değişkenler','16 × 16 belirlenimci strateji ; Bell’in doğrusal modeli ve Malus modeli, en iyi açılar ; 2000 rastgele açı dörtlüsü','en büyük S: strateji · doğrusal · Malus · rastgele',f(cb,3)+' · '+f(L.best,6)+' · '+f(M.best,6)+' · '+f(mx,6),'2 · 2 · √2 = 1,414214 · ≤ 2',ok(Math.abs(cb-2)<1e-12&&Math.abs(L.best-2)<1e-9&&Math.abs(M.best-SQ2)<1e-9&&mx<=2+1e-9)]);}
+ // 8 Monte Carlo
+ {const ctx={R:rho({k:'phip',th:PI/4,p:1}),t:[0,PI/2,PI/4,-PI/4]};const C=simulate('qm',ctx,ph0,80000,R);const X=evalCounts(C,false);const z=(X.S-TSI)/X.sS;
+  rows.push(['Örnekleme','80 000 çift, ayarlar rastgele','S ± σ ; sapma (σ cinsinden)',f(X.S,4)+' ± '+f(X.sS,4)+' ; '+f(z,2),'|sapma| < 3',ok(Math.abs(z)<3)]);}
+ // 9 sinyalsizlik
+ {let e=0;for(let k=0;k<200;k++){const st={k:['phip','psim','psip'][k%3],th:R()*PI/2,p:R(),g:R()};const Rr=rho(st);const a=R()*2*PI,b=R()*2*PI,b2=R()*2*PI;const P1=pq(Rr,a,b),P2=pq(Rr,a,b2);e=Math.max(e,Math.abs(P1[0]+P1[1]-P2[0]-P2[1]));}
+  rows.push(['Sinyal gönderilemez','200 durum; Bob ayarını değiştirince Alice’in “+” olasılığı','|P(A=+|b) − P(A=+|b′)| en büyük',f(e,13),'< 10⁻¹²',ok(e<1e-12)]);}
+ // 10 tespit boşluğu modeli
+ {const t=[0,PI/2,PI/4,-PI/4];const q=(2*SQ2-2)/(3*SQ2/2-1);const ctx={t,q};const ph={eA:1,eB:1,d:0};const A=expectedS('cheat',ctx,ph,false),B=expectedS('cheat',ctx,ph,true);const eta=1-q/2;
+  rows.push(['Tespit boşluğu','Yerel model, q = '+f(q,4)+' (dedektör verimi '+f(eta*100,2)+' %); yalnızca çakışmalar / ∅ = +1','S',f(A.best,6)+' / '+f(B.best,6),'2,828427 / ≤ 2',ok(Math.abs(A.best-TSI)<1e-9&&B.best<=2+1e-9)]);}
+ // 11 iletişim modeli
+ {const ctx={R:rho({k:'phip',th:PI/4,p:1}),t:[0,PI/2,PI/4,-PI/4],spacelike:false};const A=expectedS('comm',ctx,ph0,false);ctx.spacelike=true;const B=expectedS('comm',ctx,ph0,false);let mx=0;
+  for(let k=0;k<300;k++){const c2={R:rho({k:'phip',th:R()*PI/2,p:R()}),t:[R()*7,R()*7,R()*7,R()*7],spacelike:true};mx=Math.max(mx,expectedS('comm',c2,ph0,false).best);}
+  rows.push(['Yerellik boşluğu','Bob’a Alice’in ayarını ve sonucunu bildiren model: zamanında / ışıktan hızlı gerekecekken (300 rastgele düzen)','S',f(A.best,6)+' / '+f(B.best,6)+' (en büyük '+f(mx,6)+')','2,828427 / ≤ 2',ok(Math.abs(A.best-TSI)<1e-9&&mx<=2+1e-9)]);}
+ // 12 PR
+ {const X=expectedS('pr',{t:[0,1,2,3]},ph0,false);rows.push(['PR kutusu','Popescu–Rohrlich: a ⊕ b = x ∧ y her zaman','S ; Alice marjinali',f(X.best,6)+' ; 0,5','4 ; 0,5',ok(Math.abs(X.best-4)<1e-12)]);}
+ // 13 CHSH oyunu
+ {const cl=gameClassicalBest();const ctx={R:rho({k:'phip',th:PI/4,p:1}),t:[0,PI/2,PI/4,-PI/4]};const X=expectedS('qm',ctx,ph0,false);const w=gameWin(X.E);
+  rows.push(['CHSH oyunu','klasik: 256 strateji ; kuantum: Φ⁺ en iyi açılar','kazanma olasılığı',f(cl,4)+' ; '+f(w,9),'0,75 ; cos²(π/8) = 0,853553390',ok(cl===0.75&&Math.abs(w-Math.cos(PI/8)**2)<1e-12)]);}
+ // 14 GHZ
+ {const v=[ghzExp('XXX',1),ghzExp('XYY',1),ghzExp('YXY',1),ghzExp('YYX',1)];const M=mermin(1),L=merminLHVBest();
+  rows.push(['GHZ ve Mermin','|GHZ⟩ = (|000⟩ + |111⟩)/√2; 64 yerel talimat seti','⟨XXX⟩, ⟨XYY⟩, ⟨YXY⟩, ⟨YYX⟩ ; M ; yerel en büyük M',v.map(x=>f(x,0)).join(', ')+' ; '+f(M,6)+' ; '+f(L,0),'1, −1, −1, −1 ; 4 ; 2',ok(Math.abs(v[0]-1)<1e-12&&v.slice(1).every(x=>Math.abs(x+1)<1e-12)&&Math.abs(M-4)<1e-12&&L===2)]);}
+ // 15 E91
+ {const a=e91Theory(1,0),b=e91Theory(1,1);const r=e91Run(60000,1,1,R);
+  rows.push(['E91 anahtar dağıtımı','Eve yok / her çifti yakalayıp yeniden gönderen Eve (kuram ; 60 000 çiftlik örnek)','S ; hata oranı QBER',f(a.S,6)+' ; '+f(a.qber,3)+' / '+f(b.S,6)+' ; '+f(b.qber,3)+' (örnek '+f(r.S,3)+' ; '+f(r.qber,3)+')','2,828427 ; 0 / √2 ; 0,25',ok(Math.abs(a.S-TSI)<1e-12&&a.qber<1e-12&&Math.abs(b.S-SQ2)<1e-12&&Math.abs(b.qber-0.25)<1e-12&&Math.abs(r.qber-0.25)<0.02)]);}
+ // 16 yerellik geometrisi
+ {const vF=C_LIGHT/1.468;const W=locality(0.2,0.2,vF,0.5e-6,0.1e-6),Hn=locality(0.64,0.64,C_LIGHT,0.5e-6,3.2e-6),bad=locality(0.006,0.006,C_LIGHT,1e-6,1e-8);
+  rows.push(['Yerellik koşulu','Innsbruck (400 m), Delft (1,28 km; ayar seçimi + okuma 3,7 µs), aynı odada yavaş ayar','ışık süresi − zaman farkı (µs)',f(W.m1*1e6,3)+' ; '+f(Hn.m1*1e6,3)+' ; '+f(bad.m1*1e6,3),'> 0 ; > 0 ; < 0',ok(W.ok&&Hn.ok&&!bad.ok)]);}
+ // 17 istatistik: σ formülü
+ {const ctx={R:rho({k:'phip',th:PI/4,p:0.9}),t:[0,PI/2,PI/4,-PI/4]};const ph={eA:0.6,eB:0.6,d:0.001};const xs=[];let pred=0;
+  for(let k=0;k<150;k++){const X=evalCounts(simulate('qm',ctx,ph,4000,R),false);xs.push(X.S);pred+=X.sS/150;}const m=xs.reduce((a,b)=>a+b,0)/xs.length;const sd=Math.sqrt(xs.reduce((a,b)=>a+(b-m)**2,0)/(xs.length-1));
+  rows.push(['Hata çubukları','150 tekrar × 4000 çift (η = 0,6, karanlık sayım 10⁻³)','gözlenen sapma / formül σ',f(sd,4)+' / '+f(pred,4),'oran 0,8 … 1,2',ok(sd/pred>0.8&&sd/pred<1.2)]);}
+ // 18 karanlık sayım ve uzaklık
+ {const ctx={R:rho({k:'phip',th:PI/4,p:1}),t:[0,PI/2,PI/4,-PI/4]};const T=trans(100,0.2);const ph={eA:T*0.9,eB:T*0.9,d:1e-4};const X=expectedS('qm',ctx,ph,false);const ph2={eA:T*0.9,eB:T*0.9,d:0};const Y=expectedS('qm',ctx,ph2,false);
+  rows.push(['Kayıp ve karanlık sayım','2 × 100 km fiber (0,2 dB/km), η = 0,9; karanlık sayım 10⁻⁴ / 0','S',f(X.best,4)+' / '+f(Y.best,6),'< 2,828 / 2,828427',ok(X.best<TSI-0.01&&Math.abs(Y.best-TSI)<1e-9)]);}
+ return rows;}
+
+const $=id=>document.getElementById(id);
+const tr=(v,d)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const sig=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const sup=s=>String(s).replace('-','⁻').replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+const ex10=(v,d=2)=>{if(!isFinite(v)||v===0)return'0';const e=Math.floor(Math.log10(Math.abs(v)));if(e>=-2&&e<=4)return sig(v,d+1);return tr(v/10**e,Math.max(1,d-1))+' × 10'+sup(e);};
+const fi=v=>Math.round(v).toLocaleString('tr-TR').replace('-','−');
+const pct=(v,d=1)=>'%'+tr(v*100,d);
+const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+let col={},rgb={},dl=null;
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return{g,W:r.width,H:r.height};}
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9*s;v+=s)o.push(Math.abs(v)<1e-12*s?0:v);return o;}
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}
+ g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='bottom';g.fillText(yl,l+4,t-2);}
+function frame(id,x0,x1,y0,y1,xl,yl,o={}){const c=typeof id==='string'?$(id):id,{g,W,H:HH}=fitc(c);if(!o.keep)g.clearRect(0,0,W,HH);const l=(o.ox||0)+(o.l??46),r=(o.rx??W)-12,t=o.t??(o.leg?40:24),b=(o.bh??HH)-26;
+ const lx=o.logx;const tx=v=>lx?Math.log10(v):v;const X=x=>l+(tx(x)-tx(x0))/(tx(x1)-tx(x0))*(r-l),Y=y=>b-(y-y0)/(y1-y0)*(b-t);
+ const xt=o.xt||(lx?ticks(Math.log10(x0),Math.log10(x1),5).filter(v=>Math.abs(v-Math.round(v))<1e-9).map(v=>10**v):ticks(x0,x1,5)),yt=o.yt||ticks(y0,y1,4);
+ axes(g,l,r,t,b,xt.map(v=>[X(v),o.xf?o.xf(v):sig(v,3)]),yt.map(v=>[Y(v),o.yf?o.yf(v):sig(v,3)]),xl,yl);
+ const line=(pts,c,w=1.8,dash)=>{g.strokeStyle=c;g.lineWidth=w;if(dash)g.setLineDash(dash);g.beginPath();let f=true;for(const[x,y]of pts){if(!isFinite(y)){f=true;continue;}f?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));f=false;}g.stroke();g.setLineDash([]);};
+ const dot=(x,y,c,r=3.5)=>{g.fillStyle=c;g.beginPath();g.arc(X(x),Y(y),r,0,7);g.fill();};
+ const leg=items=>{let lx2=l,ly2=3;g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';for(const[s,c]of items){const w=g.measureText(s).width;if(lx2+w>r&&lx2>l){lx2=l;ly2+=14;}g.fillStyle=c;g.fillText(s,lx2,ly2);lx2+=w+14;}};
+ g.save();g.beginPath();g.rect(l,t-2,r-l,b-t+4);g.clip();return{g,X,Y,l,r,t,b,W,H:HH,line,dot,leg,done:()=>g.restore()};}
+const STATIC={"rows":[["Φ⁺ fotonda ilişki","200 rastgele polarizör çifti α, β","|E − cos 2(α − β)| en büyük","0,000000000000","< 10⁻¹²","geçti"],["Singlet spinde ilişki","200 rastgele Stern–Gerlach yönü a, b","|E + cos(a − b)| en büyük","0,000000000000","< 10⁻¹²","geçti"],["Tsirelson sınırı","Φ⁺, polarizörler 0°, 45°, 22,5°, −22,5°","S","2,828427125","2√2 = 2,828427125","geçti"],["Horodecki ölçütü","300 rastgele durum (θ, p, γ, dört Bell türü); bulunan açılarla","|S(açılar) − 2√(u₁ + u₂)| · en büyük S","0,0000000000 · 2,441772","< 10⁻⁹ · ≤ 2,828427","geçti"],["Werner durumu","p = 0 … 1 (8 değer)","S = 2√2 p ; C = (3p − 1)/2 ; N = (3p − 1)/4","0,000000000000","< 10⁻¹²","geçti"],["Kısmen dolanık saf durum","cos θ|HH⟩ + sin θ|VV⟩, θ = 0 … 45°","S − 2√(1 + sin² 2θ) ; C − sin 2θ","0,000000000000 ; 0,000000000000","< 10⁻¹²","geçti"],["Yerel gizli değişkenler","16 × 16 belirlenimci strateji ; Bell’in doğrusal modeli ve Malus modeli, en iyi açılar ; 2000 rastgele açı dörtlüsü","en büyük S: strateji · doğrusal · Malus · rastgele","2,000 · 2,000000 · 1,414214 · 2,000000","2 · 2 · √2 = 1,414214 · ≤ 2","geçti"],["Örnekleme","80 000 çift, ayarlar rastgele","S ± σ ; sapma (σ cinsinden)","2,8424 ± 0,0100 ; 1,40","|sapma| < 3","geçti"],["Sinyal gönderilemez","200 durum; Bob ayarını değiştirince Alice’in “+” olasılığı","|P(A=+|b) − P(A=+|b′)| en büyük","0,0000000000000","< 10⁻¹²","geçti"],["Tespit boşluğu","Yerel model, q = 0,7388 (dedektör verimi 63,06 %); yalnızca çakışmalar / ∅ = +1","S","2,828427 / 1,630602","2,828427 / ≤ 2","geçti"],["Yerellik boşluğu","Bob’a Alice’in ayarını ve sonucunu bildiren model: zamanında / ışıktan hızlı gerekecekken (300 rastgele düzen)","S","2,828427 / 1,414214 (en büyük 1,751629)","2,828427 / ≤ 2","geçti"],["PR kutusu","Popescu–Rohrlich: a ⊕ b = x ∧ y her zaman","S ; Alice marjinali","4,000000 ; 0,5","4 ; 0,5","geçti"],["CHSH oyunu","klasik: 256 strateji ; kuantum: Φ⁺ en iyi açılar","kazanma olasılığı","0,7500 ; 0,853553391","0,75 ; cos²(π/8) = 0,853553390","geçti"],["GHZ ve Mermin","|GHZ⟩ = (|000⟩ + |111⟩)/√2; 64 yerel talimat seti","⟨XXX⟩, ⟨XYY⟩, ⟨YXY⟩, ⟨YYX⟩ ; M ; yerel en büyük M","1, −1, −1, −1 ; 4,000000 ; 2","1, −1, −1, −1 ; 4 ; 2","geçti"],["E91 anahtar dağıtımı","Eve yok / her çifti yakalayıp yeniden gönderen Eve (kuram ; 60 000 çiftlik örnek)","S ; hata oranı QBER","2,828427 ; 0,000 / 1,414214 ; 0,250 (örnek 1,423 ; 0,253)","2,828427 ; 0 / √2 ; 0,25","geçti"],["Yerellik koşulu","Innsbruck (400 m), Delft (1,28 km; ayar seçimi + okuma 3,7 µs), aynı odada yavaş ayar","ışık süresi − zaman farkı (µs)","0,734 ; 0,570 ; −0,970","> 0 ; > 0 ; < 0","geçti"],["Hata çubukları","150 tekrar × 4000 çift (η = 0,6, karanlık sayım 10⁻³)","gözlenen sapma / formül σ","0,0843 / 0,0813","oran 0,8 … 1,2","geçti"],["Kayıp ve karanlık sayım","2 × 100 km fiber (0,2 dB/km), η = 0,9; karanlık sayım 10⁻⁴ / 0","S","2,7672 / 2,828427","< 2,828 / 2,828427","geçti"]]};
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','red','grid','panel','c2','c3','c4','c5','eq','field'])col[k]=rs('--'+k);el.remove();
+ for(const k in col){const m=col[k].match(/[\d.]+/g);rgb[k]=m?m.slice(0,3).map(Number):[0,0,0];}}
+const rgba=(k,a)=>'rgba('+rgb[k].join(',')+','+a+')';
+function chips(id,items,cur,fn){const el=$(id);el.innerHTML='';for(const[k,t]of items){const b=document.createElement('button');b.textContent=t;b.dataset.k=k;b.setAttribute('aria-pressed',String(k===cur));b.onclick=()=>fn(k,b);el.appendChild(b);}}
+const press=(id,k)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.k===k));};
+function mkSlider(host,lab,mn,mx,st,fm,get,set,live=true){const lb=document.createElement('label');lb.innerHTML=lab+' <output></output><input type="range" min="'+mn+'" max="'+mx+'" step="'+st+'">';const inp=lb.querySelector('input'),out=lb.querySelector('output');
+ let first=true;inp.value=get();out.textContent=fm(+inp.value);inp.oninput=()=>{if(first){pushUndo();first=false;}out.textContent=fm(+inp.value);if(live)set(+inp.value,false);};inp.onchange=()=>{first=true;set(+inp.value,true);};host.appendChild(lb);return{inp,out,lb,sync:()=>{inp.value=get();out.textContent=fm(+inp.value);}};}
+function setStatus(t){$('status').innerHTML=t;}
+function logE(t){const li=document.createElement('li');li.innerHTML=t;$('log').prepend(li);while($('log').children.length>40)$('log').lastChild.remove();}
+// ================= DURUM =================
+const D2R=PI/180;
+const CHN={lab:['Laboratuvar / boş uzay',0,1],f1550:['Fiber, 1550 nm (0,2 dB/km)',0.2,1.468],f810:['Fiber, 810 nm (yaklaşık 3 dB/km)',3,1.453]};
+const MODELS=[['qm','Kuantum'],['lhv','Bell’in modeli'],['malus','Malus modeli'],['cheat','Tespit hilesi'],['comm','Haberleşen model'],['pr','PR kutusu']];
+const MNOTE={qm:'Kuantum mekaniği: sonuç olasılıkları yoğunluk matrisinden P = Tr[ρ Π<sub>A</sub>⊗Π<sub>B</sub>] ile hesaplanır.',
+ lhv:'Bell’in 1964 oyuncak modeli: her çift çember üzerinde rastgele bir λ taşır, sonuç A = sgn cos(2α − λ). Yerel ve gerçekçi: |S| ≤ 2 olmak zorunda.',
+ malus:'Her foton kaynaktan belirli bir polarizasyonla çıkar ve polarizörden cos² yasasıyla bağımsız geçer. Yerel: E = ½ cos 2(α − β), en çok √2.',
+ cheat:'Yerel bir model tespit boşluğunu kullanır: çiftlerin bir kısmı yalnızca “uygun” ayarda tıklar, öteki ayarda kaybolur. Yalnızca çakışmalara bakılırsa S’yi 2√2’ye çıkarır; tıklamayanlar da sayılınca 2’nin altına düşer.',
+ comm:'Bob’un cihazı Alice’in ayarını ve sonucunu bir sinyalle öğrenir. Sinyal zamanında ulaşabiliyorsa kuantum sonuçlarını taklit eder. İstasyonlar uzay benzeri ayrık olunca sinyal geç kalır ve model 2’nin altına düşer.',
+ pr:'Popescu–Rohrlich kutusu: a ⊕ b = x ∧ y her zaman. Sinyal göndermez ama S = 4 verir. Doğada böyle bir kaynak bilinmiyor; Tsirelson sınırının neden 2√2 olduğunu sorgulamak için kullanılır.'};
+const newS=()=>({pt:'photon',st:{k:'phip',th:45,ph:0,p:1,g:0},md:'qm',q:0.7388,ang:[0,45,22.5,-22.5],sw:'rand',LA:0.01,LB:0.01,ch:'lab',xdb:0,eta:[0.9,0.9],d:1e-5,ts:20,tm:5,R:1e5,fold:false,tgt:0,spd:3,
+ L:{beam:true,cone:true,bloch:false,cnt:true},sel:'src'});
+let S=null;const UNDO=[];
+function pushUndo(){UNDO.push(JSON.stringify(S));if(UNDO.length>40)UNDO.shift();$('undo').disabled=false;}
+const V={run:false,C:null,hist:[],sg:{A:[0,0],B:[0,0]},nEm:0,ph:[],last:null,flash:{A:[0,0],B:[0,0]},R:rng(Date.now()&0xffffffff),ctx:null,phy:null,D9:null,acc:0,drag:null,need:true,milestone:0,dirty:true};
+const isPh=()=>S.pt==='photon';
+const tOf=deg=>(isPh()?2:1)*deg*D2R; // cihaz açısı → Bloch açısı
+const degOf=t=>{let d=t/D2R/(isPh()?2:1);const m=isPh()?180:360;d=((d%m)+m*1.5)%m-m/2;return Math.round(d*10)/10;};
+function chanT(side){const L=side?S.LB:S.LA;return trans(L,CHN[S.ch][1],S.xdb);}
+function physics(){const st={k:S.st.k,th:S.st.th*D2R,ph:S.st.ph*D2R,p:S.st.p,g:S.st.g};const R=rho(st);const v=C_LIGHT/CHN[S.ch][2];const loc=locality(S.LA,S.LB,v,S.ts*1e-9,S.tm*1e-9);
+ const ctx={R,t:S.ang.map(tOf),sgn:isPh()?1:-1,q:S.q,spacelike:loc.ok};const ph={eA:chanT(0)*S.eta[0],eB:chanT(1)*S.eta[1],d:S.d};
+ V.ctx=ctx;V.phy=ph;V.loc=loc;V.rho=R;V.D9=[0,1,2,3].map(i=>dist9(S.md,ctx,i>>1,i&1,ph));V.exp=expectedS(S.md,ctx,ph,S.fold);V.expPost=expectedS(S.md,ctx,ph,false);}
+function resetCounts(silent){const had=V.C&&V.C.some(r=>r.some(x=>x>0));V.C=[0,1,2,3].map(()=>new Array(9).fill(0));V.hist=[];V.sg={A:[0,0],B:[0,0]};V.nEm=0;V.ph=[];V.milestone=0;V.last=null;if(had&&!silent)logE('Sayımlar sıfırlandı (düzen değişti).');V.dirty=true;}
+function changed(reset=true){physics();if(reset)resetCounts();syncCtl();V.need=true;V.dirty=true;}
+// ---- örnekleme ----
+function binom(n,p,R){if(n<=0||p<=0)return 0;if(p>=1)return n;const m=n*p;if(n<40){let k=0;for(let i=0;i<n;i++)if(R()<p)k++;return k;}
+ if(m<30){let L=Math.exp(-m),k=0,q=1;do{k++;q*=R();}while(q>L&&k<1e6);return Math.min(n,k-1);}
+ const u1=R()||1e-12,u2=R();const z=Math.sqrt(-2*Math.log(u1))*Math.cos(2*PI*u2);return Math.max(0,Math.min(n,Math.round(m+z*Math.sqrt(m*(1-p)))));}
+function emitBulk(n){// n çift; ayarlar rastgele ya da sabit
+ const R=V.R;const nn=S.sw==='rand'?[0,1,2,3].map(()=>0):null;let left=n;
+ if(nn){for(let i=0;i<3;i++){const k=binom(left,1/(4-i),R);nn[i]=k;left-=k;}nn[3]=left;}
+ const per=nn||[0,1,2,3].map(i=>i===+S.sw.slice(1)?n:0);let added=0;
+ for(let i=0;i<4;i++){const P=V.D9[i];const pne=1-P[8];const k=binom(per[i],pne,R);V.C[i][8]+=per[i]-k;
+  for(let j=0;j<k;j++){let u=R()*pne,a=0,c=0;for(;c<8;c++){a+=P[c];if(u<a)break;}if(c>7)c=7;V.C[i][c]++;tallySingles(c);if(c!==2&&c!==5&&c<6)added++;V.last={i,c};}}
+ V.nEm+=n;return added;}
+function tallySingles(c){const a=Math.floor(c/3),b=c%3;if(a<2){V.sg.A[a]++;V.flash.A[a]=performance.now();}if(b<2){V.sg.B[b]++;V.flash.B[b]=performance.now();}}
+function emitOne(anim){const R=V.R;const i=S.sw==='rand'?Math.floor(R()*4):+S.sw.slice(1);const c=pick9(V.D9[i],R());V.nEm++;
+ if(anim&&S.L.beam){V.ph.push({t0:performance.now(),i,c});}else{V.C[i][c]++;tallySingles(c);V.last={i,c};}return{i,c};}
+function landPhoton(p){V.C[p.i][p.c]++;tallySingles(p.c);V.last={i:p.i,c:p.c};V.dirty=true;}
+function cur(){return evalCounts(V.C,S.fold);}
+function pushHist(){const X=cur();if(X.n<4)return;const h=V.hist;if(!h.length||X.n>=h[h.length-1][0]*1.04+1)h.push([X.n,X.best,X.sS]);if(h.length>600)h.splice(1,1);}
+// ---- döngü ----
+const SPD=[['1','Tek tek'],['2','× 0,01'],['3','× 1'],['4','× 100'],['5','× 10⁴'],['6','× 10⁶']];
+const SPF={2:0.01,3:1,4:100,5:1e4,6:1e6};
+let lastT=0,tick1=0;
+function loop(ts){const dt=Math.min(0.1,lastT?(ts-lastT)/1000:0);lastT=ts;
+ if(V.run){if(S.spd===1){tick1+=dt;if(tick1>0.55){tick1=0;emitOne(true);}}
+  else{const want=S.R*dt*SPF[S.spd];V.acc+=want;let n=Math.floor(V.acc);V.acc-=n;const pne=1-V.D9.reduce((a,P)=>a+P[8],0)/4;const cap=60000;if(n*pne>cap)n=Math.max(1,Math.floor(cap/Math.max(pne,1e-12)));if(n>0){emitBulk(n);V.dirty=true;}
+   if(S.L.beam&&!red.matches&&Math.random()<0.5)V.ph.push({t0:performance.now(),i:-1,c:-1});}
+  const X=cur();if(S.tgt&&X.n>=S.tgt){V.run=false;$('play').textContent='Başlat';logE('Hedefe ulaşıldı: '+fi(X.n)+' çakışma, |S| = '+tr(X.best,3)+' ± '+tr(X.sS,3)+'.');}
+  if(X.n>50&&X.best-2>5*X.sS&&V.milestone<1){V.milestone=1;logE('<b>Klasik sınır 5σ ile aşıldı</b> ('+fi(X.n)+' çakışmada |S| = '+tr(X.best,3)+').');}}
+ const now=performance.now();V.ph=V.ph.filter(p=>{if(now-p.t0>900){if(p.i>=0)landPhoton(p);return false;}return true;});
+ if(V.dirty){pushHist();readouts();V.dirty=false;V.chartT=(V.chartT||0)+1;if(V.chartT%4===0||!V.run)charts();}
+ drawMain();requestAnimationFrame(loop);}
+// ================= ANA ÇİZİM =================
+function lmap(L,half){return 0.3*half+(Math.log10(Math.max(L,1e-3))+3)/6.2*half*0.55;}
+const fmtL=L=>L<1?fi(L*1000)+' m':L<10?tr(L,2)+' km':fi(L)+' km';
+const fmtT=s=>{const a=Math.abs(s);return a<1e-6?tr(s*1e9,a<1e-8?1:0)+' ns':a<1e-3?tr(s*1e6,a<1e-5?2:1)+' µs':a<1?tr(s*1e3,1)+' ms':a<3600?tr(s,1)+' s':a<86400*2?tr(s/3600,1)+' saat':tr(s/86400,1)+' gün';};
+function geo(){const c=$('cv');const r=c.getBoundingClientRect();const W=r.width,H=r.height;const hb=S.L.cone?H*(W<560?0.6:0.64):H;const sx=W/2;const half=W/2;const nar=W<560;const rr=nar?Math.max(13,Math.min(18,W*0.04)):Math.max(18,Math.min(40,hb*0.13,W*0.045));
+ const off=L=>Math.min(half-rr-(nar?44:70),Math.max(rr*2.4+(nar?8:24),lmap(L,half)));return{W,H,hb,sx,cy:hb*0.5,rr,nar,xA:sx-off(S.LA),xB:sx+off(S.LB)};}
+function stationParts(G,side){const dir=side?1:-1,x0=side?G.xB:G.xA,cy=G.cy,r=G.rr;const k=G.nar?0.6:1;return{x0,dir,pol:[x0,cy],pbs:[x0+dir*(r+20*k),cy],dp:[x0+dir*(r+50*k),cy],dm:[x0+dir*(r+20*k),cy+r+20*k],rng:[x0,cy-r-24]};}
+function drawMain(){const c=$('cv');const{g,W,H}=fitc(c);const G=geo();g.clearRect(0,0,W,H);g.fillStyle=col.panel;g.fillRect(0,0,W,H);
+ const cy=G.cy;g.lineCap='round';
+ // ışın hattı
+ g.strokeStyle=rgba('acc',0.35);g.lineWidth=2;g.beginPath();g.moveTo(G.xA,cy);g.lineTo(G.xB,cy);g.stroke();
+ g.font='12px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='bottom';g.fillText(fmtL(S.LA),(G.xA+G.sx)/2,cy-6);g.fillText(fmtL(S.LB),(G.xB+G.sx)/2,cy-6);
+ // kaynak
+ const sel=S.sel;g.save();g.translate(G.sx,cy);g.fillStyle=rgba('acc',0.12);g.beginPath();g.arc(0,0,G.rr*1.15,0,7);g.fill();
+ g.fillStyle=col.acc;g.beginPath();g.moveTo(-10,-13);g.lineTo(10,-13);g.lineTo(13,13);g.lineTo(-13,13);g.closePath();g.fill();
+ if(sel==='src'){g.strokeStyle=col.ink;g.lineWidth=1.5;g.setLineDash([3,3]);g.beginPath();g.arc(0,0,G.rr*1.3,0,7);g.stroke();g.setLineDash([]);}
+ g.restore();g.fillStyle=col.ink;g.font='600 12px Inter,sans-serif';g.textBaseline='top';g.fillText('Kaynak',G.sx,cy+G.rr*1.2+4);
+ g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.fillText(S.md==='qm'?(STATES[S.st.k].ad+(S.st.p<1||S.st.g>0?' + gürültü':'')):MODELS.find(m=>m[0]===S.md)[1],G.sx,cy+G.rr*1.2+20);
+ // fotonlar
+ const now=performance.now();if(S.L.beam)for(const p of V.ph){const f=Math.min(1,(now-p.t0)/900);for(const side of[0,1]){const x=G.sx+(side?1:-1)*f*(G.sx-(side?G.xB:G.xA))*-1;g.fillStyle=p.i<0?rgba('acc',0.35):col.acc;g.beginPath();g.arc(side?G.sx+f*(G.xB-G.sx):G.sx-f*(G.sx-G.xA),cy,p.i<0?2:4,0,7);g.fill();}}
+ for(const side of[0,1])drawStation(g,G,side,now);
+ if(S.L.cone)drawCone(g,G,W,H);
+ // son çift
+ if(V.last&&S.spd===1){const L=V.last;const a=Math.floor(L.c/3),b=L.c%3;const nm=['+','−','∅'];g.font='600 13px Inter,sans-serif';g.fillStyle=col.ink;g.textAlign='center';g.textBaseline='top';
+  g.fillText('Son çift: '+['a','a′'][L.i>>1]+', '+['b','b′'][L.i&1]+' → A '+nm[a]+' · B '+nm[b],G.sx,8);}}
+function drawStation(g,G,side,now){const P=stationParts(G,side);const r=G.rr;const dir=P.dir;const nm=side?'Bob':'Alice';const k0=side?2:0;
+ // RNG
+ const act=V.last?(side?(V.last.i&1):(V.last.i>>1)):-1;const fixed=S.sw!=='rand';const fx=fixed?(side?(+S.sw.slice(1)&1):(+S.sw.slice(1)>>1)):-1;
+ const[rx,ry]=P.rng;g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';for(const j of[0,1]){const bx=rx+(j?8:-30),bw=22;const on=fixed?fx===j:act===j;g.fillStyle=on?col.acc:col.bg;g.strokeStyle=col.rule;g.lineWidth=1;g.beginPath();g.rect(bx,ry-10,bw,20);g.fill();g.stroke();g.fillStyle=on?col.bg:col.mute;g.fillText((side?'b':'a')+(j?'′':''),bx+bw/2,ry);}
+ g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.fillText(fixed?'sabit':'rastgele',rx,ry-20);
+ // polarizör / mıknatıs
+ const[px,py]=P.pol;g.fillStyle=col.bg;g.strokeStyle=col.rule;g.lineWidth=1.5;g.beginPath();g.arc(px,py,r,0,7);g.fill();g.stroke();
+ for(let k=0;k<12;k++){const a=k*PI/6;g.beginPath();g.moveTo(px+Math.cos(a)*r*0.86,py-Math.sin(a)*r*0.86);g.lineTo(px+Math.cos(a)*r,py-Math.sin(a)*r);g.stroke();}
+ for(const j of[1,0]){const deg=S.ang[k0+j];const a=deg*D2R;const ex=Math.cos(a),ey=-Math.sin(a);const c=j?col.mute:col.acc;g.strokeStyle=c;g.lineWidth=j?1.6:2.6;if(j)g.setLineDash([4,3]);g.beginPath();
+  if(isPh()){g.moveTo(px-ex*r*0.8,py-ey*r*0.8);g.lineTo(px+ex*r*0.8,py+ey*r*0.8);}else{g.moveTo(px,py);g.lineTo(px+ex*r*0.8,py+ey*r*0.8);}g.stroke();g.setLineDash([]);
+  g.fillStyle=j?col.bg:col.acc;g.strokeStyle=c;g.lineWidth=2;g.beginPath();g.arc(px+ex*r,py+ey*r,6,0,7);g.fill();g.stroke();}
+ // BS ve dedektörler
+ const[bx,by]=P.pbs;g.strokeStyle=col.ink;g.lineWidth=1.2;g.fillStyle=rgba('acc',0.1);g.beginPath();g.rect(bx-8,by-8,16,16);g.fill();g.stroke();g.beginPath();g.moveTo(bx-8*dir,by-8);g.lineTo(bx+8*dir,by+8);g.stroke();
+ g.strokeStyle=rgba('acc',0.35);g.lineWidth=2;g.beginPath();g.moveTo(px+dir*r,py);g.lineTo(P.dp[0],P.dp[1]);g.moveTo(bx,by);g.lineTo(P.dm[0],P.dm[1]);g.stroke();
+ const sd=side?'B':'A';for(const j of[0,1]){const[dx,dy]=j?P.dm:P.dp;const age=(now-V.flash[sd][j])/1000;const lit=Math.max(0,1-age/0.35);const cc=j?'c3':'c4';
+  g.fillStyle=lit>0?rgba(cc,0.35+0.65*lit):col.bg;g.strokeStyle=col[cc];g.lineWidth=2;g.beginPath();g.arc(dx,dy,9,0,7);g.fill();g.stroke();
+  g.fillStyle=lit>0.5?col.bg:col.ink;g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(j?'−':'+',dx,dy+0.5);
+  if(S.L.cnt&&!G.nar){g.font='11px Inter,sans-serif';g.fillStyle=col.mute;const below=j||G.nar;g.textAlign=below?'center':(side?'left':'right');g.textBaseline=below?'top':'middle';const txt=V.sg[sd][j]>=1e5?ex10(V.sg[sd][j],1):fi(V.sg[sd][j]);g.fillText(txt,below?dx:dx+dir*14,below?dy+12:dy);}}
+ // etiket
+ g.font='600 13px Inter,sans-serif';g.fillStyle=col.ink;g.textAlign='center';g.textBaseline='top';g.fillText(nm,px,py+r+34);
+ g.font='11px Inter,sans-serif';g.fillStyle=col.mute;const a0=S.ang[k0],a1=S.ang[k0+1];g.fillText((side?'b':'a')+' = '+tr(a0,1)+'°, '+(side?'b′':'a′')+' = '+tr(a1,1)+'°',px,py+r+50);
+ if(S.sel===(side?'B':'A')){g.strokeStyle=col.ink;g.lineWidth=1.5;g.setLineDash([3,3]);g.beginPath();g.rect(Math.min(px-r-36,P.dp[0]-16),py-r-42,Math.abs(P.dp[0]-px)+r+52,2*r+108);g.stroke();g.setLineDash([]);}
+ if(S.L.bloch){const bxx=px,byy=py-r-70,br=16;if(byy-br>4){g.strokeStyle=col.rule;g.lineWidth=1;g.beginPath();g.arc(bxx,byy,br,0,7);g.stroke();for(const j of[0,1]){const t=tOf(S.ang[k0+j]);g.strokeStyle=j?col.mute:col.acc;g.lineWidth=2;g.beginPath();g.moveTo(bxx,byy);g.lineTo(bxx+Math.sin(t)*br,byy-Math.cos(t)*br);g.stroke();}
+  g.font='10px Inter,sans-serif';g.fillStyle=col.mute;g.textBaseline='bottom';g.fillText('Bloch (x–z)',bxx,byy-br-2);}}}
+function drawCone(g,G,W,H){const y0=G.hb+6,y1=H-22;const L=V.loc;const xl=0.08*W,xr=0.92*W;const tot=S.LA+S.LB;const X=x=>xl+(x+S.LA)/tot*(xr-xl);
+ const ts=S.ts*1e-9,tm=S.tm*1e-9;const tA=L.tA,tB=L.tB;const tmin=Math.min(0,tA-ts,tB-ts),tmax=Math.max(tA,tB)+tm;const span=(tmax-tmin)||1e-9;const Y=t=>y1-(t-tmin)/span*(y1-y0-14);
+ g.strokeStyle=col.rule;g.lineWidth=1;g.beginPath();g.moveTo(xl,y1);g.lineTo(xr,y1);g.stroke();g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='top';g.fillText('uzay →',xr-40,y1+4);g.textBaseline='bottom';g.fillText('zaman ↑ (uzay-zaman çizgesi)',xl,y0+12);
+ g.save();g.beginPath();g.rect(xl-4,y0,xr-xl+8,y1-y0);g.clip();
+ const cone=(x0,t0,c)=>{const dx=(xr-xl)/tot;const dtPix=(y1-y0-14)/span;const k=C_LIGHT; // km/s
+  const t1=tmax+span;const xs=[X(x0)-(t1-t0)*k*dx,X(x0)+(t1-t0)*k*dx];g.fillStyle=c;g.beginPath();g.moveTo(X(x0),Y(t0));g.lineTo(xs[0],Y(t1));g.lineTo(xs[1],Y(t1));g.closePath();g.fill();};
+ cone(-S.LA,tA-ts,rgba('acc',0.12));cone(S.LB,tB-ts,rgba('c3',0.12));
+ g.strokeStyle=rgba('ink',0.5);g.lineWidth=1.2;g.setLineDash([4,3]);g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(-S.LA),Y(tA));g.moveTo(X(0),Y(0));g.lineTo(X(S.LB),Y(tB));g.stroke();g.setLineDash([]);
+ for(const[x,tc,te,cc]of[[-S.LA,tA-ts,tA+tm,'acc'],[S.LB,tB-ts,tB+tm,'c3']]){g.strokeStyle=col[cc];g.lineWidth=4;g.beginPath();g.moveTo(X(x),Y(tc));g.lineTo(X(x),Y(te));g.stroke();g.fillStyle=col[cc];g.fillRect(X(x)-5,Y(tc)-5,10,10);}
+ g.fillStyle=col.ink;g.beginPath();g.arc(X(0),Y(0),4,0,7);g.fill();g.restore();
+ g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';g.fillStyle=L.ok?col.eq:col.red;
+ g.fillText(L.ok?'Uzay benzeri ayrık: hiçbir sinyal ayarı zamanında taşıyamaz (pay '+fmtT(Math.min(L.m1,L.m2))+')':'Işık konisi içinde: bir taraftaki ayar seçimi öteki ölçüm bitmeden oraya ulaşabilir',W/2,y1+4);}
+// ---- etkileşim ----
+function hitTest(x,y){const G=geo();for(const side of[0,1]){const P=stationParts(G,side);const k0=side?2:0;for(const j of[0,1]){const a=S.ang[k0+j]*D2R;const hx=P.pol[0]+Math.cos(a)*G.rr,hy=P.pol[1]-Math.sin(a)*G.rr;if(Math.hypot(x-hx,y-hy)<13)return{t:'knob',side,j};}}
+ if(Math.hypot(x-G.sx,y-G.cy)<G.rr*1.3)return{t:'src'};for(const side of[0,1]){const P=stationParts(G,side);const xmin=Math.min(P.pol[0]-G.rr-30,P.dp[0]-12),xmax=Math.max(P.pol[0]+G.rr+30,P.dp[0]+12);if(x>xmin&&x<xmax&&y>G.cy-G.rr-36&&y<G.cy+G.rr+64)return{t:'st',side};}return null;}
+function wireMain(){const c=$('cv');const pos=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];};
+ c.addEventListener('pointerdown',e=>{const[x,y]=pos(e);const h=hitTest(x,y);if(!h)return;c.setPointerCapture(e.pointerId);pushUndo();V.drag={...h,x0:x,moved:false};
+  if(h.t==='src'){S.sel='src';selOut();}else if(h.t==='st'){S.sel=h.side?'B':'A';selOut();}else{S.sel=h.side?'B':'A';selOut();}});
+ c.addEventListener('pointermove',e=>{const[x,y]=pos(e);const d=V.drag;if(!d){const h=hitTest(x,y);c.style.cursor=h?(h.t==='knob'?'grab':h.t==='st'?'ew-resize':'pointer'):'default';return;}
+  const G=geo();if(d.t==='knob'){const P=stationParts(G,d.side);let a=Math.atan2(-(y-P.pol[1]),x-P.pol[0])/D2R;if(isPh()){a=((a%180)+270)%180-90;}a=Math.round(a*2)/2;S.ang[(d.side?2:0)+d.j]=a;d.moved=true;physics();syncAng();V.need=true;}
+  else if(d.t==='st'){const half=G.W/2;const off=Math.abs(x-G.sx);const L=10**((off/half-0.3)/0.55*6.2-3);const Lc=Math.min(1500,Math.max(0.001,L));if(d.side)S.LB=Lc;else S.LA=Lc;d.moved=true;physics();syncCtl();}});
+ const up=()=>{const d=V.drag;V.drag=null;if(!d)return;if(d.moved){resetCounts();physics();if(d.t==='knob')logE((d.side?'Bob':'Alice')+' açısı: '+(d.side?['b','b′'][d.j]:['a','a′'][d.j])+' = '+tr(S.ang[(d.side?2:0)+d.j],1)+'°.');else logE((d.side?'Bob':'Alice')+' kaynaktan '+fmtL(d.side?S.LB:S.LA)+' uzağa taşındı. '+(V.loc.ok?'Ölçümler uzay benzeri ayrık.':'Işık konisi içinde.'));}else UNDO.pop()&&($('undo').disabled=!UNDO.length);};
+ c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+ c.addEventListener('keydown',e=>{const k0=S.sel==='B'?2:0;if(S.sel==='src')return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();pushUndo();S.ang[k0]+=e.key==='ArrowRight'?-1:1;S.ang[k0]=degOf(tOf(S.ang[k0]));changed();}});}
+// ================= OKUMALAR =================
+function readouts(){const X=cur();const v1=$('oV1'),v2=$('oV2'),v3=$('oV3'),v4=$('oV4');
+ v1.textContent=X.n>3?tr(X.best,3)+' ± '+tr(X.sS,3):'–';const z=(X.best-2)/X.sS;v2.textContent=X.n>3&&isFinite(z)?(z>0?tr(z,1)+' σ':'aşılmadı'):'–';v3.textContent=fi(X.n);v4.textContent=fmtT(V.nEm/S.R);
+ v2.style.color=X.n>3&&z>3?col.eq:col.ink;
+ const E=V.exp;const loc=V.loc;const st=[];
+ st.push(X.n>3?('Ölçülen |S| = '+tr(X.best,3)+' ± '+tr(X.sS,3)+(z>0?(', klasik sınırın '+tr(z,1)+'σ üstünde'):', klasik sınırın içinde')+'. '):'Başlat’a bas ya da tek çift gönder. ');
+ st.push('Beklenen: '+tr(E.best,3)+'. ');
+ st.push('<br>Yerellik: '+(loc.ok?'<span class="ok">kapalı</span>':'<span class="bad">açık</span>')+' · Tespit: '+(S.fold?'<span class="ok">kapalı</span> (tüm denemeler sayılıyor)':'<span class="bad">açık</span> (yalnızca çakışmalar; tıklama oranı '+(V.nEm>50?pct(V.sg.A[0]/V.nEm+V.sg.A[1]/V.nEm,1):pct(V.phy.eA,1))+')')+' · Ayarlar: '+(S.sw==='rand'?'<span class="ok">rastgele</span>':'<span class="bad">sabit</span>'));
+ setStatus(st.join(''));selOut();}
+function selOut(){const s=S.sel||'src';const X=cur();const kv=[];const E=V.exp;
+ if(s==='src'){$('selH').textContent='Seçili: kaynak';const M=xMeasures(V.rho),H=horodecki(V.rho),B=bestAngles(V.rho);
+  kv.push(['Durum',S.md==='qm'||S.md==='comm'?STATES[S.st.k].tx:MODELS.find(m=>m[0]===S.md)[1]],['Görünürlük p · dekoherans γ',tr(S.st.p,2)+' · '+tr(S.st.g,2)],['Saflık Tr ρ²',tr(M.pur,3)],['Eşleşme C · negatiflik N',tr(M.C,3)+' · '+tr(M.N,3)],
+   ['En büyük S (Horodecki)',tr(H.S,4)+(Math.abs(H.S-B.S)>1e-6?' (düzlemde '+tr(B.S,4)+')':'')],['Bu açılarla beklenen S',tr(E.best,4)],['Üretim hızı',ex10(S.R)+' çift/s'],['Beklenen çakışma hızı',ex10(S.R*V.D9.reduce((a,P)=>a+(P[0]+P[1]+P[3]+P[4]),0)/4,2)+' /s']);}
+ else{const side=s==='B'?1:0;$('selH').textContent='Seçili: '+(side?'Bob':'Alice');const T=chanT(side),et=S.eta[side];const sg=side?V.sg.B:V.sg.A;
+  kv.push(['Ayarlar',(side?'b = ':'a = ')+tr(S.ang[side*2],1)+'°, '+(side?'b′ = ':'a′ = ')+tr(S.ang[side*2+1],1)+'°'],['Uzaklık · uçuş süresi',fmtL(side?S.LB:S.LA)+' · '+fmtT(side?V.loc.tB:V.loc.tA)],['Kanal geçirgenliği',T>0.01?pct(T,1):ex10(T)],['Toplam verim η',T*et>0.01?pct(T*et,1):ex10(T*et)],['Tıklamalar + / −',fi(sg[0])+' / '+fi(sg[1])]);
+  // sinyalsizlik: P(+|kendi ayarı, karşı ayar)
+  const C=V.C;const pp=(i)=>{const c=C[i];let p=0,n=0;for(let k=0;k<9;k++){const a=side?k%3:Math.floor(k/3);if(a<2){n+=c[k];if(a===0)p+=c[k];}}return[n?p/n:NaN,n];};
+  const rows=side?[[0,2],[1,3]]:[[0,1],[2,3]];const nm=side?[['b','a'],['b′','a′'],['a','a′']]:[['a','b'],['a′','b′'],['b','b′']];
+  for(const[k,[i1,i2]]of rows.entries()){const[p1,n1]=pp(i1),[p2,n2]=pp(i2);const own=side?(k?'b′':'b'):(k?'a′':'a');const o1=side?'a':'b',o2=side?'a′':'b′';
+   kv.push(['P(+ | '+own+', '+o1+') · P(+ | '+own+', '+o2+')',(isFinite(p1)?tr(p1,3):'–')+' · '+(isFinite(p2)?tr(p2,3):'–')+(n1&&n2?' (fark '+tr(p1-p2,3)+' ± '+tr(Math.sqrt(0.25/n1+0.25/n2),3)+')':'')]);}}
+ $('selOut').innerHTML=kv.map(([a,b])=>'<span>'+a+'</span><b>'+b+'</b>').join('');}
+// ================= GRAFİKLER =================
+function charts(){chA();chB();chC();}
+function Eat(ta,tb){const P=dist9(S.md,{...V.ctx,t:[ta,ta,tb,tb]},0,0,V.phy);const X=evalCounts([Array.from(P),Array.from(P),Array.from(P),Array.from(P)],S.fold);return X.E[0];}
+function chA(){const m=isPh()?90:180;const F=frame('fA',-m,m,-1.05,1.05,'β − a (°)','E',{leg:true,t:66,xt:isPh()?[-90,-45,0,45,90]:[-180,-90,0,90,180],xf:v=>tr(v,0),yt:[-1,-0.5,0,0.5,1],yf:v=>tr(v,1)});const{g,line,X,Y}=F;
+ const a=S.ang[0];const ta=tOf(a);const pts=(fn)=>{const o=[];for(let k=0;k<=120;k++){const d=-m+2*m*k/120;o.push([d,fn(d)]);}return o;};
+ const sg=isPh()?1:-1;const lin=d=>{const t=Math.abs((((tOf(d))%(2*PI))+3*PI)%(2*PI)-PI);return sg*(1-2*t/PI);};const mal=d=>sg*0.5*Math.cos(tOf(d));
+ line(pts(lin),col.red,1.5,[5,4]);line(pts(mal),col.c3,1.5,[2,3]);
+ if(['qm','lhv','malus','comm'].includes(S.md)||true){line(pts(d=>Eat(ta,tOf(a+d))),col.acc,2.4);}
+ const X2=cur();const pr=[[0,2],[0,3],[1,2],[1,3]];for(let i=0;i<4;i++){if(!X2.N[i])continue;const[ia,ib]=pr[i];let d=S.ang[ib]-S.ang[ia];d=((d+m)%(2*m)+2*m)%(2*m)-m;const e=X2.E[i],s=Math.min(1,X2.sg[i]);
+  g.strokeStyle=col.ink;g.lineWidth=1.4;g.beginPath();g.moveTo(X(d),Y(e-s));g.lineTo(X(d),Y(e+s));g.stroke();g.fillStyle=ia===0?col.ink:col.bg;g.strokeStyle=col.ink;g.beginPath();g.arc(X(d),Y(e),4.5,0,7);g.fill();g.stroke();}
+ F.done();F.leg([[S.md==='qm'?'Kuantum (bu durum)':'Seçili model',col.acc],['Bell’in doğrusal modeli',col.red],['Malus modeli',col.c3],['ölçülen: ● a, ○ a′',col.ink]]);}
+function chB(){const h=V.hist;const X=cur();const xm=Math.max(100,X.n*1.2);const ym=S.md==='pr'?4.4:3.2;const F=frame('fB',10,xm,0,ym,'çakışma','|S|',{logx:true,leg:true,t:60,xf:v=>v>=1e4?ex10(v,0):fi(v),yt:S.md==='pr'?[0,1,2,TSI,4]:[0,1,2,TSI],yf:v=>Math.abs(v-TSI)<1e-6?'2√2':tr(v,0)});const{g,line,Xf=F.X,Y}=F;
+ g.fillStyle=rgba('red',0.08);g.fillRect(F.l,Y(2),F.r-F.l,F.b-Y(2));
+ line([[10,2],[xm,2]],col.red,1.4,[5,4]);line([[10,TSI],[xm,TSI]],col.acc,1.2,[2,3]);line([[10,V.exp.best],[xm,V.exp.best]],col.mute,1,[1,3]);
+ if(h.length>1){g.fillStyle=rgba('acc',0.18);g.beginPath();h.forEach(([n,s,e],k)=>{const x=Xf(Math.max(10,n)),y=Y(Math.min(ym,s+e));k?g.lineTo(x,y):g.moveTo(x,y);});for(let k=h.length-1;k>=0;k--){const[n,s,e]=h[k];g.lineTo(Xf(Math.max(10,n)),Y(Math.max(0,s-e)));}g.closePath();g.fill();
+  line(h.filter(q=>q[0]>=10).map(([n,s])=>[n,s]),col.acc,2);}
+ F.done();F.leg([['ölçülen ± 1σ',col.acc],['klasik sınır 2',col.red],['2√2',col.acc],['beklenen',col.mute]]);}
+function chC(){const c=$('fC');const{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const X=cur();const l=8,r=W-8,t=34,b=H-32;const gw=(r-l)/4;const lab=['a, b','a, b′','a′, b','a′, b′'];
+ const P=V.D9;g.font='11px Inter,sans-serif';
+ for(let i=0;i<4;i++){const c9=V.C[i];const f=S.fold?[c9[0]+c9[2]+c9[6]+c9[8],c9[1]+c9[7],c9[3]+c9[5],c9[4]]:[c9[0],c9[1],c9[3],c9[4]];const n=f.reduce((a,v)=>a+v,0);
+  const pe=S.fold?[P[i][0]+P[i][2]+P[i][6]+P[i][8],P[i][1]+P[i][7],P[i][3]+P[i][5],P[i][4]]:[P[i][0],P[i][1],P[i][3],P[i][4]];const ze=pe.reduce((a,v)=>a+v,0)||1;
+  const x0=l+i*gw+6,bw=(gw-16)/4;for(let k=0;k<4;k++){const v=n?f[k]/n:0;const cc=k===0||k===3?'c4':'c3';g.fillStyle=rgba(cc,0.75);const hh=v*(b-t);g.fillRect(x0+k*bw,b-hh,bw-2,hh);
+   const ev=pe[k]/ze;g.strokeStyle=col.ink;g.lineWidth=1.5;g.beginPath();g.moveTo(x0+k*bw-1,b-ev*(b-t));g.lineTo(x0+k*bw+bw-1,b-ev*(b-t));g.stroke();
+   if(bw>=17){g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';g.fillText(['++','+−','−+','−−'][k],x0+k*bw+bw/2-1,b+2);}}
+  g.fillStyle=col.ink;g.font='600 11px Inter,sans-serif';g.textBaseline='bottom';g.fillText(lab[i],x0+gw/2-6,t-14);g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.fillText(n?tr(X.E[i],2):'–',x0+gw/2-6,t-2);
+  g.strokeStyle=col.rule;g.beginPath();g.moveTo(l+i*gw+1,t-28);g.lineTo(l+i*gw+1,b);g.stroke();}
+ g.textAlign='left';g.textBaseline='top';g.fillStyle=col.mute;g.font='10px Inter,sans-serif';g.fillText('yeşil: aynı · turuncu: farklı · çizgi: beklenen; üstte E',l,H-12);}
+// ================= KONTROLLER =================
+const CT={};
+const LAYS=[['beam','Uçan fotonlar'],['cone','Uzay-zaman çizgesi'],['bloch','Bloch yönleri'],['cnt','Tek taraflı sayımlar']];
+const SW=[['rand','Rastgele'],['f0','a, b'],['f1','a, b′'],['f2','a′, b'],['f3','a′, b′']];
+const logS=(host,lab,mn,mx,fm,get,set)=>mkSlider(host,lab,mn,mx,0.05,v=>fm(10**v),()=>Math.log10(get()),(v,fin)=>set(10**v,fin));
+function ctlBuild(){for(const id of['ctlSrc','ctlAng','ctlCh'])$(id).innerHTML='';
+ chips('ptSeg',[['photon','Foton (polarizasyon)'],['spin','Spin ½']],S.pt,k=>{if(k===S.pt)return;pushUndo();S.pt=k;if(k==='spin'&&S.st.k==='phip')S.st.k='psim';if(k==='photon'&&S.st.k==='psim')S.st.k='phip';physics();bestAng(true);ctlBuild();changed();logE(k==='spin'?'Spin ½ çiftlerine geçildi: Stern–Gerlach yönleri 360° döner.':'Foton çiftlerine geçildi: polarizör açıları 180° döner.');});
+ chips('stSeg',Object.entries(STATES).map(([k,v])=>[k,v.ad]),S.st.k,k=>{pushUndo();S.st.k=k;changed();logE('Kaynak durumu: '+STATES[k].ad+' = '+STATES[k].tx+'.');});
+ chips('mdSeg',MODELS,S.md,k=>{pushUndo();S.md=k;changed();logE('Model: '+MODELS.find(m=>m[0]===k)[1]+'.');});
+ chips('swSeg',SW,S.sw,k=>{pushUndo();S.sw=k;changed();logE(k==='rand'?'Ayarlar her çiftte rastgele seçiliyor.':'Ayarlar sabitlendi: '+SW.find(q=>q[0]===k)[1]+'.');});
+ const h=$('ctlSrc');
+ CT.th=mkSlider(h,'Dolanıklık açısı θ',0,45,0.5,v=>tr(v,1)+'°',()=>S.st.th,(v,f)=>{S.st.th=v;changed();if(f)logE('θ = '+tr(v,1)+'°: C = '+tr(xMeasures(V.rho).C,3)+'.');});
+ CT.ph=mkSlider(h,'Faz φ',0,180,1,v=>tr(v,0)+'°',()=>S.st.ph,(v,f)=>{S.st.ph=v;changed();});
+ CT.p=mkSlider(h,'Görünürlük p',0,1,0.005,v=>tr(v,3),()=>S.st.p,(v,f)=>{S.st.p=v;changed();if(f)logE('Görünürlük p = '+tr(v,3)+' → en büyük S = '+tr(horodecki(V.rho).S,3)+'.');});
+ CT.g=mkSlider(h,'Dekoherans γ',0,1,0.01,v=>tr(v,2),()=>S.st.g,(v,f)=>{S.st.g=v;changed();});
+ CT.q=mkSlider(h,'Hile modelinde seçici çift oranı q',0,1,0.002,v=>tr(v,3)+' (η ≈ '+pct(1-v/2,0)+')',()=>S.q,(v,f)=>{S.q=v;changed();});
+ CT.R=logS(h,'Üretim hızı',-4,7,v=>ex10(v,1)+' çift/s',()=>S.R,(v,f)=>{S.R=v;changed(false);});
+ const a=$('ctlAng');const rg=isPh()?90:180;const nm=['a (Alice 1)','a′ (Alice 2)','b (Bob 1)','b′ (Bob 2)'];
+ CT.ang=nm.map((n,i)=>mkSlider(a,n,-rg,rg,0.5,v=>tr(v,1)+'°',()=>S.ang[i],(v,f)=>{S.ang[i]=v;changed();if(f)logE('Açı '+n.split(' ')[0]+' = '+tr(v,1)+'°.');}));
+ const c=$('ctlCh');const sel=$('chSel');sel.innerHTML=Object.entries(CHN).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('');sel.value=S.ch;sel.onchange=()=>{pushUndo();S.ch=sel.value;changed();logE('Kanal: '+CHN[S.ch][0]+'.');};
+ CT.LA=logS(c,'Alice’in uzaklığı',-3,3.2,fmtL,()=>S.LA,(v,f)=>{S.LA=v;changed();});
+ CT.LB=logS(c,'Bob’un uzaklığı',-3,3.2,fmtL,()=>S.LB,(v,f)=>{S.LB=v;changed();});
+ CT.xdb=mkSlider(c,'Ek kayıp (her kol)',0,60,0.5,v=>tr(v,1)+' dB',()=>S.xdb,(v,f)=>{S.xdb=v;changed();});
+ CT.eA=mkSlider(c,'Alice’in dedektör verimi',0.01,1,0.01,v=>pct(v,0),()=>S.eta[0],(v,f)=>{S.eta[0]=v;changed();});
+ CT.eB=mkSlider(c,'Bob’un dedektör verimi',0.01,1,0.01,v=>pct(v,0),()=>S.eta[1],(v,f)=>{S.eta[1]=v;changed();});
+ CT.d=logS(c,'Karanlık sayım (deneme başına)',-8,-1,v=>ex10(v,1),()=>Math.max(1e-8,S.d),(v,f)=>{S.d=v<=1.01e-8?0:v;changed();});
+ CT.ts=logS(c,'Ayar seçimi, varıştan önce',0,9,v=>fmtT(v*1e-9),()=>S.ts,(v,f)=>{S.ts=v;changed();});
+ CT.tm=logS(c,'Ölçüm ve kayıt süresi',0,7,v=>fmtT(v*1e-9),()=>S.tm,(v,f)=>{S.tm=v;changed();});
+ $('foldC').onchange=e=>{pushUndo();S.fold=e.target.checked;changed(false);logE(S.fold?'Tıklamayanlar +1 sayılıyor: tespit boşluğu kapandı.':'Yalnızca çakışmalar sayılıyor (adil örnekleme varsayımı).');};
+ const L=$('lay');L.innerHTML='';for(const[k,t]of LAYS){const lb=document.createElement('label');lb.innerHTML='<input type="checkbox"> '+t;const i=lb.querySelector('input');i.checked=S.L[k];i.onchange=()=>{S.L[k]=i.checked;V.need=true;};L.appendChild(lb);}
+ syncCtl();}
+function syncCtl(){if(!CT.th)return;for(const k of['th','ph','p','g','q','R','LA','LB','xdb','eA','eB','d','ts','tm'])CT[k].sync();CT.ang.forEach(s=>s.sync());
+ press('ptSeg',S.pt);press('stSeg',S.st.k);press('mdSeg',S.md);press('swSeg',S.sw);press('spd',String(S.spd));$('chSel').value=S.ch;$('foldC').checked=S.fold;
+ const q=S.md==='qm'||S.md==='comm';for(const k of['th','ph','p','g'])CT[k].lb.style.opacity=q?1:0.45;CT.th.lb.style.opacity=q&&!STATES[S.st.k].prod?1:0.45;CT.q.lb.hidden=S.md!=='cheat';
+ $('mdNote').innerHTML=MNOTE[S.md];[...$('lay').querySelectorAll('input')].forEach((i,n)=>i.checked=S.L[LAYS[n][0]]);}
+function bestAng(silent){const B=bestAngles(V.rho);S.ang=B.t.map(degOf);if(!silent)logE('En iyi açılar: a = '+tr(S.ang[0],1)+'°, a′ = '+tr(S.ang[1],1)+'°, b = '+tr(S.ang[2],1)+'°, b′ = '+tr(S.ang[3],1)+'° (beklenen S = '+tr(B.S,3)+').');}
+// ================= HAZIR DÜZENLER =================
+const OPT={photon:[0,45,22.5,-22.5],spin:[0,90,45,-45]};
+const PRE={
+ opt:['Tsirelson',{},'Φ⁺ ve en iyi açılar: kuantum mekaniğinin en büyük değeri, S = 2√2.'],
+ same:['Kusursuz ilişki',{ang:[0,45,0,45]},'Aynı açılardaki sonuçlar her zaman aynı, ama S yalnızca 2. Kusursuz ilişki tek başına yerel modelleri dışlamaz; dışlayan, ara açılardaki ilişkinin biçimidir.'],
+ aspect:['Aspect 1982',{st:{p:0.9535},LA:0.006,LB:0.006,eta:[0.05,0.05],R:4e4,ts:1e6,tm:20,sw:'rand',spd:3,d:1e-6},'Aspect, Grangier ve Roger, 1982: kalsiyum kaskadı ve iki kanallı polarizörler, S = 2,697 ± 0,015. Ayarlar ölçüm sırasında değişmediği için yerellik boşluğu açık (ayar seçimi milisaniyeler önce).'],
+ weihs:['Innsbruck 1998',{st:{p:0.965},ch:'f810',LA:0.2,LB:0.2,eta:[0.05,0.05],R:1e5,ts:75,tm:25,spd:3,d:1e-6},'Weihs ve ark., 1998: 400 m arayla iki istasyon, kuantum rastgele sayı üreteçleri ve hızlı elektro-optik anahtarlar; ayar seçimi uzay benzeri ayrık. S = 2,73 ± 0,02. Verim düşük: tespit boşluğu açık.'],
+ delft:['Delft 2015',{pt:'spin',st:{k:'psim',p:0.8556},LA:0.64,LB:0.64,eta:[1,1],d:0,fold:true,R:3.1e-4,ts:500,tm:3200,spd:6,tgt:245},'Hensen ve ark., 2015: 1,3 km arayla iki elmas NV merkezindeki elektron spinleri, “olay hazır” dolanıklık. Her deneme sayılır, ayarlar uzay benzeri ayrık: ilk boşluksuz test. 245 denemede S = 2,42 ± 0,20.'],
+ micius:['Micius 2017',{st:{p:0.838},LA:600,LB:600,xdb:33,eta:[0.5,0.5],d:1e-7,R:5.9e6,ts:100,tm:50,spd:5},'Yin ve ark., 2017: Micius uydusu, 1203 km arayla iki yer istasyonuna dolanık foton yolladı. Saniyede yaklaşık bir çift; S = 2,37 ± 0,09.'],
+ storz:['ETH 2023',{pt:'spin',st:{k:'psim',p:0.7335},LA:0.015,LB:0.015,eta:[1,1],d:0,fold:true,R:1e4,ts:17,tm:50,spd:4},'Storz ve ark., 2023: 30 m arayla iki süperiletken kübit, soğutulmuş bir mikrodalga hattıyla bağlı. Bir milyondan çok deneme, S = 2,0747 ± 0,0033: küçük ama çok kesin bir ihlal.'],
+ werner:['Werner p = 0,6',{st:{k:'psim',p:0.6},pt:'spin'},'Werner durumu p = 0,6: dolanık (C = 0,4) ama hiçbir açıyla CHSH’i ihlal etmez (en büyük S = 1,70).'],
+ partial:['Kısmen dolanık',{st:{th:20}},'cos 20°|HH⟩ + sin 20°|VV⟩: az dolanık ama saf. Her saf dolanık durum Bell’i ihlal eder: S = 2√(1 + sin² 40°) = 2,38.'],
+ product:['Çarpım durumu',{st:{k:'prod'}},'|H⟩|H⟩: ilişki var ama dolanıklık yok. Hiçbir açı seçimi S’yi 2’nin üstüne çıkaramaz.'],
+ lhv:['Bell’in modeli',{md:'lhv'},'Bell’in gizli değişken modeli: aynı açıda kusursuz ilişki, ama ara açılarda doğrusal. En iyi açılarda bile S = 2.'],
+ cheat:['Tespit hilesi',{md:'cheat',eta:[1,1],d:0},'Yerel bir hile modeli. Yalnızca çakışmalara bakınca S ≈ 2,83, ama çiftlerin üçte birinden fazlası kayboluyor. “Tıklamayanları da say”ı aç.'],
+ comm:['Haberleşen model',{md:'comm',LA:0.003,LB:0.003,ts:1000,tm:20},'Bob’un cihazı Alice’in ayarını bir sinyalle öğreniyor. Aynı odada S = 2,83. Uzaklığı büyüt ya da ayar seçimini geciktir: uzay benzeri ayrık olunca model çöker.'],
+ pr:['PR kutusu',{md:'pr'},'Popescu–Rohrlich kutusu: S = 4. Işıktan hızlı sinyal göndermez ama kuantum mekaniğinin de ötesindedir.']};
+function loadPreset(k,silent){const P=PRE[k];if(!P)return;if(!silent)pushUndo();const keepL=S?S.L:null;S=newS();if(keepL)S.L=keepL;const o=P[1];
+ if(o.pt)S.pt=o.pt;if(S.pt==='spin'){S.st.k='psim';S.ang=OPT.spin.slice();}
+ for(const key in o){if(key==='st')Object.assign(S.st,o.st);else if(key!=='pt')S[key]=Array.isArray(o[key])?o[key].slice():o[key];}
+ V.preset=k;physics();if(!o.ang&&(S.md==='qm'||S.md==='comm')){const B=bestAngles(V.rho);const t=OPT[S.pt].map(d=>tOf(d));const e=expectedS('qm',{R:V.rho,t},{eA:1,eB:1,d:0},false);if(Math.abs(e.best-B.S)>1e-9)bestAng(true);else S.ang=OPT[S.pt].slice();physics();}ctlBuild();changed();press('pre',k);if(!silent)logE('<b>'+P[0]+'</b>: '+P[2]);setStatus(P[2]);
+ V.run=false;$('play').textContent='Başlat';}
+// ================= ARAÇLAR =================
+const T={tab:'tA',g:{st:[0,0,0,0],res:null},ghz:{st:[1,1,1,1,1,1],v:1,res:null},e91:{v:1,f:0,n:20000,res:null},lh:{eta:0.75}};
+const TABS=[['tA','Durum analizörü'],['tB','CHSH oyunu'],['tC','GHZ ve Mermin'],['tD','Kuantum anahtar (E91)'],['tE','Boşluk avcısı'],['tF','Hesap makinesi']];
+function toolTab(k){T.tab=k;press('tabs',k);for(const[t]of TABS)$(t).hidden=t!==k;drawTool();}
+function drawTool(){const k=T.tab;if(k==='tA')drawAn();else if(k==='tB')drawGame();else if(k==='tC')drawGhz();else if(k==='tD')drawE91();else if(k==='tE')drawLh();}
+// --- A: analizör ---
+const AN={nx:50,ny:45,cache:null};
+function anRegion(p,thd){const R=rho({k:S.st.k==='prod'?'phip':S.st.k,th:thd*D2R,ph:0,p,g:S.st.g});const C=xMeasures(R).C,Sm=horodecki(R).S;return C<1e-9?0:Sm<=2+1e-9?1:2;}
+function drawAn(){const c=$('cA');const{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const wide=W>520;const mw=wide?W*0.58:W,mh=wide?H:H*0.6;
+ const F=frame(c,0,1,0,45,'görünürlük p','θ (°)',{keep:true,rx:mw,bh:mh,leg:true,yt:[0,15,30,45]});const key=S.st.k+'|'+S.st.g;
+ if(!AN.cache||AN.cache.key!==key){const a=[];for(let j=0;j<AN.ny;j++)for(let i=0;i<AN.nx;i++)a.push(anRegion((i+0.5)/AN.nx,(j+0.5)/AN.ny*45));AN.cache={key,a};}
+ const cl=[rgba('mute',0.12),rgba('c3',0.35),rgba('acc',0.45)];const dx=(F.r-F.l)/AN.nx,dy=(F.b-F.t)/AN.ny;
+ for(let j=0;j<AN.ny;j++)for(let i=0;i<AN.nx;i++){F.g.fillStyle=cl[AN.cache.a[j*AN.nx+i]];F.g.fillRect(F.l+i*dx,F.b-(j+1)*dy,dx+0.6,dy+0.6);}
+ const th=STATES[S.st.k].prod?0:S.st.th;F.g.strokeStyle=col.ink;F.g.lineWidth=2;F.g.beginPath();F.g.arc(F.X(S.st.p),F.Y(th),6,0,7);F.g.stroke();
+ if(S.st.g===0&&['psim','phip','phim','psip'].includes(S.st.k)){F.line([[1/3,45],[1/3,0]],col.ink,1,[3,3]);F.line([[1/SQ2,45],[1/SQ2,0]],col.red,1,[3,3]);}
+ F.done();F.leg([['ayrılabilir',col.mute],['dolanık, S ≤ 2',col.c3],['S > 2',col.acc],['○ şimdiki durum',col.ink]]);
+ // yoğunluk matrisi
+ const x0=wide?mw+24:46,y0=wide?40:mh+30,sz=Math.min(wide?W-x0-14:W-60,wide?H-70:H-mh-60)/4;const R=V.rho;const lab=isPh()?['HH','HV','VH','VV']:['↑↑','↑↓','↓↑','↓↓'];
+ g.font='11px Inter,sans-serif';g.textAlign='center';g.textBaseline='bottom';g.fillStyle=col.ink;g.fillText('Re ρ (gerçek kısım)',x0+2*sz,y0-16);
+ for(let i=0;i<4;i++){g.fillStyle=col.mute;g.textBaseline='bottom';g.fillText(lab[i],x0+(i+0.5)*sz,y0-2);g.textAlign='right';g.textBaseline='middle';g.fillText(lab[i],x0-4,y0+(i+0.5)*sz);g.textAlign='center';
+  for(let j=0;j<4;j++){const v=R.re[4*i+j];const a=Math.min(1,Math.abs(v)*2);g.fillStyle=v>=0?rgba('acc',a):rgba('red',a);g.fillRect(x0+j*sz+1,y0+i*sz+1,sz-2,sz-2);if(sz>34&&Math.abs(v)>0.005){g.fillStyle=a>0.55?col.bg:col.ink;g.fillText(tr(v,2),x0+(j+0.5)*sz,y0+(i+0.5)*sz);}}}
+ const M=xMeasures(R),H2=horodecki(R),B=bestAngles(R),Tm=H2.T;const ent=M.C>1e-9;
+ $('anOut').innerHTML=[['Durum',STATES[S.st.k].tx+(S.st.p<1?', p = '+tr(S.st.p,3):'')+(S.st.g>0?', γ = '+tr(S.st.g,2):'')],['Saflık Tr ρ²',tr(M.pur,4)],['Eşleşme C',tr(M.C,4)],['Negatiflik N · kısmi devriğin en küçük özdeğeri',tr(M.N,4)+' · '+tr(M.ptMin,4)],
+  ['Bell durumuna sadakat F',tr(fidelityBell(R,S.st.k==='prod'?'phip':S.st.k),4)],['Köşegen T (xx, yy, zz)',tr(Tm[0][0],3)+', '+tr(Tm[1][1],3)+', '+tr(Tm[2][2],3)],['TᵀT özdeğerleri u₁, u₂, u₃',H2.u.map(x=>tr(x,3)).join(', ')],
+  ['En büyük S (Horodecki) · x–z düzleminde',tr(H2.S,4)+' · '+tr(B.S,4)],['En iyi açılar a, a′, b, b′',B.t.map(t=>tr(degOf(t),1)+'°').join(', ')],
+  ['Sonuç',!ent?'Ayrılabilir: hiçbir yerel ölçüm bu durumda dolanıklık bulamaz.':H2.S>2+1e-9?'Dolanık ve CHSH’i ihlal ediyor.':'Dolanık ama CHSH’i ihlal edemiyor: dolanıklık bu testle görünmez.']].map(([a,b])=>'<span>'+a+'</span><b>'+b+'</b>').join('');}
+function wireAn(){const c=$('cA');c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect();const W=r.width,H=r.height;const wide=W>520;const mw=wide?W*0.58:W,mh=wide?H:H*0.6;const x=e.clientX-r.left,y=e.clientY-r.top;
+ const l=46,rr=mw-12,t=40,b=mh-26;if(x<l||x>rr||y<t||y>b)return;pushUndo();S.st.p=Math.round((x-l)/(rr-l)*200)/200;if(!STATES[S.st.k].prod)S.st.th=Math.round((b-y)/(b-t)*90)/2;changed();logE('Analizörden durum seçildi: p = '+tr(S.st.p,3)+', θ = '+tr(S.st.th,1)+'°.');drawAn();});
+ $('anApply').onclick=()=>{pushUndo();bestAng();changed();drawAn();};}
+// --- B: CHSH oyunu ---
+function playGame(){const R=V.R;const st=T.g.st;const ctx={R:rho({k:'phip',th:PI/4,p:1}),t:OPT.photon.map(d=>2*d*D2R)};const P=[0,1,2,3].map(i=>pairProb('qm',ctx,i>>1,i&1));
+ const r=T.g.res||{n:0,c:0,q:0,pr:0,h:[]};for(let k=0;k<1000;k++){const x=R()<0.5?0:1,y=R()<0.5?0:1;const want=x&y;
+  if(((st[x]^st[2+y])===want))r.c++;const p=P[2*x+y];const u=R();const same=u<p[0]+p[3];if((same?0:1)===want)r.q++;r.pr++;r.n++;if(r.n%20===0)r.h.push([r.n,r.c/r.n,r.q/r.n]);}
+ T.g.res=r;logE('CHSH oyunu: '+fi(r.n)+' turda klasik '+pct(r.c/r.n,1)+', kuantum '+pct(r.q/r.n,1)+'.');drawGame();}
+function drawGame(){const r=T.g.res;const n=r?r.n:1000;const F=frame('cB',0,Math.max(1000,n),0.5,1.02,'tur','kazanma oranı',{leg:true,yt:[0.5,0.6,0.7,0.75,0.8,0.854,0.9,1],yf:v=>Math.abs(v-0.854)<1e-3?'0,854':tr(v,2)});
+ F.line([[0,0.75],[Math.max(1000,n),0.75]],col.red,1.3,[5,4]);F.line([[0,Math.cos(PI/8)**2],[Math.max(1000,n),Math.cos(PI/8)**2]],col.acc,1.3,[2,3]);F.line([[0,1],[Math.max(1000,n),1]],col.c5,1.3,[2,3]);
+ if(r&&r.h.length){F.line(r.h.map(q=>[q[0],q[1]]),col.c3,2);F.line(r.h.map(q=>[q[0],q[2]]),col.acc,2.2);}F.done();F.leg([['seçtiğin klasik strateji',col.c3],['kuantum (Φ⁺)',col.acc],['klasik sınır 0,75',col.red],['PR kutusu 1',col.c5]]);
+ const st=T.g.st;let w=0;for(let x=0;x<2;x++)for(let y=0;y<2;y++)if((st[x]^st[2+y])===(x&y))w++;
+ $('gOut').innerHTML=[['Stratejin',st.map((v,i)=>['a(0)','a(1)','b(0)','b(1)'][i]+' = '+v).join(', ')],['Bu stratejinin kazandığı soru çiftleri',w+' / 4 → beklenen '+pct(w/4,0)],
+  ['Klasik en iyi (256 strateji)',pct(gameClassicalBest(),0)],['Kuantum: cos²(π/8)',pct(Math.cos(PI/8)**2,2)],
+  ['Oynanan',r?fi(r.n)+' tur: klasik '+pct(r.c/r.n,1)+' ± '+pct(Math.sqrt(0.25/r.n),1)+', kuantum '+pct(r.q/r.n,1):'–'],['Bağlantı','kazanma = ½ + S/8 → klasik S ≤ 2 ⇔ %75']].map(([a,b])=>'<span>'+a+'</span><b>'+b+'</b>').join('');}
+function wireGame(){const h=$('gStrat');h.innerHTML='';['Alice, x = 0','Alice, x = 1','Bob, y = 0','Bob, y = 1'].forEach((t,i)=>{const b=document.createElement('button');const up=()=>b.textContent=t+' → '+T.g.st[i];up();b.onclick=()=>{T.g.st[i]^=1;up();T.g.res=null;drawGame();};h.appendChild(b);});
+ $('gPlay').onclick=playGame;$('gReset').onclick=()=>{T.g.res=null;drawGame();};}
+// --- C: GHZ ---
+const GSET=['XXX','XYY','YXY','YYX'],GQ=[1,-1,-1,-1];
+function runGhz(){const R=V.R;const v=T.ghz.v;const st=T.ghz.st;const r={q:[0,0,0,0],n:[0,0,0,0],lv:[0,0,0,0]};
+ for(let k=0;k<400;k++){const i=Math.floor(R()*4);const s=GSET[i];const e=ghzExp(s,v);r.n[i]++;r.q[i]+=R()<(1+e)/2?1:-1;let prod=1;for(let j=0;j<3;j++)prod*=st[2*j+(s[j]==='Y'?1:0)];r.lv[i]+=prod;}
+ T.ghz.res=r;const M=r.q[0]/r.n[0]-r.q[1]/r.n[1]-r.q[2]/r.n[2]-r.q[3]/r.n[3];logE('GHZ: 400 üçlüde Mermin M = '+tr(M,2)+' (yerel sınır 2).');drawGhz();}
+function drawGhz(){const c=$('cC');const{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const st=T.ghz.st;const r=T.ghz.res;const l=46,rr=W-12,t=40,b=H*0.62;const gw=(rr-l)/4;
+ const Y=v=>t+(1-v)/2*(b-t);g.strokeStyle=col.rule;g.lineWidth=1;g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='middle';for(const v of[-1,0,1]){g.beginPath();g.moveTo(l,Y(v));g.lineTo(rr,Y(v));g.stroke();g.fillText(tr(v,0),l-5,Y(v));}
+ g.textAlign='left';g.textBaseline='bottom';g.fillText('çarpım ortalaması',l+4,t-2);
+ for(let i=0;i<4;i++){const s=GSET[i];const x=l+i*gw+gw*0.15,bw=gw*0.3;let lv=1;for(let j=0;j<3;j++)lv*=st[2*j+(s[j]==='Y'?1:0)];const qe=ghzExp(s,T.ghz.v);
+  g.fillStyle=rgba('acc',0.8);g.fillRect(x,Math.min(Y(0),Y(qe)),bw,Math.abs(Y(qe)-Y(0)));g.fillStyle=rgba('c3',0.8);g.fillRect(x+bw+4,Math.min(Y(0),Y(lv)),bw,Math.abs(Y(lv)-Y(0)));
+  if(r&&r.n[i]){const m=r.q[i]/r.n[i];g.strokeStyle=col.ink;g.lineWidth=2;g.beginPath();g.moveTo(x-3,Y(m));g.lineTo(x+bw+3,Y(m));g.stroke();}
+  const ok=lv===GQ[i];g.fillStyle=ok?col.eq:col.red;g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';g.fillText(s+(ok?' ✓':' ✗'),x+bw+2,b+6);g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.fillText('beklenen '+(GQ[i]>0?'+1':'−1'),x+bw+2,b+22);}
+ // M(v)
+ const y0=b+52,y1=H-22;if(y1-y0>40){const X=v=>l+v*(rr-l);const YY=m=>y1-(m/4.2)*(y1-y0);g.strokeStyle=col.rule;g.beginPath();g.moveTo(l,y1);g.lineTo(rr,y1);g.stroke();g.fillStyle=rgba('red',0.08);g.fillRect(l,YY(2),rr-l,y1-YY(2));
+  g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();g.moveTo(X(0),YY(0));g.lineTo(X(1),YY(4));g.stroke();g.strokeStyle=col.red;g.setLineDash([5,4]);g.beginPath();g.moveTo(l,YY(2));g.lineTo(rr,YY(2));g.stroke();g.setLineDash([]);
+  g.fillStyle=col.ink;g.beginPath();g.arc(X(T.ghz.v),YY(4*T.ghz.v),5,0,7);g.fill();g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='bottom';g.fillText('Mermin M = 4v; yerel sınır 2 (v > ½ gerekir)',l+4,y0+10);g.textAlign='right';g.textBaseline='top';g.fillText('görünürlük v',rr,y1+3);}
+ g.textAlign='left';g.textBaseline='top';g.font='600 11px Inter,sans-serif';g.fillStyle=col.acc;g.fillText('kuantum',l,4);g.fillStyle=col.c3;g.fillText('talimat setin',l+70,4);g.fillStyle=col.ink;g.fillText('— ölçülen',l+170,4);
+ let pass=0;for(let i=0;i<4;i++){let lv=1;for(let j=0;j<3;j++)lv*=st[2*j+(GSET[i][j]==='Y'?1:0)];if(lv===GQ[i])pass++;}const Ml=(()=>{const x=[0,2,4].map(k=>st[k]),y=[1,3,5].map(k=>st[k]);return x[0]*x[1]*x[2]-x[0]*y[1]*y[2]-y[0]*x[1]*y[2]-y[0]*y[1]*x[2];})();
+ const Mq=r?r.q[0]/r.n[0]-r.q[1]/r.n[1]-r.q[2]/r.n[2]-r.q[3]/r.n[3]:NaN;
+ $('ghzOut').innerHTML=[['Talimat setinin sağladığı',pass+' / 4 koşul'],['Talimat setinin M değeri',tr(Ml,0)+' (yerel en büyük '+merminLHVBest()+')'],['Kuantum M (kuram)',tr(mermin(T.ghz.v),3)],['Kuantum M (ölçülen)',isFinite(Mq)?tr(Mq,2):'–'],
+  ['Neden dördü birden olmaz?','Dört çarpımı çarp: her x ve y iki kez geçer, sonuç +1 olmalı. Kuantum öngörüsü (+1)(−1)(−1)(−1) = −1.']].map(([a,b])=>'<span>'+a+'</span><b>'+b+'</b>').join('');}
+function wireGhz(){const h=$('ghzStrat');h.innerHTML='';for(let j=0;j<3;j++)for(const[k,q]of[[0,'X'],[1,'Y']]){const i=2*j+k;const b=document.createElement('button');const up=()=>b.textContent=(j+1)+'. parçacık '+q+' → '+(T.ghz.st[i]>0?'+1':'−1');up();b.onclick=()=>{T.ghz.st[i]*=-1;up();drawGhz();};h.appendChild(b);}
+ $('ctlGhz').innerHTML='';mkSlider($('ctlGhz'),'Görünürlük v',0,1,0.01,v=>tr(v,2),()=>T.ghz.v,(v)=>{T.ghz.v=v;T.ghz.res=null;drawGhz();});$('ghzRun').onclick=runGhz;}
+// --- D: E91 ---
+function runE91(){const r=e91Run(T.e91.n,T.e91.v,T.e91.f,V.R);T.e91.res=r;const th=e91Theory(T.e91.v,T.e91.f);logE('E91: '+fi(T.e91.n)+' çift → '+fi(r.key.a.length)+' anahtar biti, S = '+tr(r.S,3)+', hata oranı '+pct(r.qber,1)+(r.S>2?' (güvenli bölge)':' (hat güvenilmez)')+'.');drawE91();}
+function drawE91(){const c=$('cD');const{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const r=T.e91.res;const sz=Math.min((W-110)/3,(H-80)/3,70);const x0=70,y0=44;const an=['0°','22,5°','45°'],bn=['22,5°','45°','67,5°'];
+ g.font='11px Inter,sans-serif';g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='bottom';g.fillText('İlişki E (satır: Alice, sütun: Bob; polarizör açıları)',8,y0-20);
+ for(let i=0;i<3;i++){g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='middle';g.fillText(an[i],x0-6,y0+(i+0.5)*sz);g.textAlign='center';g.textBaseline='bottom';g.fillText(bn[i],x0+(i+0.5)*sz,y0-3);
+  for(let j=0;j<3;j++){const th=e91E(i,j,T.e91.v,T.e91.f);const C=r&&r.C[i+''+j];const v=C?C[1]/C[0]:th;const a=Math.min(1,Math.abs(v));g.fillStyle=v>=0?rgba('acc',a):rgba('red',a);g.fillRect(x0+j*sz+1,y0+i*sz+1,sz-2,sz-2);
+   const role=(i===1&&j===0)||(i===2&&j===1)?'anahtar':(i===1||j===1)?'':'S';g.fillStyle=a>0.55?col.bg:col.ink;g.textBaseline='middle';g.fillText(tr(v,2),x0+(j+0.5)*sz,y0+(i+0.5)*sz-(role?6:0));if(role){g.font='10px Inter,sans-serif';g.fillText(role,x0+(j+0.5)*sz,y0+(i+0.5)*sz+8);g.font='11px Inter,sans-serif';}}}
+ // S ve QBER vs f
+ const l2=x0+3*sz+40;if(W-l2>140){const F=frame(c,0,1,0,3,'Eve’in yakaladığı oran f','',{keep:true,ox:l2-46,leg:true,yt:[0,1,2,2.83],yf:v=>tr(v,v%1?2:0)});const pts=[],qs=[];for(let k=0;k<=50;k++){const f=k/50;const th=e91Theory(T.e91.v,f);pts.push([f,th.S]);qs.push([f,th.qber*10]);}
+  F.line([[0,2],[1,2]],col.red,1.2,[5,4]);F.line(pts,col.acc,2.2);F.line(qs,col.c3,2);if(r){F.dot(T.e91.f,r.S,col.acc,5);F.dot(T.e91.f,r.qber*10,col.c3,5);}F.done();F.leg([['S',col.acc],['hata oranı × 10',col.c3],['S = 2',col.red]]);}
+ const th=e91Theory(T.e91.v,T.e91.f);
+ $('e91Out').innerHTML=[['Kuram: S · hata oranı',tr(th.S,3)+' · '+pct(th.qber,1)],['Ölçülen: S · hata oranı',r?tr(r.S,3)+' · '+pct(r.qber,1):'–'],['Anahtar bitleri',r?fi(r.key.a.length)+' / '+fi(T.e91.n)+' çift (yaklaşık 2/9)':'–'],
+  ['Karar',r?(r.S>2+3*2.5/Math.sqrt(T.e91.n/9*4)?'S açıkça 2’nin üstünde: anahtar kullanılabilir (hata düzeltme ve gizlilik büyütme sonrası).':'S klasik bölgeye yakın: hat güvenilmez, anahtar atılır.'):'–']].map(([a,b])=>'<span>'+a+'</span><b>'+b+'</b>').join('');
+ if(r){let s='';const n=Math.min(64,r.key.a.length);let sa='',sb='';for(let k=0;k<n;k++){const e=r.key.a[k]!==r.key.b[k];sa+=e?'<span class="e">'+r.key.a[k]+'</span>':r.key.a[k];sb+=e?'<span class="e">'+r.key.b[k]+'</span>':r.key.b[k];}$('e91Bits').innerHTML='A '+sa+'<br>B '+sb;}else $('e91Bits').textContent='–';}
+function wireE91(){const h=$('ctlE91');h.innerHTML='';mkSlider(h,'Kaynağın görünürlüğü v',0.5,1,0.01,v=>tr(v,2),()=>T.e91.v,v=>{T.e91.v=v;T.e91.res=null;drawE91();});
+ mkSlider(h,'Eve’in yakalayıp yeniden gönderdiği oran f',0,1,0.01,v=>pct(v,0),()=>T.e91.f,v=>{T.e91.f=v;T.e91.res=null;drawE91();});
+ mkSlider(h,'Çift sayısı',2,5,0.1,v=>fi(10**v),()=>Math.log10(T.e91.n),v=>{T.e91.n=Math.round(10**v);});$('e91Run').onclick=runE91;}
+// --- E: boşluk avcısı ---
+function lhCurves(eta){const t=OPT.photon.map(d=>2*d*D2R);const q=Math.min(1,2*(1-eta));const ctx={t,q};const ph={eA:1,eB:1,d:0};
+ const cp=expectedS('cheat',ctx,ph,false).best,cf=expectedS('cheat',ctx,ph,true).best;const qctx={R:rho({k:'phip',th:PI/4,p:1}),t};const qe={eA:eta,eB:eta,d:0};const qp=expectedS('qm',qctx,qe,false).best,qf=expectedS('qm',qctx,qe,true).best;return{cp,cf,qp,qf,q};}
+function drawLh(){const F=frame('cE',0.3,1,0,3.1,'dedektör verimi η','S',{leg:true,xf:v=>pct(v,0),yt:[0,1,2,2.83],yf:v=>tr(v,v%1?2:0)});const P={cp:[],cf:[],qp:[],qf:[]};
+ for(let k=0;k<=70;k++){const e=0.3+0.7*k/70;const c=lhCurves(e);for(const key in P)P[key].push([e,c[key]]);}
+ F.g.fillStyle=rgba('red',0.08);F.g.fillRect(F.l,F.Y(2),F.r-F.l,F.b-F.Y(2));F.line([[0.3,2],[1,2]],col.red,1.2,[5,4]);F.line([[2*(SQ2-1),0],[2*(SQ2-1),3.1]],col.mute,1,[2,3]);F.line([[2/3,0],[2/3,3.1]],col.mute,1,[1,4]);
+ F.line(P.cp,col.c3,2,[6,3]);F.line(P.cf,col.c3,2);F.line(P.qp,col.acc,2,[6,3]);F.line(P.qf,col.acc,2.4);F.line([[T.lh.eta,0],[T.lh.eta,3.1]],col.ink,1.2);F.done();
+ F.g.font='10px Inter,sans-serif';F.g.fillStyle=col.mute;F.g.textAlign='left';F.g.textBaseline='bottom';F.g.fillText('%82,8',F.X(2*(SQ2-1))+3,F.b-2);F.g.fillText('%66,7 (Eberhard)',F.X(2/3)+3,F.b-14);
+ F.leg([['hile modeli, yalnızca çakışmalar',col.c3],['hile modeli, hepsi sayılınca (düz)',col.c3],['kuantum Φ⁺ (kesikli: çakışma, düz: hepsi)',col.acc]]);
+ const c=lhCurves(T.lh.eta);const L=V.loc;
+ $('lhOut').innerHTML=[['Verim η',pct(T.lh.eta,1)],['Hile modeli: çakışmalarla · hepsiyle',tr(c.cp,3)+' · '+tr(c.cf,3)],['Kuantum Φ⁺: çakışmalarla · hepsiyle',tr(c.qp,3)+' · '+tr(c.qf,3)],
+  ['Tespit boşluğu',c.qf>2?'kapanabilir: kuantum, hepsi sayılınca da 2’nin üstünde':'açık: η > %82,8 gerekir (az dolanık durumla %66,7)'],
+  ['Laboratuvardaki yerellik',L.ok?'kapalı: pay '+fmtT(Math.min(L.m1,L.m2)):'açık: ayar seçimi ve öteki ölçüm ışıkla bağlanabiliyor'],['Işığın istasyonlar arası süresi',fmtT(L.light)]].map(([a,b])=>'<span>'+a+'</span><b>'+b+'</b>').join('');}
+function wireLh(){const h=$('ctlLh');h.innerHTML='';mkSlider(h,'Dedektör verimi η',0.3,1,0.005,v=>pct(v,1),()=>T.lh.eta,v=>{T.lh.eta=v;drawLh();});}
+// --- F: hesap ---
+function calcBuild(){const n=(id,v,mn,mx,st=1)=>'<input id="'+id+'" type="number" value="'+v+'" min="'+mn+'" max="'+mx+'" step="'+st+'">';
+ $('calc').innerHTML=`
+ <div class="cr"><h4>Werner durumu</h4><div class="in"><label>p ${n('k1p',0.8,0,1,0.01)}</label></div><div class="res" id="k1o"></div></div>
+ <div class="cr"><h4>Kısmen dolanık saf durum</h4><div class="in"><label>θ (°) ${n('k2t',20,0,45,0.5)}</label></div><div class="res" id="k2o"></div></div>
+ <div class="cr"><h4>Fiber kaybı ve çakışma hızı</h4><div class="in"><label>Her kol (km) ${n('k3L',50,0,1000,1)}</label><label>dB/km ${n('k3a',0.2,0,10,0.01)}</label><label>η dedektör ${n('k3e',0.8,0,1,0.01)}</label><label>Çift/s ${n('k3R',1e6,1,1e10,1)}</label></div><div class="res" id="k3o"></div></div>
+ <div class="cr"><h4>Yerellik penceresi</h4><div class="in"><label>İstasyonlar arası (m) ${n('k4D',400,0,1e7,1)}</label><label>Ayar + ölçüm (ns) ${n('k4t',100,0,1e9,1)}</label></div><div class="res" id="k4o"></div></div>
+ <div class="cr"><h4>İstatistik</h4><div class="in"><label>Beklenen S ${n('k5S',2.4,0,2.83,0.01)}</label><label>Ayar başına çakışma ${n('k5N',1000,1,1e9,1)}</label></div><div class="res" id="k5o"></div></div>
+ <div class="cr"><h4>Tespit eşiği</h4><div class="in"><label>η ${n('k6e',0.85,0,1,0.005)}</label><label>Görünürlük p ${n('k6p',1,0,1,0.005)}</label></div><div class="res" id="k6o"></div></div>`;
+ const v=id=>+$(id).value;const up=()=>{
+  {const p=Math.min(1,Math.max(0,v('k1p')));$('k1o').textContent='S = 2√2 p = '+tr(TSI*p,3)+' · C = '+tr(Math.max(0,(3*p-1)/2),3)+' · '+(p<=1/3?'ayrılabilir':p<=1/SQ2?'dolanık, CHSH ihlali yok':'CHSH ihlali');}
+  {const t=v('k2t')*D2R;const c2=Math.cos(t)**2,s2=Math.sin(t)**2;const Ent=-(c2>0?c2*Math.log2(c2):0)-(s2>0?s2*Math.log2(s2):0);$('k2o').textContent='S = 2√(1 + sin² 2θ) = '+tr(2*Math.sqrt(1+Math.sin(2*t)**2),4)+' · C = '+tr(Math.sin(2*t),4)+' · dolanıklık entropisi '+tr(Ent,4)+' bit';}
+  {const T1=trans(v('k3L'),v('k3a'));const e=v('k3e');const R=v('k3R');$('k3o').textContent='Kol geçirgenliği '+ex10(T1,2)+' · tek tarafa ulaşma '+ex10(T1*e,2)+' · çakışma '+ex10(R*(T1*e)**2,2)+' /s';}
+  {const D=v('k4D'),t=v('k4t')*1e-9;const L=D/1000/C_LIGHT;$('k4o').textContent='Işık süresi '+fmtT(L)+' · '+(t<L?'uzay benzeri ayrık (pay '+fmtT(L-t)+')':'ışık konisi içinde: '+fmtT(t-L)+' fazla');}
+  {const Sv=v('k5S'),N=v('k5N');const E=Sv/4;const sg=Math.sqrt(4*(1-E*E)/N);const need=(Sv>2)?Math.ceil(25*4*(1-E*E)/(Sv-2)**2):Infinity;$('k5o').textContent='σ_S ≈ '+tr(sg,4)+' · klasik sınırdan '+tr((Sv-2)/sg,1)+'σ · 5σ için ayar başına '+(isFinite(need)?fi(need):'–')+' çakışma';}
+  {const e=v('k6e'),p=v('k6p');const Sf=e*e*TSI*p+2*(1-e)**2;$('k6o').textContent='Tıklamayanlar +1 sayılınca S = η²·2√2 p + 2(1 − η)² = '+tr(Sf,4)+' → '+(Sf>2?'tespit boşluğu kapanır':'kapanmaz')+' (p = 1 için eşik %82,8)';}};
+ for(const i of $('calc').querySelectorAll('input'))i.oninput=up;up();}
+// ================= BAŞVURU =================
+const EXP=[['1972','Freedman ve Clauser','Kalsiyum kaskadı, fotonlar','birkaç m','İhlal; yardımcı varsayımlarla (CHSH’in bir türü)','–',null],
+ ['1982','Aspect, Grangier, Roger','Kalsiyum kaskadı, iki kanallı polarizör','~12 m','S = 2,697 ± 0,015 (KM öngörüsü 2,70)','–','aspect'],
+ ['1982','Aspect, Dalibard, Roger','Hızlı (periyodik) optik anahtarlar','12 m','Ayarlar fotonlar uçarken değişiyor','yerellik (kısmen)',null],
+ ['1998','Weihs ve ark. (Innsbruck)','SPDC fotonları, fiber, rastgele sayı üreteci','400 m','S = 2,73 ± 0,02 (~30σ)','yerellik','weihs'],
+ ['2001','Rowe ve ark. (NIST)','İki ⁹Be⁺ iyonu','3 µm','S = 2,25 ± 0,03, her deneme sayıldı','tespit',null],
+ ['2015','Hensen ve ark. (Delft)','Elmas NV elektron spinleri','1,3 km','S = 2,42 ± 0,20; 245 deneme; p ≈ 0,039','tespit + yerellik','delft'],
+ ['2015','Giustina ve ark. (Viyana)','SPDC fotonları, süperiletken dedektörler','58 m','Eberhard eşitsizliği, p ≤ 3,7 × 10⁻³¹','tespit + yerellik',null],
+ ['2015','Shalm ve ark. (NIST Boulder)','SPDC fotonları, süperiletken dedektörler','184 m','p ≈ 5,9 × 10⁻⁹','tespit + yerellik',null],
+ ['2017','Yin ve ark. (Micius)','Uydudan iki yer istasyonuna fotonlar','1203 km','S = 2,37 ± 0,09','yerellik',"micius"],
+ ['2018','BIG Bell Test','12 laboratuvar, 13 deney','–','~100 000 gönüllünün 97 milyon biti ayarları seçti','seçim özgürlüğü (insan seçimi)',null],
+ ['2023','Storz ve ark. (ETH Zürih)','Süperiletken kübitler, soğuk mikrodalga hattı','30 m','S = 2,0747 ± 0,0033; p < 10⁻¹⁰⁸','tespit + yerellik','storz']];
+function refBuild(){$('exT').querySelector('tbody').innerHTML=EXP.map(r=>'<tr'+(r[6]?' data-p="'+r[6]+'" title="Laboratuvarda canlandır"':'')+'><td class="p">'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td class="p">'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td></tr>').join('');
+ const SR=[['phip','cos 2(α − β)','2√2','1','Fotonda en yaygın; tip-I SPDC'],['phim','cos 2(α + β)','2√2','1','Φ⁺’dan bir dalga plakası farkı'],['psip','−cos 2(α + β)','2√2','1',''],['psim','−cos 2(α − β)','2√2','1','Her yönde zıt: spin singleti, dönmeyle değişmez'],
+  ['prod','cos 2α cos 2β','2 (yalnız eşitlikte)','0','İlişki var, dolanıklık yok'],['werner','p · cos 2(α − β)','2√2 p','(3p − 1)/2','p > 1/3 dolanık, p > 1/√2 ihlal'],['partial','cos 2α cos 2β + sin 2θ sin 2α sin 2β','2√(1 + sin² 2θ)','sin 2θ','θ = cos θ|HH⟩ + sin θ|VV⟩']];
+ $('stT').querySelector('tbody').innerHTML=SR.map(r=>{const nm=STATES[r[0]]?STATES[r[0]].ad:r[0]==='werner'?'Werner':'Kısmen dolanık';const tx=STATES[r[0]]?STATES[r[0]].tx:r[0]==='werner'?'p|Φ⁺⟩⟨Φ⁺| + (1 − p) I/4':'cos θ|HH⟩ + sin θ|VV⟩';return'<tr data-p="st:'+r[0]+'"><td>'+nm+'</td><td>'+tx+'</td><td>'+r[1]+'</td><td class="n">'+r[2]+'</td><td class="n">'+r[3]+'</td><td>'+r[4]+'</td></tr>';}).join('');
+ for(const tb of['exT','stT'])$(tb).onclick=e=>{const tr2=e.target.closest('tr[data-p]');if(!tr2)return;const k=tr2.dataset.p;if(k.startsWith('st:')){const s=k.slice(3);if(s==='werner')loadPreset('werner');else if(s==='partial')loadPreset('partial');else{pushUndo();S.md='qm';S.st.k=s;S.st.p=1;S.st.g=0;S.st.th=45;physics();bestAng();changed();}}else loadPreset(k);$('lab').scrollIntoView({behavior:red.matches?'auto':'smooth'});};
+ const H=[['1935','Einstein, Podolsky ve Rosen: kuantum mekaniği eksik mi? Schrödinger “dolanıklık” adını koyar.'],['1951','Bohm düşünce deneyini iki spin ½ parçacıkla yeniden yazar.'],['1964','Bell: hiçbir yerel gizli değişken kuramı kuantum öngörülerinin hepsini veremez.'],
+  ['1969','Clauser, Horne, Shimony ve Holt deneye uygun CHSH eşitsizliğini türetir.'],['1972','Freedman ve Clauser, kalsiyum kaskadıyla ilk ihlali gözler.'],['1980','Tsirelson: kuantum mekaniğinde S en çok 2√2.'],['1982','Aspect ve ekibi: iki kanallı ölçüm ve hızlı anahtarlarla güçlü ihlal.'],
+  ['1989–1990','GHZ durumu ve Mermin eşitsizliği: üç parçacıkla eşitsizliksiz Bell teoremi.'],['1991','Ekert, Bell ihlalini kuantum anahtar dağıtımında güvenlik testi yapar.'],['1993–1994','Eberhard’ın düşük verim eşiği; Popescu ve Rohrlich’in PR kutusu.'],
+  ['1998','Innsbruck: rastgele ve uzay benzeri ayrık ayar seçimi.'],['2001','NIST: iyonlarla tespit boşluğu kapanır.'],['2015','Delft, Viyana ve Boulder: tüm büyük boşluklar birlikte kapanır.'],['2017','Micius uydusu 1203 km’lik dolanıklık dağıtır.'],
+  ['2018','BIG Bell Test: ayarları dünyanın dört bir yanından gönüllüler seçer.'],['2022','Aspect, Clauser ve Zeilinger’e Nobel Fizik Ödülü.'],['2023','ETH Zürih: süperiletken devrelerle boşluksuz Bell testi.']];
+ $('hist').innerHTML=H.map(([y,t])=>'<li><b>'+y+'</b> '+t+'</li>').join('');
+ const M=[['Dolanıklıkla ışıktan hızlı mesaj gönderilebilir.','Gönderilemez. Alice’in tek başına gördüğü sonuçlar Bob ne yaparsa yapsın aynı dağılımdan gelir; ilişki ancak sonuçlar sıradan bir kanalla karşılaştırılınca görünür. Laboratuvarda bir istasyona tıklayıp iki koşullu olasılığa bak.'],
+  ['Bell testleri kuantum mekaniğinin doğru olduğunu kanıtlar.','Testler yerel gerçekçi kuramları dışlar. Kuantum mekaniği öngörüleri tutar, ama aynı sonuç yerel olmayan başka kuramlarla (örneğin Bohm mekaniği) da uyumludur.'],
+  ['Dolanık her durum Bell eşitsizliğini ihlal eder.','Saf durumlarda doğru (Gisin). Karışık durumlarda değil: Werner durumu 1/3 < p ≤ 1/√2 aralığında dolanıktır ama CHSH’i ihlal etmez. Analizör haritasındaki orta bant bu bölgedir.'],
+  ['Kusursuz ilişki, ölçümlerin önceden belirli olduğunu gösterir.','Aynı açıdaki kusursuz ilişkiyi yerel modeller de verir (Bell’in modeli). Sorun ara açılardadır: kuantum eğrisi kosinüstür, yerel modelinki en iyi hâlde doğrusal. “Kusursuz ilişki” hazır düzenini dene.'],
+  ['Deneylerin hepsinde boşluk vardı, mesele hâlâ açık.','2015’ten beri tespit ve yerellik boşlukları birlikte kapatıldı. Geriye kalan, ayarların gerçekten bağımsız seçildiği varsayımıdır; bu da insan seçimleri ve uzak yıldızların ışığıyla zorlandı.'],
+  ['S = 2√2’den büyük bir ölçüm kuantum mekaniğini çürütür.','Sınırlı sayımda istatistiksel dalgalanma beklenir. Laboratuvarda birkaç yüz çiftte S sık sık 2,9’u geçer; hata çubuğuna bak.']];
+ $('myth').innerHTML=M.map(([a,b])=>'<li><b>“'+a+'”</b> '+b+'</li>').join('');}
+function tryBuild(){const TRY=[
+ ['Φ⁺ durumunda Alice 0°, Bob 30° ölçerse sonuçlar ne sıklıkla aynı çıkar?','P(aynı) = cos² 30° = %75. İlişki E = cos 60° = 0,5. Laboratuvarda a = 0°, b = 30° ayarla ve ayarları “a, b”de sabitle; sayımlar bu orana yaklaşır.'],
+ ['En iyi açılar neden 0°, 45°, 22,5° ve −22,5°?','Fotonda ilişki cos 2(α − β). Üç çiftin farkı 22,5° (E = cos 45° = 0,707), dördüncü çiftin farkı 67,5° (E = cos 135° = −0,707). İşaretlerle birlikte S = 4 × 0,707 = 2√2. “En iyi açılar” düğmesi her durum için bunu yoğunluk matrisinden hesaplar.'],
+ ['Görünürlüğü 1’den aşağı çekince S ne zaman 2’nin altına iner?','Werner benzeri gürültüde S = 2√2 p, öyleyse p < 1/√2 ≈ 0,707 olunca. Durum p > 1/3 iken hâlâ dolanıktır. Analizör haritasında üç bölge gör.'],
+ ['Fotonların %70’i kayboluyor. Bu deneyle yerel modeller dışlanabilir mi?','Yalnızca çakışmalara bakarak değil: tespit hilesi modeli %63 verimde bile S = 2√2 taklit eder. Kuantum çifti tıklamayanlar da sayılınca η > %82,8 ister. Boşluk avcısında eğrileri karşılaştır.'],
+ ['Haberleşen model aynı odada S = 2,83 veriyor. Bunu nasıl yakalarsın?','İstasyonları ayır ya da ayar seçimini fotonların varışına yaklaştır. Uzay-zaman çizgesinde iki ayar kutusunun da öteki tarafın ölçümünün ışık konisinin dışında kalması gerekir. O zaman model 2’nin altına düşer, kuantum düşmez.'],
+ ['Delft deneyinde neden yalnızca 245 deneme var?','Her deneme, iki elmastaki spinlerin 1,3 km öteden fotonlarla dolanık hâle getirilmesini bekler; bu saatte birkaç kez olur. Deney 220 saat sürdü. Her deneme sayıldığı için tespit boşluğu yoktur, ama hata çubuğu büyüktür: S = 2,42 ± 0,20. Delft hazır düzenini ×10⁶ hızda çalıştır.'],
+ ['CHSH oyununda %75’i aşan bir klasik strateji bulabilir misin?','Hayır. Dört soru çiftinden en fazla üçü kazanılabilir: dört koşulun “toplamı” her zaman tek sayıda uyumsuzluk verir. Oyunda dört düğmeyi değiştir ve sonucu gör; kuantum strateji %85,4.'],
+ ['GHZ testinde talimat setin dört koşulun kaçını sağlayabilir?','En çok üçünü. Dört çarpımın çarpımı, her talimat iki kez geçtiği için +1’dir; kuantum mekaniği ise (+1)(−1)(−1)(−1) = −1 ister. Tek bir üçlü bile yerel modelin hatasını ortaya koyabilir.'],
+ ['Eve her çifti yakalayıp ölçerse anahtardaki hata oranı ne olur?','%25. Eve’in yeniden gönderdiği fotonlar dolanık değildir; ilişki yarıya iner, S = √2 olur. Alice ve Bob S’ye bakarak saldırıyı hata oranını görmeden de fark eder.']];
+ $('tryBox').innerHTML=TRY.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');}
+// ================= DOĞRULAMA =================
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]==='geçti'?'<span class="ok">geçti</span>':'<span class="bad">'+r[5]+'</span>'}</td></tr>`).join('');}
+$('runT').onclick=()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';setTimeout(async()=>{const t0=performance.now();const R2=await runTests();vtable(R2);b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,1)+' sn); '+R2.filter(r=>r[5]==='geçti').length+' / '+R2.length+' geçti.';},30);};
+// ================= İNDİRME VE PAYLAŞIM =================
+function csv(){const X=cur();let o='parametre;deger\nparcacik;'+S.pt+'\ndurum;'+S.st.k+'\ntheta_derece;'+tr(S.st.th,2)+'\nfaz_derece;'+tr(S.st.ph,1)+'\ngorunurluk_p;'+tr(S.st.p,4)+'\ndekoherans;'+tr(S.st.g,3)+'\nmodel;'+S.md+'\n';
+ o+='aci_a;'+tr(S.ang[0],2)+'\naci_a2;'+tr(S.ang[1],2)+'\naci_b;'+tr(S.ang[2],2)+'\naci_b2;'+tr(S.ang[3],2)+'\nuzaklik_A_km;'+tr(S.LA,4)+'\nuzaklik_B_km;'+tr(S.LB,4)+'\nkanal;'+S.ch+'\nverim_A;'+tr(V.phy.eA,6)+'\nverim_B;'+tr(V.phy.eB,6)+'\nkaranlik;'+S.d+'\nuzay_benzeri;'+(V.loc.ok?'evet':'hayir')+'\ntiklamayanlar_+1;'+(S.fold?'evet':'hayir')+'\n\n';
+ o+='ayar;++;+-;+0;-+;--;-0;0+;0-;00;E;sigma_E\n';const nm=['a_b','a_b2','a2_b','a2_b2'];for(let i=0;i<4;i++)o+=nm[i]+';'+V.C[i].join(';')+';'+tr(X.E[i],5)+';'+tr(X.sg[i],5)+'\n';
+ o+='\nS_sabit_bicim;'+tr(X.S,5)+'\nS_en_buyuk;'+tr(X.best,5)+'\nsigma_S;'+tr(X.sS,5)+'\ncakisma;'+X.n+'\nbeklenen_S;'+tr(V.exp.best,5)+'\n\ncakisma_sayisi;S;sigma\n';for(const h of V.hist)o+=h[0]+';'+tr(h[1],5)+';'+tr(h[2],5)+'\n';return o.replace(/−/g,'-');}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent='CSV’yi kopyala',1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;for(const id of['csvBtn','pngBtn'])$(id).hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+const fname=()=>'bell-testi-'+S.md+'-'+S.st.k;
+$('csvBtn').onclick=()=>dl&&save(fname()+'.csv',csv(),$('csvBtn'));
+$('pngBtn').onclick=()=>{if(!dl)return;drawMain();$('cv').toBlob(q=>q&&save(fname()+'.png',q,$('pngBtn')),'image/png');};
+function fromObj(o){if(!o||typeof o!=='object')throw 0;const n=newS();const N=v=>typeof v==='number'&&isFinite(v);const cl=(v,a,b,d)=>N(v)?Math.max(a,Math.min(b,v)):d;
+ if(o.pt==='spin'||o.pt==='photon')n.pt=o.pt;const st=o.st||{};if(STATES[st.k])n.st.k=st.k;n.st.th=cl(st.th,0,45,45);n.st.ph=cl(st.ph,0,180,0);n.st.p=cl(st.p,0,1,1);n.st.g=cl(st.g,0,1,0);
+ if(MODELS.some(m=>m[0]===o.md))n.md=o.md;n.q=cl(o.q,0,1,0.7388);const rg=n.pt==='photon'?90:180;if(Array.isArray(o.ang)&&o.ang.length===4&&o.ang.every(N))n.ang=o.ang.map(v=>cl(v,-rg,rg,0));
+ if(SW.some(s=>s[0]===o.sw))n.sw=o.sw;n.LA=cl(o.LA,0.001,1600,0.01);n.LB=cl(o.LB,0.001,1600,0.01);if(CHN[o.ch])n.ch=o.ch;n.xdb=cl(o.xdb,0,60,0);
+ if(Array.isArray(o.eta)&&o.eta.length===2)n.eta=o.eta.map(v=>cl(v,0.01,1,0.9));n.d=cl(o.d,0,0.1,1e-5);n.ts=cl(o.ts,1,1e9,20);n.tm=cl(o.tm,1,1e7,5);n.R=cl(o.R,1e-4,1e7,1e5);n.fold=!!o.fold;n.tgt=Math.round(cl(o.tgt,0,1e9,0));
+ n.spd=[1,2,3,4,5,6].includes(o.spd)?o.spd:3;if(o.L)for(const k in n.L)if(typeof o.L[k]==='boolean')n.L[k]=o.L[k];if(['src','A','B'].includes(o.sel))n.sel=o.sel;return n;}
+function applyObj(o){S=fromObj(o);physics();ctlBuild();resetCounts(true);V.need=true;readouts();charts();drawTool();}
+$('shCopy').onclick=async()=>{const code='BL56:'+JSON.stringify(S);$('shIn').value=code;try{await navigator.clipboard.writeText(code);$('shCopy').textContent='Kopyalandı';}catch(e){$('shCopy').textContent='Kutudan kopyala';}setTimeout(()=>$('shCopy').textContent='Kodu kopyala',1600);logE('Paylaşım kodu üretildi.');};
+$('shLoad').onclick=()=>{const t=$('shIn').value.trim();try{if(!t.startsWith('BL56:'))throw 0;const o=JSON.parse(t.slice(5));pushUndo();applyObj(o);logE('Paylaşım kodundan yüklendi.');}catch(e){$('shLoad').textContent='Kod geçersiz';setTimeout(()=>$('shLoad').textContent='Koddan yükle',1600);}};
+// ================= DÜĞMELER VE AÇILIŞ =================
+$('play').onclick=()=>{V.run=!V.run;$('play').textContent=V.run?'Durdur':'Başlat';if(V.run){const X=cur();if(S.tgt&&X.n>=S.tgt)resetCounts(true);logE('Ölçüm başladı ('+SPD.find(q=>q[0]===String(S.spd))[1]+').');}};
+$('step').onclick=()=>{V.run=false;$('play').textContent='Başlat';if(S.spd!==1){S.spd=1;press('spd','1');}emitOne(true);V.dirty=true;};
+$('clear').onclick=()=>{resetCounts(true);logE('Sayımlar sıfırlandı.');V.dirty=true;};
+$('bestB').onclick=()=>{pushUndo();bestAng();changed();};
+$('undo').onclick=()=>{if(!UNDO.length)return;const o=JSON.parse(UNDO.pop());$('undo').disabled=!UNDO.length;applyObj(o);logE('Geri alındı.');};
+document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea,button,canvas'))return;if(e.key===' '){e.preventDefault();$('play').click();}else if(e.key==='z'||e.key==='Z'){$('undo').click();}});
+function redrawAll(){colors();V.need=true;charts();drawTool();}
+const ro=new ResizeObserver(()=>{V.need=true;charts();drawTool();});for(const id of['mainW','fA','araclar'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if(location.search.includes('pwtest'))window.__t={get S(){return S;},V,T,loadPreset,fromObj,applyObj,csv,toolTab,drawMain,charts,emitBulk,cur,physics,runTests,playGame,runGhz,runE91};
+function start(d){S=newS();colors();chips('spd',SPD,String(S.spd),k=>{S.spd=+k;press('spd',k);});
+ chips('pre',Object.entries(PRE).map(([k,v])=>[k,v[0]]),'opt',k=>loadPreset(k));chips('tabs',TABS,'tA',k=>toolTab(k));
+ refBuild();tryBuild();vtable(STATIC.rows);wireMain();wireAn();wireGame();wireGhz();wireE91();wireLh();calcBuild();
+ let ok=false;if(d&&d.S){try{S=fromObj(d.S);physics();ctlBuild();resetCounts(true);ok=true;}catch(e){}}
+ if(!ok){loadPreset('opt',true);UNDO.length=0;$('undo').disabled=true;setStatus('Başlat’a bas: kaynak saniyede '+ex10(S.R)+' çift üretir, iki taraf ayarlarını her çiftte rastgele seçer. Klasik dünyada |S| en çok 2 olabilir.');}
+ toolTab('tA');logE('Laboratuvar açıldı.');readouts();charts();requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({S:JSON.parse(JSON.stringify(S))}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

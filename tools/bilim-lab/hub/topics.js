@@ -54,7 +54,7 @@ const T=[
 [53, "Jeoloji", "Dünya'nın iç yapısı ve manyetik alanı", "https://claude.ai/artifact/AjK8naKX7Co4tuRCLTs6WF"],
 [54, "Kimya", "Molekül geometrisi", "https://claude.ai/artifact/67DDH84L8YZeJgHD4NurfB"],
 [55, "Matematik", "Topoloji", "https://claude.ai/artifact/6zNL8fDBvWLdiwvN57TYHY"],
-[56, "Fizik", "Kuantum dolanıklık ve Bell eşitsizliği", null],
+[56, "Fizik", "Kuantum dolanıklık ve Bell eşitsizliği", "https://claude.ai/artifact/7k3xQUewKxZBdScAa5VqNn"],
 [57, "Coğrafya", "Trafik ve kentleşme", null],
 [58, "Bilgisayar", "Yapay sinir ağı eğitimi", null],
 [59, "Fizik", "Ising modeli", null],
