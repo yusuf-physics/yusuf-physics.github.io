@@ -6,24 +6,16 @@
 <script>if(!window.claude)window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.csv')?'text/csv':'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}}:null};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bilim Lab 21 · Kimya · Gaz yasaları ve moleküler dinamik</title>
-<meta name="claude:search" content="Etkileşimli gaz yasaları ve moleküler dinamik simülasyonu: pistonlu bir kapta yüzlerce molekül çarpışır; sıcaklık, basınç, hacim ve molekül sayısı canlı ölçülür. Boyle, Charles, Gay-Lussac ve Avogadro yasaları, adyabatik sıkıştırma, Maxwell–Boltzmann hız dağılımı (2B ve 3B), Lennard-Jones etkileşimiyle yoğuşma ve kristalleşme, van der Waals gerçek gaz denklemi, kritik nokta ve Maxwell eşit alan kuralı; azot, helyum, karbondioksit, argon, su buharı.">
+<meta name="claude:search" content="Etkileşimli gaz laboratuvarı ve moleküler dinamik: Boyle, Charles, Gay-Lussac, Avogadro yasaları, ideal gaz denklemi PV = nRT, Maxwell–Boltzmann hız dağılımı, eşbölüşüm, adyabatik sıkıştırma, Joule serbest genleşmesi, Dalton kısmi basınçlar, Graham efüzyon yasası, barometrik formül, ısı iletimi, Brown hareketi, Lennard-Jones potansiyeli, yoğuşma ve kristalleşme, radyal dağılım fonksiyonu; van der Waals ve Redlich–Kwong denklemleri, kritik nokta, sıkıştırılabilirlik çarpanı Z; standart atmosfer, yükseklikte kaynama noktası, sıcak hava balonu; Otto ve Carnot çevrimleri; 20 gerçek gazın verileri ve güvenlik rehberi">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday learning: a quiet chemistry bench
-   IDEA pressure and temperature are nothing but molecules hitting the walls and moving; squeeze, heat or cool the box and the gas laws appear, cool far enough and the gas condenses
-   PICTURE a box with a piston full of moving discs coloured by speed; beside it the speed histogram against Maxwell–Boltzmann, a P–A diagram and the time series; below, real-gas speed curves and van der Waals isotherms with the critical point
-   COLOUR Bilim Lab chemistry green for header and marks; molecules from cool blue to hot red by speed
-   TYPE Literata (or Georgia) for titles and prose, Inter (or system sans) for controls and figures, no web fonts loaded
-   LAYOUT laptop: box two thirds with readouts and controls in a ruled side column; phone: title, box, sticky readouts, controls */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
 --rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
---field:light-dark(#0e7c66,#0a5a4a);--acc:light-dark(#0e7c66,#4fd1b0);--red:light-dark(#c1121f,#ff6b6b);
---lA:light-dark(#c8423b,#ff7b6e);--lB:light-dark(#b07a00,#f2c14e);--lC:light-dark(#2f6fb8,#7cb8f2);--lD:light-dark(#7a3fa0,#c79bf0);--lE:light-dark(#3d7d2a,#8fd46f);--lF:light-dark(#9a5a14,#e8a65a);--lG:light-dark(#2a7f86,#6fd0d8);
---hot:light-dark(#d9480f,#ff8a4c);
---grid:light-dark(rgba(16,19,26,.07),rgba(230,233,239,.07))}
+--field:light-dark(#0e7c66,#0a5a4a);--acc:light-dark(#0e7c66,#4fd1b0);--red:light-dark(#c1121f,#ff6b6b);--eq:light-dark(#0e7c66,#4fc7a8);
+--c2:light-dark(#1d5fb8,#6aa8f0);--c3:light-dark(#b87a00,#f2c14e);--c4:light-dark(#0e7c66,#4fc7a8);--c5:light-dark(#c1121f,#ff6b6b);--grid:light-dark(#eef0f3,#1b2028)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -34,51 +26,56 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georg
 .top a{color:#fff}
 .crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
 h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
-.lead{max-width:68ch;margin:0;font-size:17px;opacity:.92}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
 h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
-h3{font:600 18px/1.3 Literata,Georgia,serif;margin:18px 0 6px}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
 .lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
-.stage{display:grid;gap:12px}
-.fig{position:relative;min-height:200px}
+.stage{display:grid;gap:10px}
+.fig{position:relative;min-height:240px}
 .fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
-#main{height:clamp(400px,62vh,580px);border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
-#cv{touch-action:none!important;cursor:default}
-.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 14px/1.3 Inter,system-ui,sans-serif;color:var(--mute)}
+#main{height:auto;aspect-ratio:8/5;max-height:640px;min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cv{touch-action:none!important;cursor:grab}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
 .leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.leg i.ln{width:16px;height:3px;border-radius:0;vertical-align:3px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--acc)}
-button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default;border-color:var(--rule)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
 button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
-button:disabled{opacity:.6;cursor:default}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:40px;padding:0 12px;font-size:14px}
-.sub{font:500 14px/1.3 Inter,system-ui,sans-serif;color:var(--mute);margin:0 0 6px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.row>.sub{margin:10px 0 0;min-width:72px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+#hint{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
 .side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
-.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,system-ui,sans-serif}
-.read div{display:grid;gap:2px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px;align-content:start}
 .read span{font-size:13px;color:var(--mute)}
-.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.read small{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
-.big strong{font-size:32px;letter-spacing:-.02em}
-#status{font:14px/1.45 Inter,system-ui,sans-serif;color:var(--mute);margin:0;min-height:4.4em}
-.ctl{display:grid;gap:12px;font-family:Inter,system-ui,sans-serif}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:24px;letter-spacing:-.01em;white-space:normal;line-height:1.15}
+#status{font:14px/1.5 Inter,sans-serif;color:var(--ink);margin:0;min-height:4.5em;background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 4px 4px 0}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
 .ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
 .ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
 .charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
-.charts .fig{height:260px;border-top:1px solid var(--rule)}
+.charts .fig{height:280px;border-top:1px solid var(--rule)}
 .cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
 .eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
 p{margin:0 0 12px;max-width:70ch}
 ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
 .alt{background:var(--panel)}
 .alt .eq{background:var(--bg)}
-.real{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
-.real .fig{height:360px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.data{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
 .scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,system-ui,sans-serif}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
 th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
 th{font-weight:600;color:var(--mute)}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
@@ -90,180 +87,318 @@ details p{margin:10px 0 0;color:var(--mute)}
 .links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
 .links a:hover b{text-decoration:underline}
 .links b{display:block;font-size:17px}
-.links small{color:var(--mute);font:14px/1.4 Inter,system-ui,sans-serif}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
 .links .soon{border-color:var(--rule)}
-footer{font:14px Inter,system-ui,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
-.seg{display:grid;gap:4px}
-.cmap{display:inline-block;width:90px;height:10px;border-radius:2px;vertical-align:-1px;margin:0 6px;background:linear-gradient(90deg,#2f6fb8,#3aa6a0,#7fb24a,#d6a21e,#e07a28,#c8423b)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
 @media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:900px){.lab,.real,.cols{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
-@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#main{height:460px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:24px}table{font-size:13px}th,td{padding:6px 4px}.real .fig{height:320px}}
+@media(max-width:900px){.lab,.cols,.data{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,1fr)}.row>.sub{margin:4px 0 0}}
 [hidden]{display:none!important}
+.sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){#main{aspect-ratio:4/3}}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:0 max(5vw,16px)}
+.nav .wrap{display:flex;gap:4px 18px;flex-wrap:wrap;font:500 14px/1 Inter,sans-serif;padding:12px 0}
+.nav a{color:var(--mute);text-decoration:none;padding:6px 0}.nav a:hover{color:var(--acc)}
+#main{aspect-ratio:4/3;max-height:720px}
+.small{font:13px/1.45 Inter,sans-serif;color:var(--mute);margin:0}
+#log{font:13px/1.45 Inter,sans-serif;max-height:150px;overflow:auto;margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+#log li{padding:5px 0;border-bottom:1px solid var(--rule);margin:0;max-width:none}
+#log b{color:var(--acc);font-weight:600}
+.box{border:1px solid var(--rule);border-radius:6px;padding:12px 14px;display:grid;gap:8px;font-family:Inter,sans-serif}
+.box h3{margin:0;font:600 15px Inter,sans-serif}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font:14px/1.4 Inter,sans-serif}.kv span{color:var(--mute)}.kv b{font-weight:600;font-variant-numeric:tabular-nums}
+.stack{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:13px Inter,sans-serif}
+.stack .it{border:1px solid var(--rule);border-radius:4px;padding:4px 8px;font-variant-numeric:tabular-nums;background:var(--panel)}
+.tool{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+.tool .fig{aspect-ratio:4/3;border:1px solid var(--rule);border-radius:6px;min-height:0}
+.tool .fig.half{aspect-ratio:auto;height:300px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.out{font:14px/1.5 Inter,sans-serif;display:grid;gap:10px;overflow-x:auto}
+.ref{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px}
+.tl{list-style:none;padding:0;margin:0;border-left:2px solid var(--acc)}
+.tl li{padding:0 0 12px 16px;position:relative;max-width:none}.tl li::before{content:'';position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tl b{font-family:Inter,sans-serif}
+@media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}#main{aspect-ratio:1/1}.mgrid{grid-template-columns:repeat(var(--n,2),minmax(0,64px))}}
+
+select{font:500 15px Inter,sans-serif;min-height:40px;padding:0 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);max-width:100%}
+.sel{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font:14px Inter,sans-serif}
+.sel label{display:flex;gap:8px;align-items:center}
+#main{aspect-ratio:auto;height:clamp(420px,62vh,640px);max-height:none}
+#cv{cursor:crosshair}
+#tlw{height:64px;min-height:0;border:1px solid var(--rule);border-radius:6px}
+#tlw canvas{cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{min-height:34px;padding:0 10px;font-size:13px}
+.grp{display:grid;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.grp:last-child{border-bottom:0;padding-bottom:0}
+.grp h4{margin:0;font:600 14px Inter,sans-serif;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.grp h4 output{font-weight:600;font-variant-numeric:tabular-nums}
+.ev{display:grid;gap:4px;font:13px/1.4 Inter,sans-serif;margin:0;padding:0;list-style:none}
+.ev li{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--rule);border-radius:4px;padding:4px 4px 4px 8px;margin:0;max-width:none}
+.ev li button{min-height:30px;padding:0 8px;font-size:13px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font:600 12px/1.6 Inter,sans-serif;background:color-mix(in srgb,var(--acc) 15%,var(--bg));color:var(--ink)}
+.pill.warn{background:color-mix(in srgb,var(--red) 15%,var(--bg))}
+th.sort{cursor:pointer;user-select:none}th.sort:hover{color:var(--acc)}
+.tbl-sm td,.tbl-sm th{padding:5px 8px}
+.read.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){#main{height:auto;aspect-ratio:3/4}}
+.ovl{position:absolute;right:8px;bottom:30px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
+.ovl button{font:500 12px Inter,sans-serif;padding:4px 9px;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:rgba(15,18,30,.72);color:#e6e9ef;cursor:pointer}
+.ovl button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:10px}
+.clock{display:flex;flex-direction:column;min-width:220px}.clock strong{font:600 20px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .ch{font:600 11px Inter,sans-serif;color:var(--mute);text-align:center;padding:2px 0}
+.cal .cd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border:1px solid var(--rule);border-radius:4px;background:var(--panel);cursor:pointer;color:var(--ink);font:500 12px Inter,sans-serif}
+.cal .cd:hover{border-color:var(--acc)}.cal .cd canvas{width:34px;height:34px}
+.ok{color:var(--eq);font-weight:600}.bad{color:var(--red);font-weight:600}
+input.num{width:96px}
+#eBody td:first-child{white-space:nowrap}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:14px;align-items:start}
+@media (max-width:700px){.cols2{grid-template-columns:1fr}}
+
+/* VOICE a physical-chemistry bench: a glass cylinder with a piston, a thermometer and a manometer, and a few hundred argon atoms you can push, heat, mix and let out through a pinhole
+   IDEA the gas laws are not axioms: they are averages over collisions; every law on this page emerges from Newton's equations and is measured, not assumed
+   PICTURE the cylinder seen from the side: discs coloured by speed or by species, a draggable piston, optional partition with a hole, gravity, hot and cold walls
+   COLOUR Bilim Lab chemistry green for the interface; speed scale blue → green → orange → red; second species amber; warnings red
+   TYPE Literata for prose, Inter for controls and figures
+   LAYOUT laptop: cylinder two thirds with four charts under it, side column with readouts and grouped controls; tools in tabs; reference, safety and theory below */
+/* 21 */
+#mainW{height:clamp(440px,64vh,640px);min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--panel);position:relative}
+#mainW canvas{touch-action:none}
+.charts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.charts .fig{height:250px}
+#oV1{color:var(--acc)}
+.calc{display:grid;gap:14px}
+.calc .cr{border:1px solid var(--rule);border-radius:6px;padding:10px 12px;display:grid;gap:8px;font:14px/1.4 Inter,sans-serif;background:var(--bg)}
+.calc .cr h4{margin:0;font:600 14px Inter,sans-serif}
+.calc .in{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.calc .in label{display:flex;gap:6px;align-items:center}
+.calc input,.calc select{width:92px;min-height:36px;font:14px Inter,sans-serif;padding:0 8px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.calc select{width:auto}
+.calc .res{font-weight:600;font-variant-numeric:tabular-nums}
+.kt td.p{font-variant-numeric:tabular-nums;white-space:nowrap}
+.kt tr[data-p]{cursor:pointer}
+.kt tr[data-p]:hover td{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.scale{display:flex;align-items:center;gap:8px;font:12px Inter,sans-serif;color:var(--mute);margin-top:6px;flex-wrap:wrap}
+.scale i{display:inline-block;width:120px;height:10px;border-radius:3px;background:linear-gradient(90deg,#2f6fb8,#3aa6a0,#b9b02a,#e07a28,#c8423b)}
+.scale b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:8px}
+.safe{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.safe div{border:1px solid var(--rule);border-left:4px solid var(--red);border-radius:6px;padding:10px 14px;background:var(--bg)}
+.safe h4{margin:0 0 6px;font:600 15px Inter,sans-serif}
+.safe p{margin:0;font-size:15px}
+.gsel{display:flex;flex-wrap:wrap;gap:6px}
+.gsel button{min-height:32px;padding:0 10px}
+@media(max-width:1000px){.safe{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#mainW{height:min(118vw,520px)}}
 </style>
 </head>
 <body>
 <header class="band top"><div class="wrap">
 <p class="crumb"><a href="/bilim-lab/">Bilim Lab</a> · 21 · Kimya</p>
-<h1>Bilim Lab 21 · Kimya · Gaz yasaları ve moleküler dinamik</h1>
-<p class="lead">Basınç, moleküllerin duvara çarpmasıdır; sıcaklık, ne kadar hızlı hareket ettikleridir. Bu kapta birkaç yüz molekül Newton yasalarına göre hareket ediyor. Pistonu it, kabı ısıt ya da molekül ekle: gaz yasaları kendiliğinden ortaya çıkar. Yeterince soğutursan gaz damlacıklara, sonra kristale dönüşür.</p>
+<h1>Gaz yasaları ve moleküler dinamik</h1>
+<p class="lead">Basınç, moleküllerin duvara çarpmasıdır; sıcaklık, ne kadar hızlı hareket ettikleridir. Bu silindirde birkaç yüz argon atomu Newton yasalarına göre hareket ediyor. Pistonu it, duvarları ısıt, ikinci bir gaz kat, ortaya delikli bir bölme koy ya da yerçekimini aç: Boyle, Charles, Dalton ve Graham yasaları, barometrik formül ve ısı iletimi kendiliğinden ortaya çıkar. Yeterince soğutursan gaz damlacıklara, sonra kristale dönüşür. Araçlar bölümünde gerçek gazlara, atmosfere ve motor çevrimlerine geçiyorsun.</p>
 </div></header>
-
+<nav class="nav" aria-label="Bölümler"><div class="wrap"><a href="#lab">Laboratuvar</a><a href="#araclar">Araçlar</a><a href="#basvuru">Başvuru</a><a href="#guvenlik">Güvenlik</a><a href="#teori">Teori</a><a href="#yontem">Doğrulama</a><a href="#dene">Kendin dene</a><a href="#ilgili">Bağlantılar</a></div></nav>
 <main>
-<section class="band"><div class="wrap lab">
+<section class="band" id="lab"><div class="wrap lab">
  <div class="stage">
-  <div class="fig" id="main">
-   <canvas id="cv" aria-label="Pistonlu kapta hızlarına göre renklenmiş, çarpışan moleküller; yanda termometre ve basınç göstergesi"></canvas>
+  <div class="row"><p class="sub">Hazır</p><div class="chips" id="pre"></div></div>
+  <div class="row"><p class="sub">Fare</p><div class="seg" id="toolSeg"></div></div>
+  <div class="fig" id="mainW"><canvas id="cv" tabindex="0" aria-label="Yandan görülen gaz silindiri: diskler moleküller, renkleri hızlarını ya da türlerini gösterir. Üstteki pistonu sürükleyerek hacmi değiştir; bir moleküle tıklayıp seç; fare aracı ekleme ya da silmeye ayarlıysa tıkladığın yere molekül eklenir ya da silinir."></canvas></div>
+  <div class="bar"><button id="play" class="pri">Duraklat</button>
+   <span class="sub" style="margin:0">Hız</span><div class="seg" id="spd"></div>
+   <button id="reset">Baştan</button><button id="undo" disabled>Geri al</button>
+   <button id="csvBtn" hidden>CSV indir</button><button id="pngBtn" hidden>Görüntü indir</button><button id="copyBtn">CSV’yi kopyala</button></div>
+  <div class="scale" id="scaleBar"><span>Hız:</span><span>yavaş</span><i></i><span>hızlı</span><span id="spLeg"></span><span>· 1 disk = 0,34 nm (argon)</span></div>
+  <div class="charts">
+   <div><p class="sub">Hız dağılımı</p><div class="fig"><canvas id="fH" aria-label="Moleküllerin hız histogramı ve ölçülen sıcaklıktaki 2B Maxwell–Boltzmann eğrisi; karışımda iki tür ayrı ayrı"></canvas></div></div>
+   <div><p class="sub">P–A diyagramı (2B’de alan hacmin yerini tutar)</p><div class="fig"><canvas id="fV" aria-label="Basınç–alan diyagramı: ölçümler noktalar, kesikli çizgi ideal gaz izotermi"></canvas></div></div>
+   <div><p class="sub">Zamanla sıcaklık ve basınç</p><div class="fig"><canvas id="fT" aria-label="Zamanla sıcaklık (üst) ve basınç (alt); kesikli çizgi ideal gaz basıncı"></canvas></div></div>
+   <div><p class="sub" id="fXh">Yapı: radyal dağılım g(r)</p><div class="fig"><canvas id="fX" aria-label="Duruma göre değişen dördüncü grafik: radyal dağılım fonksiyonu, yükseklikle yoğunluk, duvardan duvara sıcaklık ya da bölmenin iki yanındaki molekül sayıları"></canvas></div></div>
   </div>
-  <div class="bar">
-   <button class="pri" id="play">Duraklat</button>
-   <button id="reset">Baştan</button>
-   <button id="addN">+25 molekül</button>
-   <button id="remN">−25 molekül</button>
-   <span style="flex:1"></span>
-   <button id="csvBtn" hidden>CSV indir</button>
-   <button id="pngBtn" hidden>Görüntüyü kaydet</button>
-   <button id="copyBtn">CSV'yi kopyala</button>
-  </div>
-  <p class="sub" style="margin:4px 0 0">Hazır senaryolar</p>
-  <div class="chips" id="pre" role="group" aria-label="Hazır senaryolar"></div>
-  <div class="seg"><p class="sub" style="margin:4px 0 0">Moleküller arası kuvvet</p><div class="chips" id="pot" role="group" aria-label="Etkileşim"></div></div>
-  <div class="seg"><p class="sub" style="margin:4px 0 0">Isı alışverişi</p><div class="chips" id="thm" role="group" aria-label="Termostat"></div></div>
-  <div class="seg"><p class="sub" style="margin:4px 0 0">Piston</p><div class="chips" id="pis" role="group" aria-label="Piston"></div></div>
-  <div class="leg"><span>yavaş<span class="cmap"></span>hızlı</span><span>disk çapı = σ = 0,34 nm (argon)</span><span>turuncu duvar: ısı banyosu</span><span>pistonu fareyle sürükleyebilirsin</span></div>
  </div>
  <aside class="side">
-  <div class="read big sticky">
-   <div><span>Sıcaklık T</span><strong id="vT">–</strong></div>
-   <div><span>Basınç P (duvar)</span><strong id="vP">–</strong></div>
+  <div class="read sticky">
+   <div><span>Sıcaklık</span><strong id="oV1">–</strong></div>
+   <div><span>Basınç (duvar)</span><strong id="oV2">–</strong></div>
+   <div><span>Alan · molekül</span><strong id="oV3">–</strong></div>
+   <div><span>Z = PA / NkT</span><strong id="oV4">–</strong></div>
   </div>
-  <p id="status">–</p>
-  <div class="read">
-   <div><span>Alan A (2B “hacim”)</span><strong id="r1">–</strong></div>
-   <div><span>Molekül sayısı N</span><strong id="r2">–</strong></div>
-   <div><span>Z = PA / NkT</span><strong id="r3">–</strong></div>
-   <div><span>Ortalama hız</span><strong id="r4">–</strong></div>
-   <div><span>Yoğun fazdaki oran</span><strong id="r5">–</strong></div>
-   <div><span>Toplam enerji / N</span><strong id="r6">–</strong></div>
+  <p id="status" aria-live="polite"></p>
+  <div class="grp"><h4>Gaz</h4>
+   <div class="seg" id="potSeg"></div>
+   <p class="small" style="margin:4px 0 2px">İkinci tür</p><div class="seg" id="sp2Seg"></div>
+   <div class="ctl" id="ctlGas"></div>
+   <div class="bar" style="gap:6px"><button id="addA">+25 argon</button><button id="addB">+25 ikinci tür</button><button id="remN">−25</button></div>
   </div>
-  <div class="ctl">
-   <label><span id="lT">Banyo sıcaklığı</span><output id="oT"></output><input type="range" id="sT" min="-1" max="0.75" step="0.005"></label>
-   <label>Piston yüksekliği (hacim)<output id="oY"></output><input type="range" id="sY" min="6" max="60" step="0.1"></label>
-   <label>Dış basınç (serbest piston)<output id="oPx"></output><input type="range" id="sPx" min="-2.5" max="-0.3" step="0.01"></label>
-   <label>Simülasyon hızı<output id="oS"></output><input type="range" id="sS" min="1" max="60" step="1"></label>
-  </div>
+  <div class="grp"><h4>Isı alışverişi</h4><div class="seg" id="thSeg"></div><div class="ctl" id="ctlTh"></div></div>
+  <div class="grp"><h4>Piston, bölme ve yerçekimi</h4><div class="seg" id="pisSeg"></div><div class="ctl" id="ctlBox"></div>
+   <div class="tg"><label><input type="checkbox" id="partC"> Ortada bölme</label></div><div class="ctl" id="ctlPart"></div></div>
+  <div class="grp"><h4>Ölçümler</h4><div class="kv" id="sumOut"></div></div>
+  <div class="grp" id="selG"><h4 id="selH">Seçili molekül</h4><div class="kv" id="selOut"></div></div>
+  <div class="grp"><h4>Katmanlar</h4><div class="tg" id="lay"></div></div>
+  <div class="grp"><h4>Olay günlüğü</h4><ul id="log"></ul></div>
+  <div class="grp"><h4>Durumu paylaş</h4>
+   <div class="bar" style="gap:6px"><button id="shCopy">Kodu kopyala</button><button id="shLoad">Koddan yükle</button></div>
+   <input id="shIn" aria-label="Paylaşım kodu" placeholder="BL21:… kodunu buraya yapıştır" style="min-height:36px;font:13px Inter,sans-serif;padding:0 8px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink);min-width:0">
+   <p class="small">Kod gazı, karışımı, sıcaklıkları, pistonu, bölmeyi, yerçekimini ve katmanları taşır (moleküllerin anlık konumlarını taşımaz).</p></div>
  </aside>
 </div></section>
 
-<section class="band charts" style="padding-top:0"><div class="wrap" style="display:contents">
- <div><p class="sub">Hız dağılımı (son 2 ps): sütunlar simülasyon, çizgi 2B Maxwell–Boltzmann (ölçülen T ile)</p><div class="fig" id="fH"><canvas id="cH"></canvas></div></div>
- <div><p class="sub">P–A diyagramı: noktalar ölçüm (yeni koyu), kesikli ideal izoterm PA = NkT</p><div class="fig" id="fV"><canvas id="cPV"></canvas></div></div>
- <div><p class="sub">Zamanla sıcaklık (üst) ve basınç (alt); kesikli: ideal gaz basıncı NkT/A</p><div class="fig" id="fT"><canvas id="cT"></canvas></div></div>
-</div></section>
-
-<section class="band alt" id="gercek"><div class="wrap">
- <h2>Gerçek gazlarda hız dağılımı (3B)</h2>
- <div class="real">
-  <div><div class="fig" id="fM"><canvas id="cM" aria-label="Seçili gazların üç boyutlu Maxwell–Boltzmann hız dağılımları"></canvas></div>
-   <div class="chips" id="gsel" role="group" aria-label="Gazlar" style="margin-top:10px"></div></div>
-  <div>
-   <p>Üç boyutta bir molekülün hız dağılımı v² e<sup>−Mv²/2RT</sup> biçimindedir. Hafif moleküller aynı sıcaklıkta çok daha hızlıdır: oda sıcaklığında helyum atomları ortalama 1,3 km/s ile, karbondioksit molekülleri 0,4 km/s ile uçar. Sıcaklık iki katına çıkınca hızlar √2 katına çıkar.</p>
-   <div class="ctl"><label>Sıcaklık<output id="oTm"></output><input type="range" id="sTm" min="20" max="1500" step="1"></label></div>
-   <p class="sub" style="margin-top:12px" id="mName">–</p>
-   <div class="read">
-    <div><span>En olası hız v<sub>p</sub></span><strong id="m1">–</strong></div>
-    <div><span>Ortalama hız ⟨v⟩</span><strong id="m2">–</strong></div>
-    <div><span>Karesel ortalama v<sub>rms</sub></span><strong id="m3">–</strong></div>
-    <div><span>Ses hızı ile oran (v<sub>rms</sub>)</span><strong id="m4">–</strong></div>
-   </div>
-   <p class="sub" style="margin-top:10px">Ses hızı ideal gaz için √(γRT/M) ile hesaplanır (γ: He, Ar 5/3; N₂, O₂ 7/5; CO₂, CH₄, H₂O yaklaşık 1,3).</p>
+<section class="band alt" id="araclar"><div class="wrap">
+ <h2>Araçlar</h2>
+ <p>Altı araç: yirmi gerçek gazın hız dağılımı, van der Waals izotermleri ve kritik nokta, gerçek gazın idealden sapması, standart atmosfer ve yükseklikte kaynama, motor çevrimleri ve elle hesap.</p>
+ <div class="chips" id="tabs" role="tablist" aria-label="Araçlar"></div>
+ <div id="tA" class="tool">
+  <div><div class="fig"><canvas id="cA" aria-label="Seçilen gerçek gazların 3B Maxwell–Boltzmann hız dağılımları; en olası, ortalama ve karesel ortalama hızlar"></canvas></div></div>
+  <div class="out">
+   <p><b>Gerçek gazlarda hız dağılımı (3B).</b> Üç boyutta bir molekülün hız dağılımı v² e<sup>−Mv²/2RT</sup> biçimindedir. Hafif moleküller aynı sıcaklıkta çok daha hızlıdır: oda sıcaklığında helyum atomları ortalama 1,3 km/s ile, karbondioksit molekülleri 0,4 km/s ile uçar. Gazları seç (yeniden basınca bırakır), sıcaklığı değiştir.</p>
+   <div class="gsel" id="gselA"></div>
+   <div class="ctl" id="ctlA"></div>
+   <div class="kv" id="mOut"></div>
   </div>
  </div>
-</div></section>
-
-<section class="band" id="vdw"><div class="wrap">
- <h2>Gerçek gaz: van der Waals denklemi ve kritik nokta</h2>
- <div class="real">
-  <div><div class="fig" id="fW"><canvas id="cW" aria-label="Seçili gaz için van der Waals izotermleri, sıvı–buhar bölgesi ve kritik nokta"></canvas></div>
-   <div class="chips" id="wsel" role="group" aria-label="Gaz" style="margin-top:10px"></div></div>
-  <div>
-   <p>Gerçek moleküllerin hacmi vardır (b) ve birbirlerini çekerler (a). Van der Waals denklemi bu iki düzeltmeyle ideal gaz yasasını değiştirir. Kritik sıcaklığın altında izotermde bir dalga belirir; Maxwell'in eşit alan kuralı onu yatay bir çizgiyle keser: o basınçta sıvı ve buhar bir arada bulunur.</p>
-   <div class="eq">(P + a/V<sub>m</sub>²)(V<sub>m</sub> − b) = RT</div>
-   <div class="ctl">
-    <label>Sıcaklık<output id="oTw"></output><input type="range" id="sTw" min="0.6" max="1.6" step="0.002"></label>
-    <label><span>Molar hacim V<sub>m</sub></span><output id="oVw"></output><input type="range" id="sVw" min="-1.2" max="3" step="0.005"></label>
-   </div>
-   <div class="read" style="margin-top:12px">
-    <div><span>P (van der Waals)</span><strong id="w1">–</strong></div>
-    <div><span>P (ideal gaz)</span><strong id="w2">–</strong></div>
-    <div><span>Z = PV<sub>m</sub>/RT</span><strong id="w3">–</strong></div>
-    <div><span>Durum</span><strong id="w4">–</strong></div>
-   </div>
-   <div class="scroll" style="margin-top:14px"><table><thead><tr><th></th><th style="text-align:right">van der Waals</th><th style="text-align:right">Ölçülen (NIST)</th></tr></thead><tbody id="wtab"></tbody></table></div>
+ <div id="tB" class="tool" hidden>
+  <div><div class="fig"><canvas id="cB" aria-label="Van der Waals izotermleri, sıvı–buhar bölgesi ve kritik nokta; seçili izoterm kalın, durum noktası halka"></canvas></div></div>
+  <div class="out">
+   <p><b>Van der Waals ve kritik nokta.</b> Gerçek moleküllerin hacmi vardır (b) ve birbirlerini çekerler (a): (P + a/V<sub>m</sub>²)(V<sub>m</sub> − b) = RT. Kritik sıcaklığın altında izotermde bir dalga belirir; Maxwell’in eşit alan kuralı onu yatay bir çizgiyle keser: o basınçta sıvı ve buhar bir arada bulunur.</p>
+   <div class="gsel" id="gselB"></div>
+   <div class="ctl" id="ctlB"></div>
+   <div class="kv" id="wOut"></div>
+   <div class="scroll"><table class="tbl-sm"><thead><tr><th></th><th class="n">van der Waals</th><th class="n">Ölçülen</th></tr></thead><tbody id="wtab"></tbody></table></div>
   </div>
  </div>
+ <div id="tC" class="tool" hidden>
+  <div><div class="fig"><canvas id="cC" aria-label="Sıkıştırılabilirlik çarpanı Z = PV/RT basınca karşı: ideal gaz 1, van der Waals ve Redlich–Kwong eğrileri"></canvas></div></div>
+  <div class="out">
+   <p><b>Gerçek gaz ne kadar ideal?</b> Z = PV<sub>m</sub>/RT ideal gazda tam 1’dir. Düşük basınçta çekim baskındır ve Z 1’in altına iner; çok yüksek basınçta moleküllerin kendi hacmi baskın olur ve Z 1’i aşar. Redlich–Kwong denklemi (1949) yalnızca kritik sıcaklık ve basınçtan kurulur, van der Waals’tan genellikle daha iyidir. Kritik verisi ölçülmüş gazlar listelenir.</p>
+   <div class="gsel" id="gselC"></div>
+   <div class="ctl" id="ctlC"></div>
+   <div class="kv" id="zOut"></div>
+  </div>
+ </div>
+ <div id="tD" class="tool" hidden>
+  <div><div class="fig"><canvas id="cD" aria-label="Standart atmosferde yükseklikle basınç ve sıcaklık; Türkiye’den yerler ve Everest işaretli; suyun kaynama noktası"></canvas></div></div>
+  <div class="out">
+   <p><b>Atmosfer ve yükseklik.</b> Hava da bir gazdır ve yerçekiminde barometrik formüle uyar; troposferde sıcaklık kilometrede 6,5 K düşer (uluslararası standart atmosfer). Yükseldikçe basınç azalır, su daha düşük sıcaklıkta kaynar, her nefeste daha az oksijen alırız. Bir sıcak hava balonu, içindeki ısınmış havanın dışarıdakinden daha az yoğun olmasıyla yükselir.</p>
+   <div class="gsel" id="placeSel"></div>
+   <div class="ctl" id="ctlD"></div>
+   <div class="kv" id="atOut"></div>
+  </div>
+ </div>
+ <div id="tE" class="tool" hidden>
+  <div><div class="fig"><canvas id="cE" aria-label="P–V diyagramında Otto ve Carnot çevrimleri; taralı alan bir çevrimde yapılan iş"></canvas></div></div>
+  <div class="out">
+   <p><b>Motor çevrimleri.</b> Benzinli bir motor, ideal gazın kapalı bir çevrimidir (Otto): sıkıştır, yak (sabit hacimde ısı al), genişlet, egzozla ısı ver. Bir çevrimdeki iş P–V eğrisinin çevrelediği alandır. Verim yalnızca sıkıştırma oranına ve γ’ya bağlıdır: η = 1 − r<sup>1−γ</sup>. Aynı en yüksek ve en düşük sıcaklıklar arasındaki Carnot çevrimi her zaman daha verimlidir.</p>
+   <div class="seg" id="cySeg"></div>
+   <div class="ctl" id="ctlE"></div>
+   <div class="kv" id="cyOut"></div>
+  </div>
+ </div>
+ <div id="tF" class="tool" hidden>
+  <div class="calc" id="calc"></div>
+  <div class="out"><p><b>Hesaplar.</b> Her satır bir formül. Değerleri değiştir, sonuç hemen güncellenir. Gaz seçilen satırlarda molar kütle ve kinetik çap Başvuru tablosundan gelir.</p></div>
+ </div>
 </div></section>
 
-<section class="band alt" id="teori"><div class="wrap cols">
- <div>
-  <h2>Teori: çarpışmalardan gaz yasalarına</h2>
-  <h3>Basınç bir çarpma ortalamasıdır</h3>
-  <p>Duvara çarpan her molekül geri sekerken duvara 2mv<sub>⊥</sub> momentum aktarır. Saniyede trilyonlarca çarpmanın ortalaması sabit bir kuvvet gibi hissedilir; birim uzunluğa (2B) ya da alana (3B) düşen kuvvet basınçtır. Bu sayfadaki basınç göstergesi tam olarak bunu sayar: duvarlara aktarılan toplam momentum bölü çevre ve zaman.</p>
-  <div class="eq">PA = NkT   (2B ideal gaz),   PV = NkT = nRT   (3B)</div>
-  <p>Boyle (T sabit, PV sabit), Charles (P sabit, V ∝ T), Gay-Lussac (V sabit, P ∝ T) ve Avogadro (P, T sabit, V ∝ N) yasaları bu tek denklemin özel durumlarıdır.</p>
-  <h3>Sıcaklık hareket enerjisidir</h3>
-  <p>Eşbölüşüm ilkesine göre her serbestlik derecesine ortalama ½kT enerji düşer. Düzlemde hareket eden bir molekülün iki serbestlik derecesi vardır: ⟨½mv²⟩ = kT. Üç boyutta bu 3/2 kT olur. Bu yüzden adyabatik sıkıştırmada (ısı alışverişi yok) 2B gaz γ = 2, tek atomlu 3B gaz γ = 5/3 ile ısınır: TA<sup>γ−1</sup> sabittir.</p>
-  <div class="eq">2B: f(v) = (mv/kT) e<sup>−mv²/2kT</sup>,   3B: f(v) = 4π (m/2πkT)<sup>3/2</sup> v² e<sup>−mv²/2kT</sup></div>
+<section class="band" id="basvuru"><div class="wrap">
+ <h2>Başvuru</h2>
+ <h3>Yirmi gerçek gaz</h3>
+ <p class="small">Satıra tıklayınca gaz, hız dağılımı ve van der Waals araçlarında seçilir.</p>
+ <div class="scroll"><table class="tbl-sm kt" id="gasT"><thead><tr><th>Gaz</th><th class="n">M (g/mol)</th><th class="n">a (bar·L²/mol²)</th><th class="n">b (L/mol)</th><th class="n">T<sub>c</sub> (K)</th><th class="n">P<sub>c</sub> (bar)</th><th class="n">Kinetik çap (pm)</th><th class="n">γ</th><th class="n">Kaynama (°C)</th><th class="n">v<sub>rms</sub>, 25 °C (m/s)</th></tr></thead><tbody></tbody></table></div>
+ <p class="small">Kaynaklar: a, b: CRC Handbook (He, Ar, N₂, O₂, CH₄, CO₂, H₂O için LibreTexts tablo A8; ötekiler Wikipedia “Van der Waals constants” veri sayfası). T<sub>c</sub>, P<sub>c</sub>: NIST Chemistry WebBook (He, Ar, N₂, O₂, CH₄, CO₂, H₂O) ve Wikipedia “Critical point” tablosu (öteki gazlar); boş hücreler doğrulanamadığı için bırakıldı. Kinetik çap: Breck (1974), Wikipedia “Kinetic diameter”. γ: Wikipedia “Heat capacity ratio”, 15–20 °C (N₂ için iki atomlu ideal değer 7/5). Kaynama noktaları 1 atm’de; CO₂ için süblimleşme; bütan için n-bütan ve izobütan arası.</p>
+ <div class="ref" style="margin-top:24px">
+  <div><h3>Sabitler ve birimler</h3><div class="scroll"><table class="tbl-sm" id="constT"><tbody></tbody></table></div></div>
+  <div><h3>Bu laboratuvarın birimleri</h3><div class="scroll"><table class="tbl-sm" id="unitT"><tbody></tbody></table></div></div>
  </div>
+ <h3 style="margin-top:28px">Deneyler ve gözlemler</h3>
+ <p class="small">Bir satıra tıklayınca laboratuvar o deneye benzeyen bir düzene geçer.</p>
+ <div class="scroll"><table class="tbl-sm kt" id="exT"><thead><tr><th>Yıl</th><th>Kim</th><th>Deney</th><th>Bulgu</th></tr></thead><tbody></tbody></table></div>
+ <div class="ref" style="margin-top:28px">
+  <div><h3>Tarihçe</h3><ul class="tl" id="hist"></ul></div>
+  <div><h3>Sık yapılan yanlışlar</h3><ul id="myth"></ul></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="guvenlik"><div class="wrap">
+ <h2>Güvenlik rehberi: evde ve laboratuvarda gazlar</h2>
+ <p>Gaz yasaları gündelik tehlikelerin de yasalarıdır. Aşağıdakiler genel bilgidir; acil bir durumda <b>112</b>’yi ara.</p>
+ <div class="safe" id="safe"></div>
+</div></section>
+
+<section class="band" id="teori"><div class="wrap cols">
  <div>
-  <h3>Gerçek gazlar ve faz değişimi</h3>
-  <p>Moleküller arası kuvvet Lennard-Jones potansiyeliyle modellenir: yakında güçlü itme, biraz uzakta zayıf çekim. Sıcakken çekim önemsizdir ve gaz ideale yakın davranır. Soğudukça moleküller birbirine yapışır: önce damlacıklar (sıvı), çok soğukta altıgen düzende bir kristal oluşur. Bu sırada basınç ideal gaz değerinin çok altına düşer (Z &lt; 1).</p>
+  <h2>Teori</h2>
+  <h3>1. Basınç bir çarpma ortalamasıdır</h3>
+  <p>Duvara dik hızı v<sub>⊥</sub> olan bir molekül geri sekerken duvara 2mv<sub>⊥</sub> momentum aktarır. Saniyede trilyonlarca çarpmanın ortalaması sabit bir kuvvet gibi hissedilir; birim alana (3B) ya da birim uzunluğa (2B) düşen kuvvet basınçtır. Bu sayfadaki basınç göstergesi tam olarak bunu sayar: duvarlara aktarılan toplam momentum bölü çevre ve zaman. Hesap yapılınca bir molekülün katkısı kinetik enerjisiyle orantılı çıkar:</p>
+  <div class="eq">PV = ⅔ N ⟨½mv²⟩ (3B), &nbsp; PA = N ⟨½mv²⟩ (2B)</div>
+  <h3>2. Sıcaklık hareket enerjisidir</h3>
+  <p>Eşbölüşüm ilkesine göre her serbestlik derecesine ortalama ½kT enerji düşer. Düzlemde hareket eden bir molekülün iki serbestlik derecesi vardır: ⟨½mv²⟩ = kT. Üç boyutta bu 3/2 kT olur. Birinci bölümle birleşince ideal gaz yasası çıkar:</p>
+  <div class="eq">PV = NkT = nRT, &nbsp; R = N<sub>A</sub>k = 8,314 J/(mol·K)</div>
+  <p>Boyle (T sabitken PV sabit), Charles (P sabitken V ∝ T), Gay-Lussac (V sabitken P ∝ T) ve Avogadro (P ve T sabitken V ∝ N) yasaları bu tek denklemin özel durumlarıdır. Laboratuvarda her biri için bir düzen var.</p>
+  <h3>3. Maxwell–Boltzmann dağılımı</h3>
+  <p>Moleküller aynı hızla gitmez; çarpışmalar hızları sürekli karıştırır ve birkaç çarpışma içinde bir denge dağılımı kurulur. Her hız bileşeni ortalaması sıfır, varyansı kT/m olan bir normal dağılıma uyar. Hızın büyüklüğü için:</p>
+  <div class="eq">2B: f(v) = (mv/kT) e<sup>−mv²/2kT</sup> &nbsp;·&nbsp; 3B: f(v) = 4π (m/2πkT)<sup>3/2</sup> v² e<sup>−mv²/2kT</sup></div>
+  <p>3B’de en olası hız √(2kT/m), ortalama hız √(8kT/πm), karesel ortalama hız √(3kT/m)’dir. Aynı sıcaklıkta bütün gazların ortalama kinetik enerjisi aynıdır; bu yüzden hız kütlenin kareköküyle ters orantılıdır.</p>
+  <h3>4. Karışımlar: Dalton ve Graham</h3>
+  <p>İdeal bir karışımda her gaz, kabın tamamını tek başına dolduruyormuş gibi basınç yapar; toplam basınç kısmi basınçların toplamıdır (Dalton, 1801): P = P₁ + P₂ + …, P<sub>i</sub> = x<sub>i</sub>P. Küçük bir delikten sızma (efüzyon) hızı, delikteki tek yönlü akıyla, yani n √(kT/2πm) ile orantılıdır. İki gazın efüzyon hızlarının oranı molar kütlelerinin karekökünün tersidir (Graham, 1846): helyum argondan √(39,95/4,00) ≈ 3,2 kat hızlı sızar. Uranyum-235 ile 238’i ayırmak için UF₆ gazının efüzyonu bu yüzden kullanıldı.</p>
+  <h3>5. Ortalama serbest yol, difüzyon ve Brown hareketi</h3>
+  <p>Bir molekül iki çarpışma arasında ortalama λ = kT / (√2 π d² P) yol alır. Oda koşullarında azot için bu yaklaşık 70 nm’dir: molekül çapının 190 katı, ama milimetrenin on binde biri. Bu yüzden gazlar sesten hızlı moleküllere rağmen yavaş karışır: bir molekülün yolu rastgele bir yürüyüştür ve uzaklığın karesi zamanla doğrusal büyür. Çok daha ağır bir parçacık (polen içindeki bir tanecik, laboratuvarda “ağır molekül”) etrafındaki çarpmalarla titrer; Einstein 1905’te bu Brown hareketini açıkladı, Perrin 1908’de ölçüp Avogadro sayısını buldu.</p>
+  <h3>6. Adyabatik süreçler ve γ</h3>
+  <p>Isı alışverişi olmadan sıkıştırılan gaz ısınır: hareket eden pistondan seken her molekül hızlanır. İdeal gazda TV<sup>γ−1</sup> ve PV<sup>γ</sup> sabit kalır; γ = c<sub>p</sub>/c<sub>v</sub>. Tek atomlu 3B gazda γ = 5/3, iki atomlu gazda (dönme de eklenir) 7/5, 2B tek atomlu gazda 2’dir. Bisiklet pompası bu yüzden ısınır, dizel motor yakıtı kıvılcımsız tutuşturur. Ses dalgaları da adyabatiktir: ses hızı c = √(γRT/M).</p>
+  <h3>7. Serbest genleşme ve ısı iletimi</h3>
+  <p>Gaz bir bölmeyi kaldırınca boşluğa yayılırsa iş yapmaz ve ısı almaz; iç enerjisi değişmez (Joule, 1845). İdeal gazda iç enerji yalnızca kinetik olduğundan sıcaklık da değişmez. Çekimi olan gerçek gazda moleküller birbirinden uzaklaşırken potansiyel enerji artar, kinetik enerji azalır: gaz soğur. Gazı sıcak ve soğuk iki duvar arasına koyarsan enerji, molekülden moleküle çarpışmalarla akar ve aradaki sıcaklık yaklaşık doğrusal düşer (Fourier yasası).</p>
+  <h3>8. Yerçekiminde gaz: barometrik formül</h3>
+  <p>Yükseklikteki bir gaz katmanının ağırlığını alttaki basınç taşır: dP = −ρg dy. İdeal gazda ρ = Pm/kT olduğundan sabit sıcaklıkta yoğunluk üstel azalır:</p>
+  <div class="eq">n(y) = n₀ e<sup>−mgy/kT</sup>, &nbsp; ölçek yüksekliği H = kT/mg = RT/Mg</div>
+  <p>Havada H ≈ 8 km’dir. Ağır moleküllerin ölçek yüksekliği daha küçüktür; laboratuvarda iki türün farklı yüksekliklerde toplandığını görürsün. Gerçek atmosferde rüzgârlar ve türbülans karışımı 100 km’ye kadar korur, ayrışma daha yukarıda başlar.</p>
+  <h3>9. Gerçek gazlar ve van der Waals denklemi</h3>
+  <p>Moleküller arası kuvvet Lennard-Jones potansiyeliyle modellenir: yakında güçlü itme, biraz uzakta zayıf çekim.</p>
   <div class="eq">u(r) = 4ε [ (σ/r)<sup>12</sup> − (σ/r)<sup>6</sup> ]</div>
-  <p>Van der Waals denklemi aynı fikrin ortalama alan biçimidir ve kritik noktayı verir: T<sub>c</sub> = 8a/27Rb, P<sub>c</sub> = a/27b², V<sub>c</sub> = 3b. Kritik sıcaklığın üstünde gaz ne kadar sıkıştırılırsa sıkıştırılsın sıvılaşmaz.</p>
+  <p>Van der Waals denklemi (1873) aynı fikrin ortalama alan biçimidir: moleküllerin kapladığı hacmi b ile çıkarır, çekimin duvara çarpmayı zayıflatmasını a/V<sub>m</sub>² ile ekler. Kritik nokta: T<sub>c</sub> = 8a/27Rb, P<sub>c</sub> = a/27b², V<sub>c</sub> = 3b. Bütün gazlar T/T<sub>c</sub> ve P/P<sub>c</sub> cinsinden yazılınca birbirine benzer (karşılık gelen haller ilkesi). Z<sub>c</sub> = 3/8 ise gerçekte 0,23–0,31 arasıdır; daha iyi denklemler (Redlich–Kwong, Peng–Robinson) bu yüzden geliştirildi.</p>
+  <h3>10. Faz değişimi ve kritik nokta</h3>
+  <p>Kritik sıcaklığın altında yeterince sıkıştırılan gaz sıvılaşır. İki fazın bir arada bulunduğu basınç doymuş buhar basıncıdır ve sıcaklıkla hızla artar (Clausius–Clapeyron). Kritik sıcaklığın üstünde sıvı ile gaz arasındaki fark kaybolur: süperkritik akışkan. CO₂ 31 °C’nin üstünde ne kadar sıkıştırılırsa sıkıştırılsın sıvılaşmaz; süperkritik CO₂ kahvenin kafeinini almakta kullanılır. Oda sıcaklığında propan ve bütanın kritik sıcaklığı yüksek olduğundan LPG tüpünde basınç altında sıvı dururlar. Laboratuvarda Lennard-Jones gazını soğutunca önce damlacıklar, çok soğukta altıgen düzende bir kristal oluşur; radyal dağılım g(r) bu yapıyı gösterir.</p>
+ </div>
+ <div>
   <h3>Gerçek dünyada</h3>
-  <p>Bisiklet pompası pompalarken ısınır (adyabatik sıkıştırma). Otomobil lastiğinin basıncı kışın düşer (Gay-Lussac). Ankara'da (yaklaşık 900 m) hava basıncı deniz kıyısındakinin %90'ı kadardır; aynı sıcaklıkta bir litre havada %10 daha az molekül vardır. CO₂ 31 °C'nin üstünde sıvılaşmaz; süperkritik CO₂ kahvenin kafeinini almak için kullanılır. Evlerde kullanılan LPG tüpündeki propan ve bütan ise oda sıcaklığında basınç altında sıvıdır.</p>
+  <p>Otomobil lastiğinin basıncı kışın düşer (Gay-Lussac): 20 °C’de 2,2 bar gösteren bir lastik −10 °C’de yaklaşık 1,9 bar gösterir. Erzurum’da (1890 m) hava basıncı deniz kıyısındakinin yaklaşık %80’i kadardır ve su yaklaşık 93,7 °C’de kaynar; düdüklü tencere basıncı artırıp kaynama noktasını 115–120 °C’ye çıkarır. Dalgıç 10 m derinde 2 atmosfer basınç altındadır: soluduğu havanın yoğunluğu ve içindeki azotun kısmi basıncı iki katıdır. Kapadokya’nın sıcak hava balonları sabah serinliğinde uçar: dışarısı soğukken iç ve dış hava arasındaki yoğunluk farkı büyüktür.</p>
+  <h3>Simülasyonun içi</h3>
+  <p>Moleküller düzlemde (2B) hareket eder; Newton denklemleri hız Verlet yöntemiyle, dt = 0,005 τ adımla çözülür. Komşu aramada hücre listesi kullanılır. Etkileşim ya “yalnız itme” (WCA: Lennard-Jones’un 2<sup>1/6</sup>σ’da kesilmiş itici kısmı, ideal gaza yakın) ya da 2,5σ’da kesilmiş, kuvveti kaydırılmış tam Lennard-Jones’tur. Birimler argona göredir: σ = 0,3405 nm, ε/k = 119,8 K, m = 39,95 u; zaman birimi τ = 2,16 ps, hız birimi 158 m/s. İkinci türün kütlesi gerçek soy gazınkine eşittir, çapı ve çekimi argonunki gibi alınır.</p>
+  <p><b>Ölçümler:</b> sıcaklık kT = ⟨KE⟩/N. Basınç duvarlara aktarılan momentumdan ölçülür; virial denklemi PA = NkT + ½⟨Σ r·F⟩ ikinci bir yoldur. Karışımda momentum tür tür ayrıca sayılır (kısmi basınç). Isı banyosu duvarlarında çarpan molekül, duvar sıcaklığına uygun dağılımdan yeni bir hızla geri gönderilir; “sıcak–soğuk duvar” düzeninde sol ve sağ duvarın sıcaklıkları farklıdır. Hız ölçekleme Berendsen termostatıdır. Serbest piston kütlelidir. Bölme, deliği dışında molekülleri yansıtır ve deliğin iki yönündeki geçişleri tür tür sayar. Yerçekimi her moleküle −mg kuvveti ekler.</p>
  </div>
 </div></section>
 
-<section class="band" id="yontem"><div class="wrap">
- <h2>Yöntem ve doğrulama</h2>
- <div class="cols">
-  <div>
-   <p><b>Moleküler dinamik:</b> moleküller düzlemde (2B) hareket eder; Newton denklemleri hız Verlet yöntemiyle, dt = 0,005 τ adımla çözülür. Komşu aramada hücre listesi kullanılır. İki etkileşim seçilebilir: “yalnız itme” (WCA: Lennard-Jones'un 2<sup>1/6</sup>σ'da kesilip kaydırılmış itici kısmı, ideal gaza yakın) ya da tam Lennard-Jones (2,5σ'da kesilmiş, kuvveti kaydırılmış). Birimler argona göre: σ = 0,3405 nm, ε/k = 119,8 K, m = 39,95 u; bu durumda zaman birimi τ = 2,16 ps, hız birimi 158 m/s.</p>
-   <p><b>Ölçümler:</b> sıcaklık kT = ⟨KE⟩/N (2B). Basınç iki yolla: duvarlara aktarılan momentum (gösterilen değer) ve virial denklemi PA = NkT + ½⟨Σ r·F⟩. 2B basınç birim uzunluğa kuvvettir (mN/m). Isı banyosu duvarlarında çarpan molekül, duvar sıcaklığına uygun dağılımdan yeni bir hızla geri gönderilir. Hız ölçekleme Berendsen termostatıdır. Serbest piston kütlelidir; dış basınç ile moleküllerin çarpmaları arasında dengeye gelir.</p>
-  </div>
-  <div>
-   <p><b>Basitleştirmeler:</b> 2B model 3B gazın birebir kopyası değildir; sayısal sonuçlar (γ = 2, 2B MB dağılımı) 3B değerlerden farklıdır ve sayfada ayrıca gösterilir. Birkaç yüz molekül, gerçek bir kaptaki 10²³ molekülün yanında küçüktür; bu yüzden ölçümler dalgalanır. Kuvvet kesme mesafesi faz diyagramını kaydırır: 2B Lennard-Jones'un kritik sıcaklığı tam potansiyel için yaklaşık 0,50–0,52 ε/k (Smit ve Frenkel 1991), kesilmiş potansiyelde daha düşüktür. Van der Waals ortalama alan modelidir; kritik hacmi ve sıvı yoğunluğunu kötü tahmin eder (Z<sub>c</sub> = 0,375; gerçek gazlarda 0,23–0,31).</p>
-   <p><b>Kaynaklar:</b> van der Waals a, b: CRC Handbook of Chemistry and Physics (LibreTexts tablo A8). Kritik sabitler: NIST Chemistry WebBook (CO₂: 304,18 K, 73,80 bar, 10,6 mol/L; Ar: 150,86 K, 48,98 bar; He: 5,2 K, 2,27 bar) ve NIST verisinden derlenen tablo (N₂ 126,2 K, 34,0 bar; O₂ 154,6 K, 50,4 bar; CH₄ 190,6 K, 46,0 bar; H₂O 647,1 K, 220,6 bar). Argon Lennard-Jones parametreleri: Rahman (1964), Phys. Rev. 136, A405 (ε/k ≈ 120 K, σ ≈ 3,4 Å) ve sonraki uyarlamalar (119,8 K, 3,405 Å). 2B Lennard-Jones kritik noktası: Smit ve Frenkel (1991), J. Chem. Phys. 94, 5663. Ses hızı için γ değerleri ders kitabı değerleridir (kaynaktan kontrol edilmedi).</p>
-  </div>
- </div>
- <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
- <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları. Aynı testleri şimdi tarayıcında çalıştırabilirsin (yaklaşık 15–30 saniye).</p>
- <button id="runT">Testleri tarayıcıda çalıştır</button>
+<section class="band alt" id="yontem"><div class="wrap">
+ <h2>Doğrulama</h2>
+ <p>Her yasa, aynı çekirdekle çalışan bağımsız bir benzetimle ya da analitik bir sonuçla karşılaştırılır. Tablo yayın öncesi çalıştırmanın sonuçlarıdır; aynı testleri şimdi tarayıcında çalıştırabilirsin (yaklaşık 40–80 saniye).</p>
+ <div class="scroll"><table class="tbl-sm"><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th>Sonuç</th><th>Beklenen</th><th></th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <div class="bar" style="margin-top:12px"><button id="runT">Testleri tarayıcıda çalıştır</button><span class="small" id="vnote"></span></div>
+ <h3 style="margin-top:24px">Basitleştirmeler</h3>
+ <p>2B model 3B gazın birebir kopyası değildir; sayısal sonuçlar (γ = 2, 2B Maxwell–Boltzmann) 3B değerlerden farklıdır ve araçlarda 3B değerler ayrıca gösterilir. Birkaç yüz molekül, gerçek bir kaptaki 10²³ molekülün yanında azdır; bu yüzden ölçümler dalgalanır ve kısa okumalar birkaç yüzde oynar. İkinci türün çapı ve çekimi argonunkiyle aynı alınır, yalnızca kütlesi farklıdır. Laboratuvardaki yerçekimi, ölçek yüksekliğini kabın boyuna sığdırmak için gerçekte olduğundan milyarlarca kat büyüktür. Bölmenin iki yanındaki moleküller kesme mesafesi içinde birbirini hissedebilir. Kuvvet kesme mesafesi faz diyagramını kaydırır: 2B Lennard-Jones’un kritik sıcaklığı tam potansiyel için yaklaşık 0,50–0,52 ε/k’dir (Smit ve Frenkel 1991), kesilmiş potansiyelde daha düşüktür. Van der Waals ve Redlich–Kwong ortalama alan denklemleridir; sıvı yoğunluğunu kaba tahmin ederler. Standart atmosfer bir ortalamadır; gerçek basınç havaya göre birkaç yüzde değişir. Motor çevrimleri ideal gazla, sürtünmesiz ve anlık yanmayla hesaplanır; gerçek motorların verimi bunun çok altındadır.</p>
+ <p class="small"><b>Kaynaklar:</b> R. Boyle, <i>A Defence of the Doctrine Touching the Spring and Weight of the Air</i> (1662); J. Dalton, <i>Mem. Manchester Lit. Phil. Soc.</i> 5 (1802); J. L. Gay-Lussac, <i>Ann. Chim.</i> 43, 137 (1802); T. Graham, <i>Phil. Trans. R. Soc.</i> 136, 573 (1846); J. C. Maxwell, <i>Phil. Mag.</i> 19, 19 (1860); T. Andrews, <i>Phil. Trans. R. Soc.</i> 159, 575 (1869); J. D. van der Waals, doktora tezi, Leiden (1873); A. Einstein, <i>Ann. Phys.</i> 17, 549 (1905); J. Perrin, <i>Ann. Chim. Phys.</i> 18, 5 (1909); O. Redlich, J. N. S. Kwong, <i>Chem. Rev.</i> 44, 233 (1949); B. J. Alder, T. E. Wainwright, <i>J. Chem. Phys.</i> 27, 1208 (1957); A. Rahman, <i>Phys. Rev.</i> 136, A405 (1964); J. D. Weeks, D. Chandler, H. C. Andersen, <i>J. Chem. Phys.</i> 54, 5237 (1971); D. W. Breck, <i>Zeolite Molecular Sieves</i> (1974); B. Smit, D. Frenkel, <i>J. Chem. Phys.</i> 94, 5663 (1991); ISO 2533:1975 Standart atmosfer; NIST Chemistry WebBook; CRC Handbook of Chemistry and Physics.</p>
 </div></section>
 
-<section class="band alt" id="dene"><div class="wrap">
+<section class="band" id="dene"><div class="wrap">
  <h2>Kendin dene</h2>
- <div class="try">
-  <details><summary>1. “Boyle” senaryosunda pistonu yarı yüksekliğe indir. Basınç ne kadar artıyor? Tam iki kat mı?</summary><p>Yaklaşık 2,3 kat: 200 molekül ve 300 K'de alan 290'dan 145 nm²'ye inince basınç ortalama 3,1'den 7,2 mN/m'ye çıkar (uzun ortalama). Tam iki kat değildir, çünkü moleküllerin kendi alanı vardır: sıkıştırdıkça boş alan oransal olarak daha çok azalır. Z = PA/NkT 1,13'ten 1,28'e çıkar. Molekül sayısı az olduğu için tek bir okuma birkaç yüzde dalgalanır; birkaç saniye bekle.</p></details>
-  <details><summary>2. “Adyabatik sıkıştırma” senaryosunu çalıştır. Alan yarıya inince sıcaklık kaç katına çıkıyor? Aynı şey 3B argonda olsaydı?</summary><p>Bu senaryoda (alan 56σ'dan 28σ yüksekliğe) sıcaklık yaklaşık 297 K'den 659 K'e, 2,2 katına çıkar. İdeal 2B gazda beklenen tam 2'dir (γ = 2, T·A sabit); fazlası moleküllerin kendi alanından gelir. 3B tek atomlu argonda TV<sup>2/3</sup> sabit olduğundan hacim yarıya inince sıcaklık 2<sup>2/3</sup> = 1,59 katına çıkardı: 297 K → 471 K.</p></details>
-  <details><summary>3. Gerçek gazlar bölümünde 300 K'de azot ile helyumu karşılaştır. Helyum kaç kat hızlı? Neden?</summary><p>300 K'de v<sub>rms</sub> helyumda 1367 m/s, azotta 517 m/s: oran 2,65. Aynı sıcaklıkta ortalama kinetik enerji (3/2 kT) bütün gazlarda aynıdır; bu yüzden hız √(1/M) ile ölçeklenir: √(28,01 / 4,003) = 2,65.</p></details>
-  <details><summary>4. Van der Waals bölümünde CO₂'yi seç ve sıcaklığı 0,9 T<sub>c</sub>'ye getir. Doymuş buhar basıncı kaç bar? Sıvı ve buhar hacimleri ne kadar farklı?</summary><p>0,9 T<sub>c</sub> = 273,7 K'de modelin doymuş buhar basıncı 47,7 bar (P/P<sub>c</sub> = 0,647). Sıvının molar hacmi 0,078, buharınki 0,302 L/mol: buhar yaklaşık 3,9 kat daha seyrektir. Kritik noktaya yaklaştıkça bu iki hacim birbirine yaklaşır ve T<sub>c</sub>'de birleşir. Van der Waals nicel olarak kaba bir modeldir; gerçek CO₂ ile karşılaştırma için NIST tablolarına bakılmalıdır.</p></details>
-  <details><summary>5. “Yoğuşma” senaryosunda Z = PA/NkT neden 1'in çok altına düşüyor? Sonra sıcaklığı 2,5 ε/k'ye (300 K) çıkar.</summary><p>42 K'de (0,35 ε/k) moleküllerin yaklaşık %73'ü damlacıklarda toplanır. Damlacıktaki moleküller duvara çarpmaz ve birbirini çeker; duvara ulaşan seyrek buhar az basınç yapar: Z ≈ 0,18. Sıcaklığı 300 K'e çıkarınca damlacıklar buharlaşır (yoğun fazdaki oran %2'ye iner), Z ≈ 1,13 olur: artık moleküllerin kendi hacmi baskındır ve gaz ideale yakın davranır.</p></details>
- </div>
+ <div id="tryBox"></div>
 </div></section>
 
-<section class="band"><div class="wrap">
+<section class="band alt" id="ilgili"><div class="wrap">
  <h2>Bağlantılı konular</h2>
  <div class="links">
   <a href="/bilim-lab/03/"><b>Bilim Lab 03 · Tepkime hızı ve denge</b><small>Çarpışma kuramı: tepkime hızı, burada gördüğün hız dağılımının kuyruğundaki hızlı moleküllere bağlıdır.</small></a>
   <a href="/bilim-lab/09/"><b>Bilim Lab 09 · Kristal yapılar</b><small>Soğuyan Lennard-Jones gazının oluşturduğu sık paketli düzen.</small></a>
-  <a href="/bilim-lab/16/"><b>Bilim Lab 16 · Olasılık ve merkezi limit teoremi</b><small>Dağılımlar ve dalgalanmalar.</small></a>
+  <a href="/bilim-lab/16/"><b>Bilim Lab 16 · Olasılık ve merkezi limit teoremi</b><small>Hız bileşenlerinin normal dağılımı ve rastgele yürüyüş.</small></a>
+  <a href="/bilim-lab/06/"><b>Bilim Lab 06 · Atmosfer dolaşımı</b><small>Isınan hava yükselir: gaz yasaları gezegen ölçeğinde.</small></a>
+  <a href="/bilim-lab/20/"><b>Bilim Lab 20 · Sera etkisi ve enerji dengesi</b><small>CO₂ ve su buharı gibi gazların atmosferdeki rolü.</small></a>
+  <a href="/bilim-lab/39/"><b>Bilim Lab 39 · Reaksiyon-difüzyon desenleri</b><small>Rastgele yürüyen moleküllerden doğan desenler.</small></a>
   <span class="soon"><b>Ising modeli</b><small>Bilim Lab 59 · bir başka faz geçişi ve kritik nokta, yakında</small></span>
   <span class="soon"><b>Akışkanlar dinamiği</b><small>Bilim Lab 69 · çok sayıda molekülün ortak akışı, yakında</small></span>
  </div>
 </div></section>
 </main>
-<footer class="band"><div class="wrap">Bilim Lab serisi · 21 / Kimya. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="/bilim-lab/" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 21 / Kimya · Sürüm 2 · 30 Aralık 2026 · Tüm hesaplar tarayıcında yapılır, veri gönderilmez · Yapay zekâ (Claude) yardımıyla hazırlandı · <a href="/bilim-lab/" style="color:inherit">Ana sayfaya dön</a></div></footer>
 <script>
 {
 /*CORE-START*/
@@ -275,39 +410,68 @@ const VUNIT=Math.sqrt(AR.epsK*KB/(AR.m*AMU));             // hız birimi √(ε/
 const TAUPS=AR.sig*Math.sqrt(AR.m*AMU/(AR.epsK*KB))*1e12;  // zaman birimi ≈ 2,16 ps
 // Gerçek gazlar: van der Waals a (bar·L²/mol²), b (L/mol): CRC Handbook (LibreTexts tablo A8). Kritik noktalar: NIST Chemistry WebBook.
 // M (g/mol); Tc (K), Pc (bar) ölçülen; Vc (L/mol) ölçülen (yalnız CO₂ ve He için, NIST).
+// Gerçek gazlar. a (bar·L²/mol²), b (L/mol): He…H₂O için CRC Handbook (LibreTexts tablo A8), ötekiler için Wikipedia “Van der Waals constants (data page)” (CRC kaynaklı).
+// Tc (K), Pc (bar): He, Ar, N₂, O₂, CH₄, CO₂, H₂O için NIST; H₂, Ne, Kr, Xe, NH₃, Cl₂, C₂H₆ için Wikipedia “Critical point” tablosu (kPa → bar). Ölçülen Vc yalnız CO₂ ve He için (NIST).
+// d: kinetik çap (pm, Wikipedia “Kinetic diameter”, Breck 1974). g: γ = cp/cv ve sıcaklığı (°C) (Wikipedia “Heat capacity ratio”). Tb: normal kaynama noktası (°C; CO₂ için süblimleşme).
 const GAS={
- He:{n:'Helyum',f:'He',a:0.0346,b:0.0238,M:4.0026,Tc:5.2,Pc:2.274,Vc:1/17.40},
- Ar:{n:'Argon',f:'Ar',a:1.355,b:0.03201,M:39.948,Tc:150.86,Pc:48.98},
- N2:{n:'Azot',f:'N₂',a:1.370,b:0.0387,M:28.0134,Tc:126.2,Pc:34.0},
- O2:{n:'Oksijen',f:'O₂',a:1.382,b:0.03186,M:31.998,Tc:154.6,Pc:50.4},
- CH4:{n:'Metan',f:'CH₄',a:2.300,b:0.04301,M:16.043,Tc:190.6,Pc:46.0},
- CO2:{n:'Karbondioksit',f:'CO₂',a:3.658,b:0.04286,M:44.0095,Tc:304.18,Pc:73.80,Vc:0.0919},
- H2O:{n:'Su buharı',f:'H₂O',a:5.537,b:0.03049,M:18.015,Tc:647.1,Pc:220.6}};
+ H2:{n:'Hidrojen',f:'H₂',a:0.2476,b:0.02661,M:2.016,Tc:33.20,Pc:13.00,d:289,g:1.41,gT:20,Tb:-252.88},
+ He:{n:'Helyum',f:'He',a:0.0346,b:0.0238,M:4.0026,Tc:5.2,Pc:2.274,Vc:1/17.40,d:260,g:1.66,gT:20,Tb:-268.93},
+ Ne:{n:'Neon',f:'Ne',a:0.2135,b:0.01709,M:20.180,Tc:44.40,Pc:27.60,d:275,g:1.64,gT:19,Tb:-246.05},
+ Ar:{n:'Argon',f:'Ar',a:1.355,b:0.03201,M:39.948,Tc:150.86,Pc:48.98,d:340,g:1.67,gT:20,Tb:-185.85},
+ Kr:{n:'Kripton',f:'Kr',a:2.349,b:0.03978,M:83.798,Tc:209.3,Pc:55.00,d:360,g:1.68,gT:19,Tb:-153.42},
+ Xe:{n:'Ksenon',f:'Xe',a:4.250,b:0.05105,M:131.29,Tc:289.8,Pc:58.40,d:396,g:1.66,gT:19,Tb:-108.10},
+ N2:{n:'Azot',f:'N₂',a:1.370,b:0.0387,M:28.0134,Tc:126.2,Pc:34.0,d:364,g:1.40,gT:null,Tb:-195.80},
+ O2:{n:'Oksijen',f:'O₂',a:1.382,b:0.03186,M:31.998,Tc:154.6,Pc:50.4,d:346,g:1.40,gT:20,Tb:-182.96},
+ CO:{n:'Karbonmonoksit',f:'CO',a:1.505,b:0.03985,M:28.010,d:376,g:1.40,gT:20,Tb:-191.5},
+ CO2:{n:'Karbondioksit',f:'CO₂',a:3.658,b:0.04286,M:44.0095,Tc:304.18,Pc:73.80,Vc:0.0919,d:330,g:1.30,gT:20,Tb:-78.46},
+ H2O:{n:'Su buharı',f:'H₂O',a:5.537,b:0.03049,M:18.015,Tc:647.1,Pc:220.6,d:265,g:1.33,gT:20,Tb:100},
+ NH3:{n:'Amonyak',f:'NH₃',a:4.225,b:0.0371,M:17.031,Tc:405.5,Pc:112.80,d:260,g:1.31,gT:15,Tb:-33.34},
+ CH4:{n:'Metan (doğal gaz)',f:'CH₄',a:2.300,b:0.04301,M:16.043,Tc:190.6,Pc:46.0,d:380,g:1.32,gT:20,Tb:-161.5},
+ C2H6:{n:'Etan',f:'C₂H₆',a:5.562,b:0.0638,M:30.069,Tc:304.32,Pc:48.714,g:1.22,gT:15,Tb:-88.5},
+ C3H8:{n:'Propan (LPG)',f:'C₃H₈',a:8.779,b:0.08445,M:44.097,d:430,g:1.13,gT:16,Tb:-42.1},
+ C4H10:{n:'Bütan (LPG)',f:'C₄H₁₀',a:14.66,b:0.1226,M:58.12,Tb:0},
+ HCl:{n:'Hidrojen klorür',f:'HCl',a:3.716,b:0.04081,M:36.461,d:320,Tb:-85.05},
+ SO2:{n:'Kükürt dioksit',f:'SO₂',a:6.803,b:0.05636,M:64.066,d:360,g:1.29,gT:15,Tb:-10},
+ Cl2:{n:'Klor',f:'Cl₂',a:6.579,b:0.05622,M:70.906,Tc:416.9,Pc:77.00,d:320,g:1.34,gT:20,Tb:-34.04},
+ SF6:{n:'Kükürt heksaflorür',f:'SF₆',a:7.857,b:0.0879,M:146.06,d:550}};
+// laboratuvardaki ikinci tür: argon kütlesine göre soy gazlar (aynı σ, ε varsayılır)
+const SP2={He:GAS.He.M/AR.m,Ne:GAS.Ne.M/AR.m,Kr:GAS.Kr.M/AR.m,Xe:GAS.Xe.M/AR.m,heavy:100};
 function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
 function gauss(R){let u=0;while(u<1e-12)u=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*R());}
 // ---------- sistem ----------
+// Sürüm 2: molekül başına kütle (iki tür: sp = 0, 1), yerçekimi g, ortada delikli ara duvar, iki sıcaklıklı duvarlar.
 function makeSys(o){o=o||{};const cap=o.cap||800;const S={Lx:o.Lx||40,Ymax:o.Ymax||60,Y:o.Y||40,U:0,Yt:o.Y||40,umax:o.umax||0.5,pm:o.pm||'fixed',Mp:o.Mp||40,Pext:o.Pext||0.05,
- lj:o.lj??true,dt:o.dt||0.005,th:o.th||'nve',T0:o.T0??1,tau:o.tau||0.5,R:rng(o.seed||1),cap,N:0,t:0,
+ lj:o.lj??true,dt:o.dt||0.005,th:o.th||'nve',T0:o.T0??1,T1:o.T1??(o.T0??1),tau:o.tau||0.5,R:rng(o.seed||1),cap,N:0,t:0,g:o.g||0,
+ mSp:[1,o.m2||1],part:o.part?{x:(o.Lx||40)/2,h0:0,h1:0,on:true,...o.part}:null,
  x:new Float64Array(cap),y:new Float64Array(cap),vx:new Float64Array(cap),vy:new Float64Array(cap),ax:new Float64Array(cap),ay:new Float64Array(cap),nb:new Uint8Array(cap),
- pe:0,vir:0,imp:0,plen:0,work:0,heat:0};
- setPot(S,S.lj);place(S,o.N??200,o.T??S.T0);forces(S);return S;}
+ m:new Float64Array(cap).fill(1),sp:new Uint8Array(cap),
+ pe:0,vir:0,imp:0,impS:[0,0],plen:0,work:0,heat:0,cross:[0,0],crossB:[0,0]};
+ setPot(S,S.lj);place(S,o.N??200,o.T??S.T0,o.frac||0,o.left||false);forces(S);return S;}
 // LJ: kaydırılmış kuvvet (shifted-force) biçimi, rc = 2,5σ: kuvvet ve enerji kesmede sürekli. WCA (ideal gaza yakın): rc = 2^{1/6}σ, yalnız itme.
 function potConst(lj){const rc=lj?2.5:Math.pow(2,1/6),r6=Math.pow(rc,-6);return{rc,ush:4*r6*(r6-1),fc:lj?24*r6*(2*r6-1)/rc:0};}
 function setPot(S,lj){S.lj=lj;const c=potConst(lj);S.rc=c.rc;S.ush=c.ush;S.fc=c.fc;}
 const uLJ=(r,c)=>{if(r>=c.rc)return 0;const s6=Math.pow(r,-6);return 4*s6*(s6-1)-c.ush+(r-c.rc)*c.fc;};
 function Ymin(S){return Math.max(3,S.N*0.95/S.Lx);}
-function place(S,N,T){N=Math.min(N,S.cap);S.N=0;const R=S.R;let tries=0;
- const hmin=Math.max(Ymin({N,Lx:S.Lx}),S.Y);
- while(S.N<N&&tries<200000){tries++;const x=0.5+R()*(S.Lx-1),y=0.5+R()*(Math.min(S.Y,hmin)-1);let ok=true;for(let j=0;j<S.N;j++){const dx=S.x[j]-x,dy=S.y[j]-y;if(dx*dx+dy*dy<1.1){ok=false;break;}}
+function setSp(S,i,sp){S.sp[i]=sp;S.m[i]=S.mSp[sp];}
+// frac: 1. türün oranı; left: yalnız ara duvarın soluna yerleştir
+function place(S,N,T,frac,left){N=Math.min(N,S.cap);S.N=0;const R=S.R;let tries=0;const xm=left&&S.part?S.part.x:S.Lx;
+ const spl=new Uint8Array(N),n1=Math.round(N*(frac||0));for(let k=0;k<n1;k++){let i;do{i=Math.floor(R()*N);}while(spl[i]===1);spl[i]=1;}
+ // yerçekimi varsa yükseklikler barometrik dağılımdan çekilir (denge hızlı kurulsun)
+ const ys=sp=>{if(!S.g)return 0.5+R()*(S.Y-1);const l=S.mSp[sp]*S.g/T,H=S.Y-1;return 0.5-Math.log(1-R()*(1-Math.exp(-l*H)))/l;};
+ while(S.N<N&&tries<200000){tries++;const x=0.5+R()*(xm-1),y=ys(spl[S.N]);let ok=true;for(let j=0;j<S.N;j++){const dx=S.x[j]-x,dy=S.y[j]-y;if(dx*dx+dy*dy<1.1){ok=false;break;}}
   if(ok){S.x[S.N]=x;S.y[S.N]=y;S.N++;}}
  if(S.N<N){// sıkı paketleme: üçgen örgü
-  S.N=0;const a=1.08,nx=Math.floor((S.Lx-0.6)/a);for(let k=0;S.N<N;k++){const r=Math.floor(k/nx),c=k%nx;S.x[S.N]=0.5+c*a+(r%2)*a/2;S.y[S.N]=0.5+r*a*0.866;S.N++;}}
- for(let i=0;i<S.N;i++){S.vx[i]=gauss(R)*Math.sqrt(T);S.vy[i]=gauss(R)*Math.sqrt(T);}scaleT(S,T);}
-function addParticles(S,k,T){let added=0;for(let t=0;t<4000&&added<k&&S.N<S.cap;t++){const x=0.5+S.R()*(S.Lx-1),y=0.5+S.R()*(S.Y-1);let ok=true;for(let j=0;j<S.N;j++){const dx=S.x[j]-x,dy=S.y[j]-y;if(dx*dx+dy*dy<1.2){ok=false;break;}}
- if(ok){const i=S.N++;S.x[i]=x;S.y[i]=y;S.vx[i]=gauss(S.R)*Math.sqrt(T);S.vy[i]=gauss(S.R)*Math.sqrt(T);S.ax[i]=0;S.ay[i]=0;added++;}}forces(S);return added;}
-function removeParticles(S,k){S.N=Math.max(2,S.N-k);forces(S);}
-function KE(S){let k=0;for(let i=0;i<S.N;i++)k+=S.vx[i]*S.vx[i]+S.vy[i]*S.vy[i];return k/2;}
+  S.N=0;const a=1.08,nx=Math.floor((xm-0.6)/a);for(let k=0;S.N<N;k++){const r=Math.floor(k/nx),c=k%nx;S.x[S.N]=0.5+c*a+(r%2)*a/2;S.y[S.N]=0.5+r*a*0.866;S.N++;}}
+ for(let i=0;i<S.N;i++)setSp(S,i,spl[i]);
+ for(let i=0;i<S.N;i++){const s=Math.sqrt(T/S.m[i]);S.vx[i]=gauss(R)*s;S.vy[i]=gauss(R)*s;}scaleT(S,T);}
+function addParticles(S,k,T,sp,x0,x1){sp=sp||0;x0=x0??0.5;x1=x1??S.Lx-0.5;let added=0;for(let t=0;t<4000&&added<k&&S.N<S.cap;t++){const x=x0+S.R()*(x1-x0),y=0.5+S.R()*(S.Y-1);let ok=true;for(let j=0;j<S.N;j++){const dx=S.x[j]-x,dy=S.y[j]-y;if(dx*dx+dy*dy<1.2){ok=false;break;}}
+ if(ok){const i=S.N++;S.x[i]=x;S.y[i]=y;setSp(S,i,sp);const s=Math.sqrt(T/S.m[i]);S.vx[i]=gauss(S.R)*s;S.vy[i]=gauss(S.R)*s;S.ax[i]=0;S.ay[i]=0;added++;}}forces(S);return added;}
+function removeAt(S,i){const n=--S.N;for(const k of['x','y','vx','vy','ax','ay','m'])S[k][i]=S[k][n];S.sp[i]=S.sp[n];}
+function removeParticles(S,k){for(let q=0;q<k&&S.N>2;q++)removeAt(S,S.N-1);forces(S);}
+function KE(S){let k=0;for(let i=0;i<S.N;i++)k+=S.m[i]*(S.vx[i]*S.vx[i]+S.vy[i]*S.vy[i]);return k/2;}
 const Tkin=S=>KE(S)/S.N;// 2B: ⟨KE⟩ = N k T (iki serbestlik derecesi)
+function TkinSp(S,sp){let k=0,n=0;for(let i=0;i<S.N;i++)if(S.sp[i]===sp){k+=S.m[i]*(S.vx[i]**2+S.vy[i]**2)/2;n++;}return n?k/n:0;}
+function countSp(S,sp,side){let n=0;for(let i=0;i<S.N;i++)if(S.sp[i]===sp&&(side===undefined||(side<0?S.x[i]<S.part.x:S.x[i]>=S.part.x)))n++;return n;}
 function scaleT(S,T){const t=Tkin(S);if(t>0){const l=Math.sqrt(T/t);for(let i=0;i<S.N;i++){S.vx[i]*=l;S.vy[i]*=l;}}}
 // ---------- kuvvetler: hücre listesi ----------
 function forces(S){const n=S.N,rc=S.rc,rc2=rc*rc,nx=Math.max(1,Math.floor(S.Lx/rc)),ny=Math.max(1,Math.floor((S.Ymax+1)/rc)),cw=S.Lx/nx,ch=(S.Ymax+1)/ny;
@@ -320,29 +484,36 @@ function forces(S){const n=S.N,rc=S.rc,rc2=rc*rc,nx=Math.max(1,Math.floor(S.Lx/r
      if(r2<nb2){nb[i]++;nb[j]++;}const ir2=1/r2,s6=ir2*ir2*ir2;let f=24*ir2*s6*(2*s6-1),u=4*s6*(s6-1)-ush;if(fc){const r=Math.sqrt(r2);f-=fc/r;u+=(r-rc0)*fc;}ax[i]+=f*dx;ay[i]+=f*dy;ax[j]-=f*dx;ay[j]-=f*dy;pe+=u;vir+=f*r2;}}}}
  S.pe=pe;S.vir=vir;}
 // ---------- bir adım: hız Verlet ----------
-function wallOut(S){return Math.sqrt(S.T0)*Math.sqrt(-2*Math.log(Math.max(1e-12,S.R())));}
-function step(S){const n=S.N,dt=S.dt,h=dt/2,x=S.x,y=S.y,vx=S.vx,vy=S.vy,ax=S.ax,ay=S.ay,Lx=S.Lx,th=S.th==='wall';
- for(let i=0;i<n;i++){vx[i]+=ax[i]*h;vy[i]+=ay[i]*h;x[i]+=vx[i]*dt;y[i]+=vy[i]*dt;}
+function wallOut(S,T,m){return Math.sqrt(T/m)*Math.sqrt(-2*Math.log(Math.max(1e-12,S.R())));}
+// th: nve (yalıtılmış), wall (bütün duvarlar banyo T0), ber (hız ölçekleme), grad (sol duvar T0, sağ duvar T1; alt ve üst yalıtılmış)
+function step(S){const n=S.N,dt=S.dt,h=dt/2,x=S.x,y=S.y,vx=S.vx,vy=S.vy,ax=S.ax,ay=S.ay,Lx=S.Lx,M=S.m,sp=S.sp,g=S.g||0,P=S.part&&S.part.on?S.part:null;
+ const thS=S.th==='wall'||S.th==='grad',thB=S.th==='wall',TL=S.T0,TR=S.th==='grad'?S.T1:S.T0;
+ for(let i=0;i<n;i++){const im=1/M[i];vx[i]+=ax[i]*im*h;vy[i]+=(ay[i]*im-g)*h;const xo=x[i];x[i]+=vx[i]*dt;y[i]+=vy[i]*dt;
+  if(P){const xw=P.x;if((xo<xw)!==(x[i]<xw)){if(y[i]>=P.h0&&y[i]<=P.h1){if(xo<xw)S.cross[sp[i]]++;else S.crossB[sp[i]]++;}else{x[i]=2*xw-x[i];vx[i]=-vx[i];}}}}
  // piston
  if(S.pm==='free'){S.U+=-S.Pext*Lx/S.Mp*dt;S.Y+=S.U*dt;}
  else if(S.pm==='driven'){const d=S.Yt-S.Y;S.U=Math.abs(d)<1e-9?0:Math.max(-S.umax,Math.min(S.umax,d/(5*dt)));S.Y+=S.U*dt;}else S.U=0;
  const ym=Ymin(S);if(S.Y<ym){S.Y=ym;if(S.U<0)S.U=0;}if(S.Y>S.Ymax){S.Y=S.Ymax;if(S.U>0)S.U=0;}
- let imp=0,heat=0,work=0;const Y=S.Y;
- for(let i=0;i<n;i++){
-  if(x[i]<0){const v=-vx[i];if(th){const o=wallOut(S),t=gauss(S.R)*Math.sqrt(S.T0),r=Math.min(dt,-x[i]/v);heat+=(o*o+t*t-vx[i]*vx[i]-vy[i]*vy[i])/2;imp+=v+o;x[i]=o*r;y[i]+=(t-vy[i])*r;vx[i]=o;vy[i]=t;}else{x[i]=-x[i];imp+=2*v;vx[i]=v;}}
-  else if(x[i]>Lx){const v=vx[i];if(th){const o=wallOut(S),t=gauss(S.R)*Math.sqrt(S.T0),r=Math.min(dt,(x[i]-Lx)/v);heat+=(o*o+t*t-vx[i]*vx[i]-vy[i]*vy[i])/2;imp+=v+o;x[i]=Lx-o*r;y[i]+=(t-vy[i])*r;vx[i]=-o;vy[i]=t;}else{x[i]=2*Lx-x[i];imp+=2*v;vx[i]=-v;}}
-  if(y[i]<0&&vy[i]<0){const v=-vy[i];if(th){const o=wallOut(S),t=gauss(S.R)*Math.sqrt(S.T0),r=Math.min(dt,-y[i]/v);heat+=(o*o+t*t-vx[i]*vx[i]-vy[i]*vy[i])/2;imp+=v+o;y[i]=o*r;x[i]+=(t-vx[i])*r;if(x[i]<0)x[i]=0;else if(x[i]>Lx)x[i]=Lx;vy[i]=o;vx[i]=t;}else{y[i]=-y[i];imp+=2*v;vy[i]=v;}}
+ let imp=0,heat=0,work=0;const Y=S.Y,iS=S.impS;
+ for(let i=0;i<n;i++){const m=M[i];
+  if(x[i]<0){const v=-vx[i];if(thS){const o=wallOut(S,TL,m),t=gauss(S.R)*Math.sqrt(TL/m),r=Math.min(dt,-x[i]/v);heat+=m*(o*o+t*t-vx[i]*vx[i]-vy[i]*vy[i])/2;imp+=m*(v+o);iS[sp[i]]+=m*(v+o);x[i]=o*r;y[i]+=(t-vy[i])*r;vx[i]=o;vy[i]=t;}else{x[i]=-x[i];imp+=2*m*v;iS[sp[i]]+=2*m*v;vx[i]=v;}}
+  else if(x[i]>Lx){const v=vx[i];if(thS){const o=wallOut(S,TR,m),t=gauss(S.R)*Math.sqrt(TR/m),r=Math.min(dt,(x[i]-Lx)/v);heat+=m*(o*o+t*t-vx[i]*vx[i]-vy[i]*vy[i])/2;imp+=m*(v+o);iS[sp[i]]+=m*(v+o);x[i]=Lx-o*r;y[i]+=(t-vy[i])*r;vx[i]=-o;vy[i]=t;}else{x[i]=2*Lx-x[i];imp+=2*m*v;iS[sp[i]]+=2*m*v;vx[i]=-v;}}
+  if(y[i]<0&&vy[i]<0){const v=-vy[i];if(thB){const o=wallOut(S,TL,m),t=gauss(S.R)*Math.sqrt(TL/m),r=Math.min(dt,-y[i]/v);heat+=m*(o*o+t*t-vx[i]*vx[i]-vy[i]*vy[i])/2;imp+=m*(v+o);iS[sp[i]]+=m*(v+o);y[i]=o*r;x[i]+=(t-vx[i])*r;if(x[i]<0)x[i]=0;else if(x[i]>Lx)x[i]=Lx;vy[i]=o;vx[i]=t;}else{y[i]=-y[i];imp+=2*m*v;iS[sp[i]]+=2*m*v;vy[i]=v;}}
   else if(y[i]<0)y[i]=-y[i];
-  else if(y[i]>Y){y[i]=2*Y-y[i];if(y[i]<0)y[i]=0;const v=vy[i];if(v>S.U){let nv;if(S.pm==='free'){const M=S.Mp;nv=((1-M)*v+2*M*S.U)/(1+M);S.U=((M-1)*S.U+2*v)/(1+M);}else nv=2*S.U-v;imp+=v-nv;work+=(nv*nv-v*v)/2;vy[i]=nv;}}}
+  else if(y[i]>Y){y[i]=2*Y-y[i];if(y[i]<0)y[i]=0;const v=vy[i];if(v>S.U){let nv;if(S.pm==='free'){const Mp=S.Mp;nv=((m-Mp)*v+2*Mp*S.U)/(m+Mp);S.U=((Mp-m)*S.U+2*m*v)/(m+Mp);}else nv=2*S.U-v;imp+=m*(v-nv);iS[sp[i]]+=m*(v-nv);work+=m*(nv*nv-v*v)/2;vy[i]=nv;}}}
  S.imp+=imp;S.plen+=2*(Lx+Y)*dt;S.heat+=heat;S.work+=work;
  forces(S);
- for(let i=0;i<n;i++){vx[i]+=ax[i]*h;vy[i]+=ay[i]*h;}
+ for(let i=0;i<n;i++){const im=1/M[i];vx[i]+=ax[i]*im*h;vy[i]+=(ay[i]*im-g)*h;}
  if(S.th==='ber'){const t=Tkin(S),l=Math.sqrt(Math.max(0.8,Math.min(1.25,1+dt/S.tau*(S.T0/Math.max(t,1e-9)-1))));if(l!==1){for(let i=0;i<n;i++){vx[i]*=l;vy[i]*=l;}S.heat+=t*n*(l*l-1);}}
  S.t+=dt;}
-function energy(S){return KE(S)+S.pe+(S.pm==='free'?S.Mp*S.U*S.U/2+S.Pext*S.Lx*S.Y:0);}
+function PEg(S){if(!S.g)return 0;let u=0;for(let i=0;i<S.N;i++)u+=S.m[i]*S.g*S.y[i];return u;}
+// profiller: x yönünde sıcaklık (ısı iletimi), y yönünde yoğunluk (barometrik)
+function tProfile(S,nb){const k=new Float64Array(nb),c=new Float64Array(nb);for(let i=0;i<S.N;i++){const b=Math.min(nb-1,Math.max(0,Math.floor(S.x[i]/S.Lx*nb)));k[b]+=S.m[i]*(S.vx[i]**2+S.vy[i]**2)/2;c[b]++;}return Array.from(k,(v,b)=>c[b]?v/c[b]:NaN);}
+function yProfile(S,nb,sp,H){H=H||S.Y;const c=new Float64Array(nb);for(let i=0;i<S.N;i++)if(sp===undefined||S.sp[i]===sp){const b=Math.floor(S.y[i]/H*nb);if(b>=0&&b<nb)c[b]++;}return c;}
+function energy(S){return KE(S)+S.pe+PEg(S)+(S.pm==='free'?S.Mp*S.U*S.U/2+S.Pext*S.Lx*S.Y:0);}
 const area=S=>S.Lx*S.Y;
 const Pvir=(S,T)=>(S.N*T+S.vir/2)/area(S);// 2B virial: PA = NkT + (1/2) Σ r·F
-function speeds(S){const v=new Float64Array(S.N);for(let i=0;i<S.N;i++)v[i]=Math.hypot(S.vx[i],S.vy[i]);return v;}
+function speeds(S,sp){const v=[];for(let i=0;i<S.N;i++)if(sp===undefined||S.sp[i]===sp)v.push(Math.hypot(S.vx[i],S.vy[i]));return Float64Array.from(v);}
 // 2B Maxwell–Boltzmann (m = k = 1): f(v) = (v/T) e^{−v²/2T}, F(v) = 1 − e^{−v²/2T}
 const mb2=(v,T)=>v/T*Math.exp(-v*v/(2*T)),mb2C=(v,T)=>1-Math.exp(-v*v/(2*T));
 function ksD(vs,T){const a=Array.from(vs).sort((p,q)=>p-q),n=a.length;let D=0;for(let i=0;i<n;i++){const F=mb2C(a[i],T);D=Math.max(D,(i+1)/n-F,F-i/n);}return D;}
@@ -367,250 +538,533 @@ function maxwell(g,T){const sp=spinodal(g,T);if(!sp)return null;const Pl=vdwP(g,
  const lo=Math.max(Pl,1e-9*Pg+1e-12),Ps=bis(F,lo,Pg,200),[Vl,Vg]=roots(Ps);return{P:Ps,Vl,Vg,sp};}
 // kimyasal potansiyel (sabit dışında): μ = −RT ln(V − b) + RT b/(V − b) − 2a/V
 const vdwMu=(g,T,V)=>-RLB*T*Math.log(V-g.b)+RLB*T*g.b/(V-g.b)-2*g.a/V;
+// radyal dağılım fonksiyonu g(r) (2B; duvar etkisi için kenara yakın merkezler dışlanır)
+function rdf(S,rmax,nb){const h=new Float64Array(nb),dr=rmax/nb;let nc=0;const Y=S.Y;
+ for(let i=0;i<S.N;i++){const xi=S.x[i],yi=S.y[i];if(xi<rmax||xi>S.Lx-rmax||yi<rmax||yi>Y-rmax)continue;nc++;
+  for(let j=0;j<S.N;j++){if(j===i)continue;const r=Math.hypot(S.x[j]-xi,S.y[j]-yi);if(r<rmax)h[Math.floor(r/dr)]++;}}
+ const rho=S.N/(S.Lx*Y);return Array.from(h,(c,k)=>nc?c/(nc*rho*Math.PI*((k+1)**2-k**2)*dr*dr):0);}
+// ---------- Redlich–Kwong ----------
+function rkAB(g){return{a:0.42748*RLB*RLB*Math.pow(g.Tc,2.5)/g.Pc,b:0.08664*RLB*g.Tc/g.Pc};}
+const rkP=(g,T,V)=>{const k=rkAB(g);return RLB*T/(V-k.b)-k.a/(Math.sqrt(T)*V*(V+k.b));};
+// Z(P): verilen P için gaz kökü (en büyük hacim) — vdW ya da RK
+function zOfP(g,T,P,eos){const f=V=>(eos==='rk'?rkP(g,T,V):vdwP(g,T,V))-P;const bb=eos==='rk'?rkAB(g).b:g.b;let hi=RLB*T/P*3+bb*4,lo=hi;
+ // en büyük kökü bul: büyük hacimden aşağı tara
+ let prev=f(hi),V=hi;for(let k=0;k<4000;k++){const V2=V*0.995;if(V2<=bb*1.0001)return NaN;const c=f(V2);if((c<0)!==(prev<0)){return bis(f,V2,V,80)*P/(RLB*T);}prev=c;V=V2;}return NaN;}
+// ---------- standart atmosfer (ISA, 0–20 km) ----------
+const ISA={T0:288.15,P0:101325,L:0.0065,g:9.80665,M:0.0289644,R:8.3144598};
+function isa(h){const{T0,P0,L,g,M,R}=ISA;if(h<=11000){const T=T0-L*h;return{T,P:P0*Math.pow(T/T0,g*M/(R*L)),rho:0};}
+ const T11=T0-L*11000,P11=P0*Math.pow(T11/T0,g*M/(R*L));return{T:T11,P:P11*Math.exp(-g*M*(h-11000)/(R*T11))};}
+function isaFull(h){const a=isa(h);a.rho=a.P*ISA.M/(ISA.R*a.T);return a;}
+// suyun kaynama noktası: Antoine (1–100 °C; mmHg, °C) A = 8,07131, B = 1730,63, C = 233,426
+const ANT={A:8.07131,B:1730.63,C:233.426};
+const pSatW=Tc=>133.322*Math.pow(10,ANT.A-ANT.B/(ANT.C+Tc));// Pa
+const tBoil=P=>ANT.B/(ANT.A-Math.log10(P/133.322))-ANT.C;// °C
+// ---------- ideal gaz çevrimleri (1 mol) ----------
+// Otto: 1→2 adyabatik sıkıştırma (r), 2→3 sabit hacimde ısı alma (T3), 3→4 adyabatik genleşme, 4→1 sabit hacimde ısı verme
+function otto(T1,V1,r,T3,gam){const cv=RG/(gam-1),V2=V1/r,T2=T1*Math.pow(r,gam-1),T4=T3/Math.pow(r,gam-1);const Qin=cv*(T3-T2),Qout=cv*(T4-T1);
+ const P=(T,V)=>RG*T/V;return{V1,V2,T1,T2,T3,T4,P1:P(T1,V1),P2:P(T2,V2),P3:P(T3,V2),P4:P(T4,V1),Qin,Qout,W:Qin-Qout,eta:1-Math.pow(r,1-gam),carnot:1-T1/T3,
+  path(n){const a=[];for(let k=0;k<=n;k++){const V=V1*Math.pow(V2/V1,k/n);a.push([V,P(T1*Math.pow(V1/V,gam-1),V)]);}for(let k=0;k<=n;k++){const V=V2*Math.pow(V1/V2,k/n);a.push([V,P(T3*Math.pow(V2/V,gam-1),V)]);}a.push([V1,P(T1,V1)]);return a;}};}
+// Carnot: aynı sıcaklıklar arasında, Otto’nun hacim aralığında
+function carnot(Th,Tc_,V1,V2,gam){const k=1/(gam-1),Va=V1,Vb=V2,Vc=Vb*Math.pow(Th/Tc_,k),Vd=Va*Math.pow(Th/Tc_,k);// a→b izoterm Th (genleşme), b→c adyabat, c→d izoterm Tc, d→a adyabat
+ const Qin=RG*Th*Math.log(Vb/Va),Qout=RG*Tc_*Math.log(Vc/Vd);return{Qin,Qout,W:Qin-Qout,eta:1-Tc_/Th,Va,Vb,Vc,Vd,
+  path(n){const a=[],seg=(V0,V1_,f)=>{for(let k=0;k<=n;k++){const V=V0*Math.pow(V1_/V0,k/n);a.push([V,f(V)]);}};seg(Va,Vb,V=>RG*Th/V);seg(Vb,Vc,V=>RG*Th/Vb*Math.pow(Vb/V,gam));seg(Vc,Vd,V=>RG*Tc_/V);seg(Vd,Va,V=>RG*Tc_/Vd*Math.pow(Vd/V,gam));return a;}};}
+// kare alan: ∮P dV (yamuk kuralı)
+function loopWork(pts){let w=0;for(let k=1;k<pts.length;k++)w+=(pts[k][1]+pts[k-1][1])/2*(pts[k][0]-pts[k-1][0]);return w;}
+// ortalama serbest yol (3B, sert küre): λ = kT / (√2 π d² P)
+const mfp=(T,P,dpm)=>KB*T/(Math.SQRT2*Math.PI*(dpm*1e-12)**2*P);
 // ===== testler =====
-async function runTests(cb){const rows=[];const push=r=>{rows.push(r);cb&&cb(rows.slice());};const f=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');const tick=()=>new Promise(r=>setTimeout(r,0));
+async function runTests(cb){const rows=[];const ok=c=>c?'geçti':'kaldı';const push=r=>{rows.push(r);cb&&cb(rows.slice());};const f=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');const tick=()=>new Promise(r=>setTimeout(r,0));
  // 1. NVE enerji korunumu
  {const run=dt=>{const S=makeSys({N:200,Lx:40,Y:40,Ymax:40,lj:true,T:1,dt,seed:7});for(let i=0;i<Math.round(2/dt);i++)step(S);const E0=energy(S),k0=KE(S);let s2=0,n=0,last=0;const ns=Math.round(40/dt);for(let i=0;i<ns;i++){step(S);if(i%10===0){const e=energy(S)-E0;s2+=e*e;n++;last=e;}}return{rms:Math.sqrt(s2/n)/k0,dr:last/k0};};
   const a=run(0.005);await tick();const b=run(0.0025);
-  push(['Enerji korunumu (NVE)','LJ, N = 200, 40 τ, dt = 0,005','|ΔE| / KE: rms; 40 τ sonra',f(a.rms*1e4,1)+' ×10⁻⁴; '+f(Math.abs(a.dr)*1e4,1)+' ×10⁻⁴','10⁻³ düzeyi, büyüyen kayma yok (hız Verlet)']);
-  push(['Enerji korunumu, küçük adım','aynı, dt = 0,0025','|ΔE| / KE: rms',f(b.rms*1e4,1)+' ×10⁻⁴','dt ile küçülür (duvar çarpmaları ideal dt² ölçeklemeyi bozar)']);}
+  push(['Enerji korunumu (NVE)','LJ, N = 200, 40 τ, dt = 0,005','|ΔE| / KE: rms; 40 τ sonra',f(a.rms*1e4,1)+' ×10⁻⁴; '+f(Math.abs(a.dr)*1e4,1)+' ×10⁻⁴','< 3 ×10⁻³ (hız Verlet, büyüyen kayma yok)',ok(a.rms<3e-3&&Math.abs(a.dr)<3e-3)]);
+  push(['Enerji korunumu, küçük adım','aynı, dt = 0,0025','|ΔE| / KE: rms',f(b.rms*1e4,1)+' ×10⁻⁴','dt ile küçülür',ok(b.rms<a.rms)]);}
  await tick();
- // 2. eşbölüşüm ve MB dağılımı (NVE), ısı banyosu duvarlarının sıcaklığı
+ // 2. eşbölüşüm ve MB
  {const S=makeSys({N:300,Lx:40,Y:40,Ymax:40,lj:false,T:1.5,seed:3});for(let i=0;i<2000;i++)step(S);let kx=0,ky=0,n=0;const vs=[];
   for(let i=0;i<20000;i++){step(S);if(i%20===0){let a=0,b=0;for(let j=0;j<S.N;j++){a+=S.vx[j]**2;b+=S.vy[j]**2;}kx+=a/2/S.N;ky+=b/2/S.N;n++;}if(i%400===0)for(let j=0;j<S.N;j++)vs.push(Math.hypot(S.vx[j],S.vy[j]));if(i%10000===0)await tick();}
-  kx/=n;ky/=n;
-  push(['Eşbölüşüm (2B)','WCA, NVE, N = 300, ρ = 0,19 σ⁻², 100 τ','⟨½mvₓ²⟩ / ⟨½mv_y²⟩ (kT birimiyle)',f(kx/(kx+ky),4)+' / '+f(ky/(kx+ky),4),'0,5000 / 0,5000 (her eksene ½kT)']);
-  const D=ksD(vs,kx+ky);push(['Maxwell–Boltzmann (2B)','aynı koşul, n = '+vs.length+' hız','Kolmogorov–Smirnov D',f(D,4),'< '+f(1.36/Math.sqrt(vs.length),4)+' (%5 eşiği)']);}
+  kx/=n;ky/=n;const fx=kx/(kx+ky);
+  push(['Eşbölüşüm (2B)','WCA, NVE, N = 300, ρ = 0,19 σ⁻², 100 τ','⟨½mvₓ²⟩ / ⟨½mv_y²⟩ (kT birimiyle)',f(fx,4)+' / '+f(1-fx,4),'0,5000 / 0,5000 (± 0,02)',ok(Math.abs(fx-0.5)<0.02)]);
+  const D=ksD(vs,kx+ky),Dc=1.36/Math.sqrt(vs.length);push(['Maxwell–Boltzmann (2B)','aynı koşul, n = '+vs.length+' hız','Kolmogorov–Smirnov D',f(D,4),'< '+f(Dc,4)+' (%5 eşiği)',ok(D<Dc)]);}
  await tick();
  {const S=makeSys({N:100,Lx:20,Y:20,Ymax:20,lj:false,T:0.5,T0:1.5,th:'wall',seed:4});for(let i=0;i<4000;i++)step(S);let t=0,n=0;for(let i=0;i<80000;i++){step(S);if(i%20===0){t+=Tkin(S);n++;}if(i%20000===0)await tick();}
-  push(['Isı banyosu duvarları','WCA, N = 100, T₀ = 1,5, başlangıç T = 0,5; 400 τ','⟨KE⟩ / N (kT)',f(t/n,3),'1,500 (2B: ⟨KE⟩ = NkT)']);}
+  push(['Isı banyosu duvarları','WCA, N = 100, T₀ = 1,5, başlangıç T = 0,5; 400 τ','⟨KE⟩ / N (kT)',f(t/n,3),'1,500 (± %4)',ok(Math.abs(t/n/1.5-1)<0.04)]);}
  await tick();
- // 3. seyrek gaz basıncı: duvara aktarılan momentum ve virial (NVE)
+ // 3. seyrek gaz basıncı
  {const S=makeSys({N:200,Lx:80,Y:80,Ymax:80,lj:false,T:1.5,seed:3});for(let i=0;i<2000;i++)step(S);S.imp=0;S.plen=0;let T=0,vir=0,n=0;
   for(let i=0;i<30000;i++){step(S);if(i%10===0){T+=Tkin(S);vir+=S.vir;n++;}if(i%15000===0)await tick();}
-  T/=n;vir/=n;const A=area(S),ideal=S.N*T/A,Pw=S.imp/S.plen,Pv=(S.N*T+vir/2)/A,b2=B2(T,false);
-  push(['Seyrek gaz basıncı','WCA, N = 200, A = 80×80 σ², T = '+f(T,2),'PA / NkT (duvar / virial)',f(Pw/ideal,3)+' / '+f(Pv/ideal,3),f(1+b2*S.N/A,3)+' (1 + B₂ρ, B₂ = '+f(b2,3)+' σ²)']);}
+  T/=n;vir/=n;const A=area(S),ideal=S.N*T/A,Pw=S.imp/S.plen,Pv=(S.N*T+vir/2)/A,b2=B2(T,false),ex=1+b2*S.N/A;
+  push(['Seyrek gaz basıncı','WCA, N = 200, A = 80×80 σ², T = '+f(T,2),'PA / NkT (duvar / virial)',f(Pw/ideal,3)+' / '+f(Pv/ideal,3),f(ex,3)+' (1 + B₂ρ, B₂ = '+f(b2,3)+' σ²; ± %3)',ok(Math.abs(Pw/ideal/ex-1)<0.03&&Math.abs(Pv/ideal/ex-1)<0.03)]);}
  await tick();
- // 4. Boyle: alan yarıya, sıcaklık sabit
+ // 4. Boyle
  {const P=async(Y)=>{const S=makeSys({N:150,Lx:80,Y,Ymax:Y,lj:false,T:1,T0:1,th:'wall',seed:11});for(let i=0;i<3000;i++)step(S);let s=0,t=0,n=0;for(let i=0;i<30000;i++){step(S);if(i%10===0){const tk=Tkin(S);s+=Pvir(S,tk);t+=tk;n++;}if(i%15000===0)await tick();}return[s/n,t/n];};
-  const[p1,t1]=await P(80);const[p2,t2]=await P(40);const b2=B2(1,false);
-  push(['Boyle yasası','WCA, N = 150, duvar T = 1, alan 80×80 → 80×40','(P₂ / P₁) / (T₂ / T₁)',f(p2/p1/(t2/t1),3),f((1+b2*150/3200)/(1+b2*150/6400)*2,3)+' (ideal 2; B₂ düzeltmeli)']);}
+  const[p1,t1]=await P(80);const[p2,t2]=await P(40);const b2=B2(1,false),ex=(1+b2*150/3200)/(1+b2*150/6400)*2,r=p2/p1/(t2/t1);
+  push(['Boyle yasası','WCA, N = 150, duvar T = 1, alan 80×80 → 80×40','(P₂ / P₁) / (T₂ / T₁)',f(r,3),f(ex,3)+' (ideal 2; B₂ düzeltmeli; ± %3)',ok(Math.abs(r/ex-1)<0.03)]);}
  await tick();
- // 5. adyabatik sıkıştırma: 2B tek atomlu gazda γ = 2, T A^{γ−1} sabit
+ // 5. adyabatik sıkıştırma
  {const S=makeSys({N:120,Lx:40,Y:80,Ymax:80,lj:false,T:1,th:'nve',pm:'driven',umax:0.1,seed:5});S.Yt=80;const S0A=area(S);for(let i=0;i<2000;i++)step(S);let t0=0;for(let i=0;i<2000;i++){step(S);t0+=Tkin(S);}t0/=2000;S.Yt=40;
-  let k=0;while(Math.abs(S.Y-40)>1e-6&&k<400000){step(S);k++;if(k%40000===0)await tick();}let t1=0;for(let i=0;i<2000;i++){step(S);t1+=Tkin(S);}t1/=2000;
-  push(['Adyabatik sıkıştırma','NVE, alan yarıya, yavaş piston','T_son / T_ilk',f(t1/t0,3),'ideal 2,000 (2B: γ = 2, T·A sabit); dışlanan alanla '+f((S0A-S.N*B2(1.5,false))/(S0A/2-S.N*B2(1.5,false)),3)]);}
+  let k=0;while(Math.abs(S.Y-40)>1e-6&&k<400000){step(S);k++;if(k%40000===0)await tick();}let t1=0;for(let i=0;i<2000;i++){step(S);t1+=Tkin(S);}t1/=2000;const ex=(S0A-S.N*B2(1.5,false))/(S0A/2-S.N*B2(1.5,false));
+  push(['Adyabatik sıkıştırma','NVE, alan yarıya, yavaş piston','T_son / T_ilk',f(t1/t0,3),'ideal 2,000 (2B: γ = 2); dışlanan alanla '+f(ex,3)+' (± %4)',ok(Math.abs(t1/t0/ex-1)<0.04)]);}
  await tick();
- // 6. yoğuşma: LJ, düşük T
+ // 6. yoğuşma
  {const S=makeSys({N:256,Lx:32,Y:32,Ymax:32,lj:true,T:1,T0:0.35,th:'ber',tau:0.2,seed:9});for(let i=0;i<20000;i++){step(S);if(i%10000===0)await tick();}const cf=condFrac(S);let z=0,n=0;for(let i=0;i<4000;i++){step(S);if(i%10===0){z+=Pvir(S,Tkin(S))*area(S)/(S.N*Tkin(S));n++;}}
-  push(['Yoğuşma (LJ)','ρ = 0,25 σ⁻², T* = 0,35 (Tc* ≈ 0,5)','yoğun fazdaki oran / Z',f(cf,2)+' / '+f(z/n,2),'> 0,5 ve Z < 1 (çekim baskın)']);}
+  push(['Yoğuşma (LJ)','ρ = 0,25 σ⁻², T* = 0,35 (Tc* ≈ 0,5)','yoğun fazdaki oran / Z',f(cf,2)+' / '+f(z/n,2),'> 0,5 ve Z < 1 (çekim baskın)',ok(cf>0.5&&z/n<1)]);
+  const g=rdf(S,4,40);let mx=0,rm=0;g.forEach((v,k)=>{if(v>mx){mx=v;rm=(k+0.5)*0.1;}});
+  push(['Radyal dağılım g(r)','aynı sistem (damlacıklar)','ilk tepenin yeri (σ) · yüksekliği',f(rm,2)+' · '+f(mx,1),'2^{1/6} ≈ 1,12 civarı (1,0 … 1,2) · > 2',ok(rm>1&&rm<1.2&&mx>2)]);}
  await tick();
- // 7. van der Waals kritik sabitleri, CO₂
- {const g=GAS.CO2,c=vdwCrit(g);push(['vdW kritik sıcaklık, CO₂','Tc = 8a / 27Rb','K',f(c.Tc,1),f(g.Tc,2)+' (NIST)']);
-  push(['vdW kritik basınç, CO₂','Pc = a / 27b²','bar',f(c.Pc,2),f(g.Pc,2)+' (NIST)']);
-  push(['vdW kritik hacim, CO₂','Vc = 3b; Zc = PcVc/RTc','L/mol; Zc',f(c.Vc,4)+'; '+f(c.Pc*c.Vc/(RLB*c.Tc),3),f(g.Vc,4)+'; '+f(g.Pc*g.Vc/(RLB*g.Tc),3)+' (NIST): vdW bilinen biçimde sapar']);
+ // 7. Dalton: iki türün kısmi basınçları
+ {const S=makeSys({N:200,Lx:80,Y:80,Ymax:80,lj:false,T:1,th:'nve',m2:4,frac:0.5,seed:21});for(let i=0;i<2000;i++)step(S);S.imp=0;S.impS=[0,0];S.plen=0;let T=0,n=0;
+  for(let i=0;i<30000;i++){step(S);if(i%10===0){T+=Tkin(S);n++;}if(i%15000===0)await tick();}T/=n;const p0=S.impS[0]/S.plen,p1=S.impS[1]/S.plen,pt=S.imp/S.plen,id=100*T/area(S);
+  push(['Dalton yasası','WCA; 100 hafif (m = 1) + 100 ağır (m = 4); NVE','P₁ / P₂ · (P₁ + P₂) / P · P₁ / (N₁kT/A)',f(p0/p1,3)+' · '+f((p0+p1)/pt,4)+' · '+f(p0/id,3),'1 (± %8) · 1 · 1 + B₂ρ ≈ '+f(1+B2(T,false)*200/area(S),3),ok(Math.abs(p0/p1-1)<0.08&&Math.abs((p0+p1)/pt-1)<1e-9&&Math.abs(p0/id/(1+B2(T,false)*200/area(S))-1)<0.08)]);}
+ await tick();
+ // 8. Graham: bir çizgiden geçen tek yönlü akı
+ {const S=makeSys({N:150,Lx:40,Y:20,Ymax:20,lj:false,T:1,th:'nve',m2:4,frac:0.5,part:{h0:-1,h1:99},seed:2});for(let i=0;i<1000;i++)step(S);S.cross=[0,0];S.crossB=[0,0];let T0=0,T1=0,n=0;
+  for(let i=0;i<40000;i++){step(S);if(i%20===0){T0+=TkinSp(S,0);T1+=TkinSp(S,1);n++;}if(i%20000===0)await tick();}T0/=n;T1/=n;
+  const th=(m,T)=>2*(75/800)*20*Math.sqrt(T/(2*Math.PI*m))*200,c0=S.cross[0]+S.crossB[0],c1=S.cross[1]+S.crossB[1],e0=th(1,T0),e1=th(4,T1);
+  push(['Graham yasası (efüzyon akısı)','WCA, m = 1 ve m = 4, her biri 75; ortadaki çizgiden 200 τ boyunca geçişler','geçiş: hafif · ağır (kuram n L √(kT/2πm)); oran',fi0(c0)+' ('+fi0(e0)+') · '+fi0(c1)+' ('+fi0(e1)+'); '+f(c0/c1,2),'oran √4 = 2 (± %15); her biri kuramdan ± %12',ok(Math.abs(c0/c1/2-1)<0.15&&Math.abs(c0/e0-1)<0.12&&Math.abs(c1/e1-1)<0.12)]);}
+ await tick();
+ // 9. barometrik formül
+ {const S=makeSys({N:64,Lx:160,Y:60,Ymax:60,lj:false,T:1,T0:1,th:'wall',g:0.05,m2:2,frac:0.5,seed:3});for(let i=0;i<4000;i++)step(S);let a=0,b=0,T=0,n=0;
+  for(let i=0;i<120000;i++){step(S);if(i%10===0){let s0=0,s1=0;for(let j=0;j<S.N;j++){if(S.sp[j])s1+=S.y[j];else s0+=S.y[j];}a+=s0/32;b+=s1/32;T+=Tkin(S);n++;}if(i%20000===0)await tick();}
+  a/=n;b/=n;T/=n;const ey=(l,H)=>1/l-H/(Math.exp(l*H)-1),e0=ey(0.05/T,60),e1=ey(0.1/T,60);
+  push(['Barometrik dağılım','seyrek WCA gazı, g = 0,05; m = 1 ve m = 2 (her biri 32), 160 × 60 σ, duvarlar T = 1; 600 τ','ortalama yükseklik (σ): hafif · ağır',f(a,1)+' · '+f(b,1),f(e0,1)+' · '+f(e1,1)+' (n ∝ e^{−mgy/kT}, ölçülen T = '+f(T,3)+'; ± %8)',ok(Math.abs(a/e0-1)<0.08&&Math.abs(b/e1-1)<0.08&&a>b*1.4)]);}
+ await tick();
+ // 10. Joule serbest genleşmesi
+ {const run=async(lj,N,T)=>{const S=makeSys({N,Lx:40,Y:30,Ymax:30,lj,T,th:'nve',left:true,part:{h0:0,h1:0},seed:8});for(let i=0;i<3000;i++)step(S);let t0=0;for(let i=0;i<2000;i++){step(S);t0+=Tkin(S);}t0/=2000;S.part.on=false;
+   for(let i=0;i<30000;i++){step(S);if(i%15000===0)await tick();}let t1=0;for(let i=0;i<4000;i++){step(S);t1+=Tkin(S);}t1/=4000;return[t0,t1];};
+  const[a0,a1]=await run(false,120,1),[b0,b1]=await run(true,200,1.2);
+  push(['Joule serbest genleşmesi','duvar kaldırılır, gaz iki katı alana yayılır (NVE); WCA N = 120 ve LJ N = 200','T_son / T_ilk: itici · çekici',f(a1/a0,3)+' · '+f(b1/b0,3),'≈ 1 (± %3; ideal gaz) · < 0,97 (çekim işi soğutur)',ok(Math.abs(a1/a0-1)<0.03&&b1/b0<0.97)]);}
+ await tick();
+ // 11. ısı iletimi
+ {const S=makeSys({N:300,Lx:40,Y:20,Ymax:20,lj:false,T:1.25,T0:2,T1:0.5,th:'grad',seed:12});for(let i=0;i<10000;i++)step(S);const nb=8,acc=new Float64Array(nb);let n=0;
+  for(let i=0;i<40000;i++){step(S);if(i%10===0){const p=tProfile(S,nb);for(let k=0;k<nb;k++)acc[k]+=isNaN(p[k])?0:p[k];n++;}if(i%20000===0)await tick();}
+  const pr=Array.from(acc,v=>v/n);let mono=true;for(let k=1;k<nb;k++)if(pr[k]>pr[k-1]+0.02)mono=false;const mid=(pr[3]+pr[4])/2;
+  push(['Isı iletimi','sol duvar T = 2, sağ duvar T = 0,5; WCA N = 300; 200 τ','sıcaklık profili: ilk bölme · orta · son bölme',f(pr[0],2)+' · '+f(mid,2)+' · '+f(pr[nb-1],2),'tekdüze azalan, orta ≈ 1,25 (± 0,15)',ok(mono&&Math.abs(mid-1.25)<0.15&&pr[0]>pr[nb-1]+0.6)]);}
+ await tick();
+ // 12. vdW ve RK
+ {const g=GAS.CO2,c=vdwCrit(g);
+  push(['vdW kritik nokta, CO₂','Tc = 8a/27Rb, Pc = a/27b²','K · bar',f(c.Tc,1)+' · '+f(c.Pc,2),f(g.Tc,2)+' · '+f(g.Pc,2)+' (NIST; ± %1)',ok(Math.abs(c.Tc/g.Tc-1)<0.01&&Math.abs(c.Pc/g.Pc-1)<0.01)]);
+  push(['vdW kritik hacim, CO₂','Vc = 3b; Zc = PcVc/RTc','L/mol; Zc',f(c.Vc,4)+'; '+f(c.Pc*c.Vc/(RLB*c.Tc),3),f(g.Vc,4)+'; '+f(g.Pc*g.Vc/(RLB*g.Tc),3)+' (NIST): vdW Zc = 3/8 verir, bilinen sapma',ok(Math.abs(c.Pc*c.Vc/(RLB*c.Tc)-0.375)<1e-9)]);
   const T=0.9*c.Tc,m=maxwell(g,T),mu=vdwMu(g,T,m.Vl)-vdwMu(g,T,m.Vg);
-  push(['Maxwell eşit alan kuralı','T = 0,9 Tc','P_doy / Pc; μ_s − μ_g (bar·L/mol)',f(m.P/c.Pc,4)+'; '+mu.toExponential(1).replace('.',','),'μ eşitliği: 0 (iki koşul aynı noktayı vermeli)']);}
- // 8. N₂ ortalama karesel hız
+  push(['Maxwell eşit alan kuralı','T = 0,9 Tc','P_doy / Pc; μ_s − μ_g (bar·L/mol)',f(m.P/c.Pc,4)+'; '+mu.toExponential(1).replace('.',','),'μ eşitliği: |Δμ| < 10⁻⁶',ok(Math.abs(mu)<1e-6)]);
+  const k=rkAB(g),Vc=RLB*g.Tc/(3*g.Pc),hh=1e-4*Vc,dP=(rkP(g,g.Tc,Vc+hh)-rkP(g,g.Tc,Vc-hh))/(2*hh)*Vc/g.Pc;
+  push(['Redlich–Kwong, CO₂','Tc ve Pc’den kurulur; Vc = RTc / 3Pc noktasında','P(Vc) / Pc · (V/P) dP/dV',f(rkP(g,g.Tc,Vc)/g.Pc,4)+' · '+dP.toExponential(1).replace('.',','),'1 (± 10⁻³) · 0 (büküm noktası; Zc = 1/3)',ok(Math.abs(rkP(g,g.Tc,Vc)/g.Pc-1)<1e-3&&Math.abs(dP)<1e-3)]);
+  const z1=zOfP(g,320,50,'vdw'),z2=zOfP(g,320,50,'rk');
+  push(['Gerçek gaz sapması, CO₂','T = 320 K, P = 50 bar','Z: vdW · RK',f(z1,3)+' · '+f(z2,3),'ikisi de < 1 (çekim baskın), kök P’yi geri verir',ok(z1<1&&z2<1&&Math.abs(vdwP(g,320,z1*RLB*320/50)/50-1)<1e-6)]);}
+ // 13. MB 3B
  {const M=GAS.N2.M,T=300;let s=0,s2=0;const n=20000,vm=3000;for(let k=0;k<n;k++){const v=(k+0.5)*vm/n,p=mb3(v,T,M)*vm/n;s+=p;s2+=p*v*v;}
-  push(['N₂ ortalama karesel hızı','T = 300 K, 3B MB integrali','m/s (sayısal / √(3RT/M))',f(Math.sqrt(s2/s),1)+' / '+f(vrms(T,M),1),'≈ 517 m/s; normalizasyon '+f(s,5)]);}
+  push(['N₂ ortalama karesel hızı','T = 300 K, 3B MB integrali','m/s (sayısal / √(3RT/M)) · normalizasyon',f(Math.sqrt(s2/s),1)+' / '+f(vrms(T,M),1)+' · '+f(s,5),'≈ 517 m/s · 1',ok(Math.abs(Math.sqrt(s2/s)/vrms(T,M)-1)<1e-4&&Math.abs(s-1)<1e-4)]);}
+ // 14. atmosfer ve kaynama
+ {const a=isa(11000),b=tBoil(isa(938).P),c=tBoil(101325);
+  push(['Standart atmosfer (ISA)','troposfer: T = 288,15 − 6,5 h(km) K','P(11 km) (Pa) · T(11 km) (K)',f(a.P,0)+' · '+f(a.T,2),'22 632 · 216,65 (ISA tablosu)',ok(Math.abs(a.P-22632)<2&&Math.abs(a.T-216.65)<1e-6)]);
+  push(['Suyun kaynama noktası','Antoine denklemi; deniz düzeyi ve Ankara (938 m, ISA basıncı)','°C',f(c,2)+' · '+f(b,1),'100,0 (± 0,05) · 96–97',ok(Math.abs(c-100)<0.05&&b>96&&b<97)]);}
+ // 15. çevrimler
+ {const o=otto(300,1e-3,9,1800,1.4),w=loopWork(o.path(4000)),cc=carnot(1800,300,1e-3,2e-3,1.4),wc=loopWork(cc.path(4000));
+  push(['Otto ve Carnot çevrimi','1 mol ideal gaz, r = 9, γ = 1,4; 300 K ve 1800 K','Otto: ∮P dV / (Q_al − Q_ver) · verim · Carnot: ∮P dV / W',f(w/o.W,5)+' · '+f(o.eta,4)+' · '+f(wc/cc.W,5),'1 · 1 − r^{1−γ} = '+f(1-Math.pow(9,-0.4),4)+' · 1 (± 10⁻³)',ok(Math.abs(w/o.W-1)<1e-3&&Math.abs(wc/cc.W-1)<1e-3&&o.eta<cc.eta)]);}
  return rows;}
-if(typeof module!=='undefined')module.exports={AR,VUNIT,TAUPS,GAS,makeSys,place,step,forces,energy,KE,Tkin,Pvir,area,speeds,mb2,ksD,condFrac,B2,mb3,vrms,vmean,vprob,vdwP,vdwCrit,spinodal,maxwell,vdwMu,addParticles,runTests};
+const fi0=v=>String(Math.round(v));
+if(typeof module!=='undefined')module.exports={AR,VUNIT,TAUPS,GAS,makeSys,place,step,forces,energy,KE,Tkin,Pvir,area,speeds,mb2,ksD,condFrac,B2,mb3,vrms,vmean,vprob,vdwP,vdwCrit,spinodal,maxwell,vdwMu,addParticles,removeParticles,removeAt,SP2,rdf,rkAB,rkP,zOfP,isa,isaFull,pSatW,tBoil,otto,carnot,loopWork,mfp,bis,setSp,scaleT,countSp,TkinSp,tProfile,yProfile,PEg,setPot,potConst,Ymin,rng,gauss,RG,RLB,KB,NA,AMU,runTests};
 
 const $=id=>document.getElementById(id);
-const STATIC={"rows":[["Enerji korunumu (NVE)","LJ, N = 200, 40 τ, dt = 0,005","|ΔE| / KE: rms; 40 τ sonra","7,9 ×10⁻⁴; 11,8 ×10⁻⁴","10⁻³ düzeyi, büyüyen kayma yok (hız Verlet)"],["Enerji korunumu, küçük adım","aynı, dt = 0,0025","|ΔE| / KE: rms","2,7 ×10⁻⁴","dt ile küçülür (duvar çarpmaları ideal dt² ölçeklemeyi bozar)"],["Eşbölüşüm (2B)","WCA, NVE, N = 300, ρ = 0,19 σ⁻², 100 τ","⟨½mvₓ²⟩ / ⟨½mv_y²⟩ (kT birimiyle)","0,4942 / 0,5058","0,5000 / 0,5000 (her eksene ½kT)"],["Maxwell–Boltzmann (2B)","aynı koşul, n = 15000 hız","Kolmogorov–Smirnov D","0,0061","< 0,0111 (%5 eşiği)"],["Isı banyosu duvarları","WCA, N = 100, T₀ = 1,5, başlangıç T = 0,5; 400 τ","⟨KE⟩ / N (kT)","1,516","1,500 (2B: ⟨KE⟩ = NkT)"],["Seyrek gaz basıncı","WCA, N = 200, A = 80×80 σ², T = 1,49","PA / NkT (duvar / virial)","1,059 / 1,050","1,049 (1 + B₂ρ, B₂ = 1,575 σ²)"],["Boyle yasası","WCA, N = 150, duvar T = 1, alan 80×80 → 80×40","(P₂ / P₁) / (T₂ / T₁)","2,077","2,073 (ideal 2; B₂ düzeltmeli)"],["Adyabatik sıkıştırma","NVE, alan yarıya, yavaş piston","T_son / T_ilk","2,130","ideal 2,000 (2B: γ = 2, T·A sabit); dışlanan alanla 2,134"],["Yoğuşma (LJ)","ρ = 0,25 σ⁻², T* = 0,35 (Tc* ≈ 0,5)","yoğun fazdaki oran / Z","0,87 / 0,06","> 0,5 ve Z < 1 (çekim baskın)"],["vdW kritik sıcaklık, CO₂","Tc = 8a / 27Rb","K","304,1","304,18 (NIST)"],["vdW kritik basınç, CO₂","Pc = a / 27b²","bar","73,75","73,80 (NIST)"],["vdW kritik hacim, CO₂","Vc = 3b; Zc = PcVc/RTc","L/mol; Zc","0,1286; 0,375","0,0919; 0,268 (NIST): vdW bilinen biçimde sapar"],["Maxwell eşit alan kuralı","T = 0,9 Tc","P_doy / Pc; μ_s − μ_g (bar·L/mol)","0,6470; 3,6e-15","μ eşitliği: 0 (iki koşul aynı noktayı vermeli)"],["N₂ ortalama karesel hızı","T = 300 K, 3B MB integrali","m/s (sayısal / √(3RT/M))","516,8 / 516,8","≈ 517 m/s; normalizasyon 1,00000"]]};
-const tr=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
-function sig(v,n){if(!v)return'0';const p=Math.floor(Math.log10(Math.abs(v)));return tr(v,Math.max(0,Math.min(6,n-1-p)));}
-const TK=AR.epsK,PMN=AR.epsK*1.380649e-23/(AR.sig*AR.sig)*1000,AN2=AR.sig*AR.sig*1e18;// T birimi (K), 2B basınç birimi (mN/m), alan birimi (nm²)
-const CM=['#2f6fb8','#3c8fc0','#3aa6a0','#7fb24a','#b9b02a','#d6a21e','#e07a28','#c8423b'];
-let col={},dl=null;const hot=window.claude?.hot;
-const C={pre:'serbest',lj:false,th:'nve',pm:'fixed',T0:2.5,Y:40,Pext:0.1,spd:15,run:true};
-let S=null,SER=[],HB=[],acc=null,ema=null,last=0,cond=0;
-const PRE={
- serbest:{n:'Serbest gaz',lj:false,th:'nve',pm:'fixed',T0:2.5,N:200,Y:40,s:'Yalıtılmış kapta ideal gaza yakın bir gaz (yalnız itme). Hız dağılımı birkaç çarpışmada Maxwell–Boltzmann biçimini alır.'},
- boyle:{n:'Boyle (T sabit)',lj:false,th:'wall',pm:'driven',T0:2.5,N:200,Y:50,s:'Duvarlar 300 K ısı banyosu. Pistonu sürükle ya da yüksekliği değiştir: alan yarıya inince basınç iki katına çıkar (PA sabit).'},
- charles:{n:'Charles (P sabit)',lj:false,th:'wall',pm:'free',T0:2.5,N:150,Y:30,Pext:0.25,s:'Piston serbest, dış basınç sabit. Sıcaklığı artır: piston yükselir, A/T sabit kalır.'},
- gay:{n:'Gay-Lussac (V sabit)',lj:false,th:'wall',pm:'fixed',T0:2.5,N:200,Y:40,s:'Hacim sabit. Banyo sıcaklığını değiştir: basınç sıcaklıkla orantılı değişir (P/T sabit).'},
- avog:{n:'Avogadro (N değişir)',lj:false,th:'wall',pm:'free',T0:2.5,N:100,Y:25,Pext:0.25,s:'P ve T sabit. “+25 molekül” ile gaz ekle: alan molekül sayısıyla orantılı büyür.'},
- adya:{n:'Adyabatik sıkıştırma',lj:false,th:'nve',pm:'driven',T0:2.5,N:200,Y:56,Yt:28,umax:0.3,s:'Isı alışverişi yok. Piston yavaşça iniyor: moleküller hareket eden pistondan hızlanarak geri seker, gaz ısınır. 2B’de T·A sabit.'},
- yogus:{n:'Yoğuşma (damlacık)',lj:true,th:'ber',pm:'fixed',T0:0.35,N:300,Y:45,T:1.2,s:'Lennard-Jones çekimi açık; gaz 42 K’e soğutuluyor. Moleküller kümelenip damlacıklar oluşturur, basınç ideal değerin çok altına düşer.'},
- krist:{n:'Kristalleşme',lj:true,th:'ber',pm:'fixed',T0:0.08,N:300,Y:24,T:0.6,s:'Çok soğuk (≈ 10 K) ve sıkışık: moleküller altıgen (üçgen örgü) düzende kristal adacıklar oluşturur.'}};
-const BOX={Lx:50,Ymax:60};
-function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
- for(const k of['bg','ink','mute','rule','acc','grid','panel','lA','lB','lC','lD','lE','lF','lG','hot'])col[k]=rs('--'+k);el.remove();}
-function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);g.font='12px Inter,system-ui,sans-serif';return[g,r.width,r.height];}
-const rgbA=(c,a)=>c.replace(/^rgb\(([^)]+)\)$/,'rgba($1,'+a+')');
-function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,system-ui,sans-serif';
+const tr=(v,d)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const sig=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const sup=s=>String(s).replace('-','⁻').replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+const ex10=(v,d=2)=>{if(!isFinite(v)||v===0)return'0';const e=Math.floor(Math.log10(Math.abs(v)));if(e>=-2&&e<=4)return sig(v,d+1);return tr(v/10**e,Math.max(1,d-1))+' × 10'+sup(e);};
+const fi=v=>Math.round(v).toLocaleString('tr-TR').replace('-','−');
+const pct=(v,d=1)=>'%'+tr(v*100,d);
+const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+let col={},rgb={},dl=null;
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return{g,W:r.width,H:r.height};}
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9*s;v+=s)o.push(Math.abs(v)<1e-12*s?0:v);return o;}
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
  g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
- g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='top';g.fillText(yl,l+4,Math.max(0,t-14));}
-function nice(mx,n){const raw=mx/(n||4),p=10**Math.floor(Math.log10(raw)),m=raw/p;return(m<1.5?1:m<3?2:m<7?5:10)*p;}
-// ---------- sistem kurulumu ----------
-function build(k){const p=PRE[k];C.pre=k;C.lj=p.lj;C.th=p.th;C.pm=p.pm;C.T0=p.T0;C.Y=p.Y;if(p.Pext)C.Pext=p.Pext;
- S=makeSys({N:p.N,Lx:BOX.Lx,Ymax:BOX.Ymax,Y:p.Y,lj:p.lj,T:p.T??p.T0,T0:p.T0,th:p.th,pm:p.pm,Pext:C.Pext,Mp:40,umax:p.umax||0.5,tau:0.3,seed:(Math.random()*1e9)|0,cap:800});
- S.Yt=p.Yt??p.Y;resetMeas();full();}
-function resetMeas(){SER=[];HB=[];acc={n:0,T:0,vir:0,imp:S.imp,plen:S.plen,t0:S.t};ema=null;}
-function applyC(){setPot(S,C.lj);S.th=C.th;S.T0=C.T0;S.Pext=C.Pext;if(S.pm!==C.pm){S.pm=C.pm;S.U=0;S.Yt=S.Y;C.Y=S.Y;}forces(S);}
-// ---------- ölçüm ----------
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}
+ g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='bottom';g.fillText(yl,l+4,t-2);}
+function frame(id,x0,x1,y0,y1,xl,yl,o={}){const c=typeof id==='string'?$(id):id,{g,W,H:HH}=fitc(c);if(!o.keep)g.clearRect(0,0,W,HH);const l=(o.ox||0)+(o.l??46),r=(o.rx??W)-12,t=o.t??(o.leg?40:24),b=(o.bh??HH)-26;
+ const lx=o.logx;const tx=v=>lx?Math.log10(v):v;const X=x=>l+(tx(x)-tx(x0))/(tx(x1)-tx(x0))*(r-l),Y=y=>b-(y-y0)/(y1-y0)*(b-t);
+ const xt=o.xt||(lx?ticks(Math.log10(x0),Math.log10(x1),5).filter(v=>Math.abs(v-Math.round(v))<1e-9).map(v=>10**v):ticks(x0,x1,5)),yt=o.yt||ticks(y0,y1,4);
+ axes(g,l,r,t,b,xt.map(v=>[X(v),o.xf?o.xf(v):sig(v,3)]),yt.map(v=>[Y(v),o.yf?o.yf(v):sig(v,3)]),xl,yl);
+ const line=(pts,c,w=1.8,dash)=>{g.strokeStyle=c;g.lineWidth=w;if(dash)g.setLineDash(dash);g.beginPath();let f=true;for(const[x,y]of pts){if(!isFinite(y)){f=true;continue;}f?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));f=false;}g.stroke();g.setLineDash([]);};
+ const dot=(x,y,c,r=3.5)=>{g.fillStyle=c;g.beginPath();g.arc(X(x),Y(y),r,0,7);g.fill();};
+ const leg=items=>{let lx2=l,ly2=3;g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';for(const[s,c]of items){const w=g.measureText(s).width;if(lx2+w>r&&lx2>l){lx2=l;ly2+=14;}g.fillStyle=c;g.fillText(s,lx2,ly2);lx2+=w+14;}};
+ g.save();g.beginPath();g.rect(l,t-2,r-l,b-t+4);g.clip();return{g,X,Y,l,r,t,b,W,H:HH,line,dot,leg,done:()=>g.restore()};}
+const STATIC={"rows":[["Enerji korunumu (NVE)","LJ, N = 200, 40 τ, dt = 0,005","|ΔE| / KE: rms; 40 τ sonra","7,9 ×10⁻⁴; 11,8 ×10⁻⁴","< 3 ×10⁻³ (hız Verlet, büyüyen kayma yok)","geçti"],["Enerji korunumu, küçük adım","aynı, dt = 0,0025","|ΔE| / KE: rms","2,7 ×10⁻⁴","dt ile küçülür","geçti"],["Eşbölüşüm (2B)","WCA, NVE, N = 300, ρ = 0,19 σ⁻², 100 τ","⟨½mvₓ²⟩ / ⟨½mv_y²⟩ (kT birimiyle)","0,4942 / 0,5058","0,5000 / 0,5000 (± 0,02)","geçti"],["Maxwell–Boltzmann (2B)","aynı koşul, n = 15000 hız","Kolmogorov–Smirnov D","0,0061","< 0,0111 (%5 eşiği)","geçti"],["Isı banyosu duvarları","WCA, N = 100, T₀ = 1,5, başlangıç T = 0,5; 400 τ","⟨KE⟩ / N (kT)","1,516","1,500 (± %4)","geçti"],["Seyrek gaz basıncı","WCA, N = 200, A = 80×80 σ², T = 1,49","PA / NkT (duvar / virial)","1,059 / 1,050","1,049 (1 + B₂ρ, B₂ = 1,575 σ²; ± %3)","geçti"],["Boyle yasası","WCA, N = 150, duvar T = 1, alan 80×80 → 80×40","(P₂ / P₁) / (T₂ / T₁)","2,077","2,073 (ideal 2; B₂ düzeltmeli; ± %3)","geçti"],["Adyabatik sıkıştırma","NVE, alan yarıya, yavaş piston","T_son / T_ilk","2,130","ideal 2,000 (2B: γ = 2); dışlanan alanla 2,134 (± %4)","geçti"],["Yoğuşma (LJ)","ρ = 0,25 σ⁻², T* = 0,35 (Tc* ≈ 0,5)","yoğun fazdaki oran / Z","0,87 / 0,06","> 0,5 ve Z < 1 (çekim baskın)","geçti"],["Radyal dağılım g(r)","aynı sistem (damlacıklar)","ilk tepenin yeri (σ) · yüksekliği","1,15 · 10,0","2^{1/6} ≈ 1,12 civarı (1,0 … 1,2) · > 2","geçti"],["Dalton yasası","WCA; 100 hafif (m = 1) + 100 ağır (m = 4); NVE","P₁ / P₂ · (P₁ + P₂) / P · P₁ / (N₁kT/A)","1,030 · 1,0000 · 1,084","1 (± %8) · 1 · 1 + B₂ρ ≈ 1,051","geçti"],["Graham yasası (efüzyon akısı)","WCA, m = 1 ve m = 4, her biri 75; ortadaki çizgiden 200 τ boyunca geçişler","geçiş: hafif · ağır (kuram n L √(kT/2πm)); oran","294 (295) · 151 (148); 1,95","oran √4 = 2 (± %15); her biri kuramdan ± %12","geçti"],["Barometrik dağılım","seyrek WCA gazı, g = 0,05; m = 1 ve m = 2 (her biri 32), 160 × 60 σ, duvarlar T = 1; 600 τ","ortalama yükseklik (σ): hafif · ağır","16,9 · 9,9","16,9 · 9,9 (n ∝ e^{−mgy/kT}, ölçülen T = 1,009; ± %8)","geçti"],["Joule serbest genleşmesi","duvar kaldırılır, gaz iki katı alana yayılır (NVE); WCA N = 120 ve LJ N = 200","T_son / T_ilk: itici · çekici","1,019 · 0,806","≈ 1 (± %3; ideal gaz) · < 0,97 (çekim işi soğutur)","geçti"],["Isı iletimi","sol duvar T = 2, sağ duvar T = 0,5; WCA N = 300; 200 τ","sıcaklık profili: ilk bölme · orta · son bölme","1,78 · 1,23 · 0,62","tekdüze azalan, orta ≈ 1,25 (± 0,15)","geçti"],["vdW kritik nokta, CO₂","Tc = 8a/27Rb, Pc = a/27b²","K · bar","304,1 · 73,75","304,18 · 73,80 (NIST; ± %1)","geçti"],["vdW kritik hacim, CO₂","Vc = 3b; Zc = PcVc/RTc","L/mol; Zc","0,1286; 0,375","0,0919; 0,268 (NIST): vdW Zc = 3/8 verir, bilinen sapma","geçti"],["Maxwell eşit alan kuralı","T = 0,9 Tc","P_doy / Pc; μ_s − μ_g (bar·L/mol)","0,6470; 3,6e-15","μ eşitliği: |Δμ| < 10⁻⁶","geçti"],["Redlich–Kwong, CO₂","Tc ve Pc’den kurulur; Vc = RTc / 3Pc noktasında","P(Vc) / Pc · (V/P) dP/dV","1,0000 · 1,9e-5","1 (± 10⁻³) · 0 (büküm noktası; Zc = 1/3)","geçti"],["Gerçek gaz sapması, CO₂","T = 320 K, P = 50 bar","Z: vdW · RK","0,785 · 0,769","ikisi de < 1 (çekim baskın), kök P’yi geri verir","geçti"],["N₂ ortalama karesel hızı","T = 300 K, 3B MB integrali","m/s (sayısal / √(3RT/M)) · normalizasyon","516,8 / 516,8 · 1,00000","≈ 517 m/s · 1","geçti"],["Standart atmosfer (ISA)","troposfer: T = 288,15 − 6,5 h(km) K","P(11 km) (Pa) · T(11 km) (K)","22633 · 216,65","22 632 · 216,65 (ISA tablosu)","geçti"],["Suyun kaynama noktası","Antoine denklemi; deniz düzeyi ve Ankara (938 m, ISA basıncı)","°C","100,00 · 96,9","100,0 (± 0,05) · 96–97","geçti"],["Otto ve Carnot çevrimi","1 mol ideal gaz, r = 9, γ = 1,4; 300 K ve 1800 K","Otto: ∮P dV / (Q_al − Q_ver) · verim · Carnot: ∮P dV / W","1,00000 · 0,5848 · 1,00000","1 · 1 − r^{1−γ} = 0,5848 · 1 (± 10⁻³)","geçti"]]};
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','red','grid','panel','c2','c3','c4','c5','eq','field'])col[k]=rs('--'+k);el.remove();
+ for(const k in col){const m=col[k].match(/[\d.]+/g);rgb[k]=m?m.slice(0,3).map(Number):[0,0,0];}}
+const rgba=(k,a)=>'rgba('+rgb[k].join(',')+','+a+')';
+function chips(id,items,cur,fn){const el=$(id);el.innerHTML='';for(const[k,t]of items){const b=document.createElement('button');b.textContent=t;b.dataset.k=k;b.setAttribute('aria-pressed',String(k===cur));b.onclick=()=>fn(k,b);el.appendChild(b);}}
+const press=(id,k)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.k===k));};
+function mkSlider(host,lab,mn,mx,st,fm,get,set,live=true){const lb=document.createElement('label');lb.innerHTML=lab+' <output></output><input type="range" min="'+mn+'" max="'+mx+'" step="'+st+'">';const inp=lb.querySelector('input'),out=lb.querySelector('output');
+ let first=true;inp.value=get();out.textContent=fm(+inp.value);inp.oninput=()=>{if(first){pushUndo();first=false;}out.textContent=fm(+inp.value);if(live)set(+inp.value,false);};inp.onchange=()=>{first=true;set(+inp.value,true);};host.appendChild(lb);return{inp,out,lb,sync:()=>{inp.value=get();out.textContent=fm(+inp.value);}};}
+function setStatus(t){$('status').innerHTML=t;}
+function logE(t){const li=document.createElement('li');li.innerHTML=t;$('log').prepend(li);while($('log').children.length>40)$('log').lastChild.remove();}
+// ================= BİRİMLER VE DURUM =================
+const SNM=AR.sig*1e9,TK=AR.epsK,PMN=AR.epsK*KB/(AR.sig*AR.sig)*1000,AN2=AR.sig*AR.sig*1e18;// T (K), 2B basınç (mN/m), alan (nm²)
+const CM=['#2f6fb8','#3c8fc0','#3aa6a0','#7fb24a','#b9b02a','#d6a21e','#e07a28','#c8423b'];
+const SPC={A:'#3c8fc0',B:'#d6a21e',H:'#8e2c48'};
+const SP2N={He:'Helyum',Ne:'Neon',Kr:'Kripton',Xe:'Ksenon',heavy:'Ağır parçacık (100 × argon)'};
+const SP2F={He:'He',Ne:'Ne',Kr:'Kr',Xe:'Xe',heavy:'ağır'};
+const BOX={Lx:50,Ymax:60};
+const newC=()=>({pre:'serbest',lj:false,th:'nve',pm:'fixed',T0:2.5,T1:1,Y:40,Pext:0.1,g:0,sp2:'He',frac:0,part:{on:false,hole:4},spd:'2',tool:'sel',N:200,Ly:{col:'speed',vec:false,trail:true,grid:false,meters:true}});
+let C=newC(),S=null,SER=[],HB=[[],[]],acc=null,ema=null,cond=0,sel=-1,TR=[],fr=0;const UNDO=[];
+function pushUndo(){UNDO.push(JSON.stringify(C));if(UNDO.length>40)UNDO.shift();$('undo').disabled=false;}
+const SPD=[['1','yavaş'],['2','normal'],['3','hızlı']],SPN={1:5,2:15,3:40};
+const PRE={
+ serbest:['Serbest gaz',{},'Yalıtılmış kapta ideal gaza yakın bir gaz (yalnız itme). Hız dağılımı birkaç çarpışmada Maxwell–Boltzmann biçimini alır.'],
+ boyle:['Boyle (T sabit)',{th:'wall',pm:'driven',Y:50},'Duvarlar 300 K ısı banyosu. Pistonu sürükle: alan yarıya inince basınç yaklaşık iki katına çıkar (PA sabit).'],
+ charles:['Charles (P sabit)',{th:'wall',pm:'free',N:150,Y:30,Pext:0.25},'Piston serbest, dış basınç sabit. Banyo sıcaklığını artır: piston yükselir, A/T sabit kalır.'],
+ gay:['Gay-Lussac (V sabit)',{th:'wall'},'Hacim sabit. Banyo sıcaklığını değiştir: basınç sıcaklıkla orantılı değişir (P/T sabit).'],
+ avog:['Avogadro (N değişir)',{th:'wall',pm:'free',N:100,Y:25,Pext:0.25},'P ve T sabit. “+25 argon” ile gaz ekle: alan molekül sayısıyla orantılı büyür.'],
+ adya:['Adyabatik sıkıştırma',{pm:'driven',Y:56,Yt:28,umax:0.3},'Isı alışverişi yok. Piston yavaşça iniyor: moleküller hareket eden pistondan hızlanarak seker, gaz ısınır. 2B’de T·A sabit.'],
+ joule:['Serbest genleşme',{N:150,left:true,part:{on:true,hole:0}},'Gaz sol yarıda, sağ yarı boş. “Ortada bölme” kutusunu kaldır ya da deliği büyüt: gaz boşluğa yayılır, iş yapmaz; ideal gazda sıcaklık değişmez. Lennard-Jones’u açıp tekrar dene: gaz soğur.'],
+ dalton:['Dalton (karışım)',{th:'wall',sp2:'Kr',frac:0.5},'100 argon ve 100 kripton aynı kapta. Her gaz kendi kısmi basıncını yapar; toplam basınç ikisinin toplamıdır. Ağır kripton daha yavaş, ama aynı ortalama enerjiyle hareket eder.'],
+ graham:['Graham (efüzyon)',{N:200,sp2:'He',frac:0.5,left:true,part:{on:true,hole:3},Ly:{col:'species'}},'Argon ve helyum sol yarıda; ortadaki bölmede küçük bir delik var. Hafif helyum deliği çok daha sık bulur ve sağ yarıya daha hızlı geçer: hız √(M) ile ters orantılı.'],
+ baro:['Barometrik (atmosfer)',{th:'wall',g:0.2,sp2:'He',frac:0.5,Y:60,Ly:{col:'species'}},'Yerçekimi açık, duvarlar 300 K. Argon aşağıda yoğunlaşır (ölçek yüksekliği kT/mg ≈ 12σ), on kat hafif helyum neredeyse düzgün dağılır. Gerçek atmosfer aynı formüle uyar.'],
+ brown:['Brown hareketi',{N:250,sp2:'heavy',frac:0.004,Ly:{col:'species',trail:true}},'Gazın içinde argondan 100 kat ağır bir parçacık (kırmızı) var. Etrafındaki moleküllerin çarpmalarıyla gelişigüzel titreyerek dolaşır; izi seçili. Einstein ve Perrin bu hareketten Avogadro sayısını buldu.'],
+ iletim:['Isı iletimi',{th:'grad',T0:4,T1:1,N:250,Y:30},'Sol duvar 480 K, sağ duvar 120 K. Enerji çarpışmalarla soldan sağa akar; aradaki sıcaklık aşağı yukarı doğrusal düşer. Dördüncü grafik sıcaklık profilini gösterir.'],
+ yogus:['Yoğuşma',{lj:true,th:'ber',T0:0.35,N:300,Y:45,T:1.2},'Lennard-Jones çekimi açık; gaz 42 K’e soğutuluyor. Moleküller kümelenip damlacıklar oluşturur, basınç ideal değerin çok altına düşer.'],
+ krist:['Kristalleşme',{lj:true,th:'ber',T0:0.08,N:300,Y:24,T:0.6},'Çok soğuk (≈ 10 K) ve sıkışık: moleküller altıgen düzende kristal adacıklar oluşturur. g(r)’deki keskin tepeler düzeni gösterir.']};
+function build(k,keepLy){const P=PRE[k];const ly=C.Ly;C=newC();C.pre=k;const o=P[1];for(const key in o){if(key==='part')C.part={...C.part,...o.part};else if(key==='Ly')C.Ly={...C.Ly,...o.Ly};else if(!['T','Yt','umax','left'].includes(key))C[key]=o[key];}
+ if(keepLy&&!o.Ly)C.Ly={...ly,col:'speed'};
+ const m2=SP2[C.sp2];S=makeSys({N:C.N,Lx:BOX.Lx,Ymax:BOX.Ymax,Y:C.Y,lj:C.lj,T:o.T??C.T0,T0:C.T0,T1:C.T1,th:C.th,pm:C.pm,Pext:C.Pext,Mp:40,umax:o.umax||0.5,tau:0.3,g:C.g,m2,frac:C.frac,left:!!o.left,part:C.part.on?{x:BOX.Lx/2,on:true}:null,seed:(Math.random()*1e9)|0,cap:800});
+ if(!S.part)S.part={x:BOX.Lx/2,h0:0,h1:0,on:false};setHole();S.Yt=o.Yt??C.Y;resetMeas();sel=-1;TR=[];
+ if(k==='brown'){for(let i=0;i<S.N;i++)if(S.sp[i]===1){sel=i;break;}}}
+function setHole(){const p=S.part;p.on=C.part.on;const h=C.part.hole;p.h0=S.Y/2-h/2;p.h1=S.Y/2+h/2;}
+function resetMeas(){SER=[];HB=[[],[]];acc={n:0,T:0,vir:0,imp:S.imp,impS:[...S.impS],plen:S.plen,t0:S.t,heat:S.heat};ema=null;}
+function applyC(){setPot(S,C.lj);S.th=C.th;S.T0=C.T0;S.T1=C.T1;S.Pext=C.Pext;S.g=C.g;if(S.pm!==C.pm){S.pm=C.pm;S.U=0;S.Yt=S.Y;}setHole();
+ const m2=SP2[C.sp2];if(S.mSp[1]!==m2){S.mSp[1]=m2;for(let i=0;i<S.N;i++)if(S.sp[i]===1){const f=Math.sqrt(S.m[i]/m2);S.m[i]=m2;S.vx[i]*=f;S.vy[i]*=f;}}forces(S);}
+// karışım oranını, molekülleri dönüştürerek ayarla (kinetik enerji korunur)
+function setFrac(fr2){C.frac=fr2;const want=Math.round(S.N*fr2);let have=0;for(let i=0;i<S.N;i++)have+=S.sp[i];const R=Math.random;let guard=0;
+ while(have!==want&&guard++<5000){const i=Math.floor(R()*S.N);const to=have<want?1:0;if(S.sp[i]===to)continue;const mo=S.m[i];setSp(S,i,to);const f=Math.sqrt(mo/S.m[i]);S.vx[i]*=f;S.vy[i]*=f;have+=to?1:-1;}}
+// ================= ÖLÇÜM =================
 function measure(){const T=Tkin(S);acc.n++;acc.T+=T;acc.vir+=S.vir;
- if(S.t-acc.t0>=0.5){const dtm=S.t-acc.t0,Tm=acc.T/acc.n,A=area(S),Pw=(S.imp-acc.imp)/Math.max(1e-9,S.plen-acc.plen),Pv=(S.N*Tm+acc.vir/acc.n/2)/A;
-  if(!ema)ema={T:Tm,P:Pw,Pv};else{const a=Math.min(1,dtm/4);ema.T+=(Tm-ema.T)*a;ema.P+=(Pw-ema.P)*a;ema.Pv+=(Pv-ema.Pv)*a;}
-  cond=condFrac(S);SER.push({t:S.t,T:Tm,P:Pw,Pv,Pe:ema.P,A,N:S.N,E:energy(S)/S.N,c:cond});if(SER.length>3000)SER.splice(0,SER.length-3000);
-  acc={n:0,T:0,vir:0,imp:S.imp,plen:S.plen,t0:S.t};}}
-function sampleSpeeds(){HB.push(speeds(S));while(HB.length>10)HB.shift();}
-// ---------- ana çizim ----------
+ if(S.t-acc.t0>=0.5){const dtm=S.t-acc.t0,Tm=acc.T/acc.n,A=area(S),dl_=Math.max(1e-9,S.plen-acc.plen),Pw=(S.imp-acc.imp)/dl_,Pv=(S.N*Tm+acc.vir/acc.n/2)/A,P0=(S.impS[0]-acc.impS[0])/dl_,P1=(S.impS[1]-acc.impS[1])/dl_,Q=(S.heat-acc.heat)/dtm;
+  if(!ema)ema={T:Tm,P:Pw,Pv,P0,P1,Q};else{const a=Math.min(1,dtm/4);for(const[k,v]of[['T',Tm],['P',Pw],['Pv',Pv],['P0',P0],['P1',P1],['Q',Q]])ema[k]+=(v-ema[k])*a;}
+  const oc=cond;cond=condFrac(S);if(S.lj){if(oc<0.5&&cond>=0.5)logE('Moleküllerin yarısından çoğu artık yoğun fazda: damlacıklar oluştu ('+Math.round(Tm*TK)+' K).');else if(oc>=0.5&&cond<0.5)logE('Damlacıklar buharlaşıyor: yoğun faz %50’nin altına indi ('+Math.round(Tm*TK)+' K).');}
+  let nR0=0,nR1=0;if(S.part.on||C.pre==='joule'||C.pre==='graham')for(let i=0;i<S.N;i++)if(S.x[i]>S.part.x){if(S.sp[i])nR1++;else nR0++;}
+  SER.push({t:S.t,T:Tm,P:Pw,Pv,Pe:ema.P,A,N:S.N,E:energy(S)/S.N,c:cond,P0:ema.P0,P1:ema.P1,nR0,nR1,n1:countSp(S,1)});if(SER.length>3000)SER.splice(0,SER.length-3000);
+  acc={n:0,T:0,vir:0,imp:S.imp,impS:[...S.impS],plen:S.plen,t0:S.t,heat:S.heat};}}
+function sampleSpeeds(){for(const s of[0,1]){HB[s].push(speeds(S,s));while(HB[s].length>12)HB[s].shift();}}
+// ================= ANA ÇİZİM =================
 let geo=null;
-function drawMain(){const[g,W,H]=fitc($('cv'));const side=W>520?120:0,pad=14,bw=W-side-2*pad,bh=H-2*pad-18;const sc=Math.min(bw/S.Lx,bh/S.Ymax),ox=pad+(bw-S.Lx*sc)/2,oy=pad+18+(bh-S.Ymax*sc);geo={ox,oy,sc};
+function drawMain(){const c=$('cv');const{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const side=C.Ly.meters&&W>520?120:0,pad=14,bw=W-side-2*pad,bh=H-2*pad-18;const sc=Math.min(bw/S.Lx,bh/S.Ymax),ox=pad+(bw-S.Lx*sc)/2,oy=pad+18+(bh-S.Ymax*sc);geo={ox,oy,sc};
  const X=x=>ox+x*sc,Y=y=>oy+(S.Ymax-y)*sc;
- // kap
- g.fillStyle=col.panel;g.fillRect(X(0),Y(S.Y),S.Lx*sc,S.Y*sc);
- const wallC=S.th==='wall'?col.hot:col.ink;g.strokeStyle=wallC;g.lineWidth=S.th==='wall'?4:2.5;g.beginPath();g.moveTo(X(0),Y(S.Ymax));g.lineTo(X(0),Y(0));g.lineTo(X(S.Lx),Y(0));g.lineTo(X(S.Lx),Y(S.Ymax));g.stroke();
+ g.fillStyle=col.bg;g.fillRect(X(0),Y(S.Y),S.Lx*sc,S.Y*sc);
+ if(C.Ly.grid){g.strokeStyle=col.grid;g.lineWidth=1;const nm=1/(SNM);for(let x=0;x<=S.Lx;x+=nm*2){g.beginPath();g.moveTo(X(x),Y(0));g.lineTo(X(x),Y(S.Y));g.stroke();}for(let y=0;y<=S.Y;y+=nm*2){g.beginPath();g.moveTo(X(0),Y(y));g.lineTo(X(S.Lx),Y(y));g.stroke();}}
+ // duvarlar
+ const wc=w=>S.th==='wall'?'#e07a28':S.th==='grad'?(w==='L'?'#c8423b':w==='R'?'#2f6fb8':col.ink):col.ink,ww=w=>(S.th==='wall'||(S.th==='grad'&&w!=='B'))?4:2.5;
+ const seg=(x1,y1,x2,y2,w)=>{g.strokeStyle=wc(w);g.lineWidth=ww(w);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();};
+ seg(X(0),Y(S.Ymax),X(0),Y(0),'L');seg(X(0),Y(0),X(S.Lx),Y(0),'B');seg(X(S.Lx),Y(0),X(S.Lx),Y(S.Ymax),'R');
+ // bölme
+ if(S.part.on){g.strokeStyle=col.ink;g.lineWidth=3;const xw=X(S.part.x);g.beginPath();g.moveTo(xw,Y(0));g.lineTo(xw,Y(Math.max(0,S.part.h0)));g.moveTo(xw,Y(Math.min(S.Y,S.part.h1)));g.lineTo(xw,Y(S.Y));g.stroke();}
  // piston
- const py=Y(S.Y);g.fillStyle=rgbA(col.mute,0.55);g.fillRect(X(0)+2,py-12,S.Lx*sc-4,12);g.strokeStyle=col.ink;g.lineWidth=1.5;g.strokeRect(X(0)+2,py-12,S.Lx*sc-4,12);
+ const py=Y(S.Y);g.fillStyle=rgba('mute',0.55);g.fillRect(X(0)+2,py-12,S.Lx*sc-4,12);g.strokeStyle=col.ink;g.lineWidth=1.5;g.strokeRect(X(0)+2,py-12,S.Lx*sc-4,12);
  g.beginPath();g.moveTo(X(S.Lx/2),py-12);g.lineTo(X(S.Lx/2),Math.max(2,Y(S.Ymax)-16));g.lineWidth=4;g.stroke();
- if(S.pm==='free'){g.fillStyle=col.mute;g.font='12px Inter,system-ui,sans-serif';g.textAlign='center';g.textBaseline='bottom';g.fillText('↓ dış basınç',X(S.Lx/4),py-16);}
+ g.font='12px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='bottom';
+ if(S.pm==='free')g.fillText('↓ dış basınç',X(S.Lx/4),py-16);
  if(S.pm==='driven'&&Math.abs(S.Yt-S.Y)>0.05){g.setLineDash([4,4]);g.strokeStyle=col.acc;g.lineWidth=1.5;g.beginPath();g.moveTo(X(0),Y(S.Yt));g.lineTo(X(S.Lx),Y(S.Yt));g.stroke();g.setLineDash([]);}
- // moleküller (hıza göre renk kutuları)
- const T=Math.max(0.02,ema?ema.T:Tkin(S)),vs=Math.sqrt(T),r=Math.max(1.6,0.55*sc);const bins=CM.map(()=>[]);
- for(let i=0;i<S.N;i++){const v=Math.hypot(S.vx[i],S.vy[i])/vs;let k=Math.floor(v/2.6*CM.length);if(k>=CM.length)k=CM.length-1;bins[k].push(i);}
- bins.forEach((b,k)=>{g.fillStyle=CM[k];g.beginPath();for(const i of b){const x=X(S.x[i]),y=Y(S.y[i]);g.moveTo(x+r,y);g.arc(x,y,r,0,2*Math.PI);}g.fill();});
- // ölçek
- g.fillStyle=col.mute;g.font='11px Inter,system-ui,sans-serif';g.textAlign='left';g.textBaseline='top';g.strokeStyle=col.mute;g.lineWidth=2;const nm=1/(AR.sig*1e9);g.beginPath();g.moveTo(X(0)+6,Y(0)+8);g.lineTo(X(0)+6+nm*sc,Y(0)+8);g.stroke();g.fillText('1 nm',X(0)+6+nm*sc+6,Y(0)+3);
- g.textAlign='right';g.fillText('t = '+tr(S.t*TAUPS,0)+' ps',X(S.Lx),Y(0)+3);
+ if(S.g>0){g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='middle';g.fillText('↓ g',X(S.Lx)+6,Y(S.Y*0.7));}
+ // iz
+ if(C.Ly.trail&&sel>=0&&TR.length>1){g.strokeStyle=rgba('ink',0.55);g.lineWidth=1.2;g.beginPath();TR.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.stroke();}
+ // moleküller
+ const T=Math.max(0.02,ema?ema.T:Tkin(S)),r=Math.max(1.6,0.55*sc);
+ if(C.Ly.col==='species'){for(const[sp,cc]of[[0,SPC.A],[1,C.sp2==='heavy'?SPC.H:SPC.B]]){g.fillStyle=cc;g.beginPath();for(let i=0;i<S.N;i++){if(S.sp[i]!==sp)continue;const x=X(S.x[i]),y=Y(S.y[i]),rr=S.m[i]>10?r*1.5:r;g.moveTo(x+rr,y);g.arc(x,y,rr,0,7);}g.fill();}}
+ else{const bins=CM.map(()=>[]);for(let i=0;i<S.N;i++){const v=Math.hypot(S.vx[i],S.vy[i])*Math.sqrt(S.m[i]/T);let k=Math.floor(v/2.6*CM.length);if(k>=CM.length)k=CM.length-1;bins[k].push(i);}
+  bins.forEach((b,k)=>{g.fillStyle=CM[k];g.beginPath();for(const i of b){const x=X(S.x[i]),y=Y(S.y[i]),rr=S.m[i]>10?r*1.5:r;g.moveTo(x+rr,y);g.arc(x,y,rr,0,7);}g.fill();});
+  if(S.mSp[1]!==1){g.strokeStyle=col.ink;g.lineWidth=1;g.beginPath();for(let i=0;i<S.N;i++)if(S.sp[i]===1){const x=X(S.x[i]),y=Y(S.y[i]),rr=S.m[i]>10?r*1.5:r;g.moveTo(x+rr,y);g.arc(x,y,rr,0,7);}g.stroke();}}
+ if(C.Ly.vec){g.strokeStyle=rgba('ink',0.6);g.lineWidth=1;g.beginPath();const k=sc*0.9/Math.sqrt(T);for(let i=0;i<S.N;i++){const x=X(S.x[i]),y=Y(S.y[i]);g.moveTo(x,y);g.lineTo(x+S.vx[i]*k,y-S.vy[i]*k);}g.stroke();}
+ if(sel>=0&&sel<S.N){g.strokeStyle=col.ink;g.lineWidth=2;g.beginPath();g.arc(X(S.x[sel]),Y(S.y[sel]),r*2.2,0,7);g.stroke();}
+ // ölçek ve zaman
+ g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.strokeStyle=col.mute;g.lineWidth=2;const nm=1/(SNM);g.beginPath();g.moveTo(X(0)+6,Y(0)+8);g.lineTo(X(0)+6+nm*sc,Y(0)+8);g.stroke();g.fillText('1 nm',X(0)+10+nm*sc,Y(0)+3);
+ g.textAlign='right';g.fillText('t = '+fi(S.t*TAUPS)+' ps',X(S.Lx),Y(0)+3);
+ if(S.th==='grad'){g.textAlign='center';g.textBaseline='bottom';g.fillStyle='#c8423b';g.fillText(Math.round(S.T0*TK)+' K',X(0)+20,Y(0)-4);g.fillStyle='#2f6fb8';g.fillText(Math.round(S.T1*TK)+' K',X(S.Lx)-22,Y(0)-4);}
  // termometre ve manometre
- if(side){const sx=W-side+6,tt=pad+30,tb=H-pad-50;const Tm=T*TK,Tf=Math.min(1,Math.log(Tm/5)/Math.log(800/5));
-  g.strokeStyle=col.ink;g.lineWidth=1.5;g.strokeRect(sx,tt,14,tb-tt);g.fillStyle=col.lA;g.fillRect(sx+2,tb-(tb-tt)*Math.max(0.02,Tf),10,(tb-tt)*Math.max(0.02,Tf));g.beginPath();g.arc(sx+7,tb+10,11,0,2*Math.PI);g.fill();g.stroke();
-  g.fillStyle=col.mute;g.font='11px Inter,system-ui,sans-serif';g.textAlign='left';g.textBaseline='middle';for(const k of[10,30,100,300,800]){const y=tb-(tb-tt)*Math.log(k/5)/Math.log(800/5);g.fillText(k+' K',sx+20,y);g.beginPath();g.moveTo(sx+14,y);g.lineTo(sx+18,y);g.stroke();}
-  if(S.th!=='nve'){const y=tb-(tb-tt)*Math.min(1,Math.max(0,Math.log(S.T0*TK/5)/Math.log(800/5)));g.fillStyle=col.hot;g.beginPath();g.moveTo(sx-2,y);g.lineTo(sx-10,y-5);g.lineTo(sx-10,y+5);g.fill();}
-  g.textAlign='center';g.textBaseline='top';g.fillStyle=col.ink;g.font='600 12px Inter,system-ui,sans-serif';g.fillText('T',sx+7,tt-18);
-  // basınç: ideal ile ölçülen çubukları
-  const bx=sx+60,P=ema?ema.P:0,Pid=S.N*T/area(S),mx=Math.max(1e-3,Math.max(P,Pid)*1.6);
-  g.fillStyle=col.acc;const hP=(tb-tt+20)*Math.min(1,P/mx),hI=(tb-tt+20)*Math.min(1,Pid/mx);g.fillRect(bx,tb+20-hP,12,hP);g.strokeStyle=col.mute;g.setLineDash([3,3]);g.strokeRect(bx+16,tb+20-hI,12,hI);g.setLineDash([]);
-  g.fillStyle=col.ink;g.fillText('P',bx+14,tt-18);g.fillStyle=col.mute;g.font='10px Inter,system-ui,sans-serif';g.textAlign='center';g.fillText('ölçülen',bx+6,tb+24);g.fillText('ideal',bx+22,tb+36);}}
-// ---------- grafikler ----------
-function drawH(){const[g,W,H]=fitc($('cH')),l=44,r=W-10,t=20,b=H-26;const T=Math.max(0.02,ema?ema.T:Tkin(S)),vm=4*Math.sqrt(T),nb=30,cnt=new Float64Array(nb);let n=0;
- for(const a of HB)for(const v of a){const k=Math.floor(v/vm*nb);if(k<nb)cnt[k]++;n++;}const w=vm/nb;let mx=0;const pdf=v=>mb2(v,T);for(let k=0;k<nb;k++){cnt[k]/=Math.max(1,n)*w;mx=Math.max(mx,cnt[k]);}mx=Math.max(mx,pdf(Math.sqrt(T)))*1.15;
- const X=v=>l+(r-l)*v/vm,Yy=p=>b-(b-t)*p/mx;const vr=vm*VUNIT,st=nice(vr,4),xt=[];for(let v=0;v<=vr;v+=st)xt.push([X(v/VUNIT),String(Math.round(v))]);const ys=nice(mx,3),yt=[];for(let p=0;p<=mx;p+=ys)yt.push([Yy(p),'']);
- axes(g,l,r,t,b,xt,yt,'hız (m/s) →','↑ olasılık yoğunluğu');g.fillStyle=rgbA(col.acc,0.35);g.strokeStyle=col.acc;g.lineWidth=1;for(let k=0;k<nb;k++){g.fillRect(X(k*w)+1,Yy(cnt[k]),X(w)-X(0)-2,b-Yy(cnt[k]));}
- g.strokeStyle=col.ink;g.lineWidth=2;g.beginPath();for(let i=0;i<=200;i++){const v=vm*i/200;i?g.lineTo(X(v),Yy(pdf(v))):g.moveTo(X(v),Yy(pdf(v)));}g.stroke();
- const all=[];for(const a of HB)for(const v of a)all.push(v);const D=all.length>20?ksD(all,T):0;g.fillStyle=col.mute;g.font='11px Inter,system-ui,sans-serif';g.textAlign='right';g.textBaseline='top';g.fillText('n = '+all.length+', KS D = '+tr(D,3),r,t+2);
- g.fillText('en olası: '+Math.round(Math.sqrt(T)*VUNIT)+' m/s',r,t+16);}
-function drawPV(){const[g,W,H]=fitc($('cPV')),l=48,r=W-12,t=20,b=H-26;const pts=SER.slice(-600);let ax=S.Lx*S.Ymax*AN2,py=0;for(const q of pts)py=Math.max(py,q.Pe*PMN);
- const T=ema?ema.T:Tkin(S),Amin=S.Lx*5;py=Math.max(py,S.N*T/(S.Lx*12)*PMN)*1.15;const X=a=>l+(r-l)*a/ax,Yy=p=>b-(b-t)*Math.min(1.05,p/py);
- const xs=nice(ax,4),xt=[];for(let a=0;a<=ax;a+=xs)xt.push([X(a),sig(a,2)]);const ys=nice(py,4),yt=[];for(let p=0;p<=py;p+=ys)yt.push([Yy(p),sig(p,2)]);
- axes(g,l,r,t,b,xt,yt,'A (nm²) →','↑ P (mN/m)');g.save();g.beginPath();g.rect(l,t,r-l,b-t);g.clip();
- g.setLineDash([5,4]);g.strokeStyle=col.mute;g.lineWidth=1.5;g.beginPath();for(let i=0;i<=200;i++){const A=Amin+(S.Lx*S.Ymax-Amin)*i/200,p=S.N*T/A*PMN;i?g.lineTo(X(A*AN2),Yy(p)):g.moveTo(X(A*AN2),Yy(p));}g.stroke();g.setLineDash([]);
- pts.forEach((q,i)=>{g.fillStyle=rgbA(col.acc,0.15+0.85*i/pts.length);g.beginPath();g.arc(X(q.A*AN2),Yy(q.Pe*PMN),2.4,0,2*Math.PI);g.fill();});
- if(pts.length){const q=pts[pts.length-1];g.fillStyle=col.ink;g.beginPath();g.arc(X(q.A*AN2),Yy(q.Pe*PMN),5,0,2*Math.PI);g.fill();}g.restore();
- g.fillStyle=col.mute;g.font='11px Inter,system-ui,sans-serif';g.textAlign='right';g.textBaseline='top';g.fillText('izoterm: '+Math.round(T*TK)+' K',r,t+2);}
-function drawT(){const[g,W,H]=fitc($('cT')),l=48,r=W-10,t=20,b=H-26,mid=(t+b)/2;const pts=SER.slice(-400);if(pts.length<2){axes(g,l,r,t,b,[],[],'zaman (ps) →','');return;}
- const t0=pts[0].t,t1=pts[pts.length-1].t,X=s=>l+(r-l)*(s-t0)/Math.max(1e-9,t1-t0);let Tm=0,Pm=0;for(const q of pts){Tm=Math.max(Tm,q.T*TK);Pm=Math.max(Pm,q.P*PMN,q.N*q.T/q.A*PMN);}Tm*=1.15;Pm*=1.15;
- const Y1=v=>mid-8-(mid-8-t)*v/Tm,Y2=v=>b-(b-mid-8)*v/Pm;const xs=nice((t1-t0)*TAUPS,4),xt=[];for(let s=Math.ceil(t0*TAUPS/xs)*xs;s<=t1*TAUPS;s+=xs)xt.push([X(s/TAUPS),String(Math.round(s))]);
- const yt=[];const ts=nice(Tm,2);for(let v=0;v<=Tm;v+=ts)yt.push([Y1(v),Math.round(v)+' K']);const ps=nice(Pm,2);for(let v=0;v<=Pm;v+=ps)yt.push([Y2(v),sig(v,2)]);
- axes(g,l,r,t,b,xt,yt,'zaman (ps) →','↑ T (K)');g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='top';g.fillText('↑ P (mN/m)',l+4,mid-2);
- const line=(f,Yf,c,w,d)=>{g.strokeStyle=c;g.lineWidth=w;g.setLineDash(d||[]);g.beginPath();pts.forEach((q,i)=>{const y=Yf(f(q));i?g.lineTo(X(q.t),y):g.moveTo(X(q.t),y);});g.stroke();g.setLineDash([]);};
- line(q=>q.T*TK,Y1,col.lA,1.8);line(q=>q.P*PMN,Y2,rgbA(col.acc,0.35),1);line(q=>q.Pe*PMN,Y2,col.acc,2);line(q=>q.N*q.T/q.A*PMN,Y2,col.mute,1.3,[4,3]);}
-// ---------- 3B MB ----------
-const GSEL=new Set(['He','N2','CO2']);let GCUR='N2',TM=300;
-const GCOL=k=>({He:col.lC,Ar:col.lD,N2:col.acc,O2:col.lG,CH4:col.lE,CO2:col.lA,H2O:col.lB})[k];
-const GAMMA={He:5/3,Ar:5/3,N2:1.4,O2:1.4,CH4:1.31,CO2:1.29,H2O:1.33};
-function drawM(){const[g,W,H]=fitc($('cM')),l=46,r=W-12,t=22,b=H-28;const ks=[...GSEL];let vm=0,pm=0;for(const k of ks){vm=Math.max(vm,3.2*vprob(TM,GAS[k].M));pm=Math.max(pm,mb3(vprob(TM,GAS[k].M),TM,GAS[k].M));}if(!ks.length){vm=2000;pm=1e-3;}pm*=1.12;
- const X=v=>l+(r-l)*v/vm,Yy=p=>b-(b-t)*p/pm;const xs=nice(vm,5),xt=[];for(let v=0;v<=vm;v+=xs)xt.push([X(v),String(Math.round(v))]);const ys=nice(pm,4),yt=[];for(let p=0;p<=pm;p+=ys)yt.push([Yy(p),sig(p*1000,2)]);
- axes(g,l,r,t,b,xt,yt,'hız (m/s) →','↑ f(v) (10⁻³ s/m)');
- for(const k of ks){const M=GAS[k].M;g.strokeStyle=GCOL(k);g.lineWidth=k===GCUR?3:1.8;g.beginPath();for(let i=0;i<=300;i++){const v=vm*i/300;i?g.lineTo(X(v),Yy(mb3(v,TM,M))):g.moveTo(X(v),Yy(mb3(v,TM,M)));}g.stroke();
-  const vp=vprob(TM,M);g.fillStyle=GCOL(k);g.font='600 12px Inter,system-ui,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.fillText(GAS[k].f,X(vp)+4,Yy(mb3(vp,TM,M))-3);}
- if(GSEL.has(GCUR)){const M=GAS[GCUR].M;[[vprob(TM,M),'vₚ'],[vmean(TM,M),'⟨v⟩'],[vrms(TM,M),'v_rms']].forEach(([v,s],i)=>{if(v>vm)return;g.strokeStyle=col.mute;g.setLineDash([3,3]);g.lineWidth=1;g.beginPath();g.moveTo(X(v),b);g.lineTo(X(v),Yy(mb3(v,TM,M)));g.stroke();g.setLineDash([]);g.save();g.translate(X(v)+3,b-4);g.rotate(-Math.PI/2);g.fillStyle=col.mute;g.font='11px Inter,system-ui,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(s,0,0);g.restore();});}
- const G=GAS[GCUR];$('mName').textContent=G.n+' ('+G.f+', M = '+tr(G.M,2)+' g/mol), '+TM+' K = '+tr(TM-273.15,0)+' °C';
- $('m1').textContent=Math.round(vprob(TM,G.M))+' m/s';$('m2').textContent=Math.round(vmean(TM,G.M))+' m/s';$('m3').textContent=Math.round(vrms(TM,G.M))+' m/s';$('m4').textContent=tr(vrms(TM,G.M)/Math.sqrt(GAMMA[GCUR]*RG*TM/(G.M/1000)),2);
- $('oTm').textContent=TM+' K ('+tr(TM-273.15,0)+' °C)';$('sTm').value=TM;for(const bt of $('gsel').children)bt.setAttribute('aria-pressed',GSEL.has(bt.dataset.k));}
-$('gsel').innerHTML=Object.entries(GAS).map(([k,g])=>`<button data-k="${k}">${g.f}</button>`).join('');
-$('gsel').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(GSEL.has(k)&&GCUR===k){GSEL.delete(k);GCUR=[...GSEL][0]||k;}else{GSEL.add(k);GCUR=k;}drawM();};
-$('sTm').oninput=e=>{TM=+e.target.value;drawM();};
-// ---------- van der Waals ----------
-let WG='CO2',WT=0.9,WV=Math.log10(3);const DOME={};
-function dome(k){if(DOME[k])return DOME[k];const g=GAS[k],c=vdwCrit(g),L=[],G=[];for(let i=0;i<=60;i++){const tr_=0.45+0.549*(1-Math.pow(1-i/60,2));const m=maxwell(g,tr_*c.Tc);if(m){L.push([m.Vl,m.P]);G.push([m.Vg,m.P]);}}return DOME[k]={L,G};}
-function drawW(){const[g,W,H]=fitc($('cW')),l=50,r=W-12,t=22,b=H-30;const G=GAS[WG],c=vdwCrit(G),T=WT*c.Tc;const v0=Math.log10(c.Vc*0.36),v1=Math.log10(c.Vc*1000),pm=2*c.Pc;
- const X=V=>l+(r-l)*(Math.log10(V)-v0)/(v1-v0),Yy=P=>b-(b-t)*P/pm;const xt=[];for(let e=Math.ceil(v0);e<=v1;e++)xt.push([X(10**e),e<0?tr(10**e,-e):String(10**e)]);const ys=nice(pm,5),yt=[];for(let p=0;p<=pm;p+=ys)yt.push([Yy(p),sig(p,3)]);
- axes(g,l,r,t,b,xt,yt,'molar hacim (L/mol, log) →','↑ P (bar)');g.save();g.beginPath();g.rect(l,t,r-l,b-t);g.clip();
- const D=dome(WG);g.fillStyle=rgbA(col.lC,0.13);g.beginPath();D.L.forEach((q,i)=>i?g.lineTo(X(q[0]),Yy(q[1])):g.moveTo(X(q[0]),Yy(q[1])));g.lineTo(X(c.Vc),Yy(c.Pc));for(let i=D.G.length-1;i>=0;i--)g.lineTo(X(D.G[i][0]),Yy(D.G[i][1]));g.closePath();g.fill();g.strokeStyle=rgbA(col.lC,0.7);g.lineWidth=1.2;g.stroke();
- const iso=(Tr,c1,w,dash)=>{const TT=Tr*c.Tc,m=Tr<1?maxwell(G,TT):null;g.strokeStyle=c1;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();let st=false;for(let i=0;i<=400;i++){const V=10**(v0+(v1-v0)*i/400);if(V<=G.b*1.02)continue;let P=vdwP(G,TT,V);if(m&&V>m.Vl&&V<m.Vg)P=m.P;const y=Yy(P);if(!st){g.moveTo(X(V),y);st=true;}else g.lineTo(X(V),y);}g.stroke();g.setLineDash([]);
-  if(m&&w>2){g.strokeStyle=c1;g.lineWidth=1;g.setLineDash([2,3]);g.beginPath();let s2=false;for(let i=0;i<=200;i++){const V=m.Vl*Math.pow(m.Vg/m.Vl,i/200),y=Yy(vdwP(G,TT,V));s2?g.lineTo(X(V),y):g.moveTo(X(V),y);s2=true;}g.stroke();g.setLineDash([]);}return m;};
- for(const Tr of[0.8,0.9,1.0,1.1,1.25,1.5])if(Math.abs(Tr-WT)>0.004)iso(Tr,rgbA(col.mute,0.45),1);
- const m=iso(WT,col.acc,2.8);
- g.fillStyle=col.ink;g.beginPath();g.arc(X(c.Vc),Yy(c.Pc),4.5,0,2*Math.PI);g.fill();g.font='11px Inter,system-ui,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.fillText('kritik nokta',X(c.Vc)+7,Yy(c.Pc)-3);
- const V=10**WV,P=vdwP(G,T,V),Pp=m&&V>m.Vl&&V<m.Vg?m.P:P;g.strokeStyle=col.ink;g.lineWidth=1.5;g.beginPath();g.arc(X(V),Yy(Pp),6,0,2*Math.PI);g.stroke();g.restore();
- g.font='11px Inter,system-ui,sans-serif';g.fillStyle=col.lC;g.textAlign='left';g.textBaseline='top';g.fillText('sıvı + buhar',X(c.Vc*0.9),Yy(c.Pc*0.12));g.fillStyle=col.mute;g.textAlign='right';g.fillText('kesikli: kararsız vdW dalgası',r,t+2);
- // okumalar
- $('oTw').textContent=tr(T,1)+' K ('+tr(T-273.15,1)+' °C) · '+tr(WT,3)+' Tc';$('sTw').value=WT;$('oVw').textContent=sig(V,3)+' L/mol';$('sVw').value=WV;
- $('w1').textContent=V<=G.b?'–':sig(Pp,3)+' bar';$('w2').textContent=sig(RLB*T/V,3)+' bar';$('w3').textContent=V<=G.b?'–':tr(Pp*V/(RLB*T),3);
- let st;if(WT>=1)st=T>c.Tc*1.0001?'süperkritik akışkan':'kritik';else if(m&&V<m.Vl)st='sıvı';else if(m&&V>m.Vg)st='buhar (gaz)';else st='sıvı + buhar ('+tr(100*(V-m.Vl)/(m.Vg-m.Vl),0)+' % buhar)';$('w4').textContent=st;
- const z=(p,v,tt)=>tr(p*v/(RLB*tt),3);
- $('wtab').innerHTML=`<tr><td>T<sub>c</sub> (K)</td><td class="n">${tr(c.Tc,1)}</td><td class="n">${tr(G.Tc,2)}</td></tr><tr><td>P<sub>c</sub> (bar)</td><td class="n">${tr(c.Pc,2)}</td><td class="n">${tr(G.Pc,2)}</td></tr>`+
+ if(side){const sx=W-side+6,tt=pad+30,tb=H-pad-50;const lt=v=>Math.min(1,Math.max(0.02,Math.log(v/5)/Math.log(800/5)));const Tm=T*TK;
+  g.strokeStyle=col.ink;g.lineWidth=1.5;g.strokeRect(sx,tt,14,tb-tt);g.fillStyle='#c8423b';const f=lt(Tm);g.fillRect(sx+2,tb-(tb-tt)*f,10,(tb-tt)*f);g.beginPath();g.arc(sx+7,tb+10,11,0,7);g.fill();g.stroke();
+  g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='left';g.textBaseline='middle';for(const k of[10,30,100,300,800]){const y=tb-(tb-tt)*lt(k);g.fillText(k+' K',sx+20,y);g.beginPath();g.moveTo(sx+14,y);g.lineTo(sx+18,y);g.stroke();}
+  if(S.th!=='nve'){const y=tb-(tb-tt)*lt(S.T0*TK);g.fillStyle='#e07a28';g.beginPath();g.moveTo(sx-2,y);g.lineTo(sx-10,y-5);g.lineTo(sx-10,y+5);g.fill();}
+  g.textAlign='center';g.textBaseline='top';g.fillStyle=col.ink;g.font='600 12px Inter,sans-serif';g.fillText('T',sx+7,tt-18);
+  const bx=sx+62,P=ema?ema.P:0,Pid=S.N*T/area(S),mx=Math.max(1e-3,Math.max(P,Pid)*1.6),hh=tb-tt+20;
+  g.fillStyle=col.acc;const hP=hh*Math.min(1,P/mx),hI=hh*Math.min(1,Pid/mx);g.fillRect(bx,tb+20-hP,12,hP);g.strokeStyle=col.mute;g.setLineDash([3,3]);g.strokeRect(bx+16,tb+20-hI,12,hI);g.setLineDash([]);
+  g.fillStyle=col.ink;g.fillText('P',bx+14,tt-18);g.fillStyle=col.mute;g.font='10px Inter,sans-serif';g.fillText('ölçülen',bx+6,tb+24);g.fillText('ideal',bx+22,tb+36);}}
+// ================= GRAFİKLER =================
+function charts(){drawH();drawPV();drawT();drawX();}
+function drawH(){const T=Math.max(0.02,ema?ema.T:Tkin(S));const has1=countSp(S,1)>0,mmin=has1?Math.min(1,S.mSp[1]):1;const vm=4*Math.sqrt(T/mmin),nb=30,w=vm/nb;
+ const sets=[[0,SPC.A,1],[1,C.sp2==='heavy'?SPC.H:SPC.B,S.mSp[1]]].filter(s=>HB[s[0]].length&&HB[s[0]].some(a=>a.length));
+ const hist=sets.map(([s])=>{const cnt=new Float64Array(nb);let n=0;for(const a of HB[s])for(const v of a){const k=Math.floor(v/w);if(k<nb)cnt[k]++;n++;}for(let k=0;k<nb;k++)cnt[k]/=Math.max(1,n)*w;return{cnt,n};});
+ let mx=0;hist.forEach(h=>h.cnt.forEach(v=>mx=Math.max(mx,v)));sets.forEach(([s,,m])=>mx=Math.max(mx,mb2(Math.sqrt(T/m),T/m)));mx*=1.15;
+ const F=frame('fH',0,vm*VUNIT,0,mx,'hız (m/s)','olasılık yoğunluğu',{leg:true,yf:()=>'',xf:v=>fi(v)});const g=F.g;
+ sets.forEach(([s,cc,m],j)=>{const h=hist[j];g.fillStyle=cc;g.globalAlpha=0.35;for(let k=0;k<nb;k++){const x0=F.X(k*w*VUNIT),x1=F.X((k+1)*w*VUNIT);g.fillRect(x0+1,F.Y(h.cnt[k]),x1-x0-2,F.Y(0)-F.Y(h.cnt[k]));}g.globalAlpha=1;
+  const pts=[];for(let i=0;i<=200;i++){const v=vm*i/200;pts.push([v*VUNIT,mb2(v,T/m)]);}F.line(pts,cc,2.2);});
+ F.done();const lg=[['argon',SPC.A]];if(sets.length>1)lg.push([C.sp2==='heavy'?'ağır parçacık':SP2N[C.sp2].toLowerCase(),sets[1][1]]);lg.push(['çizgi: 2B Maxwell–Boltzmann, T = '+Math.round(T*TK)+' K',col.mute]);F.leg(lg);}
+function drawPV(){const pts=SER.slice(-600);const T=ema?ema.T:Tkin(S),Amax=S.Lx*S.Ymax,Amin=S.Lx*Math.max(3,Ymin(S));let py=0;for(const q of pts)py=Math.max(py,q.Pe*PMN);py=Math.max(py,S.N*T/(S.Lx*12)*PMN)*1.15;
+ const F=frame('fV',0,Amax*AN2,0,py,'A (nm²)','P (mN/m)',{leg:true,xf:v=>fi(v),yf:v=>sig(v,2)});
+ const iso=[];for(let i=0;i<=200;i++){const A=Amin+(Amax-Amin)*i/200;iso.push([A*AN2,S.N*T/A*PMN]);}F.line(iso,col.mute,1.5,[5,4]);
+ pts.forEach((q,i)=>F.dot(q.A*AN2,q.Pe*PMN,rgba('acc',0.15+0.85*i/Math.max(1,pts.length)),2.4));if(pts.length){const q=pts[pts.length-1];F.dot(q.A*AN2,q.Pe*PMN,col.ink,5);}
+ F.done();F.leg([['ölçüm (yeni koyu)',col.acc],['ideal izoterm PA = NkT, '+Math.round(T*TK)+' K',col.mute]]);}
+function drawT(){const pts=SER.slice(-400);const{H}=fitc($('fT'));if(pts.length<2){frame('fT',0,1,0,1,'zaman (ps)','');return;}
+ const t0=pts[0].t*TAUPS,t1=pts[pts.length-1].t*TAUPS;let Tm=0,Pm=0;for(const q of pts){Tm=Math.max(Tm,q.T*TK);Pm=Math.max(Pm,q.P*PMN,q.N*q.T/q.A*PMN);}Tm*=1.15;Pm*=1.15;
+ const F1=frame('fT',t0,t1,0,Tm,'','T (K)',{bh:H/2+18,xt:[],yf:v=>fi(v)});F1.line(pts.map(q=>[q.t*TAUPS,q.T*TK]),'#c8423b',1.8);if(S.th!=='nve'&&S.th!=='grad')F1.line([[t0,S.T0*TK],[t1,S.T0*TK]],'#e07a28',1,[4,3]);F1.done();
+ const F2=frame('fT',t0,t1,0,Pm,'zaman (ps)','P (mN/m)',{keep:true,t:H/2+30,xf:v=>fi(v),yf:v=>sig(v,2)});F2.line(pts.map(q=>[q.t*TAUPS,q.P*PMN]),rgba('acc',0.35),1);F2.line(pts.map(q=>[q.t*TAUPS,q.Pe*PMN]),col.acc,2);F2.line(pts.map(q=>[q.t*TAUPS,q.N*q.T/q.A*PMN]),col.mute,1.3,[4,3]);
+ if(countSp(S,1)>0&&S.mSp[1]<10){F2.line(pts.map(q=>[q.t*TAUPS,q.P0*PMN]),SPC.A,1.3);F2.line(pts.map(q=>[q.t*TAUPS,q.P1*PMN]),SPC.B,1.3);}F2.done();}
+let xMode='rdf';
+function drawX(){const n1=countSp(S,1);
+ if(S.part.on||C.pre==='joule'&&SER.length){xMode='part';$('fXh').textContent='Bölmenin sağındaki moleküllerin oranı';const pts=SER.slice(-600);if(pts.length<2){frame('fX',0,1,0,1,'zaman (ps)','');return;}
+  const t0=pts[0].t*TAUPS,t1=pts[pts.length-1].t*TAUPS;const F=frame('fX',t0,t1,0,0.6,'zaman (ps)','sağdaki oran',{leg:true,xf:v=>fi(v),yf:v=>pct(v,0)});
+  F.line([[t0,0.5],[t1,0.5]],col.mute,1,[4,4]);const N0=S.N-n1;F.line(pts.map(q=>[q.t*TAUPS,q.nR0/Math.max(1,q.N-q.n1)]),SPC.A,2);if(n1)F.line(pts.map(q=>[q.t*TAUPS,q.nR1/Math.max(1,q.n1)]),C.sp2==='heavy'?SPC.H:SPC.B,2);F.done();
+  const lg=[['argon',SPC.A]];if(n1)lg.push([SP2N[C.sp2].toLowerCase(),SPC.B]);lg.push(['denge %50',col.mute]);F.leg(lg);return;}
+ if(S.g>0){xMode='baro';$('fXh').textContent='Yükseklikle yoğunluk (barometrik formül)';const nb=15,H=S.Y;if(!drawX.acc||drawX.key!==S.g+'|'+C.sp2+'|'+S.N){drawX.acc=[new Float64Array(nb),new Float64Array(nb)];drawX.n=0;drawX.key=S.g+'|'+C.sp2+'|'+S.N;}
+  const p0=yProfile(S,nb,0,H),p1=yProfile(S,nb,1,H);for(let k=0;k<nb;k++){drawX.acc[0][k]=drawX.acc[0][k]*0.97+p0[k];drawX.acc[1][k]=drawX.acc[1][k]*0.97+p1[k];}
+  const T=ema?ema.T:Tkin(S);const norm=a=>{const s=a.reduce((x,y)=>x+y,0)||1;return Array.from(a,v=>v/s*nb/H);};const d0=norm(drawX.acc[0]),d1=norm(drawX.acc[1]);let mx=0;for(const v of[...d0,...(n1?d1:[])])mx=Math.max(mx,v);
+  const F=frame('fX',0,Math.max(0.01,mx*1.2),0,H*SNM,'olasılık yoğunluğu','yükseklik (nm)',{leg:true,xf:()=>'',yf:v=>sig(v,2)});
+  const th=(m)=>{const l=m*S.g/T;const pts=[];for(let i=0;i<=60;i++){const y=H*i/60;pts.push([l*Math.exp(-l*y)/(1-Math.exp(-l*H)),y*SNM]);}return pts;};
+  const bars=(d,cc)=>{F.g.fillStyle=cc;F.g.globalAlpha=0.35;for(let k=0;k<nb;k++){const y0=F.Y(k*H/nb*SNM),y1=F.Y((k+1)*H/nb*SNM);F.g.fillRect(F.X(0),y1+1,F.X(d[k])-F.X(0),y0-y1-2);}F.g.globalAlpha=1;};
+  if(S.N-n1>0){bars(d0,SPC.A);F.line(th(1),SPC.A,2);}if(n1){bars(d1,SPC.B);F.line(th(S.mSp[1]),SPC.B,2);}F.done();
+  F.leg([['sütun: ölçülen, çizgi: e^(−mgy/kT)',col.mute],['argon',SPC.A]].concat(n1?[[SP2N[C.sp2].toLowerCase(),SPC.B]]:[]));return;}
+ if(S.th==='grad'){xMode='grad';$('fXh').textContent='Duvardan duvara sıcaklık profili';const nb=10;if(!drawX.tp||drawX.tp.length!==nb){drawX.tp=new Float64Array(nb).fill(NaN);}
+  const p=tProfile(S,nb);for(let k=0;k<nb;k++)if(!isNaN(p[k]))drawX.tp[k]=isNaN(drawX.tp[k])?p[k]:drawX.tp[k]*0.95+p[k]*0.05;const L=S.Lx*SNM;
+  const F=frame('fX',0,L,0,Math.max(S.T0,S.T1)*TK*1.15,'konum (nm)','T (K)',{leg:true,xf:v=>sig(v,2),yf:v=>fi(v)});F.line([[0,S.T0*TK],[L,S.T1*TK]],col.mute,1.2,[4,4]);
+  for(let k=0;k<nb;k++)if(!isNaN(drawX.tp[k]))F.dot((k+0.5)/nb*L,drawX.tp[k]*TK,'#c8423b',4.5);F.done();F.leg([['ölçülen yerel sıcaklık',' #c8423b'.trim()],['duvar sıcaklıkları arası doğru',col.mute]]);return;}
+ xMode='rdf';$('fXh').textContent='Yapı: radyal dağılım g(r)';const nb=40,rm=4;const gr=rdf(S,rm,nb);if(!drawX.gr||drawX.gr.length!==nb)drawX.gr=gr.slice();else for(let k=0;k<nb;k++)drawX.gr[k]=drawX.gr[k]*0.9+gr[k]*0.1;
+ const mx=Math.max(3,...drawX.gr)*1.1;const F=frame('fX',0,rm*SNM,0,mx,'uzaklık r (nm)','g(r)',{leg:true,xf:v=>sig(v,2),yf:v=>sig(v,2)});F.line([[0,1],[rm*SNM,1]],col.mute,1,[4,4]);
+ F.line(drawX.gr.map((v,k)=>[(k+0.5)*rm/nb*SNM,v]),col.acc,2.2);F.done();F.leg([['g(r): bir molekülün çevresindeki yoğunluk / ortalama',col.acc],['gaz: 1',col.mute]]);}
+// ================= OKUMALAR =================
+const kvh=a=>a.map(([k,v])=>'<span>'+k+'</span><b>'+v+'</b>').join('');
+function readouts(){const T=ema?ema.T:Tkin(S),P=ema?ema.P:0,A=area(S);const n1=countSp(S,1);
+ $('oV1').textContent=Math.round(T*TK)+' K';$('oV2').textContent=ema?sig(P*PMN,3)+' mN/m':'…';$('oV3').textContent=fi(A*AN2)+' nm² · '+S.N;$('oV4').textContent=ema?tr(P*A/(S.N*T),3):'…';
+ let s=0;for(let i=0;i<S.N;i++)if(!S.sp[i])s+=Math.hypot(S.vx[i],S.vy[i]);const kv=[['İdeal gaz basıncı NkT/A',sig(S.N*T/A*PMN,3)+' mN/m'],['Virial basıncı',ema?sig(ema.Pv*PMN,3)+' mN/m':'…'],['Argonun ortalama hızı',fi(s/Math.max(1,S.N-n1)*VUNIT)+' m/s'],['Yoğun fazdaki oran',pct(cond,0)],['Toplam enerji / N',tr(energy(S)/S.N,2)+' ε']];
+ if(n1&&ema)kv.push(['Kısmi basınç: argon · '+SP2F[C.sp2],sig(ema.P0*PMN,3)+' · '+sig(ema.P1*PMN,3)+' mN/m'],['Mol kesri: argon · '+SP2F[C.sp2],tr((S.N-n1)/S.N,2)+' · '+tr(n1/S.N,2)]);
+ if(S.part.on)kv.push(['Delikten geçiş (soldan sağa): argon · '+SP2F[C.sp2],S.cross[0]+' · '+S.cross[1]]);
+ if(S.g>0)kv.push(['Ölçek yüksekliği kT/mg: argon'+(n1?' · '+SP2F[C.sp2]:''),sig(T/S.g*SNM,2)+(n1?' · '+sig(T/(S.mSp[1]*S.g)*SNM,2):'')+' nm']);
+ if(S.th==='grad'&&ema)kv.push(['Duvarlardan net ısı akısı',sig(ema.Q,2)+' ε/τ']);
+ $('sumOut').innerHTML=kvh(kv);
+ const p=PRE[C.pre];let st=p?p[2]:'';const Z=ema?P*A/(S.N*T):1;
+ if(S.lj&&T<0.5&&cond>0.5)st+=' Şu an moleküllerin %'+Math.round(cond*100)+'’i yoğun fazda.';else if(S.part.on||S.g>0){}else if(ema&&Z>1.15)st+=' Z > 1: moleküllerin kendi alanı (itme) baskın.';else if(ema&&Z<0.85)st+=' Z < 1: çekim basıncı düşürüyor.';
+ setStatus(st);selOut();}
+function selOut(){if(sel<0||sel>=S.N){$('selH').textContent='Seçili molekül';$('selOut').innerHTML='<span>Bir moleküle tıkla</span><b>–</b>';return;}const i=sel,T=ema?ema.T:Tkin(S);const v=Math.hypot(S.vx[i],S.vy[i]),ke=S.m[i]*v*v/2;
+ $('selH').textContent='Seçili molekül #'+(i+1);$('selOut').innerHTML=kvh([['Tür',S.sp[i]?(C.sp2==='heavy'?'ağır parçacık':SP2N[C.sp2]):'argon'],['Kütle',tr(S.m[i]*AR.m,1)+' u'],['Hız',fi(v*VUNIT)+' m/s'],['Kinetik enerji',tr(ke/T,2)+' kT (ortalama 1)'],['Konum',tr(S.x[i]*SNM,2)+' · '+tr(S.y[i]*SNM,2)+' nm'],['Yakın komşu',String(S.nb[i])]]);}
+// ================= FARE =================
+const TOOLS=[['sel','Seç ve piston'],['addA','Argon ekle'],['addB','İkinci tür ekle'],['del','Sil']];
+let drag=false;const cv=$('cv');
+const posOf=e=>{const r=cv.getBoundingClientRect();return[((e.clientX-r.left)-geo.ox)/geo.sc,S.Ymax-((e.clientY-r.top)-geo.oy)/geo.sc];};
+function nearest(x,y){let b=-1,bd=4;for(let i=0;i<S.N;i++){const d=(S.x[i]-x)**2+(S.y[i]-y)**2;if(d<bd){bd=d;b=i;}}return b;}
+function addAt(x,y,sp){if(x<0.5||x>S.Lx-0.5||y<0.5||y>S.Y-0.5||S.N>=S.cap)return false;for(let j=0;j<S.N;j++)if((S.x[j]-x)**2+(S.y[j]-y)**2<1.1)return false;
+ const i=S.N++;S.x[i]=x;S.y[i]=y;setSp(S,i,sp);const T=ema?ema.T:Tkin(S),s=Math.sqrt(Math.max(T,0.05)/S.m[i]);S.vx[i]=gauss(Math.random)*s;S.vy[i]=gauss(Math.random)*s;S.ax[i]=0;S.ay[i]=0;forces(S);return true;}
+cv.addEventListener('pointerdown',e=>{if(!geo)return;const[x,y]=posOf(e);
+ if(C.tool==='sel'){if(Math.abs(y-S.Y)<3+12/geo.sc){pushUndo();drag=true;cv.setPointerCapture(e.pointerId);if(S.pm!=='driven'){S.pm='driven';C.pm='driven';press('pisSeg','driven');}S.umax=0.5;S.Yt=Math.max(Ymin(S),Math.min(S.Ymax,y));syncCtl();return;}
+  const i=nearest(x,y);sel=i;TR=[];if(i>=0)logE('Molekül #'+(i+1)+' seçildi ('+(S.sp[i]?SP2F[C.sp2]:'Ar')+').');selOut();drawMain();return;}
+ if(C.tool==='addA'||C.tool==='addB'){const sp=C.tool==='addA'?0:1;if(addAt(x,y,sp)){C.N=S.N;logE((sp?SP2N[C.sp2]:'Argon')+' molekülü eklendi (N = '+S.N+').');}drawMain();return;}
+ if(C.tool==='del'){const i=nearest(x,y);if(i>=0&&S.N>2){removeAt(S,i);forces(S);if(sel===i)sel=-1;else if(sel===S.N)sel=i;C.N=S.N;logE('Bir molekül silindi (N = '+S.N+').');}drawMain();}});
+cv.addEventListener('pointermove',e=>{if(!geo)return;const[,y]=posOf(e);if(drag){S.Yt=Math.max(Ymin(S),Math.min(S.Ymax,y));C.Y=S.Yt;syncCtl();}else cv.style.cursor=C.tool!=='sel'?'crosshair':Math.abs(y-S.Y)<3+12/geo.sc?'ns-resize':'default';});
+const endDrag=()=>{if(drag){drag=false;logE('Piston '+tr(S.Yt*SNM,1)+' nm yüksekliğe çekildi.');}};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+cv.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();if(S.pm!=='driven'){S.pm='driven';C.pm='driven';press('pisSeg','driven');}S.Yt=Math.max(Ymin(S),Math.min(S.Ymax,(S.pm==='driven'?S.Yt:S.Y)+(e.key==='ArrowUp'?1:-1)));C.Y=S.Yt;syncCtl();}});
+// ================= KONTROLLER =================
+const CT={};
+const LAYS=[['species','Renk: tür (kapalıysa hız)'],['vec','Hız okları'],['trail','Seçili molekülün izi'],['grid','Izgara (2 nm)'],['meters','Termometre ve manometre']];
+const lT=v=>Math.log10(v);
+function ctlBuild(){for(const id of['ctlGas','ctlTh','ctlBox','ctlPart'])$(id).innerHTML='';
+ chips('potSeg',[['0','Yalnız itme (ideale yakın)'],['1','Lennard-Jones (çekim + itme)']],C.lj?'1':'0',k=>{pushUndo();C.lj=k==='1';applyC();press('potSeg',k);logE(C.lj?'Moleküller arası çekim açıldı (Lennard-Jones).':'Yalnız itme: gaz ideale yakın.');});
+ chips('sp2Seg',Object.keys(SP2).map(k=>[k,SP2F[k]==='ağır'?'Ağır':SP2F[k]]),C.sp2,k=>{pushUndo();C.sp2=k;applyC();press('sp2Seg',k);logE('İkinci tür: '+SP2N[k]+' ('+tr(SP2[k]*AR.m,1)+' u).');});
+ CT.frac=mkSlider($('ctlGas'),'İkinci türün oranı',0,1,0.02,v=>pct(v,0),()=>C.frac,(v,f)=>{setFrac(v);if(f)logE('Karışım: %'+Math.round(v*100)+' '+SP2N[C.sp2].toLowerCase()+'.');});
+ chips('thSeg',[['nve','Yalıtılmış'],['wall','Isı banyosu duvarları'],['ber','Hız ölçekleme'],['grad','Sıcak–soğuk duvar']],C.th,k=>{pushUndo();if(k!=='nve'&&C.th==='nve')C.T0=ema?ema.T:Tkin(S);C.th=k;applyC();press('thSeg',k);syncCtl();logE({nve:'Kap yalıtıldı: ısı alışverişi yok.',wall:'Duvarlar ısı banyosu oldu ('+Math.round(C.T0*TK)+' K).',ber:'Hız ölçekleme termostatı açıldı.',grad:'Sol duvar sıcak, sağ duvar soğuk.'}[k]);});
+ CT.T0=mkSlider($('ctlTh'),'Sıcaklık',-1.3,0.9,0.01,v=>Math.round(10**v*TK)+' K',()=>lT(C.th==='nve'?Math.max(0.05,ema?ema.T:Tkin(S)):C.T0),(v,f)=>{const T=10**v;C.T0=T;S.T0=T;if(S.th==='nve'){scaleT(S,T);if(ema)ema.T=T;}if(f)logE((S.th==='nve'?'Hızlar ölçeklendi: ':'Hedef sıcaklık: ')+Math.round(T*TK)+' K.');});
+ CT.T1=mkSlider($('ctlTh'),'Sağ (soğuk) duvar',-1.3,0.9,0.01,v=>Math.round(10**v*TK)+' K',()=>lT(C.T1),(v)=>{C.T1=10**v;S.T1=C.T1;});
+ chips('pisSeg',[['driven','Sen ayarla'],['free','Serbest (sabit dış basınç)']],C.pm==='free'?'free':'driven',k=>{pushUndo();C.pm=k;applyC();press('pisSeg',k);syncCtl();logE(k==='free'?'Piston serbest: dış basınçla dengeye gelir.':'Pistonu sen ayarlıyorsun.');});
+ CT.Y=mkSlider($('ctlBox'),'Piston yüksekliği',3,60,0.5,v=>tr(v*SNM,1)+' nm',()=>S.pm==='driven'?S.Yt:S.Y,(v)=>{if(S.pm!=='driven'){S.pm='driven';C.pm='driven';press('pisSeg','driven');}S.Yt=Math.max(Ymin(S),v);S.umax=0.5;C.Y=v;});
+ CT.Px=mkSlider($('ctlBox'),'Dış basınç (serbest piston)',-2,0,0.01,v=>sig(10**v*PMN,2)+' mN/m',()=>lT(C.Pext),(v)=>{C.Pext=10**v;S.Pext=C.Pext;});
+ CT.g=mkSlider($('ctlBox'),'Yerçekimi',0,0.5,0.01,v=>v?'ölçek yüksekliği (Ar) '+sig((C.T0||1)/v*SNM,2)+' nm':'kapalı',()=>C.g,(v,f)=>{C.g=v;S.g=v;if(f)logE(v?'Yerçekimi açık: argonun ölçek yüksekliği kT/mg ≈ '+sig((ema?ema.T:Tkin(S))/v*SNM,2)+' nm.':'Yerçekimi kapatıldı.');});
+ $('partC').checked=C.part.on;$('partC').onchange=e=>{pushUndo();C.part.on=e.target.checked;setHole();forces(S);logE(C.part.on?'Ortaya bölme kondu (delik '+tr(C.part.hole*SNM,1)+' nm).':'Bölme kaldırıldı.');syncCtl();};
+ CT.hole=mkSlider($('ctlPart'),'Delik genişliği',0,30,0.5,v=>v?tr(v*SNM,2)+' nm':'kapalı',()=>C.part.hole,(v,f)=>{C.part.hole=v;setHole();if(f)logE('Delik: '+(v?tr(v*SNM,2)+' nm':'kapalı')+'.');});
+ const L=$('lay');L.innerHTML='';for(const[k,t]of LAYS){const lb=document.createElement('label');lb.innerHTML='<input type="checkbox"> '+t;const i=lb.querySelector('input');i.dataset.k=k;i.onchange=()=>{if(k==='species')C.Ly.col=i.checked?'species':'speed';else C.Ly[k]=i.checked;spLeg();drawMain();};L.appendChild(lb);}
+ chips('toolSeg',TOOLS,C.tool,k=>{C.tool=k;press('toolSeg',k);});
+ syncCtl();}
+function syncCtl(){if(!CT.T0)return;for(const k in CT)CT[k].sync();press('potSeg',C.lj?'1':'0');press('sp2Seg',C.sp2);press('thSeg',C.th);press('pisSeg',C.pm==='free'?'free':'driven');press('spd',C.spd);press('toolSeg',C.tool);
+ $('partC').checked=C.part.on;CT.hole.lb.hidden=!C.part.on;CT.T1.lb.hidden=C.th!=='grad';CT.Px.lb.hidden=C.pm!=='free';CT.Y.lb.hidden=C.pm==='free';
+ CT.T0.lb.firstChild.textContent={nve:'Sıcaklık (hızları ölçekle) ',wall:'Duvar (banyo) sıcaklığı ',ber:'Hedef sıcaklık ',grad:'Sol (sıcak) duvar '}[C.th];
+ for(const i of $('lay').querySelectorAll('input')){const k=i.dataset.k;i.checked=k==='species'?C.Ly.col==='species':!!C.Ly[k];}spLeg();}
+function spLeg(){const n1=S?countSp(S,1):0;$('spLeg').innerHTML=C.Ly.col==='species'||n1?'· <b style="background:'+SPC.A+'"></b> argon'+(n1?' <b style="background:'+(C.sp2==='heavy'?SPC.H:SPC.B)+'"></b> '+SP2N[C.sp2].toLowerCase()+(C.Ly.col==='speed'?' (siyah çerçeveli)':''):''):'';$('scaleBar').querySelector('i').style.opacity=C.Ly.col==='species'?0.25:1;}
+function loadPreset(k,silent){if(!PRE[k])return;if(!silent)pushUndo();build(k,true);ctlBuild();press('pre',k);V.run=true;$('play').textContent='Duraklat';for(let q=0;q<200;q++){step(S);measure();}sampleSpeeds();charts();readouts();drawMain();if(!silent)logE('<b>'+PRE[k][0]+'</b>: '+PRE[k][2]);}
+const V={run:true};
+// ================= ARAÇLAR =================
+const TABS=[['tA','Hız dağılımı (3B)'],['tB','Van der Waals'],['tC','Z ve gerçek gaz'],['tD','Atmosfer ve yükseklik'],['tE','Motor çevrimleri'],['tF','Hesap makinesi']];
+const TL={tab:'tA',A:{sel:new Set(['He','N2','CO2']),cur:'N2',T:300},B:{g:'CO2',Tr:0.9,lv:Math.log10(0.3)},C:{g:'CO2',T:320,Pm:200},D:{h:938,V:2800,Ti:100,dT:0},E:{mode:'both',r:9,T1:300,T3:1800,gam:1.4}};
+const GK=Object.keys(GAS),GTC=GK.filter(k=>GAS[k].Tc);
+const GCOL=k=>{const P=['#2f6fb8','#c8423b','#3aa6a0','#d6a21e','#7b4fb8','#e07a28','#4a8f3a','#a0527a'];return P[GK.indexOf(k)%P.length];};
+function toolTab(k){TL.tab=k;press('tabs',k);for(const[t]of TABS)$(t).hidden=t!==k;drawTool();}
+function drawTool(){const k=TL.tab;if(k==='tA')drawA();else if(k==='tB')drawB();else if(k==='tC')drawCz();else if(k==='tD')drawD();else if(k==='tE')drawE();}
+function gbtn(id,list,isOn,fn){const el=$(id);el.innerHTML=list.map(k=>`<button data-k="${k}" aria-pressed="${isOn(k)}">${GAS[k].f}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b){fn(b.dataset.k);for(const x of el.children)x.setAttribute('aria-pressed',String(isOn(x.dataset.k)));}};}
+// --- A: 3B MB ---
+function drawA(){const A=TL.A,T=A.T,ks=[...A.sel];let vm=500,pm=1e-4;for(const k of ks){vm=Math.max(vm,3.2*vprob(T,GAS[k].M));pm=Math.max(pm,mb3(vprob(T,GAS[k].M),T,GAS[k].M));}pm*=1.12;
+ const F=frame('cA',0,vm,0,pm*1000,'hız (m/s)','f(v) (10⁻³ s/m)',{leg:true,xf:v=>fi(v),yf:v=>sig(v,2)});
+ for(const k of ks){const M=GAS[k].M,pts=[];for(let i=0;i<=300;i++){const v=vm*i/300;pts.push([v,mb3(v,T,M)*1000]);}F.line(pts,GCOL(k),k===A.cur?3:1.8);}
+ if(A.sel.has(A.cur)){const M=GAS[A.cur].M;[[vprob(T,M),'vₚ'],[vmean(T,M),'⟨v⟩'],[vrms(T,M),'v_rms']].forEach(([v,s])=>{if(v>vm)return;F.line([[v,0],[v,mb3(v,T,M)*1000]],col.mute,1,[3,3]);F.g.save();F.g.translate(F.X(v)+3,F.Y(0)-4);F.g.rotate(-Math.PI/2);F.g.fillStyle=col.mute;F.g.font='11px Inter,sans-serif';F.g.textAlign='left';F.g.textBaseline='top';F.g.fillText(s,0,0);F.g.restore();});}
+ F.done();F.leg(ks.map(k=>[GAS[k].f,GCOL(k)]));
+ const G=GAS[A.cur],M=G.M;const kv=[['Gaz',G.n+' ('+G.f+'), M = '+tr(M,3)+' g/mol'],['Sıcaklık',fi(T)+' K = '+tr(T-273.15,0)+' °C'],['En olası hız vₚ',fi(vprob(T,M))+' m/s'],['Ortalama hız ⟨v⟩',fi(vmean(T,M))+' m/s'],['Karesel ortalama v_rms',fi(vrms(T,M))+' m/s']];
+ if(G.g)kv.push(['Ses hızı √(γRT/M), γ = '+tr(G.g,2),fi(Math.sqrt(G.g*RG*T/(M/1000)))+' m/s']);if(G.d)kv.push(['Ortalama serbest yol, 1 atm',sig(mfp(T,101325,G.d)*1e9,2)+' nm']);
+ kv.push(['Ortalama kinetik enerji (bütün gazlarda aynı)',sig(1.5*KB*T/1.602176634e-19*1000,3)+' meV']);$('mOut').innerHTML=kvh(kv);}
+// --- B: vdW ---
+const DOME={};
+function dome(k){if(DOME[k])return DOME[k];const g=GAS[k],c=vdwCrit(g),L=[],G=[];for(let i=0;i<=60;i++){const t=0.45+0.549*(1-Math.pow(1-i/60,2));const m=maxwell(g,t*c.Tc);if(m){L.push([m.Vl,m.P]);G.push([m.Vg,m.P]);}}return DOME[k]={L,G};}
+function drawB(){const B=TL.B,G=GAS[B.g],c=vdwCrit(G),T=B.Tr*c.Tc;const v0=c.Vc*0.36,v1=c.Vc*1000,pm=2*c.Pc;
+ const F=frame('cB',v0,v1,0,pm,'molar hacim (L/mol, log)','P (bar)',{logx:true,leg:true,xf:v=>v<1?tr(v,Math.max(0,-Math.floor(Math.log10(v)))):fi(v),yf:v=>sig(v,3)});const g=F.g;
+ const D=dome(B.g);g.fillStyle=rgba('c4',0.13);g.beginPath();D.L.forEach((q,i)=>i?g.lineTo(F.X(q[0]),F.Y(q[1])):g.moveTo(F.X(q[0]),F.Y(q[1])));g.lineTo(F.X(c.Vc),F.Y(c.Pc));for(let i=D.G.length-1;i>=0;i--)g.lineTo(F.X(D.G[i][0]),F.Y(D.G[i][1]));g.closePath();g.fill();g.strokeStyle=rgba('c4',0.7);g.lineWidth=1.2;g.stroke();
+ const iso=(Tr,cc,w)=>{const TT=Tr*c.Tc,m=Tr<1?maxwell(G,TT):null,pts=[];for(let i=0;i<=400;i++){const V=v0*Math.pow(v1/v0,i/400);if(V<=G.b*1.02)continue;let P=vdwP(G,TT,V);if(m&&V>m.Vl&&V<m.Vg)P=m.P;pts.push([V,Math.min(P,pm*1.5)]);}F.line(pts,cc,w);
+  if(m&&w>2){const q=[];for(let i=0;i<=200;i++){const V=m.Vl*Math.pow(m.Vg/m.Vl,i/200);q.push([V,vdwP(G,TT,V)]);}F.line(q,cc,1,[2,3]);}return m;};
+ for(const Tr of[0.8,0.9,1.0,1.1,1.25,1.5])if(Math.abs(Tr-B.Tr)>0.004)iso(Tr,rgba('mute',0.45),1);const m=iso(B.Tr,col.acc,2.8);
+ F.dot(c.Vc,c.Pc,col.ink,4.5);g.font='11px Inter,sans-serif';g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='bottom';g.fillText('kritik nokta',F.X(c.Vc)+7,F.Y(c.Pc)-3);
+ const V=10**B.lv,P=vdwP(G,T,V),Pp=m&&V>m.Vl&&V<m.Vg?m.P:P;g.strokeStyle=col.ink;g.lineWidth=1.5;g.beginPath();g.arc(F.X(V),F.Y(Pp),6,0,7);g.stroke();
+ g.fillStyle=col.c4;g.fillText('sıvı + buhar',F.X(c.Vc*0.9),F.Y(c.Pc*0.12));F.done();F.leg([['seçili izoterm',col.acc],['0,8 … 1,5 Tc',col.mute],['kesikli: kararsız vdW dalgası',col.mute]]);
+ let st;if(B.Tr>=1)st=B.Tr>1.0001?'süperkritik akışkan':'kritik';else if(m&&V<m.Vl)st='sıvı';else if(m&&V>m.Vg)st='buhar (gaz)';else st='sıvı + buhar (%'+fi(100*(V-m.Vl)/(m.Vg-m.Vl))+' buhar)';
+ $('wOut').innerHTML=kvh([['Sıcaklık',tr(T,1)+' K ('+tr(T-273.15,1)+' °C) · '+tr(B.Tr,3)+' T_c'],['Molar hacim',sig(V,3)+' L/mol'],['P (van der Waals)',V<=G.b?'–':sig(Pp,3)+' bar'],['P (ideal gaz)',sig(RLB*T/V,3)+' bar'],['Z = PV/RT',V<=G.b?'–':tr(Pp*V/(RLB*T),3)],['Durum',st]]);
+ const z=(p,v,t)=>tr(p*v/(RLB*t),3);
+ $('wtab').innerHTML=`<tr><td>T<sub>c</sub> (K)</td><td class="n">${tr(c.Tc,1)}</td><td class="n">${G.Tc?tr(G.Tc,2):'–'}</td></tr><tr><td>P<sub>c</sub> (bar)</td><td class="n">${tr(c.Pc,2)}</td><td class="n">${G.Pc?tr(G.Pc,2):'–'}</td></tr>`+
   (G.Vc?`<tr><td>V<sub>c</sub> (L/mol)</td><td class="n">${tr(c.Vc,4)}</td><td class="n">${tr(G.Vc,4)}</td></tr><tr><td>Z<sub>c</sub></td><td class="n">0,375</td><td class="n">${z(G.Pc,G.Vc,G.Tc)}</td></tr>`:'')+
   (m?`<tr><td>Doymuş buhar basıncı, ${tr(T,1)} K</td><td class="n">${sig(m.P,3)} bar</td><td class="n">–</td></tr><tr><td>Sıvı / buhar molar hacmi</td><td class="n">${sig(m.Vl,3)} / ${sig(m.Vg,3)} L/mol</td><td class="n">–</td></tr>`:'')+
-  `<tr><td>a, b</td><td class="n" colspan="2">${tr(G.a,G.a<0.1?4:3)} bar·L²/mol², ${tr(G.b,5)} L/mol</td></tr>`;
- for(const bt of $('wsel').children)bt.setAttribute('aria-pressed',bt.dataset.k===WG);}
-$('wsel').innerHTML=Object.entries(GAS).map(([k,g])=>`<button data-k="${k}">${g.f}</button>`).join('');
-$('wsel').onclick=e=>{const b=e.target.closest('button');if(b){WG=b.dataset.k;drawW();}};
-$('sTw').oninput=e=>{WT=+e.target.value;drawW();};$('sVw').oninput=e=>{WV=+e.target.value;drawW();};
-// ---------- arayüz ----------
-$('pre').innerHTML=Object.entries(PRE).map(([k,p])=>`<button data-k="${k}">${p.n}</button>`).join('');
-$('pot').innerHTML='<button data-k="0">Yalnız itme (ideale yakın)</button><button data-k="1">Lennard-Jones (çekim + itme)</button>';
-$('thm').innerHTML='<button data-k="nve">Yalıtılmış</button><button data-k="wall">Isı banyosu duvarları</button><button data-k="ber">Hız ölçekleme</button>';
-$('pis').innerHTML='<button data-k="driven">Sen ayarla</button><button data-k="free">Serbest (sabit dış basınç)</button>';
-$('pre').onclick=e=>{const b=e.target.closest('button');if(b){build(b.dataset.k);C.run=true;ui();}};
-$('pot').onclick=e=>{const b=e.target.closest('button');if(b){C.lj=b.dataset.k==='1';applyC();ui();}};
-$('thm').onclick=e=>{const b=e.target.closest('button');if(b){C.th=b.dataset.k;if(C.th!=='nve')C.T0=S.T0;applyC();ui();}};
-$('pis').onclick=e=>{const b=e.target.closest('button');if(b){C.pm=b.dataset.k;applyC();ui();}};
-$('sT').oninput=e=>{const T=10**+e.target.value;C.T0=T;S.T0=T;if(S.th==='nve'){scaleT(S,T);if(ema)ema.T=T;}ui();};
-$('sY').oninput=e=>{const y=+e.target.value;if(S.pm==='free'){C.pm='driven';S.pm='driven';}if(S.pm==='fixed')S.pm='driven';S.Yt=y;S.umax=0.5;ui();};
-$('sPx').oninput=e=>{C.Pext=10**+e.target.value;S.Pext=C.Pext;ui();};
-$('sS').oninput=e=>{C.spd=+e.target.value;ui();};
-$('play').onclick=()=>{C.run=!C.run;ui();};$('reset').onclick=()=>{build(C.pre);C.run=true;ui();};
-$('addN').onclick=()=>{addParticles(S,25,ema?ema.T:Tkin(S));ui();};$('remN').onclick=()=>{removeParticles(S,25);ui();};
-function ui(){const T0=S.th==='nve'?(ema?ema.T:Tkin(S)):S.T0;$('lT').textContent=S.th==='nve'?'Sıcaklık (hızları ölçekle)':S.th==='wall'?'Duvar (banyo) sıcaklığı':'Hedef sıcaklık (termostat)';
- $('sT').value=Math.log10(Math.max(0.1,T0));$('oT').textContent=Math.round(T0*TK)+' K · '+tr(T0,2)+' ε/k';
- $('sY').value=S.pm==='driven'?S.Yt:S.Y;$('oY').textContent=tr(S.pm==='driven'?S.Yt:S.Y,1)+' σ = '+tr((S.pm==='driven'?S.Yt:S.Y)*AR.sig*1e9,1)+' nm';
- $('sPx').value=Math.log10(S.Pext);$('oPx').textContent=sig(S.Pext*PMN,2)+' mN/m';$('sPx').disabled=S.pm!=='free';
- $('sS').value=C.spd;$('oS').textContent=tr(C.spd*S.dt*TAUPS,2)+' ps / kare';
- $('play').textContent=C.run?'Duraklat':'Devam';$('play').setAttribute('aria-pressed',!C.run);
- for(const b of $('pre').children)b.setAttribute('aria-pressed',b.dataset.k===C.pre);for(const b of $('pot').children)b.setAttribute('aria-pressed',(b.dataset.k==='1')===S.lj);
- for(const b of $('thm').children)b.setAttribute('aria-pressed',b.dataset.k===S.th);for(const b of $('pis').children)b.setAttribute('aria-pressed',b.dataset.k===S.pm||(b.dataset.k==='driven'&&S.pm==='fixed'));}
-function readouts(){const T=ema?ema.T:Tkin(S),P=ema?ema.P:0,A=area(S);$('vT').textContent=Math.round(T*TK)+' K';$('vP').textContent=ema?sig(P*PMN,3)+' mN/m':'…';
- $('r1').innerHTML=tr(A*AN2,0)+' nm²';$('r2').textContent=S.N;$('r3').textContent=ema?tr(P*A/(S.N*T),3):'…';
- let s=0;for(let i=0;i<S.N;i++)s+=Math.hypot(S.vx[i],S.vy[i]);$('r4').textContent=Math.round(s/S.N*VUNIT)+' m/s';$('r5').textContent=tr(cond*100,0)+' %';$('r6').textContent=tr(energy(S)/S.N,2)+' ε';
- const p=PRE[C.pre];let st=p.s;const Z=ema?P*A/(S.N*T):1;
- if(S.lj&&T<0.5&&cond>0.5)st+=' Şu an moleküllerin %'+Math.round(cond*100)+'’i yoğun fazda.';else if(Z>1.15)st+=' Z > 1: moleküllerin kendi hacmi (itme) baskın.';else if(Z<0.85&&ema)st+=' Z < 1: çekim basıncı düşürüyor.';
- $('status').textContent=st;}
-function full(){ui();readouts();drawMain();drawH();drawPV();drawT();}
-// piston sürükleme
-let drag=false;const cv=$('cv');
-const yOf=e=>{const r=cv.getBoundingClientRect();return S.Ymax-((e.clientY-r.top)-geo.oy)/geo.sc;};
-cv.addEventListener('pointerdown',e=>{if(!geo)return;const y=yOf(e);if(Math.abs(y-S.Y)<3+12/geo.sc){drag=true;cv.setPointerCapture(e.pointerId);if(S.pm!=='driven'){S.pm='driven';C.pm='driven';}S.umax=0.5;S.Yt=Math.max(Ymin(S),Math.min(S.Ymax,y));ui();}});
-cv.addEventListener('pointermove',e=>{if(!geo)return;const y=yOf(e);if(drag){S.Yt=Math.max(Ymin(S),Math.min(S.Ymax,y));ui();}else cv.style.cursor=Math.abs(y-S.Y)<3+12/geo.sc?'ns-resize':'default';});
-cv.addEventListener('pointerup',()=>{drag=false;});cv.addEventListener('pointercancel',()=>{drag=false;});
-// ---------- dışa aktarım ----------
-function csv(){let o='# Bilim Lab 21 · Gaz yasalari ve molekuler dinamik · senaryo='+C.pre+', LJ='+S.lj+', termostat='+S.th+', piston='+S.pm+'\n# birimler: argon (sigma=0.3405 nm, eps/k=119.8 K, m=39.948 u); 2B basinc mN/m\nt_ps,T_K,P_duvar_mN_m,P_duvar_ort_mN_m,P_virial_mN_m,P_ideal_mN_m,A_nm2,N,E_per_N_eps,yogun_oran\n';
- for(const q of SER)o+=(q.t*TAUPS).toFixed(2)+','+(q.T*TK).toFixed(2)+','+(q.P*PMN).toFixed(4)+','+(q.Pe*PMN).toFixed(4)+','+(q.Pv*PMN).toFixed(4)+','+(q.N*q.T/q.A*PMN).toFixed(4)+','+(q.A*AN2).toFixed(2)+','+q.N+','+q.E.toFixed(4)+','+q.c.toFixed(3)+'\n';
- o+='\n# anlik molekul hizlari (m/s)\nv_m_s\n';for(let i=0;i<S.N;i++)o+=(Math.hypot(S.vx[i],S.vy[i])*VUNIT).toFixed(1)+'\n';return o;}
-$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
-window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+  `<tr><td>a, b</td><td class="n" colspan="2">${tr(G.a,G.a<0.1?4:3)} bar·L²/mol², ${tr(G.b,5)} L/mol</td></tr>`;}
+// --- C: Z(P) ---
+function drawCz(){const Cc=TL.C,G=GAS[Cc.g],T=Cc.T;const pts={vdw:[],rk:[]};let zmin=1,zmax=1;for(let i=1;i<=160;i++){const P=Cc.Pm*i/160;for(const e of['vdw','rk']){const z=zOfP(G,T,P,e);pts[e].push([P,z]);if(isFinite(z)){zmin=Math.min(zmin,z);zmax=Math.max(zmax,z);}}}
+ const F=frame('cC',0,Cc.Pm,Math.max(0,Math.floor((zmin-0.05)*10)/10),Math.ceil((zmax+0.05)*10)/10,'basınç (bar)','Z = PV/RT',{leg:true,yf:v=>tr(v,1),xf:v=>fi(v)});
+ F.line([[0,1],[Cc.Pm,1]],col.mute,1.4,[5,4]);F.line(pts.vdw,'#d6a21e',2.2);F.line(pts.rk,col.acc,2.4);if(G.Pc&&G.Pc<Cc.Pm)F.line([[G.Pc,F.Y.inv?0:-1e9],[G.Pc,1e9]],rgba('mute',0.5),1,[2,3]);F.done();
+ F.leg([['ideal gaz',col.mute],['van der Waals',' #d6a21e'.trim()],['Redlich–Kwong',col.acc]]);
+ const pp=[1,10,50,100].filter(p=>p<=Cc.Pm);const rows=[['Gaz',G.n+' ('+G.f+'), T<sub>c</sub> = '+tr(G.Tc,1)+' K, P<sub>c</sub> = '+tr(G.Pc,1)+' bar'],['Sıcaklık',fi(T)+' K = '+tr(T/G.Tc,2)+' T<sub>c</sub>']];
+ for(const p of pp){const a=zOfP(G,T,p,'vdw'),b=zOfP(G,T,p,'rk');rows.push(['Z, '+p+' bar: vdW · RK',(isFinite(a)?tr(a,3):'sıvı')+' · '+(isFinite(b)?tr(b,3):'sıvı')]);}
+ const bz=zOfP(G,T,1,'rk');rows.push(['1 bar’da molar hacim (RK / ideal)',isFinite(bz)?tr(bz*RLB*T,3)+' / '+tr(RLB*T,3)+' L':'–']);$('zOut').innerHTML=kvh(rows);}
+// --- D: atmosfer ---
+const PLACES=[['Deniz düzeyi',0],['Ankara',938],['Kayseri',1050],['Göreme',1104],['Nevşehir',1224],['Sivas',1285],['Van',1726],['Erzurum',1890],['Uludağ',2543],['Erciyes',3917],['Ağrı Dağı',5137],['Everest',8848.86]];
+function drawD(){const D=TL.D;const hm=Math.max(10,Math.ceil(Math.max(D.h/1000+1,9.5)));const pts=[],ptT=[];for(let i=0;i<=200;i++){const h=hm*1000*i/200,a=isa(h);pts.push([a.P/1000,h/1000]);ptT.push([(a.T-273.15+60)/1.6,h/1000]);}
+ const F=frame('cD',0,105,0,hm,'basınç (kPa)','yükseklik (km)',{leg:true,xf:v=>fi(v),yf:v=>fi(v)});F.line(pts,col.acc,2.6);F.line(ptT,'#c8423b',1.4,[5,4]);
+ const g=F.g;g.font='11px Inter,sans-serif';PLACES.forEach(([n,h],k)=>{if(h/1000>hm)return;const P=isa(h).P/1000;F.dot(P,h/1000,col.ink,3.5);g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='middle';if(k===0||k===1||k>=7||Math.abs(h-D.h)<1)g.fillText(n,F.X(P)+7,F.Y(h/1000)+(k===2?8:0));});
+ const a=isaFull(D.h);F.line([[0,D.h/1000],[105,D.h/1000]],rgba('acc',0.6),1,[2,3]);F.dot(a.P/1000,D.h/1000,col.acc,6);F.done();
+ F.leg([['basınç',col.acc],['sıcaklık (−60 … 100 °C)','#c8423b'],['yerler',col.mute]]);
+ const Tout=a.T+D.dT,rho=a.P*ISA.M/(ISA.R*Tout),Tin=D.Ti+273.15,lift=D.V*rho*(1-Tout/Tin);const tb=tBoil(a.P);
+ $('atOut').innerHTML=kvh([['Yükseklik',fi(D.h)+' m'],['Basınç',fi(a.P/100)+' hPa ('+pct(a.P/101325,0)+' deniz düzeyi)'],['Standart sıcaklık',tr(a.T-273.15,1)+' °C'],['Hava yoğunluğu',tr(rho,3)+' kg/m³'],['Oksijenin kısmi basıncı (%20,95)',tr(0.2095*a.P/1000,1)+' kPa'],['Suyun kaynama noktası',tb>1?tr(tb,1)+' °C':'–'],['Balon: '+fi(D.V)+' m³, iç hava '+fi(D.Ti)+' °C, dış '+tr(Tout-273.15,0)+' °C','kaldırma ≈ '+fi(lift)+' kg']]);}
+// --- E: çevrimler ---
+function drawE(){const E=TL.E,o=otto(E.T1,RG*E.T1/1e5,E.r,E.T3,E.gam),cc=carnot(E.T3,E.T1,o.V2,o.V1,E.gam);const toL=v=>v*1000,toB=p=>p/1e5;
+ const po=o.path(120).map(([v,p])=>[toL(v),toB(p)]),pc=cc.path(160).map(([v,p])=>[toL(v),toB(p)]);const sh=E.mode;let vmax=toL(o.V1)*1.3,vmin=toL(o.V2)*0.7,pmax=0,pmin=1e9;
+ for(const[,p]of(sh!=='carnot'?po:[]))pmax=Math.max(pmax,p);for(const[v,p]of(sh!=='otto'?pc:[])){pmax=Math.max(pmax,p);vmax=Math.max(vmax,v*1.3);}
+ const F=frame('cE',vmin,vmax,0,pmax*1.1,'hacim (L, 1 mol, logaritmik)','basınç (bar)',{logx:true,leg:true,xf:v=>sig(v,2),yf:v=>sig(v,2)});const g=F.g;
+ const fillP=(pts,cc2)=>{g.fillStyle=cc2;g.beginPath();pts.forEach(([v,p],i)=>i?g.lineTo(F.X(v),F.Y(p)):g.moveTo(F.X(v),F.Y(p)));g.closePath();g.fill();};
+ if(sh!=='otto'){fillP(pc,'rgba(214,162,30,0.13)');F.line(pc,'#d6a21e',2);}if(sh!=='carnot'){fillP(po,rgba('acc',0.18));F.line(po,col.acc,2.4);[[o.V1,o.P1,'1'],[o.V2,o.P2,'2'],[o.V2,o.P3,'3'],[o.V1,o.P4,'4']].forEach(([v,p,s])=>{F.dot(toL(v),toB(p),col.ink,4);g.fillStyle=col.ink;g.font='600 12px Inter,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.fillText(s,F.X(toL(v))+5,F.Y(toB(p))-2);});}
+ F.done();F.leg([['Otto (1→2→3→4)',col.acc],['aynı sıcaklıklar arasında Carnot','#d6a21e']]);
+ $('cyOut').innerHTML=kvh([['Sıkıştırma sonu T₂ · P₂',fi(o.T2)+' K · '+sig(toB(o.P2),3)+' bar'],['Yanma sonu P₃',sig(toB(o.P3),3)+' bar'],['Egzoz öncesi T₄',fi(o.T4)+' K'],['Alınan ısı · yapılan iş (1 mol)',sig(o.Qin/1000,3)+' kJ · '+sig(o.W/1000,3)+' kJ'],['Otto verimi 1 − r^(1−γ)',pct(o.eta,1)],['Carnot verimi 1 − T₁/T₃',pct(cc.eta,1)],['Carnot çevriminin işi',sig(cc.W/1000,3)+' kJ']]);}
+// --- F: hesap ---
+function calcBuild(){const n=(id,v,st='any')=>`<input id="${id}" type="number" value="${v}" step="${st}">`,gs=(id,d)=>`<select id="${id}">${GK.map(k=>`<option value="${k}"${k===d?' selected':''}>${GAS[k].f}</option>`).join('')}</select>`;
+ $('calc').innerHTML=`
+ <div class="cr"><h4>İdeal gaz: PV = nRT</h4><div class="in"><label>P (bar) ${n('k1P',1)}</label><label>V (L) ${n('k1V',10)}</label><label>T (°C) ${n('k1T',25)}</label><label>gaz ${gs('k1g','N2')}</label></div><div class="res" id="k1o"></div></div>
+ <div class="cr"><h4>Birleşik gaz yasası: P₁V₁/T₁ = P₂V₂/T₂</h4><div class="in"><label>P₁ ${n('k2P1',1)}</label><label>V₁ ${n('k2V1',1)}</label><label>T₁ (°C) ${n('k2T1',20)}</label><label>P₂ ${n('k2P2',2)}</label><label>T₂ (°C) ${n('k2T2',20)}</label></div><div class="res" id="k2o"></div></div>
+ <div class="cr"><h4>Lastik basıncı ve sıcaklık (V sabit)</h4><div class="in"><label>gösterge (bar) ${n('k3p',2.2)}</label><label>T₁ (°C) ${n('k3a',20)}</label><label>T₂ (°C) ${n('k3b',-10)}</label></div><div class="res" id="k3o"></div></div>
+ <div class="cr"><h4>Graham: efüzyon hızlarının oranı</h4><div class="in"><label>gaz 1 ${gs('k4a','He')}</label><label>gaz 2 ${gs('k4b','Ar')}</label></div><div class="res" id="k4o"></div></div>
+ <div class="cr"><h4>Dalgıç: derinlikte basınç (deniz suyu)</h4><div class="in"><label>derinlik (m) ${n('k5d',10)}</label></div><div class="res" id="k5o"></div></div>
+ <div class="cr"><h4>Ortalama serbest yol ve yoğunluk</h4><div class="in"><label>gaz ${gs('k6g','N2')}</label><label>P (bar) ${n('k6P',1.01325)}</label><label>T (°C) ${n('k6T',25)}</label></div><div class="res" id="k6o"></div></div>`;
+ const v=id=>+$(id).value,s=id=>$(id).value;const up=()=>{
+  {const T=v('k1T')+273.15,nn=v('k1P')*v('k1V')/(RLB*T),G=GAS[s('k1g')];$('k1o').textContent=T>0?'n = '+sig(nn,4)+' mol · '+G.f+' kütlesi '+sig(nn*G.M,4)+' g · '+ex10(nn*NA,3)+' molekül':'T > −273,15 °C olmalı';}
+  {const V2=v('k2P1')*v('k2V1')/(v('k2T1')+273.15)*(v('k2T2')+273.15)/v('k2P2');$('k2o').textContent='V₂ = '+sig(V2,4)+' (V₁ ile aynı birimde)';}
+  {const pa=v('k3p')+1.01325,p2=pa*(v('k3b')+273.15)/(v('k3a')+273.15)-1.01325;$('k3o').textContent='mutlak '+tr(pa,3)+' bar → gösterge '+tr(p2,2)+' bar ('+(p2<v('k3p')?'düştü':'arttı')+' '+tr(Math.abs(p2-v('k3p')),2)+' bar)';}
+  {const a=GAS[s('k4a')],b=GAS[s('k4b')];$('k4o').textContent=a.f+' / '+b.f+' = √('+tr(b.M,2)+' / '+tr(a.M,2)+') = '+tr(Math.sqrt(b.M/a.M),3)+(a.M<b.M?' (ilki daha hızlı sızar)':a.M>b.M?' (ilki daha yavaş sızar)':'');}
+  {const P=1.01325+1025*9.80665*v('k5d')/1e5;$('k5o').textContent='mutlak basınç '+tr(P,2)+' bar ('+tr(P/1.01325,2)+' atm) · azotun kısmi basıncı '+tr(0.7808*P,2)+' bar · oksijenin '+tr(0.2095*P,3)+' bar · aynı hava hacmi yüzeyde '+tr(P/1.01325,2)+' katına genleşir';}
+  {const G=GAS[s('k6g')],T=v('k6T')+273.15,P=v('k6P')*1e5,rho=P*G.M/1000/(RG*T);$('k6o').textContent='yoğunluk '+sig(rho,4)+' kg/m³ ('+(rho>1.184*(P/101325)*(298.15/T)?'havadan ağır':'havadan hafif')+')'+(G.d?' · λ = '+sig(mfp(T,P,G.d)*1e9,3)+' nm':' · kinetik çap verisi yok');}};
+ for(const i of $('calc').querySelectorAll('input,select'))i.oninput=up;up();}
+function toolCtl(){
+ gbtn('gselA',GK,k=>TL.A.sel.has(k),k=>{const A=TL.A;if(A.sel.has(k)&&A.cur===k){A.sel.delete(k);A.cur=[...A.sel][0]||k;}else{A.sel.add(k);A.cur=k;}drawA();});
+ $('ctlA').innerHTML='';mkSlider($('ctlA'),'Sıcaklık',50,2000,5,v=>fi(v)+' K ('+fi(v-273.15)+' °C)',()=>TL.A.T,v=>{TL.A.T=v;drawA();});
+ gbtn('gselB',GK,k=>TL.B.g===k,k=>{TL.B.g=k;drawB();});$('ctlB').innerHTML='';
+ TL.B.sT=mkSlider($('ctlB'),'Sıcaklık (T/T_c)',0.7,1.5,0.005,v=>tr(v,3),()=>TL.B.Tr,v=>{TL.B.Tr=v;drawB();});mkSlider($('ctlB'),'Molar hacim (log)',-2,1.5,0.01,v=>sig(10**v,3)+' L/mol',()=>TL.B.lv,v=>{TL.B.lv=v;drawB();});
+ gbtn('gselC',GTC,k=>TL.C.g===k,k=>{TL.C.g=k;TL.C.T=Math.round(GAS[k].Tc*1.05);TL.C.sT.sync();drawCz();});$('ctlC').innerHTML='';
+ TL.C.sT=mkSlider($('ctlC'),'Sıcaklık',5,1500,1,v=>fi(v)+' K',()=>TL.C.T,v=>{TL.C.T=v;drawCz();});mkSlider($('ctlC'),'En büyük basınç',10,1000,10,v=>fi(v)+' bar',()=>TL.C.Pm,v=>{TL.C.Pm=v;drawCz();});
+ const pl=$('placeSel');pl.innerHTML=PLACES.map(([n,h])=>`<button data-h="${h}" aria-pressed="${h===TL.D.h}">${n}</button>`).join('');pl.onclick=e=>{const b=e.target.closest('button');if(!b)return;TL.D.h=+b.dataset.h;TL.D.sH.sync();for(const x of pl.children)x.setAttribute('aria-pressed',String(x===b));drawD();};
+ $('ctlD').innerHTML='';TL.D.sH=mkSlider($('ctlD'),'Yükseklik',0,15000,10,v=>fi(v)+' m',()=>TL.D.h,v=>{TL.D.h=v;for(const x of pl.children)x.setAttribute('aria-pressed',String(+x.dataset.h===v));drawD();});
+ mkSlider($('ctlD'),'Balon hacmi',500,10000,100,v=>fi(v)+' m³',()=>TL.D.V,v=>{TL.D.V=v;drawD();});mkSlider($('ctlD'),'Balonun içindeki hava',30,120,1,v=>fi(v)+' °C',()=>TL.D.Ti,v=>{TL.D.Ti=v;drawD();});
+ mkSlider($('ctlD'),'Dış hava, standarttan fark',-25,25,1,v=>(v>0?'+':'')+fi(v)+' °C',()=>TL.D.dT,v=>{TL.D.dT=v;drawD();});
+ chips('cySeg',[['both','İkisi'],['otto','Otto'],['carnot','Carnot']],'both',k=>{TL.E.mode=k;press('cySeg',k);drawE();});$('ctlE').innerHTML='';
+ mkSlider($('ctlE'),'Sıkıştırma oranı r',2,20,0.1,v=>tr(v,1),()=>TL.E.r,v=>{TL.E.r=v;drawE();});mkSlider($('ctlE'),'Emme sıcaklığı T₁',250,400,1,v=>fi(v)+' K',()=>TL.E.T1,v=>{TL.E.T1=v;drawE();});
+ mkSlider($('ctlE'),'Yanma sonu sıcaklığı T₃',800,2800,10,v=>fi(v)+' K',()=>TL.E.T3,v=>{TL.E.T3=v;drawE();});mkSlider($('ctlE'),'γ (hava 1,40; argon 1,67; CO₂ 1,30)',1.1,1.7,0.01,v=>tr(v,2),()=>TL.E.gam,v=>{TL.E.gam=v;drawE();});}
+// ================= BAŞVURU =================
+function refBuild(){
+ $('gasT').querySelector('tbody').innerHTML=GK.map(k=>{const G=GAS[k];const c=(v,d)=>v===undefined||v===null?'–':tr(v,d);return`<tr data-p="${k}"><td>${G.n} (${G.f})</td><td class="n">${tr(G.M,3)}</td><td class="n">${tr(G.a,G.a<0.1?4:3)}</td><td class="n">${tr(G.b,G.b<0.1?4:3)}</td><td class="n">${c(G.Tc,G.Tc<100?2:1)}</td><td class="n">${c(G.Pc,1)}</td><td class="n">${G.d||'–'}</td><td class="n">${c(G.g,2)}</td><td class="n">${k==='C4H10'?'−1 … 1':G.Tb===undefined?'–':tr(G.Tb,1)}</td><td class="n">${fi(vrms(298.15,G.M))}</td></tr>`;}).join('');
+ $('gasT').onclick=e=>{const t=e.target.closest('tr[data-p]');if(!t)return;const k=t.dataset.p;TL.A.sel.add(k);TL.A.cur=k;TL.B.g=k;if(GAS[k].Tc){TL.C.g=k;TL.C.T=Math.round(GAS[k].Tc*1.05);}toolCtl();toolTab('tA');$('araclar').scrollIntoView({behavior:red.matches?'auto':'smooth'});};
+ const CR=[['Gaz sabiti R','8,314462618 J/(mol·K) = 0,08314462618 L·bar/(mol·K) = 0,0820574 L·atm/(mol·K)'],['Boltzmann sabiti k','1,380649 × 10⁻²³ J/K (tam)'],['Avogadro sayısı N<sub>A</sub>','6,02214076 × 10²³ mol⁻¹ (tam)'],['1 atm','101 325 Pa = 1,01325 bar = 760 mmHg'],['İdeal gazın molar hacmi','22,414 L (0 °C, 1 atm) · 22,711 L (0 °C, 1 bar) · 24,465 L (25 °C, 1 atm)'],['Mutlak sıfır','0 K = −273,15 °C'],['Kuru havanın bileşimi (hacimce)','N₂ %78,08 · O₂ %20,95 · Ar %0,93 · CO₂ ≈ %0,04'],['Standart atmosfer','288,15 K ve 101 325 Pa deniz düzeyinde; 11 km’ye kadar 6,5 K/km soğuma']];
+ $('constT').querySelector('tbody').innerHTML=CR.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+ const UR=[['Uzunluk σ','0,3405 nm (bir argon atomunun çapı)'],['Enerji ε','ε/k = 119,8 K'],['Kütle','39,948 u (argon)'],['Zaman τ = σ√(m/ε)',tr(TAUPS,2)+' ps'],['Hız √(ε/m)',fi(VUNIT)+' m/s'],['2B basınç ε/σ²',sig(PMN,3)+' mN/m (birim uzunluğa kuvvet)'],['Oda sıcaklığı','300 K = 2,50 ε/k']];
+ $('unitT').querySelector('tbody').innerHTML=UR.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+ const EX=[['1648','F. Périer (Pascal’ın isteğiyle)','Puy de Dôme’un eteğinde ve zirvesinde cıvalı barometre','Zirvede cıva sütunu belirgin biçimde kısa: hava basıncı yükseklikle azalır','baro'],['1662','R. Boyle','J biçimli tüpte cıvayla sıkıştırılan hava','Basınç ile hacim ters orantılı: PV sabit','boyle'],
+  ['1787','J. Charles (yayımlamadı)','Farklı gazlar sabit basınçta ısıtıldı','Hacim sıcaklıkla doğrusal artar','charles'],['1702 · 1802','G. Amontons, J. L. Gay-Lussac','Kapalı kapta hava ısıtıldı','Basınç sıcaklıkla doğrusal artar; mutlak sıfır fikri','gay'],['1801','J. Dalton','Gaz karışımlarının basıncı','Toplam basınç kısmi basınçların toplamı','dalton'],
+  ['1811','A. Avogadro','Gazların birleşme hacimleri','Aynı P ve T’de eşit hacimlerde eşit sayıda molekül','avog'],['1822','J. Fourier','Isının iletimi kuramı','Isı akısı sıcaklık eğimiyle orantılı','iletim'],['1845','J. P. Joule','Biri boş iki bakır kap, suda; vana açıldı','Serbest genleşmede suyun sıcaklığı değişmedi','joule'],
+  ['1846','T. Graham','Gözenekli bir levhadan gaz sızması','Sızma hızı √M ile ters orantılı','graham'],['1869','T. Andrews','CO₂’nin izotermleri','31 °C’nin üstünde sıvılaşma yok: kritik nokta','vdw'],['1908','J. Perrin','Mikroskopta reçine taneciklerinin Brown hareketi','Einstein’ın kuramını doğruladı, N<sub>A</sub>’yı ölçtü','brown'],
+  ['1957','B. Alder, T. Wainwright','Bilgisayarda sert küreler','İlk moleküler dinamik: itmeden donma geçişi','serbest'],['1964','A. Rahman','864 argon atomu, Lennard-Jones','Sıvı argonun yapısı ve difüzyonu deneyle uyumlu','yogus']];
+ $('exT').querySelector('tbody').innerHTML=EX.map(r=>`<tr data-p="${r[4]}"><td class="p">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+ $('exT').onclick=e=>{const t=e.target.closest('tr[data-p]');if(!t)return;const k=t.dataset.p;if(k==='vdw'){TL.B.g='CO2';TL.B.Tr=0.995;toolCtl();toolTab('tB');$('araclar').scrollIntoView({behavior:red.matches?'auto':'smooth'});}else{loadPreset(k);$('lab').scrollIntoView({behavior:red.matches?'auto':'smooth'});}};
+ const H=[['1648','Périer’nin Puy de Dôme deneyi.'],['1662','Boyle yasası.'],['1738','D. Bernoulli: basınç molekül çarpmalarından doğar.'],['1787–1802','Charles ve Gay-Lussac: sıcaklıkla genleşme.'],['1801','Dalton’un kısmi basınçları.'],['1811','Avogadro hipotezi.'],['1824','S. Carnot: ısı makinelerinin verim sınırı.'],['1834','Clapeyron ideal gaz denklemini birleştirir.'],['1846','Graham’ın efüzyon yasası.'],['1857','Clausius: kinetik kuram, ortalama serbest yol.'],['1860','Maxwell’in hız dağılımı.'],['1869','Andrews: CO₂’nin kritik noktası.'],['1872','Boltzmann: H teoremi ve dağılımın genel biçimi.'],['1873','van der Waals’ın hal denklemi.'],['1876','Otto’nun dört zamanlı motoru.'],['1905–1908','Einstein ve Perrin: Brown hareketi, atomların gerçekliği.'],['1908','Kamerlingh Onnes helyumu sıvılaştırır.'],['1924','Lennard-Jones potansiyeli.'],['1949','Redlich–Kwong denklemi.'],['1957','Alder ve Wainwright: ilk moleküler dinamik.'],['1964','Rahman: sıvı argonun simülasyonu.']];
+ $('hist').innerHTML=H.map(([y,t])=>'<li><b>'+y+'</b> '+t+'</li>').join('');
+ const M=[['Bir molekülün sıcaklığı vardır.','Sıcaklık bir ortalamadır: çok sayıda molekülün ortalama kinetik enerjisi. Tek bir molekülün hızı her çarpışmada değişir; hız dağılımı grafiğindeki geniş çan bunu gösterir.'],
+  ['Aynı sıcaklıkta bütün gaz molekülleri aynı hızla gider.','Aynı olan ortalama kinetik enerjidir. Hafif molekül çok daha hızlıdır: 25 °C’de hidrojen yaklaşık 1,9 km/s, ksenon 0,24 km/s.'],
+  ['Isı vermeden bir gazın sıcaklığı değişmez.','Adyabatik sıkıştırmada hiç ısı verilmez ama gaz ısınır: pistonun yaptığı iş moleküllere geçer. Bisiklet pompası ve dizel motor bunun örnekleridir.'],
+  ['Hafif gazlar havada kendiliğinden yukarı, ağır gazlar aşağı ayrışır.','Barometrik ayrışma çok yavaştır; rüzgâr ve türbülans havayı yaklaşık 100 km’ye kadar karışık tutar. Ama sızan bir gazın başlangıçtaki hareketini yoğunluğu belirler: LPG yerde, doğal gaz tavanda birikir.'],
+  ['Düdüklü tencere buhar basıncıyla pişirir.','Pişiren sıcaklıktır. Basınç arttıkça suyun kaynama noktası yükselir; tencere 100 °C yerine 115–120 °C’de kaynar ve yemek daha hızlı pişer.'],
+  ['İdeal gaz yasası her zaman geçerlidir.','Yüksek basınçta ve kritik noktaya yakın sıcaklıklarda gerçek gazlar sapar; CO₂ 320 K ve 50 bar’da ideal hacmin yaklaşık %77’sini kaplar. “Z ve gerçek gaz” aracında gör.']];
+ $('myth').innerHTML=M.map(([a,b])=>'<li><b>“'+a+'”</b> '+b+'</li>').join('');
+ const SF=[['Karbonmonoksit (CO)','Soba, şofben, kombi ve mangal havasız yanınca oluşur; renksiz ve kokusuzdur, kandaki hemoglobine oksijenden çok daha sıkı bağlanır. Baş ağrısı, uyku hali ve bulantı ilk belirtilerdir. Bacaları denetlet, kapalı yerde mangal yakma, CO dedektörü kullan; şüphede hemen temiz havaya çık ve 112’yi ara.'],
+  ['LPG tüpü (propan, bütan)','Propan ve bütan havadan ağırdır: sızıntı yerde, bodrumda ve çukurlarda birikir. Gaz kokusu (eklenen koku maddesi) alırsan elektrik düğmesine dokunma, kıvılcım çıkarma, vanayı kapat, pencereleri aç ve dışarı çık.'],
+  ['Doğal gaz (metan)','Metan havadan hafiftir, tavana doğru yükselir. Kaçak şüphesinde aynı kurallar geçerli: ateş ve kıvılcım yok, vana kapalı, ortam havalandırılır; Türkiye’de doğal gaz acil hattı 187’dir.'],
+  ['Basınçlı kaplar ve ısı','Kapalı bir kaptaki gazın basıncı sıcaklıkla artar (Gay-Lussac). Sprey kutularını, çakmakları ve tüpleri güneşte, araç içinde ya da ocak yanında bırakma; boş sprey kutusunu ateşe atma.'],
+  ['Kuru buz ve sıvı azot','Buharlaşan CO₂ ya da azot kapalı bir odada oksijeni azaltır; uyarı belirtisi olmadan bilinç kaybına yol açabilir. Kapalı, sıkı kapaklı bir kaba koyma: hacim yüzlerce kat artar ve kap patlayabilir. Çıplak elle tutma.'],
+  ['Düdüklü tencere','Supap ve conta temiz olmalı. Basınç düşmeden kapağı zorlama; önce ateşi kapat ve buharın çıkmasını bekle. İçeride 115–120 °C’de kaynayan su vardır.'],
+  ['Dalış','Yükselirken nefesini tutma: akciğerdeki hava Boyle yasasıyla genişler (10 m’den yüzeye iki katı). Derinde azotun kısmi basıncı artar ve kanda fazla azot çözünür; hızlı çıkışta vurgun (dekompresyon hastalığı) olur.'],
+  ['Laboratuvar gaz tüpleri','Tüpleri dik ve zincirle sabitle, taşırken koruyucu başlığı tak, uygun regülatör kullan. Yanıcı gazları (H₂, CH₄, C₃H₈) oksitleyicilerden (O₂) ayrı tut; zehirli gazlarla (Cl₂, NH₃, SO₂, CO) çeker ocakta çalış.']];
+ $('safe').innerHTML=SF.map(([a,b])=>`<div><h4>${a}</h4><p>${b}</p></div>`).join('');}
+function tryBuild(){const TRY=[
+ ['“Boyle” düzeninde pistonu yarı yüksekliğe indir. Basınç tam iki katına mı çıkıyor?','Biraz daha fazla: moleküllerin kendi alanı vardır ve sıkıştırdıkça boş alan oransal olarak daha çok azalır. Z = PA/NkT 1’in biraz üstündedir ve sıkıştırınca büyür. Molekül sayısı az olduğu için tek okuma birkaç yüzde dalgalanır; birkaç saniye bekle.'],
+ ['“Adyabatik sıkıştırma”da alan yarıya inince sıcaklık kaç katına çıkıyor? Aynı şey 3B argonda olsaydı?','2B ideal gazda T·A sabittir (γ = 2): sıcaklık iki katına çıkar, laboratuvarda moleküllerin kendi alanı yüzünden biraz daha fazla. 3B tek atomlu gazda TV<sup>2/3</sup> sabittir: hacim yarıya inince sıcaklık 2<sup>2/3</sup> ≈ 1,59 katına çıkar, örneğin 300 K’den 476 K’e.'],
+ ['“Graham” düzeninde helyum ile argonun sağ yarıya geçiş hızını karşılaştır.','Helyum √(39,95/4,00) ≈ 3,2 kat daha sık geçer. Dördüncü grafikte helyumun sağdaki oranı %50’ye çok daha hızlı tırmanır; “Ölçümler”deki geçiş sayılarının oranı da 3’e yakındır (az sayıda olay olduğu için dalgalanır). İkinci türü kripton yap: bu kez ikinci tür daha yavaş geçer.'],
+ ['“Barometrik” düzeninde argonun ölçek yüksekliğini oku, sonra sıcaklığı iki katına çıkar.','Ölçek yüksekliği H = kT/mg’dir; sıcaklık iki katına çıkınca H de iki katına çıkar ve argon yukarı doğru yayılır. Gerçek havada H ≈ 8 km’dir: her 8 km’de basınç yaklaşık e ≈ 2,7 kat düşer.'],
+ ['“Serbest genleşme”de bölmeyi kaldır. Sıcaklık değişiyor mu? Lennard-Jones’u açıp tekrarla.','Yalnız itmeli gazda sıcaklık neredeyse hiç değişmez: gaz boşluğa yayılırken iş yapmaz. Çekim açıkken moleküller birbirinden uzaklaşırken potansiyel enerjileri artar, kinetik enerjileri azalır: gaz belirgin biçimde soğur. Gerçek gazların Joule–Thomson soğuması da bu çekimden gelir.'],
+ ['“Isı iletimi”nde sıcaklık profili tam doğru mu?','Ortası doğruya yakındır, ama duvarların hemen yanında bir sıçrama vardır: duvara çarpıp dönen molekül duvar sıcaklığını tam taşımaz, seyrek gazda bu “sıcaklık sıçraması” belirgindir. Molekül ekleyerek yoğunluğu artır: sıçrama küçülür.'],
+ ['“Yoğuşma”da Z = PA/NkT neden 1’in çok altına düşüyor? Sonra sıcaklığı 300 K’e çıkar.','Damlacıktaki moleküller duvara çarpmaz ve birbirini çeker; duvara ulaşan seyrek buhar az basınç yapar, Z 0,1–0,2’ye iner. 300 K’de damlacıklar buharlaşır, Z 1’in biraz üstüne çıkar: artık moleküllerin kendi alanı baskındır. g(r)’deki keskin tepeler de kaybolur.'],
+ ['Atmosfer aracında Erzurum’u seç. Su kaç derecede kaynar? Everest’te?','Erzurum’da (1890 m) standart basınç deniz düzeyinin yaklaşık %80’idir ve su yaklaşık 93,7 °C’de kaynar. Everest’in zirvesinde basınç %31’e iner, su yaklaşık 70 °C’de kaynar: makarna pişmez.'],
+ ['Otto çevriminde sıkıştırma oranını 9’dan 12’ye çıkar. Verim ne kadar artar?','η = 1 − r<sup>1−γ</sup>: γ = 1,4 ile %58,5’ten %63’e. Benzinli motorda oran, karışımın kendiliğinden tutuşması (vuruntu) yüzünden sınırlıdır; dizel motorlar daha yüksek oranda çalışır. Gerçek motor verimleri sürtünme ve ısı kayıpları yüzünden bunun yaklaşık yarısıdır.']];
+ $('tryBox').innerHTML=TRY.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');}
+// ================= DOĞRULAMA =================
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]==='geçti'?'<span class="ok">geçti</span>':'<span class="bad">'+r[5]+'</span>'}</td></tr>`).join('');}
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const was=V.run;V.run=false;const t0=performance.now();const R2=await runTests(rows=>vtable(rows));vtable(R2);b.disabled=false;b.textContent='Testleri tekrar çalıştır';V.run=was;$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,1)+' sn); '+R2.filter(r=>r[5]==='geçti').length+' / '+R2.length+' geçti.';};
+// ================= İNDİRME VE PAYLAŞIM =================
+function csv(){let o='# Bilim Lab 21 · Gaz yasalari ve molekuler dinamik · duzen='+C.pre+'; LJ='+C.lj+'; isi='+C.th+'; piston='+C.pm+'; ikinci tur='+C.sp2+'; g='+C.g+'\n# birimler: argon (sigma=0.3405 nm, eps/k=119.8 K, m=39.948 u); 2B basinc mN/m\nt_ps;T_K;P_duvar_mN_m;P_ort_mN_m;P_virial_mN_m;P_ideal_mN_m;P_argon_mN_m;P_tur2_mN_m;A_nm2;N;E_N_eps;yogun_oran;sagdaki_argon;sagdaki_tur2\n';
+ const f=(v,d)=>tr(v,d);for(const q of SER)o+=[f(q.t*TAUPS,2),f(q.T*TK,2),f(q.P*PMN,4),f(q.Pe*PMN,4),f(q.Pv*PMN,4),f(q.N*q.T/q.A*PMN,4),f(q.P0*PMN,4),f(q.P1*PMN,4),f(q.A*AN2,2),q.N,f(q.E,4),f(q.c,3),q.nR0,q.nR1].join(';')+'\n';
+ o+='\n# anlik molekuller\nno;tur;kutle_u;x_nm;y_nm;hiz_m_s\n';for(let i=0;i<S.N;i++)o+=(i+1)+';'+(S.sp[i]?C.sp2:'Ar')+';'+f(S.m[i]*AR.m,2)+';'+f(S.x[i]*SNM,3)+';'+f(S.y[i]*SNM,3)+';'+f(Math.hypot(S.vx[i],S.vy[i])*VUNIT,1)+'\n';return o.replace(/−/g,'-');}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent='CSV’yi kopyala',1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;for(const id of['csvBtn','pngBtn'])$(id).hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
 const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
-$('csvBtn').onclick=()=>save('gaz-yasalari.csv',csv(),$('csvBtn'));$('pngBtn').onclick=()=>$('cv').toBlob(b=>b&&save('gaz-kabi.png',b,$('pngBtn')),'image/png');
-// ---------- doğrulama ----------
-function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
-vtable(STATIC.rows);
-$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const was=C.run;C.run=false;ui();const t0=performance.now();await runTests(rows=>vtable(rows));b.disabled=false;b.textContent='Testleri tekrar çalıştır';C.run=was;ui();$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,1)+' sn).';};
-// ---------- döngü ----------
-let fr=0;
-function loop(ts){if(C.run){const n=C.spd;for(let k=0;k<n;k++){step(S);measure();}if(fr%2===0)sampleSpeeds();fr++;
-  drawMain();readouts();if(fr%3===0){drawH();drawPV();drawT();}if(fr%30===0)ui();}
+$('csvBtn').onclick=()=>dl&&save('gaz-'+C.pre+'.csv',csv(),$('csvBtn'));$('pngBtn').onclick=()=>{if(!dl)return;drawMain();$('cv').toBlob(b=>b&&save('gaz-'+C.pre+'.png',b,$('pngBtn')),'image/png');};
+function fromObj(o){if(!o||typeof o!=='object')throw 0;const n=newC();const N=v=>typeof v==='number'&&isFinite(v);const cl=(v,a,b,d)=>N(v)?Math.max(a,Math.min(b,v)):d;
+ if(PRE[o.pre])n.pre=o.pre;n.lj=!!o.lj;if(['nve','wall','ber','grad'].includes(o.th))n.th=o.th;n.pm=o.pm==='free'?'free':o.pm==='driven'?'driven':'fixed';n.T0=cl(o.T0,0.05,8,2.5);n.T1=cl(o.T1,0.05,8,1);n.Y=cl(o.Y,3,60,40);n.Pext=cl(o.Pext,0.01,1,0.1);n.g=cl(o.g,0,0.5,0);
+ if(SP2[o.sp2])n.sp2=o.sp2;n.frac=cl(o.frac,0,1,0);const p=o.part||{};n.part={on:!!p.on,hole:cl(p.hole,0,30,4)};if(['1','2','3'].includes(o.spd))n.spd=o.spd;n.N=Math.round(cl(o.N,2,600,200));
+ const l=o.Ly||{};n.Ly={col:l.col==='species'?'species':'speed',vec:!!l.vec,trail:l.trail!==false,grid:!!l.grid,meters:l.meters!==false};return n;}
+function applyObj(o){const n=fromObj(o);C=n;S=makeSys({N:C.N,Lx:BOX.Lx,Ymax:BOX.Ymax,Y:C.Y,lj:C.lj,T:C.T0,T0:C.T0,T1:C.T1,th:C.th,pm:C.pm,Pext:C.Pext,Mp:40,tau:0.3,g:C.g,m2:SP2[C.sp2],frac:C.frac,part:C.part.on?{x:BOX.Lx/2,on:true}:null,seed:(Math.random()*1e9)|0,cap:800});
+ if(!S.part)S.part={x:BOX.Lx/2,h0:0,h1:0,on:false};setHole();S.Yt=C.Y;resetMeas();sel=-1;TR=[];ctlBuild();press('pre',C.pre);charts();readouts();}
+$('shCopy').onclick=async()=>{C.N=S.N;C.Y=S.pm==='driven'?S.Yt:S.Y;const code='BL21:'+JSON.stringify(C);$('shIn').value=code;try{await navigator.clipboard.writeText(code);$('shCopy').textContent='Kopyalandı';}catch(e){$('shCopy').textContent='Kutudan kopyala';}setTimeout(()=>$('shCopy').textContent='Kodu kopyala',1600);logE('Paylaşım kodu üretildi.');};
+$('shLoad').onclick=()=>{const t=$('shIn').value.trim();try{if(!t.startsWith('BL21:'))throw 0;const o=JSON.parse(t.slice(5));pushUndo();applyObj(o);logE('Paylaşım kodundan yüklendi.');}catch(e){$('shLoad').textContent='Kod geçersiz';setTimeout(()=>$('shLoad').textContent='Koddan yükle',1600);}};
+// ================= DÜĞMELER, DÖNGÜ, AÇILIŞ =================
+$('play').onclick=()=>{V.run=!V.run;$('play').textContent=V.run?'Duraklat':'Devam';};
+$('reset').onclick=()=>{loadPreset(C.pre,true);logE('Düzen baştan kuruldu.');};
+$('undo').onclick=()=>{if(!UNDO.length)return;const o=fromObj(JSON.parse(UNDO.pop()));$('undo').disabled=!UNDO.length;const fr2=o.frac;C=o;applyC();if(Math.abs(fr2-C.frac)>1e-9||true)setFrac(fr2);if(S.pm==='driven'){S.Yt=Math.max(Ymin(S),C.Y);}ctlBuild();logE('Geri alındı.');};
+$('addA').onclick=()=>{const k=addParticles(S,25,ema?ema.T:Tkin(S),0,0.5,S.part.on?S.part.x-0.5:S.Lx-0.5);C.N=S.N;logE('+'+k+' argon (N = '+S.N+').');};
+$('addB').onclick=()=>{const k=addParticles(S,25,ema?ema.T:Tkin(S),1,0.5,S.part.on?S.part.x-0.5:S.Lx-0.5);C.N=S.N;logE('+'+k+' '+SP2N[C.sp2].toLowerCase()+' (N = '+S.N+').');spLeg();};
+$('remN').onclick=()=>{removeParticles(S,25);if(sel>=S.N)sel=-1;C.N=S.N;logE('−25 molekül (N = '+S.N+').');};
+document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea,button'))return;if(e.key===' '&&!e.target.closest('canvas')){e.preventDefault();$('play').click();}else if(e.key==='z'||e.key==='Z'){$('undo').click();}});
+function loop(){if(V.run&&S){const n=SPN[C.spd];for(let k=0;k<n;k++){step(S);measure();}if(fr%2===0)sampleSpeeds();if(sel>=0&&sel<S.N&&fr%2===0){TR.push([S.x[sel],S.y[sel]]);if(TR.length>600)TR.shift();}fr++;
+  drawMain();if(fr%3===0){charts();readouts();}if(fr%30===0&&CT.Y&&document.activeElement!==CT.Y.inp)CT.Y.sync();}
  requestAnimationFrame(loop);}
-function redrawAll(){colors();full();drawM();drawW();}
-const ro=new ResizeObserver(()=>{if(S){drawMain();drawH();drawPV();drawT();drawM();drawW();}});for(const id of['main','fH','fV','fT','fM','fW'])ro.observe($(id));
+function redrawAll(){colors();drawMain();charts();drawTool();}
+const ro=new ResizeObserver(()=>{if(S){drawMain();charts();drawTool();}});for(const id of['mainW','fH','araclar'])ro.observe($(id));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
 new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-function start(d){colors();build(d&&d.pre&&PRE[d.pre]?d.pre:'serbest');for(let k=0;k<400;k++){step(S);measure();}sampleSpeeds();full();drawM();drawW();requestAnimationFrame(loop);}
-hot?.snapshot?.(()=>({pre:C.pre}));
+if(location.search.includes('pwtest'))window.__t={get S(){return S;},get C(){return C;},V,TL,loadPreset,fromObj,applyObj,csv,toolTab,charts,drawMain,runTests,setFrac,step,measure};
+function start(d){colors();chips('spd',SPD,'2',k=>{C.spd=k;press('spd',k);});chips('pre',Object.entries(PRE).map(([k,v])=>[k,v[0]]),'serbest',k=>loadPreset(k));chips('tabs',TABS,'tA',k=>toolTab(k));
+ refBuild();tryBuild();vtable(STATIC.rows);toolCtl();calcBuild();
+ let ok=false;if(d&&d.C){try{applyObj(d.C);ok=true;}catch(e){}}
+ if(!ok)loadPreset('serbest',true);UNDO.length=0;$('undo').disabled=true;
+ toolTab('tA');logE('Laboratuvar açıldı: '+S.N+' argon atomu, '+Math.round((ema?ema.T:Tkin(S))*TK)+' K.');requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({C:JSON.parse(JSON.stringify({...C,N:S?S.N:C.N}))}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
 </script>

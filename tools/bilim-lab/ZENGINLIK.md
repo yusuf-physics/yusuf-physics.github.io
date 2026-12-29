@@ -80,7 +80,7 @@ Sıra, sayfaların bugünkü sadeliğine göre belirlendi. Yapılanları işaret
 - [x] 10 · Matematik · Fraktallar — 27 Aralık 2026
 - [x] 14 · Kimya · Asit–baz titrasyonu — 28 Aralık 2026
 - [x] 32 · Coğrafya · Harita projeksiyonları — 29 Aralık 2026
-- [ ] 21 · Kimya/Fizik · Gaz yasaları ve moleküler dinamik
+- [x] 21 · Kimya/Fizik · Gaz yasaları ve moleküler dinamik — 30 Aralık 2026
 - [ ] 16 · Matematik · Olasılık ve merkezi limit teoremi
 - [ ] 09 · Kimya · Kristal yapılar
 - [ ] 11 · Jeoloji · Depremler ve sismik dalgalar
