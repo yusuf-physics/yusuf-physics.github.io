@@ -9,6 +9,19 @@ ilk 150 satırına bak). F1'in ilk sürümü doğrudur ama incedir: bölümler 9
 
 Kök dizin: `/home/claude/yusuf-physics.github.io/kitap-dizisi/`. Kitap dizini: `fizik-1-mekanik/`.
 
+## AZ TOKEN KİPİ (29 Aralık 2026, kullanıcı: "daha az token harcayacak şekilde devam") — aşağıdaki her şeyin önündedir
+b01–b08 yazarları bölüm başına 250–330 bin token ve 75–110 araç çağrısı harcadı; kullanım sınırı doldu. Bundan sonra:
+- **Okuma:** Yalnızca bu dosyayı, kendi bölüm dosyanı (bir kez, baştan sona) ve `yanit-bNN.tex`'i oku. F3/F4 örnek bölümlerini,
+  komşu bölümleri, `DERINLESTIRME.md`'yi okuma (öneri maddeni ve komşu bilgisini görev metni verir). Düzenlemeden sonra dosyayı
+  yeniden okuma; yer bulmak için `grep -n`.
+- **Yazma:** Eklemeleri **en çok 5 büyük parça** hâlinde yap (her parça bütün bir `\section` ya da örnek+şekil öbeği; `python3` ile
+  yerleştirme ya da Edit). Küçük düzeltme turları yapma.
+- **Hedef:** Çıtanın hemen üstü: **56–60 KB**, test derlemesinde 18 (en çok 19) sayfa. `olc.py` "tamam" ve sayfa ≥18 olunca dur.
+- **Derleme:** En çok 3 kez. Görsel denetim: yalnızca en karmaşık yeni şeklin sayfası, bir kez, `-r 45`.
+- **Web:** 4–5 WebSearch; sonuçta özet görünmüyorsa en kritik 2–3 iddia için **WebFetch** (tek sayfa, kısa ve kesin soruyla) kullan.
+  web-fetch alt ajanı **kullanma**. 4 doğrulama yeter; doğrulanamayanı ``anlatılır'' diye işaretle ya da yazma.
+- **Rapor:** en çok 80 kelime.
+
 ## Önce oku
 1. `fizik-1-mekanik/notlar/DERINLESTIRME.md` — hedef, komşu kitaplar ve **senin bölümünün öneri maddesi** (daha iyisi varsa
    uygulanabilir; ama eksik sayılar — örnek, şekil, kanıt — mutlaka kapanmalı).
