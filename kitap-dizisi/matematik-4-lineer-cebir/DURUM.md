@@ -19,7 +19,7 @@ Bütün kitap: `kitap.tex`'in başındaki komut (kum havuzu yüzünden kitap-diz
 
 | Bölüm | KB | örnek | şekil | kanıt | alıştırma | kutu | test s. | doğrulama | durum |
 |---|---|---|---|---|---|---|---|---|---|
-| b01-dogrusal-denklemler | | | | | | | | | ⏳ |
+| b01-dogrusal-denklemler | 75,2 | 7 | 3 | 16 | 17 | 5 | 20 | 9 | ✅ 30 Aralık (VAT 8389, Dokuz Bölüm/Fangcheng + Liu Hui 263 sayma tahtası, Newton 1707, Gauss–Pallas 1810, Jordan–Clasen 1888, Grcar 2011; satır işlemleri T1.2, varlık T1.4, 0/1/∞ S1.6, RREF tekliği T1.8, m<n homojen T1.11, özel+homojen T1.13, kare sistemler T1.14, interpolasyon S1.15, işlem sayısı Ö1.16) |
 | b02-matrisler | | | | | | | | | ⏳ |
 | b03-determinant | | | | | | | | | ⏳ |
 | b04-vektor-uzaylari | | | | | | | | | ⏳ |
