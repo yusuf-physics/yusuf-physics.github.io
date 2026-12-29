@@ -15,7 +15,7 @@ Durum: ✅ yayımlandı · 🔄 yazılıyor · ⏳ sırada
 
 ## Yeniden ele alınacaklar (kalite, 22 Aralık 2026)
 
-(24 Aralık: her çalışma yine tek kitap; sıra F4 düzeltmesi ✅ → M3 ✅ (27 Aralık, 397 s.) → F1 düzeltmesi ✅ (29 Aralık, 369 s.) → **M4 (sıradaki)** → F2 düzeltmesi → M5 → F5 …)
+(24 Aralık: her çalışma yine tek kitap; sıra F4 düzeltmesi ✅ → M3 ✅ (27 Aralık, 397 s.) → F1 düzeltmesi ✅ (29 Aralık, 369 s.) → **M4 (30 Aralık'ta başladı, 🔄)** → F2 düzeltmesi → M5 → F5 …)
 Kullanıcının isteğiyle, F3 ve M1 düzeyinin altında kalan kitaplar kendi hatlarında yeni kitaplardan önce derinleştirilir;
 hatlar kitap kitap değişmeye devam eder. Fizik hattı: F4 → F1 → F2 (sonra F5). Matematik hattı: M2 (sonra M3). Derinleştirilen
 kitap kendi tablosunda 🔄 olarak işaretlidir; bir derinleştirme bitince o hattın sıradaki derinleştirmesi 🔄 yapılır
@@ -66,7 +66,7 @@ kitap kendi tablosunda 🔄 olarak işaretlidir; bir derinleştirme bitince o ha
 | M1 | Mantık, Kümeler ve Kanıt | Önermeler mantığı, kümeler, bağıntılar, fonksiyonlar, sonsuzluklar, kanıt yöntemleri (409 s.) | ✅ |
 | M2 | Analiz I — Tek Değişkenli | Reel sayılar, diziler, limit, süreklilik, türev, integral, seriler (2. sürüm 435 s., 23 Aralık 2026; ilk sürüm 257 s.) | ✅ |
 | M3 | Analiz II — Akışın Hikâyesi (Çok Değişkenli ve Vektör Analizi) | Rⁿ, kısmi türev, türev ve zincir kuralı, uç değerler, ters/kapalı fonksiyon, Lagrange, katlı integral, değişken değiştirme, eğri ve yüzey integralleri, Green, Gauss, Stokes, diferansiyel formlar (397 s., 27 Aralık 2026; 73 KB / 141 / 47; 15/15 çıtayı geçiyor) | ✅ |
-| M4 | Lineer Cebir | Vektör uzayları, matrisler, determinant, özdeğerler, iç çarpım, spektral teorem | ⏳ |
+| M4 | Lineer Cebir — Doğrusallığın Hikâyesi | Doğrusal denklemler, matrisler, determinant, vektör uzayları, taban ve boyut, doğrusal dönüşümler, özdeğerler, Jordan biçimi, iç çarpım, dikgen dönüşümler, spektral teorem, SVD, Markov ve PageRank, sayısal lineer cebir, tensörler (30 Aralık 2026'da başladı) | 🔄 |
 | M5 | Diferansiyel Denklemler | Adi diferansiyel denklemler, varlık-teklik, sistemler, Laplace, seri çözümleri | ⏳ |
 | M6 | Soyut Cebir | Gruplar, halkalar, cisimler, Galois kuramı | ⏳ |
 | M7 | Reel Analiz ve Ölçü Teorisi | Lebesgue ölçüsü ve integrali, Lp uzayları | ⏳ |
