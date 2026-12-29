@@ -90,7 +90,7 @@ düzeyinde kalır.
 
 | Bölüm | KB | örnek | şekil | kanıt | alıştırma | kutu | test s. | doğrulama | Durum |
 |---|---|---|---|---|---|---|---|---|---|
-| b01 | 37,0 | 2 | 0 | 4 | 11 | 7 | – | – | ⏳ |
+| b01 | 70,7 | 7 | 4 | 9 | 17 | 8 | 21 | 8 | ✅ derinleştirildi: Gauss hata yasası, Δ/√12, eğim/kesişim belirsizliği, ağırlıklı ortalama (kanıtlar); Michelson 1879 histogramı ve CODATA 2018 G ölçümleri (gerçek veri), sarkaç doğrusu; ``Ölçümleri birleştirmek'' ve ``Meridyeni ölçmek'' kesimleri; 0,2 mm kısalığın nedeni çekül sapması olarak düzeltildi |
 | b02 | 31,1 | 3 | 1 | 8 | 10 | 3 | – | – | ⏳ |
 | b03 | 40,1 | 0 | 2 | 6 | 10 | 10 | – | – | ⏳ |
 | b04 | 29,1 | 5 | 1 | 7 | 12 | 3 | – | – | ⏳ |
