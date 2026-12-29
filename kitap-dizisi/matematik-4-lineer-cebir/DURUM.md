@@ -1,0 +1,39 @@
+# M4 yazım durumu (oturum notu)
+
+Kitap: **Lineer Cebir: Doğrusallığın Hikâyesi**. Ayrıntılı plan: `notlar/PLAN.md`.
+Yazar alt ajanı yönergesi: `notlar/YAZAR-YONERGESI.md` (bir ajana TEK bölüm; aynı anda en çok bir yazar).
+Tek bölüm sınaması (kitap-dizisi dizininden): `bash araclar/derle.sh matematik-4-lineer-cebir N`.
+Bütün kitap: `kitap.tex`'in başındaki komut (kum havuzu yüzünden kitap-dizisi dizininden `\input@path` ile; her geçişten önce
+çıktı dizinindeki eski .pdf/.log/.out silinir).
+
+**Durum: 🔄 yazılıyor.** Başlangıç 30 Aralık 2026 (zamanlanmış görev).
+
+| Dosya | Durum |
+|---|---|
+| notlar/PLAN.md, notlar/YAZAR-YONERGESI.md, kitap.tex, m4-makrolar.tex, test-bolum.tex | bitti (30 Aralık) |
+| kapak, onsoz-metni | bitti (önsözdeki hikâye listesi bölümler bitince denetlenecek; derlendi, kapak görsel olarak denetlendi) |
+| b01--b15 | aşağıdaki tabloya bakın |
+| ekler (ek-ozet, kronoloji, kim kimdir, yanıtlar), kaynakca | yazılmadı (kitap bitince `python3 araclar/ekleri_olustur.py matematik-4-lineer-cebir --yaz`) |
+
+## Bölümler
+
+| Bölüm | KB | örnek | şekil | kanıt | alıştırma | kutu | test s. | doğrulama | durum |
+|---|---|---|---|---|---|---|---|---|---|
+| b01-dogrusal-denklemler | | | | | | | | | ⏳ |
+| b02-matrisler | | | | | | | | | ⏳ |
+| b03-determinant | | | | | | | | | ⏳ |
+| b04-vektor-uzaylari | | | | | | | | | ⏳ |
+| b05-taban-boyut | | | | | | | | | ⏳ |
+| b06-dogrusal-donusumler | | | | | | | | | ⏳ |
+| b07-ozdegerler | | | | | | | | | ⏳ |
+| b08-jordan | | | | | | | | | ⏳ |
+| b09-ic-carpim | | | | | | | | | ⏳ |
+| b10-dikgen-donusumler | | | | | | | | | ⏳ |
+| b11-spektral-teorem | | | | | | | | | ⏳ |
+| b12-svd | | | | | | | | | ⏳ |
+| b13-markov-pagerank | | | | | | | | | ⏳ |
+| b14-sayisal-lineer-cebir | | | | | | | | | ⏳ |
+| b15-tensorler | | | | | | | | | ⏳ |
+
+## Kalan iş
+b01–b15, ekler ve kaynakça, bütün kitabın derlenmesi ve denetimi, yayım.
