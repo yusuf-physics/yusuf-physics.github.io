@@ -163,5 +163,9 @@ const T=[
 [162, "Fizik", "Elektromanyetik indüksiyon: dinamo, transformatör ve düşen mıknatıs", null],
 [163, "Matematik", "Origami matematiği: katlayarak küp kökü almak ve Miura katlaması", null],
 [164, "Kimya", "Kromatografi: siyah mürekkep kaç renkten oluşur?", null],
-[165, "Coğrafya", "Yamaçların iklimi: bakı, eğim ve Güneş’in açısı", null]
+[165, "Coğrafya", "Yamaçların iklimi: bakı, eğim ve Güneş’in açısı", null],
+[166, "Fizik", "Rezonans: salıncak, kırılan kadeh ve Tacoma köprüsü", null],
+[167, "Matematik", "Penrose döşemeleri ve yarı kristaller: hiç tekrarlamayan desen", null],
+[168, "Kimya", "Gazların çözünürlüğü: gazoz neden köpürür, dalgıç neden vurgun yer?", null],
+[169, "Coğrafya", "Deniz buzu ve buzdağları: tuzlu su nasıl donar?", null]
 ];
