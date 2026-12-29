@@ -89,6 +89,7 @@ category: "App"
 | 54 | Chemistry | [Molecular geometry](/en/posts/bilim-lab-54-molekul-geometrisi/) |
 | 55 | Mathematics | [Topology](/en/posts/bilim-lab-55-topoloji/) |
 | 56 | Physics | [Quantum entanglement and Bell's inequality](/en/posts/bilim-lab-56-kuantum-dolaniklik/) |
+| 57 | Geography | [Traffic and urbanisation](/en/posts/bilim-lab-57-trafik-kentlesme/) |
 
 ### Before Bilim Lab
 

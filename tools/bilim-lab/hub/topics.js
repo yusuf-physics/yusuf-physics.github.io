@@ -55,7 +55,7 @@ const T=[
 [54, "Kimya", "Molekül geometrisi", "https://claude.ai/artifact/67DDH84L8YZeJgHD4NurfB"],
 [55, "Matematik", "Topoloji", "https://claude.ai/artifact/6zNL8fDBvWLdiwvN57TYHY"],
 [56, "Fizik", "Kuantum dolanıklık ve Bell eşitsizliği", "https://claude.ai/artifact/7k3xQUewKxZBdScAa5VqNn"],
-[57, "Coğrafya", "Trafik ve kentleşme", null],
+[57, "Coğrafya", "Trafik ve kentleşme", "https://claude.ai/artifact/CH7bdzezuHTh6eaoZm6ov9"],
 [58, "Bilgisayar", "Yapay sinir ağı eğitimi", null],
 [59, "Fizik", "Ising modeli", null],
 [60, "Astronomi", "Ötegezegen keşfi", null],

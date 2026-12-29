@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>if(!window.claude)window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.csv')?'text/csv':'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}}:null};</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 57 · Coğrafya · Trafik ve kentleşme</title>
+<meta name="claude:search" content="Etkileşimli trafik ve kent laboratuvarı: halka yolda hayalet sıkışıklık (Sugiyama 2008 deneyi), akıllı sürücü modeli IDM, Nagel–Schreckenberg hücresel otomatı, tepki süresi ve sürücü gürültüsü, dizi kararlılığı, trafik ışığı ve darboğaz, dalga sönümleyen otonom araçlar; temel diyagram akış–yoğunluk–hız, Lighthill–Whitham–Richards kuramı, şok dalgaları, ışıkta kuyruk, hücre aktarım modeli; Braess paradoksu, BPR yol süresi fonksiyonu; kent büyümesi, difüzyonla sınırlı kümelenme, fraktal boyut; Zipf yasası, Gibrat süreci, Türkiye’nin il nüfusları; Bettencourt kentsel ölçeklenme üsleri">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a traffic engineer's control room above a test track: a ring of cars seen from above, a time–space chart scrolling like a seismograph, and the city spreading beyond the fence
+   IDEA jams are collective waves, not accidents: below a critical density a disturbance fades, above it the same tap on the brakes grows into a stop-and-go wave that travels backwards; cities show similar self-organised laws (fractal growth, Zipf, scaling)
+   PICTURE the test circuit from above: cars coloured by speed (slow red, fast teal), a traffic light, a speed-limit sector, a detector loop; below it the trajectories in time and space where a jam is a red stripe moving upstream
+   COLOUR Bilim Lab geography teal for the interface; speed scale red → amber → teal; warnings red
+   TYPE Literata for prose, Inter for controls and figures
+   LAYOUT laptop: circuit two thirds with three charts under it, side column with readouts and grouped controls; tools in tabs; reference and theory below */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#0a7ea4,#075a75);--acc:light-dark(#0a7ea4,#5cc3e6);--red:light-dark(#c1121f,#ff6b6b);--eq:light-dark(#0e7c66,#4fc7a8);
+--c2:light-dark(#1d5fb8,#6aa8f0);--c3:light-dark(#b87a00,#f2c14e);--c4:light-dark(#0e7c66,#4fc7a8);--c5:light-dark(#c1121f,#ff6b6b);--grid:light-dark(#eef0f3,#1b2028)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:10px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:auto;aspect-ratio:8/5;max-height:640px;min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cv{touch-action:none!important;cursor:grab}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.leg i.ln{width:16px;height:3px;border-radius:0;vertical-align:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--rule)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.row>.sub{margin:10px 0 0;min-width:72px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+#hint{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px;align-content:start}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:24px;letter-spacing:-.01em;white-space:normal;line-height:1.15}
+#status{font:14px/1.5 Inter,sans-serif;color:var(--ink);margin:0;min-height:4.5em;background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 4px 4px 0}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:280px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.data{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols,.data{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,1fr)}.row>.sub{margin:4px 0 0}}
+[hidden]{display:none!important}
+.sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){#main{aspect-ratio:4/3}}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:0 max(5vw,16px)}
+.nav .wrap{display:flex;gap:4px 18px;flex-wrap:wrap;font:500 14px/1 Inter,sans-serif;padding:12px 0}
+.nav a{color:var(--mute);text-decoration:none;padding:6px 0}.nav a:hover{color:var(--acc)}
+#main{aspect-ratio:4/3;max-height:720px}
+.small{font:13px/1.45 Inter,sans-serif;color:var(--mute);margin:0}
+#log{font:13px/1.45 Inter,sans-serif;max-height:150px;overflow:auto;margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+#log li{padding:5px 0;border-bottom:1px solid var(--rule);margin:0;max-width:none}
+#log b{color:var(--acc);font-weight:600}
+.box{border:1px solid var(--rule);border-radius:6px;padding:12px 14px;display:grid;gap:8px;font-family:Inter,sans-serif}
+.box h3{margin:0;font:600 15px Inter,sans-serif}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font:14px/1.4 Inter,sans-serif}.kv span{color:var(--mute)}.kv b{font-weight:600;font-variant-numeric:tabular-nums}
+.stack{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:13px Inter,sans-serif}
+.stack .it{border:1px solid var(--rule);border-radius:4px;padding:4px 8px;font-variant-numeric:tabular-nums;background:var(--panel)}
+.tool{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+.tool .fig{aspect-ratio:4/3;border:1px solid var(--rule);border-radius:6px;min-height:0}
+.tool .fig.half{aspect-ratio:auto;height:300px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.out{font:14px/1.5 Inter,sans-serif;display:grid;gap:10px;overflow-x:auto}
+.ref{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px}
+.tl{list-style:none;padding:0;margin:0;border-left:2px solid var(--acc)}
+.tl li{padding:0 0 12px 16px;position:relative;max-width:none}.tl li::before{content:'';position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tl b{font-family:Inter,sans-serif}
+@media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}#main{aspect-ratio:1/1}.mgrid{grid-template-columns:repeat(var(--n,2),minmax(0,64px))}}
+
+select{font:500 15px Inter,sans-serif;min-height:40px;padding:0 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);max-width:100%}
+.sel{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font:14px Inter,sans-serif}
+.sel label{display:flex;gap:8px;align-items:center}
+#main{aspect-ratio:auto;height:clamp(420px,62vh,640px);max-height:none}
+#cv{cursor:crosshair}
+#tlw{height:64px;min-height:0;border:1px solid var(--rule);border-radius:6px}
+#tlw canvas{cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{min-height:34px;padding:0 10px;font-size:13px}
+.grp{display:grid;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.grp:last-child{border-bottom:0;padding-bottom:0}
+.grp h4{margin:0;font:600 14px Inter,sans-serif;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.grp h4 output{font-weight:600;font-variant-numeric:tabular-nums}
+.ev{display:grid;gap:4px;font:13px/1.4 Inter,sans-serif;margin:0;padding:0;list-style:none}
+.ev li{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--rule);border-radius:4px;padding:4px 4px 4px 8px;margin:0;max-width:none}
+.ev li button{min-height:30px;padding:0 8px;font-size:13px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font:600 12px/1.6 Inter,sans-serif;background:color-mix(in srgb,var(--acc) 15%,var(--bg));color:var(--ink)}
+.pill.warn{background:color-mix(in srgb,var(--red) 15%,var(--bg))}
+th.sort{cursor:pointer;user-select:none}th.sort:hover{color:var(--acc)}
+.tbl-sm td,.tbl-sm th{padding:5px 8px}
+.read.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){#main{height:auto;aspect-ratio:3/4}}
+.ovl{position:absolute;right:8px;bottom:30px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
+.ovl button{font:500 12px Inter,sans-serif;padding:4px 9px;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:rgba(15,18,30,.72);color:#e6e9ef;cursor:pointer}
+.ovl button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:10px}
+.clock{display:flex;flex-direction:column;min-width:220px}.clock strong{font:600 20px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .ch{font:600 11px Inter,sans-serif;color:var(--mute);text-align:center;padding:2px 0}
+.cal .cd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border:1px solid var(--rule);border-radius:4px;background:var(--panel);cursor:pointer;color:var(--ink);font:500 12px Inter,sans-serif}
+.cal .cd:hover{border-color:var(--acc)}.cal .cd canvas{width:34px;height:34px}
+.ok{color:var(--eq);font-weight:600}.bad{color:var(--red);font-weight:600}
+input.num{width:96px}
+#eBody td:first-child{white-space:nowrap}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:14px;align-items:start}
+@media (max-width:700px){.cols2{grid-template-columns:1fr}}
+
+/* 57 */
+#mainW{height:clamp(440px,62vh,620px);min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--panel);position:relative}
+#mainW canvas{touch-action:none;cursor:default}
+.charts{grid-template-columns:repeat(3,minmax(0,1fr))}
+.charts .fig{height:250px}
+#oV1{color:var(--acc)}
+.calc{display:grid;gap:14px}
+.calc .cr{border:1px solid var(--rule);border-radius:6px;padding:10px 12px;display:grid;gap:8px;font:14px/1.4 Inter,sans-serif;background:var(--bg)}
+.calc .cr h4{margin:0;font:600 14px Inter,sans-serif}
+.calc .in{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.calc .in label{display:flex;gap:6px;align-items:center}
+.calc input{width:92px;min-height:36px;font:14px Inter,sans-serif;padding:0 8px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.calc .res{font-weight:600;font-variant-numeric:tabular-nums}
+.kt td.p{font-variant-numeric:tabular-nums;white-space:nowrap}
+.kt tr[data-p]{cursor:pointer}
+.kt tr[data-p]:hover td{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.scale{display:flex;align-items:center;gap:8px;font:12px Inter,sans-serif;color:var(--mute);margin-top:6px}
+.scale i{display:inline-block;width:120px;height:10px;border-radius:3px;background:linear-gradient(90deg,#c62828,#e0a100,#0a9e8a)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#mainW{height:min(112vw,500px)}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="/bilim-lab/">Bilim Lab</a> · 57 · Coğrafya</p>
+<h1>Trafik ve kentleşme</h1>
+<p class="lead">2008’de Japonya’da 22 sürücüden 230 metrelik bir çemberde sabit hızla dönmeleri istendi. Önlerinde kaza, kavşak ya da daralma yoktu, yine de birkaç dakika içinde bir sıkışıklık belirdi ve arabaların akışının tersine doğru yürüdü. Trafik sıkışıklığı çoğu zaman bir olay değil, kolektif bir dalgadır: belli bir yoğunluğun üstünde, bir sürücünün hafifçe frene basması büyüyerek dur-kalk dalgasına dönüşür. Bu laboratuvarda bir test pistini yönetiyorsun: araç sayısını, sürücülerin tepki süresini, ışığı, darboğazı ve dalga sönümleyen otonom araçları değiştir. Araçlar bölümünde ise yeni bir kısayolun neden herkesi yavaşlattığını, kentlerin nasıl büyüdüğünü ve büyüklüklerinin neden Zipf yasasına uyduğunu keşfet.</p>
+</div></header>
+<nav class="nav" aria-label="Bölümler"><div class="wrap"><a href="#lab">Laboratuvar</a><a href="#araclar">Araçlar</a><a href="#basvuru">Başvuru</a><a href="#teori">Teori</a><a href="#yontem">Doğrulama</a><a href="#dene">Kendin dene</a><a href="#ilgili">Bağlantılar</a></div></nav>
+<main>
+<section class="band" id="lab"><div class="wrap lab">
+ <div class="stage">
+  <div class="row"><p class="sub">Hazır</p><div class="chips" id="pre"></div></div>
+  <div class="fig" id="mainW"><canvas id="cv" tabindex="0" aria-label="Yukarıdan görülen halka yol: araçlar hızlarına göre renkli (yavaş kırmızı, hızlı turkuaz). Bir araca tıklayıp ayrıntısını gör; Fren düğmesi seçili aracı kısa süre frenletir."></canvas></div>
+  <div class="bar"><button id="play" class="pri">Başlat</button>
+   <span class="sub" style="margin:0">Hız</span><div class="seg" id="spd"></div>
+   <button id="brake">Seçili araç fren yapsın</button><button id="reset">Eşit aralıklı başlat</button><button id="undo" disabled>Geri al</button>
+   <button id="csvBtn" hidden>CSV indir</button><button id="pngBtn" hidden>Görüntü indir</button><button id="copyBtn">CSV’yi kopyala</button></div>
+  <div class="scale"><span>Hız:</span><span>0</span><i></i><span id="vmaxLab">v₀</span></div>
+  <div class="charts">
+   <div><p class="sub">Zaman–yol çizgesi (son 2 dakika)</p><div class="fig"><canvas id="fA" aria-label="Yatay eksen zaman, dikey eksen pistteki konum; her nokta bir aracın konumu, renk hızı. Sıkışıklık geriye doğru yürüyen kırmızı bir bant olarak görünür."></canvas></div></div>
+   <div><p class="sub">Temel diyagram: akış ve yoğunluk</p><div class="fig"><canvas id="fB" aria-label="Akış–yoğunluk diyagramı: modelin denge eğrisi, şimdiki ortalama durum ve dedektörün dakikalık ölçümleri"></canvas></div></div>
+   <div><p class="sub">Ortalama hız ve hız yayılımı</p><div class="fig"><canvas id="fC" aria-label="Zamanla ortalama hız ve araçlar arası hız yayılımı"></canvas></div></div>
+  </div>
+ </div>
+ <aside class="side">
+  <div class="read sticky">
+   <div><span>Ortalama hız</span><strong id="oV1">–</strong></div>
+   <div><span>Akış</span><strong id="oV2">–</strong></div>
+   <div><span>Yoğunluk</span><strong id="oV3">–</strong></div>
+   <div><span>Duran araç · süre</span><strong id="oV4">–</strong></div>
+  </div>
+  <p id="status" aria-live="polite"></p>
+  <div class="grp"><h4>Pist</h4>
+   <div class="seg" id="mdSeg"></div>
+   <div class="ctl" id="ctlRing"></div>
+  </div>
+  <div class="grp"><h4>Sürücüler</h4><div class="ctl" id="ctlDrv"></div><p class="small" id="stabNote"></p></div>
+  <div class="grp"><h4>Işık ve darboğaz</h4>
+   <div class="tg"><label><input type="checkbox" id="lightC"> Trafik ışığı</label><label><input type="checkbox" id="bnC"> Hız sınırı bölgesi (darboğaz)</label></div>
+   <div class="ctl" id="ctlLB"></div>
+  </div>
+  <div class="grp" id="selG"><h4 id="selH">Seçili araç</h4><div class="kv" id="selOut"></div></div>
+  <div class="grp"><h4>Katmanlar</h4><div class="tg" id="lay"></div></div>
+  <div class="grp"><h4>Olay günlüğü</h4><ul id="log"></ul></div>
+  <div class="grp"><h4>Durumu paylaş</h4>
+   <div class="bar" style="gap:6px"><button id="shCopy">Kodu kopyala</button><button id="shLoad">Koddan yükle</button></div>
+   <input id="shIn" aria-label="Paylaşım kodu" placeholder="BL57:… kodunu buraya yapıştır" style="min-height:36px;font:13px Inter,sans-serif;padding:0 8px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink);min-width:0">
+   <p class="small">Kod pisti, sürücüleri, ışığı, darboğazı ve katmanları taşır (araçların anlık konumlarını taşımaz).</p></div>
+ </aside>
+</div></section>
+
+<section class="band alt" id="araclar"><div class="wrap">
+ <h2>Araçlar</h2>
+ <p>Altı deney: trafiği bir akışkan gibi ele alıp ışıktaki kuyruğu hesaplamak, yeni bir yolun neden herkesi yavaşlatabildiğini görmek, kentlerin büyüme biçimini, büyüklük dağılımını ve ölçeklenme yasalarını incelemek, elle hesap yapmak.</p>
+ <div class="chips" id="tabs" role="tablist" aria-label="Araçlar"></div>
+ <div id="tA" class="tool">
+  <div><div class="fig"><canvas id="cA" aria-label="Solda üçgen temel diyagram ve durumlar arasındaki şok kirişleri; sağda ışık önündeki yolun zaman–yol yoğunluk haritası, şok ve boşalma dalgaları"></canvas></div></div>
+  <div class="out">
+   <p><b>Işıkta kuyruk (LWR).</b> Trafiği sıkıştırılabilir bir akışkan gibi düşün: yoğunluk k ve akış q = Q(k). İki farklı trafik durumu arasındaki sınır, hızı w = (q₂ − q₁)/(k₂ − k₁) olan bir şok dalgasıdır. Kırmızıda araçlar durur ve kuyruğun arkası geriye doğru yürür. Yeşil yanınca kuyruğun önü boşalır, ama boşalma dalgası kuyruğun arkasına yetişene kadar kuyruk uzamaya devam eder. Sağdaki harita bunu hücre aktarım modeliyle hesaplar; çizgiler formüllerden gelir.</p>
+   <div class="ctl" id="ctlLwr"></div>
+   <div class="kv" id="lwrOut"></div>
+  </div>
+ </div>
+ <div id="tB" class="tool" hidden>
+  <div><div class="fig"><canvas id="cB" aria-label="Braess ağı: başlangıç, A, B ve son düğümleri; yollardaki araç sayıları ve süreleri; altta sürücü sayısına göre ortalama süre, kısayollu ve kısayolsuz"></canvas></div></div>
+  <div class="out">
+   <p><b>Braess paradoksu.</b> İki rota var: Başlangıç → A → Son ve Başlangıç → B → Son. Her rotada bir yol trafiğe duyarlı (T/100 dakika, T o yoldaki araç sayısı), öteki sabit 45 dakika. A ile B arasına neredeyse bedava bir kısayol açılınca herkes kendi süresini kısaltmak için onu kullanır ve sonunda herkes daha geç varır. Dengeyi her sürücünün bencil seçimi kurar; toplum için en iyi dağılım başka yerdedir.</p>
+   <div class="ctl" id="ctlBr"></div>
+   <div class="tg"><label><input type="checkbox" id="brLink" checked> A–B kısayolu açık</label></div>
+   <div class="kv" id="brOut"></div>
+  </div>
+ </div>
+ <div id="tC" class="tool" hidden>
+  <div><div class="fig"><canvas id="cC" aria-label="Izgara üzerinde büyüyen kent: difüzyonla sınırlı kümelenme ya da Eden büyümesi; sağda kütle–yarıçap grafiği ve fraktal boyut"></canvas></div></div>
+  <div class="out">
+   <p><b>Kent büyümesi.</b> Kente gelen her yeni hane rastgele dolaşır ve yerleşik alana değdiği yerde yerleşir (difüzyonla sınırlı kümelenme, DLA). Kollar kendi gölgesini oluşturur: dış uçlar büyür, içerideki boşluklar dolmaz. Sonuç dallı bir yapıdır; kütlesi yarıçapın 2 değil, yaklaşık 1,7’nci kuvvetiyle büyür. Eden büyümesinde ise sınırdaki her boş hücre eşit şanslıdır ve kent dolu, yuvarlak bir leke olur. Kentlerin yapılaşmış alanları ölçüldüğünde bu ikisinin arasında boyutlar bulunur.</p>
+   <div class="seg" id="ugSeg"></div>
+   <div class="ctl" id="ctlUg"></div>
+   <div class="bar" style="gap:6px"><button id="ugRun" class="pri">Büyüt</button><button id="ugReset">Baştan</button></div>
+   <div class="kv" id="ugOut"></div>
+  </div>
+ </div>
+ <div id="tD" class="tool" hidden>
+  <div><div class="fig"><canvas id="cD" aria-label="Sıra–büyüklük grafiği, iki eksen logaritmik: Gibrat sürecinde büyüyen kentler, Zipf doğrusu ve Türkiye’nin en kalabalık beş ili"></canvas></div></div>
+  <div class="out">
+   <p><b>Zipf ve Gibrat.</b> Bir ülkenin kentlerini büyükten küçüğe sırala. Zipf yasasına göre r’inci kentin nüfusu yaklaşık birincinin 1/r’sidir; log–log grafikte eğimi −1 olan bir doğru. Gibrat’ın açıklaması basittir: her kent, büyüklüğünden bağımsız aynı oranlı rastgele şoklarla büyürse ve küçük kentler yok olmazsa (alt sınır), büyüklük dağılımı kendiliğinden bu kuyruğa yerleşir.</p>
+   <div class="ctl" id="ctlZp"></div>
+   <div class="bar" style="gap:6px"><button id="zpRun" class="pri">100 yıl büyüt</button><button id="zpReset">Eşit başlat</button></div>
+   <div class="kv" id="zpOut"></div>
+  </div>
+ </div>
+ <div id="tE" class="tool" hidden>
+  <div><div class="fig"><canvas id="cE" aria-label="Kentsel ölçeklenme üsleri: her gösterge için üs β ve %95 güven aralığı; 1 çizgisinin solunda altyapı, sağında yenilik ve servet göstergeleri"></canvas></div></div>
+  <div class="out">
+   <p><b>Kentsel ölçeklenme.</b> Bettencourt ve arkadaşları (2007), bir kentteki pek çok büyüklüğün nüfusun bir kuvvetiyle değiştiğini buldu: Y ∝ N<sup>β</sup>. Yol yüzeyi, kablo uzunluğu ve benzin istasyonu sayısında β ≈ 0,8: büyük kent kişi başına daha az altyapıyla yetinir. Ücretler, GSYH, patentler ve suçlarda β ≈ 1,1–1,3: büyük kent kişi başına daha üretken, ama aynı zamanda daha hızlıdır. Nüfus çarpanını değiştir.</p>
+   <div class="ctl" id="ctlSc"></div>
+   <div class="kv" id="scOut"></div>
+  </div>
+ </div>
+ <div id="tF" class="tool" hidden>
+  <div class="calc" id="calc"></div>
+  <div class="out"><p><b>Hesaplar.</b> Her satır bir formül. Değerleri değiştir, sonuç hemen güncellenir. Formüllerin nereden geldiği Teori bölümünde.</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="basvuru"><div class="wrap">
+ <h2>Başvuru</h2>
+ <h3>Modeller ve tipik parametreler</h3>
+ <div class="scroll"><table class="tbl-sm kt" id="parT"><thead><tr><th>Büyüklük</th><th>Simge</th><th class="n">Değer</th><th>Not</th></tr></thead><tbody></tbody></table></div>
+ <h3 style="margin-top:28px">Deneyler ve gözlemler</h3>
+ <p class="small">Bir satıra tıklayınca laboratuvar o düzene benzer bir duruma geçer.</p>
+ <div class="scroll"><table class="tbl-sm kt" id="exT"><thead><tr><th>Yıl</th><th>Çalışma</th><th>Düzen</th><th>Bulgu</th></tr></thead><tbody></tbody></table></div>
+ <h3 style="margin-top:28px">Türkiye’nin en kalabalık beş ili (31 Aralık 2024)</h3>
+ <div class="scroll"><table class="tbl-sm" id="popT"><thead><tr><th class="n">Sıra</th><th>İl</th><th class="n">Nüfus</th><th class="n">Türkiye’nin payı</th><th class="n">Zipf tahmini (İstanbul / r)</th><th class="n">Gerçek / tahmin</th></tr></thead><tbody></tbody></table></div>
+ <p class="small">Kaynak: TÜİK, Adrese Dayalı Nüfus Kayıt Sistemi Sonuçları 2024 (Türkiye nüfusu 85 664 944). Yalnızca birden çok kaynakta doğrulanabilen beş il alındı.</p>
+ <div class="ref" style="margin-top:28px">
+  <div><h3>Tarihçe</h3><ul class="tl" id="hist"></ul></div>
+  <div><h3>Sık yapılan yanlışlar</h3><ul id="myth"></ul></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori</h2>
+  <h3>1. Üç büyüklük: akış, yoğunluk, hız</h3>
+  <p>Bir yolu üç sayı betimler. <b>Yoğunluk</b> k, bir kilometredeki araç sayısıdır. <b>Hız</b> v, araçların ortalama hızıdır. <b>Akış</b> q, bir noktadan saatte geçen araç sayısıdır. Üçü bir bağıntıyla bağlıdır:</p>
+  <div class="eq">q = k · v</div>
+  <p>Boş yolda v yüksek ama k küçüktür, akış az. Tıkalı yolda k büyük ama v sıfıra yakındır, akış yine az. Arada bir yoğunlukta akış en büyük değerine, yolun <b>kapasitesine</b> ulaşır. Akışı yoğunluğa karşı çizen eğriye <b>temel diyagram</b> denir. Greenshields 1935’te hızın yoğunlukla doğrusal azaldığını önerdi; bu, ters çevrilmiş bir parabol verir.</p>
+  <h3>2. Akıllı sürücü modeli (IDM)</h3>
+  <p>Treiber, Hennecke ve Helbing’in (2000) modelinde her sürücü önündeki araca olan net aralığa s, kendi hızına v ve yaklaşma hızına Δv bakarak hızlanır:</p>
+  <div class="eq">dv/dt = a [1 − (v/v₀)<sup>δ</sup> − (s*/s)²], &nbsp; s* = s₀ + vT + vΔv / (2√(ab))</div>
+  <p>Boş yolda sürücü istediği hıza v₀ yaklaşır. Önü doluysa “istenen aralık” s*’ı korumaya çalışır: durağan aralık s₀, zaman aralığı T ve yaklaşırken frenleme payı. Bütün araçlar eşit aralıklı ve eşit hızlıysa dv/dt = 0’dan denge hızı çıkar: s<sub>e</sub>(v) = (s₀ + vT) / √(1 − (v/v₀)<sup>δ</sup>). Bu eğri modelin temel diyagramını verir.</p>
+  <h3>3. Hayalet sıkışıklık ve dizi kararlılığı</h3>
+  <p>Denge durumu her zaman kararlı değildir. Bir araç biraz yavaşlarsa arkasındaki biraz daha fazla yavaşlar, onun arkasındaki daha da fazla. Bozulma araçtan araca büyüyorsa akış <b>dizi kararsızdır</b>. Genel bir takip modeli f(s, v, Δv) için ölçüt şudur:</p>
+  <div class="eq">f<sub>v</sub>²/2 + f<sub>v</sub> f<sub>Δv</sub> − f<sub>s</sub> ≥ 0 &nbsp;⇔&nbsp; uzun dalgalar söner</div>
+  <p>f<sub>s</sub> aralığa duyarlılık, f<sub>v</sub> ve f<sub>Δv</sub> hıza ve yaklaşma hızına duyarlılıktır. Aralığa aşırı tepki veren, hızlanmakta yavaş kalan sürücüler bozulmayı büyütür. Tepki gecikmesi durumu daha da kötüleştirir. Kararsız bölgede küçük bir fren, araçların akışına ters yönde yaklaşık sabit hızla yürüyen bir dur-kalk dalgasına dönüşür. Sugiyama ve arkadaşlarının (2008) çember deneyi bunun bir darboğaz olmadan da olduğunu gösterdi.</p>
+  <h3>4. Hücresel otomat: Nagel–Schreckenberg</h3>
+  <p>Nagel ve Schreckenberg (1992) yolu hücrelere, zamanı adımlara böldü. Her adımda her araç dört kurala uyar: hızlan (v → v + 1, en çok v<sub>max</sub>), önündeki boşluk kadar yavaşla, p olasılıkla bir birim daha yavaşla, ilerle. Rastgele yavaşlama sürücülerin kusurlarını temsil eder ve kendiliğinden oluşan sıkışıklıkları üretir. p = 0 iken akış tam olarak q = min(ρ v<sub>max</sub>, 1 − ρ) olur.</p>
+  <h3>5. Trafik akışkan gibi: LWR kuramı</h3>
+  <p>Lighthill ve Whitham (1955) ile Richards (1956) trafiği tek boyutlu bir akışkan gibi ele aldı. Araçlar yok olmaz:</p>
+  <div class="eq">∂k/∂t + ∂q/∂x = 0, &nbsp; q = Q(k)</div>
+  <p>Yoğunluktaki küçük değişimler Q′(k) hızıyla yayılır. Bu hız seyrek trafikte pozitiftir (akış yönünde), sık trafikte negatiftir (geriye doğru). İki durum karşılaşınca bir <b>şok</b> oluşur. Şokun hızı iki durumu birleştiren kirişin eğimidir: w = Δq/Δk. Işıkta kuyruğun arkası, gelen trafik ile durmuş trafik arasındaki şoktur. Daganzo’nun (1994) hücre aktarım modeli bu denklemi her hücrenin “gönderebileceği” ve “alabileceği” akışla çözer.</p>
+  <h3>6. Ağlar: Wardrop dengesi ve Braess paradoksu</h3>
+  <p>Bir kent yol ağında her sürücü kendisi için en kısa süreli rotayı seçer. Hiç kimse rotasını tek başına değiştirerek kazanç sağlayamıyorsa ağ <b>kullanıcı dengesindedir</b> (Wardrop 1952). Bu denge toplam süreyi en aza indiren dağılım değildir. Braess (1968) ağa bir yol eklemenin dengede herkesin süresini uzatabileceğini gösterdi. Yolun yükle yavaşlaması için mühendisler çoğu zaman BPR fonksiyonunu kullanır: t = t₀ [1 + 0,15 (V/C)⁴].</p>
+  <h3>7. Kentler nasıl büyür?</h3>
+  <p>Kentlerin yapılaşmış alanı düzgün bir daire gibi değil, yollar boyunca uzanan dallı bir biçimde büyür. Witten ve Sander’in (1981) difüzyonla sınırlı kümelenme (DLA) modeli bu biçimi verir: rastgele dolaşan parçacıklar kümeye değdiği yerde yapışır, uçlar içeriden önce büyür. Kümenin kütlesi M ∝ R<sup>D</sup> ile büyür; iki boyutta D ≈ 1,71. Batty ve Longley (1994), kent dokusunun da kesirli boyutlu olduğunu öne sürdü.</p>
+  <h3>8. Zipf yasası ve Gibrat süreci</h3>
+  <p>Auerbach (1913) ve Zipf (1949), bir ülkenin kentleri büyüklüğe göre sıralanınca r’inci kentin nüfusunun yaklaşık P₁/r olduğunu gözledi. Gibrat’ın yasası (1931), büyüme oranının büyüklükten bağımsız olduğunu söyler: ln P bir rastgele yürüyüştür. Gabaix (1999), kentlerin küçülmesine bir alt sınır konduğunda bu sürecin kuyruğu tam olarak üssü 1 olan bir kuvvet yasasına götürdüğünü gösterdi.</p>
+  <div class="eq">P(r) ≈ P₁ / r &nbsp; ⇔ &nbsp; Pr(P &gt; x) ∝ x<sup>−1</sup></div>
+  <h3>9. Kentsel ölçeklenme</h3>
+  <p>Bettencourt ve arkadaşları (2007), ABD, Avrupa, Almanya ve Çin verileriyle bir kentin göstergelerinin Y = Y₀ N<sup>β</sup> ile değiştiğini gösterdi. Altyapıda β &lt; 1 (ölçek ekonomisi), insan etkileşiminden doğan çıktılarda β &gt; 1 (artan getiri), konut ve istihdam gibi bireysel ihtiyaçlarda β ≈ 1. Nüfus iki katına çıktığında GSYH 2<sup>1,15</sup> ≈ 2,22 katına, yol yüzeyi 2<sup>0,83</sup> ≈ 1,78 katına çıkar.</p>
+  <h3>10. Simülasyonun içi</h3>
+  <p><b>Halka yol:</b> araçlar uzunluğu L olan bir çember üzerinde, sıraları korunarak hareket eder. IDM 0,1 s’lik adımlarla ve balistik güncellemeyle (x += v dt + ½ a dt²) çözülür; hız sıfırın altına inmez. <b>Tepki gecikmesi</b>: insan sürücüler aralığı ve öndeki aracın hızını τ saniye önceki hâliyle görür. <b>Gürültü</b>: ivmeye 1 s ilişki süreli bir rastgele terim eklenir. <b>Dalga sönümleyen araçlar</b>: gecikmesiz ve gürültüsüzdür, istedikleri hızı son 30 s’lik ortalama hızlarının biraz üstünde tutarak öndeki dalgaya hızla yetişmezler. <b>Işık</b>: kırmızıda, durabilecek kadar uzaktaki araçlar ışığı duran bir araç gibi görür. <b>Darboğaz</b>: bir bölgede v₀ sınırlanır. <b>Nagel–Schreckenberg</b>: 7,5 m’lik hücreler, 1 s’lik adımlar. <b>Dedektör</b>: pistin yarısındaki sanal bir halka, geçen araçları ve hızlarını sayar; dakikalık akış ve harmonik ortalama hızdan yoğunluk hesaplanır.</p>
+ </div>
+</div></section>
+
+<section class="band" id="yontem"><div class="wrap">
+ <h2>Yöntem ve doğrulama</h2>
+ <p>Testler yayımdan önce Node.js’te çalıştırıldı; sonuçlar aşağıda. “Testleri tekrar çalıştır” aynı kodu şimdi tarayıcında çalıştırır (birkaç saniye sürer).</p>
+ <div class="scroll"><table class="tbl-sm"><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th>Sonuç</th><th>Beklenen</th><th></th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <div class="bar" style="margin-top:10px"><button id="runT">Testleri tekrar çalıştır</button><span id="vnote" class="small"></span></div>
+ <h3>Basitleştirmeler</h3>
+ <ul>
+  <li><b>Tek şerit ve çember:</b> sollama, şerit değiştirme, kavşak ve rampa yok. Çember, darboğazsız sıkışıklığı göstermek için seçildi; gerçek yolların açık uçları yoktur.</li>
+  <li><b>Sürücü modeli:</b> herkes aynı IDM parametrelerini kullanır; gerçek sürücüler birbirinden farklıdır. Sugiyama düzeni için parametreler (v₀ = 12 m/s, T = 0,6 s, s₀ = 1 m, a = 0,7 m/s²) deneyin ~30 km/sa’lik başlangıç hızına uyacak biçimde seçildi; makaleden alınmadı.</li>
+  <li><b>Dalga sönümleyen araç</b> yalnızca bir fikir modelidir: Stern ve arkadaşlarının (2018) saha deneyindeki denetleyicinin kendisi değildir.</li>
+  <li><b>LWR aracı</b> üçgen bir temel diyagram kullanır; gerçek ölçümler dağınıktır ve kapasite düşüşü, histerezis gibi etkileri içerir.</li>
+  <li><b>Kent modelleri</b> (DLA, Eden, Gibrat) kentlerin ekonomisini, arazi fiyatını, planlamayı ve coğrafyayı içermez; yalnızca biçim ve dağılım yasalarının nereden gelebileceğini gösterir.</li>
+ </ul>
+ <p class="small" id="srcs">Kaynaklar: B. D. Greenshields, Proc. Highway Research Board 14, 448 (1935); M. J. Lighthill, G. B. Whitham, Proc. R. Soc. Lond. A 229, 317 (1955); P. I. Richards, Oper. Res. 4, 42 (1956); J. G. Wardrop, Proc. Inst. Civ. Eng. 1, 325 (1952); D. Braess, Unternehmensforschung 12, 258 (1968); Bureau of Public Roads, Traffic Assignment Manual (1964); K. Nagel, M. Schreckenberg, J. Phys. I France 2, 2221 (1992); C. F. Daganzo, Transp. Res. B 28, 269 (1994); M. Bando ve ark., Phys. Rev. E 51, 1035 (1995); M. Treiber, A. Hennecke, D. Helbing, Phys. Rev. E 62, 1805 (2000); M. Treiber, A. Kesting, Traffic Flow Dynamics (Springer, 2013); Y. Sugiyama ve ark., New J. Phys. 10, 033001 (2008); R. E. Stern ve ark., Transp. Res. C 89, 205 (2018); T. A. Witten, L. M. Sander, Phys. Rev. Lett. 47, 1400 (1981); M. Batty, P. Longley, Fractal Cities (1994); F. Auerbach, Petermanns Geogr. Mitt. 59, 74 (1913); G. K. Zipf, Human Behavior and the Principle of Least Effort (1949); R. Gibrat, Les inégalités économiques (1931); X. Gabaix, Q. J. Econ. 114, 739 (1999); L. M. A. Bettencourt, J. Lobo, D. Helbing, C. Kühnert, G. B. West, PNAS 104, 7301 (2007); TÜİK, Adrese Dayalı Nüfus Kayıt Sistemi Sonuçları 2024 (2025).</p>
+</div></section>
+
+<section class="band alt" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try" id="tryBox"></div>
+</div></section>
+
+<section class="band" id="ilgili"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="/bilim-lab/34/"><b>Bilim Lab 34 · Hücresel otomatlar</b><small>Basit yerel kurallardan karmaşık desenler. Nagel–Schreckenberg trafik modeli de bir hücresel otomattır (184 numaralı kuralın akrabası).</small></a>
+  <a href="/bilim-lab/22/"><b>Bilim Lab 22 · Graf teorisi</b><small>Düğümler ve kenarlar, en kısa yollar ve akışlar. Braess paradoksu bir graf üzerinde oynanır.</small></a>
+  <a href="/bilim-lab/41/"><b>Bilim Lab 41 · Nüfus ve demografi</b><small>Doğum, ölüm ve göçle değişen nüfuslar. Kentlerin büyüklüğü bu süreçlerin toplamıdır.</small></a>
+  <a href="/bilim-lab/16/"><b>Bilim Lab 16 · Olasılık ve merkezi limit teoremi</b><small>Rastgele toplamlar normal dağılıma, rastgele çarpımlar log-normale gider. Gibrat süreci ikincisidir.</small></a>
+  <a href="/bilim-lab/32/"><b>Bilim Lab 32 · Harita projeksiyonları</b><small>Kentleri ve yolları düz bir kâğıda taşımak: alan, açı ve uzaklık bozulmaları.</small></a>
+  <span class="soon"><b>Arz-talep ve piyasa</b><small>Bilim Lab 65 · fiyat dengesi; trafikte “yol fiyatlandırması” ve tıkanıklık ücreti, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 57 / Coğrafya · Tüm hesaplar tarayıcında yapılır, veri gönderilmez · Yapay zekâ (Claude) yardımıyla hazırlandı · <a href="/bilim-lab/" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE-START*/
+// ================= ÇEKİRDEK: halka yolda trafik (IDM, Nagel–Schreckenberg), LWR, Braess, kent büyümesi =================
+const PI=Math.PI;
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296;};}
+function gauss(R){const u=R()||1e-12,v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*PI*v);}
+// ---- IDM ----
+// p: {v0,T,a,b,s0,d(δ)} ; s: net aralık (m) ; v: hız ; dv = v − v_önde (yaklaşma hızı)
+function idmAcc(p,s,v,dv,v0){const V0=v0??p.v0;const ss=p.s0+Math.max(0,v*p.T+v*dv/(2*Math.sqrt(p.a*p.b)));const free=V0>0?(v/V0)**p.d:1;return p.a*(1-free-(ss/Math.max(s,0.01))**2);}
+// denge aralığı ve temel diyagram
+function idmSe(p,v){const r=1-(v/p.v0)**p.d;return r<=0?Infinity:(p.s0+v*p.T)/Math.sqrt(r);}
+function idmVe(p,s){if(s<=p.s0)return 0;let lo=0,hi=p.v0*(1-1e-12);for(let k=0;k<100;k++){const m=(lo+hi)/2;if(idmSe(p,m)<s)lo=m;else hi=m;}return(lo+hi)/2;}
+function idmFD(p,l,rho){// rho araç/m → {v, q (araç/s)}
+ const s=1/rho-l;const v=idmVe(p,s);return{v,q:rho*v};}
+function idmCapacity(p,l){let best={q:0,rho:0};const N=4000;for(let k=1;k<N;k++){const rho=k/N/(l+p.s0)*0.999;const f=idmFD(p,l,rho);if(f.q>best.q)best={q:f.q,rho,v:f.v};}
+ // altın oran inceltmesi
+ let a=Math.max(1e-6,best.rho*0.9),b=Math.min(0.999/(l+p.s0),best.rho*1.1);const g=(Math.sqrt(5)-1)/2;for(let k=0;k<80;k++){const c=b-g*(b-a),d=a+g*(b-a);if(idmFD(p,l,c).q>idmFD(p,l,d).q)b=d;else a=c;}const rho=(a+b)/2;const f=idmFD(p,l,rho);return{q:f.q,rho,v:f.v};}
+// doğrusal dizi kararlılığı: f_v²/2 + f_v·f_Δv − f_s ≥ 0 (Δv = v − v_önde)
+function stringStab(p,l,rho){const s=1/rho-l;const v=idmVe(p,s);const h=1e-5;const f=(S,V,D)=>idmAcc(p,S,V,D);
+ const fs=(f(s+h,v,0)-f(s-h,v,0))/(2*h),fv=(f(s,v+h,0)-f(s,v-h,0))/(2*h),fd=(f(s,v,h)-f(s,v,-h))/(2*h);return{val:fv*fv/2+fv*fd-fs,v,s,fs,fv,fd};}
+// ---- halka yol benzetimi ----
+// cfg: {model:'idm'|'nasch', N, L, l, p:{...}, tau (tepki gecikmesi s), sig (gürültü m/s²), acc (ACC oranı), light:{on,cyc,green,pos}, bn:{on,x0,len,vlim}, pNS, seed}
+function ringNew(cfg,seed){const R=rng(seed||12345);const N=cfg.N,L=cfg.L;const sim={cfg,R,t:0,N,x:new Float64Array(N),v:new Float64Array(N),a:new Float64Array(N),eta:new Float64Array(N),typ:new Uint8Array(N),hist:[],det:{n:0,t0:0,vs:[],log:[]},stops:0,stopped:new Uint8Array(N),dt:0.1,minGap:Infinity,crossRed:0};
+ const sp=L/N;const v0=cfg.model==='nasch'?0:Math.min(cfg.p.v0,idmVe(cfg.p,sp-cfg.l));
+ const na=Math.round(N*(cfg.acc||0));const idx=[...Array(N).keys()];for(let k=0;k<na;k++){const j=Math.floor(k*N/Math.max(na,1));sim.typ[j]=1;}
+ for(let i=0;i<N;i++){sim.x[i]=i*sp;sim.v[i]=v0;}
+ if(cfg.model==='nasch'){const M=Math.max(N+1,Math.round(L/7.5));sim.M=M;sim.cell=new Int32Array(N);sim.vc=new Int32Array(N);for(let i=0;i<N;i++){sim.cell[i]=Math.floor(i*M/N);sim.vc[i]=0;sim.x[i]=sim.cell[i]*L/M;}sim.dt=1;}
+ return sim;}
+const wrap=(x,L)=>((x%L)+L)%L;
+function lightRed(cfg,t){const Lg=cfg.light;if(!Lg||!Lg.on)return false;const ph=t%Lg.cyc;return ph>=Lg.green;}
+function inBn(cfg,x){const B=cfg.bn;if(!B||!B.on)return false;const d=wrap(x-B.x0,cfg.L);return d<B.len;}
+function ringStep(sim){const c=sim.cfg;if(c.model==='nasch')return naschStep(sim);const N=sim.N,L=c.L,dt=sim.dt,p=c.p;const x=sim.x,v=sim.v;
+ // geçmiş (tepki gecikmesi için)
+ const D=Math.max(0,Math.round((c.tau||0)/dt));sim.hist.push({x:Float64Array.from(x),v:Float64Array.from(v)});if(sim.hist.length>D+1)sim.hist.shift();const H=sim.hist[0];
+ const red=lightRed(c,sim.t);const xs=c.light&&c.light.on?c.light.pos:0;const acc=sim.a;
+ for(let i=0;i<N;i++){const j=(i+1)%N;const human=sim.typ[i]===0;const P=human?p:c.pAcc||p;const useH=human&&D>0;
+  const xi=useH?H.x[i]:x[i],xj=useH?H.x[j]:x[j],vj=useH?H.v[j]:v[j];let s=wrap(xj-xi,L)-c.l;if(N===1)s=L-c.l;
+  let v0l=inBn(c,x[i])||inBn(c,x[i]+20)?Math.min(P.v0,c.bn.vlim):P.v0;
+  if(!human){sim.ema=sim.ema||new Float64Array(N).fill(-1);if(sim.ema[i]<0)sim.ema[i]=v[i];sim.ema[i]+=(v[i]-sim.ema[i])*dt/(c.accTc||30);v0l=Math.min(v0l,Math.max(1.5,sim.ema[i]*1.05+0.3));}
+  let A=idmAcc(P,s,v[i],v[i]-vj,v0l);
+  if(red){const d=wrap(xs-x[i],L);if(d>0.01&&d<Math.max(60,v[i]*v[i]/(2*P.b)*3)){const need=v[i]*v[i]/(2*Math.max(d,0.1));if(need<9){A=Math.min(A,idmAcc(P,Math.max(d-0.5,0.01),v[i],v[i],v0l));}}}
+  sim.cs=sim.cs||new Uint8Array(N);sim.cs[i]=0;if(red){const d=wrap(xs-x[i],L);if(d>0.01&&d<Math.max(60,v[i]*v[i]/(2*P.b)*3)&&v[i]*v[i]/(2*Math.max(d,0.1))<9)sim.cs[i]=1;}
+  if(human&&c.sig>0){sim.eta[i]+=-sim.eta[i]*dt/1+c.sig*Math.sqrt(2*dt/1)*gauss(sim.R);A+=sim.eta[i];}
+  // güvenlik: gerçek aralık çok küçükse sert fren
+  const sr=wrap(x[j]-x[i],L)-c.l;if(N>1){if(sr<p.s0*0.5)A=Math.min(A,-9);else if(v[i]>v[j]){const need=(v[i]-v[j])**2/(2*Math.max(sr-0.3,0.05));if(need>P.b)A=Math.min(A,-need);}}
+  acc[i]=Math.max(-9,Math.min(A,P.a*1.5));}
+ const xsOld=sim.x.slice?null:null;
+ for(let i=0;i<N;i++){const A=acc[i];let dx;if(v[i]+A*dt<0){dx=A<0?-v[i]*v[i]/(2*A):0;v[i]=0;}else{dx=v[i]*dt+0.5*A*dt*dt;v[i]+=A*dt;}
+  const before=x[i];x[i]=wrap(x[i]+dx,L);
+  // dedektör (konum 0'ın L/2'si) ve kırmızıda çizgi geçişi
+  const dp=c.detPos??L/2;if(wrap(dp-before,L)<dx&&dx>0){sim.det.n++;sim.det.vs.push(v[i]);}
+  if(red&&sim.cs&&sim.cs[i]&&wrap(xs-before,L)<dx&&dx>0)sim.crossRed++;
+  if(v[i]<0.5&&!sim.stopped[i]){sim.stopped[i]=1;sim.stops++;}else if(v[i]>2)sim.stopped[i]=0;}
+ if(N>1)for(let pass=0;pass<2;pass++)for(let i=N-1;i>=0;i--){const j=(i+1)%N;const g=wrap(x[j]-x[i],L)-c.l;if(g<0.05&&g>-L/2){x[i]=wrap(x[j]-c.l-0.05,L);v[i]=Math.min(v[i],v[j]);sim.clamps=(sim.clamps||0)+1;}}
+ for(let i=0;i<N&&N>1;i++){const g=wrap(x[(i+1)%N]-x[i],L)-c.l;if(g<sim.minGap)sim.minGap=g;}
+ sim.t+=dt;}
+function naschStep(sim){const c=sim.cfg;const N=sim.N,M=sim.M;const vmax=Math.max(1,Math.round(c.p.v0/7.5*(M*7.5/c.L)));const p=c.pNS??0.3;const red=lightRed(c,sim.t);const lc=c.light&&c.light.on?Math.floor(c.light.pos/c.L*M)%M:-1;
+ const cell=sim.cell,vc=sim.vc;const R=sim.R;const nv=new Int32Array(N);
+ for(let i=0;i<N;i++){const j=(i+1)%N;let gap=((cell[j]-cell[i]-1)%M+M)%M;if(N===1)gap=M-1;let vm=vmax;if(inBn(c,cell[i]*c.L/M))vm=Math.max(1,Math.round(c.bn.vlim/7.5*(M*7.5/c.L)));
+  let w=Math.min(vc[i]+1,vm);w=Math.min(w,gap);if(red&&lc>=0){const d=((lc-cell[i]-1)%M+M)%M;if(d<w&&cell[i]!==lc)w=d;}
+  if(w>0&&R()<p)w--;nv[i]=w;}
+ for(let i=0;i<N;i++){const before=cell[i];vc[i]=nv[i];cell[i]=(cell[i]+nv[i])%M;const dpc=Math.floor((c.detPos??c.L/2)/c.L*M);const d=((dpc-before)%M+M)%M;if(d<nv[i]&&nv[i]>0){sim.det.n++;sim.det.vs.push(nv[i]*c.L/M);}
+  sim.x[i]=cell[i]*c.L/M;sim.v[i]=vc[i]*c.L/M;if(sim.v[i]<0.5&&!sim.stopped[i]){sim.stopped[i]=1;sim.stops++;}else if(sim.v[i]>2)sim.stopped[i]=0;}
+ for(let i=0;i<N&&N>1;i++){const g=((cell[(i+1)%N]-cell[i]-1)%M+M)%M;if(g<sim.minGap)sim.minGap=g;}
+ sim.t+=1;}
+function ringStats(sim){const N=sim.N,L=sim.cfg.L;let m=0,m2=0,st=0;for(let i=0;i<N;i++){m+=sim.v[i];m2+=sim.v[i]**2;if(sim.v[i]<0.5)st++;}m/=N;const sd=Math.sqrt(Math.max(0,m2/N-m*m));const rho=N/L;return{v:m,sd,rho,q:rho*m,stopped:st};}
+// ---- NaSch kararlı p=0 akışı ----
+function naschFlow(rho,M,vmax,p,steps,seed){const N=Math.max(1,Math.round(rho*M));const cfg={model:'nasch',N,L:M*7.5,l:7.5,p:{v0:vmax*7.5},pNS:p};const s=ringNew(cfg,seed);for(let k=0;k<steps;k++)naschStep(s);let mv=0;const T=steps;for(let k=0;k<T;k++){naschStep(s);let a=0;for(let i=0;i<N;i++)a+=s.vc[i];mv+=a/N;}mv/=T;return{rho:N/M,q:N/M*mv,v:mv};}
+// ---- LWR: üçgen temel diyagram ve hücre aktarım modeli (CTM) ----
+// fd: {vf (km/sa), w (km/sa), kj (araç/km)} → kc, qc
+function triFD(fd){const kc=fd.w*fd.kj/(fd.vf+fd.w);return{kc,qc:fd.vf*kc};}
+const triQ=(fd,k)=>Math.max(0,Math.min(fd.vf*k,fd.w*(fd.kj-k)));
+function signalQueue(fd,qa,r){// qa araç/sa, r kırmızı süre (s) → kuyruk (km), süreler (s)
+ const{kc,qc}=triFD(fd);const ka=qa/fd.vf;const u1=qa/(fd.kj-ka);const u2=qc/(fd.kj-kc);// km/sa, yukarı akıma
+ const Lr=u1*r/3600;const ts=u1*r/(u2-u1);const Lmax=u2*ts/3600;const u3=(qc-qa)/(kc-ka);return{ka,kc,qc,u1,u2,u3,Lr,ts,Lmax,clear:ts};}
+function ctmSignal(fd,qa,r,g,dx,cycles){// dx km hücre; dt = dx/vf
+ const n=Math.round(6/dx);const dt=dx/fd.vf;const{kc,qc}=triFD(fd);const ka=qa/fd.vf;const k=new Float64Array(n).fill(ka);const iL=Math.floor(n*0.75);let t=0,maxQ=0,maxQr=0;const tot=cycles*(r+g)/3600;
+ while(t<tot){const ph=(t*3600)%(r+g);const red=ph<r;const S=new Float64Array(n+1);// i hücresinden i+1'e akış
+  const send=i=>Math.min(fd.vf*k[i],qc),recv=i=>Math.min(qc,fd.w*(fd.kj-k[i]));
+  S[0]=Math.min(qa,recv(0));for(let i=0;i<n-1;i++){S[i+1]=Math.min(send(i),recv(i+1));if(red&&i===iL)S[i+1]=0;}S[n]=send(n-1);
+  for(let i=0;i<n;i++)k[i]+=dt/dx*(S[i]-S[i+1]);t+=dt;
+  let q=0;for(let i=iL;i>=0;i--){if(k[i]>ka*1.5)q=(iL-i+1)*dx;else break;}if(q>maxQ)maxQ=q;if(red){let qr=0;for(let i=iL;i>=0;i--){if(k[i]>(ka+fd.kj)/2)qr=(iL-i+1)*dx;else break;}if(qr>maxQr)maxQr=qr;}}
+ return{maxQ,maxQr,cells:n,k};}
+// ---- Braess ----
+// ağ: Başlangıç→A (T/100), A→Son (45), Başlangıç→B (45), B→Son (T/100), A→B (c)
+function braessCosts(f,c,sl){// f: [SAE, SBE, SABE]
+ const sa=f[0]+f[2],be=f[1]+f[2];const t1=sa/sl,t2=be/sl;return[t1+45,45+t2,t1+c+t2];}
+function braessUE(Nd,c,withLink,sl=100){let f=withLink?[Nd/3,Nd/3,Nd/3]:[Nd/2,Nd/2,0];for(let it=1;it<=4000;it++){const C=braessCosts(f,c,sl);let b=0;const opts=withLink?[0,1,2]:[0,1];for(const o of opts)if(C[o]<C[b])b=o;const y=[0,0,0];y[b]=Nd;const al=1/(it+1);for(let k=0;k<3;k++)f[k]=(1-al)*f[k]+al*y[k];}
+ const C=braessCosts(f,c,sl);const used=[0,1,2].filter(k=>f[k]>1e-6*Nd);const tt=used.reduce((s,k)=>s+f[k]*C[k],0)/Nd;return{f,C,avg:tt};}
+function braessSO(Nd,c,withLink,sl=100){let best={tot:Infinity};const n=200;for(let i=0;i<=n;i++)for(let j=0;j<=n-i;j++){const f=[Nd*i/n,Nd*j/n,withLink?Nd*(n-i-j)/n:0];if(!withLink&&i+j!==n)continue;const C=braessCosts(f,c,sl);const tot=f[0]*C[0]+f[1]*C[1]+f[2]*C[2];if(tot<best.tot)best={tot,f,avg:tot/Nd};}return best;}
+// BPR
+const bpr=(t0,VC,al=0.15,be=4)=>t0*(1+al*VC**be);
+// ---- kent büyümesi: DLA ve kutu sayma ----
+function dlaGrow(n,size,R,stick){const G=new Uint8Array(size*size);const c=size>>1;G[c*size+c]=1;let rmax=2;const nb=(x,y)=>G[(y-1)*size+x]||G[(y+1)*size+x]||G[y*size+x-1]||G[y*size+x+1];
+ let placed=1;const pts=[[c,c]];let guard=0;while(placed<n&&guard<n*4000){guard++;const a=R()*2*PI;const r0=rmax+5;let x=Math.round(c+r0*Math.cos(a)),y=Math.round(c+r0*Math.sin(a));
+  for(let st=0;st<20000;st++){const d=Math.hypot(x-c,y-c);if(d>r0+20||x<2||y<2||x>size-3||y>size-3)break;if(nb(x,y)&&R()<(stick??1)){G[y*size+x]=1;pts.push([x,y]);placed++;rmax=Math.max(rmax,d);break;}
+   const m=Math.floor(R()*4);if(d>rmax+8){const jump=Math.floor(d-rmax-4);const b=R()*2*PI;x=Math.round(x+jump*Math.cos(b));y=Math.round(y+jump*Math.sin(b));}else{if(m===0)x++;else if(m===1)x--;else if(m===2)y++;else y--;}}
+  if(rmax>size/2-8)break;}
+ return{G,pts,size,rmax};}
+function edenGrow(n,size,R){const G=new Uint8Array(size*size);const c=size>>1;G[c*size+c]=1;const front=[[c+1,c],[c-1,c],[c,c+1],[c,c-1]];const pts=[[c,c]];
+ while(pts.length<n&&front.length){const k=Math.floor(R()*front.length);const[x,y]=front[k];front[k]=front[front.length-1];front.pop();if(G[y*size+x]||x<1||y<1||x>size-2||y>size-2)continue;G[y*size+x]=1;pts.push([x,y]);for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])if(!G[(y+dy)*size+x+dx])front.push([x+dx,y+dy]);}return{G,pts,size};}
+function boxDim(pts){let xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const x0=Math.min(...xs),y0=Math.min(...ys);const span=Math.max(Math.max(...xs)-x0,Math.max(...ys)-y0)+1;const out=[];
+ for(let e=2;e<=span/4;e*=2){const S=new Set();for(const[x,y]of pts)S.add(Math.floor((x-x0)/e)*100000+Math.floor((y-y0)/e));out.push([Math.log(1/e),Math.log(S.size),e,S.size]);}
+ const n=out.length;const mx=out.reduce((s,p)=>s+p[0],0)/n,my=out.reduce((s,p)=>s+p[1],0)/n;let sxy=0,sxx=0;for(const p of out){sxy+=(p[0]-mx)*(p[1]-my);sxx+=(p[0]-mx)**2;}return{D:sxy/sxx,pts:out};}
+// kütle-yarıçap boyutu
+function massRadius(pts,c){const r=[];for(const[x,y]of pts)r.push(Math.hypot(x-c,y-c));r.sort((a,b)=>a-b);const out=[];const rm=r[r.length-1];for(let R0=4;R0<rm*0.6;R0*=1.4){let k=0;while(k<r.length&&r[k]<=R0)k++;out.push([Math.log(R0),Math.log(k)]);}
+ const n=out.length;const mx=out.reduce((s,p)=>s+p[0],0)/n,my=out.reduce((s,p)=>s+p[1],0)/n;let sxy=0,sxx=0;for(const p of out){sxy+=(p[0]-mx)*(p[1]-my);sxx+=(p[0]-mx)**2;}return{D:sxy/sxx,pts:out};}
+// ---- Gibrat ve Zipf ----
+function gibrat(n,steps,sig,R,floor){let s=new Float64Array(n).fill(1);for(let t=0;t<steps;t++){let m=0;for(let i=0;i<n;i++){s[i]*=Math.exp(sig*gauss(R)-sig*sig/2);m+=s[i];}m/=n;for(let i=0;i<n;i++){s[i]/=m;if(floor&&s[i]<floor)s[i]=floor;}}return Array.from(s).sort((a,b)=>b-a);}
+function zipfFit(sizes,kmax){const n=Math.min(kmax||sizes.length,sizes.length);let mx=0,my=0;const P=[];for(let k=0;k<n;k++){const x=Math.log(k+1),y=Math.log(sizes[k]);P.push([x,y]);mx+=x;my+=y;}mx/=n;my/=n;let sxy=0,sxx=0;for(const[x,y]of P){sxy+=(x-mx)*(y-my);sxx+=(x-mx)**2;}return{slope:sxy/sxx,c:my-sxy/sxx*mx};}
+// Hill tahmincisi (kuyruk üssü)
+function hill(sizes,k){const s=sizes.slice(0,k+1);let a=0;for(let i=0;i<k;i++)a+=Math.log(s[i]/s[k]);return k/a;}
+// ---- kentsel ölçeklenme (Bettencourt ve ark. 2007, Tablo 1'den seçme) ----
+const SCALE=[['Yeni patent','ABD 2001',1.27,1.25,1.29],['Mucit sayısı','ABD 2001',1.25,1.22,1.27],['Özel Ar-Ge istihdamı','ABD 2002',1.34,1.29,1.39],['Toplam ücretler','ABD 2002',1.12,1.09,1.13],['GSYH','Çin 2002',1.15,1.06,1.23],['GSYH','Almanya 2003',1.13,1.03,1.23],['Ağır suçlar','ABD 2003',1.16,1.11,1.18],['Yeni AIDS vakası','ABD 2002–2003',1.23,1.18,1.29],
+ ['Toplam konut','ABD 1990',1.00,0.99,1.01],['Toplam istihdam','ABD 2001',1.01,0.99,1.02],['Hane elektriği','Almanya 2002',1.00,0.94,1.06],['Hane suyu','Çin 2002',1.01,0.89,1.11],
+ ['Akaryakıt istasyonu','ABD 2001',0.77,0.74,0.81],['Akaryakıt satışı','ABD 2001',0.79,0.73,0.80],['Elektrik kablosu','Almanya 2002',0.87,0.82,0.92],['Yol yüzeyi','Almanya 2002',0.83,0.74,0.92]];
+const scaleRatio=(beta,k)=>k**beta;
+// Türkiye'nin en kalabalık beş ili (TÜİK ADNKS, 31.12.2024)
+const TRPOP=[['İstanbul',15701602],['Ankara',5864049],['İzmir',4493242],['Bursa',3238618],['Antalya',2722103]];
+const TRTOTAL=85664944;
+// ================= TESTLER =================
+const SUG={v0:12,T:0.6,a:0.7,b:1.5,s0:1,d:4};
+async function runTests(){const rows=[];const R=rng(20261230);const f=(v,d=3)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');const ok=c=>c?'geçti':'kaldı';
+ const HW={v0:33.3,T:1.5,a:0.73,b:1.67,s0:2,d:4};
+ // 1 denge
+ {const cfg={model:'idm',N:40,L:2000,l:5,p:HW,tau:0,sig:0};const s=ringNew(cfg,1);s.v.fill(0);for(let k=0;k<6000;k++)ringStep(s);const st=ringStats(s);const ve=idmVe(HW,50-5);
+  rows.push(['IDM dengesi','40 araç, 2 km halka, durağan başlangıç, 600 s','ortalama hız / denge hızı v_e(s)',f(st.v,4)+' / '+f(ve,4)+' m/s','fark < 10⁻³; yayılım < 10⁻³',ok(Math.abs(st.v-ve)<1e-3&&st.sd<1e-3)]);}
+ // 2 kapasite
+ {const C=idmCapacity(HW,5);let m=0;for(let k=1;k<20000;k++){const q=idmFD(HW,5,k/20000/7).q;if(q>m)m=q;}
+  rows.push(['Temel diyagram','IDM (v₀ = 120 km/sa, T = 1,5 s), denge eğrisi','kapasite (araç/sa) · kritik yoğunluk (araç/km)',f(C.q*3600,1)+' · '+f(C.rho*1000,2)+' (ızgara '+f(m*3600,1)+')','altın oran = ızgara ± 0,5',ok(Math.abs(C.q-m)*3600<0.5)]);}
+ // 3 kararlılık ölçütü ile benzetim
+ {const res=[];for(const[rho,P]of[[1/105,HW],[1/65,HW],[1/25,HW],[1/9.5,SUG]]){const SS=stringStab(P,5,rho);const N=100;const cfg={model:'idm',N,L:N/rho,l:5,p:P,tau:0,sig:0};const s=ringNew(cfg,2);s.v[0]*=0.95;let d0=null;for(let k=0;k<20000;k++){ringStep(s);if(k===300)d0=ringStats(s).sd;}const d1=ringStats(s).sd;res.push([SS.val>=0,d1<d0,SS.val,d0,d1]);}
+  rows.push(['Dizi kararlılığı','100 araç; otoyolda 100, 60, 20 m aralık ve Sugiyama türü; 2000 s','ölçüt (f_v²/2 + f_v f_Δv − f_s) işareti · bozulma büyüdü mü',res.map(r=>(r[2]>=0?'+':'−')+' · '+(r[1]?'söndü':'büyüdü')).join(' ; '),'ölçüt + ⇔ söner',ok(res.every(r=>r[0]===r[1]))]);}
+ // 4 Sugiyama
+ {const cfg={model:'idm',N:22,L:230,l:4.5,p:SUG,tau:0.4,sig:0.15};const s=ringNew(cfg,3);const v0=ringStats(s).v;let mn=1e9;for(let k=0;k<3000;k++){ringStep(s);}const st=ringStats(s);for(let i=0;i<22;i++)mn=Math.min(mn,s.v[i]);
+  rows.push(['Darboğazsız sıkışma','22 araç, 230 m çember (Sugiyama 2008 düzeni), tepki 0,4 s, gürültü','başlangıç hızı (km/sa) · 300 s sonra hız yayılımı · en yavaş araç',f(v0*3.6,1)+' · '+f(st.sd*3.6,1)+' · '+f(mn*3.6,1)+' km/sa','~30 ; yayılım > 5 ; en yavaş < 8',ok(Math.abs(v0*3.6-27)<5&&st.sd*3.6>5&&mn*3.6<8)]);}
+ // 5 çarpışma yok
+ {let mg=1e9,cr=0;for(const sd of[4,5,6]){const cfg={model:'idm',N:30,L:600,l:5,p:{...HW,v0:16},tau:0.6,sig:0.3,light:{on:true,cyc:60,green:30,pos:0},bn:{on:true,x0:300,len:80,vlim:5}};const s=ringNew(cfg,sd);for(let k=0;k<6000;k++)ringStep(s);mg=Math.min(mg,s.minGap);cr+=s.crossRed;}
+  rows.push(['Güvenlik','3 × 600 s; ışık, darboğaz, tepki gecikmesi 0,6 s ve gürültü birlikte','en küçük net aralık (m) · durabilecekken kırmızıda geçen',f(mg,2)+' · '+cr,'> 0 · 0',ok(mg>0&&cr===0)]);}
+ // 6 NaSch p = 0
+ {let e=0;const vm=5;for(const rho of[0.05,0.1,1/6,0.25,0.4,0.6]){const r=naschFlow(rho,600,vm,0,600,7);const th=Math.min(r.rho*vm,1-r.rho);e=Math.max(e,Math.abs(r.q-th));}
+  rows.push(['Nagel–Schreckenberg, p = 0','600 hücre, v_max = 5, 6 yoğunluk','|q − min(ρ v_max, 1 − ρ)| en büyük',f(e,4),'< 0,01',ok(e<0.01)]);}
+ // 7 NaSch p = 0,3
+ {let best={q:0},q20=0;for(let k=2;k<=40;k++){const rho=k/100;const r=naschFlow(rho,1000,5,0.3,800,11);if(r.q>best.q)best={q:r.q,rho:r.rho};}
+  rows.push(['Nagel–Schreckenberg, p = 0,3','1000 hücre, ρ = 0,02 … 0,40','en büyük akış · yoğunluğu',f(best.q,3)+' · '+f(best.rho,2),'< 5/6 · < 1/6',ok(best.q<5/6&&best.rho<1/6)]);}
+ // 8 dedektör
+ {const cfg={model:'idm',N:40,L:1600,l:5,p:HW,tau:0,sig:0};const s=ringNew(cfg,4);for(let k=0;k<3000;k++)ringStep(s);s.det.n=0;const t0=s.t;for(let k=0;k<12000;k++)ringStep(s);const qd=s.det.n/(s.t-t0);const st=ringStats(s);
+  rows.push(['Sanal dedektör','40 araç, 1,6 km; 1200 s sayım','dedektör akışı / ρ·v (araç/sa)',f(qd*3600,1)+' / '+f(st.q*3600,1),'fark < %2',ok(Math.abs(qd-st.q)/st.q<0.02)]);}
+ // 9 LWR
+ {const fd={vf:90,w:18,kj:150};const S=signalQueue(fd,900,40);const C=ctmSignal(fd,900,40,40,0.005,3);
+  rows.push(['Işıkta kuyruk (LWR)','üçgen temel diyagram 90 / 18 km/sa, 150 araç/km; 900 araç/sa; kırmızı 40 s','kırmızı sonunda · en uzak etki (m): formül / hücre aktarım modeli',f(S.Lr*1000,1)+' · '+f(S.Lmax*1000,1)+' / '+f(C.maxQr*1000,1)+' · '+f(C.maxQ*1000,1),'fark < 3 hücre (15 m)',ok(Math.abs(S.Lmax-C.maxQ)*1000<15&&Math.abs(S.Lr-C.maxQr)*1000<15)]);}
+ // 10 Braess
+ {const a=braessUE(4000,0,false),b=braessUE(4000,0,true);const so=braessSO(4000,0,true);
+  rows.push(['Braess paradoksu','4000 sürücü, T/100 ve 45 dk’lık yollar; A–B kısayolu 0 dk','denge süresi: kısayolsuz · kısayollu · toplumsal en iyi (dk)',f(a.avg,2)+' · '+f(b.avg,2)+' · '+f(so.avg,2),'65 · 80 · ≤ 65',ok(Math.abs(a.avg-65)<0.05&&Math.abs(b.avg-80)<0.1&&so.avg<=65+1e-9)]);}
+ // 11 BPR
+ {const v=[bpr(10,0),bpr(10,1),bpr(10,1.5)];rows.push(['BPR yol süresi','t = t₀(1 + 0,15 (V/C)⁴), t₀ = 10 dk','V/C = 0 · 1 · 1,5',v.map(x=>f(x,3)).join(' · '),'10 · 11,5 · 17,594',ok(Math.abs(v[1]-11.5)<1e-12&&Math.abs(v[2]-17.59375)<1e-9)]);}
+ // 12 DLA
+ {const g=dlaGrow(3000,301,rng(99),1);const B=massRadius(g.pts,150);const E=edenGrow(3000,301,rng(98));const BE=massRadius(E.pts,150);
+  rows.push(['Kent büyümesi: fraktal boyut','DLA (3000 parçacık) ve Eden büyümesi; kütle–yarıçap','D_DLA · D_Eden',f(B.D,2)+' · '+f(BE.D,2),'≈ 1,71 (± 0,15) · ≈ 2 (± 0,1)',ok(Math.abs(B.D-1.71)<0.15&&Math.abs(BE.D-2)<0.1)]);}
+ // 13 Gibrat/Zipf
+ {const s=gibrat(3000,400,0.1,rng(5),0.2);const h=hill(s,300);
+  rows.push(['Gibrat süreci → Zipf','3000 kent, oransal rastgele büyüme, alt sınır; 400 adım','kuyruk üssü (Hill, en büyük 300)',f(h,3),'≈ 1 (0,8 … 1,25)',ok(h>0.8&&h<1.25)]);}
+ // 14 Türkiye verisi
+ {const z=zipfFit(TRPOP.map(p=>p[1]));const share=TRPOP[0][1]/TRTOTAL;rows.push(['Türkiye’de sıra–büyüklük','en kalabalık 5 il (TÜİK 2024)','log–log eğim · İstanbul’un payı',f(z.slope,3)+' · '+f(share*100,2)+' %','−1 civarı (−1,4 … −0,8) · 18,33 %',ok(z.slope<-0.8&&z.slope>-1.4&&Math.abs(share*100-18.33)<0.01)]);}
+ // 15 ölçeklenme
+ {const g=scaleRatio(1.15,2),r=scaleRatio(0.83,2);rows.push(['Kentsel ölçeklenme','nüfus iki katına çıkınca (Bettencourt ve ark. 2007)','GSYH (β = 1,15) · yol yüzeyi (β = 0,83) · kişi başı GSYH','× '+f(g,3)+' · × '+f(r,3)+' · × '+f(g/2,3),'2,219 · 1,778 · 1,110',ok(Math.abs(g-2.2191)<1e-3&&Math.abs(r-1.7777)<1e-3)]);}
+ // 16 ACC
+ {const sd=[];for(const acc of[0,2/22,0.5]){const cfg={model:'idm',N:22,L:230,l:4.5,p:SUG,pAcc:SUG,tau:0.4,sig:0.15,acc};let m=0;for(const seed of[3,13,23]){const s=ringNew(cfg,seed);for(let k=0;k<4000;k++)ringStep(s);m+=ringStats(s).sd/3;}sd.push(m);}
+  rows.push(['Uyarlamalı hız kontrolü (ACC)','Sugiyama düzeni; 0, 2 ve 11 araç dalga sönümleyen kontrolcüyle (3 tohum)','400 s sonra hız yayılımı (km/sa)',f(sd[0]*3.6,2)+' / '+f(sd[1]*3.6,2)+' / '+f(sd[2]*3.6,2),'azalıyor; 2 araçla < %60',ok(sd[1]<sd[0]*0.6&&sd[2]<sd[1])]);}
+ // 17 korunum
+ {const cfg={model:'idm',N:25,L:500,l:5,p:HW,tau:0.3,sig:0.2};const s=ringNew(cfg,8);let dist=0;const x0=Float64Array.from(s.x);for(let k=0;k<2000;k++){let a=0;for(let i=0;i<25;i++)a+=s.v[i];ringStep(s);dist+=a*s.dt;}
+  let order=true;for(let i=0;i<25;i++){const g=wrap(s.x[(i+1)%25]-s.x[i],500);if(g<=0||g>500)order=false;}
+  rows.push(['Sıra ve sayı korunumu','25 araç, 200 s, gürültülü','araç sayısı · sollama yok · aralıkların toplamı (m)','25 · '+(order?'evet':'hayır')+' · '+f([...Array(25).keys()].reduce((a,i)=>a+wrap(s.x[(i+1)%25]-s.x[i],500),0),3),'25 · evet · 500',ok(order&&Math.abs([...Array(25).keys()].reduce((a,i)=>a+wrap(s.x[(i+1)%25]-s.x[i],500),0)-500)<1e-6)]);}
+ return rows;}
+
+const $=id=>document.getElementById(id);
+const tr=(v,d)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const sig=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const sup=s=>String(s).replace('-','⁻').replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+const ex10=(v,d=2)=>{if(!isFinite(v)||v===0)return'0';const e=Math.floor(Math.log10(Math.abs(v)));if(e>=-2&&e<=4)return sig(v,d+1);return tr(v/10**e,Math.max(1,d-1))+' × 10'+sup(e);};
+const fi=v=>Math.round(v).toLocaleString('tr-TR').replace('-','−');
+const pct=(v,d=1)=>'%'+tr(v*100,d);
+const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+let col={},rgb={},dl=null;
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return{g,W:r.width,H:r.height};}
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9*s;v+=s)o.push(Math.abs(v)<1e-12*s?0:v);return o;}
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}
+ g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='bottom';g.fillText(yl,l+4,t-2);}
+function frame(id,x0,x1,y0,y1,xl,yl,o={}){const c=typeof id==='string'?$(id):id,{g,W,H:HH}=fitc(c);if(!o.keep)g.clearRect(0,0,W,HH);const l=(o.ox||0)+(o.l??46),r=(o.rx??W)-12,t=o.t??(o.leg?40:24),b=(o.bh??HH)-26;
+ const lx=o.logx;const tx=v=>lx?Math.log10(v):v;const X=x=>l+(tx(x)-tx(x0))/(tx(x1)-tx(x0))*(r-l),Y=y=>b-(y-y0)/(y1-y0)*(b-t);
+ const xt=o.xt||(lx?ticks(Math.log10(x0),Math.log10(x1),5).filter(v=>Math.abs(v-Math.round(v))<1e-9).map(v=>10**v):ticks(x0,x1,5)),yt=o.yt||ticks(y0,y1,4);
+ axes(g,l,r,t,b,xt.map(v=>[X(v),o.xf?o.xf(v):sig(v,3)]),yt.map(v=>[Y(v),o.yf?o.yf(v):sig(v,3)]),xl,yl);
+ const line=(pts,c,w=1.8,dash)=>{g.strokeStyle=c;g.lineWidth=w;if(dash)g.setLineDash(dash);g.beginPath();let f=true;for(const[x,y]of pts){if(!isFinite(y)){f=true;continue;}f?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));f=false;}g.stroke();g.setLineDash([]);};
+ const dot=(x,y,c,r=3.5)=>{g.fillStyle=c;g.beginPath();g.arc(X(x),Y(y),r,0,7);g.fill();};
+ const leg=items=>{let lx2=l,ly2=3;g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';for(const[s,c]of items){const w=g.measureText(s).width;if(lx2+w>r&&lx2>l){lx2=l;ly2+=14;}g.fillStyle=c;g.fillText(s,lx2,ly2);lx2+=w+14;}};
+ g.save();g.beginPath();g.rect(l,t-2,r-l,b-t+4);g.clip();return{g,X,Y,l,r,t,b,W,H:HH,line,dot,leg,done:()=>g.restore()};}
+const STATIC={"rows":[["IDM dengesi","40 araç, 2 km halka, durağan başlangıç, 600 s","ortalama hız / denge hızı v_e(s)","24,1677 / 24,1677 m/s","fark < 10⁻³; yayılım < 10⁻³","geçti"],["Temel diyagram","IDM (v₀ = 120 km/sa, T = 1,5 s), denge eğrisi","kapasite (araç/sa) · kritik yoğunluk (araç/km)","1836,1 · 27,19 (ızgara 1836,1)","altın oran = ızgara ± 0,5","geçti"],["Dizi kararlılığı","100 araç; otoyolda 100, 60, 20 m aralık ve Sugiyama türü; 2000 s","ölçüt (f_v²/2 + f_v f_Δv − f_s) işareti · bozulma büyüdü mü","+ · söndü ; + · söndü ; − · büyüdü ; − · büyüdü","ölçüt + ⇔ söner","geçti"],["Darboğazsız sıkışma","22 araç, 230 m çember (Sugiyama 2008 düzeni), tepki 0,4 s, gürültü","başlangıç hızı (km/sa) · 300 s sonra hız yayılımı · en yavaş araç","26,9 · 12,9 · 0,0 km/sa","~30 ; yayılım > 5 ; en yavaş < 8","geçti"],["Güvenlik","3 × 600 s; ışık, darboğaz, tepki gecikmesi 0,6 s ve gürültü birlikte","en küçük net aralık (m) · durabilecekken kırmızıda geçen","0,74 · 0","> 0 · 0","geçti"],["Nagel–Schreckenberg, p = 0","600 hücre, v_max = 5, 6 yoğunluk","|q − min(ρ v_max, 1 − ρ)| en büyük","0,0000","< 0,01","geçti"],["Nagel–Schreckenberg, p = 0,3","1000 hücre, ρ = 0,02 … 0,40","en büyük akış · yoğunluğu","0,467 · 0,11","< 5/6 · < 1/6","geçti"],["Sanal dedektör","40 araç, 1,6 km; 1200 s sayım","dedektör akışı / ρ·v (araç/sa)","1830,0 / 1828,9","fark < %2","geçti"],["Işıkta kuyruk (LWR)","üçgen temel diyagram 90 / 18 km/sa, 150 araç/km; 900 araç/sa; kırmızı 40 s","kırmızı sonunda · en uzak etki (m): formül / hücre aktarım modeli","71,4 · 111,1 / 70,0 · 105,0","fark < 3 hücre (15 m)","geçti"],["Braess paradoksu","4000 sürücü, T/100 ve 45 dk’lık yollar; A–B kısayolu 0 dk","denge süresi: kısayolsuz · kısayollu · toplumsal en iyi (dk)","65,00 · 79,99 · 64,69","65 · 80 · ≤ 65","geçti"],["BPR yol süresi","t = t₀(1 + 0,15 (V/C)⁴), t₀ = 10 dk","V/C = 0 · 1 · 1,5","10,000 · 11,500 · 17,594","10 · 11,5 · 17,594","geçti"],["Kent büyümesi: fraktal boyut","DLA (3000 parçacık) ve Eden büyümesi; kütle–yarıçap","D_DLA · D_Eden","1,68 · 2,02","≈ 1,71 (± 0,15) · ≈ 2 (± 0,1)","geçti"],["Gibrat süreci → Zipf","3000 kent, oransal rastgele büyüme, alt sınır; 400 adım","kuyruk üssü (Hill, en büyük 300)","1,171","≈ 1 (0,8 … 1,25)","geçti"],["Türkiye’de sıra–büyüklük","en kalabalık 5 il (TÜİK 2024)","log–log eğim · İstanbul’un payı","−1,074 · 18,33 %","−1 civarı (−1,4 … −0,8) · 18,33 %","geçti"],["Kentsel ölçeklenme","nüfus iki katına çıkınca (Bettencourt ve ark. 2007)","GSYH (β = 1,15) · yol yüzeyi (β = 0,83) · kişi başı GSYH","× 2,219 · × 1,778 · × 1,110","2,219 · 1,778 · 1,110","geçti"],["Uyarlamalı hız kontrolü (ACC)","Sugiyama düzeni; 0, 2 ve 11 araç dalga sönümleyen kontrolcüyle (3 tohum)","400 s sonra hız yayılımı (km/sa)","12,35 / 5,09 / 0,30","azalıyor; 2 araçla < %60","geçti"],["Sıra ve sayı korunumu","25 araç, 200 s, gürültülü","araç sayısı · sollama yok · aralıkların toplamı (m)","25 · evet · 500,000","25 · evet · 500","geçti"]]};
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','red','grid','panel','c2','c3','c4','c5','eq','field'])col[k]=rs('--'+k);el.remove();
+ for(const k in col){const m=col[k].match(/[\d.]+/g);rgb[k]=m?m.slice(0,3).map(Number):[0,0,0];}}
+const rgba=(k,a)=>'rgba('+rgb[k].join(',')+','+a+')';
+function chips(id,items,cur,fn){const el=$(id);el.innerHTML='';for(const[k,t]of items){const b=document.createElement('button');b.textContent=t;b.dataset.k=k;b.setAttribute('aria-pressed',String(k===cur));b.onclick=()=>fn(k,b);el.appendChild(b);}}
+const press=(id,k)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.k===k));};
+function mkSlider(host,lab,mn,mx,st,fm,get,set,live=true){const lb=document.createElement('label');lb.innerHTML=lab+' <output></output><input type="range" min="'+mn+'" max="'+mx+'" step="'+st+'">';const inp=lb.querySelector('input'),out=lb.querySelector('output');
+ let first=true;inp.value=get();out.textContent=fm(+inp.value);inp.oninput=()=>{if(first){pushUndo();first=false;}out.textContent=fm(+inp.value);if(live)set(+inp.value,false);};inp.onchange=()=>{first=true;set(+inp.value,true);};host.appendChild(lb);return{inp,out,lb,sync:()=>{inp.value=get();out.textContent=fm(+inp.value);}};}
+function setStatus(t){$('status').innerHTML=t;}
+function logE(t){const li=document.createElement('li');li.innerHTML=t;$('log').prepend(li);while($('log').children.length>40)$('log').lastChild.remove();}
+// ================= DURUM =================
+const HWP={v0:33.3,T:1.5,a:0.73,b:1.67,s0:2,d:4};
+const KMH=3.6;
+const newS=()=>({md:'idm',N:22,L:230,len:4.5,p:{...SUG},tau:0.4,sig:0.15,nacc:0,pNS:0.3,light:{on:false,cyc:60,green:30},bn:{on:false,vlim:20/3.6,len:60},spd:1,Ly:{trail:true,det:true,gap:false,lab:true},sel:0});
+let S=null;const UNDO=[];
+function pushUndo(){UNDO.push(JSON.stringify(S));if(UNDO.length>40)UNDO.shift();$('undo').disabled=false;}
+const V={run:false,sim:null,hist:[],ts:[],det:[],detT0:0,brake:null,need:true,lastHist:-1,lastTs:-1,frame:0,seed:1};
+function cfgOf(){return{model:S.md,N:S.N,L:S.L,l:S.len,p:S.p,pAcc:S.p,tau:S.tau,sig:S.sig,acc:S.nacc/S.N,pNS:S.pNS,light:{on:S.light.on,cyc:S.light.cyc,green:Math.min(S.light.green,S.light.cyc-5),pos:0},bn:{on:S.bn.on,x0:S.L*0.62,len:Math.min(S.bn.len,S.L*0.45),vlim:S.bn.vlim},detPos:S.L/2};}
+function rebuild(silent){S.nacc=Math.min(S.nacc,S.N);if(S.md==='idm'&&S.L/S.N<S.len+S.p.s0*0.6){S.L=Math.ceil(S.N*(S.len+S.p.s0*0.6));}if(S.md==='nasch'&&S.L/7.5<S.N+1)S.L=Math.ceil((S.N+1)*7.5);
+ V.seed=(V.seed*48271)%2147483647||7;V.sim=ringNew(cfgOf(),V.seed);V.hist=[];V.ts=[];V.det=[];V.detT0=0;V.brake=null;V.lastHist=-1;V.lastTs=-1;if(S.sel>=S.N)S.sel=0;V.need=true;if(!silent)logE('Pist yeniden kuruldu: '+S.N+' araç, '+fi(S.L)+' m, '+(S.md==='idm'?'IDM':'Nagel–Schreckenberg')+'.');}
+function live(){if(!V.sim)return;const c=cfgOf();const sim=V.sim;const keep=sim.cfg;Object.assign(keep,c);// ACC sayısı
+ const na=Math.round(S.nacc);let cur=0;for(let i=0;i<sim.N;i++)cur+=sim.typ[i];if(cur!==na){sim.typ.fill(0);for(let k=0;k<na;k++)sim.typ[Math.floor(k*sim.N/Math.max(na,1))]=1;}V.need=true;}
+// ---- döngü ----
+const SPD=[['1','× 1'],['2','× 4'],['3','× 16'],['4','× 64']];const SPF={1:1,2:4,3:16,4:64};
+let lastT=0;
+function advance(simSec){const sim=V.sim;const dt=sim.dt;let n=Math.round(simSec/dt);if(sim.cfg.model==='nasch'){V.accT=(V.accT||0)+simSec;n=Math.floor(V.accT);V.accT-=n;}
+ for(let k=0;k<n;k++){ringStep(sim);if(V.brake){if(sim.t<V.brake.until){const i=V.brake.i;if(sim.cfg.model==='nasch'){sim.vc[i]=0;sim.v[i]=0;}else sim.v[i]=Math.max(0,sim.v[i]-4*dt);}else V.brake=null;}
+  if(sim.t-V.lastHist>=0.5-1e-9){V.lastHist=sim.t;V.hist.push({t:sim.t,x:Float32Array.from(sim.x),v:Float32Array.from(sim.v)});while(V.hist.length&&sim.t-V.hist[0].t>120)V.hist.shift();}
+  if(sim.t-V.lastTs>=1-1e-9){V.lastTs=sim.t;const st=ringStats(sim);V.ts.push([sim.t,st.v,st.sd]);if(V.ts.length>900)V.ts.shift();}
+  if(sim.t-V.detT0>=60){const d=sim.det;const n2=d.n;if(n2>0){let h=0;for(const v of d.vs)h+=1/Math.max(v,0.3);const vh=n2/h;const q=n2/(sim.t-V.detT0);V.det.push([q/vh*1000,q*3600]);if(V.det.length>80)V.det.shift();}else V.det.push([NaN,0]);d.n=0;d.vs=[];V.detT0=sim.t;}}}
+function loop(ts){const dt=Math.min(0.1,lastT?(ts-lastT)/1000:0);lastT=ts;
+ if(V.run&&V.sim){advance(dt*SPF[S.spd]);V.need=true;V.frame++;}
+ if(V.need){drawMain();if(!V.run||V.frame%3===0){charts();readouts();}V.need=V.run;}
+ requestAnimationFrame(loop);}
+// ================= ÇİZİM =================
+function vcol(f){f=Math.max(0,Math.min(1,f));const A=[198,40,40],B=[224,161,0],C=[10,158,138];const m=f<0.5?[A,B,f*2]:[B,C,(f-0.5)*2];const[a,b,t]=m;return'rgb('+a.map((x,k)=>Math.round(x+(b[k]-x)*t)).join(',')+')';}
+const vRef=()=>S.md==='nasch'?S.p.v0:S.p.v0;
+function geo(){const c=$('cv'),r=c.getBoundingClientRect();const W=r.width,H=r.height;const R=Math.min(W,H)*0.37;return{W,H,cx:W/2,cy:H/2,R,rw:Math.max(14,R*0.09)};}
+const ang=(x)=>x/S.L*2*PI-PI/2;
+function drawMain(){const c=$('cv');const{g,W,H}=fitc(c);const G=geo();g.clearRect(0,0,W,H);g.fillStyle=col.panel;g.fillRect(0,0,W,H);const sim=V.sim;if(!sim)return;const{cx,cy,R,rw}=G;
+ // yol
+ g.strokeStyle=rgba('ink',0.13);g.lineWidth=rw;g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();g.strokeStyle=rgba('ink',0.35);g.lineWidth=1;g.setLineDash([6,8]);g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();g.setLineDash([]);
+ g.strokeStyle=col.rule;g.lineWidth=1.2;g.beginPath();g.arc(cx,cy,R+rw/2,0,7);g.stroke();g.beginPath();g.arc(cx,cy,R-rw/2,0,7);g.stroke();
+ // darboğaz
+ const c2=sim.cfg;if(c2.bn.on){const a0=ang(c2.bn.x0),a1=ang(c2.bn.x0+c2.bn.len);g.strokeStyle=rgba('c3',0.45);g.lineWidth=7;g.beginPath();g.arc(cx,cy,R+rw/2+6,a0,a1);g.stroke();const am=(a0+a1)/2;g.font='600 11px Inter,sans-serif';g.fillStyle=col.c3;g.textAlign='center';g.textBaseline='middle';g.fillText(fi(c2.bn.vlim*KMH)+' km/sa',cx+Math.cos(am)*(R+rw/2+26),cy+Math.sin(am)*(R+rw/2+26));}
+ // dedektör
+ if(S.Ly.det){const a=ang(S.L/2);g.strokeStyle=col.mute;g.lineWidth=2;g.setLineDash([3,3]);g.beginPath();g.moveTo(cx+Math.cos(a)*(R-rw/2-4),cy+Math.sin(a)*(R-rw/2-4));g.lineTo(cx+Math.cos(a)*(R+rw/2+4),cy+Math.sin(a)*(R+rw/2+4));g.stroke();g.setLineDash([]);g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='top';g.fillText('dedektör',cx+Math.cos(a)*(R+rw/2+8),cy+Math.sin(a)*(R+rw/2+8));}
+ // ışık
+ if(c2.light.on){const red=lightRed(c2,sim.t);const a=ang(0);const px=cx+Math.cos(a)*(R+rw/2+14),py=cy+Math.sin(a)*(R+rw/2+14);g.fillStyle=col.ink;g.fillRect(px-7,py-15,14,26);g.fillStyle=red?'#e53935':'#43a047';g.beginPath();g.arc(px,red?py-8:py+4,5,0,7);g.fill();
+  g.strokeStyle=red?'#e53935':'#43a047';g.lineWidth=3;g.beginPath();g.moveTo(cx+Math.cos(a)*(R-rw/2),cy+Math.sin(a)*(R-rw/2));g.lineTo(cx+Math.cos(a)*(R+rw/2),cy+Math.sin(a)*(R+rw/2));g.stroke();
+  const ph=sim.t%c2.light.cyc;const left=red?c2.light.cyc-ph:c2.light.green-ph;g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='middle';g.fillText((red?'kırmızı ':'yeşil ')+fi(left)+' s',px+12,py);}
+ // araçlar
+ const Lpx=Math.max(4,S.len/S.L*2*PI*R);const vm=vRef();
+ for(let i=0;i<sim.N;i++){const a=ang(sim.x[i]-S.len/2);g.save();g.translate(cx+Math.cos(a)*R,cy+Math.sin(a)*R);g.rotate(a+PI/2);g.fillStyle=vcol(sim.v[i]/vm);g.fillRect(-Lpx/2,-rw*0.32,Lpx,rw*0.64);
+  if(sim.typ[i]){g.strokeStyle=col.ink;g.lineWidth=1.5;g.strokeRect(-Lpx/2,-rw*0.32,Lpx,rw*0.64);g.fillStyle=col.bg;g.beginPath();g.arc(0,0,Math.min(3,rw*0.15),0,7);g.fill();}
+  if(i===S.sel){g.strokeStyle=col.ink;g.lineWidth=2;g.strokeRect(-Lpx/2-3,-rw*0.5,Lpx+6,rw);}g.restore();}
+ if(S.Ly.lab){const i=S.sel;const a=ang(sim.x[i]);g.font='600 12px Inter,sans-serif';g.fillStyle=col.ink;g.textAlign='center';g.textBaseline='middle';g.fillText('#'+(i+1),cx+Math.cos(a)*(R-rw/2-14),cy+Math.sin(a)*(R-rw/2-14));}
+ // ok
+ g.strokeStyle=col.mute;g.lineWidth=1.5;const aa=-PI/2+0.25;g.beginPath();g.arc(cx,cy,R-rw/2-30,-PI/2+0.05,aa);g.stroke();const ex=cx+Math.cos(aa)*(R-rw/2-30),ey=cy+Math.sin(aa)*(R-rw/2-30);g.beginPath();g.moveTo(ex,ey);g.lineTo(ex-7,ey-5);g.moveTo(ex,ey);g.lineTo(ex-1,ey-9);g.stroke();
+ // merkez
+ const st=ringStats(sim);g.textAlign='center';g.textBaseline='middle';g.fillStyle=col.ink;g.font='600 '+Math.round(Math.max(16,R*0.16))+'px Inter,sans-serif';g.fillText(tr(st.v*KMH,0)+' km/sa',cx,cy-R*0.08);g.font='12px Inter,sans-serif';g.fillStyle=col.mute;
+ g.fillText(sim.N+' araç · çevre '+fi(S.L)+' m',cx,cy+R*0.12);g.fillText('t = '+fmtT(sim.t),cx,cy+R*0.12+16);if(V.brake){g.fillStyle=col.red;g.fillText('#'+(V.brake.i+1)+' fren yapıyor',cx,cy+R*0.12+34);}}
+const fmtT=s=>s<60?tr(s,1)+' s':s<3600?Math.floor(s/60)+' dk '+String(Math.floor(s%60)).padStart(2,'0')+' s':tr(s/3600,1)+' sa';
+function charts(){chA();chB();chC();}
+function chA(){const sim=V.sim;const t1=Math.max(120,sim.t),t0=t1-120;const F=frame('fA',t0,t1,0,S.L,'zaman (s)','konum (m)',{xf:v=>fi(v),yf:v=>fi(v)});const{g,X,Y}=F;const vm=vRef();const dy=Math.max(1.5,Math.abs(Y(0)-Y(S.len))),dx=Math.max(1.6,Math.abs(X(0.5)-X(0)));
+ for(const h of V.hist){const px=X(h.t);for(let i=0;i<h.x.length;i++){g.fillStyle=vcol(h.v[i]/vm);g.fillRect(px-dx/2,Y(h.x[i])-dy/2,dx,dy);}}
+ if(S.Ly.trail&&V.hist.length){g.strokeStyle=col.ink;g.lineWidth=1.3;g.beginPath();let pv=null;for(const h of V.hist){const y=h.x[S.sel];if(pv!==null&&Math.abs(y-pv)>S.L/2){g.stroke();g.beginPath();g.moveTo(X(h.t),Y(y));}else if(pv===null)g.moveTo(X(h.t),Y(y));else g.lineTo(X(h.t),Y(y));pv=y;}g.stroke();}
+ F.done();}
+function fdCurve(){const pts=[];if(S.md==='idm'){const kmax=1000/(S.len+S.p.s0);for(let k=0;k<=140;k++){const kk=k/140*kmax*0.999;if(kk<=0){pts.push([0,0,1]);continue;}const f=idmFD(S.p,S.len,kk/1000);const st=stringStab(S.p,S.len,kk/1000);pts.push([kk,f.q*3600,st.val>=0?1:0]);}}
+ else{const vm=Math.max(1,Math.round(S.p.v0/7.5));for(let k=0;k<=100;k++){const rho=k/100;pts.push([rho/7.5*1000,Math.min(rho*vm,1-rho)*3600,1]);}}return pts;}
+function chB(){const pts=fdCurve();const km=pts[pts.length-1][0];const qm=Math.max(...pts.map(p=>p[1]),...V.det.map(d=>d[1]))*1.15||100;const F=frame('fB',0,km,0,qm,'yoğunluk (araç/km)','akış (araç/sa)',{leg:true,t:62,xf:v=>fi(v),yf:v=>fi(v)});
+ // kararlı / kararsız parçalar
+ let seg=[],cur=null;for(const p of pts){if(cur!==p[2]){if(seg.length)F.line(seg,cur?col.acc:col.red,2.4);seg=seg.length?[seg[seg.length-1]]:[];cur=p[2];}seg.push([p[0],p[1]]);}if(seg.length)F.line(seg,cur?col.acc:col.red,2.4);
+ for(const d of V.det)if(isFinite(d[0]))F.dot(d[0],d[1],rgba('ink',0.45),3);const st=ringStats(V.sim);F.g.strokeStyle=col.ink;F.g.lineWidth=2;F.g.beginPath();F.g.arc(F.X(st.rho*1000),F.Y(st.q*3600),6,0,7);F.g.stroke();
+ F.done();F.leg(S.md==='idm'?[['denge (kararlı)',col.acc],['denge (dizi kararsız)',col.red],['● dedektör, dakikalık',col.mute],['○ şimdi',col.ink]]:[['p = 0 üst sınırı',col.acc],['● dedektör, dakikalık',col.mute],['○ şimdi',col.ink]]);}
+function chC(){const T=V.ts;const t1=Math.max(60,V.sim.t),t0=Math.max(0,t1-Math.max(60,Math.min(900,t1)));const vm=vRef()*KMH*1.1;const F=frame('fC',t0,t1,0,vm,'zaman (s)','km/sa',{leg:true,t:50,xf:v=>fi(v),yf:v=>fi(v)});
+ F.line(T.map(p=>[p[0],p[1]*KMH]),col.acc,2.2);F.line(T.map(p=>[p[0],p[2]*KMH]),col.c3,1.8);if(S.md==='idm'){const ve=idmVe(S.p,S.L/S.N-S.len)*KMH;F.line([[t0,ve],[t1,ve]],col.mute,1,[4,4]);}F.done();F.leg([['ortalama hız',col.acc],['hız yayılımı (std)',col.c3],['denge hızı',col.mute]]);}
+// ---- okumalar ----
+function readouts(){const sim=V.sim;const st=ringStats(sim);$('oV1').textContent=tr(st.v*KMH,1)+' km/sa';$('oV2').textContent=fi(st.q*3600)+' araç/sa';$('oV3').textContent=tr(st.rho*1000,1)+' araç/km';$('oV4').textContent=st.stopped+' · '+fmtT(sim.t);
+ let msg='';if(S.md==='idm'){const ss=stringStab(S.p,S.len,S.N/S.L);const ve=idmVe(S.p,S.L/S.N-S.len);msg='Eşit aralıkta denge hızı '+tr(ve*KMH,1)+' km/sa. '+(ss.val>=0?'Bu yoğunlukta denge <span class="ok">dizi kararlı</span>: küçük bozulmalar söner'+(S.tau>0.2?' (tepki gecikmesi yine de kararsızlaştırabilir)':'')+'.':'Bu yoğunlukta denge <span class="bad">dizi kararsız</span>: küçük bir bozulma büyüyüp geriye doğru yürüyen bir sıkışıklığa dönüşür.');}
+ else msg='Nagel–Schreckenberg: '+(sim.M)+' hücre (7,5 m), v<sub>max</sub> = '+Math.max(1,Math.round(S.p.v0/7.5))+' hücre/s, yavaşlama olasılığı p = '+tr(S.pNS,2)+'.';
+ const jam=st.stopped>0?' Şu an '+st.stopped+' araç duruyor.':'';const sd=st.sd*KMH;setStatus(msg+jam+(sd>5?' Hız yayılımı '+tr(sd,1)+' km/sa: dur-kalk dalgası var.':''));$('stabNote').innerHTML=S.md==='idm'?'Ölçüt (gecikmesiz): f<sub>v</sub>²/2 + f<sub>v</sub>f<sub>Δv</sub> − f<sub>s</sub> = '+ex10(stringStab(S.p,S.len,S.N/S.L).val,2)+' s⁻²':'';
+ selOut();}
+function selOut(){const sim=V.sim;const i=S.sel;const j=(i+1)%sim.N;const gap=(((sim.x[j]-sim.x[i])%S.L)+S.L)%S.L-S.len;$('selH').textContent='Seçili araç #'+(i+1);
+ const kv=[['Tür',sim.typ[i]?'dalga sönümleyen (gecikmesiz, gürültüsüz)':'insan sürücü'],['Hız',tr(sim.v[i]*KMH,1)+' km/sa'],['Önündeki araca net aralık',tr(gap,1)+' m'+(sim.v[i]>0.5?' ('+tr(gap/sim.v[i],2)+' s)':'')],['İvme',S.md==='idm'?tr(sim.a[i],2)+' m/s²':'–'],['Öndeki aracın hızı',tr(sim.v[j]*KMH,1)+' km/sa']];
+ $('selOut').innerHTML=kv.map(([a,b])=>'<span>'+a+'</span><b>'+b+'</b>').join('');}
+function wireMain(){const c=$('cv');c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;const G=geo();const d=Math.hypot(x-G.cx,y-G.cy);if(Math.abs(d-G.R)>G.rw*1.4)return;let a=Math.atan2(y-G.cy,x-G.cx)+PI/2;a=(a+2*PI)%(2*PI);const xp=a/(2*PI)*S.L;let best=0,bd=1e9;for(let i=0;i<V.sim.N;i++){const dd=Math.abs(((V.sim.x[i]-S.len/2-xp)%S.L+1.5*S.L)%S.L-S.L/2);if(dd<bd){bd=dd;best=i;}}S.sel=best;V.need=true;charts();selOut();logE('Araç #'+(best+1)+' seçildi.');});
+ c.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();S.sel=(S.sel+(e.key==='ArrowRight'?1:-1)+V.sim.N)%V.sim.N;V.need=true;selOut();}else if(e.key==='b'||e.key==='B'){$('brake').click();}});}
+// ================= KONTROLLER =================
+const CT={};
+const LAYS=[['trail','Seçili aracın izi (zaman–yol)'],['det','Dedektör'],['lab','Seçili araç etiketi']];
+function ctlBuild(){for(const id of['ctlRing','ctlDrv','ctlLB'])$(id).innerHTML='';
+ chips('mdSeg',[['idm','Akıllı sürücü modeli (IDM)'],['nasch','Nagel–Schreckenberg']],S.md,k=>{if(k===S.md)return;pushUndo();S.md=k;if(k==='nasch'){S.p.v0=Math.max(7.5,Math.round(S.p.v0/7.5)*7.5);}rebuild();ctlBuild();V.need=true;charts();readouts();});
+ const h=$('ctlRing');
+ CT.N=mkSlider(h,'Araç sayısı',2,150,1,v=>fi(v),()=>S.N,(v,f)=>{if(!f)return;S.N=v;rebuild();syncCtl();charts();readouts();},false);
+ CT.L=mkSlider(h,'Pistin çevresi',100,4000,10,v=>fi(v)+' m',()=>S.L,(v,f)=>{if(!f)return;S.L=v;rebuild();syncCtl();charts();readouts();},false);
+ CT.pNS=mkSlider(h,'Rastgele yavaşlama p',0,0.8,0.01,v=>tr(v,2),()=>S.pNS,(v)=>{S.pNS=v;live();});
+ const d=$('ctlDrv');
+ CT.v0=mkSlider(d,'İstenen hız v₀',15,150,1,v=>fi(v)+' km/sa',()=>Math.round(S.p.v0*KMH),(v,f)=>{S.p.v0=S.md==='nasch'?Math.max(7.5,Math.round(v/KMH/7.5)*7.5):v/KMH;live();if(f)readouts();});
+ CT.T=mkSlider(d,'Zaman aralığı T',0.3,3,0.05,v=>tr(v,2)+' s',()=>S.p.T,(v,f)=>{S.p.T=v;live();if(f){readouts();charts();}});
+ CT.a=mkSlider(d,'Hızlanma a',0.2,3,0.05,v=>tr(v,2)+' m/s²',()=>S.p.a,(v,f)=>{S.p.a=v;live();if(f){readouts();charts();}});
+ CT.b=mkSlider(d,'Rahat fren b',0.5,4,0.05,v=>tr(v,2)+' m/s²',()=>S.p.b,(v,f)=>{S.p.b=v;live();if(f){readouts();charts();}});
+ CT.s0=mkSlider(d,'Durağan aralık s₀',0.5,5,0.1,v=>tr(v,1)+' m',()=>S.p.s0,(v,f)=>{S.p.s0=v;live();if(f){readouts();charts();}});
+ CT.tau=mkSlider(d,'Tepki gecikmesi τ',0,1.5,0.05,v=>tr(v,2)+' s',()=>S.tau,(v)=>{S.tau=v;live();});
+ CT.sig=mkSlider(d,'Sürücü gürültüsü',0,0.6,0.01,v=>tr(v,2)+' m/s²',()=>S.sig,(v)=>{S.sig=v;live();});
+ CT.nacc=mkSlider(d,'Dalga sönümleyen araç',0,150,1,v=>fi(Math.min(v,S.N))+' / '+S.N,()=>S.nacc,(v,f)=>{S.nacc=Math.min(v,S.N);live();if(f)logE(fi(S.nacc)+' araç dalga sönümleyen kontrolcüye geçti.');});
+ const l=$('ctlLB');
+ CT.cyc=mkSlider(l,'Işık devri',20,180,5,v=>fi(v)+' s',()=>S.light.cyc,(v)=>{S.light.cyc=v;S.light.green=Math.min(S.light.green,v-5);CT.gr.sync();live();});
+ CT.gr=mkSlider(l,'Yeşil süresi',5,175,5,v=>fi(v)+' s',()=>S.light.green,(v)=>{S.light.green=Math.min(v,S.light.cyc-5);live();});
+ CT.vl=mkSlider(l,'Darboğazda hız sınırı',5,120,1,v=>fi(v)+' km/sa',()=>Math.round(S.bn.vlim*KMH),(v)=>{S.bn.vlim=v/KMH;live();});
+ CT.bl=mkSlider(l,'Darboğaz uzunluğu',10,1500,10,v=>fi(v)+' m',()=>S.bn.len,(v)=>{S.bn.len=v;live();});
+ $('lightC').onchange=e=>{pushUndo();S.light.on=e.target.checked;live();logE(S.light.on?'Trafik ışığı açıldı.':'Trafik ışığı kapatıldı.');};
+ $('bnC').onchange=e=>{pushUndo();S.bn.on=e.target.checked;live();logE(S.bn.on?'Hız sınırı bölgesi açıldı ('+fi(S.bn.vlim*KMH)+' km/sa).':'Hız sınırı bölgesi kaldırıldı.');};
+ const L=$('lay');L.innerHTML='';for(const[k,t]of LAYS){const lb=document.createElement('label');lb.innerHTML='<input type="checkbox"> '+t;const i=lb.querySelector('input');i.checked=S.Ly[k];i.onchange=()=>{S.Ly[k]=i.checked;V.need=true;charts();};L.appendChild(lb);}
+ syncCtl();}
+function syncCtl(){if(!CT.N)return;for(const k in CT)CT[k].sync();press('mdSeg',S.md);press('spd',String(S.spd));$('lightC').checked=S.light.on;$('bnC').checked=S.bn.on;
+ const nasch=S.md==='nasch';CT.pNS.lb.hidden=!nasch;for(const k of['T','a','b','s0','tau','sig','nacc'])CT[k].lb.hidden=nasch;CT.cyc.lb.hidden=CT.gr.lb.hidden=!S.light.on;CT.vl.lb.hidden=CT.bl.lb.hidden=!S.bn.on;CT.nacc.inp.max=S.N;
+ $('vmaxLab').textContent=fi(S.p.v0*KMH)+' km/sa';[...$('lay').querySelectorAll('input')].forEach((i,n)=>i.checked=S.Ly[LAYS[n][0]]);}
+// ================= HAZIR DÜZENLER =================
+const URB={v0:50/3.6,T:1.2,a:1.5,b:2,s0:2,d:4};
+const PRE={
+ sug:['Sugiyama 2008',{},'22 araç, 230 m’lik çember, ~27 km/sa ile başlıyor. Sürücüler 0,4 s gecikmeyle tepki veriyor ve küçük hatalar yapıyor. Birkaç dakika içinde sebepsiz bir sıkışıklık doğar ve araçların tersine yürür.'],
+ kick:['Tek bir fren',{tau:0,sig:0},'Aynı çember, ama sürücüler kusursuz: gecikme yok, gürültü yok. Akış eşit kalır, ta ki bir sürücü frene basana kadar. “Seçili araç fren yapsın”a bas: denge kararsız olduğu için bozulma söneceğine büyür.'],
+ av2:['İki otonom araç',{nacc:2},'Sugiyama çemberinde 2 araç dalga sönümleyen kontrolcüyle sürülüyor: öndeki dalgaya hızla yetişmeyip arada boşluk bırakıyorlar. Hız yayılımı belirgin biçimde azalır, ortalama hız artar (Stern ve ark. 2018’deki fikir).'],
+ hwfree:['Otoyol, akıcı',{N:30,L:3000,len:5,p:HWP,tau:0.3,sig:0.1},'Otoyol: 30 araç, 3 km (10 araç/km). Bu yoğunlukta denge dizi kararlı: fren yapan bir aracın bıraktığı dalga söner.'],
+ hwdense:['Otoyol, yoğun',{N:60,L:1500,len:5,p:HWP,tau:0.3,sig:0.1},'Otoyol: 60 araç, 1,5 km (40 araç/km), kapasitenin hemen üstü. Kararsız bölge: dur-kalk dalgaları kendiliğinden doğar ve saatte yaklaşık 15 km hızla geriye yürür.'],
+ light:['Kent içi ışık',{N:30,L:900,len:5,p:URB,tau:0.3,sig:0.1,light:{on:true,cyc:60,green:30}},'Kent içi: 50 km/sa, 900 m’lik pist, 60 s devirli ışık. Kırmızıda kuyruk geriye doğru uzar; yeşilde boşalma dalgası kuyruğun arkasına yetişene kadar kuyruk büyümeye devam eder.'],
+ bn:['Darboğaz',{N:50,L:3000,len:5,p:HWP,tau:0.3,sig:0.1,bn:{on:true,vlim:50/3.6,len:300}},'300 m’lik bir bölgede hız 50 km/sa ile sınırlı. Darboğazın önünde bir kuyruk, arkasında seyrek ve hızlı bir akış oluşur; kuyruk sabit bir yerde durur.'],
+ nasch:['Hücresel model',{md:'nasch',N:40,L:1500,len:7.5,p:{...HWP,v0:37.5},pNS:0.3},'Nagel–Schreckenberg: 200 hücre, 40 araç (ρ = 0,2), v<sub>max</sub> = 5, p = 0,3. Rastgele yavaşlamalardan kendiliğinden sıkışıklıklar doğar ve geriye yürür.']};
+function loadPreset(k,silent){const P=PRE[k];if(!P)return;if(!silent)pushUndo();const keepLy=S?S.Ly:null;S=newS();if(keepLy)S.Ly=keepLy;const o=P[1];
+ for(const key in o){const v=o[key];if(key==='p')S.p={...v};else if(key==='light')S.light={...S.light,...v};else if(key==='bn')S.bn={...S.bn,...v};else S[key]=v;}
+ V.preset=k;rebuild(true);ctlBuild();press('pre',k);if(!silent)logE('<b>'+P[0]+'</b>: '+P[2]);V.run=false;$('play').textContent='Başlat';V.need=true;charts();readouts();}
+// ================= ARAÇLAR =================
+const T={tab:'tA',lwr:{vf:90,w:18,kj:150,qa:900,r:40,g:40},br:{N:4000,c:0,link:true},ug:{mode:'dla',n:3000,res:null,show:0,anim:false},zp:{n:1000,sig:0.1,floor:0.2,s:null,yrs:0},sc:{k:2}};
+const TABS=[['tA','Işıkta kuyruk (LWR)'],['tB','Braess paradoksu'],['tC','Kent büyümesi'],['tD','Zipf ve Gibrat'],['tE','Kentsel ölçeklenme'],['tF','Hesap makinesi']];
+function toolTab(k){T.tab=k;press('tabs',k);for(const[t]of TABS)$(t).hidden=t!==k;drawTool();}
+function drawTool(){const k=T.tab;if(k==='tA')drawLwr();else if(k==='tB')drawBr();else if(k==='tC')drawUg();else if(k==='tD')drawZp();else if(k==='tE')drawSc();}
+// --- A: LWR ---
+function ctmRec(fd,qa,r,g){const dx=0.005;const up=Math.max(0.3,1.6*signalQueue(fd,qa,r).Lmax+0.05),dn=0.15;const n=Math.round((up+dn)/dx);const iL=Math.round(up/dx)-1;const dt=dx/fd.vf;const{kc,qc}=triFD(fd);const ka=qa/fd.vf;const k=new Float64Array(n).fill(ka);
+ const tot=(2*(r+g))/3600;const rec=[];let t=0,nx=0;const S2=new Float64Array(n+1);
+ while(t<tot){const ph=(t*3600)%(r+g);const red=ph<r;const send=i=>Math.min(fd.vf*k[i],qc),recv=i=>Math.min(qc,fd.w*(fd.kj-k[i]));S2[0]=Math.min(qa,recv(0));for(let i=0;i<n-1;i++){S2[i+1]=Math.min(send(i),recv(i+1));if(red&&i===iL)S2[i+1]=0;}S2[n]=send(n-1);
+  for(let i=0;i<n;i++)k[i]+=dt/dx*(S2[i]-S2[i+1]);t+=dt;if(t*3600>=nx){rec.push(Float32Array.from(k));nx+=0.5;}}
+ return{rec,up,dn,dx,n,iL,tot:tot*3600};}
+function drawLwr(){const c=$('cA');const{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const L=T.lwr;const fd={vf:L.vf,w:L.w,kj:L.kj};const{kc,qc}=triFD(fd);const qa=Math.min(L.qa,qc*0.98);const Q=signalQueue(fd,qa,L.r);
+ const wide=W>620;const w1=wide?W*0.4:W,h1=wide?H:H*0.42;
+ const F=frame(c,0,fd.kj,0,qc*1.15,'yoğunluk k (araç/km)','akış q (araç/sa)',{keep:true,rx:w1,bh:h1,leg:true,xf:v=>fi(v),yf:v=>fi(v)});
+ F.line([[0,0],[kc,qc],[fd.kj,0]],col.acc,2.4);const A=[Q.ka,qa],J=[fd.kj,0],C=[kc,qc];F.line([A,J],col.red,1.6,[5,4]);F.line([C,J],col.c3,1.6,[5,4]);F.line([A,C],col.c5,1.6,[2,3]);
+ for(const[p,n]of[[A,'A'],[J,'J'],[C,'K']]){F.dot(p[0],p[1],col.ink,4.5);F.g.font='600 12px Inter,sans-serif';F.g.fillStyle=col.ink;F.g.textAlign='left';F.g.textBaseline='bottom';F.g.fillText(n,F.X(p[0])+6,F.Y(p[1])-3);}
+ F.done();F.leg([['A→J şok',col.red],['K→J boşalma',col.c3],['K→A',col.c5]]);
+ // zaman-yol
+ const R=ctmRec(fd,qa,L.r,L.g);const ox=wide?w1+10:0,oy=wide?0:h1+8;const F2=frame(c,0,R.tot,-R.up*1000,R.dn*1000,'zaman (s)','ışığa göre konum (m)',{keep:true,ox,bh:wide?H:H,t:wide?24:h1+30,xf:v=>fi(v),yf:v=>fi(v)});
+ const nt=R.rec.length;const cw=(F2.r-F2.l)/nt+0.6,chh=(F2.b-F2.t)/R.n+0.6;for(let ti=0;ti<nt;ti++){const kk=R.rec[ti];for(let i=0;i<R.n;i++){const f=kk[i]/fd.kj;if(f<0.02)continue;F2.g.fillStyle=vcol(1-Math.min(1,f*1.2));F2.g.globalAlpha=0.25+0.75*Math.min(1,f*1.5);const x=(i+0.5)*R.dx-R.up;F2.g.fillRect(F2.l+ti*(F2.r-F2.l)/nt,F2.Y(x*1000)-chh/2,cw,chh);}}F2.g.globalAlpha=1;
+ for(let cyc=0;cyc<2;cyc++){const t0=cyc*(L.r+L.g);F2.g.fillStyle=rgba('red',0.5);F2.g.fillRect(F2.X(t0),F2.Y(0)-2,F2.X(t0+L.r)-F2.X(t0),4);
+  const tm=t0+L.r+Q.ts;F2.line([[t0,0],[tm,-Q.Lmax*1000]],col.ink,1.6);F2.line([[t0+L.r,0],[tm,-Q.Lmax*1000]],col.ink,1.6,[5,4]);const t3=tm+Q.Lmax/Q.u3*3600;F2.line([[tm,-Q.Lmax*1000],[t3,0]],col.ink,1.2,[2,3]);}
+ F2.done();
+ $('lwrOut').innerHTML=[['Kapasite · kritik yoğunluk',fi(qc)+' araç/sa · '+tr(kc,1)+' araç/km'],['Gelen trafik',fi(qa)+' araç/sa, '+tr(Q.ka,1)+' araç/km'],['Kuyruğun arkası (şok) hızı',tr(Q.u1,1)+' km/sa geriye'],['Boşalma dalgası hızı',tr(Q.u2,1)+' km/sa geriye'],
+  ['Kırmızı sonunda duran kuyruk',fi(Q.Lr*1000)+' m ('+fi(Q.Lr*fd.kj)+' araç)'],['Kuyruğun ulaştığı en uzak nokta',fi(Q.Lmax*1000)+' m, yeşilden '+tr(Q.ts,1)+' s sonra'],['Bir devirde gelen / geçebilecek',fi(qa*(L.r+L.g)/3600)+' / '+fi(qc*L.g/3600)+' araç'+(qa*(L.r+L.g)>qc*L.g?' → <span class="bad">kuyruk birikir</span>':'')]].map(([a,b])=>'<span>'+a+'</span><b>'+b+'</b>').join('');}
+function wireLwr(){const h=$('ctlLwr');h.innerHTML='';const up=()=>drawLwr();const L=T.lwr;
+ mkSlider(h,'Serbest akış hızı',30,130,1,v=>fi(v)+' km/sa',()=>L.vf,v=>{L.vf=v;up();});mkSlider(h,'Geri dalga hızı w',8,30,0.5,v=>tr(v,1)+' km/sa',()=>L.w,v=>{L.w=v;up();});mkSlider(h,'Sıkışık yoğunluk',100,200,1,v=>fi(v)+' araç/km',()=>L.kj,v=>{L.kj=v;up();});
+ mkSlider(h,'Gelen akış',100,2500,10,v=>fi(v)+' araç/sa',()=>L.qa,v=>{L.qa=v;up();});mkSlider(h,'Kırmızı',10,120,1,v=>fi(v)+' s',()=>L.r,v=>{L.r=v;up();});mkSlider(h,'Yeşil',10,120,1,v=>fi(v)+' s',()=>L.g,v=>{L.g=v;up();});}
+// --- B: Braess ---
+function drawBr(){const c=$('cB');const{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const B=T.br;const ue=braessUE(B.N,B.c,B.link),so=braessSO(B.N,B.c,B.link);const hh=H*0.55;
+ const P={S:[W*0.12,hh*0.52],A:[W*0.5,hh*0.12],B:[W*0.5,hh*0.92],E:[W*0.88,hh*0.52]};const f=ue.f;const sa=f[0]+f[2],be=f[1]+f[2];
+ const E=[['S','A',sa,sa/100],['A','E',f[0],45],['S','B',f[1],45],['B','E',be,be/100]];if(B.link)E.push(['A','B',f[2],B.c]);
+ for(const[a,b,fl,t]of E){const[x1,y1]=P[a],[x2,y2]=P[b];g.strokeStyle=a==='A'&&b==='B'?col.c3:col.acc;g.lineWidth=1.5+10*fl/B.N;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+  const mx=(x1+x2)/2,my=(y1+y2)/2;g.font='600 12px Inter,sans-serif';g.fillStyle=col.ink;g.textAlign='center';g.textBaseline='middle';const lab=fi(fl)+' araç · '+tr(t,1)+' dk';const tw=g.measureText(lab).width+8;g.fillStyle=col.bg;g.fillRect(mx-tw/2,my-9,tw,18);g.fillStyle=col.ink;g.fillText(lab,mx,my);
+  g.font='11px Inter,sans-serif';g.fillStyle=col.mute;if(!(a==='A'&&b==='B'))g.fillText(t===45?'sabit 45 dk':'T/100 dk',mx,my+(my<hh/2?-16:16));}
+ for(const[n,[x,y]]of Object.entries(P)){g.fillStyle=col.ink;g.beginPath();g.arc(x,y,13,0,7);g.fill();g.fillStyle=col.bg;g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n==='S'?'Baş':n==='E'?'Son':n,x,y);}
+ // N'ye göre ortalama süre
+ const Nmax=6000;const F=frame(c,0,Nmax,0,100,'sürücü sayısı','ortalama süre (dk)',{keep:true,t:hh+40,leg:true,xf:v=>fi(v),yf:v=>fi(v)});const a1=[],a2=[],a3=[];for(let k=1;k<=40;k++){const n=k/40*Nmax;a1.push([n,braessUE(n,B.c,false).avg]);a2.push([n,braessUE(n,B.c,true).avg]);a3.push([n,braessSO(n,B.c,true).avg]);}
+ F.line(a1,col.acc,2.2);F.line(a2,col.red,2.2);F.line(a3,col.mute,1.4,[4,4]);F.dot(B.N,ue.avg,col.ink,5);F.done();F.leg([['kısayolsuz denge',col.acc],['kısayollu denge',col.red],['kısayollu toplumsal en iyi',col.mute]]);
+ const routes=B.link?['Baş→A→Son','Baş→B→Son','Baş→A→B→Son']:['Baş→A→Son','Baş→B→Son'];
+ $('brOut').innerHTML=[...routes.map((r,k)=>[r,fi(f[k])+' sürücü · '+tr(ue.C[k],2)+' dk']),['Dengede ortalama süre',tr(ue.avg,2)+' dk'],['Toplumsal en iyi (aynı ağ)',tr(so.avg,2)+' dk'],['Anarşinin bedeli (denge / en iyi)',tr(ue.avg/so.avg,3)],
+  ['Kısayolun etkisi',(()=>{const o=braessUE(B.N,B.c,false).avg,w=braessUE(B.N,B.c,true).avg;return w>o+0.01?'<span class="bad">herkes '+tr(w-o,1)+' dk daha geç varıyor</span>':w<o-0.01?'<span class="ok">'+tr(o-w,1)+' dk kazanç</span>':'fark yok';})()]].map(([a,b])=>'<span>'+a+'</span><b>'+b+'</b>').join('');}
+function wireBr(){const h=$('ctlBr');h.innerHTML='';mkSlider(h,'Sürücü sayısı',100,6000,50,v=>fi(v),()=>T.br.N,v=>{T.br.N=v;drawBr();});mkSlider(h,'Kısayolun süresi',0,40,0.5,v=>tr(v,1)+' dk',()=>T.br.c,v=>{T.br.c=v;drawBr();});
+ $('brLink').onchange=e=>{T.br.link=e.target.checked;drawBr();logE('Braess ağı: kısayol '+(T.br.link?'açıldı':'kapatıldı')+'.');};}
+// --- C: kent büyümesi ---
+function ugRun(){const U=T.ug;const R=rng((Date.now()&0xffff)+7);const size=301;U.res=U.mode==='eden'?edenGrow(U.n,size,R):dlaGrow(U.n,size,R,U.mode==='dla'?1:0.25);U.show=0;U.anim=true;const mr=massRadius(U.res.pts,150);U.D=mr.D;U.mr=mr;logE('Kent büyümesi ('+({dla:'DLA',dla2:'yapışkanlığı düşük DLA',eden:'Eden'}[U.mode])+'): '+fi(U.res.pts.length)+' hücre, D = '+tr(mr.D,2)+'.');}
+function drawUg(){const c=$('cC');const{g,W,H}=fitc(c);g.clearRect(0,0,W,H);const U=T.ug;const wide=W>620;const sz=Math.min(wide?W*0.55:W,wide?H:H*0.62)-8;const x0=4,y0=4;
+ g.fillStyle=col.bg;g.fillRect(x0,y0,sz,sz);g.strokeStyle=col.rule;g.strokeRect(x0,y0,sz,sz);
+ if(U.res){const pts=U.res.pts;const n=Math.min(pts.length,Math.floor(U.show));let mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;for(const[x,y]of pts){mnx=Math.min(mnx,x);mxx=Math.max(mxx,x);mny=Math.min(mny,y);mxy=Math.max(mxy,y);}const span=Math.max(mxx-mnx,mxy-mny)+6;const cs=sz/span;
+  for(let k=0;k<n;k++){const[x,y]=pts[k];g.fillStyle=vcol(1-k/pts.length*0.9);g.fillRect(x0+(x-mnx+3)*cs,y0+(y-mny+3)*cs,Math.max(1,cs),Math.max(1,cs));}
+  g.font='11px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='left';g.textBaseline='top';g.fillText('renk: yerleşim sırası (eski turkuaz → yeni kırmızı)',x0+6,y0+6);
+  if(U.mr){const ox=wide?sz+20:0,top=wide?24:sz+40;const P=U.mr.pts;const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);const F=frame(c,Math.min(...xs)-0.1,Math.max(...xs)+0.1,Math.min(...ys)-0.3,Math.max(...ys)+0.3,'ln R','ln M',{keep:true,ox,t:top,leg:true,yf:v=>tr(v,1),xf:v=>tr(v,1)});
+   for(const p of P)F.dot(p[0],p[1],col.acc,4);const mx=xs.reduce((a,b)=>a+b,0)/xs.length,my=ys.reduce((a,b)=>a+b,0)/ys.length;F.line([[xs[0],my+U.D*(xs[0]-mx)],[xs[xs.length-1],my+U.D*(xs[xs.length-1]-mx)]],col.red,1.6,[5,4]);F.line([[xs[0],my+2*(xs[0]-mx)],[xs[xs.length-1],my+2*(xs[xs.length-1]-mx)]],col.mute,1,[2,3]);F.done();F.leg([['kütle–yarıçap',col.acc],['eğim D = '+tr(U.D,2),col.red],['eğim 2 (dolu disk)',col.mute]]);}}
+ else{g.font='13px Inter,sans-serif';g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='middle';g.fillText('“Büyüt”e bas',x0+sz/2,y0+sz/2);}
+ const U2=T.ug;$('ugOut').innerHTML=[['Model',{dla:'Difüzyonla sınırlı kümelenme',dla2:'DLA, yapışma olasılığı 0,25',eden:'Eden (sınırda eşit şans)'}[U2.mode]],['Hücre sayısı',U2.res?fi(U2.res.pts.length):'–'],['Fraktal boyut D (kütle–yarıçap)',U2.res?tr(U2.D,2):'–'],['Karşılaştırma','DLA ≈ 1,71 · dolu leke 2']].map(([a,b])=>'<span>'+a+'</span><b>'+b+'</b>').join('');}
+function wireUg(){chips('ugSeg',[['dla','DLA'],['dla2','Yapışkanlığı düşük DLA'],['eden','Eden']],T.ug.mode,k=>{T.ug.mode=k;press('ugSeg',k);T.ug.res=null;drawUg();});const h=$('ctlUg');h.innerHTML='';mkSlider(h,'Hane sayısı (hücre)',300,6000,100,v=>fi(v),()=>T.ug.n,v=>{T.ug.n=v;});
+ $('ugRun').onclick=()=>{ugRun();drawUg();};$('ugReset').onclick=()=>{T.ug.res=null;drawUg();};}
+// --- D: Zipf ---
+function zpInit(){T.zp.s=new Float64Array(T.zp.n).fill(1);T.zp.yrs=0;}
+function zpRun(){const Z=T.zp;if(!Z.s||Z.s.length!==Z.n)zpInit();const R=V.R2||(V.R2=rng(4242));for(let y=0;y<100;y++){let m=0;for(let i=0;i<Z.n;i++){Z.s[i]*=Math.exp(Z.sig*gauss(R)-Z.sig*Z.sig/2);m+=Z.s[i];}m/=Z.n;for(let i=0;i<Z.n;i++){Z.s[i]/=m;if(Z.floor>0&&Z.s[i]<Z.floor)Z.s[i]=Z.floor;}}Z.yrs+=100;const so=Array.from(Z.s).sort((a,b)=>b-a);logE('Gibrat: '+Z.yrs+' yıl, Hill üssü '+tr(hill(so,Math.min(300,Z.n-1)),2)+'.');drawZp();}
+function drawZp(){const Z=T.zp;const so=Z.s?Array.from(Z.s).sort((a,b)=>b-a):null;const n=Math.min(Z.n,1000);const F=frame('cD',1,n,1e-3,1.5,'sıra r','büyüklük / en büyük',{logx:true,leg:true,xf:v=>fi(v),yt:[1e-3,1e-2,1e-1,1],yf:v=>v>=1?'1':ex10(v,0)});
+ const ly=v=>Math.log10(Math.max(v,1e-4));const Y=v=>F.b-(ly(v)-ly(1e-3))/(ly(1.5)-ly(1e-3))*(F.b-F.t);const g=F.g;
+ g.strokeStyle=col.mute;g.lineWidth=1.2;g.setLineDash([4,4]);g.beginPath();g.moveTo(F.X(1),Y(1));g.lineTo(F.X(n),Y(1/n));g.stroke();g.setLineDash([]);
+ if(so){g.strokeStyle=col.acc;g.lineWidth=2.2;g.beginPath();for(let r=1;r<=n;r++){const x=F.X(r),y=Y(so[r-1]/so[0]);r===1?g.moveTo(x,y):g.lineTo(x,y);}g.stroke();}
+ TRPOP.forEach(([nm,p],k)=>{const x=F.X(k+1),y=Y(p/TRPOP[0][1]);g.fillStyle=col.red;g.beginPath();g.arc(x,y,5,0,7);g.fill();g.font='11px Inter,sans-serif';g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='bottom';if(k<3||F.r-F.l>380)g.fillText(nm,x+6,y-2);});
+ F.done();F.leg([['Gibrat benzetimi',col.acc],['Zipf: 1/r',col.mute],['Türkiye, en büyük 5 il (2024)',col.red]]);
+ const z=zipfFit(TRPOP.map(p=>p[1]));$('zpOut').innerHTML=[['Kent sayısı · geçen süre',fi(Z.n)+' · '+fi(Z.yrs)+' yıl'],['Kuyruk üssü (Hill, en büyük 10 %)',so&&Z.yrs?tr(hill(so,Math.max(10,Math.floor(Z.n/10))),2):'–'],['En büyük / medyan',so&&Z.yrs?tr(so[0]/so[Math.floor(Z.n/2)],1):'–'],['Türkiye, 5 il: log–log eğim',tr(z.slope,2)],['İstanbul / Ankara',tr(TRPOP[0][1]/TRPOP[1][1],2)+' (Zipf: 2)']].map(([a,b])=>'<span>'+a+'</span><b>'+b+'</b>').join('');}
+function wireZp(){const h=$('ctlZp');h.innerHTML='';const Z=T.zp;mkSlider(h,'Kent sayısı',100,3000,100,v=>fi(v),()=>Z.n,v=>{Z.n=v;zpInit();drawZp();});mkSlider(h,'Yıllık büyüme şoku σ',0.02,0.3,0.01,v=>tr(v,2),()=>Z.sig,v=>{Z.sig=v;});
+ mkSlider(h,'Alt sınır (ortalamanın katı)',0,0.6,0.02,v=>v?tr(v,2):'yok',()=>Z.floor,v=>{Z.floor=v;});$('zpRun').onclick=zpRun;$('zpReset').onclick=()=>{zpInit();drawZp();logE('Gibrat: bütün kentler eşit büyüklükte başlatıldı.');};}
+// --- E: ölçeklenme ---
+function drawSc(){const n=SCALE.length;const F=frame('cE',0.65,1.45,-0.5,n-0.5,'üs β','',{l:Math.min(210,$('cE').getBoundingClientRect().width*0.5),leg:true,yt:[],xt:[0.7,0.8,0.9,1,1.1,1.2,1.3,1.4],xf:v=>tr(v,1)});const g=F.g;
+ g.fillStyle=rgba('acc',0.06);g.fillRect(F.X(1),F.t,F.r-F.X(1),F.b-F.t);F.line([[1,-0.5],[1,n-0.5]],col.mute,1.2,[4,4]);
+ SCALE.forEach((r,k)=>{const y=k;const c2=r[2]<0.95?col.c3:r[2]>1.05?col.acc:col.mute;F.line([[r[3],y],[r[4],y]],c2,2.2);F.dot(r[2],y,c2,4.5);});F.done();
+ g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='middle';SCALE.forEach((r,k)=>{g.fillStyle=col.ink;g.fillText(r[0]+' ('+r[1]+')',F.l-6,F.Y(k));});
+ F.leg([['altyapı β < 1',col.c3],['bireysel ihtiyaç β ≈ 1',col.mute],['sosyal etkileşim β > 1',col.acc]]);
+ const k=T.sc.k;$('scOut').innerHTML=[['Nüfus çarpanı','× '+tr(k,k<10?2:1)],['GSYH (Çin, β = 1,15)','× '+tr(k**1.15,2)+' · kişi başı × '+tr(k**0.15,3)],['Toplam ücretler (β = 1,12)','× '+tr(k**1.12,2)],['Yol yüzeyi (Almanya, β = 0,83)','× '+tr(k**0.83,2)+' · kişi başı × '+tr(k**-0.17,3)],['Akaryakıt istasyonu (β = 0,77)','× '+tr(k**0.77,2)],['Konut (β = 1,00)','× '+tr(k,2)]].map(([a,b])=>'<span>'+a+'</span><b>'+b+'</b>').join('');}
+function wireSc(){const h=$('ctlSc');h.innerHTML='';mkSlider(h,'Nüfus kaç katına çıksın?',0,2,0.01,v=>'× '+tr(10**v,10**v<10?2:1),()=>Math.log10(T.sc.k),v=>{T.sc.k=10**v;drawSc();});}
+// --- F: hesap ---
+function calcBuild(){const n=(id,v,mn,mx,st=1)=>'<input id="'+id+'" type="number" value="'+v+'" min="'+mn+'" max="'+mx+'" step="'+st+'">';
+ $('calc').innerHTML=`
+ <div class="cr"><h4>IDM dengesi</h4><div class="in"><label>Net aralık s (m) ${n('k1s',30,0.5,500,0.5)}</label><label>v₀ (km/sa) ${n('k1v',120,10,200)}</label><label>T (s) ${n('k1T',1.5,0.2,4,0.1)}</label><label>s₀ (m) ${n('k1s0',2,0,10,0.5)}</label></div><div class="res" id="k1o"></div></div>
+ <div class="cr"><h4>Şok dalgasının hızı</h4><div class="in"><label>k₁ (araç/km) ${n('k2k1',20,0,300)}</label><label>q₁ (araç/sa) ${n('k2q1',1600,0,5000)}</label><label>k₂ ${n('k2k2',120,0,300)}</label><label>q₂ ${n('k2q2',500,0,5000)}</label></div><div class="res" id="k2o"></div></div>
+ <div class="cr"><h4>BPR yol süresi</h4><div class="in"><label>Serbest süre t₀ (dk) ${n('k3t',15,0,600)}</label><label>Hacim V (araç/sa) ${n('k3V',1800,0,1e5)}</label><label>Kapasite C ${n('k3C',2000,1,1e5)}</label></div><div class="res" id="k3o"></div></div>
+ <div class="cr"><h4>Işıkta kuyruk</h4><div class="in"><label>Gelen (araç/sa) ${n('k4q',900,0,5000)}</label><label>Kırmızı (s) ${n('k4r',40,0,600)}</label><label>v_f (km/sa) ${n('k4v',90,10,200)}</label><label>w (km/sa) ${n('k4w',18,1,50)}</label><label>k_j (araç/km) ${n('k4k',150,50,300)}</label></div><div class="res" id="k4o"></div></div>
+ <div class="cr"><h4>Zipf tahmini</h4><div class="in"><label>En büyük kent ${n('k5P',15701602,1,1e9)}</label><label>Sıra r ${n('k5r',2,1,1000)}</label><label>Üs ${n('k5a',1,0.3,2,0.05)}</label></div><div class="res" id="k5o"></div></div>
+ <div class="cr"><h4>Kentsel ölçeklenme</h4><div class="in"><label>Nüfus N₁ ${n('k6a',1000000,1,1e9)}</label><label>Nüfus N₂ ${n('k6b',2000000,1,1e9)}</label><label>β ${n('k6c',1.15,0,2,0.01)}</label></div><div class="res" id="k6o"></div></div>`;
+ const v=id=>+$(id).value;const up=()=>{
+  {const p={v0:v('k1v')/3.6,T:v('k1T'),a:1,b:1.5,s0:v('k1s0'),d:4};const ve=idmVe(p,v('k1s'));const k=1000/(v('k1s')+5);$('k1o').textContent='denge hızı '+tr(ve*3.6,1)+' km/sa · yoğunluk '+tr(k,1)+' araç/km (5 m araç) · akış '+fi(k*ve*3.6)+' araç/sa';}
+  {const w=(v('k2q2')-v('k2q1'))/(v('k2k2')-v('k2k1'));$('k2o').textContent='w = Δq/Δk = '+tr(w,2)+' km/sa '+(w<0?'(akışa ters, geriye doğru)':'(akış yönünde)');}
+  {const t=bpr(v('k3t'),v('k3V')/v('k3C'));$('k3o').textContent='t = '+tr(t,2)+' dk (V/C = '+tr(v('k3V')/v('k3C'),2)+', '+(t/v('k3t')>1.5?'ciddi gecikme':'hafif gecikme')+')';}
+  {const fd={vf:v('k4v'),w:v('k4w'),kj:v('k4k')};const{qc}=triFD(fd);const q=Math.min(v('k4q'),qc*0.99);const Q=signalQueue(fd,q,v('k4r'));$('k4o').textContent='kapasite '+fi(qc)+' araç/sa · kırmızı sonunda '+fi(Q.Lr*1000)+' m · en uzun '+fi(Q.Lmax*1000)+' m, yeşilden '+tr(Q.ts,1)+' s sonra';}
+  {const P=v('k5P')/v('k5r')**v('k5a');$('k5o').textContent='r’inci kent ≈ '+fi(P);}
+  {const r=(v('k6b')/v('k6a'))**v('k6c');$('k6o').textContent='Y₂ / Y₁ = '+tr(r,3)+' · kişi başına × '+tr(r/(v('k6b')/v('k6a')),3);}};
+ for(const i of $('calc').querySelectorAll('input'))i.oninput=up;up();}
+// ================= BAŞVURU =================
+function refBuild(){const PR=[['İstenen hız (otoyol)','v₀','30 m/s (108 km/sa)','IDM, kalibre edilmiş özgün değerler'],['Güvenli zaman aralığı','T','1,5 s',''],['En büyük hızlanma','a','0,73 m/s²',''],['Rahat fren','b','1,67 m/s²',''],['Durağan aralık','s₀','2 m',''],['Hızlanma üssü','δ','4',''],['Araç uzunluğu','l','5 m',''],
+  ['Hücre uzunluğu (NaSch)','–','7,5 m','bir aracın sıkışık trafikte kapladığı yer'],['Zaman adımı (NaSch)','Δt','1 s',''],['En büyük hız (NaSch)','v_max','5 hücre/adım','≈ 135 km/sa'],['Rastgele yavaşlama','p','0,3 (örnek)','sıkışıklıklar kendiliğinden doğar'],['BPR katsayıları','α, β','0,15 · 4','Bureau of Public Roads (1964)']];
+ $('parT').querySelector('tbody').innerHTML=PR.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td class="n">'+r[2]+'</td><td>'+r[3]+'</td></tr>').join('');
+ const EX=[['1935','Greenshields','Bir otoyolda havadan fotoğraflarla hız ve yoğunluk ölçümü','Hız yoğunlukla yaklaşık doğrusal azalır: ilk temel diyagram',null],['1968','Braess','Bir yol ağı kuramı','Yeni bir yol dengede herkesin süresini uzatabilir','br'],
+  ['1992','Nagel ve Schreckenberg','Hücresel otomat, rastgele yavaşlama','Kendiliğinden doğan, geriye yürüyen sıkışıklıklar','nasch'],['2000','Treiber, Hennecke, Helbing','Akıllı sürücü modeli','Gerçekçi ivmeler; kararlı ve kararsız yoğunluk bölgeleri','hwdense'],
+  ['2008','Sugiyama ve ark. (Nagoya)','22 araç, 230 m çember, ~30 km/sa','Darboğaz olmadan sıkışıklık oluşur ve geriye yürür','sug'],['2018','Stern ve ark.','Çemberde insan sürücüler ve bir otonom araç','Tek bir denetlenen araç dur-kalk dalgalarını sönümleyebilir','av2'],
+  ['1981','Witten ve Sander','Difüzyonla sınırlı kümelenme','Dallı, kesirli boyutlu (D ≈ 1,7) kümeler','ug'],['1913 · 1949','Auerbach, Zipf','Kent büyüklükleri','r’inci kent ≈ en büyüğün 1/r’si','zp'],['2007','Bettencourt ve ark.','ABD, AB, Almanya, Çin kent verileri','Y ∝ N^β: altyapı β ≈ 0,8, yenilik ve servet β ≈ 1,2','sc']];
+ $('exT').querySelector('tbody').innerHTML=EX.map(r=>'<tr'+(r[4]?' data-p="'+r[4]+'"':'')+'><td class="p">'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>').join('');
+ $('exT').onclick=e=>{const t=e.target.closest('tr[data-p]');if(!t)return;const k=t.dataset.p;const tool={br:'tB',ug:'tC',zp:'tD',sc:'tE'}[k];if(tool){toolTab(tool);$('araclar').scrollIntoView({behavior:red.matches?'auto':'smooth'});}else{loadPreset(k);$('lab').scrollIntoView({behavior:red.matches?'auto':'smooth'});}};
+ $('popT').querySelector('tbody').innerHTML=TRPOP.map(([n,p],k)=>{const z=TRPOP[0][1]/(k+1);return'<tr><td class="n">'+(k+1)+'</td><td>'+n+'</td><td class="n">'+fi(p)+'</td><td class="n">'+pct(p/TRTOTAL,2)+'</td><td class="n">'+fi(z)+'</td><td class="n">'+tr(p/z,2)+'</td></tr>';}).join('');
+ const H=[['1913','Auerbach, kent büyüklüklerinde kuvvet yasasını fark eder.'],['1931','Gibrat: büyüme oranı büyüklükten bağımsız.'],['1935','Greenshields’in hız–yoğunluk ölçümleri.'],['1949','Zipf, sıra–büyüklük kuralını yaygınlaştırır.'],['1952','Wardrop’un denge ilkeleri.'],['1955–1956','Lighthill, Whitham ve Richards: trafik dalgaları kuramı.'],
+  ['1964','ABD Bureau of Public Roads yol süresi fonksiyonu.'],['1968','Braess paradoksu.'],['1981','Witten ve Sander: difüzyonla sınırlı kümelenme.'],['1992','Nagel–Schreckenberg hücresel otomatı.'],['1994','Daganzo’nun hücre aktarım modeli; Batty ve Longley, Fractal Cities.'],['1995','Bando ve ark.: optimal hız modeli ve kararsızlık.'],['1999','Gabaix: Gibrat süreci Zipf’i açıklar.'],
+  ['2000','Akıllı sürücü modeli.'],['2007','Bettencourt ve ark.: kentsel ölçeklenme yasaları.'],['2008','Sugiyama çember deneyi.'],['2018','Otonom araçla dalga sönümleme saha deneyi.']];
+ $('hist').innerHTML=H.map(([y,t])=>'<li><b>'+y+'</b> '+t+'</li>').join('');
+ const M=[['Her sıkışıklığın bir sebebi vardır: kaza, yol çalışması, kavşak.','Yoğunluk kritik değerin üstündeyse sebepsiz de olur. Sugiyama deneyinde yol tamamen düz ve boştu. Bir sürücünün birkaç saniyelik fren hatası yeter; laboratuvarda “Tek bir fren”i dene.'],
+  ['Yeni yol açmak her zaman trafiği rahatlatır.','Braess paradoksunda yeni yol, herkesin kendi çıkarına davranması yüzünden herkesi yavaşlatır. Uzun vadede yeni yol yeni talep de çeker. Seul’de ve Stuttgart’ta yol kapatmanın trafiği iyileştirdiği örnekler anlatılır.'],
+  ['Sıkışıklık aynı yerde durur.','Dur-kalk dalgası araçların gidişinin tersine, otoyolda saatte yaklaşık 15 km hızla geriye yürür. Önündeki dalga zaten çözülmüşken sen onun içinde durabilirsin. Zaman–yol çizgesinde kırmızı bantlar bu yüzden eğiktir.'],
+  ['Sıkışık trafikte boşluk bırakmak zaman kaybettirir.','Öndeki araca yapışık gitmek her fren hatasını büyütür. Biraz geride kalıp sabit hızla gitmek dalgayı söndürür, arkandaki herkesi de hızlandırır. “İki otonom araç” düzeni bunu yapar.'],
+  ['Kentler büyüdükçe her şey orantılı büyür.','Altyapı nüfustan yavaş (β ≈ 0,8), ücret, yenilik ve suç ise hızlı (β ≈ 1,1–1,3) büyür. Kişi başına kaynak azalırken kişi başına çıktı artar.'],
+  ['Zipf yasası tam bir yasadır.','Bir eğilimdir. Türkiye’de İstanbul, Zipf’in öngördüğünden belirgin biçimde büyüktür (Ankara’nın 2,7 katı); başkentler ve tarihî merkezler sapmalara yol açar.']];
+ $('myth').innerHTML=M.map(([a,b])=>'<li><b>“'+a+'”</b> '+b+'</li>').join('');}
+function tryBuild(){const TRY=[
+ ['Sugiyama çemberinde araç sayısını 22’den 18’e indir. Sıkışıklık yine oluşur mu?','Yoğunluk düşünce aralık büyür, denge hızı artar ve ölçüt (yan panel) pozitife yaklaşır. 18 araçta akış çoğunlukla kararlı kalır; dalgalar söner. Sıkışıklığın bir eşik olgusu olduğunu gösterir.'],
+ ['“Tek bir fren” düzeninde frenden sonra dalga hangi yöne yürür?','Araçlar saat yönünde döner, dalga ise saatin tersine, yani geriye doğru yürür. Zaman–yol çizgesinde kırmızı bant aşağı doğru eğimlidir. Eğimden dalga hızını okuyabilirsin.'],
+ ['Tepki gecikmesini 0’dan 1 s’ye çıkar. Ne değişir?','Sürücüler bilgiyi geç alır ve aşırı tepki verir: dalgalar daha hızlı büyür, araçlar tamamen durmaya başlar. Ölçüt gecikmeyi içermediği için “kararlı” dese bile gecikmeli akış kararsızlaşabilir.'],
+ ['Yoğun otoyolda kaç dalga sönümleyen araç yeterli?','Sugiyama çemberinde 2 araç (≈ %9) hız yayılımını yaklaşık %40 azaltır; 11 araçta dalgalar neredeyse tamamen söner. Otoyol düzeninde 60 araçta oranı artırmayı dene; ortalama hız da yükselir, çünkü dur-kalk enerjisi boşa gitmez.'],
+ ['Işık aracında gelen akışı kapasitenin yarısının üstüne çıkar. Kuyruk ne olur?','Bir devirde gelen araç sayısı, yeşilde geçebilecek sayıyı aşınca kuyruk her devirde birikir ve sonsuza uzar. Araç bunu “kuyruk birikir” diye gösterir. Yeşil süresini uzatmak eşiği yükseltir.'],
+ ['Braess ağında kısayolun süresi kaç dakikayı geçince paradoks kaybolur?','Kısayolu kullanmak 20 + c + 20 dakikayı, eski rotalar 65 dakikayı verir; c yükseldikçe sürücüler kısayoldan vazgeçer. 4000 sürücüde yaklaşık c = 25 dk’nın üstünde kimse kullanmaz ve süre yeniden 65 dk olur.'],
+ ['DLA kentinin içindeki boşluklar neden dolmuyor?','Rastgele dolaşan bir hane, içerideki bir boşluğa ulaşmadan önce neredeyse kesinlikle dış kollardan birine çarpar. Uçlar “gölge” oluşturur. Eden modelinde bu gölgelenme yoktur ve kent dolu bir leke olur.'],
+ ['Gibrat benzetiminde alt sınırı kaldır. Sıra–büyüklük eğrisi ne olur?','Alt sınır olmadan dağılım zamanla log-normal olur ve genişlemeyi sürdürür; kuyruk eğimi 1’de durmaz. Alt sınır küçük kentlerin yok olmasını engeller ve dağılımı üssü 1 olan bir kuvvet yasasında dengeler (Gabaix 1999).'],
+ ['Nüfusu iki katına çıkan bir kentte kişi başına yol yüzeyi ne olur?','2<sup>0,83</sup> / 2 ≈ 0,89: kişi başına yaklaşık %11 daha az yol. Aynı kentte kişi başı GSYH 2<sup>0,15</sup> ≈ 1,11 kat artar. Kentsel ölçeklenme aracında çarpanı değiştir.']];
+ $('tryBox').innerHTML=TRY.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');}
+// ================= DOĞRULAMA =================
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]==='geçti'?'<span class="ok">geçti</span>':'<span class="bad">'+r[5]+'</span>'}</td></tr>`).join('');}
+$('runT').onclick=()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';setTimeout(async()=>{const t0=performance.now();const R2=await runTests();vtable(R2);b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,1)+' sn); '+R2.filter(r=>r[5]==='geçti').length+' / '+R2.length+' geçti.';},30);};
+// ================= İNDİRME VE PAYLAŞIM =================
+function csv(){const sim=V.sim;let o='parametre;deger\nmodel;'+S.md+'\narac;'+S.N+'\ncevre_m;'+S.L+'\nv0_kmsa;'+tr(S.p.v0*KMH,1)+'\nT_s;'+tr(S.p.T,2)+'\na;'+tr(S.p.a,2)+'\nb;'+tr(S.p.b,2)+'\ns0;'+tr(S.p.s0,2)+'\ntepki_s;'+tr(S.tau,2)+'\ngurultu;'+tr(S.sig,2)+'\nsonumleyen;'+S.nacc+'\nisik;'+(S.light.on?S.light.cyc+'/'+S.light.green:'yok')+'\ndarbogaz;'+(S.bn.on?tr(S.bn.vlim*KMH,0)+' km/sa, '+S.bn.len+' m':'yok')+'\nzaman_s;'+tr(sim.t,1)+'\n\n';
+ o+='arac;konum_m;hiz_kmsa;tur\n';for(let i=0;i<sim.N;i++)o+=(i+1)+';'+tr(sim.x[i],2)+';'+tr(sim.v[i]*KMH,2)+';'+(sim.typ[i]?'sonumleyen':'insan')+'\n';
+ o+='\nzaman_s;ortalama_hiz_kmsa;hiz_yayilimi_kmsa\n';for(const p of V.ts)o+=tr(p[0],1)+';'+tr(p[1]*KMH,2)+';'+tr(p[2]*KMH,2)+'\n';o+='\ndedektor_yogunluk_arac_km;akis_arac_sa\n';for(const d of V.det)o+=(isFinite(d[0])?tr(d[0],2):'')+';'+tr(d[1],1)+'\n';return o.replace(/−/g,'-');}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent='CSV’yi kopyala',1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;for(const id of['csvBtn','pngBtn'])$(id).hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+const fname=()=>'trafik-'+S.md+'-'+S.N+'arac-'+S.L+'m';
+$('csvBtn').onclick=()=>dl&&save(fname()+'.csv',csv(),$('csvBtn'));
+$('pngBtn').onclick=()=>{if(!dl)return;drawMain();$('cv').toBlob(q=>q&&save(fname()+'.png',q,$('pngBtn')),'image/png');};
+function fromObj(o){if(!o||typeof o!=='object')throw 0;const n=newS();const N=v=>typeof v==='number'&&isFinite(v);const cl=(v,a,b,d)=>N(v)?Math.max(a,Math.min(b,v)):d;
+ if(o.md==='idm'||o.md==='nasch')n.md=o.md;n.N=Math.round(cl(o.N,2,150,22));n.L=Math.round(cl(o.L,100,4000,230));n.len=cl(o.len,3,8,4.5);const p=o.p||{};n.p={v0:cl(p.v0,15/3.6,150/3.6,SUG.v0),T:cl(p.T,0.3,3,SUG.T),a:cl(p.a,0.2,3,SUG.a),b:cl(p.b,0.5,4,SUG.b),s0:cl(p.s0,0.5,5,SUG.s0),d:4};
+ n.tau=cl(o.tau,0,1.5,0.4);n.sig=cl(o.sig,0,0.6,0.15);n.nacc=Math.round(cl(o.nacc,0,n.N,0));n.pNS=cl(o.pNS,0,0.8,0.3);const l=o.light||{};n.light={on:!!l.on,cyc:cl(l.cyc,20,180,60),green:cl(l.green,5,175,30)};const b=o.bn||{};n.bn={on:!!b.on,vlim:cl(b.vlim,5/3.6,120/3.6,20/3.6),len:cl(b.len,10,1500,60)};
+ n.spd=[1,2,3,4].includes(o.spd)?o.spd:1;if(o.Ly)for(const k in n.Ly)if(typeof o.Ly[k]==='boolean')n.Ly[k]=o.Ly[k];n.sel=Math.round(cl(o.sel,0,n.N-1,0));return n;}
+function applyObj(o){S=fromObj(o);rebuild(true);ctlBuild();V.need=true;charts();readouts();}
+$('shCopy').onclick=async()=>{const code='BL57:'+JSON.stringify(S);$('shIn').value=code;try{await navigator.clipboard.writeText(code);$('shCopy').textContent='Kopyalandı';}catch(e){$('shCopy').textContent='Kutudan kopyala';}setTimeout(()=>$('shCopy').textContent='Kodu kopyala',1600);logE('Paylaşım kodu üretildi.');};
+$('shLoad').onclick=()=>{const t=$('shIn').value.trim();try{if(!t.startsWith('BL57:'))throw 0;const o=JSON.parse(t.slice(5));pushUndo();applyObj(o);logE('Paylaşım kodundan yüklendi.');}catch(e){$('shLoad').textContent='Kod geçersiz';setTimeout(()=>$('shLoad').textContent='Koddan yükle',1600);}};
+// ================= DÜĞMELER VE AÇILIŞ =================
+$('play').onclick=()=>{V.run=!V.run;$('play').textContent=V.run?'Durdur':'Başlat';if(V.run)logE('Benzetim başladı ('+SPD.find(q=>q[0]===String(S.spd))[1]+').');};
+$('brake').onclick=()=>{if(!V.sim)return;V.brake={i:S.sel,until:V.sim.t+(S.md==='nasch'?2:2.5)};logE('Araç #'+(S.sel+1)+' '+tr(V.sim.v[S.sel]*KMH,0)+' km/sa’ten sert fren yaptı (2,5 s).');if(!V.run)$('play').click();};
+$('reset').onclick=()=>{rebuild(true);logE('Araçlar eşit aralıkla ve denge hızıyla yeniden dizildi.');V.need=true;charts();readouts();};
+$('undo').onclick=()=>{if(!UNDO.length)return;const o=JSON.parse(UNDO.pop());$('undo').disabled=!UNDO.length;applyObj(o);logE('Geri alındı.');};
+document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea,button,canvas'))return;if(e.key===' '){e.preventDefault();$('play').click();}else if(e.key==='z'||e.key==='Z'){$('undo').click();}});
+function redrawAll(){colors();V.need=true;charts();drawTool();}
+const ro=new ResizeObserver(()=>{V.need=true;charts();drawTool();});for(const id of['mainW','fA','araclar'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function ugTick(){const U=T.ug;if(U.anim&&U.res&&T.tab==='tC'){U.show+=Math.max(20,U.res.pts.length/90);if(U.show>=U.res.pts.length){U.show=U.res.pts.length;U.anim=false;}drawUg();}requestAnimationFrame(ugTick);}
+if(location.search.includes('pwtest'))window.__t={get S(){return S;},V,T,loadPreset,fromObj,applyObj,csv,toolTab,drawMain,charts,advance,runTests,ugRun,zpRun};
+function start(d){S=newS();colors();chips('spd',SPD,String(S.spd),k=>{S.spd=+k;press('spd',k);});
+ chips('pre',Object.entries(PRE).map(([k,v])=>[k,v[0]]),'sug',k=>loadPreset(k));chips('tabs',TABS,'tA',k=>toolTab(k));
+ refBuild();tryBuild();vtable(STATIC.rows);wireMain();wireLwr();wireBr();wireUg();wireZp();wireSc();calcBuild();zpInit();
+ let ok=false;if(d&&d.S){try{S=fromObj(d.S);rebuild(true);ctlBuild();ok=true;}catch(e){}}
+ if(!ok){loadPreset('sug',true);UNDO.length=0;$('undo').disabled=true;}
+ toolTab('tA');logE('Laboratuvar açıldı. Başlat’a bas ve birkaç dakika (× 4 hızda) bekle.');charts();readouts();requestAnimationFrame(loop);requestAnimationFrame(ugTick);}
+hot?.snapshot?.(()=>({S:JSON.parse(JSON.stringify(S))}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
