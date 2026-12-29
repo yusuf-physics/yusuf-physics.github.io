@@ -101,7 +101,7 @@ düzeyinde kalır.
 | b09 | 59,9 | 7 | 3 | 15 | 15 | 5 | 18 | 7 | ✅ derinleştirildi: kaymadan yuvarlanma koşulu, ipli makara örneği, Huygens'in eşdeğer sarkacı ve salınım merkezi, Catelan–Bernoulli kutusu, vurma merkezi, Bessel formülü ve Kater örneği, Potsdam 1906 g değeri; 2 yeni şekil; Galileo kutusundaki yüzde düzeltildi (iki yazar: ilki yarıda kesildi, ikincisi az token kipinde 126 bin token) |
 | b10 | 64,0 | 7 | 5 | 13 | 15 | 4 | 18 | 6 | ✅ derinleştirildi: 7 örnek (buz patencisi, dönen tabure, jiroskop yalpalaması, ekinoks presesyonu, Ay'ın uzaklaşması ve günün uzaması vb.), eylemsizlik tensörü ve asal eksenler, Euler denklemleri ve ara eksen kararsızlığı (kanıtlar); jiroskop, tenis raketi, gelgit çıkıntısı, mevsimler şekilleri; gün uzaması 1,8 ms (gözlenen) / 2,3 ms (gelgit) olarak düzeltildi |
 | b11 | 61,9 | 7 | 4 | 12 | 13 | 5 | 19 | 5 | ✅ derinleştirildi: sanal iş ilkesi kesimi (Johann Bernoulli–Varignon mektubu, kanıt), zincir eğrisi ve ters çevrilmiş kemer (Hooke'un anagramı, cosh kanıtı), Euler burkulmasının tam kuramı; yeni örnekler ve şekiller; Hooke'un 1675 kitabının konusu (helioskoplar) ve anagram çözümünün yılı (1678) düzeltildi |
-| b12 | 45,0 | 2 | 2 | 7 | 12 | 8 | – | – | ⏳ |
+| b12 | 65,5 | 6 | 3 | 10 | 14 | 8 | 20 | 4 | ✅ derinleştirildi: atmosfer ve kaçış hızı örneği, Galileo uydularıyla Jüpiter'in ve gezegenlerle Güneş'in kütlesi (J2 notu), vis-viva, Hohmann aktarması teoremi (ölçekli şekil, Dünya–Mars örneği), Roche sınırı (önerme ve kanıt; Satürn halkaları, SL9) |
 | b13 | 32,0 | 0 | 3 | 6 | 12 | 2 | – | – | ⏳ |
 | b14 | 29,4 | 3 | 0 | 6 | 12 | 5 | – | – | ⏳ |
 | b15 | 27,7 | 1 | 0 | 5 | 10 | 4 | – | – | ⏳ |
