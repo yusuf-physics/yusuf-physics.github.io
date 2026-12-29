@@ -15,7 +15,7 @@ Durum: ✅ yayımlandı · 🔄 yazılıyor · ⏳ sırada
 
 ## Yeniden ele alınacaklar (kalite, 22 Aralık 2026)
 
-(24 Aralık: her çalışma yine tek kitap; sıra F4 düzeltmesi ✅ → M3 ✅ (27 Aralık, 397 s.) → **F1 düzeltmesi (sıradaki)** → M4 → F2 düzeltmesi → M5 → F5 …)
+(24 Aralık: her çalışma yine tek kitap; sıra F4 düzeltmesi ✅ → M3 ✅ (27 Aralık, 397 s.) → F1 düzeltmesi ✅ (29 Aralık, 369 s.) → **M4 (sıradaki)** → F2 düzeltmesi → M5 → F5 …)
 Kullanıcının isteğiyle, F3 ve M1 düzeyinin altında kalan kitaplar kendi hatlarında yeni kitaplardan önce derinleştirilir;
 hatlar kitap kitap değişmeye devam eder. Fizik hattı: F4 → F1 → F2 (sonra F5). Matematik hattı: M2 (sonra M3). Derinleştirilen
 kitap kendi tablosunda 🔄 olarak işaretlidir; bir derinleştirme bitince o hattın sıradaki derinleştirmesi 🔄 yapılır
@@ -26,15 +26,15 @@ kitap kendi tablosunda 🔄 olarak işaretlidir; bir derinleştirme bitince o ha
 |---|---|---|---|---|
 | 1 | F4 Modern Fizik | 242 s. | 37 KB / 56 / 26; çıtayı geçen bölüm 0/16 | ✅ 24 Aralık: 2. sürüm 428 s.; 82 KB / 139 / 73; 16/16 çıtayı geçiyor |
 | 2 | M2 Analiz I | 257 s. | 36 KB / 69 / 15; 0/15 | ✅ 23 Aralık: 2. sürüm 435 s.; 76 KB / 179 / 66; 15/15 çıtayı geçiyor |
-| 3 | F1 Mekanik | 210 s. | 31 KB / 39 / 12; 0/15 | ⏳ sıradaki düzeltme (M3 27 Aralık'ta bitti; bir sonraki çalışma başlar) |
-| 4 | F2 Elektrik ve Manyetizma | 338 s. | 48 KB / 98 / 51; 3/19 | ⏳ (hafif: çoğunlukla örnek ve uzunluk) |
+| 3 | F1 Mekanik | 210 s. | 31 KB / 39 / 12; 0/15 | ✅ 29 Aralık: 2. sürüm 369 s.; 68 KB / 121 / 58; 15/15 çıtayı geçiyor |
+| 4 | F2 Elektrik ve Manyetizma | 338 s. | 48 KB / 98 / 51; 3/19 | ⏳ (hafif: çoğunlukla örnek ve uzunluk; M4'ten sonra) |
 
 ## Fizik dizisi (ders sırasıyla)
 
 | No | Kitap | Kapsam | Durum |
 |---|---|---|---|
 | F0 | Fiziksel Model Nasıl Kurulur? | Tek başına da yayımlanan giriş kısmı (21 s.) | ✅ |
-| F1 | Fizik I — Mekanik: Hareketin Hikâyesi | Ölçme, kinematik, Newton, enerji, momentum, dönme, kütleçekim, salınımlar, akışkanlar (210 s.) | ✅ |
+| F1 | Fizik I — Mekanik: Hareketin Hikâyesi | Ölçme, kinematik, Newton, enerji, momentum, dönme, kütleçekim, salınımlar, akışkanlar (2. sürüm 369 s., 29 Aralık 2026; ilk sürüm 210 s.) | ✅ |
 | F2 | Fizik II — Elektrik ve Manyetizma | Coulomb'dan Maxwell'e: alanlar, Gauss, potansiyel, devreler, manyetizma, indüksiyon, Maxwell denklemleri (338 s.) | ✅ |
 | F3 | Fizik III — Titreşimler, Dalgalar ve Optik | Dalga denklemi, ses, girişim, kırınım, geometrik ve dalga optiği, polarizasyon (388 s.) | ✅ |
 | F4 | Fizik IV — Modern Fizik | Görelilik, atomlar, kara cisim, ışık kuantumu, Bohr, madde dalgaları, Schrödinger, tünelleme, belirsizlik ve Bell, hidrojen ve spin, çekirdek, fisyon ve füzyon (2. sürüm 428 s., 24 Aralık 2026; ilk sürüm 242 s.) | ✅ |
