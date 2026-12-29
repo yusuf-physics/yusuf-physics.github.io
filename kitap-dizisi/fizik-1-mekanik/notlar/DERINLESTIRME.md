@@ -1,0 +1,107 @@
+# F1 derinleştirme planı (29 Aralık 2026)
+
+**Neden:** 9 Aralık'ta yayımlanan ilk sürüm (210 s.) dizinin en ince kitabıdır. `araclar/olc.py` (29 Aralık): bölüm başına
+ortalama 30,9 KB (F3: 70 KB), toplam 39 çözümlü örnek (F3: 111), 12 şekil (F3: 47), 87 kanıt, 168 alıştırma; çıtayı geçen bölüm
+**0/15**. b03, b10, b13'te hiç çözümlü örnek yok; b01, b05, b06, b08, b09, b14, b15'te hiç şekil yok; b05'te tek kanıt var.
+Kullanıcı (22 Aralık): "Kaliteyi düşürdüysen kalite düşmüş kitapları tekrar ele al."
+
+**Hedef:** Her bölüm `araclar/olc.py` çıtasını geçecek (≥55 KB, ≥6 örnek, ≥2 şekil (fizikte hedef 3), ≥6 kanıt, ≥12 alıştırma,
+≥4 kutu) ve test derlemesinde **en az 18 sayfa** olacak (token tasarrufu: ≈60–70 KB, 18–20 s.; şişirme yok). Mevcut metin doğrudur;
+silinmez, genişletilir. Her bölümde en az 4 tarih/sayı/anekdot web aramasıyla doğrulanır ve `notlar/bNN.md` sonuna
+`## Doğrulananlar` başlığıyla (iddia — kaynak URL) yazılır. Kitap toplamı ≈330+ s. çıkmalı.
+
+**Hazırlık (29 Aralık, yapıldı):** `bolumler/ekler.tex` bölündü: kronoloji ve kim kimdir `bolumler/ek-kronoloji-kim.tex`'e,
+yanıtlar bölüm bölüm `bolumler/yanit-b00.tex` … `yanit-b15.tex`'e taşındı (F4 düzeni; `araclar/ekleri_birlestir.py` bu düzenle
+çalışır). `test-bolum.tex` eklendi. Bütün kitap bölmeden sonra yine 210 s., temiz. F1 bölümleri birbirine sabit numarayla
+(``Alıştırma~5.3'' gibi) gönderme yapmaz; yalnızca ``Bölüm~7'' gibi düz gönderimler var.
+
+**Yöntem:** Bölüm bölüm, tek bölümlük yazar alt ajanıyla (`notlar/DERINLESTIRME-YONERGESI.md`), aynı anda en çok bir ajan.
+Her bölümden sonra: `python3 araclar/olc.py fizik-1-mekanik`, test derlemesi (`bash araclar/derle.sh fizik-1-mekanik N`),
+şekilli sayfalara göz atma, DURUM.md'deki tablo, commit, push. Bütün bölümler bitince: `python3 araclar/ekleri_birlestir.py
+fizik-1-mekanik --yaz` (kronoloji, kim kimdir, kaynakça), bütün kitabın derlenmesi, `pdfinfo`, PDF'nin ve TR/EN yazılarının
+(sayfa ve kanıt sayıları) güncellenip main'e yeniden yayımlanması, SERI-PLANI'nda ✅.
+
+**Komşu kitaplar (yineleme yapma, gerekirse ``F3~Bölüm~k'' diye gönder):** Kısım 0 (`ortak/model-kurma.tex`) boyut analizi,
+Buckingham Π ve G.\,I.~Taylor'ın bomba kestirimini zaten anlatır. F3 (dalgalar): b01 titreşimin dili, b02 normal modlar,
+b03 dalga denklemi, b04 Fourier. F4: görelilik (b01–b03). F6 (ileride): Lagrange/Hamilton mekaniğinin tam kuramı; F1~b15 giriş
+düzeyinde kalır.
+
+## Bölüm bölüm ekler (öneri; daha iyisi varsa uygulanabilir)
+Ölçüm (29 Aralık, ilk sürüm): KB / kanıt / örnek / şekil / alıştırma / kutu.
+
+- **b01 Ölçme** (37,0 / 4 / 2 / 0 / 11 / 7): Delambre–Méchain meridyen ölçümü (1792–1799) ve Méchain'in gizlediği tutarsızlık
+  (Alder, *The Measure of All Things*, 2002); ortalamanın standart hatası $\sigma/\sqrt n$ (kanıt), ilk mertebe hata yayılımı
+  (kanıt), en küçük kareler doğrusu (Gauss–Legendre; normal denklemler, kanıt), ağırlıklı ortalama (kanıt), $\chi^2$ fikri;
+  şekiller: sarkaç verisiyle $T^2$–$L$ doğrusal uydurma, ölçüm histogramı ve normal eğri, CODATA'da $G$ ölçümlerinin dağılımı
+  (gerçek veri, kaynakla); örnekler: Fermi kestirimi, hata yayılımıyla yoğunluk, regresyonla $g$, ağırlıklı ortalama, saat
+  kararlılığı.
+- **b02 Hareketin dili** (31,1 / 8 / 3 / 1 / 10 / 3): BAC–CAB ve Levi-Civita ile vektör özdeşlikleri (kanıt), Taylor teoremi
+  (kalanlı, kanıt), analizin temel teoremi (kanıt), Euler yöntemiyle sayısal çözüm (örnek; Ek F'yi yinelemeden), yön alanı;
+  şekiller: Riemann toplamları, $\dot v=g-kv$ yön alanı ve çözüm eğrileri, türev olarak teğet; 3+ örnek; 1 kutu.
+- **b03 Aristoteles'ten Galileo'ya** (40,1 / 6 / 0 / 2 / 10 / 10): **6 çözümlü örnek** (Aristoteles yasasıyla düşme süreleri;
+  Merton ortalama hız teoremi; tek sayılar kuralı; Galileo'nun 1604 folyo 107v uzaklıkları ile $d\propto t^2$ sınaması;
+  folyo 116v parabolleri; 45°'de en büyük menzil ve tümler açılar (Galileo'nun kanıtı)); şekiller: folyo 107v/116v verisi
+  (Drake 1973, Drake–MacLachlan 1975; kaynakla), eğik düzlem düzeneği; alıştırmalar 10→14.
+- **b04 Kinematik** (29,1 / 7 / 5 / 1 / 12 / 3): kutupsal koordinatlarda hız ve ivme (kanıt), hodograf (Hamilton 1847),
+  güvenlik parabolü / atışların zarfı (kanıt), eğik düzlemde menzil, Galile dönüşümü ve hızların toplanması; şekiller:
+  $x$–$t$/$v$–$t$ grafikleri, atış yörüngeleri ve zarfı, kutupsal birim vektörler; 2 örnek; 1 kutu.
+- **b05 Newton'un yasaları** (31,0 / 1 / 4 / 0 / 10 / 7): **5+ kanıt**: *Principia* Önerme 1 (alan yasası, Newton'un geometrik
+  kanıtı), Sonuç 1 (kuvvetlerin paralelkenarı), üçüncü yasadan momentumun korunumu, ikinci yasanın Galile dönüşümü altında
+  değişmezliği, eylemsiz kütlenin Mach tanımının tutarlılığı; Newton'un sarkaç deneyleri (*Principia* III, Önerme 6; $10^{-3}$)
+  ve Eötvös (1889/1922); şekiller: Önerme 1'in üçgenleri, Atwood/eğik düzlem serbest cisim diyagramları, eşdeğerlik
+  deneylerinin duyarlılık tarihi (gerçek veri); 2 örnek; 2 alıştırma.
+- **b06 Uygulamalar** (30,6 / 5 / 5 / 0 / 12 / 3): dönen çerçevede zaman türevi $(\dd/\dd t)_{\text{in}}=(\dd/\dd t)_{\text{dön}}
+  +\vec\omega\times$ (kanıt) ve Coriolis/merkezkaç kuvvetleri, Foucault sarkacının dönme hızı $\Omega\sin\varphi$ (kanıt; Panthéon
+  1851 verileri), kuadratik sürüklenmede tam çözüm ($\tanh$), Eötvös etkisi; şekiller: doğrusal/kuadratik sürüklenme $v(t)$,
+  Foucault sarkacının izi, eğimli viraj kuvvet diyagramı; 1 örnek; 1 kutu.
+- **b07 Enerji** (28,3 / 4 / 6 / 1 / 12 / 2): korunumlu kuvvet ⇔ yoldan bağımsızlık ⇔ $\nabla\times\vec F=0$ (basit bağlantılı
+  bölgede kanıt), potansiyel enerji eğrileri, dönüm noktaları ve dengenin kararlılığı ($U''>0$, kanıt), küçük salınım frekansı
+  (kanıt), Joule'ün 1845–1850 kürek deneyi (772 ft·lbf; sayılar doğrulanarak) ve Mayer 1842; şekiller: $U(x)$ ile dönüm
+  noktaları, Joule düzeneği; 2 kanıt; 2 kutu; örnekler gerçek sayılarla.
+- **b08 Momentum** (27,7 / 7 / 3 / 0 / 12 / 5): kütle merkezi çerçevesinde esnek çarpışma (kanıt), eşit kütlelerde 90° (kanıt),
+  Huygens 1669 ve Wren/Wallis yasaları, Newton'un sekme katsayısı deneyleri (*Principia*, Scholium), çok kademeli roket (kanıt);
+  şekiller: laboratuvar/KM çerçevesi çarpışma diyagramı, kütle oranı–hız grafiği, kütleçekim sapanı vektör diyagramı;
+  3 örnek (Saturn V gibi gerçek verilerle).
+- **b09 Dönme** (26,2 / 8 / 4 / 0 / 12 / 4): paralel ve dik eksen teoremleri (kanıt, varsa genişlet), kütleli makaralı Atwood,
+  yo-yo, eğik düzlemde yuvarlanma yarışı, Kater sarkacıyla $g$ (sayılarla); şekiller: yuvarlanan cisim kuvvet diyagramı, paralel
+  eksen, fiziksel sarkaç; 2 örnek.
+- **b10 Açısal momentum** (25,8 / 8 / 0 / 1 / 11 / 4): **6 çözümlü örnek** (buz patencisi, dönen tabure ve tekerlek, jiroskop
+  yalpalama hızı $\Omega=mgr/(I\omega)$ (kanıt), ekinoks presesyonunun ≈26 000 yıl kestirimi, Ay'ın uzaklaşması ≈3,8 cm/yıl
+  (Apollo lazer ölçümleri) ile günün uzaması, Kepler'in 2. yasası); eylemsizlik tensörü ve asal eksenler (simetrik matrisin
+  dik özvektörleri, kanıt), Euler denklemleri ve ara eksen kararsızlığı (Dzhanibekov, kanıt); şekiller: jiroskop, tenis raketi
+  eksenleri, Ay'ın gelgit çıkıntısı; 1 alıştırma.
+- **b11 Denge ve esneklik** (22,5 / 5 / 1 / 1 / 10 / 4): en büyük eksik; sanal iş ilkesi (Johann Bernoulli 1717, kanıt), zincir
+  eğrisi (Hooke'un 1675 anagramı, Leibniz/Huygens/Bernoulli 1691; $\cosh$ kanıtı) ve ters çevrilmiş kemer, Euler burkulması
+  (1744, kritik yük kanıtı), Young modülü ve gerilme–uzama eğrisi; şekiller: zincir eğrisi ile parabol, merdiven kuvvet diyagramı,
+  burkulma modları; 5 örnek; 2 alıştırma.
+- **b12 Kütleçekimi** (45,0 / 7 / 2 / 2 / 12 / 8): 4 örnek (Kepler 3. yasasıyla Güneş'in ve Jüpiter'in kütlesi, kaçış hızı,
+  yer eşzamanlı yörünge, Hohmann aktarması (kanıt), Roche sınırı); şekil: Hohmann yörüngesi; boyut ≈60 KB.
+- **b13 Salınımlar** (32,0 / 6 / 0 / 3 / 12 / 2): **6 çözümlü örnek** (araba süspansiyonu ve kritik sönüm, kalite faktörü $Q$ ve
+  rezonans genişliği (kanıt), sarkaçlı saatin günlük hatası, Harrison H4 denemesi (1761–62; sayılar doğrulanarak), vuru,
+  Millennium Köprüsü 2000); 2 kutu; F3~Bölüm~1–2 ile örtüşmeden (gönder).
+- **b14 Akışkanlar** (29,4 / 6 / 3 / 0 / 12 / 5): Poiseuille akışı (tam türetim, kanıt) ve Hagen 1839/Poiseuille 1840, Stokes
+  yasasının boyut çözümlemesi, Reynolds 1883 deneyi; şekiller: Venturi/Pitot düzeneği, parabolik hız profili, derinlik–basınç ya
+  da Reynolds geçişi; 3 örnek (kan damarı, hidrolik pres, buzdağı, sıcak hava balonu).
+- **b15 Newton'dan sonra** (27,7 / 5 / 1 / 0 / 10 / 4): Euler–Lagrange denklemi (kanıt), Lagrange ile Atwood ve dönen halkadaki
+  boncuk, Noether teoreminin bir parametreli simetri için kanıtı, lojistik harita (sabit nokta kararlılığı kanıtı, çatallanma
+  şekli, Feigenbaum 4,669…), çift sarkaçta kaos (sayısal şekil); 5 örnek; 2 alıştırma; F6'ya bırakılacakları belirt.
+
+## İlerleme (29 Aralık 2026'dan beri; zamanlanmış görev, tek bölümlük yazar alt ajanı, bölümler sırayla)
+
+| Bölüm | KB | örnek | şekil | kanıt | alıştırma | kutu | test s. | doğrulama | Durum |
+|---|---|---|---|---|---|---|---|---|---|
+| b01 | 37,0 | 2 | 0 | 4 | 11 | 7 | – | – | ⏳ |
+| b02 | 31,1 | 3 | 1 | 8 | 10 | 3 | – | – | ⏳ |
+| b03 | 40,1 | 0 | 2 | 6 | 10 | 10 | – | – | ⏳ |
+| b04 | 29,1 | 5 | 1 | 7 | 12 | 3 | – | – | ⏳ |
+| b05 | 31,0 | 4 | 0 | 1 | 10 | 7 | 10 | – | ⏳ |
+| b06 | 30,6 | 5 | 0 | 5 | 12 | 3 | – | – | ⏳ |
+| b07 | 28,3 | 6 | 1 | 4 | 12 | 2 | – | – | ⏳ |
+| b08 | 27,7 | 3 | 0 | 7 | 12 | 5 | – | – | ⏳ |
+| b09 | 26,2 | 4 | 0 | 8 | 12 | 4 | – | – | ⏳ |
+| b10 | 25,8 | 0 | 1 | 8 | 11 | 4 | – | – | ⏳ |
+| b11 | 22,5 | 1 | 1 | 5 | 10 | 4 | – | – | ⏳ |
+| b12 | 45,0 | 2 | 2 | 7 | 12 | 8 | – | – | ⏳ |
+| b13 | 32,0 | 0 | 3 | 6 | 12 | 2 | – | – | ⏳ |
+| b14 | 29,4 | 3 | 0 | 6 | 12 | 5 | – | – | ⏳ |
+| b15 | 27,7 | 1 | 0 | 5 | 10 | 4 | – | – | ⏳ |

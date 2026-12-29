@@ -27,3 +27,11 @@ Teslim: her kitap bitince PDF + LaTeX zip kullanıcıya gönderilir, sonra sitey
 
 Derleme durumu: b01–b10 ile 131 sayfa (9 Aralık 2026).
 Kitap tamamlandı: 210 sayfa (ekler: A matematik, B sabitler, C kronoloji, D kim kimdir, E yanıtlar, F sayısal çözüm, G yol haritası). static/Fizik_1_Mekanik.pdf olarak yayımlandı.
+
+## Derinleştirme (2. sürüm), 29 Aralık 2026'dan beri — 🔄
+Plan ve bölüm bölüm ilerleme tablosu: `notlar/DERINLESTIRME.md`; yazar yönergesi: `notlar/DERINLESTIRME-YONERGESI.md`.
+Hazırlık yapıldı: `ekler.tex` bölündü (`ek-kronoloji-kim.tex`, `yanit-b00.tex`…`yanit-b15.tex`), `test-bolum.tex` eklendi;
+bütün kitap yine 210 s., temiz. Tek bölüm sınama: `bash araclar/derle.sh fizik-1-mekanik N` (kitap-dizisi dizininden).
+
+**Kalan iş:** bütün bölümler (b01–b15) sırayla derinleştirilecek (tablodaki ⏳ satırlar); sonra ekleri birleştir, kitabı derle,
+yeniden yayımla.

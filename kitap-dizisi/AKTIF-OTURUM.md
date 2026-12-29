@@ -5,3 +5,4 @@ Bir oturum, burada başka bir oturuma ait geçerli bir satır görürse o kitaba
 
 | Hat | Kitap | Üstlenen oturum | Başlangıç (UTC) |
 |---|---|---|---|
+| Fizik | F1 Mekanik (derinleştirme) | https://claude.ai/code/session_01MqEZByyYstRgKfpV4EnfhX | 2026-12-29 08:10 |
