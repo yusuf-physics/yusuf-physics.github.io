@@ -21,7 +21,7 @@ Bütün kitap: `kitap.tex`'in başındaki komut (kum havuzu yüzünden kitap-diz
 |---|---|---|---|---|---|---|---|---|---|
 | b01-dogrusal-denklemler | 75,2 | 7 | 3 | 16 | 17 | 5 | 20 | 9 | ✅ 30 Aralık (VAT 8389, Dokuz Bölüm/Fangcheng + Liu Hui 263 sayma tahtası, Newton 1707, Gauss–Pallas 1810, Jordan–Clasen 1888, Grcar 2011; satır işlemleri T1.2, varlık T1.4, 0/1/∞ S1.6, RREF tekliği T1.8, m<n homojen T1.11, özel+homojen T1.13, kare sistemler T1.14, interpolasyon S1.15, işlem sayısı Ö1.16) |
 | b02-matrisler | 69,3 | 9 | 3 | 18 | 14 | 5 | 19 | 12 | ✅ 30 Aralık (Sylvester 1850 matrix, Tripos ve Otuz Dokuz Madde, Lincoln's Inn, Cayley 1858, Helgoland 1925 (kayalık anekdotu "anılarına göre"), Born–Jordan, Strassen 1969, Turing 1948 LU; bileşke T2.3, çarpım kuralları T2.4, yürüyüş sayısı Ö2.5, temel matrisler L2.7, tersinir matris teoremi T2.9, tek taraflı ters S2.10, Gauss–Jordan T2.11, devrik Ö2.12, blok çarpım T2.13, LU T2.15, PA=LU T2.16, iz Ö2.17, Strassen Ö2.18) |
-| b03-determinant | | | | | | | | | ⏳ |
+| b03-determinant | 64,5 | 9 | 3 | 19 | 17 | 6 | 18 | 11 | ✅ 30 Aralık (Seki 1683, Leibniz 1693, Cramer 1750, Vandermonde 1771/1772, Laplace 1772, Gauss 1801, Cauchy–Binet 30 Kasım 1812, Jacobi 1841, Dodgson 1866 ve uydurma Kraliçe Victoria öyküsü; komşu yer değiştirme L3.1, işaret çarpımsal T3.2, üçgensel Ö3.3, devrik T3.4, üç özellik T3.5, teklik T3.6, satır işlemleri S3.7, tersinirlik T3.8, bağımlı satırlar S3.9, çarpım T3.10, S3.11, blok Ö3.12, Laplace T3.13, ek matris T3.14, Cramer T3.15, Vandermonde T3.16, interpolasyon S3.17, işaretli alan Ö3.18, alan çarpanı S3.19) |
 | b04-vektor-uzaylari | | | | | | | | | ⏳ |
 | b05-taban-boyut | | | | | | | | | ⏳ |
 | b06-dogrusal-donusumler | | | | | | | | | ⏳ |
