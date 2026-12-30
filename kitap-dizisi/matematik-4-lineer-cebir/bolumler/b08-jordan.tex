@@ -1,0 +1,587 @@
+% =====================================================================
+\chapter{Cayley--Hamilton Teoremi ve Jordan Normal Biçimi}
+\label{b08:ch}
+% =====================================================================
+
+\epigraph{Teoremi bir sonraki en basit durumda, $3$'üncü mertebeden bir matris için doğruladım; [\dots] ama herhangi bir dereceden bir matrisin genel durumunda teoremin biçimsel bir kanıtına girişme zahmetini gerekli görmedim.}{--- Arthur Cayley, \textit{A memoir on the theory of matrices} (1858)}
+
+\begin{hikaye}[Kendi denklemini sağlayan tablo]
+1858'de Londra'da avukatlık yapan Arthur Cayley, Royal Society'nin \textit{Philosophical Transactions} dergisinde ``A memoir on the theory of matrices'' (Matrisler kuramı üzerine bir anı) başlıklı makalesini yayımladı. Matrislerin soyut olarak tanımlandığı, toplandığı, çarpıldığı ve tersinin alındığı ilk yazıydı bu (Bölüm~2). Cayley makalenin ortasında ``kayda değer'' dediği bir teoremi açıkladı: $M$'nin karakteristik determinantında $\lambda$ yerine $M$'nin kendisi konursa sıfır matris elde edilir. Bugünkü dille $p_M(M)=0$. Cayley $2\times2$ durumunu bütün hesaplarıyla yazdı, $3\times3$ durumunu denetlediğini söyledi, genel durum için ise epigraftaki cümleyi kurdu ve hemen ardından sonucu çıkardı: Her matris, kendi mertebesinden bir cebirsel denklemi sağlar.
+
+Cayley teoremi ilk gören değildi. William Rowan Hamilton 1853'teki \textit{Lectures on Quaternions}'da (Kuaterniyonlar üzerine dersler) kuaterniyonların doğrusal fonksiyonlarının terslerini incelerken aynı olgunun özel bir durumunu kanıtlamıştı; bu durum, belirli $4\times4$ gerçel ya da $2\times2$ karmaşık matrislere karşılık gelir. Teoremin iki adı birden taşıması bundandır. Cayley'nin ``gerekli görmediği'' genel kanıtı yirmi yıl sonra, 1878'de Ferdinand Georg Frobenius verdi. Frobenius aynı uzun makalede, bir matrisin sağladığı en küçük dereceli polinomu da kuramın merkezine yerleştirdi.
+
+Bu arada bambaşka bir soru olgunlaşıyordu: İki matris ne zaman \emph{benzerdir}, yani ne zaman aynı doğrusal dönüşümü iki ayrı tabanda gösterir? Bölüm~7 bir kısmi yanıt verdi: Köşegenleşen matrisler özdeğerleriyle belirlenir. Ama kayma matrisi gibi köşegenleşmeyenler ne olacaktı? Karl Weierstrass 1868'de iki ikinci dereceden formun birlikte indirgenmesi sorusunda ``temel bölenler'' \eng{elementary divisors} dediği değişmezleri buldu. Camille Jordan ise 1870'te, cebirsel denklemlerin çözülebilirliğini Galois'nın izinden inceleyen dev kitabı \textit{Traité des substitutions et des équations algébriques}'te (Yerine koymalar ve cebirsel denklemler üzerine inceleme), bir asal sayıya göre kalanlarla çalışan doğrusal yerine koymalar için bir ``kanonik biçim'' verdi. Bugün \emph{Jordan normal biçimi} dediğimiz şey odur. İki adamın bulgusu bugün aynı teoremin iki yüzü sayılır; ama 1874'te Jordan ile Weierstrass'ın Berlin'deki meslektaşı Leopold Kronecker arasında, bu iki yüzden hangisinin ``gerçek'' olduğu üzerine bir yıl süren sert bir tartışma çıkacaktı (Kısım~\ref{b08:s-jordan}).
+
+Bu bölümün iki sorusu şunlar: Bir matris hangi polinom denklemlerini sağlar? Köşegenleşmeyen bir matrisin en sade biçimi nedir? Yol haritası: matris polinomları ve en küçük polinom; üçgenleştirme ve Cayley--Hamilton teoremi; genelleştirilmiş özuzaylar; sıfırkuvvetli işlemciler ve zincirleri; Jordan biçiminin varlığı ve tekliği; son olarak Jordan bloklarının kuvvetleri, matris üsteli ve $\bx'=A\bx$ diferansiyel denklemi.
+\end{hikaye}
+
+\section{Matris polinomları ve en küçük polinom}\label{b08:s-enkucuk}
+
+Bölüm~7'de bir işlemciyi sıfırlayan polinomlarla kısaca karşılaştık: $P^2=P$ ise $P$'nin özdeğerleri $x^2-x$'in kökleriydi (Önerme~7.2). Bu bölümde polinomlar baş rolde. Bir $T\in\Lin(V)$ ve $q(x)=c_0+c_1x+\dots+c_mx^m\in\F[x]$ için
+\[
+q(T)=c_0\,\id+c_1T+\dots+c_mT^m,\qquad q(A)=c_0I+c_1A+\dots+c_mA^m
+\]
+yazarız. Polinomlarla hesap yapmak için iki aracı, kalanlı bölmeyi ve Bézout özdeşliğini, tamsayılardan (M1, Bölüm~5) polinomlara taşımamız gerekiyor. Bölümde $\F$, $\R$ ya da $\C$'dir.
+
+\begin{lemma}[Polinomlarda bölme ve Bézout]\label{b08:bolme}
+\textup{(a)} $f,g\in\F[x]$ ve $g\ne0$ ise $f=sg+r$ olacak biçimde, $r=0$ ya da $\deg r<\deg g$ koşulunu sağlayan tek bir $(s,r)$ çifti vardır. Özel olarak $f(c)=0$ ise $f=(x-c)s$.
+\textup{(b)} $f_1,\dots,f_k\in\F[x]$ polinomlarının ortak bir karmaşık kökü yoksa $a_1f_1+\dots+a_kf_k=1$ olacak biçimde $a_1,\dots,a_k\in\F[x]$ vardır.
+\end{lemma}
+
+\begin{kanit}
+(a) \emph{Varlık}, $\deg f$ üzerine tümevarımla: $f=0$ ya da $\deg f<\deg g$ ise $s=0$, $r=f$ alınır. Aksi halde $\deg f=m\ge k=\deg g$ olsun ve baş katsayılar $a$ ile $b$ olsun. $f_1=f-\frac ab x^{m-k}g$ polinomunda $x^m$ terimi yok olur; $f_1=0$ ya da $\deg f_1<m$'dir. Tümevarım varsayımıyla $f_1=s_1g+r$ ve $f=(s_1+\frac abx^{m-k})g+r$. \emph{Teklik}: $sg+r=s'g+r'$ ve $s\ne s'$ olsaydı $(s-s')g=r'-r$ eşitliğinin sol yanının derecesi en az $\deg g$, sağ yanınınki ise $\deg g$'den küçük olurdu (ya da sağ yan sıfır olurdu ama sol yan değil). Öyleyse $s=s'$ ve $r=r'$. $g=x-c$ için $r$ bir sabittir ve $x=c$ konunca $r=f(c)$ çıkar.
+
+(b) $I=\set{a_1f_1+\dots+a_kf_k}{a_i\in\F[x]}$ kümesini düşünelim. $f_i$'lerin hepsi sıfır olamaz (sıfır polinomunun her sayı köküdür), öyleyse $I$'da sıfırdan farklı polinomlar vardır; bunlar arasında derecesi en küçük olan bir $d$ seçelim (iyi sıralama, M1). Her $f_i$'yi $d$'ye bölelim: $f_i=s_id+r_i$. $r_i=f_i-s_id$ de $I$'dadır ve derecesi $d$'ninkinden küçük olamayacağından $r_i=0$'dır: $d$ her $f_i$'yi böler. $\deg d\ge1$ olsaydı $d$'nin cebirin temel teoremine (Teorem~7.6) göre bir $z\in\C$ kökü olurdu ve $z$ bütün $f_i$'lerin ortak kökü olurdu. Demek ki $d$ sıfırdan farklı bir sabittir ve $1=d^{-1}\cdot d\in I$.
+\end{kanit}
+
+\begin{onerme}[İşlemci polinomları]\label{b08:polinom}
+$T\in\Lin(V)$ ve $q,r\in\F[x]$ olsun.
+\textup{(a)} $(q+r)(T)=q(T)+r(T)$ ve $(qr)(T)=q(T)\,r(T)=r(T)\,q(T)$.
+\textup{(b)} $A\in M_n(\F)$ ve $P$ tersinirse $q(P^{-1}AP)=P^{-1}q(A)P$.
+\textup{(c)} $\ker q(T)$ ve $\im q(T)$, $T$-\emph{değişmez} \eng{invariant} altuzaylardır: $T$ onları kendi içlerine götürür.
+\end{onerme}
+
+\begin{kanit}
+(a) Birincisi tanımdan çıkar. $q=\sum_ia_ix^i$ ve $r=\sum_jb_jx^j$ ise $qr=\sum_k\bigl(\sum_{i+j=k}a_ib_j\bigr)x^k$'dir. Bileşke çarpımın iki yanından da doğrusal olduğundan (matrisler için Teorem~2.4) $q(T)r(T)=\sum_{i,j}a_ib_jT^iT^j=\sum_{i,j}a_ib_jT^{i+j}=(qr)(T)$. $qr=rq$ olduğundan aynı hesap $r(T)q(T)=(qr)(T)$'yi verir. (b) $(P^{-1}AP)^k=P^{-1}AP\,P^{-1}AP\cdots P^{-1}AP=P^{-1}A^kP$; doğrusal bileşim alınır. (c) $T$, (a) gereğince $q(T)$ ile değişir: $q(T)\bv=\bzero$ ise $q(T)T\bv=Tq(T)\bv=\bzero$; $\bw=q(T)\bu$ ise $T\bw=q(T)(T\bu)\in\im q(T)$.
+\end{kanit}
+
+(a)'nın sonucu şaşırtıcı biçimde güçlüdür: Matris çarpımı değişmeli değildir, ama \emph{aynı} matrisin polinomları kendi aralarında değişir ve sayılar gibi çarpanlara ayrılabilir. Örneğin $A^2-5A+6I=(A-2I)(A-3I)=(A-3I)(A-2I)$.
+
+\begin{tanim}\label{b08:tanim-enkucuk}
+Baş katsayısı $1$ olan polinomlara \emph{monik} \eng{monic} denir. $q(T)=0$ olan monik polinomlar arasında derecesi en küçük olana $T$'nin \emph{en küçük polinomu} \eng{minimal polynomial} denir ve $m_T$ ile gösterilir.
+\end{tanim}
+
+\begin{teorem}[En küçük polinom]\label{b08:enkucuk}
+$\dim V=n\ge1$ ve $T\in\Lin(V)$ olsun. $T$'nin en küçük polinomu vardır ve tektir. Bir $q\in\F[x]$ için $q(T)=0$ olması, $m_T$'nin $q$'yu bölmesine denktir.
+\end{teorem}
+
+\begin{kanit}
+\emph{Varlık.} $\dim\Lin(V)=n^2$'dir (Teorem~6.11). $\id,T,T^2,\dots,T^{n^2}$ listesinde $n^2+1$ eleman olduğundan liste bağımlıdır (Sonuç~5.9): Hepsi sıfır olmayan $c_k$'larla $\sum_{k=0}^{n^2}c_kT^k=0$. Demek ki $T$'yi sıfırlayan sıfırdan farklı polinomlar vardır. Bunlar arasında derecesi en küçük olanı seçip baş katsayısına bölelim; monik bir $m$ elde ederiz. ($T$'yi sıfırlayan sıfırdan farklı sabit yoktur, çünkü $c\,\id\ne0$; öyleyse $\deg m\ge1$.)
+\emph{Bölme özelliği.} $q(T)=0$ olsun ve $q$'yu $m$'ye bölelim: $q=sm+r$. Önerme~\ref{b08:polinom} gereğince $r(T)=q(T)-s(T)m(T)=0$. $r\ne0$ olsaydı $\deg r<\deg m$ olurdu ve bu, $m$'nin seçimiyle çelişirdi. Öyleyse $r=0$, $m\mid q$. Tersine $q=sm$ ise $q(T)=s(T)m(T)=0$.
+\emph{Teklik.} $m$ ve $m'$ aynı en küçük dereceli iki monik polinom olsun. $m-m'$ de $T$'yi sıfırlar ve baş terimler birbirini götürdüğü için derecesi daha küçüktür (ya da sıfırdır). Bölme özelliğiyle aynı akıl yürütme $m-m'=0$ verir.
+\end{kanit}
+
+Kanıt $\deg m_T\le n^2$ sınırını verir; Cayley--Hamilton teoremi bunu $n$'ye indirecek. Matrisler için $m_A$, $T_A$'nınkidir; Önerme~\ref{b08:polinom}(b) gereğince benzer matrislerin en küçük polinomları aynıdır.
+
+\begin{teorem}[Özdeğerler ve en küçük polinom]\label{b08:kokler}
+$\lambda\in\F$, $T$'nin bir özdeğeridir $\esdeg$ $m_T(\lambda)=0$.
+\end{teorem}
+
+\begin{kanit}
+($\Rightarrow$) $m_T(T)=0$ olduğundan Önerme~7.2 gereğince $T$'nin her özdeğeri $m_T$'nin köküdür. ($\Leftarrow$) $m_T(\lambda)=0$ ise Lemma~\ref{b08:bolme}(a) gereğince $m_T=(x-\lambda)s$ ve $\deg s<\deg m_T$. En küçüklük gereğince $s(T)\ne0$: $\bv=s(T)\bw\ne\bzero$ olan bir $\bw$ vardır. O zaman $(T-\lambda\,\id)\bv=m_T(T)\bw=\bzero$, yani $\bv$, $\lambda$'ya ait bir özvektördür.
+\end{kanit}
+
+\begin{ornek}[Aynı karakteristik polinom, farklı en küçük polinom]\label{b08:ornek-enkucuk}
+Şu üç matrisin karakteristik polinomu $(x-2)^3$'tür (Önerme~7.5):
+\[
+A_1=\begin{pmatrix}2&0&0\\0&2&0\\0&0&2\end{pmatrix},\quad
+A_2=\begin{pmatrix}2&1&0\\0&2&0\\0&0&2\end{pmatrix},\quad
+A_3=\begin{pmatrix}2&1&0\\0&2&1\\0&0&2\end{pmatrix}.
+\]
+Teorem~\ref{b08:kokler} gereğince her birinin en küçük polinomu $(x-2)^k$ biçimindedir ve $k\ge1$; Cayley--Hamilton teoremi $k\le3$ olduğunu söyleyecek. $N_i=A_i-2I$ dersek $N_1=0$, yani $m_{A_1}=x-2$. $N_2\ne0$ ama $N_2^2=0$: $m_{A_2}=(x-2)^2$. $N_3$ köşegenin hemen üstünde iki $1$ taşır; $N_3^2$ sağ üst köşede tek bir $1$ taşır, $N_3^3=0$: $m_{A_3}=(x-2)^3$. Üç matrisin özdeğerleri ve katlılıkları aynıdır, ama en küçük polinomları üçünün birbirine benzer olmadığını hemen gösterir. Buna karşılık $\diag(2,2,3)$'ün en küçük polinomu $(x-2)(x-3)$'tür: Kökler aynı, katlılıklar düşmüş. Köşegenleşmenin ölçütünün tam olarak bu olduğunu ileride göreceğiz (Kısım~\ref{b08:s-genel}).
+\end{ornek}
+
+\section{Üçgenleştirme ve Cayley--Hamilton teoremi}\label{b08:s-ch}
+
+Köşegenleştirme her zaman olanaklı değildir, ama ondan bir basamak aşağısı, üst üçgensel biçim, karmaşık sayılarda her zaman olanaklıdır. Bölüm~11'de bunu dikgen (birimsel) bir taban değişimiyle yapacağız (Schur teoremi); burada yalnızca benzerlik kullanıyoruz.
+
+\begin{teorem}[Üçgenleştirme]\label{b08:ucgen}
+$A\in M_n(\F)$'nin karakteristik polinomu $\F$ üzerinde doğrusal çarpanlara ayrılsın ($\F=\C$ ise bu her zaman doğrudur). O zaman $P^{-1}AP=U$ üst üçgensel olacak biçimde tersinir bir $P\in M_n(\F)$ vardır. $U$'nun köşegeninde $A$'nın özdeğerleri cebirsel katlılıkları kadar yer alır.
+\end{teorem}
+
+\begin{kanit}
+$n$ üzerine tümevarım; $n=1$ için söylenecek bir şey yok. $n\ge2$ olsun ve $p_A=(x-\lambda_1)\cdots(x-\lambda_n)$ yazalım. $\lambda_1$ bir özdeğerdir (Teorem~7.1); bir $\bb_1$ özvektörü alıp $\F^n$'nin bir $(\bb_1,\dots,\bb_n)$ tabanına genişletelim (Sonuç~5.9) ve sütunları bu vektörler olan matrise $P_1$ diyelim. $P_1\be_1=\bb_1$ olduğundan $P_1^{-1}AP_1$'in ilk sütunu $P_1^{-1}A\bb_1=\lambda_1P_1^{-1}\bb_1=\lambda_1\be_1$'dir:
+\[
+P_1^{-1}AP_1=\begin{pmatrix}\lambda_1&\bc\T\\ \bzero&A_1\end{pmatrix},\qquad A_1\in M_{n-1}(\F).
+\]
+Önerme~7.5(b) ve Teorem~7.4 gereğince $p_A=(x-\lambda_1)\,p_{A_1}$; öte yandan $p_A=(x-\lambda_1)\prod_{i\ge2}(x-\lambda_i)$. Farkı alırsak $(x-\lambda_1)\bigl(p_{A_1}-\prod_{i\ge2}(x-\lambda_i)\bigr)=0$ ve sıfırdan farklı iki polinomun çarpımı sıfır olamayacağından (baş katsayılar çarpılır) $p_{A_1}=\prod_{i\ge2}(x-\lambda_i)$: $p_{A_1}$ de çarpanlara ayrılır. Tümevarım varsayımıyla $Q_1^{-1}A_1Q_1=U_1$ üst üçgensel olacak biçimde tersinir bir $Q_1$ vardır. $P=P_1\begin{psmallmatrix}1&\bzero\T\\ \bzero&Q_1\end{psmallmatrix}$ alalım. Blok çarpım (Teorem~2.13) ile
+\[
+P^{-1}AP=\begin{pmatrix}1&\bzero\T\\ \bzero&Q_1^{-1}\end{pmatrix}\begin{pmatrix}\lambda_1&\bc\T\\ \bzero&A_1\end{pmatrix}\begin{pmatrix}1&\bzero\T\\ \bzero&Q_1\end{pmatrix}=\begin{pmatrix}\lambda_1&\bc\T Q_1\\ \bzero&U_1\end{pmatrix},
+\]
+ve bu üst üçgenseldir. Köşegen hakkındaki iddia Önerme~7.5(a) ile Teorem~7.4'ten çıkar.
+\end{kanit}
+
+İşlemci dilinde: $\B=(\bb_1,\dots,\bb_n)$ tabanında $[T]_\B$'nin üst üçgensel olması, her $j$ için $T\bb_j\in\spn\{\bb_1,\dots,\bb_j\}$, yani $V_j=\spn\{\bb_1,\dots,\bb_j\}$ altuzaylarının hepsinin $T$-değişmez olması demektir. $\{\bzero\}=V_0\subset V_1\subset\dots\subset V_n=V$ zincirine değişmez bir \emph{bayrak} \eng{flag} denir.
+
+\begin{teorem}[Cayley--Hamilton]\label{b08:ch}
+Her $A\in M_n(\F)$ için $p_A(A)=0$. Aynı biçimde sonlu boyutlu $V$ üzerinde her $T\in\Lin(V)$ için $p_T(T)=0$.
+\end{teorem}
+
+\begin{kanit}[Birinci kanıt: ek matris]
+$p_A(x)=x^n+a_{n-1}x^{n-1}+\dots+a_0$ olsun. $xI-A$'nın ek matrisinin elemanları $xI-A$'nın $(n-1)\times(n-1)$ minörleridir (işaretleriyle); her biri $x$'in derecesi en çok $n-1$ olan bir polinomudur. Katsayıları ayrı ayrı toplarsak
+\[
+\adj(xI-A)=B_0+xB_1+\dots+x^{n-1}B_{n-1}\qquad(B_k\in M_n(\F)\ \text{sabit matrisler})
+\]
+yazabiliriz. Ek matris teoremine (Teorem~3.14) göre her $c\in\F$ için $(cI-A)\adj(cI-A)=p_A(c)\,I$. $B_{-1}=B_n=0$ ve $a_n=1$ uzlaşımıyla sol yan $\sum_{k=0}^{n}c^k(B_{k-1}-AB_k)$ olur. Her iki yanın her elemanı $c$'nin bir polinomudur ve bütün $c\in\F$ için eşittir; Bölüm~7'deki noktasal ilke gereğince katsayılar eşittir:
+\[
+B_{k-1}-AB_k=a_kI\qquad(k=0,1,\dots,n).
+\]
+$k$'inci eşitliği soldan $A^k$ ile çarpıp hepsini toplayalım. Sağda $\sum_ka_kA^k=p_A(A)$ çıkar. Solda ise toplam iç içe geçer:
+\[
+\sum_{k=0}^n\bigl(A^kB_{k-1}-A^{k+1}B_k\bigr)=A^0B_{-1}-A^{n+1}B_n=0 .
+\]
+İşlemciler için: $p_T=p_{[T]_\B}$ ve $[p_T(T)]_\B=p_T([T]_\B)=0$ (Teorem~6.10 ve~6.11).
+\end{kanit}
+
+\begin{kanit}[İkinci kanıt: üçgenleştirme]
+Önce $\F=\C$ olsun. Teorem~\ref{b08:ucgen} gereğince $A=PUP^{-1}$, $U$ üst üçgensel ve köşegeni $\lambda_1,\dots,\lambda_n$. Teorem~7.4 ile $p_A=p_U=\prod_i(x-\lambda_i)$ ve Önerme~\ref{b08:polinom}(b) ile $p_A(A)=P\,p_U(U)\,P^{-1}$; öyleyse $p_U(U)=0$ olduğunu göstermek yeter. $V_k=\spn\{\be_1,\dots,\be_k\}$ olsun ($V_0=\{\bzero\}$). $U$ üst üçgensel olduğundan $U V_k\subseteq V_k$ ve
+\[
+(U-\lambda_kI)\be_k=\sum_{i<k}u_{ik}\be_i+(u_{kk}-\lambda_k)\be_k\in V_{k-1},
+\]
+çünkü $u_{kk}=\lambda_k$. Demek ki $(U-\lambda_kI)V_k\subseteq V_{k-1}$. Şimdi $p_U(U)=(U-\lambda_1I)\cdots(U-\lambda_nI)$ çarpımını bir vektöre sağdan sola uygulayalım: $(U-\lambda_nI)$, $V_n=\C^n$'yi $V_{n-1}$'in içine; $(U-\lambda_{n-1}I)$, $V_{n-1}$'i $V_{n-2}$'nin içine götürür; $n$ adım sonra $V_0=\{\bzero\}$'a varırız. Öyleyse $p_U(U)=0$. Gerçel bir $A$'yı karmaşık bir matris olarak düşünebiliriz; karakteristik polinomu değişmez ve $p_A(A)=0$ eşitliği aynı eşitliktir.
+\end{kanit}
+
+\begin{sonuc}\label{b08:sonuc-ch}
+$m_T$, $p_T$'yi böler; dolayısıyla $\deg m_T\le n$'dir ve $m_T$ ile $p_T$'nin kökleri (yani $T$'nin özdeğerleri) aynıdır. $\F=\C$ ise $p_T=\prod_i(x-\lambda_i)^{a_i}$ için $m_T=\prod_i(x-\lambda_i)^{s_i}$, $1\le s_i\le a_i$.
+\end{sonuc}
+
+\begin{kanit}
+İlk iddia Cayley--Hamilton teoreminden ve en küçük polinomun bölme özelliğinden (Teorem~\ref{b08:ch} ve~\ref{b08:enkucuk}), köklerin aynılığı Teorem~\ref{b08:kokler} gereğince çıkar. $\C$ üzerinde $m_T$ doğrusal çarpanlara ayrılır (Teorem~7.6); her çarpanı $p_T$'nin bir kökünü verir ve her $\lambda_i$ en az bir kez görünür. $s_i\le a_i$: $p_T=m_Tq$ eşitliğinde $(x-\lambda_i)$'nin üssü sağda en az $s_i$'dir; $s_i>a_i$ olsaydı $(x-\lambda_i)^{a_i}$'yi iki yandan sadeleştirip $x=\lambda_i$ koymak solda sıfırdan farklı, sağda sıfır bir değer verirdi.
+\end{kanit}
+
+\begin{sasirtan}[Bir satırlık ``kanıt'' neden yanlış?]
+``$p_A(\lambda)=\det(\lambda I-A)$ olduğuna göre $\lambda$ yerine $A$ koyalım: $p_A(A)=\det(AI-A)=\det(0)=0$.'' Bu kanıt neredeyse her lineer cebir dersinde bir öğrenci tarafından önerilir ve yanlıştır. Sol yan $p_A(A)$ bir $n\times n$ \emph{matristir}; sağ yan bir \emph{sayıdır}. ``$\det(\lambda I-A)$ ifadesinde $\lambda=A$ koymak'', köşegendeki $\lambda-a_{ii}$ sayılarının yerine matris koymak demektir; o zaman elemanları matris olan bir tablo çıkar ve onun ``determinantı'' $\det(0)$ değildir. Aynı ``yöntem'' açıkça yanlış sonuçlar da üretir: $q(\lambda)=\tr(\lambda I-A)=n\lambda-\tr A$ polinomunda $\lambda=A$ koyarsak ``$\tr(AI-A)=\tr0=0$, öyleyse $nA-(\tr A)I=0$'' çıkar; $A=\diag(1,2)$ için $2A-3I=\diag(-1,1)\ne0$. Yanlış kanıtın içinde yine de doğru bir sezgi vardır: Birinci kanıt, $\lambda$'yı yalnızca katsayıları ayırdıktan \emph{sonra} $A$ ile değiştirir ve bunu yaparken $A$'nın kendi polinomlarıyla değiştiğini kullanır. Doğru yapıldığında bir satır, bir sayfaya dönüşür.
+\end{sasirtan}
+
+Cayley--Hamilton teoremi hesap için de kullanışlıdır: $A^n$'yi daha küçük kuvvetler cinsinden yazar; dolayısıyla her $A^k$ ve her polinom $q(A)$, $I,A,\dots,A^{n-1}$'in bir doğrusal bileşimidir. Somut olarak: $q$'yu $p_A$'ya bölelim, $q=sp_A+r$; o zaman $q(A)=r(A)$ ve $\deg r<n$.
+
+\begin{ornek}[Ters ve yüzüncü kuvvet]\label{b08:ornek-ch}
+\textbf{Ters.} $A=\begin{psmallmatrix}2&1&-1\\3&0&-1\\3&-2&1\end{psmallmatrix}$ için $p_A(x)=x^3-3x^2+4=(x-2)^2(x+1)$. Cayley--Hamilton teoremi $A^3-3A^2+4I=0$, yani $A(3A-A^2)=4I$ verir. Öyleyse
+\[
+A^{-1}=\tfrac14(3A-A^2)=\tfrac14\begin{pmatrix}2&-1&1\\6&-5&1\\6&-7&3\end{pmatrix},
+\qquad A^2=\begin{pmatrix}4&4&-4\\3&5&-4\\3&1&0\end{pmatrix}.
+\]
+Genel olarak $a_0=(-1)^n\det A\ne0$ ise $A^{-1}=-a_0^{-1}(A^{n-1}+a_{n-1}A^{n-2}+\dots+a_1I)$: Ters, $A$'nın bir polinomudur.
+
+\textbf{Yüzüncü kuvvet.} $B=\begin{psmallmatrix}3&1\\-1&1\end{psmallmatrix}$ için $p_B=x^2-4x+4=(x-2)^2$. $x^{100}=s(x)(x-2)^2+ax+b$ yazalım. $x=2$ koymak $2a+b=2^{100}$ verir; iki yanın türevini alıp $x=2$ koymak ($(x-2)^2$'nin türevi de $2$'de sıfırdır) $a=100\cdot2^{99}$ verir. Öyleyse $b=2^{100}-200\cdot2^{99}=-198\cdot2^{99}$ ve
+\[
+B^{100}=aB+bI=2^{99}(100B-198I)=2^{99}\begin{pmatrix}102&100\\-100&-98\end{pmatrix}.
+\]
+Yüz çarpma yerine iki denklem. Katlı kökte türev koşulunun ortaya çıkması tesadüf değildir; Jordan bloklarının kuvvetlerinde aynı türevleri göreceğiz (Kısım~\ref{b08:s-ustel}).
+\end{ornek}
+
+\section{Genelleştirilmiş özuzaylar ve asal ayrışım}\label{b08:s-genel}
+
+Köşegenleşen bir işlemcide $V$ özuzayların direkt toplamıdır. Köşegenleşmeyende özuzaylar $V$'yi doldurmaz: Kayma matrisinin tek özuzayı bir doğrudur. Eksik boyutları geri kazanmanın yolu, özuzayı ``genişletmektir'': $(T-\lambda\,\id)\bv=\bzero$ yerine $(T-\lambda\,\id)^k\bv=\bzero$ denklemine bakmak. Bunun arkasında genel bir ilke var: $T$'yi sıfırlayan bir polinomun ortak kökü olmayan çarpanlara ayrılması, $V$'yi değişmez parçalara ayırır.
+
+\begin{teorem}[Asal ayrışım]\label{b08:asal}
+$T\in\Lin(V)$, $q(T)=0$ ve $q=q_1q_2\cdots q_k$ olsun; burada $q_i\in\F[x]$ polinomlarının ikişer ikişer ortak karmaşık kökü yoktur. O zaman
+\[
+V=\ker q_1(T)\oplus\ker q_2(T)\oplus\dots\oplus\ker q_k(T)
+\]
+ve her $\ker q_i(T)$, $T$-değişmezdir. Üstelik bu ayrışımın izdüşümleri $T$'nin polinomlarıdır.
+\end{teorem}
+
+\begin{kanit}
+$Q_i=\prod_{j\ne i}q_j$ olsun. $Q_1,\dots,Q_k$'nın ortak karmaşık kökü yoktur: $z$, $Q_1$'in kökü ise bir $j\ne1$ için $q_j$'nin köküdür; o zaman $z$, $q_j$ dışındaki hiçbir $q_i$'nin kökü olmadığından $Q_j(z)\ne0$. Lemma~\ref{b08:bolme}(b) gereğince $a_1Q_1+\dots+a_kQ_k=1$ olan $a_i\in\F[x]$ vardır. $\Pi_i=a_i(T)Q_i(T)$ diyelim; Önerme~\ref{b08:polinom} gereğince $\Pi_1+\dots+\Pi_k=\id$.
+
+\emph{Toplam $V$'dir.} $q_i(T)\Pi_i=a_i(T)\,q_i(T)Q_i(T)=a_i(T)\,q(T)=0$ olduğundan $\im \Pi_i\subseteq\ker q_i(T)$. Her $\bv$ için $\bv=\Pi_1\bv+\dots+\Pi_k\bv$ ve $\Pi_i\bv\in\ker q_i(T)$.
+
+\emph{Toplam direkttir.} $\bu_1+\dots+\bu_k=\bzero$, $\bu_j\in\ker q_j(T)$ olsun. $j\ne i$ ise $Q_i$'nin çarpanlarından biri $q_j$'dir, dolayısıyla $\Pi_i\bu_j=a_i(T)\bigl(\prod_{l\ne i,j}q_l\bigr)(T)\,q_j(T)\bu_j=\bzero$. Öyleyse bir yandan $\bu_i=\sum_j\Pi_j\bu_i=\Pi_i\bu_i$, öbür yandan $\bzero=\Pi_i(\bu_1+\dots+\bu_k)=\Pi_i\bu_i$. Demek ki her $\bu_i=\bzero$ ve Önerme~4.16 gereğince toplam direkttir. Aynı hesap, $\bv=\sum\bu_j$ ayrışımında $\Pi_i\bv=\bu_i$ olduğunu, yani $\Pi_i$'nin $i$'inci bileşene izdüşüm olduğunu gösterir. Değişmezliği Önerme~\ref{b08:polinom}(c) verir.
+\end{kanit}
+
+\begin{tanim}\label{b08:tanim-genel}
+$\lambda\in\F$ olsun. Bir $k\ge1$ için $(T-\lambda\,\id)^k\bv=\bzero$ olan vektörlerin kümesine $\lambda$'ya ait \emph{genelleştirilmiş özuzay} \eng{generalized eigenspace} denir ve $G_\lambda(T)$ ile gösterilir; sıfırdan farklı elemanları \emph{genelleştirilmiş özvektörlerdir}.
+\end{tanim}
+
+$E_\lambda\subseteq G_\lambda$ olduğu açıktır. $G_\lambda$, artan $\ker(T-\lambda\id)\subseteq\ker(T-\lambda\id)^2\subseteq\cdots$ zincirinin birleşimidir; bir sonraki teorem bu zincirin sonlu bir adımda durduğunu, dolayısıyla $G_\lambda$'nın tek bir çekirdek, yani bir altuzay olduğunu gösterir.
+
+\begin{teorem}[Genelleştirilmiş özuzaylara ayrışım]\label{b08:genel}
+$\dim V=n$ ve $p_T=(x-\lambda_1)^{a_1}\cdots(x-\lambda_k)^{a_k}$ olsun ($\lambda_i\in\F$ farklı; $\F=\C$ ise her zaman böyledir). O zaman:
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item her $r\ge a_i$ için $G_{\lambda_i}=\ker(T-\lambda_i\id)^{r}=\ker(T-\lambda_i\id)^{a_i}$;
+\item $V=G_{\lambda_1}\oplus\dots\oplus G_{\lambda_k}$ ve her $G_{\lambda_i}$, $T$-değişmezdir;
+\item $\dim G_{\lambda_i}=a_i$ ve $T$'nin $G_{\lambda_i}$'ye kısıtlanışının tek özdeğeri $\lambda_i$'dir.
+\end{enumerate}
+\end{teorem}
+
+\begin{kanit}
+$W_i=\ker(T-\lambda_i\id)^{a_i}$ olsun. Cayley--Hamilton teoremi gereğince $p_T(T)=0$ ve $q_i=(x-\lambda_i)^{a_i}$ çarpanlarının ikişer ikişer ortak kökü yoktur; Teorem~\ref{b08:asal} gereğince $V=W_1\oplus\dots\oplus W_k$ ve her $W_i$ değişmezdir. $T_i$, $T$'nin $W_i$'ye kısıtlanışı olsun. $\bw\in W_i$, $\bw\ne\bzero$ ve $T\bw=\mu\bw$ ise $\bzero=(T-\lambda_i)^{a_i}\bw=(\mu-\lambda_i)^{a_i}\bw$, yani $\mu=\lambda_i$: $T_i$'nin tek olası özdeğeri $\lambda_i$'dir. Özel olarak $j\ne i$ için $T-\lambda_j\id$, $W_i$ üzerinde birebirdir ve birebir dönüşümlerin bileşkesi olarak her $(T-\lambda_j\id)^r$ da öyledir.
+
+(a) $r\ge a_i$ ise $W_i\subseteq\ker(T-\lambda_i)^r\subseteq G_{\lambda_i}$ açıktır. Tersine $\bv\in G_{\lambda_i}$ ve bir $r\ge a_i$ için $(T-\lambda_i)^r\bv=\bzero$ olsun. $\bv=\bw_1+\dots+\bw_k$ ($\bw_j\in W_j$) yazarsak $\bzero=\sum_j(T-\lambda_i)^r\bw_j$ ve $j$'inci terim $W_j$'dedir; toplam direkt olduğundan her terim sıfırdır. $j\ne i$ için birebirlik $\bw_j=\bzero$ verir. Öyleyse $\bv=\bw_i\in W_i$.
+
+(b) Yukarıda gösterildi. (c) $W_i$'lerin tabanlarını yan yana koymak $V$'nin bir $\B$ tabanını verir (bu listede bir doğrusal bağıntı, $W_i$'lerden gelen parçaların toplamının sıfır olması demektir; Önerme~4.16 ile her parça sıfırdır). Her $W_i$ değişmez olduğundan $[T]_\B=\diag(A_1,\dots,A_k)$ blok köşegendir, $A_i=[T_i]$ ve $A_i$'nin boyu $d_i=\dim W_i$'dir. Önerme~7.5(b)'yi tekrar tekrar uygularsak $p_T=p_{A_1}\cdots p_{A_k}$. $p_{A_i}$'nin her karmaşık kökü $p_T$'nin de köküdür, yani bir $\lambda_j\in\F$'dir; o zaman Teorem~7.1 gereğince $T_i$'nin bir özdeğeridir ve $\lambda_i$ olmak zorundadır. Derecesi $d_i$ olan monik $p_{A_i}$ karmaşık sayılarda çarpanlarına ayrıldığından (Teorem~7.6) $p_{A_i}=(x-\lambda_i)^{d_i}$. Böylece $\prod_i(x-\lambda_i)^{d_i}=\prod_i(x-\lambda_i)^{a_i}$; sadeleştir-ve-yerine-koy yöntemi (Sonuç~\ref{b08:sonuc-ch} kanıtındaki gibi) her $i$ için $d_i=a_i$ verir.
+\end{kanit}
+
+Cebirsel katlılık, Bölüm~7'de karakteristik polinomun içinde gizli duran bir sayıydı. Şimdi geometrik bir anlam kazandı: $a_i=\dim G_{\lambda_i}$. Geometrik katlılık $\dim E_{\lambda_i}$, bu altuzayın ``gerçek'' özvektörlerden oluşan kısmının boyutudur ve Teorem~7.14'teki eşitsizlik $E_\lambda\subseteq G_\lambda$'dan başka bir şey değildir.
+
+\begin{teorem}[En küçük polinomla köşegenleşme]\label{b08:kosegen}
+$T$'nin köşegenleşebilmesi için gerek ve yeter koşul, en küçük polinomunun $\F$ üzerinde \emph{farklı} doğrusal çarpanlara ayrılmasıdır: $m_T=(x-\lambda_1)\cdots(x-\lambda_k)$, $\lambda_i\in\F$ farklı.
+\end{teorem}
+
+\begin{kanit}
+($\Rightarrow$) $\B$, özvektörlerden oluşan bir taban ve $\lambda_1,\dots,\lambda_k$ farklı özdeğerler olsun; $q=\prod_i(x-\lambda_i)$ diyelim. $\bb\in\B$, $\lambda_j$'ye aitse çarpanlar değiştiği için (Önerme~\ref{b08:polinom}) $q(T)\bb=\bigl(\prod_{i\ne j}(T-\lambda_i)\bigr)(T-\lambda_j)\bb=\bzero$. $q(T)$ bir tabanı sıfıra götürdüğünden sıfırdır; $m_T\mid q$ ve $m_T$ her $\lambda_i$'yi kök olarak içerdiğinden (Teorem~\ref{b08:kokler}) $m_T=q$.
+($\Leftarrow$) Asal ayrışım teoremini (Teorem~\ref{b08:asal}) $q_i=x-\lambda_i$ ile uygularsak $V=\ker(T-\lambda_1)\oplus\dots\oplus\ker(T-\lambda_k)=E_{\lambda_1}\oplus\dots\oplus E_{\lambda_k}$ çıkar; özuzayların tabanlarının birleşimi özvektörlerden oluşan bir tabandır.
+\end{kanit}
+
+Bu ölçüt, özvektör aramadan köşegenleşmeyi sınamaya yarar. $P^2=P$ ise $m_P\mid x(x-1)$ ve her izdüşüm köşegenleşir; $\C$ üzerinde $A^k=I$ ise $m_A\mid x^k-1$ ve $x^k-1$'in $k$ kökü farklı olduğundan (birimin $k$'ıncı kökleri, M1 Bölüm~10) $A$ köşegenleşir. $N^k=0$ ve $N\ne0$ ise $m_N=x^s$, $s\ge2$, ve $N$ köşegenleşmez.
+
+\begin{ornek}[Bir ayrışımın hesabı]\label{b08:ornek-genel}
+Örnek~\ref{b08:ornek-ch} içindeki $A$ için $p_A=(x-2)^2(x+1)$. $(A-2I)(A+I)=\begin{psmallmatrix}0&3&-3\\0&3&-3\\0&3&-3\end{psmallmatrix}\ne0$ olduğundan Sonuç~\ref{b08:sonuc-ch} gereğince $m_A=p_A$; katlı kökü vardır, $A$ köşegenleşmez. Genelleştirilmiş özuzaylar:
+\[
+(A-2I)^2=\begin{pmatrix}0&0&0\\-9&9&0\\-9&9&0\end{pmatrix},\qquad \begin{aligned}G_2&=\ker(A-2I)^2=\spn\{(1,1,0),(0,0,1)\},\\ G_{-1}&=E_{-1}=\spn\{(0,1,1)\}.\end{aligned}
+\]
+Buna karşılık $E_2=\spn\{(1,1,1)\}$ tek boyutludur. Üç vektör bağımsızdır, $\R^3=G_2\oplus G_{-1}$ ve boyutlar cebirsel katlılıklar olan $2$ ve $1$'dir. Asal ayrışımın izdüşümlerini (Teorem~\ref{b08:asal}) de bulabiliriz. $q_1=(x-2)^2$ ve $q_2=x+1$ için $Q_1=q_2$, $Q_2=q_1$'dir ve bölme $q_1-(x-5)q_2=9$ verir; öyleyse $a_1=-\frac19(x-5)$, $a_2=\frac19$. $G_2$'ye izdüşüm $\Pi_1=-\frac19(A-5I)(A+I)$, $G_{-1}$'e izdüşüm $\Pi_2=\frac19(A-2I)^2=\begin{psmallmatrix}0&0&0\\-1&1&0\\-1&1&0\end{psmallmatrix}$'dir; $\Pi_2$ gerçekten $(0,1,1)$'i korur, $(1,1,0)$ ile $(0,0,1)$'i sıfıra götürür.
+\end{ornek}
+
+\begin{kuramnotu}[Karakteristik polinom ayrışmazsa]
+Teorem~\ref{b08:genel}, $p_T$'nin $\F$ üzerinde doğrusal çarpanlara ayrılmasını istiyor. Gerçel sayılarda bu olmayabilir: $90^\circ$'lik dönmenin $p=x^2+1$'i gerçel kök taşımaz. O zaman da Teorem~\ref{b08:asal} işler: $p_T$'yi gerçel sayılarda indirgenemez çarpanlarına, yani doğrusal ve köksüz ikinci dereceden çarpanlarına ayırırız ve her $x^2-2ax+(a^2+b^2)$ çarpanı için bir değişmez altuzay elde ederiz. Bu yoldan ``gerçel Jordan biçimi'' çıkar: Karmaşık eşlenik özdeğer çiftleri yerine köşegene $\begin{psmallmatrix}a&-b\\b&a\end{psmallmatrix}$ blokları konur. Daha genel cisimlerde (örneğin $\Q$ ya da sonlu cisimler) Bézout özdeşliği (Lemma~\ref{b08:bolme}(b)) Öklid algoritmasıyla kanıtlanır ve Frobenius'un adını taşıyan ``rasyonel kanonik biçim'' kök bulmaya hiç gerek duymaz. Bütün bunların ortak çatısı soyut cebirdedir: $V$'yi, $x$'in $T$ gibi davrandığı bir $\F[x]$-\emph{modülü} olarak görürsek, Jordan teoremi ile sonlu değişmeli grupların sınıflandırması \emph{aynı} teoremin, ``asal ideal bölgeleri üzerinde sonlu üretilmiş modüllerin yapı teoremi''nin iki özel durumu olur ($\F[x]$ ve $\Z$ için).
+\end{kuramnotu}
+
+\section{Sıfırkuvvetli işlemciler ve zincirler}\label{b08:s-sifir}
+
+Teorem~\ref{b08:genel} işi parçalara ayırdı: $G_\lambda$ üzerinde $T=\lambda\,\id+N$ ve $N=T-\lambda\,\id$ için $N^{a}=0$. Demek ki geriye ``bir kuvveti sıfır olan'' işlemcileri anlamak kalıyor. Bu işlemciler köşegenleşmenin tam karşıtıdır: Tek özdeğerleri $0$'dır, ama kendileri sıfır değildir.
+
+\begin{tanim}\label{b08:tanim-sifir}
+Bir $k\ge1$ için $N^k=0$ ise $N\in\Lin(V)$'ye \emph{sıfırkuvvetli} \eng{nilpotent} denir. $\bv\in V$ için $N^\ell\bv=\bzero$ olan en küçük $\ell\ge0$ sayısına $\bv$'nin \emph{yüksekliği}, $\ell\ge1$ ise $(N^{\ell-1}\bv,\dots,N\bv,\bv)$ listesine $\bv$'nin ürettiği \emph{zincir} \eng{chain, Jordan chain} denir.
+\end{tanim}
+
+$N^k=0$ ise $m_N\mid x^k$; $m_N$'nin karmaşık kökleri yalnızca $0$ olabildiğinden $m_N=x^s$ ve $0$, $N$'nin tek özdeğeridir. Sonuç~\ref{b08:sonuc-ch} gereğince $p_N=x^n$ ve Cayley--Hamilton teoremiyle $N^n=0$: Sıfırkuvvetli bir işlemcinin $n$'inci kuvveti her zaman sıfırdır. Köşegeni sıfır olan üst üçgensel matrisler sıfırkuvvetlidir (Cayley--Hamilton teoreminin ikinci kanıtındaki gibi, bayrak her çarpmada bir basamak iner).
+
+Bir zincirin vektörleri, $N$'nin altında birbirine bir merdiven gibi bağlanır: $\bb_1=N^{\ell-1}\bv,\ \bb_2=N^{\ell-2}\bv,\ \dots,\ \bb_\ell=\bv$ dersek $N\bb_1=\bzero$ ve $N\bb_i=\bb_{i-1}$. Zincir bağımsızsa, gerdiği altuzayda $N$'nin matrisi
+\[
+N_\ell=\begin{pmatrix}0&1&&\\&0&\ddots&\\&&\ddots&1\\&&&0\end{pmatrix}\in M_\ell(\F)
+\]
+olur: köşegenin hemen üstünde $1$'ler, başka her yerde $0$. Bölümün anahtar teoremi, her sıfırkuvvetli işlemcinin bu merdivenlerden kurulduğunu söyler.
+
+\begin{teorem}[Zincir tabanı]\label{b08:zincir}
+$\dim V=n$ ve $N\in\Lin(V)$ sıfırkuvvetli olsun. $V$'nin, zincirlerin yan yana konmasından oluşan bir tabanı vardır: $\bv_1,\dots,\bv_r\in V$ ve yükseklikleri $\ell_1\ge\dots\ge\ell_r\ge1$ için
+\[
+N^{\ell_1-1}\bv_1,\dots,N\bv_1,\bv_1,\ \ \dots\ \ ,N^{\ell_r-1}\bv_r,\dots,\bv_r
+\]
+listesi $V$'nin bir tabanıdır. Bu tabanda $[N]=\diag(N_{\ell_1},\dots,N_{\ell_r})$ ve zincir sayısı $r=\dim\ker N$'dir.
+\end{teorem}
+
+\begin{kanit}
+$n$ üzerine tümevarım; $n=0$ için boş liste iş görür. $n\ge1$ olsun. $N$ birebir olamaz (olsaydı $N^k$ de birebir olurdu, ama $N^k=0$), öyleyse rank--sıfırlık teoremiyle (Teorem~6.3) $U=\im N$ için $\dim U<n$. $U$, $N$-değişmezdir ve $N$'nin $U$'ya kısıtlanışı da sıfırkuvvetlidir. Tümevarım varsayımı gereğince $U$'nun zincirlerden oluşan bir tabanı vardır: $\bu_1,\dots,\bu_s\in U$, yükseklikleri $h_1,\dots,h_s\ge1$ ve
+\[
+N^{i}\bu_j\qquad(0\le i\le h_j-1,\ 1\le j\le s)
+\]
+$U$'nun bir tabanı. Her $\bu_j\in\im N$ olduğundan $\bu_j=N\bv_j$ olan bir $\bv_j\in V$ seçelim. $\bv_j$'nin yüksekliği $h_j+1$'dir ve zinciri $\bu_j$'ninkine bir halka ekler: $N^{i}\bv_j=N^{i-1}\bu_j$ ($i\ge1$). Zincirlerin son halkaları $N^{h_j}\bv_j=N^{h_j-1}\bu_j$ sıfırdan farklıdır, $\ker N$'dedir ve $U$'nun tabanının bir parçası oldukları için bağımsızdır. Bu $s$ vektörü $\ker N$'nin bir tabanına $\bw_1,\dots,\bw_t$ ile genişletelim (Sonuç~5.9); $s+t=\dim\ker N$. $\bw$'lerin her biri yüksekliği $1$ olan bir zincirdir. İddia: 
+\[
+\mathcal L:\quad N^{i}\bv_j\ \ (0\le i\le h_j,\ 1\le j\le s),\qquad \bw_1,\dots,\bw_t
+\]
+$V$'nin bir tabanıdır.
+
+\emph{Sayım.} $\mathcal L$'de $\sum_j(h_j+1)+t=\dim U+s+t=\dim\im N+\dim\ker N=n$ vektör vardır (Teorem~6.3). Sonuç~5.9 gereğince bağımsızlığı göstermek yeter.
+
+\emph{Bağımsızlık.} $\sum_j\sum_{i=0}^{h_j}c_{ij}N^i\bv_j+\sum_ld_l\bw_l=\bzero$ olsun. $N$'yi uygulayalım: $N\bw_l=\bzero$, $N^{i+1}\bv_j=N^i\bu_j$ ve $N^{h_j}\bu_j=\bzero$ olduğundan
+\[
+\sum_j\sum_{i=0}^{h_j-1}c_{ij}N^i\bu_j=\bzero .
+\]
+Bu, $U$'nun tabanında bir bağıntıdır; öyleyse $i\le h_j-1$ için bütün $c_{ij}=0$. Geriye $\sum_jc_{h_jj}N^{h_j}\bv_j+\sum_ld_l\bw_l=\bzero$ kalır; bu da $\ker N$'nin seçtiğimiz tabanında bir bağıntıdır ve bütün katsayılar sıfırdır.
+
+$\mathcal L$'nin zincirlerini uzunluklarına göre sıralamak teoremin listesini verir. Her zincirde $N\bb_1=\bzero$, $N\bb_i=\bb_{i-1}$ olduğundan $[N]$ söylenen blok köşegen matristir. Son olarak her zincirin $\ker N$'de tam bir halkası vardır ve zincir sayısı $s+t=\dim\ker N$'dir.
+\end{kanit}
+
+Kanıt bir algoritmadır, ama ``tepeden'' değil ``dipten'' çalışır: $\im N$'nin zincirlerini bir halka yukarı uzatır, eksik kalan boyutları $\ker N$'den tek halkalı zincirlerle tamamlar. Zincirleri, alt alta dizilmiş noktalar olarak çizmek (Şekil~\ref{b08:sekil-nokta}) yapıyı bir bakışta gösterir.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth,x=1cm,y=0.95cm,
+  nk/.style={circle,fill=lacivert,inner sep=1.7pt},
+  et/.style={font=\scriptsize,anchor=west}]
+  \fill[acikmavi!35,rounded corners] (-0.45,-0.4) rectangle (5.6,0.4);
+  \draw[bordo,dashed,rounded corners] (-0.55,-0.5) rectangle (5.7,1.45);
+  \node[font=\scriptsize,lacivert!80!black,anchor=west] at (5.75,0) {$\ker N$};
+  \node[font=\scriptsize,bordo,anchor=west] at (5.75,1.1) {$\ker N^2$};
+  \foreach \y/\t in {0/{N^3\bv_1},1/{N^2\bv_1},2/{N\bv_1},3/{\bv_1}} {\node[nk] (a\y) at (0,\y) {}; \node[et] at (0.1,\y) {$\t$};}
+  \foreach \y/\t in {0/{N\bv_2},1/{\bv_2}} {\node[nk] (b\y) at (2.2,\y) {}; \node[et] at (2.3,\y) {$\t$};}
+  \node[nk] (c0) at (4.2,0) {}; \node[et] at (4.3,0) {$\bv_3$};
+  \foreach \u/\v in {a3/a2,a2/a1,a1/a0,b1/b0} \draw[->,gray] (\u) -- (\v);
+  \foreach \x/\n in {0/1,2.2/2,4.2/3} {\node[font=\scriptsize,gray] (z\n) at (\x,-1.1) {$\bzero$}; \draw[->,gray] (\x,-0.12) -- (z\n);}
+  \node[font=\scriptsize,gray,anchor=east] at (-0.1,2.5) {$N$};
+  \foreach \y/\t in {0/{3=d_1},1/{2=d_2-d_1},2/{1=d_3-d_2},3/{1=d_4-d_3}} \node[font=\scriptsize,anchor=west] at (7.1,\y) {$\t$};
+  \node[font=\scriptsize,anchor=west] at (7.1,3.8) {satırdaki nokta sayısı};
+\end{tikzpicture}
+\caption{Blok boyları $4,2,1$ olan $7\times7$ sıfırkuvvetli bir $N$'nin zincir tabanı (``nokta diyagramı''). Her sütun bir zincirdir; $N$ her noktayı bir aşağıya, en alttakileri $\bzero$'a götürür. $\ker N^i$, alttaki $i$ satırın gerdiği altuzaydır; bu yüzden alttan $i$'inci satırdaki nokta sayısı $d_i-d_{i-1}$'dir ($d_i=\dim\ker N^i$). Sütun boyları blok boylarıdır.}
+\label{b08:sekil-nokta}
+\end{figure}
+
+\begin{ornek}[Türev işlemcisi ve küçük bir matris]\label{b08:ornek-turev}
+\textbf{Türev.} $\Pol_3$ üzerinde $D=\frac{\dd}{\dd x}$ sıfırkuvvetlidir: $D^4=0$, $D^3\ne0$. $\ker D$ sabitlerdir, tek boyutludur; öyleyse tek bir zincir vardır ve yüksekliği $4$ olan bir vektör onu üretir. $\bv=x^3/6$ alırsak zincir $(1,\ x,\ x^2/2,\ x^3/6)$ olur ve bu ``Taylor tabanında'' $[D]=N_4$. Genel olarak $\Pol_n$ üzerinde türev tek bir Jordan bloğudur. Taylor açılımındaki $k!$ paydalarının nedeni, zincirin $D$ altında tam bir merdiven olmasını sağlamaktır.
+
+\textbf{Kanıtın algoritması.} $N=\begin{psmallmatrix}0&1&2\\0&0&0\\0&0&0\end{psmallmatrix}$ için $N^2=0$, $\im N=\spn\{\be_1\}$, $\ker N=\spn\{\be_1,(0,2,-1)\}$. $\im N$'nin zincir tabanı tek halkalı $(\be_1)$'dir; $\be_1=N\be_2$ olduğundan zincir $(\be_1,\be_2)$'ye uzar. $\ker N$'nin $\be_1$'i içeren bir tabanı için $\bw=(0,2,-1)$ eklenir. $(\be_1,\be_2,\bw)$ tabanında $[N]=\diag(N_2,N_1)$: Bloklar $2$ ve $1$.
+\end{ornek}
+
+\section{Jordan normal biçimi: varlık ve teklik}\label{b08:s-jordan}
+
+\begin{tanim}\label{b08:tanim-jordan}
+$\lambda\in\F$ ve $k\ge1$ için $J_k(\lambda)=\lambda I_k+N_k$ matrisine (köşegende $\lambda$, hemen üstünde $1$'ler) $k\times k$ \emph{Jordan bloğu} \eng{Jordan block} denir. Köşegeni boyunca Jordan bloklarının dizildiği, başka her yeri sıfır olan $J=\diag\bigl(J_{k_1}(\mu_1),\dots,J_{k_s}(\mu_s)\bigr)$ matrisine bir \emph{Jordan matrisi} denir; $\mu_j$'lerin farklı olması gerekmez.
+\end{tanim}
+
+$J_1(\lambda)=(\lambda)$ olduğundan köşegen matrisler, bütün blokları $1\times1$ olan Jordan matrisleridir. $J_2(1)$ kayma matrisidir.
+
+\begin{teorem}[Jordan normal biçimi: varlık]\label{b08:jordan}
+$\dim V=n$ ve $T\in\Lin(V)$'nin karakteristik polinomu $\F$ üzerinde doğrusal çarpanlara ayrılsın ($\F=\C$ ise her zaman). O zaman $V$'nin, $[T]_\B$'nin bir Jordan matrisi olduğu bir $\B$ tabanı vardır. Matris dilinde: Her $A\in M_n(\C)$ bir Jordan matrisine benzerdir.
+\end{teorem}
+
+\begin{kanit}
+Teorem~\ref{b08:genel} gereğince $V=G_{\lambda_1}\oplus\dots\oplus G_{\lambda_k}$, her $G_{\lambda_i}$ değişmez ve $G_{\lambda_i}=\ker(T-\lambda_i\id)^{a_i}$. Öyleyse $N_i=(T-\lambda_i\id)$'nin $G_{\lambda_i}$'ye kısıtlanışı sıfırkuvvetlidir: $N_i^{a_i}=0$. Teorem~\ref{b08:zincir} gereğince $G_{\lambda_i}$'nin, $[N_i]=\diag(N_{\ell_1},\dots,N_{\ell_r})$ olan bir $\B_i$ tabanı vardır. $T=\lambda_i\id+N_i$ olduğundan bu tabanda $T$'nin kısıtlanışının matrisi $\lambda_iI+[N_i]=\diag\bigl(J_{\ell_1}(\lambda_i),\dots,J_{\ell_r}(\lambda_i)\bigr)$'dir. $\B_1,\dots,\B_k$'yı yan yana koymak $V$'nin bir $\B$ tabanını verir (Teorem~\ref{b08:genel} kanıtındaki gibi) ve $G_{\lambda_i}$'ler değişmez olduğundan $[T]_\B$ bu blokların köşegen boyunca dizilmesidir. Matrisler için $T=T_A$ alınır ve Teorem~6.12 uygulanır: $P$'nin sütunları $\B$ ise $P^{-1}AP=J$.
+\end{kanit}
+
+Varlığın kanıtı iki katlıdır: Önce genelleştirilmiş özuzaylar $V$'yi özdeğerlere göre ayırır (Kısım~\ref{b08:s-genel}), sonra her parçada sıfırkuvvetli kısım zincirlere ayrılır (Kısım~\ref{b08:s-sifir}). Teklik ise sayılarla kanıtlanır: Blokların sayısı ve boyu, tabandan bağımsız olarak hesaplanabilen boyutlardan okunur.
+
+\begin{teorem}[Teklik: blok sayısı formülü]\label{b08:teklik}
+$[T]_\B=\diag\bigl(J_{k_1}(\mu_1),\dots,J_{k_s}(\mu_s)\bigr)$ olsun. $\lambda\in\F$ ve $i\ge0$ için $d_i=\dim\ker(T-\lambda\,\id)^i$ dersek
+\[
+d_i=\sum_{j:\ \mu_j=\lambda}\min(i,k_j),
+\qquad\text{ve}\qquad
+b_i(\lambda)=2d_i-d_{i-1}-d_{i+1}\quad(i\ge1)
+\]
+sayısı, $\lambda$'ya ait $i\times i$ blokların sayısıdır. $d_i$'ler yalnızca $T$'ye bağlı olduğundan, Jordan biçiminin blokları sıralama farkıyla tektir.
+\end{teorem}
+
+\begin{kanit}
+$[T-\lambda\id]_\B^{\,i}=\diag\bigl((J_{k_1}(\mu_1)-\lambda I)^i,\dots\bigr)$ (blok çarpım, Teorem~2.13). Blok köşegen bir $D=\diag(D_1,\dots,D_s)$ matrisi, $\bx=(\bx_1,\dots,\bx_s)$ vektörünü bloklarına göre ayrı ayrı çarpar; $D\bx=\bzero$ ancak ve ancak her $D_j\bx_j=\bzero$ ise. Öyleyse $\dim\ker D=\sum_j\dim\ker D_j$. Blokları tek tek inceleyelim.
+$\mu_j\ne\lambda$ ise $J_{k_j}(\mu_j)-\lambda I$ köşegeninde $\mu_j-\lambda\ne0$ taşıyan üst üçgensel bir matristir, determinantı sıfırdan farklıdır (Önerme~3.3); tersinirdir ve kuvvetleri de tersinirdir: çekirdeğin boyutu $0$.
+$\mu_j=\lambda$ ise blok $N_{k}^i$'dir ($k=k_j$). $N_k\be_1=\bzero$ ve $m\ge2$ için $N_k\be_m=\be_{m-1}$ olduğundan $N_k^i\be_m=\be_{m-i}$ ($m>i$) ve $N_k^i\be_m=\bzero$ ($m\le i$). Görüntü $\be_1,\dots,\be_{k-i}$ tarafından gerilir (bunlar yoksa sıfırdır); rank $\max(k-i,0)$, sıfırlık $\min(i,k)$'dir (Teorem~6.3). Toplamak $d_i$ formülünü verir.
+Şimdi $\min(i,k)-\min(i-1,k)$ farkı $k\ge i$ ise $1$, değilse $0$'dır. Öyleyse $d_i-d_{i-1}$, $\lambda$'ya ait ve boyu en az $i$ olan blokların sayısıdır, $(d_i-d_{i-1})-(d_{i+1}-d_i)$ ise boyu tam $i$ olanlarınki. Son olarak $d_i=\dim\ker(T-\lambda\id)^i$ tanımında taban geçmez; iki Jordan biçimi aynı $d_i$'leri, dolayısıyla aynı $b_i(\lambda)$'ları verir.
+\end{kanit}
+
+\begin{sonuc}[Benzerlik ölçütü]\label{b08:benzerlik}
+$A,B\in M_n(\C)$ için şunlar denktir: \textup{(a)} $A$ ile $B$ benzerdir; \textup{(b)} Jordan biçimleri, blokların sırası dışında aynıdır; \textup{(c)} her $\lambda\in\C$ ve $i\ge1$ için $\rank(A-\lambda I)^i=\rank(B-\lambda I)^i$.
+\end{sonuc}
+
+\begin{kanit}
+(a)$\Rightarrow$(c): $B=P^{-1}AP$ ise $(B-\lambda I)^i=P^{-1}(A-\lambda I)^iP$ (Önerme~\ref{b08:polinom}(b)) ve tersinir matrisle çarpmak rankı değiştirmez. (c)$\Rightarrow$(b): Rank--sıfırlık teoremi gereğince $d_i$'ler aynıdır, Teorem~\ref{b08:teklik} gereğince bloklar aynıdır. (b)$\Rightarrow$(a): İkisi de aynı $J$'ye benzerdir; benzerlik bir denklik bağıntısıdır.
+\end{kanit}
+
+Jordan biçiminden bütün eski kavramlar okunur. $\lambda$'nın cebirsel katlılığı, $\lambda$ bloklarının boylarının toplamıdır; geometrik katlılığı $d_1$, yani $\lambda$ bloklarının \emph{sayısıdır}; $m_T$'de $(x-\lambda)$'nın üssü en büyük $\lambda$ bloğunun boyudur (Alıştırma~\ref{b08:al-enkucuk}). $T$, ancak ve ancak bütün blokları $1\times1$ ise köşegenleşir.
+
+\begin{ornek}[Bir $3\times3$ Jordan biçimi]\label{b08:ornek-jordan}
+Örnek~\ref{b08:ornek-ch} ve~\ref{b08:ornek-genel} içindeki $A=\begin{psmallmatrix}2&1&-1\\3&0&-1\\3&-2&1\end{psmallmatrix}$ matrisine dönelim: $p_A=(x-2)^2(x+1)$. $\lambda=2$ için $d_1=3-\rank(A-2I)=1$, $d_2=3-\rank(A-2I)^2=2$ ve $d_3=2$ (çekirdek $G_2$'de durur). Blok sayıları: $b_1(2)=2\cdot1-0-2=0$, $b_2(2)=2\cdot2-1-2=1$. $\lambda=-1$ basit köktür, bloğu $1\times1$'dir. Öyleyse
+\[
+J=\begin{pmatrix}2&1&0\\0&2&0\\0&0&-1\end{pmatrix}.
+\]
+Tabanı kurmak için $\ker(A-2I)^2\setminus\ker(A-2I)$'den bir vektör seçeriz: $\bv=(0,0,-1)$. Zincir $(A-2I)\bv=(1,1,1)$, $\bv$'dir; $(1,1,1)$ gerçekten $E_2$'yi gerer. $E_{-1}$'den $(0,1,1)$'i ekleriz:
+\[
+P=\begin{pmatrix}1&0&0\\1&0&1\\1&-1&1\end{pmatrix},\qquad P^{-1}=\begin{pmatrix}1&0&0\\0&1&-1\\-1&1&0\end{pmatrix},\qquad P^{-1}AP=J .
+\]
+Sıra önemlidir: Zincirin \emph{dipteki} vektörü (özvektör) önce, tepedeki sonra gelir; aksi halde $1$ köşegenin altına düşer.
+\end{ornek}
+
+\begin{ornek}[Blokları saymak]\label{b08:ornek-say}
+\textbf{(a)} $7\times7$ sıfırkuvvetli bir $N$ için $\rank N=4$, $\rank N^2=2$, $\rank N^3=1$, $N^4=0$ olsun. O zaman $d_1,d_2,d_3,d_4=3,5,6,7$ ve $d_5=7$. Formül $b_1=6-0-5=1$, $b_2=10-3-6=1$, $b_3=12-5-7=0$, $b_4=14-6-7=1$ verir: Bloklar $4,2,1$ (Şekil~\ref{b08:sekil-nokta}).
+
+\textbf{(b)} Blokları $(3,3,1)$ ve $(3,2,2)$ olan iki $7\times7$ sıfırkuvvetli Jordan matrisini düşünelim. İkisinin de karakteristik polinomu $x^7$, en küçük polinomu $x^3$, geometrik katlılığı (blok sayısı) $3$'tür. Ama $d_2$ birincide $2+2+1=5$, ikincide $2+2+2=6$'dır; Sonuç~\ref{b08:benzerlik} gereğince benzer değillerdir. Karakteristik polinom, en küçük polinom ve katlılıklar benzerlik sınıfını belirlemeye yetmez; $d_i$'lerin \emph{hepsi} gerekir.
+\end{ornek}
+
+\begin{hikaye}[1874 kavgası]
+Weierstrass 1868'de Berlin Akademisi'nin \textit{Monatsberichte}'sinde yayımladığı ``Zur Theorie der bilinearen und quadratischen Formen'' (Bilineer ve kuadratik formlar kuramına dair) ile iki formun birlikte indirgenmesini, bugünkü dille $\lambda B-A$ matris demetlerinin benzerliğini, ``temel bölenler'' adını verdiği değişmezlerle çözmüştü; bu değişmezler determinantın ve minörlerinin ortak bölenlerinden, yalnızca rasyonel işlemlerle hesaplanıyordu. Jordan'ın 1870'teki kanonik biçimi ise başka bir dünyadan, Galois kuramından geliyordu. 22 Aralık 1873'te Jordan, Paris Akademisi'nin \textit{Comptes rendus}'sünde bilineer formlar kuramını kanonik biçimlere indirgeme üzerine yeniden kurmayı öneren bir not yayımladı. Kronecker 19 Ocak 1874'te Berlin Akademisi'nde yanıt verdi: Genel problem Weierstrass'ın 1868 çalışmasında zaten çözülmüştü; Jordan'ın ``kanonik biçim'' kavramının ``hiçbir nesnel içeriği'' yoktu, böyle biçimler araştırmanın amacı değil aracıydı; gerçek genellik biçimsel bir tekdüzelikten değil, tekil durumların ele alınmasından gelirdi. Kış boyunca iki adam arasında mektuplar gidip geldi; uzlaşma olmadı ve tartışma Jordan'ın Paris Akademisi'ne sunduğu yeni notlarla (2 Mart ve 27 Nisan 1874) kamuoyu önünde sürdü. Weierstrass tartışmaya hiç katılmadı.
+
+Tarihçi Frédéric Brechenmacher'in 2007'de yayımlanan ayrıntılı incelemesine göre kavganın konusu, bugün \emph{eşdeğer} saydığımız iki teorem arasında algılanan farktı; arkasında ise iki ayrı ``genellik'' anlayışı vardı: Jordan'ın cebirsel kanonik indirgemesi ile Kronecker'in aritmetik değişmez hesabı. Teorem~\ref{b08:teklik} bu iki bakışı birleştirir: $d_i$ sayıları Kronecker'in istediği türden değişmezlerdir, Jordan matrisi ise onların Jordan'ın istediği türden temsilcisidir.
+\end{hikaye}
+
+\begin{felsefe}[Kanonik biçim mi, değişmez mi?]
+Benzerlik $M_n(\C)$ üzerinde bir denklik bağıntısıdır (M1, Bölüm~8); ``matrisleri sınıflandırmak'' denklik sınıflarını betimlemek demektir. Bunun iki yolu var. Birincisi \emph{tam bir değişmezler takımı} vermektir: Her matristen, seçim yapmadan hesaplanan ve iki matriste ancak ve ancak benzerlerse aynı çıkan sayılar. İkincisi her sınıftan ayırt edici bir \emph{kanonik temsilci} seçmektir. Kronecker'in itirazının derin bir yanı vardı: Jordan biçimini bulmak için özdeğerleri, yani bir polinomun köklerini bilmek gerekir ve Jordan'ın kendi kitabının konusu olan Galois kuramı, beşinci ve daha yüksek dereceden denklemlerin köklerinin genel olarak köklü ifadelerle yazılamayacağını söyler. Weierstrass'ın temel bölenleri ise matrisin elemanlarından toplama, çıkarma, çarpma ve bölmeyle, kök bulmadan elde edilir. Öte yandan bir temsilci, bir değişmez listesinin söylemediği bir şeyi söyler: dönüşümün \emph{nasıl} çalıştığını. $J_3(\lambda)$'ya bakan biri $\lambda$ ile çarpmayı ve üç halkalı bir kaydırmayı görür. Bugünkü matematik iki yolu birlikte kullanır; ama sorunun kendisi, ``bir nesneyi bilmek, onun değişmezlerini mi yoksa en sade temsilcisini mi bilmektir?'', cebirden topolojiye kadar her sınıflandırma probleminde yeniden sorulur.
+\end{felsefe}
+
+\begin{derinlik}[Jordan biçimi neden hesaplanmaz?]
+$N_n$'nin sol alt köşesine küçük bir $\eps>0$ ekleyelim. Bu matrisin karakteristik polinomu $\lambda^n-\eps$'dur (Laplace açılımıyla doğrudan görülür); özdeğerleri $\eps^{1/n}$ ile birimin $n$'inci köklerinin çarpımıdır. $n=10$ ve $\eps=10^{-10}$ için on özdeğerin her birinin modülü $0{,}1$'dir: Matristeki $10^{-10}$'luk bir değişiklik, özdeğerleri $0$'dan $0{,}1$ uzağa taşıdı. Üstelik $\eps\ne0$ için on özdeğer farklıdır ve matris köşegenleşir; Jordan biçimi tek bir $10\times10$ bloktan on tane $1\times1$ bloğa \emph{sıçrar}. Jordan biçimi matrisin sürekli bir fonksiyonu değildir ve yuvarlama hatalı kayan nokta aritmetiğinde ``bu matris köşegenleşir mi?'' sorusunun anlamlı bir yanıtı yoktur. Gene H.~Golub ile James H.~Wilkinson'ın 1976'da \textit{SIAM Review}'da yayımladığı uzun inceleme bu güçlüğü konu edinir; sayısal lineer cebir bu yüzden Jordan biçimi yerine, birimsel benzerlikle elde edilen ve kararlı olarak hesaplanabilen Schur üçgensel biçimini kullanır (Bölüm~11 ve~14). Teorem~\ref{b08:jordan} bir kuram teoremidir: Yapıyı anlatır, hesabı değil.
+\end{derinlik}
+
+\section{Kuvvetler, matris üsteli ve diferansiyel denklemler}\label{b08:s-ustel}
+
+Jordan biçiminin en doğrudan kullanımı, bir matrisin fonksiyonlarını hesaplamaktır. $A=PJP^{-1}$ ise $A^m=PJ^mP^{-1}$ ve blok köşegen bir matrisin kuvveti bloklarının kuvvetleridir (Teorem~2.13). Geriye tek bir bloğun kuvvetleri kalır.
+
+\begin{onerme}[Jordan bloğunun polinomları]\label{b08:kuvvet}
+$J=J_k(\lambda)=\lambda I+N_k$ ve $q\in\F[x]$ ise
+\[
+q(J)=\sum_{j=0}^{k-1}\frac{q^{(j)}(\lambda)}{j!}\,N_k^{\,j},\qquad\text{özel olarak}\qquad
+J^m=\sum_{j=0}^{k-1}\binom mj\lambda^{m-j}N_k^{\,j} .
+\]
+Yani $q(J)$, $j$'inci üst köşegeni boyunca $q^{(j)}(\lambda)/j!$ taşıyan üst üçgensel matristir ($m<j$ ise $\binom mj=0$).
+\end{onerme}
+
+\begin{kanit}
+$\lambda I$ ile $N_k$ değişir. Binom formülünün sayılar için tümevarımla verilen kanıtı (M1, Bölüm~6) yalnızca çarpanların değişmesini kullanır; öyleyse $(\lambda I+N_k)^m=\sum_{j=0}^m\binom mj\lambda^{m-j}N_k^j$. Teorem~\ref{b08:teklik} kanıtında gördüğümüz gibi $N_k^j\be_r=\be_{r-j}$ ($r>j$), yani $N_k^j$ $j$'inci üst köşegende $1$'ler taşır ve $j\ge k$ için $N_k^j=0$. $q=x^m$ için $q^{(j)}(\lambda)/j!=\binom mj\lambda^{m-j}$ olduğundan formül tek terimliler için doğrudur; iki yan da $q$'da doğrusal olduğundan her polinom için doğrudur.
+\end{kanit}
+
+Örnek~\ref{b08:ornek-ch} içindeki türev koşulunun açıklaması budur: $q(J_k(\lambda))=0$ olması, $q,q',\dots,q^{(k-1)}$'in $\lambda$'da sıfır olmasıdır. Örnek~\ref{b08:ornek-jordan} içindeki $A$ için $J^m=\diag\bigl(\begin{psmallmatrix}2^m&m2^{m-1}\\0&2^m\end{psmallmatrix},(-1)^m\bigr)$ ve $A^m=PJ^mP^{-1}$ çarpımı
+\[
+A^m=\begin{pmatrix}2^m&m2^{m-1}&-m2^{m-1}\\ 2^m-(-1)^m&m2^{m-1}+(-1)^m&-m2^{m-1}\\ 2^m-(-1)^m&(m-2)2^{m-1}+(-1)^m&(2-m)2^{m-1}\end{pmatrix}
+\]
+verir. $m$ büyüdükçe $A^m$, $2^m$ gibi değil $m2^{m-1}$ gibi büyür: Jordan bloğu, baskın özdeğerin üstel büyümesine bir polinom çarpanı ekler. Aynı formül, bütün özdeğerlerin modülü $1$'den küçükse $A^m\to0$ olduğunu gösterir (Alıştırma~\ref{b08:al-sifira}).
+
+\subsection*{Matris üsteli}
+Gerçel sayılarda $e^x=\sum x^k/k!$ idi (M2, Bölüm~14). Aynı seriyi bir kare matrise uygulayalım:
+\[
+e^A=I+A+\frac{A^2}{2!}+\frac{A^3}{3!}+\cdots .
+\]
+
+\begin{teorem}[Matris üsteli]\label{b08:ustel}
+$A,B\in M_n(\C)$ olsun.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item Serinin her elemanı mutlak yakınsar; $e^A$ iyi tanımlıdır.
+\item $P$ tersinirse $e^{P^{-1}AP}=P^{-1}e^AP$.
+\item $AB=BA$ ise $e^{A+B}=e^Ae^B$. Özel olarak $e^A$ tersinirdir ve $(e^A)^{-1}=e^{-A}$.
+\item $t\mapsto e^{tA}$ türevlenebilir ve $\dfrac{\dd}{\dd t}e^{tA}=Ae^{tA}=e^{tA}A$.
+\end{enumerate}
+\end{teorem}
+
+\begin{kanit}
+(a) $c=\max_{i,j}\abs{a_{ij}}$ olsun. $k\ge1$ için $\abs{(A^k)_{ij}}\le n^{k-1}c^k$: $k=1$ için açık; $\abs{(A^{k+1})_{ij}}=\bigl|\sum_l(A^k)_{il}a_{lj}\bigr|\le n\cdot n^{k-1}c^k\cdot c$. Öyleyse $\sum_k\abs{(A^k)_{ij}}/k!\le1+\sum_{k\ge1}(nc)^k/k!<\infty$ ve karşılaştırma testi (M2, Bölüm~4) mutlak yakınsamayı verir; karmaşık terimli bir seri, gerçel ve sanal kısımları mutlak yakınsadığı için yakınsar.
+(b) Kısmi toplamlar için $S_m(P^{-1}AP)=P^{-1}S_m(A)P$ (Önerme~\ref{b08:polinom}(b)). $P^{-1}XP$'nin her elemanı $X$'in elemanlarının sabit bir doğrusal bileşimi olduğundan limite geçilebilir.
+(c) $AB=BA$ olduğundan binom formülü geçerlidir: $(A+B)^m=\sum_{p+q=m}\frac{m!}{p!\,q!}A^pB^q$. $e^Ae^B$'nin $(i,j)$ elemanı $\sum_l(e^A)_{il}(e^B)_{lj}$'dir ve her terim, iki mutlak yakınsak serinin çarpımıdır. Cauchy çarpımı teoremine (M2, Bölüm~4) göre bu çarpım $\sum_m\sum_{p+q=m}(A^p)_{il}(B^q)_{lj}/(p!\,q!)$'dir. $l$ üzerinden (sonlu) toplamak $\sum_m\sum_{p+q=m}(A^pB^q)_{ij}/(p!\,q!)=\sum_m((A+B)^m)_{ij}/m!$ verir. $A$ ile $-A$ değiştiğinden $e^Ae^{-A}=e^0=I$.
+(d) $e^{tA}$'nın $(i,j)$ elemanı $f_{ij}(t)=\sum_k(A^k)_{ij}t^k/k!$ kuvvet serisidir ve (a) gereğince her $t$ için yakınsar. Kuvvet serileri yakınsaklık aralığının içinde terim terim türevlenir (M2, Bölüm~14; düzgün yakınsaklık M2, Bölüm~13; karmaşık katsayılarda gerçel ve sanal kısımlara ayrı ayrı uygulanır):
+\[
+f_{ij}'(t)=\sum_{k\ge0}(A^{k+1})_{ij}\frac{t^k}{k!}.
+\]
+$A^{k+1}=A\cdot A^k=A^k\cdot A$ olduğundan sağ yan $(Ae^{tA})_{ij}=(e^{tA}A)_{ij}$'dir (sonlu çok yakınsak serinin toplamı).
+\end{kanit}
+
+\begin{teorem}[Doğrusal sistemlerin çözümü]\label{b08:sistem}
+$A\in M_n(\C)$ ve $\bx_0\in\C^n$ olsun. $\bx'(t)=A\bx(t)$ ve $\bx(0)=\bx_0$ koşullarını sağlayan türevlenebilir tek $\bx\colon\R\to\C^n$ fonksiyonu $\bx(t)=e^{tA}\bx_0$'dır.
+\end{teorem}
+
+\begin{kanit}
+Teorem~\ref{b08:ustel}(d) gereğince $\bx(t)=e^{tA}\bx_0$ bir çözümdür ve $\bx(0)=I\bx_0$. Teklik: $\bx$ herhangi bir çözüm olsun ve $\by(t)=e^{-tA}\bx(t)$ diyelim. Çarpımın türevi kuralı (elemanlara uygulanarak) ve (d)'nin $-A$ için sürümü
+\[
+\by'(t)=-Ae^{-tA}\bx(t)+e^{-tA}A\bx(t)=-e^{-tA}A\bx(t)+e^{-tA}A\bx(t)=\bzero
+\]
+verir. $\by$'nin her bileşeninin gerçel ve sanal kısımlarının türevi sıfırdır; ortalama değer teoremi (M2, Bölüm~8) gereğince sabittirler. Öyleyse $\by(t)=\by(0)=\bx_0$ ve Teorem~\ref{b08:ustel}(c) ile $\bx(t)=e^{tA}\by(t)=e^{tA}\bx_0$.
+\end{kanit}
+
+Doğrusal diferansiyel denklemlerin kuramı M5'in konusudur; burada önemli olan, çözümün biçimini Jordan biçiminin belirlemesidir. $tJ_k(\lambda)=t\lambda I+tN_k$ ve iki terim değiştiği için Teorem~\ref{b08:ustel}(c) ile
+\[
+e^{tJ_k(\lambda)}=e^{\lambda t}e^{tN_k}=e^{\lambda t}\Bigl(I+tN_k+\frac{t^2}{2!}N_k^2+\dots+\frac{t^{k-1}}{(k-1)!}N_k^{k-1}\Bigr),
+\]
+çünkü $e^{tN_k}$'nın serisi $k$'ıncı terimde kesilir. $e^{tA}=Pe^{tJ}P^{-1}$ olduğundan (Teorem~\ref{b08:ustel}(b)) $\bx'=A\bx$'in her çözümünün her bileşeni $t^je^{\lambda t}$ fonksiyonlarının doğrusal bileşimidir; burada $\lambda$ bir özdeğer ve $j$, $\lambda$'nın en büyük bloğunun boyundan küçüktür. Köşegenleşen bir $A$ için yalnızca $e^{\lambda t}$'ler görünür.
+
+\begin{ornek}[Aynı matrisin üsteli]\label{b08:ornek-ustel}
+Örnek~\ref{b08:ornek-jordan} içindeki $A$ için $e^{tJ}=\diag\bigl(e^{2t}\begin{psmallmatrix}1&t\\0&1\end{psmallmatrix},\,e^{-t}\bigr)$ ve $Pe^{tJ}P^{-1}$ çarpımı
+\[
+e^{tA}=\begin{pmatrix}e^{2t}&te^{2t}&-te^{2t}\\ e^{2t}-e^{-t}&te^{2t}+e^{-t}&-te^{2t}\\ e^{2t}-e^{-t}&(t-1)e^{2t}+e^{-t}&(1-t)e^{2t}\end{pmatrix}
+\]
+verir. Denetim: $t=0$'da $I$ çıkar ve türevin $t=0$'daki değeri $A$'dır. $\bx_0=(1,0,0)$ için çözüm ilk sütundur: $\bx(t)=(e^{2t},\ e^{2t}-e^{-t},\ e^{2t}-e^{-t})$. $\bx_0=(0,0,-1)=\bv$ zincirin tepesi olduğu için $\bx(t)=e^{2t}\bigl((0,0,-1)+t(1,1,1)\bigr)$: Genelleştirilmiş özvektörden çıkan çözüm, özvektör doğrultusunda $t$ ile doğrusal olarak sürüklenir.
+\end{ornek}
+
+\begin{ornek}[Kritik sönüm]\label{b08:ornek-sonum}
+Sönümlü salınıcı $x''+2\gamma x'+\omega^2x=0$ ($\gamma\ge0$, $\omega>0$), $\bx=(x,x')$ ile $\bx'=A\bx$ sistemine döner:
+\[
+A=\begin{pmatrix}0&1\\-\omega^2&-2\gamma\end{pmatrix},\qquad p_A(\lambda)=\lambda^2+2\gamma\lambda+\omega^2 .
+\]
+$\gamma<\omega$ iken kökler $-\gamma\pm i\sqrt{\omega^2-\gamma^2}$ karmaşık eşleniktir (salınarak sönme); $\gamma>\omega$ iken iki farklı negatif gerçel kök vardır (aşırı sönüm). İki durumda da $A$, $\C$ üzerinde köşegenleşir. Sınırda, $\gamma=\omega$ iken $p_A=(\lambda+\omega)^2$, ama $A+\omega I=\begin{psmallmatrix}\omega&1\\-\omega^2&-\omega\end{psmallmatrix}\ne0$; öyleyse $m_A=(\lambda+\omega)^2$ ve $A$ tek bir $J_2(-\omega)$ bloğuna benzerdir. Cayley--Hamilton gereğince $(A+\omega I)^2=0$ ve
+\[
+e^{tA}=e^{-\omega t}e^{t(A+\omega I)}=e^{-\omega t}\bigl(I+t(A+\omega I)\bigr),\qquad x(t)=e^{-\omega t}\bigl(x_0+(v_0+\omega x_0)\,t\bigr).
+\]
+Çözümdeki $t$ çarpanı Jordan bloğunun imzasıdır. Kritik sönümlü salınıcı, salınmadan dengeye en hızlı dönen salınıcıdır (Şekil~\ref{b08:sekil-sonum}); ölçü aletlerinin ibreleri ve araç amortisörleri bu yüzden kritik sönüme yakın ayarlanır (F3). Bölüm~7'deki ``kırılganlık'' gözlemi burada fiziksel bir anlam kazanır: Jordan bloğu, iki rejimin tam sınırında, iki özvektörün birleştiği noktada ortaya çıkar.
+\end{ornek}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.82\textwidth,height=4.6cm,xmin=0,xmax=12,ymin=-0.6,ymax=1.08,
+  axis lines=middle,xlabel={$t$},ylabel={$x(t)$},ticklabel style={font=\scriptsize},
+  xlabel style={font=\small,anchor=west},ylabel style={font=\small,anchor=south},
+  legend style={font=\scriptsize,draw=none,fill=white,fill opacity=0.85,at={(0.98,0.97)},anchor=north east},
+  samples=120,domain=0:12]
+\addplot[zeytin,thick] {exp(-0.25*x)*(cos(deg(0.968246*x))+0.258199*sin(deg(0.968246*x)))};
+\addplot[bordo,very thick] {exp(-x)*(1+x)};
+\addplot[lacivert,thick,dashed] {1.045545*exp(-0.208712*x)-0.045545*exp(-4.791288*x)};
+\legend{$\gamma=0{,}25$ (salınarak),$\gamma=1$ (kritik),$\gamma=2{,}5$ (aşırı)}
+\end{axis}
+\end{tikzpicture}
+\caption{$x''+2\gamma x'+x=0$, $x(0)=1$, $x'(0)=0$ çözümleri. Kritik sönümde ($\gamma=\omega=1$) sistem matrisi bir Jordan bloğudur ve çözüm $(1+t)e^{-t}$'dir: Salınmadan, aşırı sönümlü durumdan daha hızlı söner.}
+\label{b08:sekil-sonum}
+\end{figure}
+
+\begin{ornek}[$e^{A+B}\ne e^Ae^B$]\label{b08:ornek-degisme}
+Teorem~\ref{b08:ustel}(c) içindeki $AB=BA$ koşulu süs değildir. $A=\begin{psmallmatrix}0&1\\0&0\end{psmallmatrix}$, $B=\begin{psmallmatrix}0&0\\1&0\end{psmallmatrix}$ olsun. $A^2=B^2=0$ olduğundan $e^A=I+A$, $e^B=I+B$ ve
+\[
+e^Ae^B=\begin{pmatrix}2&1\\1&1\end{pmatrix},\qquad e^Be^A=\begin{pmatrix}1&1\\1&2\end{pmatrix}.
+\]
+Öte yandan $C=A+B=\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$ için $C^2=I$; seriyi çift ve tek terimlere ayırırsak $e^C=(\cosh1)I+(\sinh1)C\approx\begin{psmallmatrix}1{,}5431&1{,}1752\\1{,}1752&1{,}5431\end{psmallmatrix}$. Üç matris birbirinden farklıdır; $e^{A+B}$ simetrik, $e^Ae^B$ de simetrik ama başka bir matris. Kuantum mekaniğinde değişmeyen işlemcilerin üstelleri için bu farkı düzelten Baker--Campbell--Hausdorff formülü kullanılır (F4).
+\end{ornek}
+
+İki boyutta Jordan biçimi bütün doğrusal sistemlerin bir haritasını verir. Gerçel bir $2\times2$ matris, gerçel sayılarda şu üç biçimden birine benzerdir: $\diag(\lambda_1,\lambda_2)$, $J_2(\lambda)$ ya da (gerçel özdeğer yoksa) $\begin{psmallmatrix}a&-b\\b&a\end{psmallmatrix}$ (Bölüm~7, 14.~alıştırma). Yörüngelerin biçimi buna göre düğüm ya da semer, ``Jordan düğümü'' ya da sarmaldır (Şekil~\ref{b08:sekil-faz}). Jordan düğümünde yörüngelerin hepsi tek bir özvektör doğrultusuna teğet olarak orijine varır: Köşegenleşmeyen matrisin tek bir ``kendi doğrultusu'' vardır.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.88,>=Stealth,
+  yon/.style={postaction={decorate},decoration={markings,mark=at position 0.4 with {\arrow{Stealth[length=3.2pt]}}}}]
+\begin{scope}[xshift=0cm]
+\clip (-1.5,-1.5) rectangle (1.5,1.5);
+\draw[gray!50] (-1.5,0)--(1.5,0) (0,-1.5)--(0,1.5);
+\draw[lacivert,yon] plot[domain=0:5,samples=30,variable=\t] ({1.169*exp(-\t)},{0.675*exp(-2*\t)});
+\draw[lacivert,yon] plot[domain=0:5,samples=30,variable=\t] ({0*exp(-\t)},{1.35*exp(-2*\t)});
+\draw[lacivert,yon] plot[domain=0:5,samples=30,variable=\t] ({-1.169*exp(-\t)},{0.675*exp(-2*\t)});
+\draw[lacivert,yon] plot[domain=0:5,samples=30,variable=\t] ({-1.169*exp(-\t)},{-0.675*exp(-2*\t)});
+\draw[lacivert,yon] plot[domain=0:5,samples=30,variable=\t] ({0*exp(-\t)},{-1.35*exp(-2*\t)});
+\draw[lacivert,yon] plot[domain=0:5,samples=30,variable=\t] ({1.169*exp(-\t)},{-0.675*exp(-2*\t)});
+\draw[lacivert,yon] (1.5,0)--(0,0); \draw[lacivert,yon] (-1.5,0)--(0,0);
+\end{scope}
+\node[font=\small] at (0,-1.85) {(a) düğüm};
+\begin{scope}[xshift=3.4cm]
+\clip (-1.5,-1.5) rectangle (1.5,1.5);
+\draw[gray!50] (-1.5,0)--(1.5,0) (0,-1.5)--(0,1.5);
+\draw[bordo,yon] plot[domain=0:2.708,samples=30,variable=\t] ({0.1*exp(\t)},{1.5*exp(-\t)});
+\draw[bordo,yon] plot[domain=0:2.708,samples=30,variable=\t] ({0.1*exp(\t)},{-1.5*exp(-\t)});
+\draw[bordo,yon] plot[domain=0:2.708,samples=30,variable=\t] ({-0.1*exp(\t)},{1.5*exp(-\t)});
+\draw[bordo,yon] plot[domain=0:2.708,samples=30,variable=\t] ({-0.1*exp(\t)},{-1.5*exp(-\t)});
+\draw[bordo,yon] plot[domain=0:1.204,samples=30,variable=\t] ({0.45*exp(\t)},{1.5*exp(-\t)});
+\draw[bordo,yon] plot[domain=0:1.204,samples=30,variable=\t] ({0.45*exp(\t)},{-1.5*exp(-\t)});
+\draw[bordo,yon] plot[domain=0:1.204,samples=30,variable=\t] ({-0.45*exp(\t)},{1.5*exp(-\t)});
+\draw[bordo,yon] plot[domain=0:1.204,samples=30,variable=\t] ({-0.45*exp(\t)},{-1.5*exp(-\t)});
+\draw[bordo,yon] (0,0)--(1.5,0); \draw[bordo,yon] (0,0)--(-1.5,0); \draw[bordo,yon] (0,1.5)--(0,0); \draw[bordo,yon] (0,-1.5)--(0,0);
+\end{scope}
+\node[font=\small] at (3.4,-1.85) {(b) semer};
+\begin{scope}[xshift=6.8cm]
+\clip (-1.5,-1.5) rectangle (1.5,1.5);
+\draw[gray!50] (-1.5,0)--(1.5,0) (0,-1.5)--(0,1.5);
+\draw[zeytin,yon] plot[domain=0:22,samples=120,variable=\t] ({1.45*exp(-0.15*\t)*cos(deg(\t)+0)},{1.45*exp(-0.15*\t)*sin(deg(\t)+0)});
+\draw[zeytin,yon] plot[domain=0:22,samples=120,variable=\t] ({1.45*exp(-0.15*\t)*cos(deg(\t)+180)},{1.45*exp(-0.15*\t)*sin(deg(\t)+180)});
+\end{scope}
+\node[font=\small] at (6.8,-1.85) {(c) sarmal};
+\begin{scope}[xshift=10.2cm]
+\clip (-1.5,-1.5) rectangle (1.5,1.5);
+\draw[gray!50] (-1.5,0)--(1.5,0) (0,-1.5)--(0,1.5);
+\draw[mor,yon] plot[domain=0:6,samples=40,variable=\t] ({exp(-\t)*(1.169+0.675*\t)},{0.675*exp(-\t)});
+\draw[mor,yon] plot[domain=0:6,samples=40,variable=\t] ({exp(-\t)*(0+1.35*\t)},{1.35*exp(-\t)});
+\draw[mor,yon] plot[domain=0:6,samples=40,variable=\t] ({exp(-\t)*(-1.169+0.675*\t)},{0.675*exp(-\t)});
+\draw[mor,yon] plot[domain=0:6,samples=40,variable=\t] ({exp(-\t)*(-1.169+-0.675*\t)},{-0.675*exp(-\t)});
+\draw[mor,yon] plot[domain=0:6,samples=40,variable=\t] ({exp(-\t)*(0+-1.35*\t)},{-1.35*exp(-\t)});
+\draw[mor,yon] plot[domain=0:6,samples=40,variable=\t] ({exp(-\t)*(1.169+-0.675*\t)},{-0.675*exp(-\t)});
+\draw[mor,yon] (1.5,0)--(0,0); \draw[mor,yon] (-1.5,0)--(0,0);
+\end{scope}
+\node[font=\small] at (10.2,-1.85) {(d) Jordan düğümü};
+\end{tikzpicture}
+\caption{$\bx'=A\bx$ sistemlerinin faz portreleri. (a) $A=\diag(-1,-2)$, farklı negatif özdeğerler: yörüngeler hızlı doğrultuda sönüp yavaş özvektöre teğet gelir. (b) $A=\diag(1,-1)$, zıt işaretli özdeğerler. (c) $A=\begin{psmallmatrix}-0{,}15&-1\\1&-0{,}15\end{psmallmatrix}$, karmaşık eşlenik özdeğerler. (d) $A=J_2(-1)$, tek Jordan bloğu: Tek özvektör doğrultusu (yatay eksen) vardır ve bütün yörüngeler ona teğet olarak orijine varır; (a) ile (c) arasındaki sınır durumu.}
+\label{b08:sekil-faz}
+\end{figure}
+
+\begin{etki}[Katlı köklerin $t$'si]
+Diferansiyel denklem derslerinde ezberlenen kural (``karakteristik denklemin kökü katlıysa çözümü $t$ ile çarp'') Jordan biçiminin bir sonucudur. $y^{(n)}+c_{n-1}y^{(n-1)}+\dots+c_0y=0$ denklemi $(y,y',\dots,y^{(n-1)})$ vektörü için bir $\bx'=C\bx$ sistemine döner; $C$ eşlik matrisidir ve $\rank(C-\lambda I)\ge n-1$ olduğundan her özdeğerin \emph{tek} bir Jordan bloğu vardır (Alıştırma~\ref{b08:al-eslik}). Katlılığı $a$ olan bir kök, boyu $a$ olan bir bloğa ve $e^{\lambda t},te^{\lambda t},\dots,t^{a-1}e^{\lambda t}$ çözümlerine karşılık gelir. Rezonans da böyledir: $x''+\omega^2x=\cos\omega t$ denklemindeki büyüyen $t\sin\omega t$ terimi, zorlamayla birlikte yazılan dört boyutlu sistemin $\pm i\omega$ özdeğerlerindeki $2\times2$ Jordan bloklarından gelir. Fizikte öz-eşlenik işlemciler her zaman köşegenleşir (Bölüm~11) ve kuantum gözlenebilirlerinde Jordan bloğu görülmez; ama enerji kaybeden ya da kazanan açık sistemlerde iki özdeğerin ve iki özvektörün birlikte çakıştığı ``istisnai noktalar'' \eng{exceptional points} bugün lazer fiziğinin ve optiğin etkin bir araştırma konusudur.
+\end{etki}
+
+\begin{ozet}
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item Aynı işlemcinin polinomları değişir; $q\mapsto q(T)$ çarpımı korur. En küçük polinom $m_T$ tektir, $T$'yi sıfırlayan her polinomu böler ve kökleri $T$'nin özdeğerleridir.
+\item Üçgenleştirme: $p_A$ ayrışıyorsa (her zaman $\C$'de) $A$ üst üçgensel bir matrise benzerdir. \textbf{Cayley--Hamilton:} $p_A(A)=0$ (ek matris ya da üçgenleştirmeyle); $m_A\mid p_A$. ``$\lambda=A$ koy'' kanıtı yanlıştır.
+\item Asal ayrışım: $q(T)=0$, $q=q_1\cdots q_k$ ortak köksüz $\Rightarrow$ $V=\bigoplus\ker q_i(T)$, izdüşümler $T$'nin polinomları. $V=\bigoplus G_{\lambda_i}$, $G_{\lambda}=\ker(T-\lambda)^{a}$, $\dim G_\lambda=a$ (cebirsel katlılık). Köşegenleşir $\esdeg$ $m_T$'nin kökleri basit.
+\item Sıfırkuvvetli $N$: $N^n=0$; $V$ zincirlerden oluşan bir tabana sahiptir, zincir sayısı $\dim\ker N$.
+\item \textbf{Jordan:} $A\sim\diag(J_{k_1}(\mu_1),\dots)$; $d_i=\dim\ker(A-\lambda I)^i$ ise $\lambda$'nın $i\times i$ blok sayısı $2d_i-d_{i-1}-d_{i+1}$. Benzerlik $\esdeg$ aynı Jordan biçimi. Jordan biçimi süreksizdir, sayısal olarak hesaplanmaz.
+\item $q(J_k(\lambda))=\sum_jq^{(j)}(\lambda)N^j/j!$; $e^A=\sum A^k/k!$ yakınsar, $AB=BA\Rightarrow e^{A+B}=e^Ae^B$; $\bx'=A\bx$, $\bx(0)=\bx_0$'ın tek çözümü $e^{tA}\bx_0$; Jordan blokları $t^je^{\lambda t}$ terimlerini doğurur (kritik sönüm).
+\end{itemize}
+\end{ozet}
+
+\alistirmalar
+\begin{alist}
+\item En küçük ve karakteristik polinomları bulun; hangileri köşegenleşir? (a) $\begin{psmallmatrix}1&1&0\\0&1&0\\0&0&2\end{psmallmatrix}$; (b) $\begin{psmallmatrix}0&-1\\1&0\end{psmallmatrix}$, $\R$ ve $\C$ üzerinde; (c) bütün elemanları $1$ olan $3\times3$ matris.
+\item $2\times2$ matrisler için $A^2-(\tr A)A+(\det A)I=0$ eşitliğini doğrudan doğrulayın. $A=\begin{psmallmatrix}1&2\\3&4\end{psmallmatrix}$ için $A^{-1}$'i ve $A^4$'ü bu eşitlikle bulun.
+\item $T$ köşegenleşiyor ve $W$, $T$-değişmez bir altuzaysa $T$'nin $W$'ye kısıtlanışının da köşegenleştiğini kanıtlayın. (\emph{İpucu:} kısıtlanışın en küçük polinomu $m_T$'yi böler.)
+\item $A\in M_n(\C)$ ve $A^k=I$ ise $A$'nın köşegenleştiğini gösterin. $A^4=I$ olan ama $\R$ üzerinde köşegenleşmeyen bir $A\in M_2(\R)$ bulun.
+\item $N$ sıfırkuvvetli ise $\tr N=0$, $\det(I+N)=1$ ve $(I-N)^{-1}=I+N+\dots+N^{n-1}$ olduğunu gösterin.
+\item Jordan biçimlerini bulun: (a) $\begin{psmallmatrix}1&1&1\\0&1&1\\0&0&1\end{psmallmatrix}$; (b) $\begin{psmallmatrix}3&1&0\\-1&1&0\\0&0&2\end{psmallmatrix}$; (c) $\begin{psmallmatrix}5&-4\\1&1\end{psmallmatrix}$; (c) için $P^{-1}AP=J$ olan bir $P$ de bulun.
+\item $6\times6$ bir $A$'nın tek özdeğeri $5$'tir; $\rank(A-5I)=3$, $\rank(A-5I)^2=1$, $(A-5I)^3=0$. Jordan biçimini bulun ve nokta diyagramını çizin.
+\item\label{b08:al-enkucuk} $m_T$'de $(x-\lambda)$'nın üssünün, $\lambda$'ya ait en büyük Jordan bloğunun boyu olduğunu kanıtlayın.
+\item $5\times5$ sıfırkuvvetli matrislerin tam $7$ benzerlik sınıfı olduğunu gösterin ve bu sınıflarda en küçük polinom ile geometrik katlılığın sınıfı belirlediğini doğrulayın. ($7\times7$'de belirlemez: Örnek~\ref{b08:ornek-say}.)
+\item Her $A\in M_n(\C)$'nin $A\T$'ye benzer olduğunu Sonuç~\ref{b08:benzerlik} ile kanıtlayın.
+\item $e^{tA}$'yı hesaplayın: (a) $A=\begin{psmallmatrix}0&1\\-1&0\end{psmallmatrix}$; (b) $A=\begin{psmallmatrix}a&b\\0&a\end{psmallmatrix}$. (a)'nın sonucunu dönme matrisi olarak yorumlayın.
+\item $\det e^A=e^{\tr A}$ olduğunu Teorem~\ref{b08:ucgen} ile kanıtlayın. $e^A$'nın her zaman tersinir olduğunu bir kez daha çıkarın.
+\item\label{b08:al-eslik} Eşlik matrisi $C$ (Bölüm~7, 7.~alıştırma) için her $\lambda$'da $\rank(C-\lambda I)\ge n-1$ olduğunu, dolayısıyla her özdeğerin tek bir Jordan bloğu bulunduğunu ve $m_C=p_C$ olduğunu gösterin. $y''-4y'+4y=0$'ın genel çözümünü bu yoldan bulun.
+\item\zor\label{b08:al-sifira} $A\in M_n(\C)$ için $A^m\to0$ ($m\to\infty$, eleman eleman) olması için gerek ve yeter koşulun her özdeğerin $\abs\lambda<1$ olması olduğunu Önerme~\ref{b08:kuvvet} ile kanıtlayın.
+\item\zor (Jordan--Chevalley ayrışımı) Her $A\in M_n(\C)$'nin, $D$ köşegenleşen, $N$ sıfırkuvvetli ve $DN=ND$ olmak üzere $A=D+N$ biçiminde yazıldığını, üstelik $D$ ile $N$'nin $A$'nın polinomları olduğunu kanıtlayın. (\emph{İpucu:} $D=\sum_i\lambda_i\Pi_i$, Teorem~\ref{b08:asal}.)
+\item\zor $\Pol_n$ üzerinde türev işlemcisi $D$ için $e^{tD}p(x)=p(x+t)$ olduğunu kanıtlayın. Bu eşitliğin Taylor formülü olduğunu açıklayın; $e^{tD}$'nin Taylor tabanındaki matrisini yazın.
+\end{alist}
