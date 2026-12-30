@@ -1,0 +1,510 @@
+% =====================================================================
+\chapter{Pozitif Matrisler, Markov Zincirleri ve PageRank}
+\label{b13:ch}
+% =====================================================================
+
+\epigraph{Böylece niceliklerin bağımsızlığı, büyük sayılar yasasının geçerliliği için gerekli bir koşul değildir.}{--- A.\,A. Markov, \textit{Büyük sayılar yasasının birbirine bağlı niceliklere genişletilmesi} (1906)}
+
+\begin{hikaye}[Bir ilahiyat tartışması, bir şiir ve bir arama motoru]
+1902'de Moskova'da matematikçi Pavel Nekrasov şaşırtıcı bir akıl yürütme yayımladı. Büyük sayılar yasasına göre bağımsız denemelerin ortalaması kararlı bir değere yaklaşır. Nekrasov'a göre yasa \emph{yalnızca} bağımsız olaylar için geçerliydi. Suç istatistikleri gibi toplumsal veriler de bu yasaya uyuyordu. Öyleyse insanların eylemleri birbirinden bağımsız, yani özgür iradeyle yapılmış olmalıydı. Matematik, ilahiyatın bir savını kanıtlıyor gibiydi. Petersburg'da Andrey Andreyeviç Markov bu sonuca değil, içindeki matematik hatasına itiraz etti: Bağımsızlık yasanın yeter koşuluydu, gerek koşulu değil. 1906'da Kazan Üniversitesi Fizik-Matematik Derneği'nin dergisinde, her denemenin sonucunun yalnızca bir öncekine bağlı olduğu iki durumlu bir sistemi inceledi. Dört geçiş olasılığı $0$ ile $1$ arasında kaldıkça her durumun göreli sıklığının yine sabit bir değere yaklaştığını kanıtladı. Bugün \emph{Markov zinciri} dediğimiz nesne böyle, bir polemiğin içinde doğdu. Markov'un muhalif kişiliği bilinir: 1912'de, Tolstoy'u 1901'de aforoz etmiş olan Kutsal Sinod'dan kendisinin de aforoz edilmesini istedi.
+
+Markov kuramını bir kez de gerçek veriye uyguladı. 23 Ocak 1913'te Petersburg İmparatorluk Bilimler Akademisi'ne sunduğu çalışmada Puşkin'in \textit{Yevgeni Onegin}'inin ilk $20\,000$ harfini, noktalama ve boşlukları atarak, tek tek saydı: $8\,638$ ünlü, $11\,362$ ünsüz. Yan yana iki ünlü $1\,104$, yan yana iki ünsüz $3\,827$ kez geçiyordu. Harfler bağımsız olsaydı iki ünlü yan yana yaklaşık $3\,700$ kez görünmeliydi. Brian Hayes'in 2013'te \textit{American Scientist}'te anlattığı bu hesap, Markov zincirlerinin ilk uygulamasıdır (Örnek~\ref{b13:ornek-onegin}).
+
+Aynı yıllarda başka bir soru, olasılıktan bağımsız olarak, aynı matematiğe varıyordu. Oskar Perron 1907'de, Jacobi'nin çok boyutlu sürekli kesir algoritmasını incelerken, bütün elemanları pozitif olan bir matrisin pozitif bir ``baskın'' özdeğeri ve bütün bileşenleri pozitif bir özvektörü olduğunu kanıtladı (\textit{Mathematische Annalen} 64). Georg Frobenius 1908--1912 arasında Berlin Akademisi'ne sunduğu üç bildiride teoremi yeni kanıtlarla güçlendirdi ve negatif olmayan matrislere genişletti. Pozitifliğin spektrum üzerindeki bu şaşırtıcı etkisi, yüzyıl boyunca birbirinden uzak alanlarda yeniden ortaya çıktı: Wassily Leontief'in 1936'da Amerikan ekonomisini sektörler arası bir matrisle anlatan girdi--çıktı modeli (1973 Nobel İktisat Ödülü), Patrick Leslie'nin 1945'te \textit{Biometrika}'da yaş gruplarına ayrılmış nüfusları izleyen matrisleri ve Sergey Brin ile Larry Page'in 1998'de web sayfalarını sıralamak için kurdukları, ``sönüm çarpanı'' $0{,}85$ olan dev Markov zinciri: PageRank.
+
+Bu bölümün sorusu şu: Bir matrisin elemanlarının \emph{işareti}, özdeğerleri ve kuvvetlerinin uzun dönem davranışı hakkında ne söyler? Yol haritası: stokastik matrisler ve durağan dağılım; pozitif matrisler için Perron teoremi; düzenli zincirlerde yakınsama ve hızı; indirgenemez matrisler ve Frobenius; PageRank; Leontief modeli ve Neumann serisi; Leslie nüfusları ve soğurucu zincirler.
+\end{hikaye}
+
+\section{Geçmişi unutan süreçler: Markov zincirleri}\label{b13:s-markov}
+
+Bir sistem her an $n$ durumdan birinde bulunsun ve her adımda rastgele bir duruma geçsin. Sistemin $j$ durumundan $i$ durumuna geçme olasılığı $p_{ij}$ yalnızca \emph{şimdiki} duruma bağlı olsun; sistemin oraya nasıl geldiği önemsiz olsun. Bu ``geçmişsizlik'' Markov özelliğidir. $k$'ıncı adımda sistemin $i$ durumunda bulunma olasılığına $x_i^{(k)}$ dersek toplam olasılık kuralı
+\[
+x_i^{(k)}=\sum_{j=1}^np_{ij}\,x_j^{(k-1)},\qquad\text{yani}\qquad \bx_k=P\bx_{k-1}=P^k\bx_0
+\]
+verir. Burada $P=(p_{ij})$'nin $j$'inci sütunu, $j$ durumundan çıkan olasılıkların dağılımıdır. Olasılık kitapları çoğunlukla satır uzlaşımını kullanır ($P\T$ ile çalışır ve dağılımları satır vektörü yazar). Biz Bölüm~7'deki göç örneğiyle (Örnek~7.7) uyumlu olarak sütun uzlaşımını kullanacağız.
+
+\begin{tanim}\label{b13:tanim-stokastik}
+\textup{(a)} $\bx\in\R^n$ vektörünün bütün bileşenleri $x_i\ge0$ ve $\bone\T\bx=x_1+\dots+x_n=1$ ise $\bx$'e \emph{olasılık vektörü} ya da \emph{dağılım} denir. Burada $\bone=(1,\dots,1)$'dir.
+\textup{(b)} $P\in M_n(\R)$'nin bütün elemanları $p_{ij}\ge0$ ve her sütununun toplamı $1$ ise, yani $\bone\T P=\bone\T$ ise $P$'ye \emph{stokastik matris} \eng{stochastic matrix} (ya da Markov matrisi) denir.
+\textup{(c)} $P$ stokastik olsun. $P\bpi=\bpi$ eşitliğini sağlayan bir $\bpi$ dağılımına $P$'nin \emph{durağan dağılımı} \eng{stationary distribution} denir.
+\end{tanim}
+
+\begin{onerme}[Stokastik matrislerin cebiri]\label{b13:cebir}
+$P$ ve $Q$, $n\times n$ stokastik matrisler olsun.
+\textup{(a)} $PQ$ ve $0\le t\le1$ için $tP+(1-t)Q$ stokastiktir. $\bx$ bir dağılımsa $P\bx$ de bir dağılımdır.
+\textup{(b)} $(P^k)_{ij}$, $j$'den başlayan zincirin $k$ adım sonra $i$'de bulunma olasılığıdır ve $j=i_0\to i_1\to\dots\to i_k=i$ yollarının hepsi üzerinden alınan $p_{i_ki_{k-1}}\cdots p_{i_2i_1}p_{i_1i_0}$ çarpımlarının toplamına eşittir. Özel olarak $P^{k+l}=P^kP^l$ \textup{(Chapman--Kolmogorov denklemi)}.
+\end{onerme}
+
+\begin{kanit}
+(a) $PQ$'nun elemanları negatif olmayan sayıların çarpımlarının toplamıdır ve $\bone\T(PQ)=(\bone\T P)Q=\bone\T Q=\bone\T$. Dışbükey bileşim için $\bone\T(tP+(1-t)Q)=t\bone\T+(1-t)\bone\T=\bone\T$. $\bx\ge0$ ise $P\bx\ge0$ ve $\bone\T P\bx=\bone\T\bx=1$.
+(b) $k$ üzerinden tümevarım. $k=1$ tanımdır. Zincir $k$ adımda $j$'den $i$'ye, $k-1$ adımda bir $l$ durumuna varıp oradan $i$'ye atlayarak gider. Bu olaylar $l$'ye göre ayrıktır ve Markov özelliği gereğince son adımın olasılığı $p_{il}$'dir. Öyleyse olasılık $\sum_lp_{il}(P^{k-1})_{lj}=(P\cdot P^{k-1})_{ij}$ olur. Yol toplamı formülü, Önerme~2.5'teki yürüyüş sayımıyla aynı biçimde, $(P^k)_{ij}=\sum_{i_1,\dots,i_{k-1}}p_{ii_{k-1}}\cdots p_{i_1j}$ çarpımının açılımıdır. $P^{k+l}=P^kP^l$ çarpımın birleşmeliliğidir (Teorem~2.4).
+\end{kanit}
+
+$\bx$ karmaşık bileşenli olabilir. $\norm\bx_1=\abs{x_1}+\dots+\abs{x_n}$ ile gösterelim. Bu, Bölüm~9'daki Öklid normundan farklı bir uzunluktur ama olasılık için doğal olanıdır: İki dağılım arasındaki $\norm{\bx-\by}_1$ uzaklığı, bir olayın olasılığını en çok ne kadar değiştirebileceklerinin iki katıdır (Alıştırma~\ref{b13:al-tv}).
+
+\begin{teorem}[Stokastik matrislerin spektrumu]\label{b13:stokastik}
+$P\in M_n(\R)$ stokastik olsun.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item $1$, $P$'nin bir özdeğeridir.
+\item Her $\bx\in\C^n$ için $\norm{P\bx}_1\le\norm\bx_1$.
+\item $P$'nin her $\lambda$ özdeğeri için $\abs\lambda\le1$.
+\item $P$'nin en az bir durağan dağılımı vardır.
+\end{enumerate}
+\end{teorem}
+
+\begin{kanit}
+(a) $\bone\T P=\bone\T$ eşitliğinin devriği $P\T\bone=\bone$'dir, yani $1$, $P\T$'nin özdeğeridir. Devriğin determinantı teoremi (Teorem~3.4) gereğince $\det(\lambda I-P\T)=\det\bigl((\lambda I-P)\T\bigr)=\det(\lambda I-P)$, yani $P$ ile $P\T$'nin karakteristik polinomları aynıdır. Özdeğer ölçütüne (Teorem~7.1) göre $1$, $P$'nin de özdeğeridir.
+
+(b) Üçgen eşitsizliği ve sütun toplamlarının $1$ olmasıyla
+\[
+\norm{P\bx}_1=\sum_i\Bigl|\sum_jp_{ij}x_j\Bigr|\le\sum_i\sum_jp_{ij}\abs{x_j}=\sum_j\Bigl(\sum_ip_{ij}\Bigr)\abs{x_j}=\norm\bx_1 .
+\]
+
+(c) $P\bx=\lambda\bx$, $\bx\ne\bzero$ ise (b) ile $\abs\lambda\norm\bx_1=\norm{P\bx}_1\le\norm\bx_1$ ve $\norm\bx_1>0$.
+
+(d) (a)'daki özvektörün bileşenlerinin işaretleri karışık olabilir. Bu yüzden ortalama alırız. Bir $\bx_0$ dağılımı seçip
+\[
+\by_m=\frac1m\bigl(\bx_0+P\bx_0+\dots+P^{m-1}\bx_0\bigr)\qquad(m\ge1)
+\]
+diyelim. Önerme~\ref{b13:cebir}(a) gereğince her $P^k\bx_0$, dolayısıyla her $\by_m$ bir dağılımdır. Toplam iç içe geçtiği için $P\by_m-\by_m=\frac1m(P^m\bx_0-\bx_0)$ ve $\norm{P\by_m-\by_m}_1\le\frac2m$. $\by_m$'lerin bileşenleri $[0,1]$ aralığındadır. Bolzano--Weierstrass teoremini (M2) önce birinci bileşene, sonra elde edilen alt dizinin ikinci bileşenine, \dots{} uygulayarak her bileşeni yakınsayan bir $\by_{m_l}\to\bpi$ alt dizisi buluruz. Limitte $\pi_i\ge0$ ve $\sum\pi_i=1$ olur. $P\by$'nin her bileşeni $\by$'nin bileşenlerinin sabit bir doğrusal bileşimi olduğundan $P\bpi-\bpi=\lim_l(P\by_{m_l}-\by_{m_l})=\bzero$.
+\end{kanit}
+
+Durağan dağılım tek olmak zorunda değildir: $P=I$ için her dağılım durağandır. Birbirine hiç geçiş olmayan iki ayrı ``ada''dan oluşan bir zincirde her adanın kendi durağan dağılımı vardır. Teklik ve, daha önemlisi, $P^k\bx_0\to\bpi$ yakınsaması için ek bir koşul gerekecek (Kısım~\ref{b13:s-duzenli}).
+
+\begin{ornek}[Üç durumlu hava durumu zinciri]\label{b13:ornek-hava}
+Bir kentte her günün havası güneşli ($G$), bulutlu ($B$) ya da yağmurlu ($Y$) olsun ve yarının havası yalnızca bugününkine, Şekil~\ref{b13:sekil-hava} çizgesindeki olasılıklarla bağlı olsun. Sütunlar $G,B,Y$ sırasıyla bugünü, satırlar yarını gösterir:
+\[
+P=\begin{pmatrix}0{,}7&0{,}3&0{,}2\\0{,}2&0{,}4&0{,}4\\0{,}1&0{,}3&0{,}4\end{pmatrix},\qquad
+P^2=\begin{pmatrix}0{,}57&0{,}39&0{,}34\\0{,}26&0{,}34&0{,}36\\0{,}17&0{,}27&0{,}30\end{pmatrix}.
+\]
+Bugün yağmur yağıyorsa iki gün sonra havanın güneşli olma olasılığı $(P^2)_{13}=0{,}2\cdot0{,}7+0{,}4\cdot0{,}3+0{,}4\cdot0{,}2=0{,}34$'tür (üç yolun toplamı: $Y\to G\to G$, $Y\to B\to G$, $Y\to Y\to G$). Durağan dağılım $(P-I)\bpi=\bzero$ sisteminden bulunur. Birinci denklem $-3\pi_1+3\pi_2+2\pi_3=0$, üçüncüsü $\pi_1+3\pi_2-6\pi_3=0$'dır. Bunlardan $\pi_1=2\pi_3$, $\pi_2=\frac43\pi_3$ çıkar ve toplamı $1$ yapınca
+\[
+\bpi=\tfrac1{13}(6,\,4,\,3)\approx(0{,}462;\ 0{,}308;\ 0{,}231).
+\]
+Uzun dönemde günlerin yaklaşık $\%46$'sı güneşlidir. Bugün güneşliyse ($\bx_0=\be_1$) dağılımlar
+\[
+\begin{gathered}
+\bx_1=(0{,}7;\,0{,}2;\,0{,}1),\quad \bx_2=(0{,}57;\,0{,}26;\,0{,}17),\quad \bx_3=(0{,}511;\,0{,}286;\,0{,}203),\\
+\dots,\quad \bx_{10}\approx(0{,}4617;\,0{,}3076;\,0{,}2307)
+\end{gathered}
+\]
+biçiminde $\bpi$'ye yaklaşır ve $\norm{\bx_k-\bpi}_1$ her adımda yaklaşık $0{,}456$ ile çarpılır. Karakteristik polinom $p_P(\lambda)=(\lambda-1)(\lambda^2-\frac12\lambda+\frac1{50})$, öteki özdeğerler $\lambda_{2,3}=\frac{5\pm\sqrt{17}}{20}\approx0{,}456;\ 0{,}044$'tür. Bu $0{,}456$'nın bir rastlantı olmadığını Önerme~\ref{b13:hiz} gösterecek.
+\end{ornek}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth,node distance=3.4cm,
+  durum/.style={circle,draw=lacivert,thick,fill=acikmavi!40,minimum size=11mm,font=\large},
+  ok/.style={->,thick,bordo!80},
+  etk/.style={font=\small,fill=white,inner sep=1pt}]
+  \node[durum] (G) at (0,0) {$G$};
+  \node[durum] (B) at (4.2,0) {$B$};
+  \node[durum] (Y) at (2.1,-3.2) {$Y$};
+  \draw[ok] (G) to[bend left=18] node[etk,above]{$0{,}2$} (B);
+  \draw[ok] (B) to[bend left=18] node[etk,below]{$0{,}3$} (G);
+  \draw[ok] (G) to[bend left=18] node[etk,right]{$0{,}1$} (Y);
+  \draw[ok] (Y) to[bend left=18] node[etk,left]{$0{,}2$} (G);
+  \draw[ok] (B) to[bend left=18] node[etk,left]{$0{,}3$} (Y);
+  \draw[ok] (Y) to[bend left=18] node[etk,right]{$0{,}4$} (B);
+  \draw[ok] (G) to[loop left,looseness=6] node[etk,left]{$0{,}7$} (G);
+  \draw[ok] (B) to[loop right,looseness=6] node[etk,right]{$0{,}4$} (B);
+  \draw[ok] (Y) to[loop below,looseness=6] node[etk,below]{$0{,}4$} (Y);
+\end{tikzpicture}
+\caption{Hava durumu zincirinin (Örnek~\ref{b13:ornek-hava}) geçiş çizgesi. $j\to i$ okunun üstündeki sayı $p_{ij}$'dir. Her düğümden çıkan okların toplamı $1$'dir: $P$'nin sütun toplamları.}
+\label{b13:sekil-hava}
+\end{figure}
+
+\begin{ornek}[Markov'un \textit{Onegin} zinciri]\label{b13:ornek-onegin}
+Durumlar ünlü ($u$) ve ünsüz ($s$) olsun. Markov her harfi kendinden sonrakiyle eşleyerek $8\,638$ ünlünün $1\,104$'ünün ardından yine ünlü, $11\,362$ ünsüzün $3\,827$'sinin ardından yine ünsüz geldiğini saydı. Geçiş olasılıkları $p_{uu}=1104/8638\approx0{,}128$ ve $p_{ss}=3827/11362\approx0{,}337$, dolayısıyla bir ünsüzün ardından ünlü gelme olasılığı $0{,}663$'tür. Markov'un kendi sayıları da bunlardır:
+\[
+P=\begin{pmatrix}0{,}128&0{,}663\\0{,}872&0{,}337\end{pmatrix}.
+\]
+Bölüm~7'deki $2\times2$ hesabı ($a=0{,}872$, $b=0{,}663$) durağan dağılımı $\pi_u=\frac{b}{a+b}=\frac{0{,}663}{1{,}535}\approx0{,}432$ olarak verir. Bu, metindeki ünlü oranıdır: $8638/20000\approx0{,}432$. İkinci özdeğer $\lambda_2=\tr P-1=0{,}128-0{,}663=-0{,}535$'tir. \emph{Negatif} olması, zincirin durumlar arasında gidip gelme eğilimini gösterir: Bir ünlü, ardından ünsüz gelmesini ``ister''. Harfler bağımsız olsaydı $P$'nin iki sütunu da $(0{,}432;\ 0{,}568)$ olurdu ve $\lambda_2=0$ çıkardı. $\abs{\lambda_2}$, bir harfin ``hafızasının'' birkaç harf sonra ne kadar söndüğünü ölçer: $0{,}535^3\approx0{,}15$.
+\end{ornek}
+
+Durağan dağılımın ünlü oranını vermesi bir rastlantı değildir. Uzun bir metinden sayılarak kurulan her geçiş matrisinde gözlenen sıklıklar (neredeyse tam) durağandır (Alıştırma~\ref{b13:al-sayim}). Markov'un asıl gözlemi bağımlılığın \emph{gücüydü}.
+
+\begin{sasirtan}[Puşkin'de iki ünlü yan yana üç kat seyrek]
+Harfler bağımsız olsaydı $20\,000$ ikilinin yaklaşık $0{,}432^2\cdot20\,000\approx3\,731$'inde iki ünlü yan yana gelirdi. Markov yalnızca $1\,104$ tane saydı, beklenenin üçte birinden az. Dil, bağımsızlık varsayımıyla en kaba düzeyde bile çelişir. Yine de ünlülerin oranı kararlıdır. Markov metni $10\times10$'luk $200$ bloğa dizip her bloktaki ünlüleri saydı, blok başına ortalamayı ve varyansı hesapladı. Birbirine bağlı harfler de kararlı bir ortalamaya yerleşiyordu. Moskova Üniversitesi'nin kiliseye yakın, monarşist matematikçisi Nekrasov'un ``yasa bağımsızlık gerektirir'' savına bundan daha somut bir yanıt düşünülemezdi. Markov daha sonra Sergey Aksakov'un bir anı kitabının $100\,000$ harfini de aynı yöntemle saydı.
+\end{sasirtan}
+
+\section{Pozitif matrisler: Perron teoremi}\label{b13:s-perron}
+
+Stokastik matrislerde $1$ özdeğeri vardı ve öteki özdeğerler birim diskteydi. Bunun nedeni yalnızca sütun toplamları değil, elemanların \emph{negatif olmaması}dır. Perron'un keşfi, pozitifliğin tek başına güçlü bir spektral sonuç verdiğidir.
+
+\begin{tanim}\label{b13:tanim-pozitif}
+$A\in M_{m\times n}(\R)$ için bütün $a_{ij}\ge0$ ise $A\ge0$ (\emph{negatif olmayan} matris), bütün $a_{ij}>0$ ise $A>0$ (\emph{pozitif} matris) yazarız. Vektörler için de aynı gösterimi kullanır, $\bx-\by\ge0$ ise $\bx\ge\by$ deriz. $\bx\in\C^n$ için $\abs\bx=(\abs{x_1},\dots,\abs{x_n})$'dir. $A\in M_n(\C)$'nin \emph{spektral yarıçapı} \eng{spectral radius} $\rho(A)=\max\set{\abs\lambda}{\lambda\text{, $A$'nın özdeğeri}}$ sayısıdır.
+\end{tanim}
+
+Bu bölümde $A>0$, Bölüm~11'deki pozitif belirlilikle ilgisi olmayan, eleman eleman pozitiflik demektir. Tanımdan hemen çıkan üç gözlemi sık kullanacağız: $A\ge0$ ve $\bx\le\by$ ise $A\bx\le A\by$. $A\ge0$ ise $\abs{A\bx}\le A\abs\bx$ (üçgen eşitsizliği). $A>0$, $\bx\ge0$ ve $\bx\ne\bzero$ ise $A\bx>0$, çünkü bir $x_k>0$ için $(A\bx)_i\ge a_{ik}x_k>0$.
+
+\begin{lemma}[Üçgen eşitsizliğinde eşitlik]\label{b13:esitlik}
+$z_1,\dots,z_m\in\C$ ve $\abs{z_1+\dots+z_m}=\abs{z_1}+\dots+\abs{z_m}$ ise her $j$ için $z_j=\abs{z_j}e^{i\theta}$ olacak biçimde bir $\theta$ vardır.
+\end{lemma}
+
+\begin{kanit}
+$s=z_1+\dots+z_m=\abs se^{i\theta}$ yazalım ($s=0$ ise bütün $z_j$ sıfırdır ve her $\theta$ işe yarar). $w_j=e^{-i\theta}z_j$ dersek $\sum_jw_j=\abs s$ gerçeldir, öyleyse $\sum_j\operatorname{Re}w_j=\abs s=\sum_j\abs{z_j}=\sum_j\abs{w_j}$. Her $j$ için $\operatorname{Re}w_j\le\abs{w_j}$ olduğundan bütün eşitsizlikler eşitliktir: $\operatorname{Re}w_j=\abs{w_j}$. $\abs{w_j}^2=(\operatorname{Re}w_j)^2+(\operatorname{Im}w_j)^2$ olduğundan $\operatorname{Im}w_j=0$ ve $w_j=\abs{w_j}\ge0$, yani $z_j=\abs{z_j}e^{i\theta}$ (M1, Bölüm~10).
+\end{kanit}
+
+\begin{teorem}[Perron, 1907]\label{b13:perron}
+$A\in M_n(\R)$, $A>0$ ve $r=\rho(A)$ olsun.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item $r>0$, $A$'nın bir özdeğeridir ve $A\bp=r\bp$ eşitliğini sağlayan bir $\bp>0$ vektörü vardır.
+\item $A$'nın $r$'den farklı her $\lambda$ özdeğeri için $\abs\lambda<r$.
+\item $r$'nin özuzayı $\spn\{\bp\}$'dir (geometrik katlılık $1$).
+\item $r$, $p_A$'nın basit köküdür (cebirsel katlılık $1$).
+\item $A\bx=\lambda\bx$, $\bx\ge0$ ve $\bx\ne\bzero$ ise $\lambda=r$ ve $\bx$, $\bp$'nin pozitif bir katıdır.
+\end{enumerate}
+Aynı sonuçlar $A\T$ için de geçerlidir: $\bq\T A=r\bq\T$ olacak biçimde bir $\bq>0$ vardır. $\bp$'ye $A$'nın sağ, $\bq$'ya sol \emph{Perron vektörü}, $r$'ye \emph{Perron kökü} denir.
+\end{teorem}
+
+\begin{kanit}
+\emph{0. Collatz--Wielandt sayısı.} $\bx\ge0$, $\bx\ne\bzero$ için $c(\bx)=\max\set{t\ge0}{A\bx\ge t\bx}=\min\set{(A\bx)_i/x_i}{x_i>0}$ diyelim. ($A\bx\ge t\bx$ koşulu yalnızca $x_i>0$ olan bileşenlerde bir kısıttır.) $A\bx\ge t\bx$ ise bileşenleri toplayarak $t\sum_jx_j\le\sum_i(A\bx)_i=\sum_j\bigl(\sum_ia_{ij}\bigr)x_j\le M\sum_jx_j$ buluruz. Burada $M$ en büyük sütun toplamıdır. Öyleyse $c(\bx)\le M$. $\Delta$ dağılımlar kümesi olmak üzere $r^*=\sup_{\bx\in\Delta}c(\bx)$ sonludur ve $r^*\ge c(\bone/n)=\min_i\sum_ja_{ij}>0$. $c(s\bx)=c(\bx)$ ($s>0$) olduğundan $c(\bx)\le r^*$ her $\bx\ge0$, $\bx\ne\bzero$ için geçerlidir.
+
+\emph{1. Anahtar gözlem: $\bz\ge0$, $\bz\ne\bzero$ ve $A\bz\ge r^*\bz$ ise $A\bz=r^*\bz$ ve $\bz>0$.} $\bw=A\bz-r^*\bz$ sıfırdan farklı olsaydı, $\bw\ge0$ olduğundan $A\bw>0$ olurdu. $\bu=A\bz>0$ için $A\bu-r^*\bu=A\bw>0$. Sonlu sayıda bileşen olduğundan $\eps=\min_i(A\bw)_i/u_i>0$ ve $A\bu\ge(r^*+\eps)\bu$, yani $c(\bu)\ge r^*+\eps$. Bu, $r^*$'ın tanımıyla çelişir. Öyleyse $A\bz=r^*\bz$ ve $\bz=A\bz/r^*>0$.
+
+\emph{2. Üst sınıra ulaşılır.} $c(\bx_k)\to r^*$ olacak biçimde $\bx_k\in\Delta$ seçelim. Her $k$ için $A\bx_k\ge c(\bx_k)\bx_k$. Bolzano--Weierstrass teoremini bileşen bileşen uygulayarak (Teorem~\ref{b13:stokastik}(d) kanıtındaki gibi) bir $\bx_{k_l}\to\bp\in\Delta$ alt dizisi buluruz. Eşitsizliklerde limite geçince $A\bp\ge r^*\bp$. 1. adım gereğince $A\bp=r^*\bp$ ve $\bp>0$.
+
+\emph{3. $r^*=\rho(A)$.} $A\bv=\lambda\bv$, $\bv\in\C^n$, $\bv\ne\bzero$ olsun. $\abs\lambda\abs\bv=\abs{A\bv}\le A\abs\bv$, öyleyse $c(\abs\bv)\ge\abs\lambda$ ve $\abs\lambda\le r^*$. $r^*$ de bir özdeğer olduğundan $r^*=\rho(A)=r$. Bu, (a)'yı kanıtlar.
+
+\emph{4. (b).} $A\bv=\lambda\bv$, $\bv\ne\bzero$ ve $\abs\lambda=r$ olsun. 3. adımdaki gibi $A\abs\bv\ge r\abs\bv$. 1. adım gereğince $A\abs\bv=r\abs\bv$ ve $\abs\bv>0$. Öyleyse her $i$ için
+\[
+\Bigl|\sum_ja_{ij}v_j\Bigr|=\abs{\lambda v_i}=r\abs{v_i}=(A\abs\bv)_i=\sum_j\abs{a_{ij}v_j}.
+\]
+Lemma~\ref{b13:esitlik} gereğince bütün $a_{ij}v_j$'ler aynı $e^{i\theta}$ doğrultusundadır. $a_{ij}>0$ olduğundan $v_j=\abs{v_j}e^{i\theta}$, yani $\bv=e^{i\theta}\abs\bv$. Buradan $\lambda\bv=A\bv=e^{i\theta}A\abs\bv=e^{i\theta}r\abs\bv=r\bv$ ve $\lambda=r$.
+
+\emph{5. (c).} $A$ ve $r$ gerçel olduğundan $A\bv=r\bv$ ise $\bv$'nin gerçel ve sanal kısımları da (sıfır değilse) $r$'ye ait özvektörlerdir. Öyleyse $A\bu=r\bu$ eşitliğini sağlayan her gerçel $\bu$'nun $\bp$'nin bir katı olduğunu göstermek yeter. $\bu$ öyle olmasın. O zaman $\bu\ne\bzero$ ve gerekirse $-\bu$'ya geçerek bir $u_i>0$ olduğunu varsayabiliriz. $t=\min\set{p_i/u_i}{u_i>0}>0$ ve $\bz=\bp-t\bu$ diyelim. $u_i>0$ ise $t$'nin seçimiyle, $u_i\le0$ ise $p_i>0$ olduğundan $z_i\ge0$. En küçük değere ulaşılan bileşende $z_i=0$. $\bz\ne\bzero$, çünkü $\bu$, $\bp$'nin katı değil. $A\bz=r\bz$ olduğundan 1. adım $\bz>0$ verir. Bu bir çelişkidir.
+
+\emph{6. Sol Perron vektörü.} $A\T>0$ ve $A\T$'nin özdeğerleri $A$'nınkilerle aynıdır (Teorem~3.4), dolayısıyla $\rho(A\T)=r$. 0--5. adımlar $A\T$'ye uygulanınca $A\T\bq=r\bq$, yani $\bq\T A=r\bq\T$ olacak biçimde bir $\bq>0$ verir.
+
+\emph{7. (d).} $W=\set{\bx\in\C^n}{\bq\T\bx=0}$ olsun. Rank--sıfırlık teoremine (Teorem~6.3) göre $\dim W=n-1$. $\bx\in W$ ise $\bq\T A\bx=r\bq\T\bx=0$, yani $AW\subseteq W$. $\bq\T\bp=\sum_iq_ip_i>0$ olduğundan $\bp\notin W$ ve $\C^n=\spn\{\bp\}\oplus W$. $W$'nin bir $(\bw_2,\dots,\bw_n)$ tabanını alıp $S=[\,\bp\ \bw_2\ \cdots\ \bw_n\,]$ dersek $A\bp=r\bp$ ve $A\bw_j\in W$ olduğundan
+\[
+S^{-1}AS=\begin{pmatrix}r&\bzero\T\\\bzero&B\end{pmatrix},\qquad B\in M_{n-1}(\C)
+\]
+olur. Benzerlik (Teorem~7.4) ve blok üçgensel matrisler önermesi (Önerme~7.5(b)) $p_A(\lambda)=(\lambda-r)\,p_B(\lambda)$ verir. $p_B(r)=0$ olsaydı $B$'nin bir $\by\ne\bzero$ özvektörü için $\bw=[\,\bw_2\cdots\bw_n\,]\by\in W$, $\bw\ne\bzero$ ve $A\bw=r\bw$ olurdu. (c) gereğince $\bw=c\bp$ ve $\bp\notin W$ olduğundan $c=0$, çelişki. Öyleyse $r$, $p_A$'nın basit köküdür.
+
+\emph{8. (e).} $A\bx=\lambda\bx$, $\bx\ge0$, $\bx\ne\bzero$ ise $\lambda\bq\T\bx=\bq\T A\bx=r\bq\T\bx$ ve $\bq\T\bx>0$ olduğundan $\lambda=r$. (c) gereğince $\bx=c\bp$ ve $\bx\ge0$, $\bx\neq\bzero$ olduğundan $c>0$.
+\end{kanit}
+
+Kanıtın en önemli adımı 1. adımdır. $A\bz\ge r^*\bz$ eşitsizliğinin herhangi bir bileşende kesin olması, $A$ ile bir kez daha çarpılınca bütün bileşenlere yayılır ve $r^*$'ı aşan bir vektör verir. Pozitiflik, bir bileşendeki fazlalığı her yere dağıtır. Kanıt aynı zamanda iki sayısal araç da veriyor.
+
+\begin{sonuc}[Collatz--Wielandt sınırları]\label{b13:cw}
+$A>0$ ve $\bx>0$ ise
+\[
+\min_i\frac{(A\bx)_i}{x_i}\ \le\ \rho(A)\ \le\ \max_i\frac{(A\bx)_i}{x_i}
+\]
+ve iki yandan birinde eşitlik ancak $\bx$, $\bp$'nin bir katıysa vardır. Özel olarak $\rho(A)$, en küçük ve en büyük satır toplamı arasındadır, en küçük ve en büyük sütun toplamı arasındadır.
+\end{sonuc}
+
+\begin{kanit}
+$m$ ve $M$ en küçük ve en büyük oran olsun: $m\bx\le A\bx\le M\bx$. Bu eşitsizlikleri soldan $\bq\T>0$ ile çarpalım: $m\,\bq\T\bx\le\bq\T A\bx=r\,\bq\T\bx\le M\,\bq\T\bx$. $\bq\T\bx>0$ olduğundan $m\le r\le M$. $r=M$ ise $\bq\T(M\bx-A\bx)=0$, $M\bx-A\bx\ge0$ ve $\bq>0$ olduğundan $A\bx=M\bx=r\bx$ ve Teorem~\ref{b13:perron}(c) gereğince $\bx\in\spn\{\bp\}$. $r=m$ durumu aynıdır. $\bx=\bone$ satır toplamlarını verir. $A\T$'ye uygulanınca sütun toplamları çıkar.
+\end{kanit}
+
+\begin{ornek}[Perron kökünü sıkıştırmak]\label{b13:ornek-perron}
+$A=\begin{psmallmatrix}1&1&1\\1&1&3\\3&3&3\end{psmallmatrix}$ olsun. Satır toplamları $3,5,9$, sütun toplamları $5,5,7$'dir. Sonuç~\ref{b13:cw} gereğince $5\le\rho(A)\le7$. $\bx=(1,1,2)$ için $A\bx=(4,8,12)$, oranlar $4,8,6$ ve $4\le\rho\le8$ olur. Bu daha kötü bir tahmindir. $\bx$'i $A$ ile çarpa çarpa iyileştirelim. $\bx_0=\bone$, $\bx_k=A\bx_{k-1}$ alınca $\bx_1=(3,5,9)$, $\bx_2=(17,35,51)$, $\bx_3=(103,205,309)$ ve sınırlar
+\[
+\bx_1:\ [5{,}667;\ 7],\qquad \bx_2:\ [5{,}857;\ 6{,}059],\qquad \bx_3:\ [5{,}990;\ 6{,}024]
+\]
+biçiminde daralır. Gerçekten $p_A(\lambda)=\lambda(\lambda-6)(\lambda+1)$, Perron kökü $r=6$ ve $A(1,2,3)=(6,12,18)$, yani $\bp=(1,2,3)$. Öteki özdeğerler $0$ ve $-1$'dir: Teorem~\ref{b13:perron}(b)'deki gibi modülleri $6$'dan küçüktür. Sol Perron vektörü $\bq=(3,3,4)$'tür: $\bq\T A=(18,18,24)=6\bq\T$. $\bx_3$, $\bp$'nin doğrusuna oldukça yaklaşmıştır: $\bx_3/103\approx(1;\ 1{,}990;\ 3{,}000)$. Yaklaşmanın her adımda $\abs{\lambda_2}/r=\frac16$ oranında olduğunu Kısım~\ref{b13:s-duzenli} gösterecek.
+\end{ornek}
+
+\begin{kuramnotu}[Perron, Frobenius ve sürekli kesirler]
+Perron'u pozitif matrislere götüren soru, Jacobi'nin bir sayı çiftini aynı anda yaklaşık gösteren çok boyutlu sürekli kesir algoritmasıydı. Perron, \textit{Mathematische Annalen}'in 64. cildinde bu algoritmanın kuramını kurarken periyodik açılımların yakınsamasını pozitif matrislerin kuvvetlerine bağladı ve aynı ciltteki ``Zur Theorie der Matrices'' makalesinde pozitif matrisler için teoremini kanıtladı. Thomas Hawkins 2008'de yayımladığı ayrıntılı tarihte teoremin bu sürekli kesir araştırmasından nasıl çıktığını anlatır. Frobenius 1908 ve 1909'da yeni kanıtlar verdi. 1912'de de negatif olmayan matrisleri ``ayrışabilir'' ve ``ayrışamaz'' (bugünkü dille indirgenebilir ve indirgenemez) diye ayırıp ayrışamaz olanlar için teoremin tam biçimini, periyotla ilgili döngüsel yapıyla birlikte kurdu. Burada izlediğimiz kanıt, $c(\bx)$ fonksiyonunun en büyük değerini arayan ve Lothar Collatz (1942) ile Helmut Wielandt'ın (1950) adlarıyla anılan yoldur. Pozitif matrislerin Perron kökü bugün de çoğu zaman Collatz--Wielandt sınırlarıyla sıkıştırılarak hesaplanır.
+\end{kuramnotu}
+
+\section{Düzenli zincirler: başlangıcı unutmak}\label{b13:s-duzenli}
+
+Bölüm~7'deki göç örneğinde dağılım, başlangıç ne olursa olsun durağan dağılıma yaklaşıyordu. Bunu $n$ durumlu zincirlere genelleştirelim. Gereken koşul, bir adım sayısından sonra her durumdan her duruma gidilebilmesidir.
+
+\begin{tanim}\label{b13:tanim-duzenli}
+Bir $m\ge1$ için $P^m>0$ ise $P$ stokastik matrisine (ve zincirine) \emph{düzenli} \eng{regular} denir.
+\end{tanim}
+
+Pozitif bir stokastik matris ($m=1$) düzenlidir. Hava durumu zinciri böyledir. $\begin{psmallmatrix}0&1/2\\1&1/2\end{psmallmatrix}$ pozitif değildir ama karesi pozitiftir. $\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$ ise düzenli değildir: kuvvetleri $I$ ile kendisi arasında gidip gelir. Bütün yakınsama kanıtları aşağıdaki basit eşitsizliğe dayanacak. $W=\set{\bx\in\C^n}{\bone\T\bx=0}$, bileşenlerinin toplamı sıfır olan vektörlerin altuzayıdır. İki dağılımın farkı $W$'dedir ve $P$ stokastikse $\bone\T P\bx=\bone\T\bx$ olduğundan $PW\subseteq W$.
+
+\begin{lemma}[Daralma]\label{b13:daralma}
+$P$, $n\times n$ stokastik bir matris ve $\delta=\min_{i,j}p_{ij}$ olsun. Her $\bx\in W$ için
+\[
+\norm{P\bx}_1\le(1-n\delta)\norm\bx_1 .
+\]
+\end{lemma}
+
+\begin{kanit}
+$\sum_jx_j=0$ olduğundan $(P\bx)_i=\sum_jp_{ij}x_j=\sum_j(p_{ij}-\delta)x_j$. $p_{ij}-\delta\ge0$ olduğundan $\abs{(P\bx)_i}\le\sum_j(p_{ij}-\delta)\abs{x_j}$. $i$ üzerinden toplayınca, sütun toplamları $1$ olduğundan, $\norm{P\bx}_1\le\sum_j(1-n\delta)\abs{x_j}$.
+\end{kanit}
+
+Lemmanın anlamı açıktır: Her sütunda en az $\delta$ kadar ``ortak'' olasılık vardır. Farkı sıfır toplamlı bir vektörle çarpınca bu ortak kısım birbirini götürür ve geriye kalan uzunluk en az $n\delta$ oranında küçülür.
+
+\begin{teorem}[Düzenli zincirlerin yakınsaması]\label{b13:duzenli}
+$P$ düzenli bir stokastik matris, $P^m>0$, $\delta$ de $P^m$'nin en küçük elemanı ve $\theta=1-n\delta$ olsun. O zaman $0\le\theta<1$ ve şunlar doğrudur.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item $P$'nin tek bir durağan dağılımı $\bpi$ vardır ve $\bpi>0$.
+\item Her $\bx_0$ dağılımı ve her $k\ge0$ için $\norm{P^k\bx_0-\bpi}_1\le2\,\theta^{\lfloor k/m\rfloor}$.
+\item $P^k\to\bpi\bone\T$ (eleman eleman). $\bpi\bone\T$, her sütunu $\bpi$ olan matristir.
+\item $1$, $P$'nin basit özdeğeridir ve öteki her özdeğer için $\abs\lambda<1$.
+\end{enumerate}
+\end{teorem}
+
+\begin{kanit}
+$P^m$ stokastiktir (Önerme~\ref{b13:cebir}) ve elemanları pozitif olduğundan $0<n\delta\le1$. $\bw\in W$ ve $k=qm+s$ ($0\le s<m$) olsun. $P^s\bw\in W$, daralma lemmasının (Lemma~\ref{b13:daralma}) $P^m$'ye $q$ kez uygulanması ve Teorem~\ref{b13:stokastik}(b) ile
+\[
+\norm{P^k\bw}_1=\norm{(P^m)^qP^s\bw}_1\le\theta^q\norm{P^s\bw}_1\le\theta^q\norm\bw_1.\tag{$\ast$}
+\]
+(a) Varlık Teorem~\ref{b13:stokastik}(d)'dir. $\bpi$ ve $\bpi'$ durağansa $\bw=\bpi-\bpi'\in W$ ve her $k$ için $P^k\bw=\bw$. $(\ast)$ ile $\norm\bw_1\le\theta^{\lfloor k/m\rfloor}\norm\bw_1\to0$, yani $\bpi=\bpi'$. Ayrıca $\bpi=P^m\bpi$, $P^m>0$ ve $\bpi\ge0$, $\bpi\ne\bzero$ olduğundan $\bpi>0$.
+(b) $\bx_0-\bpi\in W$ ve $P^k\bx_0-\bpi=P^k(\bx_0-\bpi)$. $(\ast)$ ile ve $\norm{\bx_0-\bpi}_1\le\norm{\bx_0}_1+\norm\bpi_1=2$ olduğundan sonuç çıkar.
+(c) (b)'yi $\bx_0=\be_j$'ye uygulayalım: $P^k$'nin $j$'inci sütunu $P^k\be_j$, $\bpi$'ye yakınsar.
+(d) $P\bv=\lambda\bv$, $\bv\ne\bzero$ ve $\lambda\ne1$ olsun. $\lambda\bone\T\bv=\bone\T P\bv=\bone\T\bv$ olduğundan $\bone\T\bv=0$, yani $\bv\in W$. $(\ast)$ ile $\abs\lambda^k\norm\bv_1=\norm{P^k\bv}_1\le\theta^{\lfloor k/m\rfloor}\norm\bv_1\to0$, dolayısıyla $\abs\lambda<1$. $W$ ile $\spn\{\bpi\}$ $P$ altında değişmezdir ve $\bone\T\bpi=1$ olduğundan $\C^n=\spn\{\bpi\}\oplus W$. Perron teoreminin kanıtındaki 7. adımda olduğu gibi, uygun bir tabanda $P$'nin matrisi $\diag(1,B)$ biçimindedir. Burada $B$, $P$'nin $W$'ye kısıtlanışıdır. $B$'nin her özdeğeri, $P$'nin $W$'deki bir özvektörüne aittir ve az önce gördüğümüz gibi $1$ olamaz ($P\bv=\bv$ ve $\bv\in W$ ise $(\ast)$ ile $\bv=\bzero$). Öyleyse $p_P(\lambda)=(\lambda-1)p_B(\lambda)$ ve $p_B(1)\ne0$.
+\end{kanit}
+
+Bölüm~7'deki $2\times2$ göç matrisi pozitiftir. Teorem onun sonucunu, açık bir hata sınırıyla birlikte, her boyuta taşır. Ama sınır kabadır: Hava durumu zincirinde $\delta=0{,}1$, $n\delta=0{,}3$ ve $\theta=0{,}7$'dir, oysa hata her adımda $0{,}456$ ile çarpılıyordu. Doğru hız ikinci özdeğerdir.
+
+\begin{onerme}[Yakınsama hızı ve ikinci özdeğer]\label{b13:hiz}
+$P$ stokastik, $\bpi$ bir durağan dağılımı ve $E=\bpi\bone\T$ olsun.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item $E^2=E$, $PE=EP=E$ ve her $k\ge1$ için $(P-E)^k=P^k-E$.
+\item $p_{P-E}(\lambda)=\lambda\,p_P(\lambda)/(\lambda-1)$: $P-E$'nin özdeğerleri, $P$'ninkilerden bir tane $1$'in yerine $0$ konmuş hâlidir.
+\item $P$ köşegenleşiyor, özdeğerleri $1=\lambda_1,\lambda_2,\dots,\lambda_n$ ve $1>\abs{\lambda_2}\ge\abs{\lambda_3}\ge\dots$ ise her $\bx_0$ dağılımı için bir $C$ sabitiyle $\norm{P^k\bx_0-\bpi}_1\le C\abs{\lambda_2}^k$.
+\end{enumerate}
+\end{onerme}
+
+\begin{kanit}
+(a) $E^2=\bpi(\bone\T\bpi)\bone\T=E$, $PE=(P\bpi)\bone\T=E$, $EP=\bpi(\bone\T P)=E$. Tümevarımla, $P^kE=E$ olduğundan, $(P-E)^{k+1}=(P^k-E)(P-E)=P^{k+1}-P^kE-EP+E^2=P^{k+1}-E$.
+(b) $(P-E)\bpi=\bzero$ ve $\bw\in W$ için $(P-E)\bw=P\bw-\bpi(\bone\T\bw)=P\bw$. $(\bpi,\bw_2,\dots,\bw_n)$ tabanında ($\bw_j$'ler $W$'nin tabanı) $P$'nin matrisi $\diag(1,B)$, $P-E$'ninki $\diag(0,B)$'dir. Önerme~7.5(b) ve Teorem~7.4 ile $p_P=(\lambda-1)p_B$ ve $p_{P-E}=\lambda\,p_B$.
+(c) Bir özvektör tabanı $\bv_1=\bpi,\bv_2,\dots,\bv_n$ olsun, $P\bv_i=\lambda_i\bv_i$. $i\ge2$ için $\lambda_i\ne1$ olduğundan, Teorem~\ref{b13:duzenli}(d)'nin kanıtındaki gibi $\bv_i\in W$. Bu $n-1$ bağımsız vektör $(n-1)$ boyutlu $W$'nin tabanıdır. $\bx_0-\bpi=\sum_{i\ge2}c_i\bv_i$ ve $P^k\bx_0-\bpi=\sum_{i\ge2}c_i\lambda_i^k\bv_i$, öyleyse $C=\sum_{i\ge2}\abs{c_i}\norm{\bv_i}_1$ ile sonuç çıkar (Teorem~7.16'nın kanıtı).
+\end{kanit}
+
+$P$ köşegenleşmiyorsa Jordan biçimi (Teorem~8.12) ve Jordan bloğunun polinomları (Önerme~8.15) gereğince $(P-E)^k$'nın elemanları $k^j\lambda^{k-j}$ biçiminde terimlerin bileşimidir. Burada $\lambda$, $B$'nin özdeğerleri üzerinden değişir. Hata yine $\abs{\lambda_2}^k$ hızıyla, yalnızca $k$'nın bir polinomuyla çarpılmış olarak söner. Genel olarak bir $M$ matrisi için $M^k\to0\iff\rho(M)<1$ teoremini Bölüm~14'te kanıtlayacağız. Önerme~\ref{b13:hiz}(a) bu teoremi $M=P-E$'ye uygulamaya hazırlar: $P^k\to E$ olması $\rho(P-E)<1$ olmasıdır. Hava durumu zinciri köşegenleşir (üç farklı özdeğer, Sonuç~7.13) ve hata her adımda $\lambda_2=\frac{5+\sqrt{17}}{20}\approx0{,}456$ ile çarpılır. \textit{Onegin} zincirinde (Örnek~\ref{b13:ornek-onegin}) $\abs{\lambda_2}=0{,}535$'tir: Başlangıçtaki harfin etkisi her harfte yarıya yakın azalır ve işaret değiştirir.
+
+Aynı yöntem Perron teoreminin eksik kalan parçasını, kuvvetlerin davranışını da verir.
+
+\begin{sonuc}[Pozitif bir matrisin kuvvetleri]\label{b13:kuvvetler}
+$A>0$, $r$, $\bp$, $\bq$ Perron teoremindeki (Teorem~\ref{b13:perron}) gibi olsun. O zaman
+\[
+\frac{A^k}{r^k}\longrightarrow\frac{\bp\bq\T}{\bq\T\bp}\qquad(k\to\infty).
+\]
+\end{sonuc}
+
+\begin{kanit}
+$D=\diag(q_1,\dots,q_n)$ tersinirdir. $S=\frac1rDAD^{-1}$ matrisinin elemanları $s_{ij}=q_ia_{ij}/(rq_j)>0$'dır ve $\bone\T S=\frac1r\bq\T AD^{-1}=\bq\T D^{-1}=\bone\T$. Öyleyse $S$ pozitif bir stokastik matristir. $S(D\bp)=\frac1rDA\bp=D\bp$ ve $\bone\T D\bp=\bq\T\bp$ olduğundan $S$'nin durağan dağılımı $\bpi=D\bp/(\bq\T\bp)$'dir. Teorem~\ref{b13:duzenli}(c) gereğince $S^k\to\bpi\bone\T$. $S^k=r^{-k}DA^kD^{-1}$ olduğundan
+\[
+\frac{A^k}{r^k}=D^{-1}S^kD\longrightarrow D^{-1}\bpi\,\bone\T D=\frac{\bp\,\bq\T}{\bq\T\bp}.\qedhere
+\]
+\end{kanit}
+
+Örnek~\ref{b13:ornek-perron} içindeki matris için limit $\frac1{21}\bp\bq\T=\frac1{21}\begin{psmallmatrix}3&3&4\\6&6&8\\9&9&12\end{psmallmatrix}$'dir. Rank-1 bir matris: Uzun dönemde $A^k\bx_0$, ne olursa olsun, $\bp$'nin doğrultusundadır ve büyüklüğü $\bq\T\bx_0$ ile ölçülür.
+
+\begin{teorem}[Pozitif matrislerde kuvvet yöntemi]\label{b13:kuvvet}
+$A>0$, $r$, $\bp$ Perron teoremindeki gibi olsun. $\bx_0\ge0$, $\bx_0\ne\bzero$ ve $\bx_k=A\bx_{k-1}/\norm{A\bx_{k-1}}_1$ ise $\bx_k\to\bp/\norm\bp_1$ olur. $m_k$ ve $M_k$, $(A\bx_k)_i/(\bx_k)_i$ oranlarının en küçüğü ve en büyüğü ise $m_k\le r\le M_k$ ve $m_k,M_k\to r$. $A$ köşegenleşiyorsa yakınsama $(\abs{\lambda_2}/r)^k$ hızındadır.
+\end{teorem}
+
+\begin{kanit}
+Tümevarımla $\bx_k=A^k\bx_0/\norm{A^k\bx_0}_1$, çünkü her adımdaki pozitif sayı çarpanları sona taşınabilir. $c=\bq\T\bx_0/(\bq\T\bp)>0$ olsun ($\bq>0$, $\bx_0\ge0$, $\bx_0\ne\bzero$). Sonuç~\ref{b13:kuvvetler} gereğince $A^k\bx_0/r^k\to c\bp$. $\norm\cdot_1$ bileşenlerin sürekli bir fonksiyonu olduğundan $\norm{A^k\bx_0}_1/r^k\to c\norm\bp_1>0$ ve oranları $\bx_k\to\bp/\norm\bp_1$ verir. $k\ge1$ için $\bx_k>0$ olduğundan Sonuç~\ref{b13:cw} $m_k\le r\le M_k$ verir. $(A\bx_k)_i/(\bx_k)_i\to(A\bp)_i/p_i=r$. Hız Teorem~7.16'dan gelir: $\bx_0=\sum c_i\bv_i$ açılımında $c_1=c>0$.
+\end{kanit}
+
+Teorem~7.16'da ``başlangıç vektörünün baskın özvektör doğrultusunda bileşeni olsun'' ($c_1\ne0$) koşulu vardı. Pozitif matrislerde negatif olmayan her başlangıç bu koşulu kendiliğinden sağlar. Pozitiflik, kuvvet yönteminin hiçbir zaman ``yanlış'' bir başlangıca takılmamasını güvenceye alır.
+
+\begin{felsefe}[İrade, bağımsızlık ve unutuş]
+Nekrasov'un akıl yürütmesi şuydu: Toplumsal sıklıklar kararlıdır, kararlılık bağımsızlık gerektirir, bağımsızlık özgür iradenin işaretidir. Markov zinciri bu zincirin ikinci halkasını koparır. Düzenli bir zincirde (Teorem~\ref{b13:duzenli}) her adım bir öncekine sıkı sıkıya bağlıdır. Yine de sistem başlangıcını üstel bir hızla unutur ($P^k\to\bpi\bone\T$ limitinin bütün sütunları aynıdır) ve uzun dönem sıklıkları bu başlangıçtan bağımsız sabit değerlere yerleşir. Markov'un 1906'da kanıtladığı da buydu: Bir durumun göreli sıklığı, zincir boyunca alınan zaman ortalaması olarak, kararlı bir değere yaklaşır. Kararlı istatistikler, tek tek olayların bağımsız mı bağımlı mı, özgür mü belirlenmiş mi olduğu konusunda hiçbir şey söylemez. Matematik ilahiyat sorusunu çözmedi, yalnızca yanlış bir kanıtı ortadan kaldırdı. Bu örnek, bir matematik teoreminin felsefi bir tartışmaya nasıl girebileceğini de gösterir: Teoremin varsayımlarının \emph{gerekli} mi yoksa yalnızca \emph{yeterli} mi olduğu sorusu, çoğu zaman tartışmanın kendisidir.
+\end{felsefe}
+
+\section{İndirgenemez matrisler ve Frobenius}\label{b13:s-frobenius}
+
+Pek çok doğal matrisin elemanlarının bir kısmı sıfırdır: Web sayfalarının çoğu birbirine bağlantı vermez, bir Leslie matrisinin yalnızca ilk satırı ve alt köşegeni doludur. Hangi sıfırlar Perron teoremini bozar? Cevap matrisin çizgesinde saklıdır.
+
+\begin{tanim}\label{b13:tanim-indirgenemez}
+$A\in M_n(\R)$, $A\ge0$ olsun. $A$'nın \emph{yönlü çizgesi} $\Gamma(A)$'nın düğümleri $1,\dots,n$, okları $a_{ij}>0$ olan $j\to i$ çiftleridir. Her $i,j$ için $\Gamma(A)$'da $j$'den $i$'ye yönlü bir yol varsa $A$'ya \emph{indirgenemez} \eng{irreducible} denir. İndirgenemez bir $A$'nın \emph{periyodu} $h$, $\Gamma(A)$'daki kapalı yürüyüşlerin uzunluklarının en büyük ortak bölenidir. Bir $m$ için $A^m>0$ ise $A$'ya \emph{ilkel} \eng{primitive} denir.
+\end{tanim}
+
+Önerme~\ref{b13:cebir}(b)'nin ve Önerme~2.5'in kanıtındaki açılım, negatif olmayan her $A$ için şunu söyler: $(A^k)_{ij}>0$ olması için gerek ve yeter koşul, $\Gamma(A)$'da $j$'den $i$'ye $k$ uzunluklu bir yürüyüş olmasıdır. (Açılımdaki terimlerin hepsi $\ge0$'dır ve bir terim ancak yürüyüşün bütün okları varsa pozitiftir.) Öyleyse düzenli stokastik matrisler tam olarak ilkel stokastik matrislerdir ve ilkel matrisler indirgenemezdir.
+
+\begin{lemma}\label{b13:iartiA}
+$A\ge0$, $n\times n$ ve indirgenemez ise $(I+A)^{n-1}>0$.
+\end{lemma}
+
+\begin{kanit}
+$I$ ile $A$ değiştiği için binom açılımı geçerlidir (Önerme~8.15'in kanıtındaki gibi): $(I+A)^{n-1}=\sum_{k=0}^{n-1}\binom{n-1}kA^k$. Bütün terimler $\ge0$'dır. $k=0$ terimi köşegeni pozitif yapar. $i\ne j$ ise $j$'den $i$'ye bir yol vardır. En kısa böyle yolun düğümleri birbirinden farklıdır (bir düğüm iki kez geçseydi aradaki döngüyü atarak daha kısa bir yol bulurduk), öyleyse uzunluğu $k\le n-1$'dir ve $(A^k)_{ij}>0$.
+\end{kanit}
+
+\begin{teorem}[Perron--Frobenius, Frobenius 1912]\label{b13:frobenius}
+$A\ge0$, $n\ge2$, indirgenemez, $r=\rho(A)$ ve $h$ periyodu olsun.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item $r>0$, $A$'nın basit bir özdeğeridir ve $A\bp=r\bp$ olacak biçimde bir $\bp>0$ vardır. Pozitif katları dışında $A$'nın negatif olmayan başka özvektörü yoktur.
+\item $A$'nın modülü $r$ olan özdeğerleri tam olarak $r,\ re^{2\pi i/h},\ \dots,\ re^{2\pi i(h-1)/h}$'dir ve her biri basittir.
+\item $A$ ilkeldir $\iff h=1\iff$ $r$'den farklı her özdeğer için $\abs\lambda<r$.
+\end{enumerate}
+\end{teorem}
+
+(a), Perron teoreminin $(I+A)^{n-1}>0$ matrisine uygulanmasıyla elde edilir (Alıştırma~\ref{b13:al-pf}). (b) ve (c)'nin kanıtı daha uzundur ve sayılar kuramından bir olgu (yeterince büyük her tamsayının, en büyük ortak böleni $1$ olan uzunlukların toplamı olarak yazılabilmesi) kullanır. Ayrıntı için Meyer'in ve Horn--Johnson'ın kitaplarının 8.~bölümlerine bakılabilir. (c)'nin bir yarısı elimizdedir: $A$ ilkel stokastik ise Teorem~\ref{b13:duzenli}(d) gereğince $r=1$'den farklı her özdeğer için $\abs\lambda<1$.
+
+\begin{ornek}[Döngüsel zincir ve tembel zincir]\label{b13:ornek-periyot}
+Üç durumlu bir zincir her adımda $1\to2\to3\to1$ döngüsünde ilerlesin:
+\[
+P=\begin{pmatrix}0&0&1\\1&0&0\\0&1&0\end{pmatrix},\qquad P^3=I,\qquad p_P(\lambda)=\lambda^3-1 .
+\]
+$P$ indirgenemezdir, kapalı yürüyüşlerin uzunlukları $3$'ün katlarıdır ve $h=3$. Özdeğerler $1,\omega,\omega^2$'dir ($\omega=e^{2\pi i/3}$), üçünün de modülü $1$'dir: Teorem~\ref{b13:frobenius}(b)'nin öngördüğü gibi. Tek durağan dağılım $\bpi=\frac13\bone$'dir, ama $P^k\bx_0$ dizisi $\bx_0=\bpi$ olmadıkça yakınsamaz: Dağılım üç adımda bir başa döner. Ortalamalar ise yakınsar: $I+P+P^2$ bütün elemanları $1$ olan matristir, öyleyse $\frac1m\sum_{k<m}P^k\to\frac13\bone\bone\T$. Teorem~\ref{b13:stokastik}(d)'nin kanıtında ortalama almamızın nedeni budur.
+
+Zinciri ``tembelleştirelim'': Her adımda yarı olasılıkla yerinde kalsın, $Q=\frac12(I+P)$. $Q^2=\frac14(I+2P+P^2)>0$, yani $Q$ düzenlidir. Özdeğerleri $\frac12(1+\omega^k)$'dır ve $\abs{1+\omega}=1$ olduğundan $\abs{\lambda_2}=\frac12$. Teorem~\ref{b13:duzenli} ve Önerme~\ref{b13:hiz} gereğince $Q^k\to\frac13\bone\bone\T$ ve hata her adımda yarıya iner. Köşegene konan küçük bir pozitiflik periyodikliği yok eder (Alıştırma~\ref{b13:al-tembel}).
+\end{ornek}
+
+\begin{derinlik}[Sonsuz boyutta Perron]
+Perron--Frobenius teoreminin sonsuz boyutlu kuzenleri vardır. Robert Jentzsch 1912'de, Frobenius'un son bildirisiyle aynı yıl, $\int K(x,y)f(y)\,dy$ biçiminde pozitif çekirdekli integral işlemcilerinin en büyük özdeğerinin basit olduğunu ve pozitif bir özfonksiyona ait olduğunu kanıtladı. Mark Krein ile Mark Rutman 1948'de sonucu, bir Banach uzayında bir koniyi koruyan kompakt işlemciler diline taşıdı. Garrett Birkhoff 1957'de, Hilbert'in projektif metriğine göre pozitif bir matrisin pozitif koniyi kesin olarak daralttığını gösterdi. Bu, daralma lemmasının (Lemma~\ref{b13:daralma}) geometrik özüdür: Pozitif bir dönüşüm, ışınları birbirine yaklaştırır ve yinelenince hepsini tek bir ışına, Perron vektörünün ışınına çeker. Aynı ilke, istatistik fizikteki aktarım matrislerinden olasılık kuramındaki ergodik teoremlere kadar pek çok yerde iş başındadır.
+\end{derinlik}
+
+\section{PageRank: web'in Perron vektörü}\label{b13:s-pagerank}
+
+1998'de web'de on milyonlarca sayfa vardı ve arama motorları bir sorguya uyan binlerce sayfayı çoğunlukla sözcük sıklığıyla sıralıyordu. Stanford'da doktora öğrencisi olan Sergey Brin ile Larry Page, bir sayfanın önemini \emph{öteki sayfaların ona verdiği bağlantılarla} ölçmeyi önerdiler. Ama her bağlantı eşit değildir: Önemli bir sayfadan gelen bağlantı daha çok, çok sayıda bağlantı veren bir sayfadan gelen bağlantı daha az değerlidir. Bu döngüsel tanımı, ``The anatomy of a large-scale hypertextual Web search engine'' makalesinde bir Markov zinciriyle kesinleştirdiler: ``Rastgele bir sörfçü'' bir sayfadan başlar ve bağlantılara rastgele tıklayarak ilerler. Arada sıkılır ve rastgele seçtiği başka bir sayfadan yeniden başlar. Sörfçünün bir sayfada bulunma olasılığı o sayfanın PageRank'idir.
+
+$n$ sayfa olsun, $j$ sayfası $d_j$ sayfaya bağlantı versin. Sörfçü $j$'den, bağlantı verdiği sayfalardan birine eşit olasılıkla geçer: $j\to i$ bağlantısı varsa $s_{ij}=1/d_j$, yoksa $s_{ij}=0$. Hiç bağlantı vermeyen (``sarkan'') bir sayfanın sütunu sıfırdır. O sütunu $\frac1n\bone$ ile değiştirelim: Sörfçü böyle bir sayfadan rastgele bir sayfaya gider. Elde edilen $S$ stokastiktir, ama indirgenebilir olabilir (dışarıya bağlantı vermeyen bir sayfa kümesi sörfçüyü hapseder) ya da periyodik olabilir. Bu durumda durağan dağılım tek olmayabilir ve kuvvet yöntemi yakınsamayabilir. Brin ile Page'in çözümü sıkılmaktır: Sörfçü her adımda $\alpha$ olasılıkla bir bağlantıyı izler, $1-\alpha$ olasılıkla rastgele bir sayfaya ışınlanır. \emph{Google matrisi}
+\[
+G=\alpha S+(1-\alpha)\tfrac1n\bone\bone\T,\qquad 0<\alpha<1,
+\]
+budur. Brin ile Page'in sözleriyle: ``$d$'yi genellikle $0{,}85$ alırız.''
+
+\begin{teorem}[Google matrisi]\label{b13:google}
+$S$, $n\times n$ stokastik, $0<\alpha<1$ ve $G=\alpha S+\frac{1-\alpha}n\bone\bone\T$ olsun.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item $G$ pozitif ve stokastiktir. Tek bir durağan dağılımı (PageRank vektörü) $\bpi>0$ vardır ve $\bpi=\frac{1-\alpha}n(I-\alpha S)^{-1}\bone$.
+\item $G$'nin $1$'den farklı her özdeğeri için $\abs\lambda\le\alpha$.
+\item Her $\bx_0$ dağılımı için $\bx_k=G\bx_{k-1}$ dizisi $\norm{\bx_k-\bpi}_1\le\alpha^k\norm{\bx_0-\bpi}_1\le2\alpha^k$ eşitsizliğini sağlar.
+\end{enumerate}
+\end{teorem}
+
+\begin{kanit}
+(a) $G$'nin elemanları $\ge\frac{1-\alpha}n>0$ ve $\bone\T G=\alpha\bone\T+\frac{1-\alpha}n(\bone\T\bone)\bone\T=\bone\T$. Teorem~\ref{b13:duzenli} ($m=1$) tek bir $\bpi>0$ durağan dağılımı verir. $G\bpi=\bpi$ ve $\bone\T\bpi=1$ olduğundan $\bpi=\alpha S\bpi+\frac{1-\alpha}n\bone$, yani $(I-\alpha S)\bpi=\frac{1-\alpha}n\bone$. $I-\alpha S$ tersinirdir: $(I-\alpha S)\bv=\bzero$, $\bv\ne\bzero$ olsaydı $S\bv=\frac1\alpha\bv$ ve $\frac1\alpha>1$, Teorem~\ref{b13:stokastik}(c) ile çelişirdi.
+(b) $G\bv=\lambda\bv$, $\bv\ne\bzero$, $\lambda\ne1$ ise Teorem~\ref{b13:duzenli}(d)'nin kanıtındaki gibi $\bone\T\bv=0$. O zaman $\lambda\bv=G\bv=\alpha S\bv$. $\lambda=0$ ise söylenecek bir şey yok. Değilse $\lambda/\alpha$, $S$'nin bir özdeğeridir ve Teorem~\ref{b13:stokastik}(c) ile $\abs{\lambda/\alpha}\le1$.
+(c) $\bw\in W$ için $G\bw=\alpha S\bw+\frac{1-\alpha}n\bone(\bone\T\bw)=\alpha S\bw$ ve Teorem~\ref{b13:stokastik}(b) ile $\norm{G\bw}_1\le\alpha\norm\bw_1$. $\bx_k-\bpi=G^k(\bx_0-\bpi)$ ve $\bx_0-\bpi\in W$.
+\end{kanit}
+
+(c)'nin pratik anlamı büyüktür. Hata sınırı sayfa sayısından bağımsızdır: $\alpha=0{,}85$ ile $2\alpha^k<10^{-8}$ için $k=118$ adım yeter, sayfa sayısı ister bin ister milyar olsun. Her adımda $G\bx=\alpha S\bx+\frac{1-\alpha}n\bone$ ($\bx$ bir dağılımsa) hesaplanır. $S$'nin sıfır olmayan elemanlarının sayısı bağlantı sayısı kadardır (sarkan sayfalar ayrıca ve ucuzca işlenir), dolayısıyla bir adımın maliyeti bağlantı sayısıyla orantılıdır. Brin ile Page, 26 milyon sayfanın PageRank'inin orta büyüklükte bir iş istasyonunda birkaç saatte hesaplanabildiğini yazıyordu. $\alpha$ küçüldükçe yakınsama hızlanır ama bağlantı yapısının etkisi azalır. $\alpha\to1$ iken $\bpi$, $S$'nin bir durağan dağılımına yaklaşır. $0{,}85$ bu iki istek arasında bir uzlaşmadır.
+
+\begin{ornek}[Beş sayfalık bir web]\label{b13:ornek-pagerank}
+Şekil~\ref{b13:sekil-web} içindeki web'de $1\to2,3,4$; $2\to3$; $3\to1$; $4\to3,5$ bağlantıları var ve $5$ sarkan bir sayfa. Sütunları $1,\dots,5$ sırasıyla
+\[
+S=\begin{pmatrix}0&0&1&0&1/5\\1/3&0&0&0&1/5\\1/3&1&0&1/2&1/5\\1/3&0&0&0&1/5\\0&0&0&1/2&1/5\end{pmatrix}.
+\]
+$\alpha=0{,}85$ ile $(I-\alpha S)\bpi=\frac{0{,}15}5\bone$ sistemi kesirli aritmetikle çözülünce
+\[
+\begin{aligned}
+\bpi&=\tfrac1{452\,041}(140\,820;\ 61\,600;\ 140\,140;\ 61\,600;\ 47\,881)\\
+&\approx(0{,}3115;\ 0{,}1363;\ 0{,}3100;\ 0{,}1363;\ 0{,}1059).
+\end{aligned}
+\]
+Şaşırtıcı bir sıralama: Üç sayfanın bağlantı verdiği $3$, tek bir sayfanın bağlantı verdiği $1$'in az farkla \emph{gerisindedir}. Çünkü $3$'ün oyları güçsüz ve oylarını bölüşen sayfalardan gelir, $1$ ise güçlü $3$'ün tek oyunu alır. $2$ ile $4$ aynı konumdadır ve PageRank'leri eşittir. Kuvvet yöntemi $\bx_0=\frac15\bone$'den başlayınca hata $\norm{\bx_k-\bpi}_1$ şöyle azalır: $0{,}443$, $0{,}217$, $0{,}128$, \dots, $k=20$'de $2{,}6\cdot10^{-5}$, $k=40$'ta $2{,}7\cdot10^{-9}$ (Şekil~\ref{b13:sekil-yakinsama}). Bu, Teorem~\ref{b13:google}(c) içindeki $0{,}443\cdot0{,}85^k$ sınırından çok daha hızlıdır. Nedeni ikinci özdeğerdir (Önerme~\ref{b13:hiz}): $G$'nin özdeğerleri $1$, $-0{,}418\pm0{,}469i$, $0{,}156$ ve $0$, dolayısıyla $\abs{\lambda_2}\approx0{,}628$. Bu da tam olarak $\alpha$ ile $S$'nin ikinci özdeğerinin modülünün ($0{,}739$) çarpımıdır (Alıştırma~\ref{b13:al-ikinci}). Sönüm olmasaydı ($\alpha=1$) $S$'nin durağan dağılımı $\frac1{62}(21,8,20,8,5)\approx(0{,}339;\ 0{,}129;\ 0{,}323;\ 0{,}129;\ 0{,}081)$ olurdu. Sıralama aynı kalır. Burada $S$ zaten düzenlidir ($5$'in kendine dönen oku vardır), ama gerçek web'de böyle bir güvence yoktur.
+\end{ornek}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth,
+  sayfa/.style={circle,draw=lacivert,thick,fill=acikmavi!50,align=center,inner sep=1pt,font=\small},
+  ok/.style={->,thick,bordo!80,shorten >=1pt}]
+  \node[sayfa,minimum size=17mm] (1) at (0,0) {$\mathbf 1$\\[-1pt]$0{,}312$};
+  \node[sayfa,minimum size=12mm] (2) at (2.6,1.9) {$\mathbf 2$\\[-1pt]$0{,}136$};
+  \node[sayfa,minimum size=17mm] (3) at (5.2,0) {$\mathbf 3$\\[-1pt]$0{,}310$};
+  \node[sayfa,minimum size=12mm] (4) at (2.6,-1.9) {$\mathbf 4$\\[-1pt]$0{,}136$};
+  \node[sayfa,minimum size=11mm,fill=kum!60] (5) at (7.8,-1.9) {$\mathbf 5$\\[-1pt]$0{,}106$};
+  \draw[ok] (1) -- (2);
+  \draw[ok] (1) to[bend left=12] (3);
+  \draw[ok] (3) to[bend left=12] (1);
+  \draw[ok] (1) -- (4);
+  \draw[ok] (2) -- (3);
+  \draw[ok] (4) -- (3);
+  \draw[ok] (4) -- (5);
+  \node[font=\scriptsize,align=center,text=gray] at (7.8,-0.55) {sarkan sayfa:\\her sayfaya $1/5$};
+\end{tikzpicture}
+\caption{Beş sayfalık web (Örnek~\ref{b13:ornek-pagerank}). Düğümlerdeki sayılar $\alpha=0{,}85$ için PageRank değerleridir, düğümlerin büyüklüğü bu değerlerle artar. Sayfa $1$'e yalnızca bir bağlantı gelir ama o bağlantı önemli bir sayfadan, $3$'ten gelir.}
+\label{b13:sekil-web}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.82\textwidth,height=6.2cm,ymode=log,xmin=0,xmax=40,ymin=1e-9,ymax=3,
+  xlabel={$k$},ylabel={$\norm{\bx_k-\bpi}_1$},grid=major,grid style={gray!20},
+  legend pos=south west,legend style={font=\scriptsize,fill=white,fill opacity=0.9,text opacity=1},tick label style={font=\scriptsize}]
+\addplot[only marks,mark=*,mark size=1.4pt,color=lacivert] coordinates {(0,4.431e-01) (2,1.276e-01) (4,4.049e-02) (6,2.043e-02) (8,6.988e-03) (10,3.156e-03) (12,1.139e-03) (14,4.610e-04) (16,1.757e-04) (18,6.878e-05) (20,2.562e-05) (22,1.074e-05) (24,4.464e-06) (26,1.586e-06) (28,7.353e-07) (30,2.207e-07) (32,1.152e-07) (34,3.884e-08) (36,1.804e-08) (38,6.422e-09) (40,2.674e-09)};
+\addlegendentry{PageRank, $\alpha=0{,}85$ (Örnek~\ref{b13:ornek-pagerank})}
+\addplot[thick,dashed,color=bordo,domain=0:40,samples=2] {0.4431*0.85^x};
+\addlegendentry{sınır $0{,}443\cdot0{,}85^k$ (Teorem~\ref{b13:google})}
+\addplot[thin,dotted,color=lacivert,domain=0:40,samples=2] {0.4431*0.6284^x};
+\addlegendentry{eğim $\abs{\lambda_2(G)}^k=0{,}628^k$}
+\addplot[only marks,mark=square*,mark size=1.3pt,color=zeytin] coordinates {(0,1.077) (1,4.769e-01) (2,2.169e-01) (3,9.892e-02) (4,4.512e-02) (5,2.058e-02) (6,9.389e-03) (7,4.283e-03) (8,1.954e-03) (9,8.912e-04) (10,4.065e-04) (11,1.854e-04) (12,8.459e-05) (13,3.858e-05) (14,1.760e-05) (15,8.029e-06) (16,3.662e-06) (17,1.671e-06) (18,7.620e-07) (19,3.476e-07) (20,1.586e-07)};
+\addlegendentry{hava durumu, $\abs{\lambda_2}=0{,}456$ (Örnek~\ref{b13:ornek-hava})}
+\end{axis}
+\end{tikzpicture}
+\caption{Kuvvet yönteminin yakınsaması, yarı logaritmik ölçekte. Hata her iki zincirde de yaklaşık $\abs{\lambda_2}^k$ gibi söner (Önerme~\ref{b13:hiz}). PageRank'te ikinci özdeğerler karmaşık eşlenik olduğu için azalma hafifçe dalgalıdır. Teorem~\ref{b13:google} içindeki $\alpha^k$ sınırı her web için geçerli ama kötümserdir.}
+\label{b13:sekil-yakinsama}
+\end{figure}
+
+Brin ile Page makalelerinde formülü sayfa sayfa yazmışlardı: $T_1,\dots,T_m$, $A$ sayfasına bağlantı veren sayfalar ve $C(T)$, $T$'nin verdiği bağlantı sayısı ise $\mathrm{PR}(A)=(1-d)+d\bigl(\mathrm{PR}(T_1)/C(T_1)+\dots+\mathrm{PR}(T_m)/C(T_m)\bigr)$. Hemen ardından ``PageRank'ler web sayfaları üzerinde bir olasılık dağılımı oluşturur, öyleyse bütün sayfaların PageRank'lerinin toplamı $1$'dir'' diye eklediler. Formüldeki $1-d$ yerine $(1-d)/n$ olmalıydı: Yazıldığı gibi toplam $n$ çıkar ve $\mathrm{PR}=n\bpi$ olur (Alıştırma~\ref{b13:al-brinpage}). Sıralama değişmediği için bu küçük tutarsızlığın pratikte önemi yoktu.
+
+\begin{etki}[Yirmi beş milyar dolarlık özvektör]
+Brin ile Page 1998'de Google şirketini kurdular. PageRank, Google'ın sıralamasında kullanılan pek çok sinyalden yalnızca biri oldu ve ayrıntıları zamanla değişti. Ama fikir, yani bir ağdaki önemin ağın kendi Perron vektörü olduğu fikri, kalıcı oldu. Kurt Bryan ile Tanya Leise'nin \textit{SIAM Review}'da 2006'da yayımladığı makale ``The \$25,000,000,000 eigenvector'' (Yirmi beş milyar dolarlık özvektör) başlığını taşır. Amy Langville ile Carl Meyer'in aynı yıl çıkan \textit{Google's PageRank and Beyond} kitabı konunun matematiğini, sarkan düğümlerden $\alpha$'nın seçimine ve ikinci özdeğere kadar, bir ders kitabı düzeyinde toplar. Aynı fikir bilimsel atıf ağlarında dergi ve makale etkisini ölçmekte, protein etkileşim ağlarında ve sosyal ağlarda ``merkezilik'' hesaplamakta kullanılır. Markov'un harf zinciri de yolculuğunu sürdürdü: Claude Shannon 1948'de İngilizce metni Markov zincirleriyle yaklaşık olarak üretti. Bugünün dil modellerinin uzak ataları bu $n$-harf ve $n$-sözcük zincirleridir.
+\end{etki}
+
+\section{Leontief'in ekonomisi ve Neumann serisi}\label{b13:s-leontief}
+
+Bir ekonomi $n$ sektörden oluşsun. $x_j$, $j$ sektörünün bir yıllık üretimi (para cinsinden) ve $a_{ij}\ge0$, $j$ sektörünün bir birim üretimi için $i$ sektöründen aldığı girdi olsun. Sektörler birbirinin ürününü kullandıktan sonra geriye, hanelerin ve dış ticaretin talebi $\bd\ge0$ için $\bx-A\bx$ kalır. Leontief'in sorusu şudur: Her $\bd\ge0$ talebini karşılayan negatif olmayan bir $\bx$ üretimi var mıdır, yani
+\[
+\bx=A\bx+\bd\iff(I-A)\bx=\bd
+\]
+denkleminin $\bx\ge0$ çözümü var mıdır? Sayılarda $x=ax+d$ denkleminin çözümü $x=d/(1-a)=d+ad+a^2d+\cdots$'dir ($\abs a<1$). Matrislerde de aynı geometrik seri işe yarar. Ama önce ``$A$ küçüktür'' sözünü anlamlı kılmalıyız.
+
+\begin{tanim}\label{b13:tanim-norm}
+$A\in M_n(\C)$ için $\norm A_1=\max_j\sum_i\abs{a_{ij}}$ (en büyük sütun toplamı) ve $\norm A_\infty=\max_i\sum_j\abs{a_{ij}}$ (en büyük satır toplamı). Genel olarak, $M_n(\C)$ üzerinde bir norm (Bölüm~9'daki anlamda: pozitif, türdeş, üçgen eşitsizliğini sağlayan) her $A,B$ için $\norm{AB}\le\norm A\norm B$ ve $\abs{a_{ij}}\le\norm A$ koşullarını da sağlıyorsa bu bölümde ona \emph{uyumlu norm} diyeceğiz.
+\end{tanim}
+
+\begin{lemma}\label{b13:normlar}
+$\norm\cdot_1$ ve $\norm\cdot_\infty$ uyumlu normlardır. Her $\bx$ için $\norm{A\bx}_1\le\norm A_1\norm\bx_1$.
+\end{lemma}
+
+\begin{kanit}
+Eşitsizlik Teorem~\ref{b13:stokastik}(b)'nin kanıtındaki hesaptır: $\norm{A\bx}_1\le\sum_j\bigl(\sum_i\abs{a_{ij}}\bigr)\abs{x_j}\le\norm A_1\norm\bx_1$. $AB$'nin $j$'inci sütunu $A(B\be_j)$ olduğundan bu sütunun $1$-normu en çok $\norm A_1\norm{B\be_j}_1\le\norm A_1\norm B_1$'dir, yani $\norm{AB}_1\le\norm A_1\norm B_1$. Pozitiflik, türdeşlik, üçgen eşitsizliği ve $\abs{a_{ij}}\le\norm A_1$ sütun sütun açıktır. $\norm A_\infty=\norm{A\T}_1$ ve $(AB)\T=B\T A\T$ olduğundan (Teorem~2.12) $\norm{AB}_\infty=\norm{B\T A\T}_1\le\norm A_\infty\norm B_\infty$.
+\end{kanit}
+
+Bölüm~12'nin işlemci normu $\norm A_2$ ve Frobenius normu da uyumludur ($\abs{a_{ij}}=\abs{\be_i\T A\be_j}\le\norm A_2\le\norm A_F$).
+
+\begin{teorem}[Neumann serisi]\label{b13:neumann}
+$\norm\cdot$ uyumlu bir norm ve $\norm A<1$ olsun. O zaman $I-A$ tersinirdir,
+\[
+(I-A)^{-1}=\sum_{k=0}^\infty A^k=I+A+A^2+\cdots
+\]
+(eleman eleman yakınsak) ve $\bigl\|(I-A)^{-1}-\sum_{k=0}^mA^k\bigr\|\le\norm I\,\dfrac{\norm A^{m+1}}{1-\norm A}$.
+\end{teorem}
+
+\begin{kanit}
+$(I-A)\bx=\bzero$, $\bx\ne\bzero$ olsun ve $X=[\,\bx\ \cdots\ \bx\,]$ ($n$ sütun) diyelim. $AX=X\ne0$ olduğundan $\norm X=\norm{AX}\le\norm A\norm X<\norm X$, çelişki. Öyleyse $I-A$ tersinirdir (Teorem~2.9). $S_m=\sum_{k=0}^mA^k$ için iç içe geçen toplam $(I-A)S_m=I-A^{m+1}$ verir. Soldan $(I-A)^{-1}$ ile çarpınca $(I-A)^{-1}-S_m=(I-A)^{-1}A^{m+1}$. $(I-A)^{-1}=I+A(I-A)^{-1}$ eşitliğinden $\norm{(I-A)^{-1}}\le\norm I+\norm A\norm{(I-A)^{-1}}$, yani $\norm{(I-A)^{-1}}\le\norm I/(1-\norm A)$. Öyleyse
+\[
+\norm{(I-A)^{-1}-S_m}\le\norm{(I-A)^{-1}}\,\norm A^{m+1}\le\norm I\frac{\norm A^{m+1}}{1-\norm A}\longrightarrow0,
+\]
+ve $\abs{a_{ij}}\le\norm A$ koşulu gereğince $S_m$'nin her elemanı $(I-A)^{-1}$'in karşılık gelen elemanına yakınsar.
+\end{kanit}
+
+$\norm A<1$ koşulu normun seçimine bağlıdır. $A=\begin{psmallmatrix}0&2\\0&0\end{psmallmatrix}$ için $\norm A_1=2$, ama $A^2=0$ ve seri $I+A$'da biter. Asıl koşul $\rho(A)<1$'dir: Her uyumlu norm için $\rho(A)\le\norm A$ (Alıştırma~\ref{b13:al-rho}) ve Bölüm~14'te $A^k\to0\iff\rho(A)<1$ kanıtlandığında yukarıdaki kanıt, $(I-A)^{-1}-S_m=(I-A)^{-1}A^{m+1}$ eşitliği sayesinde, $\rho(A)<1$ koşuluyla da yürüyecek.
+
+\begin{sonuc}[Üretken ekonomi]\label{b13:uretken}
+$A\ge0$ ve her sütun toplamı (ya da her satır toplamı) $1$'den küçükse $(I-A)^{-1}=\sum_kA^k\ge0$ olur. Her $\bd\ge0$ için $(I-A)\bx=\bd$ denkleminin tek çözümü $\bx=\bd+A\bd+A^2\bd+\cdots$, $\bx\ge\bd\ge0$ koşulunu sağlar.
+\end{sonuc}
+
+\begin{kanit}
+$\norm A_1<1$ (ya da $\norm A_\infty<1$). Teorem~\ref{b13:neumann}'deki kısmi toplamlar $\ge0$'dır, limitleri de öyle. $\bx=(I-A)^{-1}\bd=\bd+\sum_{k\ge1}A^k\bd$ ve her $A^k\bd\ge0$.
+\end{kanit}
+
+Sütun toplamının $1$'den küçük olması, bir liralık $j$ ürününün girdilerinin bir liradan az tutması, yani sektörün kârlı olması demektir. Serinin terimleri üretim ``turlarıdır'': $\bd$ talebi karşılamak için $A\bd$ kadar girdi, onu üretmek için $A^2\bd$ kadar girdi gerekir ve bu böyle sürer. $(I-A)^{-1}$'in $(i,j)$ elemanı, $j$ ürününe bir birimlik son talebin $i$ sektöründen doğrudan ve dolaylı olarak isteyeceği toplam üretimdir. Leontief bu matrise ``ters'' değil, ekonominin ``karşılıklı bağımlılık katsayıları'' gözüyle baktı.
+
+\begin{ornek}[İki sektörlü bir ekonomi]\label{b13:ornek-leontief}
+Tarım ve sanayiden oluşan bir ekonomide bir liralık tarım ürünü $0{,}30$ liralık tarım ve $0{,}10$ liralık sanayi girdisi, bir liralık sanayi ürünü $0{,}20$ liralık tarım ve $0{,}40$ liralık sanayi girdisi gerektirsin:
+\[
+A=\begin{pmatrix}0{,}3&0{,}2\\0{,}1&0{,}4\end{pmatrix},\qquad \norm A_1=0{,}6,\qquad (I-A)^{-1}=\frac1{0{,}4}\begin{pmatrix}0{,}6&0{,}2\\0{,}1&0{,}7\end{pmatrix}=\begin{pmatrix}1{,}5&0{,}5\\0{,}25&1{,}75\end{pmatrix}.
+\]
+Son talep $\bd=(100,200)$ (milyon lira) ise $\bx=(I-A)^{-1}\bd=(250,375)$. Denetim: $A\bx=(150,175)$ ve $\bx-A\bx=(100,200)$. Neumann serisinin kısmi toplamları $\bd=(100,200)$, $\bd+A\bd=(170,290)$, $+A^2\bd=(209,333)$, \dots, $S_8\bd\approx(249{,}35;\ 374{,}35)$'tir. Hata her adımda yarıya iner, çünkü $A$'nın özdeğerleri $0{,}5$ ve $0{,}2$'dir ve $\rho(A)=0{,}5$. Teorem~\ref{b13:neumann}'deki sınır daha yavaş, $0{,}6^{m+1}$ gibi azalır. Sanayiye bir liralık ek son talep, sanayiden toplam $1{,}75$, tarımdan $0{,}50$ liralık üretim ister.
+\end{ornek}
+
+PageRank de bir Neumann serisidir. $\norm{\alpha S}_1=\alpha<1$ olduğundan Teorem~\ref{b13:google}(a) ve Teorem~\ref{b13:neumann} ile
+\[
+\bpi=\frac{1-\alpha}n\sum_{k=0}^\infty\alpha^kS^k\bone=\sum_{k=0}^\infty(1-\alpha)\alpha^k\,S^k\bigl(\tfrac1n\bone\bigr).
+\]
+Sörfçü rastgele bir sayfadan başlar ve tam $k$ kez tıklayıp sıkılma olasılığı $(1-\alpha)\alpha^k$'dır. PageRank, bu geometrik uzunluklu gezintilerin sonunda varılan sayfanın dağılımıdır. $\alpha=0{,}85$ için ortalama gezinti $\alpha/(1-\alpha)\approx5{,}7$ tıklamadır.
+
+\begin{etki}[Leontief ve girdi--çıktı tabloları]
+Wassily Leontief (1905--1999) Petersburg'da büyüdü, Sovyetler Birliği'nden 1925'te ayrıldı, doktorasını 1928'de Berlin'de yaptı, 1931'de Amerika'ya geçti ve 1932'de Harvard'a girdi. 1936'da \textit{The Review of Economic Statistics}'te yayımladığı ``Quantitative input and output relations in the economic system of the United States'' makalesi ve 1941'de çıkan \textit{The Structure of American Economy, 1919--1929} kitabı, ekonomiyi doğrusal bir denklem sistemi olarak ölçmenin ilk büyük girişimleriydi. 1949'da Harvard'ın Mark~II hesap makinesini ekonomiyi yüzlerce sektöre bölen verilerle kurulmuş bir sistemi çözmek için kullandı. Anlatıldığına göre $500$ sektörlük veri $42$ bilinmeyenli bir sisteme indirilmiş ve makine $56$ saat çalışmıştı. 1973 Nobel İktisat Ödülü ona ``girdi--çıktı yönteminin geliştirilmesi ve önemli ekonomik sorunlara uygulanması için'' verildi. Bugün Türkiye'de TÜİK de dahil olmak üzere pek çok ülkenin istatistik kurumu girdi--çıktı tabloları yayımlar. Bir sektördeki bir şokun bütün ekonomiye nasıl yayıldığı $(I-A)^{-1}$ ile hesaplanır.
+\end{etki}
