@@ -6,14 +6,16 @@ Tek bölüm sınaması (kitap-dizisi dizininden): `bash araclar/derle.sh matemat
 Bütün kitap: `kitap.tex`'in başındaki komut (kum havuzu yüzünden kitap-dizisi dizininden `\input@path` ile; her geçişten önce
 çıktı dizinindeki eski .pdf/.log/.out silinir).
 
-**Durum: 🔄 yazılıyor.** Başlangıç 30 Aralık 2026 (zamanlanmış görev).
+**Durum: ✅ yayımlandı (30 Aralık 2026, 389 sayfa, A4, 11 pt).** Başlangıç 30 Aralık 2026 (zamanlanmış görev; b01–b12 ilk
+çalışmada, b13'ün son iki kısmı, b14, b15, ekler ve yayım aynı oturumun ikinci çalışmasında).
+PDF: `static/Lineer_Cebir_Dogrusalligin_Hikayesi.pdf`; yazılar: `content/{tr,en}/posts/lineer-cebir-dogrusalligin-hikayesi.md`.
 
 | Dosya | Durum |
 |---|---|
 | notlar/PLAN.md, notlar/YAZAR-YONERGESI.md, kitap.tex, m4-makrolar.tex, test-bolum.tex | bitti (30 Aralık) |
 | kapak, onsoz-metni | bitti (önsözdeki hikâye listesi bölümler bitince denetlenecek; derlendi, kapak görsel olarak denetlendi) |
 | b01--b15 | aşağıdaki tabloya bakın |
-| ekler (ek-ozet, kronoloji, kim kimdir, yanıtlar), kaynakca | yazılmadı (kitap bitince `python3 araclar/ekleri_olustur.py matematik-4-lineer-cebir --yaz`) |
+| ekler (ek-ozet, kronoloji, kim kimdir, yanıtlar), kaynakca | bitti (30 Aralık; `python3 araclar/ekleri_olustur.py matematik-4-lineer-cebir --yaz`: kronoloji 181, kim kimdir 138, kaynakça 180 (birincil 119, ders 21, tarih 40), özet 130 madde) |
 
 ## Bölümler
 
@@ -35,5 +37,31 @@ Bütün kitap: `kitap.tex`'in başındaki komut (kum havuzu yüzünden kitap-diz
 | b14-sayisal-lineer-cebir | 72,9 | 9 | 3 | 18 | 15 | 5 | 19 | 12 | ✅ 30 Aralık (Gauss–Gerling 26 Aralık 1823 "yarı uykuda", Jacobi 1845, Seidel 1874, von Neumann–Goldstine 1947, Turing 1948 ve NPL'de 18 denklem, Wilkinson 1959/1961/1984, Gershgorin 1931, Hestenes–Stiefel 1952, Francis/Kublanovskaya 1961, Dongarra–Sullivan 2000, TOP500 1993; normlar, ρ(A)≤‖A‖, A^k→0⇔ρ(A)<1 (Jordan), Gelfand formülü, koşul sayısı ve pertürbasyon, Hilbert matrisi, kayan nokta ve iç çarpımın geri kararlılığı, kısmi pivot, Gershgorin, köşegen baskınlık, Jacobi/Gauss–Seidel yakınsaması, T_n özdeğerleri, Rayleigh ve ters kuvvet, QR algoritması (Fibonacci örneği), eşlenik gradyan) |
 | b15-tensorler | 72,9 | 7 | 3 | 18 | 15 | 6 | 18 | 9 | ✅ 30 Aralık (Ricci–Levi-Civita 1900 Math. Ann. 54, Einstein–Grossmann (Kollros 1956 aktarımı), Entwurf 1913, Einstein 1916 toplam uzlaşımı, Zehfuss 1858, Pauli 1927, Schrödinger 1935 Verschränkung, Dirac 1939, Wielandt; çift doğrusal formlar, tensör çarpımı (evrensel özellik, teklik, varlık, taban), tensör rankı, Kronecker çarpımı, L(V,W)≅V*⊗W, Schmidt ayrışımı ve dolanıklık (Bell, CNOT), dış güç ve tabansız determinant, Pauli/su(2), [X,P]=iħI'nın sonlu boyutta imkânsızlığı, kaydırma işlemcisi, kapanış) |
 
+## Son denetim (30 Aralık 2026)
+- Bütün kitap: 389 sayfa (pdfinfo; A4), hata yok, tanımsız ya da çift tanımlı gönderim yok (b08'deki çift `b08:ch` etiketi
+  `b08:cayley-hamilton` yapıldı), 10 pt üstü taşma yok, PDF metninde `??` yok; PDF yer imleri var (son geçişte .out silinmedi).
+- Bölümler arası sabit numaralar (Teorem/Önerme/Lemma/Sonuç/Tanım/Örnek~N.M) bölüm dosyalarındaki sıraya göre betikle denetlendi:
+  b13'teki "Teorem~2.12" → "Önerme~2.12" düzeltildi; başka sorun yok.
+- Şekilli sayfalar (288, 305, 329) görsel olarak denetlendi.
+- olc.py:
+```
+== matematik-4-lineer-cebir: 15 bölüm; ortalama KB 70.6, kanıt 273, örnek 127, şekil 45, alıştırma 241
+  b01-dogrusal-denklemler.tex         75.2 KB  kanıt 16  örnek  7  şekil  3  alıştırma 17  kutu  5  tamam
+  b02-matrisler.tex                   69.3 KB  kanıt 18  örnek  9  şekil  3  alıştırma 14  kutu  5  tamam
+  b03-determinant.tex                 64.5 KB  kanıt 19  örnek  9  şekil  3  alıştırma 17  kutu  6  tamam
+  b04-vektor-uzaylari.tex             66.4 KB  kanıt 16  örnek 10  şekil  3  alıştırma 17  kutu  7  tamam
+  b05-taban-boyut.tex                 67.6 KB  kanıt 20  örnek 10  şekil  3  alıştırma 16  kutu  5  tamam
+  b06-dogrusal-donusumler.tex         69.1 KB  kanıt 21  örnek  9  şekil  3  alıştırma 16  kutu  5  tamam
+  b07-ozdegerler.tex                  68.9 KB  kanıt 16  örnek  9  şekil  3  alıştırma 15  kutu  5  tamam
+  b08-jordan.tex                      67.4 KB  kanıt 18  örnek  9  şekil  3  alıştırma 16  kutu  5  tamam
+  b09-ic-carpim.tex                   66.3 KB  kanıt 21  örnek 10  şekil  3  alıştırma 17  kutu  6  tamam
+  b10-dikgen-donusumler.tex           69.9 KB  kanıt 19  örnek  8  şekil  3  alıştırma 16  kutu  6  tamam
+  b11-spektral-teorem.tex             68.9 KB  kanıt 19  örnek  7  şekil  3  alıştırma 17  kutu  5  tamam
+  b12-svd.tex                         68.9 KB  kanıt 14  örnek  6  şekil  3  alıştırma 17  kutu  6  tamam
+  b13-markov-pagerank.tex             91.3 KB  kanıt 20  örnek  8  şekil  3  alıştırma 16  kutu  7  tamam
+  b14-sayisal-lineer-cebir.tex        72.9 KB  kanıt 18  örnek  9  şekil  3  alıştırma 15  kutu  5  tamam
+  b15-tensorler.tex                   72.9 KB  kanıt 18  örnek  7  şekil  3  alıştırma 15  kutu  6  tamam
+```
+
 ## Kalan iş
-b01–b15, ekler ve kaynakça, bütün kitabın derlenmesi ve denetimi, yayım.
+Yok. Sıradaki iş (SERI-PLANI): F2 düzeltmesi (derinleştirme), sonra M5.
