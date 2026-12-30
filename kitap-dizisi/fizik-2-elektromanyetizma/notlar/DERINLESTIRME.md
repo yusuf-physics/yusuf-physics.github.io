@@ -130,7 +130,7 @@ derinleştirecek; F2 giriş düzeyinde ama eksiksiz kanıtla kalır.
 
 | Bölüm | Durum | olc.py (KB / kanıt / örnek / şekil / alıştırma / kutu) | Test s. |
 |---|---|---|---|
-| b01 | ⏳ | 64,5 / 1 / 6 / 3 / 13 / 9 | 17 |
+| b01 | ✅ 31 Aralık | 76,7 / 6 / 6 / 4 / 14 / 9 (tamam) | 20 |
 | b02 | ⏳ | 65,8 / 4 / 7 / 3 / 14 / 7 | 18 |
 | b03 | ⏳ (yalnızca doğrulama) | 70,0 / 8 / 7 / 4 / 14 / 7 | 20 |
 | b04 | ⏳ | 58,5 / 11 / 6 / 3 / 13 / 5 | 17 |
