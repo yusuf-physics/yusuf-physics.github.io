@@ -1,0 +1,615 @@
+% =====================================================================
+\chapter{Sayısal Lineer Cebir: Hata, Kararlılık ve Yinelemeli Yöntemler}
+\label{b14:ch}
+% =====================================================================
+
+\epigraph{Dolaylı yol yarı uykuda, ya da insan başka şeyler düşünürken de yürütülebilir.}{--- Carl Friedrich Gauss, \textit{Gerling'e mektup} (26 Aralık 1823)}
+
+\begin{hikaye}[Yarı uykuda hesap, savaş sonrası korku ve hain bir polinom]
+26 Aralık 1823'te Gauss, öğrencisi ve Marburg'da Hessen'in nirengi ölçümlerini yürüten Christian Ludwig Gerling'e uzun bir mektup yazdı. Gerling en küçük kareler yönteminin verdiği ``normal denklemleri'' (Bölüm~9) çözmekte zorlanıyordu. Gauss ona dört Alman kentine giden doğrultular arasındaki açılardan kurulmuş dört bilinmeyenli bir örnek çözdü, ama yok etme yapmadan: Bir kaba tahminle başladı, denklemlerin ne kadar tutmadığına baktı, en çok tutmayan denklemin bilinmeyenini düzeltti ve bunu yineledi. Bu ``dolaylı'' yolu öğrencisine öğütledi: ``Bu yöntemi size taklit etmeniz için öneririm. [\dots] Dolaylı yol yarı uykuda, ya da insan başka şeyler düşünürken de yürütülebilir.'' Bir de kehanette bulundu: Gerling, en azından ikiden fazla bilinmeyen olduğunda, artık hemen hiç doğrudan yok etme yapmayacaktı. Mektubun İngilizce çevirisini 1951'de George Forsythe yayımladı. Carl Gustav Jacob Jacobi 1845'te \textit{Astronomische Nachrichten}'de benzer bir yinelemeyi bütün bilinmeyenleri aynı anda güncelleyerek yaptı. Philipp Ludwig von Seidel 1874'te Münih Akademisi'nde normal denklemler için bilinmeyenleri sırayla güncelleyen çeşidi inceledi. Bugün bu iki yöntem \emph{Jacobi} ve \emph{Gauss--Seidel} adlarıyla anılır.
+
+Yüz yıl sonra soru tersine döndü. İkinci Dünya Savaşı'nın sonunda ilk elektronik bilgisayarlar saniyede binlerce işlem yapabiliyordu, ama her işlemde sayının son basamağı yuvarlanıyordu. Yüzlerce bilinmeyenli bir sistemde milyonlarca yuvarlama birikirse ne olurdu? Harold Hotelling birkaç yıl önce karamsar bir tahmin yapmıştı: Gauss yok etmesinde hatalar bilinmeyen sayısıyla üstel olarak büyüyebilirdi. John von Neumann ile Herman Goldstine 1947'de \textit{Bulletin of the American Mathematical Society}'nin 53. cildinde neredeyse seksen sayfalık ``Numerical inverting of matrices of high order'' (Büyük mertebeden matrislerin sayısal tersi) makalesini yayımladılar. Makale yuvarlama hatalarının ilk modern çözümlemesiydi, ama yalnızca pozitif belirli matrisler için tatmin edici sınırlar verebiliyordu. Genel bir matrisi önce $A\T A$ ile pozitif belirli bir matrise çevirmeyi önerdiler.
+
+Aynı yıllarda Londra'daki Ulusal Fizik Laboratuvarı'nda (NPL) Alan Turing, Leslie Fox, E.\,T.~Goodwin ve genç James Wilkinson masa hesap makineleriyle on sekiz bilinmeyenli bir sistemi yok etmeyle çözdüler. Wilkinson'ın sonradan anlattığına göre Turing hesabın kötü sonuç vereceğini bekliyordu. Oysa çözüm denklemleri neredeyse kusursuz sağladı. Turing 1948'de \textit{Quarterly Journal of Mechanics and Applied Mathematics}'in ilk cildinde ``Rounding-off errors in matrix processes'' (Matris işlemlerinde yuvarlama hataları) makalesini yayımladı. Bu makale yok etmeyi bir $LU$ ayrışımı olarak yazdı (Bölüm~2) ve bir matrisin hatalara duyarlılığını ölçen sayıya \emph{koşul sayısı} adını verdi. Asıl açıklamayı Wilkinson getirdi. 1961'de \textit{Journal of the ACM}'de yayımladığı çözümlemede soruyu ters çevirdi: Hesaplanan çözüm doğru çözüme ne kadar yakın diye sormak yerine, hesaplanan çözümün \emph{hangi} sistemin tam çözümü olduğunu sordu. Bu \emph{geriye doğru hata çözümlemesi} sayısal lineer cebirin dilini değiştirdi.
+
+1950'lerin başında yinelemeli yöntemler ikinci bir doğuş yaşadı. Magnus Hestenes Los Angeles'taki Sayısal Analiz Enstitüsü'nde, Eduard Stiefel Zürih'teki ETH'de birbirinden bağımsız olarak aynı yöntemi buldular ve 1952'de birlikte yayımladılar: \emph{eşlenik gradyan} yöntemi. 1961'de İngiliz John Francis ile Sovyet Vera Kublanovskaya, yine birbirinden habersiz, bugün her bilgisayarda özdeğer hesaplayan QR algoritmasını yayımladılar. Francis 1962'de sayısal analizi bırakmış, algoritmasının ne kadar önemli olduğunu ancak 2007'de Gene Golub ile Frank Uhlig onu bulup haber verdiğinde öğrenmişti. 2000 yılında Jack Dongarra ile Francis Sullivan'ın \textit{Computing in Science \& Engineering} için seçtiği ``yüzyılın on algoritması'' arasında üçü bu bölümün konusudur.
+
+Bu bölümün soruları şunlar: On altı basamakla hesap yapan bir bilgisayarın çözdüğü sistemin yanıtına ne kadar güvenebiliriz? Hata nereden gelir: algoritmadan mı, sorunun kendisinden mi? Milyonlarca bilinmeyenli bir sistemi tersini hiç hesaplamadan nasıl çözeriz? Yol haritası: normlar ve spektral yarıçap; koşul sayısı; kayan nokta aritmetiği ve pivotlama; Gershgorin daireleri; Jacobi ve Gauss--Seidel yinelemeleri; özdeğerlerin hesabı; eşlenik gradyan.
+\end{hikaye}
+
+\section{Bir matris ne kadar büyük? Normlar ve spektral yarıçap}\label{b14:s-norm}
+
+Hata çözümlemesinin ilk aracı ``büyüklük'' ölçmektir: Bir hata vektörü ne kadar küçük, bir matris bir vektörü en çok kaç kat büyütür? Bölüm~9'da norm kavramını tanımlamıştık (Tanım~9.2: pozitiflik, türdeşlik, üçgen eşitsizliği). Bölüm~12 işlemci normunu ve Frobenius normunu, Bölüm~13 de en büyük sütun ve satır toplamlarını kullandı. Bu kesimde hepsini tek bir çerçevede topluyoruz. Bütün bölüm boyunca matrisler karmaşık elemanlı sayılabilir. Gerçel bir matrisi karmaşık bir matris olarak görmek, aşağıdaki formüllerden görüleceği gibi, normlarını değiştirmez.
+
+\begin{tanim}\label{b14:tanim-norm}
+$\bx\in\C^n$ için
+\[
+\norm\bx_1=\sum_{i=1}^n\abs{x_i},\qquad \norm\bx_2=\Bigl(\sum_{i=1}^n\abs{x_i}^2\Bigr)^{1/2},\qquad \norm\bx_\infty=\max_i\abs{x_i}.
+\]
+$p\in\{1,2,\infty\}$ ve $A\in M_n(\C)$ için
+\[
+\norm A_p=\sup_{\bx\ne\bzero}\frac{\norm{A\bx}_p}{\norm\bx_p}
+\]
+sayısına $A$'nın $\norm\cdot_p$ vektör normundan \emph{doğan} (ya da işlemci) normu \eng{induced norm} denir.
+\end{tanim}
+
+Üç vektör normunun üçgen eşitsizliği, $p=1,\infty$ için $\abs{x_i+y_i}\le\abs{x_i}+\abs{y_i}$'den, $p=2$ için Teorem~9.5'ten gelir. Ayrıca her $\bx$ için
+\[
+\norm\bx_\infty\le\norm\bx_2\le\norm\bx_1\le n\norm\bx_\infty
+\]
+olur: Tek bir $\abs{x_i}^2$ toplamdan büyük olamaz, $\bigl(\sum\abs{x_i}\bigr)^2$ açılınca $\sum\abs{x_i}^2$'den başka negatif olmayan çapraz terimler çıkar, ve $n$ terimin her biri en çok $\norm\bx_\infty$'dur. Böylece bir vektör dizisinin sıfıra gitmesi, hangi normda ölçüldüğüne bağlı değildir. $\norm A_p$'nin sonlu olduğu da buradan çıkar: $\abs{(A\bx)_i}\le\sum_j\abs{a_{ij}}\abs{x_j}\le M\norm\bx_1$ ($M=\max\abs{a_{ij}}$), yani $\norm{A\bx}_\infty\le M\norm\bx_1$ ve norm eşitsizlikleriyle oran sınırlıdır. $p=2$ için tanım Bölüm~12'deki işlemci normudur.
+
+\begin{onerme}[Doğan normlar]\label{b14:dogan}
+$p\in\{1,2,\infty\}$ ve $A,B\in M_n(\C)$ olsun.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item $\norm\cdot_p$, $M_n(\C)$ üzerinde bir normdur. $\norm{A\bx}_p\le\norm A_p\norm\bx_p$, $\norm{AB}_p\le\norm A_p\norm B_p$, $\norm I_p=1$ ve $\abs{a_{ij}}\le\norm A_p$. Özel olarak $\norm\cdot_p$, Bölüm~13'ün anlamında uyumlu bir normdur.
+\item $\norm A_1=\max_j\sum_i\abs{a_{ij}}$ (en büyük sütun toplamı), $\norm A_\infty=\max_i\sum_j\abs{a_{ij}}$ (en büyük satır toplamı) ve $\norm A_2=\sigma_1$ (en büyük tekil değer).
+\end{enumerate}
+\end{onerme}
+
+\begin{kanit}
+(a) $\norm{A\bx}_p\le\norm A_p\norm\bx_p$, tanımın kendisidir. $\norm A_p=0$ ise her $\bx$ için $A\bx=\bzero$, yani $A=0$. Türdeşlik açıktır. $\norm{(A+B)\bx}_p\le\norm{A\bx}_p+\norm{B\bx}_p\le(\norm A_p+\norm B_p)\norm\bx_p$ üçgen eşitsizliğini, $\norm{AB\bx}_p\le\norm A_p\norm{B\bx}_p\le\norm A_p\norm B_p\norm\bx_p$ çarpım eşitsizliğini verir. $\norm{I\bx}_p=\norm\bx_p$. Son olarak tek bir bileşenin modülü vektörün $p$-normunu aşamaz ve $\norm{\be_j}_p=1$, öyleyse $\abs{a_{ij}}=\abs{(A\be_j)_i}\le\norm{A\be_j}_p\le\norm A_p$.
+
+(b) $R$ en büyük satır toplamı olsun. $\abs{(A\bx)_i}\le\sum_j\abs{a_{ij}}\abs{x_j}\le\bigl(\sum_j\abs{a_{ij}}\bigr)\norm\bx_\infty\le R\norm\bx_\infty$, yani $\norm A_\infty\le R$. Eşitlik için $A\ne0$ alalım, $i_0$ satırının toplamı $R$ olsun. $a_{i_0j}\ne0$ ise $x_j=\overline{a_{i_0j}}/\abs{a_{i_0j}}$, değilse $x_j=1$ diyelim. $\norm\bx_\infty=1$ ve $(A\bx)_{i_0}=\sum_j\abs{a_{i_0j}}=R$, öyleyse $\norm A_\infty\ge R$. $\norm{A\bx}_1\le(\max_j\sum_i\abs{a_{ij}})\norm\bx_1$ eşitsizliği Lemma~13.14'tür. En büyük toplam $j_0$ sütunundaysa $\bx=\be_{j_0}$ için eşitlik sağlanır. $\norm A_2=\sigma_1$, Teorem~12.6(a)'dır. Üç formül de yalnızca $\abs{a_{ij}}$'lere ya da $A^*A$'ya bağlıdır. Bu yüzden gerçel bir $A$ için üst sınırı $\R^n$'de ya da $\C^n$'de almak aynı sayıyı verir.
+\end{kanit}
+
+Bir matrisin büyüklüğünü ölçmenin normdan bağımsız bir yolu da vardır: özdeğerlerinin en büyük modülü. Bölüm~13'te Perron kökü için kullandığımız bu sayıya şimdi genel bir ad verelim.
+
+\begin{tanim}\label{b14:tanim-rho}
+$A\in M_n(\C)$'nin \emph{spektral yarıçapı} \eng{spectral radius} $\rho(A)=\max\set{\abs\lambda}{\lambda,\ A\text{'nın bir özdeğeri}}$ sayısıdır.
+\end{tanim}
+
+\begin{teorem}[Spektral yarıçap normu aşmaz]\label{b14:rho-norm}
+$\norm\cdot$, $M_n(\C)$ üzerinde uyumlu bir norm ise (özel olarak doğan normlardan biriyse) her $A$ için $\rho(A)\le\norm A$.
+\end{teorem}
+
+\begin{kanit}
+$A\bv=\lambda\bv$, $\bv\ne\bzero$ olsun ve $X=[\,\bv\ \cdots\ \bv\,]$ ($n$ sütun) diyelim. $AX=\lambda X$ ve $X\ne0$, öyleyse $\abs\lambda\norm X=\norm{AX}\le\norm A\norm X$ ve $\abs\lambda\le\norm A$. Doğan bir normda $X$'e gerek yoktur: $\abs\lambda\norm\bv_p=\norm{A\bv}_p\le\norm A_p\norm\bv_p$.
+\end{kanit}
+
+Bu, Bölüm~13'teki Alıştırma~13.9(a)'dır. Eşitsizlik çok gevşek olabilir: $N=\begin{psmallmatrix}0&1\\0&0\end{psmallmatrix}$ için $\rho(N)=0$, ama $N\ne0$ olduğundan hiçbir normda $\norm N=0$ değildir. Spektral yarıçap bir norm değildir. Yine de matrisin kuvvetlerinin uzun dönem davranışını tam olarak o belirler. Bu bölümün yinelemeli yöntemlerinin hepsi aşağıdaki teoreme dayanır.
+
+\begin{teorem}[Kuvvetlerin sönümü]\label{b14:sonum}
+$A\in M_n(\C)$ için $A^k\to0$ (eleman eleman, $k\to\infty$) olması için gerek ve yeter koşul $\rho(A)<1$ olmasıdır.
+\end{teorem}
+
+\begin{kanit}
+($\Rightarrow$) $A\bv=\lambda\bv$, $\bv\ne\bzero$ olsun. $A^k\bv=\lambda^k\bv$ (Önerme~7.2) ve sol yan sıfıra gittiğinden, $\bv$'nin sıfırdan farklı bir $v_i$ bileşeni için $\lambda^kv_i\to0$, yani $\lambda^k\to0$. Bu ancak $\abs\lambda<1$ ise olur.
+
+($\Leftarrow$) Jordan normal biçimi teoremine (Teorem~8.12) göre $A=PJP^{-1}$, $J=\diag(J_{m_1}(\lambda_1),\dots,J_{m_s}(\lambda_s))$ ve $A^k=PJ^kP^{-1}$. $A^k$'nın her elemanı, $J^k$'nın elemanlarının $P$ ile $P^{-1}$'in elemanlarına bağlı sabit katsayılı bir doğrusal bileşimidir. Öyleyse $J^k\to0$ olduğunu, bunun için de her bloğun kuvvetlerinin sıfıra gittiğini göstermek yeter. Jordan bloğunun polinomları önermesi (Önerme~8.15), $J_m(\lambda)^k$'nın $j$'inci üst köşegeninde ($0\le j\le m-1$) $\binom kj\lambda^{k-j}$ bulunduğunu söyler. $\lambda=0$ ise $k\ge m$ için $J_m(0)^k=0$'dır. $0<\abs\lambda<1$ ise sabit $j$ için
+\[
+\Bigl|\binom kj\lambda^{k-j}\Bigr|\le k^j\abs\lambda^{k-j}=\abs\lambda^{-j}\,k^j\abs\lambda^k\longrightarrow0,
+\]
+çünkü $0<r<1$ için $k^jr^k\to0$'dır (M2: üstel azalma her polinom büyümesini yener). Bloktaki eleman sayısı sonlu olduğundan $J_m(\lambda)^k\to0$.
+\end{kanit}
+
+$\abs{a_{ij}}\le\norm A_p\le n\max\abs{a_{ij}}$ eşitsizlikleri (Önerme~\ref{b14:dogan}; $p=2$ için $\norm A_2\le\norm A_F$) gereğince ``$A^k\to0$'' ile ``$\norm{A^k}_p\to0$'' aynı şeydir. Bölüm~8'deki Alıştırma~8.14 teoremin ($\Leftarrow$) yönüydü. Teoremin iki önemli sonucu var. Birincisi, spektral yarıçapın bir norm limiti olarak yazılabilmesidir.
+
+\begin{sonuc}[Gelfand formülü]\label{b14:gelfand}
+$p\in\{1,2,\infty\}$ ve $A\in M_n(\C)$ için $\rho(A)=\lim_{k\to\infty}\norm{A^k}_p^{1/k}$.
+\end{sonuc}
+
+\begin{kanit}
+$A\bv=\lambda\bv$ ise $A^k\bv=\lambda^k\bv$, öyleyse $\abs\lambda^k\le\norm{A^k}_p$ ve $\rho(A)\le\norm{A^k}_p^{1/k}$. Öte yandan $\eps>0$ için $B=A/(\rho(A)+\eps)$ matrisinin özdeğerleri $\lambda/(\rho(A)+\eps)$'dur ve $\rho(B)<1$. Teorem~\ref{b14:sonum} gereğince $\norm{B^k}_p\to0$, öyleyse bir $K$'dan sonra $\norm{B^k}_p<1$, yani $\norm{A^k}_p^{1/k}<\rho(A)+\eps$. İki eşitsizlik, $k\ge K$ için $\rho(A)\le\norm{A^k}_p^{1/k}<\rho(A)+\eps$ verir.
+\end{kanit}
+
+İkincisi, Bölüm~13'ün verdiği bir sözün yerine getirilmesidir. Leontief modelinde Neumann serisinin yakınsaması için $\norm A<1$ yerine $\rho(A)<1$ yeter: $1$ bir özdeğer olmadığından $I-A$ tersinirdir (Teorem~7.1). Teorem~13.15'in kanıtındaki $(I-A)^{-1}-\sum_{k=0}^mA^k=(I-A)^{-1}A^{m+1}$ eşitliğinin sağ yanı da Teorem~\ref{b14:sonum} gereğince sıfıra gider. Böylece $\rho(A)<1$ ise $(I-A)^{-1}=\sum_{k\ge0}A^k$ olur.
+
+\begin{ornek}[Sönmeden önce kabaran kuvvetler]\label{b14:ornek-kambur}
+$A=\begin{psmallmatrix}0{,}9&1000\\0&0{,}9\end{psmallmatrix}$ için $\rho(A)=0{,}9<1$, öyleyse $A^k\to0$. Ama $\norm A_\infty=1000{,}9$ ve Önerme~8.15'teki formül $A^k=\begin{psmallmatrix}0{,}9^k&1000\,k\,0{,}9^{k-1}\\0&0{,}9^k\end{psmallmatrix}$ verir. Sağ üst eleman önce büyür. $k=9$ ve $k=10$'da en büyük değerine, yaklaşık $3874$'e ulaşır ($10\cdot0{,}9=9$ olduğundan bu iki değer eşittir). $1$'in altına ancak $k=112$'de iner. Spektral yarıçap uzun dönemi anlatır, kısa dönemi değil: Normal olmayan matrislerde $\norm{A^k}$ sönmeden önce ``kabarabilir''. Normal bir matriste ise $\norm{A^k}_2=\rho(A)^k$'dır (Alıştırma~\ref{b14:al-normal}).
+\end{ornek}
+
+\begin{kuramnotu}[Bütün normlar denktir, ama sabitler önemlidir]
+Sonlu boyutlu bir uzayda herhangi iki norm denktir: $c\norm\bx\le\norm\bx'\le C\norm\bx$ olacak biçimde $0<c\le C$ sabitleri vardır. Kanıt birim kürenin tıkızlığına (M3) dayanır. Biz üç somut normla çalıştığımız için açık eşitsizlikler yetti. ``Yakınsama normdan bağımsızdır'', ama sayısal hesapta sabitler önemlidir: $n=10^6$ bilinmeyenli bir sistemde $\norm\bx_1\le n\norm\bx_\infty$ eşitsizliğindeki çarpan bir milyondur. Gelfand formülü bu açıdan şaşırtıcıdır: Hangi normla başlanırsa başlansın, $\norm{A^k}^{1/k}$ normun hiç görmediği özdeğerlerden gelen aynı sayıya, $\rho(A)$'ya yakınsar. Formül, adını sonsuz boyutlu ``Banach cebirleri'' için kanıtlayan İsrail Gelfand'dan (1941) alır.
+\end{kuramnotu}
+
+\section{Koşul sayısı: Sorun ne kadar hassas?}\label{b14:s-kosul}
+
+Bir hesabın hatasının iki kaynağı vardır: veri (katsayılar ölçümden gelir ya da bilgisayara girerken yuvarlanır) ve algoritma (her ara işlem yeni bir yuvarlama ekler). Bu kesim birincisini inceliyor: Algoritma kusursuz olsa bile, verideki küçük bir değişiklik çözümü ne kadar değiştirebilir? Yanıt algoritmaya değil, yalnızca soruna bağlıdır.
+
+\begin{ornek}[Neredeyse paralel iki doğru]\label{b14:ornek-paralel}
+\[
+\begin{aligned}x+y&=2\\ x+1{,}0001\,y&=2{,}0001\end{aligned}\qquad\Longrightarrow\qquad (x,y)=(1,1).
+\]
+Sağ yanın ikinci bileşenini $0{,}0001$ artırıp $2{,}0002$ yapalım. Yeni çözüm $(x,y)=(0,2)$'dir. $\infty$-normunda sağ yandaki göreli değişiklik $10^{-4}/2{,}0001\approx5\cdot10^{-5}$, çözümdeki göreli değişiklik ise $\norm{(-1,1)}_\infty/\norm{(1,1)}_\infty=1$'dir. Veri hatası yaklaşık yirmi bin kat büyümüştür. Nedeni geometriktir: İki doğrunun normal vektörleri $(1,1)$ ve $(1;\,1{,}0001)$ arasındaki açı yaklaşık $5\cdot10^{-5}$ radyan, yani $0{,}003$ derecedir. Doğrulardan biri azıcık kayınca kesişme noktası doğrular boyunca uzağa kayar (Şekil~\ref{b14:sekil-paralel}). Matrisin tersi
+\[
+A^{-1}=\begin{pmatrix}10001&-10000\\-10000&10000\end{pmatrix}
+\]
+büyük elemanlarıyla aynı şeyi söyler. Bir de şuna dikkat edelim: Yanlış ``çözüm'' $\hat\bx=(0,2)$, özgün sistemi neredeyse sağlar. Kalan vektörü $\br=\bb-A\hat\bx=(0;\,-0{,}0001)$'dir. Kalanın küçük olması, hatanın küçük olduğu anlamına gelmez.
+\end{ornek}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.9,>=Stealth]
+\begin{scope}
+  \draw[->,gray] (0,0) -- (2.25,0) node[below]{\small $x$};
+  \draw[->,gray] (0,0) -- (0,2.25) node[left]{\small $y$};
+  \fill[bordo!35] (1.15,1) -- (1,1.15) -- (0.85,1) -- (1,0.85) -- cycle;
+  \draw[lacivert,thick] (0.1,0.1) -- (2.1,2.1);
+  \draw[lacivert,dashed] (0.25,0.1) -- (2.1,1.95);
+  \draw[lacivert,dashed] (0.1,0.25) -- (1.95,2.1);
+  \draw[zeytin,thick] (0.1,1.9) -- (1.9,0.1);
+  \draw[zeytin,dashed] (0.25,1.9) -- (1.9,0.25);
+  \draw[zeytin,dashed] (0.1,1.75) -- (1.75,0.1);
+  \fill (1,1) circle (0.6pt);
+  \node[font=\small,align=center] at (1.1,-0.32) {$x-y=0,\ x+y=2$\\ iyi koşullu};
+\end{scope}
+\begin{scope}[xshift=2.9cm]
+  \draw[->,gray] (0,0) -- (2.25,0) node[below]{\small $x$};
+  \draw[->,gray] (0,0) -- (0,2.25) node[left]{\small $y$};
+  \draw[lacivert,semithick] (0.1,1.9) -- (1.9,0.1);
+  \draw[lacivert,dashed] (0.15,1.9) -- (1.95,0.1);
+  \draw[lacivert,dashed] (0.05,1.9) -- (1.85,0.1);
+  \draw[zeytin,semithick] (0.1,1.75) -- (2.0,{0.2/1.2});
+  \draw[zeytin,dashed] (0.1,{2.15/1.2}) -- (2.0,{0.25/1.2});
+  \draw[zeytin,dashed] (0.1,{2.05/1.2}) -- (2.0,{0.15/1.2});
+  \fill[bordo,opacity=0.55] (1.55,0.5) -- (1.05,1) -- (0.45,1.5) -- (0.95,1) -- cycle;
+  \fill (1,1) circle (0.6pt);
+  \node[font=\small,align=center] at (1.1,-0.32) {$x+y=2,\ x+1{,}2y=2{,}2$\\ kötü koşullu};
+\end{scope}
+\end{tikzpicture}
+\caption{Sağ yanlardaki küçük belirsizlikler (kesikli çizgiler arasındaki şeritler) kesişme noktasını gölgeli bölgede herhangi bir yere taşıyabilir. Solda doğrular dik kesişir ve bölge küçüktür. Sağda doğrular neredeyse paraleldir: Sağ yanlardaki $\pm0{,}05$'lik belirsizlik uzun ince bir bölge verir ve $y$, $0{,}5$ ile $1{,}5$ arasında herhangi bir değer olabilir. (Görünür olsun diye sağda $1{,}0001$ yerine $1{,}2$ alındı.)}
+\label{b14:sekil-paralel}
+\end{figure}
+
+\begin{tanim}\label{b14:tanim-kosul}
+Tersinir bir $A\in M_n(\C)$ ve $p\in\{1,2,\infty\}$ için $\kappa_p(A)=\norm A_p\norm{A^{-1}}_p$ sayısına $A$'nın ($p$-normundaki) \emph{koşul sayısı} \eng{condition number} denir.
+\end{tanim}
+
+$1=\norm I_p=\norm{AA^{-1}}_p\le\norm A_p\norm{A^{-1}}_p$ olduğundan her zaman $\kappa_p(A)\ge1$'dir. Sıfırdan farklı her $c$ için $\kappa_p(cA)=\kappa_p(A)$: Koşul sayısı ölçekten bağımsızdır. Bu yüzden ``küçük determinant'' kötü koşulun ölçüsü değildir: $10^{-1}I_{20}$'nin determinantı $10^{-20}$'dir, ama koşul sayısı $1$'dir. Bölüm~12'de gördüğümüz gibi $\kappa_2(A)=\sigma_1/\sigma_n$, yani birim kürenin görüntüsü olan elipsoidin en uzun ve en kısa yarı eksenlerinin oranıdır. Aynı yerde $1/\kappa_2(A)$'nın, $A$'nın tekil matrislere göreli uzaklığı olduğunu da görmüştük (Sonuç~12.10). Örnek~\ref{b14:ornek-paralel}'deki matris için $\kappa_\infty(A)=2{,}0001\cdot20001=40004{,}0001$ ve $\kappa_2(A)\approx40002$'dir. Matris, tekil bir matrise göreli olarak yaklaşık $2{,}5\cdot10^{-5}$ uzaklıktadır: $1{,}0001$ yerine $1$ yazmak onu tekil yapar.
+
+\begin{lemma}[Tersin pertürbasyonu]\label{b14:pert-ters}
+$A$ tersinir, $\norm\cdot$ doğan normlardan biri ve $\norm{A^{-1}}\norm E<1$ olsun. O zaman $A+E$ tersinirdir ve
+\[
+\norm{(A+E)^{-1}}\le\frac{\norm{A^{-1}}}{1-\norm{A^{-1}}\norm E}.
+\]
+\end{lemma}
+
+\begin{kanit}
+$A+E=A(I+A^{-1}E)=A(I-B)$, $B=-A^{-1}E$ ve $\norm B\le\norm{A^{-1}}\norm E<1$. Doğan normlar uyumlu olduğundan (Önerme~\ref{b14:dogan}) Neumann serisi teoremi (Teorem~13.15) uygulanır: $I-B$ tersinirdir ve teoremin kanıtında gördüğümüz gibi $\norm{(I-B)^{-1}}\le\norm I/(1-\norm B)=1/(1-\norm B)$. İki tersinir matrisin çarpımı olarak $A+E$ tersinirdir, $(A+E)^{-1}=(I-B)^{-1}A^{-1}$ ve $\norm{(A+E)^{-1}}\le\norm{A^{-1}}/(1-\norm B)$. Paydadaki $\norm B$ yerine ondan büyük olan $\norm{A^{-1}}\norm E$ yazılınca sağ yan büyür.
+\end{kanit}
+
+\begin{teorem}[Göreli hata sınırları]\label{b14:pert}
+$A$ tersinir, $\bb\ne\bzero$, $A\bx=\bb$ ve $\norm\cdot$ doğan normlardan biri, $\kappa=\norm A\norm{A^{-1}}$ olsun.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item $A(\bx+\delta\bx)=\bb+\delta\bb$ ise
+\[
+\frac{\norm{\delta\bx}}{\norm\bx}\le\kappa\,\frac{\norm{\delta\bb}}{\norm\bb},
+\]
+ve her $A$ için eşitliği sağlayan $\bb\ne\bzero$ ve $\delta\bb\ne\bzero$ vardır.
+\item $(A+\delta A)(\bx+\delta\bx)=\bb+\delta\bb$ ve $\norm{A^{-1}}\norm{\delta A}<1$ ise
+\[
+\frac{\norm{\delta\bx}}{\norm\bx}\le\frac{\kappa}{1-\kappa\,\norm{\delta A}/\norm A}\left(\frac{\norm{\delta A}}{\norm A}+\frac{\norm{\delta\bb}}{\norm\bb}\right).
+\]
+\end{enumerate}
+\end{teorem}
+
+\begin{kanit}
+(a) Çıkarma $A\,\delta\bx=\delta\bb$, yani $\delta\bx=A^{-1}\delta\bb$ verir, öyleyse $\norm{\delta\bx}\le\norm{A^{-1}}\norm{\delta\bb}$. Öte yandan $\norm\bb=\norm{A\bx}\le\norm A\norm\bx$, yani $1/\norm\bx\le\norm A/\norm\bb$. İki eşitsizliği çarpınca istenen çıkar. Eşitlik için iki eşitsizliğin de eşitlik olması yeter. Önerme~\ref{b14:dogan}'in kanıtında ($p=1,\infty$) ve Teorem~12.6(a)'da ($p=2$) gördüğümüz gibi doğan normun tanımındaki üst sınıra bir vektörde ulaşılır. $\norm{A\bx}=\norm A\norm\bx$ olan bir $\bx\ne\bzero$ ve $\norm{A^{-1}\delta\bb}=\norm{A^{-1}}\norm{\delta\bb}$ olan bir $\delta\bb\ne\bzero$ seçip $\bb=A\bx$ alalım.
+
+(b) $(A+\delta A)(\bx+\delta\bx)=\bb+\delta\bb$ eşitliğinden $A\bx=\bb$'yi çıkarınca $(A+\delta A)\,\delta\bx=\delta\bb-\delta A\,\bx$ bulunur. Lemma~\ref{b14:pert-ters} gereğince $A+\delta A$ tersinirdir ve
+\[
+\norm{\delta\bx}\le\frac{\norm{A^{-1}}}{1-\norm{A^{-1}}\norm{\delta A}}\bigl(\norm{\delta\bb}+\norm{\delta A}\norm\bx\bigr).
+\]
+$\norm\bx$'e bölüp (a)'daki $\norm{\delta\bb}/\norm\bx\le\norm A\,\norm{\delta\bb}/\norm\bb$ eşitsizliğini kullanalım ve $\norm{A^{-1}}=\kappa/\norm A$ yazalım:
+\[
+\frac{\norm{\delta\bx}}{\norm\bx}\le\frac{\norm{A^{-1}}\norm A}{1-\norm{A^{-1}}\norm{\delta A}}\left(\frac{\norm{\delta\bb}}{\norm\bb}+\frac{\norm{\delta A}}{\norm A}\right),\qquad \norm{A^{-1}}\norm{\delta A}=\kappa\frac{\norm{\delta A}}{\norm A}.\qedhere
+\]
+\end{kanit}
+
+Teoremin pratik okunuşu basittir: Verideki göreli hata $10^{-t}$ ve $\kappa\approx10^s$ ise çözümün yaklaşık $s$ basamağı güvenilmezdir. (a)'nın bir sonucu da kalan vektörüyle ilgilidir. $\hat\bx$ herhangi bir yaklaşık çözüm ve $\br=\bb-A\hat\bx$ ise $A\hat\bx=\bb-\br$, öyleyse (a) $\delta\bb=-\br$ ile
+\[
+\frac{\norm{\bx-\hat\bx}}{\norm\bx}\le\kappa\,\frac{\norm\br}{\norm\bb}
+\]
+verir. Küçük bir kalan, ancak koşul sayısı küçükse küçük bir hata demektir. Örnek~\ref{b14:ornek-paralel}'de $\norm\br_\infty/\norm\bb_\infty=5\cdot10^{-5}$ idi ve bu sınır $\approx2$ verir: Hata gerçekten $1$'dir. Turing 1948'de iki ayrı koşul sayısı tanımlamıştı. Biri Frobenius normuna, öteki matrisin en büyük elemanına dayanıyordu. Bugünkü $\norm A\norm{A^{-1}}$ biçimi sonradan yerleşti, ama ad onundur.
+
+\begin{ornek}[Hilbert matrisi]\label{b14:ornek-hilbert}
+$[0,1]$ aralığında bir fonksiyona $1,x,\dots,x^{n-1}$ tek terimlileriyle en küçük kareler anlamında polinom uydurmak isteyelim. Normal denklemlerin matrisi (Bölüm~9) $h_{ij}=\int_0^1x^{i-1}x^{j-1}\,dx=1/(i+j-1)$ elemanlı $H_n$ \emph{Hilbert matrisidir}. Hilbert bu matrisi Legendre polinomları üzerine bir makalesinde incelemişti. $H_n$ simetrik ve pozitif belirlidir (bir Gram matrisidir), ama koşul sayısı korkunç bir hızla büyür:
+\begin{center}
+\small
+\begin{tabular}{c|ccccc}
+$n$&2&3&4&5&6\\ \hline
+$\kappa_2(H_n)$&$19{,}3$&$524$&$1{,}55\cdot10^{4}$&$4{,}77\cdot10^{5}$&$1{,}50\cdot10^{7}$\\[3pt]
+$n$&7&8&9&10&12\\ \hline
+$\kappa_2(H_n)$&$4{,}75\cdot10^{8}$&$1{,}53\cdot10^{10}$&$4{,}93\cdot10^{11}$&$1{,}60\cdot10^{13}$&$1{,}71\cdot10^{16}$
+\end{tabular}
+\end{center}
+Ardışık oranlar $27$'den $32$'ye çıkar: Koşul sayısı her yeni satır ve sütunla otuz kata yakın büyür. Bir deney: Çift duyarlıkta (yaklaşık 16 basamak) $H_n\bx=H_n\bone$ sistemini standart bir kütüphane yordamıyla (kısmi pivotlu yok etme) çözelim; doğru yanıt $\bx=\bone$'dir. En büyük bileşen hatası $n=4$'te yaklaşık $7\cdot10^{-14}$, $n=8$'de $1{,}2\cdot10^{-7}$, $n=10$'da $1{,}7\cdot10^{-4}$, $n=12$'de ($\kappa_2\approx1{,}7\cdot10^{16}$) $0{,}7$'dir. Buna karşılık bağıl kalan $\norm\br_\infty/\norm\bb_\infty$ her $n$ için $2\cdot10^{-16}$'nın altındadır: Algoritma işini kusursuz yapmıştır ve hata, Teorem~\ref{b14:pert}'nin öngördüğü gibi, $10^{-16}$ mertebesindeki yuvarlama hatasının $\kappa$ ile büyümesidir. Tek terimliler $[0,1]$ üzerinde neredeyse doğrusal bağımlıdır. Legendre polinomları gibi dikgen bir taban (Bölüm~9) aynı uydurma problemini iyi koşullu hale getirir.
+\end{ornek}
+
+\section{Kayan nokta aritmetiği, geriye doğru hata ve pivotlama}\label{b14:s-kayan}
+
+Bugünkü bilgisayarların hemen hepsi gerçel sayıları 1985'te kabul edilen IEEE~754 standardına göre saklar. Bu standardın gelişmesine William Kahan öncülük etmişti. ``Çift duyarlıklı'' bir sayı
+\[
+x=\pm(1{,}d_1d_2\dots d_{52})_2\cdot2^{e},\qquad d_i\in\{0,1\},\quad -1022\le e\le1023,
+\]
+biçimindedir (\emph{kayan noktalı sayılar} \eng{floating-point numbers}). $1$'den büyük ilk kayan noktalı sayı $1+\eps_M$'dir; $\eps_M=2^{-52}\approx2{,}22\cdot10^{-16}$ sayısına \emph{makine epsilonu} denir. Aralıktaki her gerçel $x$, en yakın kayan noktalı sayıya yuvarlanır ve yuvarlanmış değer için
+\[
+\mathrm{fl}(x)=x(1+\delta),\qquad \abs\delta\le u=\tfrac12\eps_M=2^{-53}\approx1{,}11\cdot10^{-16}
+\]
+olur. $u$'ya \emph{birim yuvarlama} \eng{unit roundoff} denir. $0{,}1$'in ikili açılımı sonlu değildir: Bilgisayardaki ``$0{,}1$'' aslında $0{,}1000000000000000055511\ldots$'dir ve $0{,}1+0{,}2$ işleminin sonucu $0{,}30000000000000004$'tür. Standart dört işlemin doğru yuvarlanmasını güvenceye alır; kullanacağımız tek varsayım budur:
+\[
+\mathrm{fl}(x\circ y)=(x\circ y)(1+\delta),\qquad\abs\delta\le u,\qquad \circ\in\{+,-,\times,/\}
+\]
+(taşma ve alttan taşma olmadığı sürece).
+
+Tek bir işlemin göreli hatası küçüktür, ama hatalar birbirini izleyen işlemlerde açığa çıkabilir. $x=10^{-8}$ için $(1-\cos x)/x^2$'nin doğru değeri $\approx0{,}5$'tir. Bilgisayar ise $0$ bulur: $\cos x=1-5\cdot10^{-17}+\cdots$ sayısı $1$'e yuvarlanır ve çıkarma geriye hiçbir şey bırakmaz. Aynı nicelik $2\sin^2(x/2)/x^2$ biçiminde yazılınca $0{,}5$ doğru olarak çıkar. Birbirine yakın iki sayının farkı, onlardaki küçük hataları büyük göreli hatalara çevirir. Bu olaya \emph{yıkıcı sadeleşme} \eng{catastrophic cancellation} denir.
+
+\begin{lemma}[Hataların birikimi]\label{b14:birikim}
+$\abs{\delta_i}\le u$, $\rho_i\in\{1,-1\}$ ($i=1,\dots,n$) ve $nu<1$ olsun. O zaman
+\[
+\prod_{i=1}^n(1+\delta_i)^{\rho_i}=1+\theta_n,\qquad \abs{\theta_n}\le\gamma_n=\frac{nu}{1-nu}.
+\]
+\end{lemma}
+
+\begin{kanit}
+$n$ üzerine tümevarım. $n=1$ için $\theta_1=\delta_1$ ya da $\theta_1=(1+\delta_1)^{-1}-1=-\delta_1/(1+\delta_1)$'dir, ikisinde de $\abs{\theta_1}\le u/(1-u)=\gamma_1$. İddia $n$ için doğru olsun ve $(n+1)u<1$ olsun. $\rho_{n+1}=1$ ise $\theta_{n+1}=\theta_n+\delta_{n+1}+\theta_n\delta_{n+1}$ ve
+\[
+\abs{\theta_{n+1}}\le\gamma_n+u(1+\gamma_n)=\frac{nu+u}{1-nu}\le\frac{(n+1)u}{1-(n+1)u}=\gamma_{n+1}.
+\]
+$\rho_{n+1}=-1$ ise $1+\theta_{n+1}=(1+\theta_n)/(1+\delta_{n+1})$, yani $\theta_{n+1}=(\theta_n-\delta_{n+1})/(1+\delta_{n+1})$ ve $\abs{\theta_{n+1}}\le(\gamma_n+u)/(1-u)=u(n+1-nu)/\bigl((1-nu)(1-u)\bigr)$. Bunun $\gamma_{n+1}$'i aşmadığını görmek için paydalar çarpılır: $(n+1-nu)(1-(n+1)u)\le(n+1)(1-nu)(1-u)$ eşitsizliği, iki yan açılınca $-nu\le0$ eşitsizliğine indirgenir.
+\end{kanit}
+
+$nu$ küçükken $\gamma_n\approx nu$'dur. Çift duyarlıkta $n=10^6$ işlemlik bir birikim bile $\gamma_n\approx1{,}1\cdot10^{-10}$ verir. Lemma, ``hatalar toplanır'' sezgisini kesin kılar.
+
+\begin{teorem}[İç çarpım geriye doğru kararlıdır]\label{b14:icarpim}
+$\bx,\by\in\R^n$ bileşenleri kayan noktalı sayılar olan vektörler, $nu<1$ ve $s=\mathrm{fl}(\bx\T\by)$, $\sum x_iy_i$ toplamının soldan sağa hesaplanan değeri olsun. O zaman
+\[
+s=\bx\T(\by+\Delta\by),\qquad \abs{\Delta y_i}\le\gamma_n\abs{y_i},
+\qquad\text{öyleyse}\qquad \abs{s-\bx\T\by}\le\gamma_n\sum_{i=1}^n\abs{x_i}\abs{y_i}.
+\]
+\end{teorem}
+
+\begin{kanit}
+Hesap $s_1=\mathrm{fl}(x_1y_1)$, $s_k=\mathrm{fl}\bigl(s_{k-1}+\mathrm{fl}(x_ky_k)\bigr)$ ($k\ge2$) adımlarıyla yapılır. Standart modelle $\mathrm{fl}(x_ky_k)=x_ky_k(1+\eps_k)$ ve $s_k=\bigl(s_{k-1}+x_ky_k(1+\eps_k)\bigr)(1+\eta_k)$, burada $\abs{\eps_k},\abs{\eta_k}\le u$. Tümevarımla
+\[
+s=s_n=\sum_{i=1}^nx_iy_i\,(1+\eps_i)\prod_{k=\max(i,2)}^n(1+\eta_k).
+\]
+$i$'inci terimdeki çarpan sayısı $1+(n-\max(i,2)+1)\le n$'dir. Lemma~\ref{b14:birikim} gereğince her terim $x_iy_i(1+\theta^{(i)})$ biçimindedir ve $\abs{\theta^{(i)}}\le\gamma_n$ ($\gamma_m$, $m$ ile artar). $\Delta y_i=\theta^{(i)}y_i$ dersek $s=\sum_ix_i(y_i+\Delta y_i)$ olur. Son eşitsizlik $s-\bx\T\by=\sum_ix_i\Delta y_i$ eşitliğinden ve üçgen eşitsizliğinden gelir.
+\end{kanit}
+
+Teorem iki ayrı şey söylüyor. Birincisi: Hesaplanan iç çarpım, $\by$'nin göreli olarak $\gamma_n$ kadar bozulmuş bir halinin \emph{tam} iç çarpımıdır. Algoritmanın yaptığı hata, verideki küçük bir değişikliğe eşdeğerdir. Böyle algoritmalara \emph{geriye doğru kararlı} \eng{backward stable} denir. İkincisi: Göreli ileri hata $\abs{s-\bx\T\by}/\abs{\bx\T\by}$, $\gamma_n$ ile $\sum\abs{x_iy_i}/\abs{\sum x_iy_i}$ oranının çarpımıyla sınırlıdır. Bu oran iç çarpım probleminin koşul sayısıdır ve terimler birbirini sadeleştirdiğinde büyüktür. Genel ilke şudur:
+\[
+\text{ileri hata}\ \lesssim\ \text{koşul sayısı}\times\text{geriye doğru hata}.
+\]
+Koşul sayısı sorunun, geriye doğru hata algoritmanın özelliğidir. Wilkinson'ın 1961 çözümlemesi Gauss yok etmesi için şunu gösterdi: Kısmi pivotlamayla (her adımda sütundaki en büyük modüllü elemanı pivot seçerek) hesaplanan $\hat\bx$ çözümü, $\norm{\Delta A}_\infty\le c_n\,g_n\,u\,\norm A_\infty$ koşulunu sağlayan bir $\Delta A$ için $(A+\Delta A)\hat\bx=\bb$ sisteminin tam çözümüdür. Burada $c_n$, $n$'nin ılımlı bir polinomudur. $g_n$ ise \emph{büyüme çarpanıdır}: yok etme sırasında ortaya çıkan ara elemanların en büyük modülünün, $A$'nın elemanlarının en büyük modülüne oranı. Kanıt uzundur (Higham'ın kitabının 9. bölümü), ama ilkesi Teorem~\ref{b14:icarpim}'nin kanıtıyla aynıdır: Her adımın hatası verideki bir bozulmaya aktarılır. Teorem~\ref{b14:pert}(b) ile birleşince göreli hata yaklaşık $\kappa(A)\,c_n\,g_n\,u$ ile sınırlanır. Hilbert deneyi (Örnek~\ref{b14:ornek-hilbert}) tam olarak buydu: $g_n$ küçük, kalan küçük, hata $\kappa\cdot u$ mertebesinde. Pivotlamanın işi $g_n$'i küçük tutmaktır.
+
+\begin{ornek}[Küçük bir pivotun bedeli]\label{b14:ornek-pivot}
+$\eps>0$ küçük olsun ve
+\[
+\begin{pmatrix}\eps&1\\1&1\end{pmatrix}\begin{pmatrix}x_1\\x_2\end{pmatrix}=\begin{pmatrix}1\\2\end{pmatrix}
+\]
+sistemini düşünelim. Tam çözüm $x_1=1/(1-\eps)$, $x_2=(1-2\eps)/(1-\eps)$, ikisi de $1$'e çok yakındır. Matris iyi koşulludur: $\kappa_\infty=4/(1-\eps)\approx4$. Pivotsuz yok etmede çarpan $\ell_{21}=1/\eps$'dur ve $u_{22}=1-1/\eps$, $y_2=2-1/\eps$ hesaplanır. $\eps=10^{-20}$ ise çift duyarlıkta $1-10^{20}$ ve $2-10^{20}$ ikisi de $-10^{20}$'ye yuvarlanır. Sonuç $x_2=1$ ve $x_1=(1-x_2)/\eps=0$ olur: Birinci bileşen tamamen yanlıştır. Satırların yeri değiştirilince (kısmi pivotlama) çarpan $\ell_{21}=\eps$ olur, $u_{22}=1-\eps$ ve $y_2=1-2\eps$ ikisi de $1$'e yuvarlanır ve $x_2=1$, $x_1=2-x_2=1$ doğru olarak bulunur. Pivotsuz yok etmede $\eps=10^{-4},10^{-8},10^{-12},10^{-17}$ için $x_1$'in hatası sırasıyla yaklaşık $10^{-12}$, $5\cdot10^{-9}$, $2\cdot10^{-5}$ ve $1$'dir: hata kabaca $u/\eps$ gibidir. Geriye doğru hata açıdan bakınca neler olduğu görülür. $\eps=10^{-20}$ için hesaplanan çarpanların çarpımı
+\[
+\hat L\hat U=\begin{pmatrix}1&0\\10^{20}&1\end{pmatrix}\begin{pmatrix}10^{-20}&1\\0&-10^{20}\end{pmatrix}=\begin{pmatrix}10^{-20}&1\\1&0\end{pmatrix}
+\]
+olur. Algoritma, $a_{22}=1$ yerine $a_{22}=0$ olan bambaşka bir matrisi ayrıştırmıştır: $a_{22}$'deki bilgi $10^{20}$ büyüklüğündeki bir ara elemanın içinde ``boğulmuştur'' (büyüme çarpanı $10^{20}$). Kısmi pivotlamada ise her $\abs{\ell_{ij}}\le1$ olur ve bir adımda elemanlar en çok iki katına çıkabilir. Böylece $g_n\le2^{n-1}$ olur (Alıştırma~\ref{b14:al-buyume}). Bu sınıra ulaşan matrisler vardır, ama uygulamada karşılaşılan matrislerde $g_n$ neredeyse her zaman küçüktür. Bunun neden böyle olduğu bugün de tam olarak anlaşılmış değildir.
+\end{ornek}
+
+\begin{felsefe}[Yanlış sorunun doğru yanıtı]
+Bilgisayar hiçbir zaman \emph{bizim} sorunumuzu çözmez: Daha ilk adımda $0{,}1$ bile başka bir sayıya dönüşür. Wilkinson'ın geriye doğru hata çözümlemesi bu durumu bir kusur olmaktan çıkarıp bir ölçüt haline getirdi. Hesaplanan yanıt, verinin ölçüm belirsizliği içinde kalan bir değişikliğinin tam yanıtıysa, algoritma verinin izin verdiği kadar iyi iş çıkarmıştır. Daha fazlasını istemek anlamsızdır, çünkü veri zaten ``bizim'' sorunumuzu tam olarak belirlemiyordu. Geriye kalan hata sorunun kendi hassasiyetidir ve onu hiçbir algoritma gideremez. Bu bakış açısı, ``Yanıt doğru mu?'' sorusunun yerine iki ayrı soru koyar: ``Bu yanıt hangi sorunun yanıtı?'' ve ``O sorun benimkine ne kadar yakın?'' Bilimsel ölçümün hata payı geleneğiyle aynı ruhu taşır. Kesinliği değil, belirsizliğin hesabını vermeyi amaçlar.
+\end{felsefe}
+
+\begin{sasirtan}[Wilkinson'ın hain polinomu]
+$w(x)=(x-1)(x-2)\cdots(x-20)=x^{20}-210x^{19}+\cdots+20!$ polinomunun kökleri birbirinden iyi ayrılmış tam sayılardır. Wilkinson, $x^{19}$'un katsayısını $-210$'dan $-210-2^{-23}\approx-210{,}000000119$'a değiştirdi. Göreli değişiklik $10^{-9}$ mertebesindedir. Yüksek duyarlıklı bir hesap yeni kökleri şöyle verir: $1,\dots,7$ neredeyse yerindedir, $8\to8{,}007$, $9\to8{,}917$, $20\to20{,}847$. Arada kalan on kök beş karmaşık eşlenik çifte dönüşür:
+\[
+10{,}095\pm0{,}644i,\quad 11{,}794\pm1{,}652i,\quad 13{,}992\pm2{,}519i,\quad 16{,}731\pm2{,}813i,\quad 19{,}502\pm1{,}940i.
+\]
+Neden? $k$ kökünün $a_{19}$ katsayısına duyarlılığı birinci mertebede $k^{19}/\prod_{j\ne k}\abs{k-j}$'dir. $k=16$ için bu sayı $2{,}4\cdot10^9$'dur. $2^{-23}\approx1{,}2\cdot10^{-7}$ ile çarpılınca köklerin yüzlerce birim kayması gerektiğini söyler. Oysa $\diag(1,2,\dots,20)$ matrisinin özdeğerleri son derece iyi koşulludur: Weyl eşitsizliğine (Sonuç~11.16) göre simetrik bir değişiklik her özdeğeri en çok $\norm E_2$ kadar kaydırır. Özdeğerleri karakteristik polinomun katsayılarından bulmak, iyi koşullu bir sorunu korkunç derecede kötü koşullu bir soruna dönüştürmek demektir. Wilkinson 1959'da \textit{Numerische Mathematik}'in ilk cildinde bu olguyu inceledi ve 1984'te ``Hain polinom'' (The perfidious polynomial) başlıklı yazısında bunu kariyerinin en sarsıcı deneyimi diye andı. O günden beri hiçbir ciddi yazılım özdeğerleri karakteristik polinomun kökleri olarak hesaplamaz. Tersine, MATLAB'ın \texttt{roots} komutu bir polinomun köklerini, eşlik matrisinin (Bölüm~8) özdeğerlerini hesaplayarak bulur.
+\end{sasirtan}
+
+\section{Gershgorin daireleri: Özdeğerler nerede?}\label{b14:s-gershgorin}
+
+Bir özdeğeri hesaplamadan önce onun aşağı yukarı nerede olduğunu bilmek ister miyiz? Ters kuvvet yöntemi için iyi bir başlangıç tahmini, bir yinelemenin yakınsayıp yakınsamayacağı ya da bir matrisin tersinir olup olmadığı gibi sorular bunu gerektirir. 1931'de Leningradlı genç matematikçi Semyon Gershgorin, Sovyet Bilimler Akademisi'nin \textit{Izvestiya}'sında Almanca yayımladığı altı sayfalık bir makalede şaşırtıcı derecede basit bir yanıt verdi.
+
+\begin{teorem}[Gershgorin daire teoremi]\label{b14:gershgorin}
+$A\in M_n(\C)$, $R_i=\sum_{j\ne i}\abs{a_{ij}}$ ve $D_i=\set{z\in\C}{\abs{z-a_{ii}}\le R_i}$ olsun ($i$'inci \emph{Gershgorin dairesi}).
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item $A$'nın her özdeğeri $D_1\cup\dots\cup D_n$ birleşimindedir. Aynı şey sütun toplamlarıyla kurulan dairelerin birleşimi için de doğrudur.
+\item $k$ dairenin birleşimi geri kalan $n-k$ dairenin birleşiminden ayrıksa, bu birleşim katlılıklarıyla birlikte tam olarak $k$ özdeğer içerir.
+\end{enumerate}
+\end{teorem}
+
+\begin{kanit}
+(a) $A\bv=\lambda\bv$, $\bv\ne\bzero$ olsun ve $i$, $\abs{v_i}=\norm\bv_\infty>0$ olan bir indis olsun. $A\bv=\lambda\bv$'nin $i$'inci satırı $(\lambda-a_{ii})v_i=\sum_{j\ne i}a_{ij}v_j$ verir. Üçgen eşitsizliği ve $\abs{v_j}\le\abs{v_i}$ ile
+\[
+\abs{\lambda-a_{ii}}\,\abs{v_i}\le\sum_{j\ne i}\abs{a_{ij}}\abs{v_j}\le R_i\abs{v_i},
+\]
+ve $\abs{v_i}>0$'a bölünce $\lambda\in D_i$. $A\T$'nin özdeğerleri $A$'nınkilerle aynıdır, çünkü $\det A\T=\det A$ (Bölüm~3) olduğundan $\det(\lambda I-A\T)=\det\bigl((\lambda I-A)\T\bigr)=\det(\lambda I-A)$ ve $A\T$'nin satır daireleri $A$'nın sütun daireleridir.
+
+(b) Bu kısım, bir polinomun köklerinin katsayılarına sürekli bağlı olduğu olgusunu gerektirir (Rouché teoremiyle kanıtlanır, M8); burada yalnızca kanıtın fikrini veriyoruz. $D=\diag(a_{11},\dots,a_{nn})$ ve $0\le t\le1$ için $A(t)=D+t(A-D)$'nin daireleri aynı merkezli ve $tR_i$ yarıçaplıdır, yani hep $A$'nın dairelerinin içinde kalır. $t=0$'da özdeğerler $a_{ii}$ merkezleridir ve $k$ tanesi seçilen $k$ dairenin içindedir. $t$ değiştikçe özdeğerler sürekli hareket eder ve (a) gereğince hep dairelerin birleşiminde kalır. Ayrık iki kümenin birinden ötekine sürekli bir yolla atlanamaz, öyleyse $t=1$'de de seçilen birleşimde tam olarak $k$ özdeğer bulunur.
+\end{kanit}
+
+\begin{sonuc}[Lévy--Desplanques]\label{b14:baskin}
+Her $i$ için $\abs{a_{ii}}>R_i$ ise (\emph{kesin köşegen baskın} \eng{strictly diagonally dominant} matris) $A$ tersinirdir. $A$ ayrıca gerçel simetrikse ve köşegen elemanları pozitifse, $A$ pozitif belirlidir.
+\end{sonuc}
+
+\begin{kanit}
+$\abs{0-a_{ii}}>R_i$ olduğundan $0$ hiçbir dairede değildir. Teorem~\ref{b14:gershgorin}(a) gereğince $0$ bir özdeğer değildir ve $A$ tersinirdir (Teorem~7.1). Simetrik durumda özdeğerler gerçeldir (Teorem~11.1). Her biri bir $[a_{ii}-R_i,\,a_{ii}+R_i]$ aralığındadır ve $a_{ii}-R_i>0$. Bütün özdeğerleri pozitif olan simetrik bir matris pozitif belirlidir (Teorem~11.13).
+\end{kanit}
+
+Sonuç teoremden eskidir: Horn ile Johnson'ın aktardığına göre özel durumlarını Lucien Lévy (1881) ve Jules Desplanques (1887) determinantlar için kanıtladı ve sonuç sonra defalarca yeniden bulundu. Gershgorin'in katkısı, determinant sorusunu bir özdeğer konumu sorusuna çevirmek ve (b)'deki sayma kuralını eklemekti.
+
+\begin{ornek}[Üç daire, üç özdeğer]\label{b14:ornek-gershgorin}
+\[
+A=\begin{pmatrix}5&2&0\\-2&3&1\\1&0&-3\end{pmatrix}
+\]
+için satır daireleri $D_1$: merkez $5$, yarıçap $2$; $D_2$: merkez $3$, yarıçap $3$; $D_3$: merkez $-3$, yarıçap $1$'dir (Şekil~\ref{b14:sekil-gershgorin}). $D_1\cup D_2$ gerçel ekseni $[0,7]$ aralığında, $D_3$ ise $[-4,-2]$ aralığında keser. İki küme ayrıktır. Teorem~\ref{b14:gershgorin}(b) gereğince $D_3$ tam olarak bir özdeğer, $D_1\cup D_2$ de iki özdeğer içerir. $D_3$'teki özdeğer gerçel olmak zorundadır: $A$ gerçel olduğundan gerçel olmayan özdeğerler eşlenik çiftler halinde gelir (Önerme~7.9) ve $D_3$ gerçel eksene göre simetrik olduğundan, gerçel olmayan bir özdeğer eşleniğiyle birlikte $D_3$'te iki özdeğer oluştururdu. $0$, $D_2$'nin sınırında olduğundan Gershgorin bu kez tersinirliği güvenceye almaz ($\det A=-55$). Gerçek değerler $\lambda_{1,2}\approx3{,}9806\pm1{,}6520\,i$ ve $\lambda_3\approx-2{,}9611$'dir. Daireler benzerlikle daraltılabilir. $S=\diag(1,1,3)$ için $S^{-1}AS$'nin özdeğerleri aynıdır (Teorem~7.4), üçüncü satırın köşegen dışı elemanları $3$'e bölünür, üçüncü sütununkiler $3$ ile çarpılır. Yeni daireler $D_3'$: merkez $-3$, yarıçap $\frac13$ ve $D_2'$: merkez $3$, yarıçap $5$ olur. Hâlâ ayrıktırlar, öyleyse $\lambda_3\in[-\frac{10}3,-\frac83]$.
+\end{ornek}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.62cm,>=Stealth]
+  \fill[acikmavi!45] (3,0) circle (3);
+  \fill[acikturuncu!55,fill opacity=0.8] (5,0) circle (2);
+  \fill[acikyesil!70] (-3,0) circle (1);
+  \draw[lacivert,thick] (3,0) circle (3);
+  \draw[turuncu,thick] (5,0) circle (2);
+  \draw[zeytin,thick] (-3,0) circle (1);
+  \draw[zeytin,dashed] (-3,0) circle (0.3333);
+  \draw[->,gray] (-4.8,0) -- (8.6,0) node[below]{\small $\mathrm{Re}$};
+  \draw[->,gray] (0,-3.6) -- (0,3.7) node[left]{\small $\mathrm{Im}$};
+  \foreach \x in {-4,-2} \draw[gray] (\x,0.1) -- (\x,-0.1);
+  \foreach \x in {2,4,6,8} \draw[gray] (\x,0.1) -- (\x,-0.1) node[below,font=\scriptsize]{$\x$};
+  \node[gray,font=\scriptsize] at (-4.35,-0.3) {$-4$};
+  \foreach \c in {5,3,-3} \fill[black] (\c,0) circle (1.4pt);
+  \fill[bordo] (3.9806,1.6520) circle (2.4pt);
+  \fill[bordo] (3.9806,-1.6520) circle (2.4pt);
+  \fill[bordo] (-2.9611,0) circle (2.4pt);
+  \node[lacivert,font=\small] at (0.7,2.75) {$D_2$};
+  \node[turuncu,font=\small] at (6.6,1.75) {$D_1$};
+  \node[zeytin,font=\small] at (-3,1.4) {$D_3$};
+  \node[bordo,font=\scriptsize,right] at (4.1,1.85) {$\lambda_1$};
+  \node[bordo,font=\scriptsize,right] at (4.1,-1.85) {$\lambda_2$};
+  \node[bordo,font=\scriptsize] at (-3,-0.62) {$\lambda_3$};
+\end{tikzpicture}
+\caption{Örnek~\ref{b14:ornek-gershgorin}'deki matrisin satır daireleri ve özdeğerleri (kırmızı noktalar). $D_3$ öteki ikisinden ayrık olduğundan tam bir özdeğer içerir. Kesikli küçük daire, $\diag(1,1,3)$ ile yapılan benzerlik dönüşümünden sonraki $D_3'$'tür.}
+\label{b14:sekil-gershgorin}
+\end{figure}
+
+\section{Gauss'un dolaylı yolu: Jacobi ve Gauss--Seidel}\label{b14:s-yineleme}
+
+Bir köprünün ya da bir hava durumu modelinin denklemleri milyonlarca bilinmeyen içerir, ama her denklemde yalnızca birkaç bilinmeyen bulunur (\emph{seyrek} \eng{sparse} matris). Yok etme sıfırları doldurur ve $\frac23n^3$ işlem $n=10^6$ için umutsuzdur. Yinelemeli yöntemler ise yalnızca matris--vektör çarpımı kullanır. Genel çerçeve şudur: $A=M-N$ biçiminde, $M$ kolay ters çevrilen (köşegen ya da üçgensel) bir \emph{ayrışma} \eng{splitting} seçilir ve
+\[
+M\bx_{k+1}=N\bx_k+\bb,\qquad\text{yani}\qquad \bx_{k+1}=G\bx_k+M^{-1}\bb,\quad G=M^{-1}N,
+\]
+yinelemesi kurulur. $\bx_*=A^{-1}\bb$ ise $M\bx_*=N\bx_*+\bb$, öyleyse hata $\be_k=\bx_k-\bx_*$ için $\be_{k+1}=G\be_k$ ve $\be_k=G^k\be_0$ olur.
+
+\begin{teorem}[Yinelemelerin yakınsaması]\label{b14:yakinsama}
+$A$ ve $M$ tersinir olsun. $\bx_{k+1}=G\bx_k+M^{-1}\bb$ yinelemesinin her $\bx_0$ için $A^{-1}\bb$'ye yakınsaması için gerek ve yeter koşul $\rho(G)<1$ olmasıdır. Doğan bir normda $\norm G<1$ ise $\norm{\be_k}\le\norm G^k\norm{\be_0}$.
+\end{teorem}
+
+\begin{kanit}
+$\rho(G)<1$ ise Teorem~\ref{b14:sonum} gereğince $G^k\to0$ ve her $\be_0$ için $\be_k=G^k\be_0\to\bzero$. Tersine, her $\bx_0$ için yakınsama varsa $\be_0=\bx_0-\bx_*$ keyfidir. $\be_0=\be_j$ seçilince $G^k\be_j$, yani $G^k$'nın $j$'inci sütunu sıfıra gider. Öyleyse $G^k\to0$ ve aynı teorem gereğince $\rho(G)<1$. Son eşitsizlik $\norm{G^k}\le\norm G^k$'dan gelir.
+\end{kanit}
+
+$A=D-L-U$ yazalım: $D$ köşegen, $-L$ kesin alt üçgen, $-U$ kesin üst üçgen kısım. $M=D$ seçimi \emph{Jacobi yöntemini}, $M=D-L$ seçimi \emph{Gauss--Seidel yöntemini} verir. Bileşenlerle:
+\begin{align*}
+x_i^{(k+1)}&=\frac1{a_{ii}}\Bigl(b_i-\sum_{j\ne i}a_{ij}x_j^{(k)}\Bigr)&&\text{(Jacobi)},\\
+x_i^{(k+1)}&=\frac1{a_{ii}}\Bigl(b_i-\sum_{j<i}a_{ij}x_j^{(k+1)}-\sum_{j>i}a_{ij}x_j^{(k)}\Bigr)&&\text{(Gauss--Seidel)}.
+\end{align*}
+Jacobi'de $i$'inci denklem, öteki bilinmeyenlerin eski değerleriyle $x_i$ için çözülür. Gauss--Seidel ise bulduğu her yeni değeri hemen kullanır ve tek bir vektörle çalışır. Gauss'un Gerling'e anlattığı yol ikincisine yakındı, ama Gauss bilinmeyenleri sırayla değil, en büyük kalanı veren denkleme göre seçiyordu.
+
+\begin{teorem}[Köşegen baskın matrislerde yakınsama]\label{b14:jacobi-gs}
+$A$ kesin köşegen baskınsa Jacobi ve Gauss--Seidel yinelemeleri her başlangıç için $A^{-1}\bb$'ye yakınsar. Daha kesin olarak
+\[
+\norm{G_J}_\infty=\max_i\frac{R_i}{\abs{a_{ii}}}<1,\qquad \rho(G_{GS})\le\max_i\frac{\sum_{j>i}\abs{a_{ij}}}{\abs{a_{ii}}-\sum_{j<i}\abs{a_{ij}}}<1.
+\]
+\end{teorem}
+
+\begin{kanit}
+$A$ tersinirdir (Sonuç~\ref{b14:baskin}) ve $a_{ii}\ne0$ olduğundan $D$ ile $D-L$ tersinirdir. $G_J=D^{-1}(L+U)$'nun $i$'inci satırı $-a_{ij}/a_{ii}$ ($j\ne i$) elemanlarından oluşur ve satır toplamı $R_i/\abs{a_{ii}}<1$'dir. Önerme~\ref{b14:dogan}(b) ile $\norm{G_J}_\infty<1$, Teorem~\ref{b14:rho-norm} ile $\rho(G_J)<1$. Gauss--Seidel için $G_{GS}\bv=\lambda\bv$, $\bv\ne\bzero$ olsun. Bu $\lambda(D-L)\bv=U\bv$ demektir. $i$, $\abs{v_i}=\norm\bv_\infty$ olan bir indis ise $i$'inci satır
+\[
+\lambda a_{ii}v_i=-\lambda\sum_{j<i}a_{ij}v_j-\sum_{j>i}a_{ij}v_j
+\]
+verir. Mutlak değer alıp $\abs{v_j}\le\abs{v_i}$ kullanınca ve $\abs{v_i}$'ye bölünce $\abs\lambda\bigl(\abs{a_{ii}}-\sum_{j<i}\abs{a_{ij}}\bigr)\le\sum_{j>i}\abs{a_{ij}}$ çıkar. Kesin köşegen baskınlık gereğince parantezdeki sayı pozitiftir ve $\sum_{j>i}\abs{a_{ij}}$'den büyüktür. Öyleyse $\abs\lambda$ yukarıdaki oranlardan biriyle sınırlıdır ve $1$'den küçüktür. Yakınsama Teorem~\ref{b14:yakinsama}'den gelir.
+\end{kanit}
+
+\begin{ornek}[Jacobi'ye karşı Gauss--Seidel]\label{b14:ornek-jgs}
+\[
+\begin{aligned}4x_1-x_2+x_3&=12\\ -x_1+4x_2-2x_3&=-1\\ x_1-2x_2+4x_3&=5\end{aligned}\qquad\Longrightarrow\qquad\bx_*=(3,1,1).
+\]
+Matris kesin köşegen baskındır ($4>2$, $4>3$, $4>3$) ve $\norm{G_J}_\infty=\frac34$. $\bx_0=\bzero$ ile ilk yinelemeler ve en büyük bileşen hatası $\norm{\be_k}_\infty$:
+\begin{center}
+\small
+\begin{tabular}{c|ccc|ccc}
+&\multicolumn{3}{c|}{Jacobi}&\multicolumn{3}{c}{Gauss--Seidel}\\
+$k$&$\bx_k$&&$\norm{\be_k}_\infty$&$\bx_k$&&$\norm{\be_k}_\infty$\\ \hline
+1&$(3;\ -0{,}25;\ 1{,}25)$&&$1{,}25$&$(3;\ 0{,}5;\ 0{,}75)$&&$0{,}5$\\
+2&$(2{,}625;\ 1{,}125;\ 0{,}375)$&&$0{,}625$&$(2{,}9375;\ 0{,}8594;\ 0{,}9453)$&&$0{,}141$\\
+3&$(3{,}1875;\ 0{,}5938;\ 1{,}1563)$&&$0{,}406$&$(2{,}9785;\ 0{,}9673;\ 0{,}9890)$&&$0{,}0327$\\
+4&$(2{,}8594;\ 1{,}125;\ 0{,}75)$&&$0{,}25$&$(2{,}9946;\ 0{,}9931;\ 0{,}9979)$&&$0{,}0069$\\
+5&$(3{,}0938;\ 0{,}8398;\ 1{,}0977)$&&$0{,}160$&$(2{,}9988;\ 0{,}9987;\ 0{,}9996)$&&$0{,}0013$
+\end{tabular}
+\end{center}
+Jacobi'nin yineleme matrisinin özdeğerleri $\frac{\sqrt3-1}4$, $\frac12$, $-\frac{\sqrt3+1}4$'tür ve $\rho(G_J)=\frac{1+\sqrt3}4\approx0{,}683$. Gauss--Seidel'inkiler ise $0$ ve modülü $\frac{\sqrt2}8$ olan iki eşlenik karmaşık sayıdır: $\rho(G_{GS})\approx0{,}177$. Hata Jacobi'de her adımda yaklaşık $0{,}68$, Gauss--Seidel'de $0{,}18$ katına iner. Yirmi adımda Jacobi'nin hatası $4\cdot10^{-4}$, Gauss--Seidel'inki $8\cdot10^{-15}$'tir (Şekil~\ref{b14:sekil-yakinsama}). Gauss--Seidel her zaman daha hızlı değildir. Hatta Jacobi'nin yakınsayıp Gauss--Seidel'in ıraksadığı matrisler de vardır (Alıştırma~\ref{b14:al-jgs}).
+\end{ornek}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\textwidth,height=5.6cm,ymode=log,xmin=0,xmax=21,ymin=1e-15,ymax=3,
+  xlabel={$k$},ylabel={$\norm{\be_k}_\infty$},grid=major,grid style={gray!20},
+  legend pos=south west,legend style={font=\scriptsize,fill=white,fill opacity=0.9,text opacity=1},tick label style={font=\scriptsize}]
+\addplot[mark=*,mark size=1.3pt,color=lacivert] coordinates {(1,1.250e+00) (2,6.250e-01) (3,4.062e-01) (4,2.500e-01) (5,1.602e-01) (6,1.035e-01) (7,6.787e-02) (8,4.492e-02) (9,2.997e-02) (10,2.011e-02) (11,1.356e-02) (12,9.171e-03) (13,6.219e-03) (14,4.225e-03) (15,2.875e-03) (16,1.958e-03) (17,1.334e-03) (18,9.101e-04) (19,6.209e-04) (20,4.237e-04)};
+\addlegendentry{Jacobi, $\rho(G_J)\approx0{,}683$}
+\addplot[mark=square*,mark size=1.3pt,color=bordo] coordinates {(1,5.000e-01) (2,1.406e-01) (3,3.271e-02) (4,6.851e-03) (5,1.333e-03) (6,2.440e-04) (7,4.559e-05) (8,8.129e-06) (9,1.370e-06) (10,2.168e-07) (11,3.173e-08) (12,4.130e-09) (13,4.284e-10) (14,6.620e-11) (15,2.061e-11) (16,5.014e-12) (17,1.080e-12) (18,2.145e-13) (19,3.997e-14) (20,7.550e-15)};
+\addlegendentry{Gauss--Seidel, $\rho(G_{GS})\approx0{,}177$}
+\addplot[dashed,gray,domain=1:20,samples=2] {1.25*0.683^(x-1)};
+\end{axis}
+\end{tikzpicture}
+\caption{Örnek~\ref{b14:ornek-jgs}'deki yinelemelerin hatası, logaritmik ölçekte. Üstel yakınsama düz bir çizgi olarak görünür ve çizginin eğimi $\log\rho(G)$'dir (kesikli çizgi: $1{,}25\cdot0{,}683^{k-1}$). Gauss--Seidel yirminci adımda makine duyarlığına ulaşır.}
+\label{b14:sekil-yakinsama}
+\end{figure}
+
+Gerçek uygulamaların tipik matrisi bir diferansiyel denklemden gelir. $-u''=f$ denklemini $u(0)=u(1)=0$ koşuluyla $[0,1]$'de çözmek isteyelim. Aralığı $h=1/(n+1)$ adımlı $x_j=jh$ noktalarına bölüp $u''(x_j)$ yerine $(u_{j-1}-2u_j+u_{j+1})/h^2$ farkını koyunca (M2'deki Taylor açılımı bu yaklaşımın hatasının $h^2$ mertebesinde olduğunu gösterir) $T_n\bu=h^2\bff$ sistemi çıkar. Burada $T_n$, köşegeninde $2$, hemen üstünde ve altında $-1$ bulunan $n\times n$ üç köşegenli matristir.
+
+\begin{onerme}[Ayrık Laplace işlemcisinin özdeğerleri]\label{b14:poisson}
+$\theta_k=k\pi/(n+1)$ ($k=1,\dots,n$) olsun. $T_n$'nin özdeğerleri $\lambda_k=2-2\cos\theta_k=4\sin^2\frac{\theta_k}2$, özvektörleri $\bv_k=(\sin\theta_k,\sin2\theta_k,\dots,\sin n\theta_k)$'dir. Öyleyse $T_n$ pozitif belirlidir ve $\kappa_2(T_n)=\cot^2\frac{\pi}{2(n+1)}\approx\frac{4(n+1)^2}{\pi^2}$.
+\end{onerme}
+
+\begin{kanit}
+$\theta=\theta_k$ ve $s_j=\sin j\theta$ olsun ($s_0=0$ ve $s_{n+1}=\sin k\pi=0$). $\sin(a-b)+\sin(a+b)=2\sin a\cos b$ özdeşliğiyle her $1\le j\le n$ için
+\[
+(T_n\bv_k)_j=-s_{j-1}+2s_j-s_{j+1}=2s_j-2s_j\cos\theta=(2-2\cos\theta)s_j .
+\]
+$j=1$ ve $j=n$ satırlarında eksik olan terimler tam olarak $s_0=0$ ve $s_{n+1}=0$'dır, öyleyse eşitlik bu satırlarda da doğrudur. $\bv_k\ne\bzero$, çünkü $s_1=\sin\theta_k\ne0$. $0<\theta_1<\dots<\theta_n<\pi$ ve kosinüs bu aralıkta kesin azalan olduğundan $n$ tane farklı özdeğer bulduk. $n\times n$ bir matrisin başka özdeğeri yoktur. Hepsi pozitiftir ve $T_n$ simetrik olduğundan pozitif belirlidir (Teorem~11.13). $\kappa_2=\lambda_n/\lambda_1=\sin^2\frac{n\pi}{2(n+1)}\big/\sin^2\frac{\pi}{2(n+1)}$ ve $\sin\frac{n\pi}{2(n+1)}=\cos\frac\pi{2(n+1)}$. Küçük $x$ için $\cot x\approx1/x$.
+\end{kanit}
+
+Özvektörler ayrık sinüs dalgalarıdır: titreşen bir telin kipleri (F3). $D=2I$ olduğundan Jacobi matrisi $G_J=I-\frac12T_n$'dir. Özdeğerleri $\cos\theta_k$ ve $\rho(G_J)=\cos\frac\pi{n+1}\approx1-\frac{\pi^2}{2(n+1)^2}$'dir. Izgara inceldikçe yakınsama yavaşlar. $n=99$ için $\rho(G_J)\approx0{,}99951$'dir ve hatayı milyonda birine indirmek yaklaşık $28\,000$ Jacobi adımı ister. Bu matris için $\rho(G_{GS})=\rho(G_J)^2$ olduğu gösterilebilir. Gauss--Seidel'in adım sayısı yarıya, $14\,000$'e iner. David Young 1950'deki doktora tezinde, Gauss--Seidel düzeltmesini $\omega>1$ ile çarpan ardışık aşırı gevşetme (SOR) yönteminin kuramını kurdu. En iyi $\omega=2/(1+\sin\frac\pi{n+1})\approx1{,}939$ seçilince spektral yarıçap $\omega-1\approx0{,}939$'a düşer ve gereken adım sayısı yaklaşık $220$'dir. (Bu kazançların kanıtı Young'ın kuramına aittir.) Yineleme matrisinin spektral yarıçapı, yöntemin bütün maliyetini belirler.
+
+\section{Özdeğerlerin hesabı: Ters kuvvet, Rayleigh ve QR}\label{b14:s-ozdeger}
+
+Wilkinson'ın polinomu özdeğerleri karakteristik polinomdan hesaplamamak gerektiğini gösterdi. Beşinci ve daha yüksek dereceden polinomların kökleri için kök formülü olmadığından (Abel--Ruffini) her özdeğer algoritması zorunlu olarak yinelemelidir. En basiti, Bölüm~7'de gördüğümüz kuvvet yöntemidir (Teorem~7.16; pozitif matrisler için Teorem~13.10): $\bx_{k+1}=A\bx_k/\norm{A\bx_k}$ yinelemesi baskın özvektöre $\abs{\lambda_2/\lambda_1}^k$ hızıyla yaklaşır. İki eksiği vardır: Yalnızca baskın özdeğeri bulur ve $\abs{\lambda_2}\approx\abs{\lambda_1}$ ise yavaştır. İkisi de birer gözlemle giderilir. Birincisi: İyi bir özvektör yaklaşımı çok daha iyi bir özdeğer yaklaşımı verir.
+
+\begin{onerme}[Rayleigh bölümünün doğruluğu]\label{b14:rayleigh}
+$A\in M_n(\R)$ simetrik, özdeğerleri $\lambda_1\ge\dots\ge\lambda_n$, $\bq_i$ birim özvektör ve $\bx\ne\bzero$ ile $\bq_i$ arasındaki açı $\theta$ olsun ($\cos\theta=\abs{\bq_i\T\bx}/\norm\bx$). O zaman $\abs{R_A(\bx)-\lambda_i}\le(\lambda_1-\lambda_n)\sin^2\theta$.
+\end{onerme}
+
+\begin{kanit}
+$\bx=\sum_jc_j\bq_j$ dikgen birimli özvektör açılımı olsun. Önerme~11.14'teki formülle
+\[
+R_A(\bx)-\lambda_i=\frac{\sum_j(\lambda_j-\lambda_i)c_j^2}{\sum_jc_j^2}=\frac{\sum_{j\ne i}(\lambda_j-\lambda_i)c_j^2}{\sum_jc_j^2}.
+\]
+Her $\abs{\lambda_j-\lambda_i}\le\lambda_1-\lambda_n$ ve $\sum_{j\ne i}c_j^2/\sum_jc_j^2=1-\cos^2\theta=\sin^2\theta$.
+\end{kanit}
+
+Özvektör yaklaşımının hatası $\eps$ mertebesindeyse ($\sin\theta\approx\eps$), Rayleigh bölümünün hatası $\eps^2$ mertebesindedir: Sekiz doğru basamaklı bir özvektör, on altı doğru basamaklı bir özdeğer verir. İkinci gözlem, kuvvet yöntemini $A$'ya değil $(A-\mu I)^{-1}$'e uygulamaktır.
+
+\begin{teorem}[Ters kuvvet yöntemi]\label{b14:ters-kuvvet}
+$A\in M_n(\C)$, $(\bv_1,\dots,\bv_n)$ özvektör tabanıyla köşegenleşsin, $A\bv_i=\lambda_i\bv_i$. $\mu$ bir özdeğer olmasın ve $\abs{\lambda_1-\mu}<\abs{\lambda_2-\mu}\le\abs{\lambda_j-\mu}$ ($j\ge3$) olsun. $\bx_0=\sum c_i\bv_i$ ve $c_1\ne0$ ise
+\[
+(\lambda_1-\mu)^k(A-\mu I)^{-k}\bx_0\longrightarrow c_1\bv_1,
+\]
+ve yakınsamanın hızı $\bigl(\abs{\lambda_1-\mu}/\abs{\lambda_2-\mu}\bigr)^k$ mertebesindedir.
+\end{teorem}
+
+\begin{kanit}
+$B=(A-\mu I)^{-1}$ olsun. $(A-\mu I)\bv_i=(\lambda_i-\mu)\bv_i$ eşitliğini soldan $B$ ile çarpıp $\lambda_i-\mu\ne0$'a bölünce $B\bv_i=(\lambda_i-\mu)^{-1}\bv_i$ bulunur. Öyleyse $B$ aynı tabanla köşegenleşir ve özdeğerleri $\beta_i=1/(\lambda_i-\mu)$'dir. Varsayım $\abs{\beta_1}>\abs{\beta_2}\ge\abs{\beta_j}$ ($j\ge3$) demektir. Baskın özdeğer teoremi (Teorem~7.16) $B^k\bx_0/\beta_1^k\to c_1\bv_1$ verir ve hız $\abs{\beta_2/\beta_1}^k=\bigl(\abs{\lambda_1-\mu}/\abs{\lambda_2-\mu}\bigr)^k$'dır.
+\end{kanit}
+
+Uygulamada $(A-\mu I)^{-1}$ hesaplanmaz. $A-\mu I$'nın $LU$ ayrışımı bir kez bulunur ve her adımda iki üçgen sistem çözülür. $A-\mu I$'nın neredeyse tekil olması sakınca yaratmaz: Çözümdeki büyük hata neredeyse tamamen istenen özvektör doğrultusundadır ve normlama onu siler.
+
+\begin{ornek}[Gershgorin'den ters kuvvete]\label{b14:ornek-ters}
+Örnek~\ref{b14:ornek-gershgorin}'deki $A$'nın $D_3$ dairesindeki özdeğerini arayalım. Dairenin merkezi $\mu=-3$ doğal bir kaydırmadır. Yakınsama oranı $\abs{\lambda_3+3}/\abs{\lambda_{1,2}+3}\approx0{,}0389/7{,}17\approx0{,}0054$ olacaktır. $\bx_0=\be_3$ ile $(A+3I)\by=\bx_k$ çözülür ve $\bx_{k+1}=\by/y_3$ alınır. Özdeğer tahmini olarak $(A\bx_k)_3/(\bx_k)_3$ kullanılırsa tahminin hataları
+\[
+4{,}1\cdot10^{-4},\quad 3{,}1\cdot10^{-6},\quad 2{,}1\cdot10^{-8},\quad 1{,}3\cdot10^{-10}
+\]
+olur. Her adımda iki basamaktan fazla kazanılır ve dört adımda $\lambda_3=-2{,}961132876\ldots$ bulunur. Kaydırma her adımda Rayleigh bölümüyle güncellenirse (\emph{Rayleigh bölümü yinelemesi}) simetrik durumda doğru basamak sayısı her adımda kabaca üç katına çıkar.
+\end{ornek}
+
+Bu yöntemler tek tek özdeğerler bulur. Bütün özdeğerleri birden bulan algoritma, Francis'in ve Kublanovskaya'nın 1961'de yayımladığı QR algoritmasıdır. $A_1=A$ ile başlanır. Her adımda $A_k$'nın QR ayrışımı (Teorem~9.10) hesaplanır ve çarpanlar ters sırada çarpılır:
+\[
+A_k=Q_kR_k,\qquad A_{k+1}=R_kQ_k .
+\]
+
+\begin{teorem}[QR algoritmasının iki yüzü]\label{b14:qr}
+$A\in M_n(\C)$ tersinir olsun, $\mathcal Q_k=Q_1Q_2\cdots Q_k$ ve $\mathcal R_k=R_kR_{k-1}\cdots R_1$ diyelim.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item $A_{k+1}=Q_k^*A_kQ_k=\mathcal Q_k^*A\,\mathcal Q_k$. Bütün $A_k$'lar $A$'ya birimsel olarak benzerdir. Aynı özdeğerlere sahiptirler ve $A$ Hermitselse onlar da Hermitseldir.
+\item $A^k=\mathcal Q_k\mathcal R_k$. Bu, $A^k$'nın bir QR ayrışımıdır. Özel olarak $\mathcal Q_k$'nın ilk sütunu $A^k\be_1/\norm{A^k\be_1}$'dir.
+\end{enumerate}
+\end{teorem}
+
+\begin{kanit}
+(a) $Q_k$ birimsel olduğundan $R_k=Q_k^*A_k$ ve $A_{k+1}=R_kQ_k=Q_k^*A_kQ_k$. Tümevarımla $A_{k+1}=Q_k^*\mathcal Q_{k-1}^*A\,\mathcal Q_{k-1}Q_k=\mathcal Q_k^*A\,\mathcal Q_k$. Benzer matrislerin özdeğerleri aynıdır (Teorem~7.4) ve $(Q^*AQ)^*=Q^*A^*Q$.
+(b) $k=1$ için $A=Q_1R_1$. $A^k=\mathcal Q_k\mathcal R_k$ ise (a)'dan $A\mathcal Q_k=\mathcal Q_kA_{k+1}=\mathcal Q_kQ_{k+1}R_{k+1}$, öyleyse $A^{k+1}=A\mathcal Q_k\mathcal R_k=\mathcal Q_kQ_{k+1}R_{k+1}\mathcal R_k=\mathcal Q_{k+1}\mathcal R_{k+1}$. Birimsel matrislerin çarpımı birimseldir, üst üçgen matrislerinki üst üçgendir (Lemma~2.14) ve köşegen elemanları pozitiftir. $\mathcal R_k$ üst üçgen olduğundan $A^k\be_1=\mathcal Q_k\mathcal R_k\be_1=(\mathcal R_k)_{11}\mathcal Q_k\be_1$ ve $(\mathcal R_k)_{11}>0$.
+\end{kanit}
+
+Demek ki QR algoritması, kuvvet yöntemini bütün sütunlara birden uygulayıp her adımda Gram--Schmidt ile dikgenleştirmektir. $\mathcal Q_k$'nın ilk sütunu $\bq$ kuvvet yönteminin yinelemesi, $(A_{k+1})_{11}=\bq^*A\bq$ de onun Rayleigh bölümüdür. İlk iki sütunun gerdiği uzay en büyük iki özdeğerin özuzaylarının toplamına yaklaşır ve bu böyle sürer. Özdeğerlerin modülleri farklıysa $A_k$ bir üst üçgen matrise, yani bir Schur biçimine (Teorem~11.5) yaklaşır ve köşegende özdeğerler belirir (bu yakınsamanın tam kanıtı daha uzundur).
+
+\begin{ornek}[QR algoritmasında Fibonacci sayıları]\label{b14:ornek-qr}
+$2\times2$ simetrik bir $A=\begin{psmallmatrix}a&b\\b&c\end{psmallmatrix}$ için $Q=\frac1r\begin{psmallmatrix}a&-b\\b&a\end{psmallmatrix}$, $r=\sqrt{a^2+b^2}$ alınabilir. $Q\T AQ$ çarpımı doğrudan
+\[
+a'=a+\frac{b^2(a+c)}{a^2+b^2},\qquad b'=\frac{b\,(ac-b^2)}{a^2+b^2}=\frac{b\det A}{a^2+b^2},\qquad c'=a+c-a'
+\]
+verir. $b\to0$ ve $a\to\lambda_1$ iken $b'/b\to\lambda_1\lambda_2/\lambda_1^2=\lambda_2/\lambda_1$: Köşegen dışı eleman her adımda yaklaşık $\lambda_2/\lambda_1$ katına iner. $A=\begin{psmallmatrix}2&1\\1&3\end{psmallmatrix}$ için ($\lambda_{1,2}=\frac{5\pm\sqrt5}2$) kesirlerle hesaplanan $A_2,A_3,\dots$ matrislerinin köşegen dışı elemanları
+\[
+1,\ \tfrac12,\ \tfrac15,\ \tfrac1{13},\ \tfrac1{34},\ \tfrac1{89},\ \tfrac1{233},\ \dots
+\]
+olur: tek indisli Fibonacci sayılarının tersleri (Alıştırma~\ref{b14:al-fibonacci}). Oran $\lambda_2/\lambda_1=\varphi^{-2}\approx0{,}382$'ye yaklaşır ($\varphi$ altın oran). Köşegen $\frac{47}{13}\approx3{,}6154$, $\frac{123}{34}\approx3{,}6176$, \dots{} ile $\frac{5+\sqrt5}2\approx3{,}6180$'e gider. Şimdi her adımda $A_k$ yerine $A_k-\mu_kI$'nın QR ayrışımını alalım ($\mu_k=(A_k)_{22}$ ile, sonra $\mu_kI$'yı geri ekleyerek). Köşegen dışı elemanlar
+\[
+-\tfrac12=-\tfrac1{F_3},\qquad \tfrac1{34}=\tfrac1{F_9},\qquad -\tfrac1{196418}=-\tfrac1{F_{27}}
+\]
+olur. Fibonacci indisi her adımda üç katına çıkıyor. Bu, doğru basamak sayısının her adımda üç katına çıktığı \emph{kübik yakınsamanın} gözle görülür bir halidir.
+\end{ornek}
+
+\begin{derinlik}[QR algoritması pratikte]
+Yalın QR algoritması hem pahalı hem (yakın modüllü özdeğerlerde) yavaştır. Kullanılan algoritmada üç ek fikir vardır. Birincisi, $A$ önce Householder yansımalarıyla (Bölüm~10) \emph{Hessenberg biçimine} (birinci alt köşegenin altı sıfır) indirgenir. Bu biçim QR adımlarıyla korunur ve adım maliyeti $n^2$ mertebesine (Hermitsel, üç köşegenli durumda $n$ mertebesine) düşer. İkincisi, Örnek~\ref{b14:ornek-qr}'deki gibi kaydırmalar kullanılır. Simetrik durumda Wilkinson'ın önerdiği kaydırmayla yakınsama hemen her zaman kübiktir. Üçüncüsü, bir alt köşegen eleman ihmal edilecek kadar küçülünce matris iki parçaya ayrılır (\emph{ayırma} \eng{deflation}) ve her parça ayrı işlenir. Francis ayrıca gerçel matrislerin karmaşık özdeğerleri için karmaşık aritmetiğe girmeyen ``örtük çift kaydırmayı'' buldu. Çoğu zaman özdeğer başına birkaç adım yeter ve bütün özdeğerler toplam $n^3$ mertebesinde işlemle bulunur. Francis'in Ekim 1959'da dergiye ulaşan makalesindeki yöntem, LAPACK'te bugün de çalışan algoritmanın çekirdeğidir.
+\end{derinlik}
+
+\section{Eşlenik gradyan: $n$ adımda biten iniş}\label{b14:s-cg}
+
+Bu kesimde $A\in M_n(\R)$ simetrik ve pozitif belirlidir. Bu durumda $\ip\bu\bv_A=\bv\T A\bu$ bir iç çarpımdır (Bölüm~11) ve $\norm\bu_A=\sqrt{\bu\T A\bu}$ onun normudur. $A\bx=\bb$ sistemini bir en küçük değer problemine çevirmek mümkündür.
+
+\begin{lemma}[Sistem olarak en küçük değer]\label{b14:enerji}
+$\phi(\bx)=\frac12\bx\T A\bx-\bb\T\bx$ ve $\bx_*=A^{-1}\bb$ ise her $\bx$ için $\phi(\bx)-\phi(\bx_*)=\frac12\norm{\bx-\bx_*}_A^2$. Öyleyse $\phi$'nin tek en küçük noktası $\bx_*$'tır.
+\end{lemma}
+
+\begin{kanit}
+$\bx=\bx_*+\be$ yazıp açalım ve $A\bx_*=\bb$, $A\T=A$ kullanalım: $\phi(\bx_*+\be)=\phi(\bx_*)+\be\T A\bx_*-\bb\T\be+\frac12\be\T A\be=\phi(\bx_*)+\frac12\be\T A\be$. $A$ pozitif belirli olduğundan $\be\ne\bzero$ için son terim pozitiftir.
+\end{kanit}
+
+$\phi$'nin gradyanı $A\bx-\bb=-\br$'dir. Öyleyse kalan vektörü, en dik iniş yönüdür. Cauchy'nin 1847'de önerdiği en dik iniş yöntemi (M3, Bölüm~4) her adımda $\bx_{k+1}=\bx_k+\alpha_k\br_k$ alır ve $\alpha_k=\br_k\T\br_k/\br_k\T A\br_k$ ile bu doğru üzerinde $\phi$'yi en küçük yapar. Bu seçimle $\br_{k+1}\T\br_k=\br_k\T\br_k-\alpha_k\br_k\T A\br_k=0$ olur: Ardışık adımlar birbirine diktir ve yöntem $\phi$'nin uzun ince elips biçimli eş düzey eğrileri arasında zikzak çizer. Hatanın $\norm\cdot_A$ normu her adımda en çok $(\kappa-1)/(\kappa+1)$ katına iner ($\kappa=\kappa_2(A)$; Kantorovich eşitsizliği). Hestenes ile Stiefel yönleri $A$-iç çarpımına göre dik seçtiler.
+
+\begin{teorem}[Eşlenik yönler]\label{b14:eslenik}
+$\bp_0,\dots,\bp_{n-1}$ sıfırdan farklı ve $A$-eşlenik ($i\ne j$ için $\bp_i\T A\bp_j=0$) olsun. $\bx_0$ keyfi, $\br_k=\bb-A\bx_k$ ve
+\[
+\bx_{k+1}=\bx_k+\alpha_k\bp_k,\qquad \alpha_k=\frac{\bp_k\T\br_k}{\bp_k\T A\bp_k}.
+\]
+O zaman (a) $i<k$ için $\bp_i\T\br_k=0$; (b) $\bx_k$, $\phi$'yi $\bx_0+\spn\{\bp_0,\dots,\bp_{k-1}\}$ üzerinde en küçük yapan tek noktadır; (c) $\bx_n=\bx_*$.
+\end{teorem}
+
+\begin{kanit}
+$\bp_j$'ler $\ip\cdot\cdot_A$ iç çarpımına göre sıfırdan farklı ve dik olduklarından doğrusal bağımsızdır ve bir taban oluştururlar (Önerme~9.7). $\be_k=\bx_*-\bx_k$ diyelim. $\br_k=A(\bx_*-\bx_k)=A\be_k$. Önerme~9.7 gereğince $\be_0=\sum_jc_j\bp_j$, $c_j=\bp_j\T A\be_0/\bp_j\T A\bp_j$. $j<k$ için $\alpha_j=c_j$ olduğunu varsayalım (tümevarım). O zaman $\be_k=\be_0-\sum_{j<k}\alpha_j\bp_j$ ve eşlenik olma koşulu
+\[
+\bp_k\T\br_k=\bp_k\T A\be_k=\bp_k\T A\be_0-\sum_{j<k}\alpha_j\bp_k\T A\bp_j=\bp_k\T A\be_0
+\]
+verir, yani $\alpha_k=c_k$. Öyleyse her $k$ için $\be_k=\sum_{j\ge k}c_j\bp_j$. Bu, $\be_n=\bzero$ demektir ve (c) çıkar. (a): $i<k$ için $\bp_i\T\br_k=\sum_{j\ge k}c_j\bp_i\T A\bp_j=0$. (b): $\by=\bx_0+\sum_{j<k}t_j\bp_j$ ise $\bx_*-\by=\sum_{j<k}(c_j-t_j)\bp_j+\sum_{j\ge k}c_j\bp_j$. $A$-normunda Pisagor teoremi (Teorem~9.2) $\norm{\bx_*-\by}_A^2=\sum_{j<k}(c_j-t_j)^2\norm{\bp_j}_A^2+\sum_{j\ge k}c_j^2\norm{\bp_j}_A^2$ verir. Bu, ancak ve ancak her $j<k$ için $t_j=c_j$, yani $\by=\bx_k$ ise en küçüktür. Lemma~\ref{b14:enerji} ile sonuç $\phi$ için de geçerlidir.
+\end{kanit}
+
+Geriye eşlenik yönleri ucuzca üretmek kalıyor. Gram--Schmidt'i $A$-iç çarpımıyla uygulamak bütün eski yönleri saklamayı gerektirirdi. Hestenes ile Stiefel'in buluşu, kalanlardan yola çıkınca her yeni yönün yalnızca bir öncekine bağlı olduğuydu. $\bp_0=\br_0$ ile
+\[
+\alpha_k=\frac{\br_k\T\br_k}{\bp_k\T A\bp_k},\quad \bx_{k+1}=\bx_k+\alpha_k\bp_k,\quad \br_{k+1}=\br_k-\alpha_kA\bp_k,\quad \beta_k=\frac{\br_{k+1}\T\br_{k+1}}{\br_k\T\br_k},\quad \bp_{k+1}=\br_{k+1}+\beta_k\bp_k .
+\]
+Bu \emph{eşlenik gradyan} \eng{conjugate gradient} yönteminde kalanlar birbirine dik, yönler $A$-eşleniktir ve $\spn\{\bp_0,\dots,\bp_{k-1}\}=\spn\{\br_0,A\br_0,\dots,A^{k-1}\br_0\}$ olur (Alıştırma~\ref{b14:al-cg}). Bu uzaya \emph{Krylov altuzayı} denir. Teorem~\ref{b14:eslenik} gereğince yöntem, tam aritmetikte en çok $n$ adımda biter ve her adımda $\norm{\bx_*-\bx_k}_A$'yı Krylov altuzayı üzerinde en küçük yapar. Her adım tek bir matris--vektör çarpımı ister. Chebyshev polinomlarıyla kanıtlanan $\norm{\be_k}_A\le2\bigl((\sqrt\kappa-1)/(\sqrt\kappa+1)\bigr)^k\norm{\be_0}_A$ sınırıdır. Gereken adım sayısı en dik inişte $\kappa$ ile, eşlenik gradyanda $\sqrt\kappa$ ile büyür. Kayan noktalı aritmetikte yönler eşlenikliklerini yavaş yavaş yitirdiği için yöntem 1960'larda gözden düştü. 1970'lerin başında John Reid'in çalışmalarıyla bir \emph{yinelemeli} yöntem olarak yeniden keşfedildi. Bugün, $\kappa$'yı küçülten ``ön koşullandırma'' ile birlikte, büyük seyrek simetrik sistemlerin standart çözücüsüdür.
+
+\begin{ornek}[İki adımda tam çözüm]\label{b14:ornek-cg}
+$A=\begin{psmallmatrix}4&1\\1&3\end{psmallmatrix}$, $\bb=(1,2)$, $\bx_0=\bzero$. $\br_0=\bp_0=(1,2)$, $A\bp_0=(6,7)$, $\alpha_0=5/20=\frac14$, $\bx_1=(\frac14,\frac12)$, $\br_1=(-\frac12,\frac14)$. $\beta_0=\frac{5/16}5=\frac1{16}$, $\bp_1=(-\frac12,\frac14)+\frac1{16}(1,2)=(-\frac7{16},\frac38)$. Gerçekten $\bp_0\T A\bp_1=(6,7)\cdot(-\frac7{16},\frac38)=0$. $A\bp_1=(-\frac{11}8,\frac{11}{16})$, $\alpha_1=\frac{5/16}{55/64}=\frac4{11}$ ve $\bx_2=(\frac1{11},\frac7{11})=\bx_*$. Aynı başlangıçla en dik iniş ilk adımı aynı atar, sonra zikzak çizer. Altı adım sonunda hatası hâlâ $3{,}7\cdot10^{-4}$'tür.
+\end{ornek}
+
+\begin{etki}[Yüzyılın algoritmaları ve dünyanın en hızlı bilgisayarları]
+Dongarra ile Sullivan'ın 2000'deki listesinin on maddesi şunlardı: Monte Carlo (Metropolis) yöntemi, doğrusal programlamanın simpleks yöntemi, Krylov altuzayı yinelemeleri (Hestenes, Stiefel, Lanczos), Householder ayrışımları, Fortran derleyicisi, QR algoritması, Quicksort, hızlı Fourier dönüşümü, tam sayı bağıntısı bulma ve hızlı çokkutup yöntemi. Üçü doğrudan bu bölümün konusudur. Hans Meuer ile Erich Strohmaier'in Haziran 1993'te başlattığı ve o günden beri yılda iki kez yayımlanan TOP500 listesi de dünyanın en hızlı bilgisayarlarını bir lineer cebir sınavıyla sıralar: LINPACK ölçütü, yoğun ve büyük bir $A\bx=\bb$ sistemini kısmi pivotlu Gauss yok etmesiyle çözmektir. İlk listenin birincisi Los Alamos'taki 1024 işlemcili Connection Machine CM-5'ti ve saniyede $59{,}7$ milyar işlem yapıyordu. Gauss'un ``yarı uykuda'' yürüttüğü hesap, iki yüz yıl sonra insanlığın hesap gücünü ölçen birim olmuştur.
+\end{etki}
+
+\begin{ozet}
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item \textbf{Doğan normlar}: $\norm A_1$ en büyük sütun toplamı, $\norm A_\infty$ en büyük satır toplamı, $\norm A_2=\sigma_1$. Her uyumlu normda $\rho(A)\le\norm A$.
+\item \textbf{Kuvvetlerin sönümü}: $A^k\to0\iff\rho(A)<1$ (Jordan biçimiyle). Gelfand: $\rho(A)=\lim\norm{A^k}^{1/k}$. $\rho(A)<1$ ise $(I-A)^{-1}=\sum A^k$.
+\item \textbf{Koşul sayısı} $\kappa(A)=\norm A\norm{A^{-1}}$: $\frac{\norm{\delta\bx}}{\norm\bx}\le\kappa\frac{\norm{\delta\bb}}{\norm\bb}$ (keskin); matris pertürbasyonunda $\frac{\kappa}{1-\kappa\norm{\delta A}/\norm A}\bigl(\frac{\norm{\delta A}}{\norm A}+\frac{\norm{\delta\bb}}{\norm\bb}\bigr)$. Küçük kalan, küçük hata demek değildir. Hilbert matrisi: $\kappa_2(H_{10})\approx1{,}6\cdot10^{13}$.
+\item \textbf{Kayan nokta}: $\mathrm{fl}(x\circ y)=(x\circ y)(1+\delta)$, $\abs\delta\le u=2^{-53}$. İç çarpım geriye doğru kararlıdır ($\gamma_n=nu/(1-nu)$). İleri hata $\lesssim$ koşul sayısı $\times$ geriye doğru hata. Kısmi pivotlama büyüme çarpanını sınırlar.
+\item \textbf{Gershgorin}: Özdeğerler $\abs{z-a_{ii}}\le\sum_{j\ne i}\abs{a_{ij}}$ dairelerindedir; ayrık $k$ dairelik bir küme $k$ özdeğer içerir. Kesin köşegen baskın matrisler tersinirdir.
+\item \textbf{Yinelemeler}: $\bx_{k+1}=G\bx_k+M^{-1}\bb$ her başlangıçta yakınsar $\iff\rho(G)<1$. Kesin köşegen baskın matrislerde Jacobi ve Gauss--Seidel yakınsar. $T_n$'nin özdeğerleri $2-2\cos\frac{k\pi}{n+1}$, $\rho(G_J)=\cos\frac\pi{n+1}$.
+\item \textbf{Özdeğerler}: Rayleigh bölümünün hatası $(\lambda_1-\lambda_n)\sin^2\theta$; ters kuvvet yönteminin hızı $\abs{\lambda_1-\mu}/\abs{\lambda_2-\mu}$; QR algoritması: $A_{k+1}=\mathcal Q_k^*A\mathcal Q_k$, $A^k=\mathcal Q_k\mathcal R_k$.
+\item \textbf{Eşlenik gradyan}: $\phi(\bx)=\frac12\bx\T A\bx-\bb\T\bx$; eşlenik yönlerle en çok $n$ adımda $\bx_*$; hata çarpanı $(\sqrt\kappa-1)/(\sqrt\kappa+1)$.
+\end{itemize}
+\end{ozet}
+
+\alistirmalar
+\begin{alist}
+\item $B=\begin{psmallmatrix}1&-2\\3&4\end{psmallmatrix}$ için $\norm B_1$, $\norm B_\infty$, $\norm B_2$ ve $\rho(B)$'yi hesaplayın ve Teorem~\ref{b14:rho-norm}'yi denetleyin.
+\item\label{b14:al-normal} $A$ normal ise her $k$ için $\norm{A^k}_2=\rho(A)^k$ olduğunu, $A$ ayrıca tersinirse $\kappa_2(A)=\max\abs{\lambda_i}/\min\abs{\lambda_i}$ olduğunu gösterin. Normal olmayan bir $2\times2$ matriste $\kappa_2(A)$'nın bu orandan çok büyük olabileceğini örnekleyin.
+\item $\delta>0$ için $A_\delta=\begin{psmallmatrix}1&1\\1&1+\delta\end{psmallmatrix}$'nın $\kappa_\infty(A_\delta)=(2+\delta)^2/\delta$ olduğunu gösterin ve $\delta=10^{-4}$ için Örnek~\ref{b14:ornek-paralel}'deki değerle karşılaştırın.
+\item $(A+\delta A)(\bx+\delta\bx)=\bb$ ve $A\bx=\bb$ ise, $\delta A$ üzerinde hiçbir küçüklük koşulu olmadan, $\norm{\delta\bx}/\norm{\bx+\delta\bx}\le\kappa(A)\norm{\delta A}/\norm A$ olduğunu gösterin.
+\item Tersinir $A$ için $\kappa_2(A\T A)=\kappa_2(A)^2$ olduğunu gösterin. En küçük kareler problemini normal denklemlerle çözmek neden duyarlık kaybettirir?
+\item $H_3^{-1}$'i tam olarak hesaplayın ve $\kappa_\infty(H_3)=748$ olduğunu gösterin.
+\item Çift duyarlıkta $u=2^{-53}$ olsun. $(1+u)+u$ ve $1+(u+u)$ işlemlerinin bilgisayardaki sonuçlarını bulun (eşit uzaklıkta kalan sayı, son basamağı çift olan komşusuna yuvarlanır). Kayan noktalı toplama birleşmeli midir?
+\item $S=\begin{psmallmatrix}6&1&-1\\1&4&1\\-1&1&-3\end{psmallmatrix}$ simetrik matrisinin tersinir olduğunu, tam olarak bir negatif özdeğeri olduğunu ve bunun $[-5,-1]$ aralığında bulunduğunu yalnızca Gershgorin teoremiyle gösterin. $S$'nin eylemsizlik indisi nedir (Bölüm~11)?
+\item $A=\begin{psmallmatrix}2&-1\\-1&2\end{psmallmatrix}$, $\bb=(1,1)$ için Jacobi ve Gauss--Seidel matrislerini ve özdeğerlerini bulun, $\bx_0=\bzero$ ile ilk iki yinelemeyi yazın ve hataların $2^{-k}$ ile $4^{-k}$ gibi azaldığını gösterin.
+\item\label{b14:al-jgs} $A=\begin{psmallmatrix}1&2&-2\\1&1&1\\2&2&1\end{psmallmatrix}$ için $G_J^3=0$ (Jacobi her başlangıçla en çok üç adımda tam çözüme ulaşır) ama $\rho(G_{GS})=2$ olduğunu gösterin.
+\item $T_4$'ün özdeğerlerini kapalı biçimde yazın ve $\kappa_2(T_4)=5+2\sqrt5$ olduğunu gösterin.
+\item $A=\begin{psmallmatrix}2&1\\1&3\end{psmallmatrix}$ olsun. (a) $\mu=1$ kaydırmalı ters kuvvet yönteminin hangi özvektöre, hangi oranla yakınsadığını bulun ve oranın $\varphi^{-4}$ olduğunu gösterin. (b) $\bx=(1,1)$ için $R_A(\bx)$'i hesaplayıp Önerme~\ref{b14:rayleigh}'deki sınırla karşılaştırın; $n=2$ iken sınırın eşitlik olduğunu gösterin.
+\item\zor\label{b14:al-buyume} Kısmi pivotlamada her çarpanın $\abs{\ell_{ik}}\le1$ olduğunu ve büyüme çarpanının $g_n\le2^{n-1}$ olduğunu gösterin. Köşegeni $1$, köşegen altı $-1$, son sütunu $1$, öteki elemanları $0$ olan $n\times n$ matriste satır değişimi gerekmediğini ve $U$'nun son sütununun $(1,2,4,\dots,2^{n-1})$ olduğunu gösterin.
+\item\zor\label{b14:al-fibonacci} Örnek~\ref{b14:ornek-qr}'deki yalın QR yinelemesinde $k\ge1$ için $A_{k+1}=\frac1{F_{2k-1}}\begin{psmallmatrix}L_{2k}&1\\1&L_{2k-2}\end{psmallmatrix}$ olduğunu gösterin ($F_n$ Fibonacci, $L_n$ Lucas sayıları; $L_0=2$). (\emph{İpucu:} $a'$ ve $b'$ formülleriyle tümevarım; Binet formülleriyle $L_{2k}^2+1=5F_{2k-1}F_{2k+1}$, $L_{2k}F_{2k+1}+1=L_{2k+2}F_{2k-1}$ ve $L_{2k}+L_{2k+2}=5F_{2k+1}$ özdeşliklerini kanıtlayın.)
+\item\zor\label{b14:al-cg} Eşlenik gradyan yönteminde, $\br_k\ne\bzero$ oldukça, $i<k$ için $\br_i\T\br_k=0$ ve $\bp_i\T A\bp_k=0$ olduğunu ve $\spn\{\bp_0,\dots,\bp_{k-1}\}=\spn\{\br_0,\dots,A^{k-1}\br_0\}$ olduğunu $k$ üzerine tümevarımla gösterin. (\emph{İpucu:} $\br_{k+1}=\br_k-\alpha_kA\bp_k$ ve $\bp_k=\br_k+\beta_{k-1}\bp_{k-1}$ bağıntılarını kullanın. $\alpha_k$'nın iki formülünün aynı olduğunu da gösterin.)
+\end{alist}
