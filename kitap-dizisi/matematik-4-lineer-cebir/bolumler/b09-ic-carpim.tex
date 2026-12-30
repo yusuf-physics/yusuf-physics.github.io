@@ -1,0 +1,658 @@
+% =====================================================================
+\chapter{İç Çarpım Uzayları ve Dikgenlik}
+\label{b09:ch}
+% =====================================================================
+
+\epigraph{Doğanın derinlemesine incelenmesi, matematiksel buluşların en verimli kaynağıdır.}{--- Joseph Fourier, \textit{Théorie analytique de la chaleur} (1822)}
+
+\begin{hikaye}[Satürn'ün kütlesi, bir sigortacı ve sonsuz boyutlu geometri]
+1816'da Pierre-Simon Laplace, \textit{Théorie analytique des probabilités}'ye (Olasılıkların analitik kuramı) yazdığı birinci ekte, gökbilimci Alexis Bouvard'ın Jüpiter ile Satürn'ün hareketleri üzerine ``az önce bitirdiği muazzam çalışmayı'' ele aldı. Bouvard'ın elinde Satürn için $129$, Jüpiter için $126$ ``koşul denklemi'' vardı; bilinmeyenler, kütleleri de içeren altı yörünge öğesiydi. Denklem sayısı bilinmeyenden çok fazlaydı ve gözlem hataları yüzünden hiçbir çözüm hepsini birden sağlamıyordu. Laplace en küçük kareler yöntemiyle elde edilen normal denklemleri, bilinmeyenleri birbiri ardına ayıklayarak çözdü; bugünkü dille her adımda geri kalan vektörlerden, bir önceki vektör doğrultusundaki bileşenlerini çıkarıyordu. Sonucu bir bahis olarak dile getirdi: Satürn'ün kütlesinin Güneş'inkinin $1/3512{,}3$'ü olduğu değerin, gerçek değerden yüzde birden fazla sapmama olasılığı $11327/11328$'di; Jüpiter içinse ``bire karşı aşağı yukarı bir milyon'' veriyordu. Laplace'ın yaptığı, bugün \emph{Gram--Schmidt dikgenleştirmesi} dediğimiz yöntemin sayısal olarak daha kararlı biçimiydi; ama bunu bir yöntem olarak ayrıca adlandırmadı.
+
+Aynı yıllarda Joseph Fourier, ısının yayılmasını incelerken (1807'de Fransız Enstitüsü'ne sunduğu çalışma, 1822'deki kitabı) her fonksiyonu sinüs ve kosinüslerin toplamı olarak yazmayı önermişti. Katsayıları bulmanın anahtarı, $\int_{-\pi}^{\pi}\sin mx\,\sin nx\,\dd x$ türünden integrallerin $m\ne n$ iken sıfır olmasıydı. Bu \emph{dikgenlik}, düzlemdeki dik eksenlerin fonksiyonlar dünyasındaki karşılığıydı; ama bunu böyle görmek için bir yüzyıl gerekecekti.
+
+1879'da Kopenhag'da bir sigorta şirketinde çalışan Jørgen Pedersen Gram, en küçük kareler yöntemiyle belirlenen seri açılımları üzerine bir doktora tezi savundu; tezin Almancası 1883'te \textit{Journal für die reine und angewandte Mathematik}'te çıktı. Gram, bir fonksiyona giderek daha çok terimli bir seriyle yaklaşırken her yeni terimde bütün katsayıları baştan hesaplamamak için fonksiyonları önceden birbirine dik hale getirmenin yolunu gösterdi. Hayatını aktüerlik ve sigorta yöneticiliğiyle kazandı; 1884'te kendi sigorta şirketini kurdu. 1916'da Danimarka Bilimler Akademisi'nin toplantısına giderken bir bisikletin çarpması sonucu öldü. 1907'de Göttingen'de Hilbert'in öğrencisi Erhard Schmidt, integral denklemleri üzerine uzun makalesinde aynı yöntemi sonsuz fonksiyon dizilerine uyguladı ve yöntemin özünde Gram'ınkiyle aynı olduğunu belirtti. Schmidt bir yıl sonra, karesi toplanabilir sayı dizilerinin uzayını Öklid geometrisinin diliyle (uzunluk, diklik, izdüşüm) anlatarak sonsuz boyutlu geometriyi kurdu; John von Neumann'ın 1929'da ``soyut Hilbert uzayı'' adını vereceği yapı buydu. İki adın ``Gram--Schmidt'' diye birlikte anılmasının bilinen en erken örneği ise 1935 tarihli bir istatistik makalesidir.
+
+Bu bölümün sorusu şu: Bir vektör uzayına uzunluk ve açı kavramlarını nasıl ekleriz, ve bir vektöre bir altuzaydan \emph{en yakın} noktayı nasıl buluruz? Yol haritası: iç çarpımın aksiyomları; Cauchy--Schwarz ve norm; dikgen birimli tabanlar ve Gram--Schmidt; dikgen tümleyen ve izdüşüm teoremi; en küçük kareler; Legendre polinomları ve Fourier serileri; son olarak Riesz temsil teoremi ve ek işlemci.
+\end{hikaye}
+
+\section{İç çarpım: aksiyomlar ve örnekler}\label{b09:s-aksiyom}
+
+M3, Bölüm~1'de $\R^n$'nin nokta çarpımını $\bu\cdot\bv=\sum u_iv_i$ diye tanımlamış, uzunluğu $\sqrt{\bv\cdot\bv}$, açıyı $\cos\theta=\bu\cdot\bv/(\abs{\bu}\abs{\bv})$ ile ölçmüştük. Bölüm~4'ten beri vektör uzayları yalnızca toplama ve skalerle çarpmayla tanımlandı; uzunluk da açı da yoktu. Peano'nun izinden gidip nokta çarpımının \emph{hangi özelliklerinin} geometriyi taşıdığını soyutlayacağız. Bu bölümde $\F$, $\R$ ya da $\C$'dir ve $\bar c$, $c$'nin karmaşık eşleniğidir ($c$ gerçelse $\bar c=c$; M1, Bölüm~10).
+
+\begin{tanim}\label{b09:tanim-ic}
+$V$, $\F$ üzerinde bir vektör uzayı olsun. Her $\bu,\bv\in V$ çiftine bir $\ip{\bu}{\bv}\in\F$ skaleri karşılık getiren ve her $\bu,\bv,\bw\in V$, $a,b\in\F$ için
+\begin{enumerate}[label=(İ\arabic*),itemsep=1pt]
+\item $\ip{a\bu+b\bv}{\bw}=a\ip{\bu}{\bw}+b\ip{\bv}{\bw}$ \hfill(ilk yuvada doğrusallık)
+\item $\ip{\bu}{\bv}=\overline{\ip{\bv}{\bu}}$ \hfill(eşlenik simetri)
+\item $\bv\ne\bzero$ ise $\ip{\bv}{\bv}>0$ \hfill(pozitif belirlilik)
+\end{enumerate}
+koşullarını sağlayan işleme \emph{iç çarpım} \eng{inner product} denir. İç çarpımıyla birlikte $V$'ye bir \emph{iç çarpım uzayı} denir; $\F=\R$ ise gerçel, $\F=\C$ ise karmaşık iç çarpım uzayı. $\ip{\bu}{\bv}=0$ ise $\bu$ ile $\bv$ \emph{diktir} \eng{orthogonal} ve $\bu\perp\bv$ yazılır. $\norm{\bv}=\sqrt{\ip{\bv}{\bv}}$ sayısına $\bv$'nin \emph{normu} \eng{norm} denir.
+\end{tanim}
+
+(İ2)'de $\bu=\bv$ alınırsa $\ip{\bv}{\bv}=\overline{\ip{\bv}{\bv}}$, yani $\ip{\bv}{\bv}$ her zaman gerçeldir; (İ3)'teki eşitsizliğin anlamı budur. Gerçel durumda (İ2) düpedüz simetridir: $\ip{\bu}{\bv}=\ip{\bv}{\bu}$. Eşlenik neden gerekli? $\C$ üzerinde simetrik ve iki yanlı doğrusal bir çarpım istesek $\ip{i\bv}{i\bv}=i^2\ip{\bv}{\bv}=-\ip{\bv}{\bv}$ olurdu ve (İ3) hiçbir zaman sağlanamazdı.
+
+\begin{onerme}[İlk kurallar]\label{b09:ilk}
+Bir iç çarpım uzayında her $\bu,\bv,\bw$ ve $a,b\in\F$ için:
+\textup{(a)} $\ip{\bu}{a\bv+b\bw}=\bar a\ip{\bu}{\bv}+\bar b\ip{\bu}{\bw}$ (ikinci yuvada eşlenik doğrusallık);
+\textup{(b)} $\ip{\bzero}{\bv}=\ip{\bv}{\bzero}=0$; özel olarak $\norm{\bv}=0\esdeg\bv=\bzero$;
+\textup{(c)} her $\bu$ için $\ip{\bv}{\bu}=0$ ise $\bv=\bzero$; her $\bu$ için $\ip{\bv}{\bu}=\ip{\bw}{\bu}$ ise $\bv=\bw$;
+\textup{(d)} $\norm{a\bv}=\abs{a}\,\norm{\bv}$.
+\end{onerme}
+
+\begin{kanit}
+(a) (İ2), (İ1) ve eşleniğin toplama ve çarpmayla uyumu (M1, Bölüm~10) ile $\ip{\bu}{a\bv+b\bw}=\overline{\ip{a\bv+b\bw}{\bu}}=\overline{a\ip{\bv}{\bu}+b\ip{\bw}{\bu}}=\bar a\,\overline{\ip{\bv}{\bu}}+\bar b\,\overline{\ip{\bw}{\bu}}=\bar a\ip{\bu}{\bv}+\bar b\ip{\bu}{\bw}$.
+(b) $\ip{\bzero}{\bv}=\ip{0\cdot\bzero}{\bv}=0\cdot\ip{\bzero}{\bv}=0$; öbürü (a)'dan. $\bv\ne\bzero$ ise (İ3) gereğince $\norm{\bv}>0$.
+(c) $\bu=\bv$ alınırsa $\ip{\bv}{\bv}=0$, (b) gereğince $\bv=\bzero$. İkinci önerme birincinin $\bv-\bw$'ye uygulanışıdır.
+(d) $\norm{a\bv}^2=\ip{a\bv}{a\bv}=a\bar a\ip{\bv}{\bv}=\abs{a}^2\norm{\bv}^2$; iki yanın da negatif olmayan karekökü alınır.
+\end{kanit}
+
+\begin{kuramnotu}[Hangi yuva doğrusal?]
+Matematikçilerin çoğu, burada olduğu gibi, iç çarpımı ilk yuvada doğrusal, ikincide eşlenik doğrusal alır. Fizikçiler ise tersini yapar: Dirac'ın kuantum mekaniğinde kullandığı $\langle\phi|\psi\rangle$ gösteriminde doğrusal olan ikinci yuvadır. İki uzlaşım birbirinin eşleniğidir ($\langle\bu|\bv\rangle=\ip{\bv}{\bu}$) ve bütün teoremler, formüllerdeki eşlenikler yer değiştirmek koşuluyla, ikisinde de geçerlidir. Bir kitabı ya da makaleyi okurken önce bu uzlaşıma bakmak, eşlenik işaretlerinin nereden çıktığını anlamaya yeter.
+\end{kuramnotu}
+
+\begin{ornek}[İç çarpım galerisi]\label{b09:ornek-galeri}
+(a) \emph{$\R^n$ ve $\C^n$.} $\ip{\bu}{\bv}=\sum_{i=1}^nu_i\bar v_i$. Sütun vektörleriyle $\ip{\bu}{\bv}=\bv^*\bu$, burada $\bv^*=\bar\bv\T$. (İ1) ve (İ2) doğrudan görülür; $\ip{\bv}{\bv}=\sum\abs{v_i}^2$, bir $v_i\ne0$ ise pozitiftir. Buna $\F^n$'nin \emph{standart} iç çarpımı denir; aksi söylenmedikçe $\F^n$'de bu kullanılır. Bölüm~7'deki Cauchy önermesinin (Önerme~7.10) kanıtında kullanılan $\bar\bv\T\bv$ sayısı $\norm{\bv}^2$'den başkası değildi.
+
+(b) \emph{Ağırlıklı iç çarpım.} $w_1,\dots,w_n>0$ ise $\ip{\bu}{\bv}_w=\sum w_iu_i\bar v_i$ de bir iç çarpımdır. Daha az belirgin bir örnek: $\R^2$'de $\ip{\bx}{\by}=2x_1y_1+x_1y_2+x_2y_1+x_2y_2$. (İ1) ve simetri açık; $\ip{\bx}{\bx}=2x_1^2+2x_1x_2+x_2^2=x_1^2+(x_1+x_2)^2$, bu da yalnız $x_1=x_1+x_2=0$, yani $\bx=\bzero$ iken sıfırdır. Bu iç çarpımda $\be_1$ ile $\be_2$ dik \emph{değildir} ($\ip{\be_1}{\be_2}=1$), ama $\be_1$ ile $(1,-2)$ diktir. Diklik uzaya değil, seçilen iç çarpıma aittir.
+
+(c) \emph{Fonksiyonlar.} $C[a,b]$, $[a,b]$ üzerinde sürekli gerçel fonksiyonların uzayı olsun ve
+\[
+\ip{f}{g}=\int_a^bf(x)g(x)\,\dd x .
+\]
+Sürekli fonksiyonların çarpımı süreklidir ve integrali vardır (M2, Bölüm~10). (İ1) integralin doğrusallığından, simetri $fg=gf$'den gelir. (İ3) için $f\ne0$, yani bir $c\in[a,b]$ için $f(c)\ne0$ olsun. $f^2$ sürekli olduğundan, $c$'yi içeren ve uzunluğu bir $\delta>0$ olan bir $J\subseteq[a,b]$ aralığında $f(x)^2>f(c)^2/2$'dir. $f^2\ge0$ olduğundan integralin monotonluğu (M2, Bölüm~10) $\int_a^bf^2\ge\int_Jf^2\ge\delta f(c)^2/2>0$ verir. Süreklilik koşulu önemlidir: Yalnız bir noktada $1$, başka her yerde $0$ olan fonksiyonun karesinin integrali sıfırdır. Pozitif ve sürekli bir $w$ ağırlığıyla $\int_a^bfg\,w\,\dd x$ de bir iç çarpımdır.
+
+(d) \emph{Matrisler.} $M_{m\times n}(\F)$'de $\ip{A}{B}=\tr(B^*A)=\sum_{i,j}a_{ij}\bar b_{ij}$. İkinci eşitlik iz tanımından gelir: $(B^*A)_{jj}=\sum_i\bar b_{ij}a_{ij}$. Bu, $mn$ elemanı uzun bir sütuna dizilmiş matrislerin standart iç çarpımıdır; buna \emph{Frobenius iç çarpımı} denir. Gerçel durumda $\tr(B\T A)=\tr(A\T B)$'dir, çünkü bir matrisin izi devriğininkine eşittir ve $(B\T A)\T=A\T B$ (Önerme~2.12, Önerme~2.17).
+\end{ornek}
+
+Bundan sonra, aksi söylenmedikçe, $V$ ve $W$ birer iç çarpım uzayıdır; sonlu boyutlu olmaları gerektiğinde bunu açıkça yazacağız. $C[a,b]$ gibi sonsuz boyutlu örnekler bölümün en ilginç uygulamalarını verecek.
+
+\section{Norm, Cauchy--Schwarz ve paralelkenar yasası}\label{b09:s-cs}
+
+Geometrinin ilk teoremi Pisagor'unkidir; iç çarpım uzaylarında da her şey onunla başlar.
+
+\begin{teorem}[Pisagor]\label{b09:pisagor}
+$\bu\perp\bv$ ise $\norm{\bu+\bv}^2=\norm{\bu}^2+\norm{\bv}^2$. Daha genel olarak $\bv_1,\dots,\bv_m$ ikişer ikişer dikse $\norm{\bv_1+\dots+\bv_m}^2=\norm{\bv_1}^2+\dots+\norm{\bv_m}^2$.
+\end{teorem}
+
+\begin{kanit}
+(İ1) ve Önerme~\ref{b09:ilk}(a) ile her $\bu,\bv$ için
+\begin{equation}\label{b09:acilim}
+\norm{\bu+\bv}^2=\ip{\bu+\bv}{\bu+\bv}=\norm{\bu}^2+\ip{\bu}{\bv}+\ip{\bv}{\bu}+\norm{\bv}^2=\norm{\bu}^2+2\operatorname{Re}\ip{\bu}{\bv}+\norm{\bv}^2,
+\end{equation}
+çünkü $\ip{\bv}{\bu}=\overline{\ip{\bu}{\bv}}$ ve $z+\bar z=2\operatorname{Re}z$. $\ip{\bu}{\bv}=0$ ise orta terim yok olur. Genel durum $m$ üzerine tümevarımla çıkar: $\bv_m$, $\bv_1+\dots+\bv_{m-1}$'e diktir, çünkü iç çarpım ilk yuvada toplamsaldır.
+\end{kanit}
+
+Gerçel uzaylarda karşıtı da doğrudur: \eqref{b09:acilim} gereğince $\norm{\bu+\bv}^2=\norm{\bu}^2+\norm{\bv}^2$ olması $\ip{\bu}{\bv}=0$ demektir. Karmaşık uzaylarda yalnız $\operatorname{Re}\ip{\bu}{\bv}=0$ çıkar (Alıştırma~\ref{b09:al-pisagor}).
+
+\begin{lemma}[Dik ayrışım]\label{b09:dik-ayrisim}
+$\bv\ne\bzero$ ve $c=\ip{\bu}{\bv}/\norm{\bv}^2$ ise $\bw=\bu-c\bv$ vektörü $\bv$'ye diktir; yani $\bu=c\bv+\bw$, $\bw\perp\bv$.
+\end{lemma}
+
+\begin{kanit}
+$\ip{\bw}{\bv}=\ip{\bu}{\bv}-c\ip{\bv}{\bv}=\ip{\bu}{\bv}-\ip{\bu}{\bv}=0$.
+\end{kanit}
+
+$c\bv$'ye $\bu$'nun $\bv$ doğrultusundaki \emph{dik izdüşümü} denir. Düzlemde bu, $\bu$'nun ucundan $\bv$'nin doğrusuna inilen dikmenin ayağıdır; şimdi aynı resmi her iç çarpım uzayında kullanabiliriz.
+
+\begin{teorem}[Cauchy--Schwarz eşitsizliği]\label{b09:cs}
+Her $\bu,\bv\in V$ için
+\[
+\abs{\ip{\bu}{\bv}}\le\norm{\bu}\,\norm{\bv}.
+\]
+Eşitlik, ancak ve yalnız $\bu$ ile $\bv$ doğrusal bağımlıysa sağlanır.
+\end{teorem}
+
+\begin{kanit}
+$\bv=\bzero$ ise iki yan da sıfırdır ve $(\bu,\bzero)$ listesi bağımlıdır. $\bv\ne\bzero$ olsun ve dik ayrışımla (Lemma~\ref{b09:dik-ayrisim}) $\bu=c\bv+\bw$, $\bw\perp\bv$ yazalım. $c\bv\perp\bw$ olduğundan Pisagor teoremi ve Önerme~\ref{b09:ilk}(d) ile
+\[
+\norm{\bu}^2=\abs{c}^2\norm{\bv}^2+\norm{\bw}^2\ \ge\ \abs{c}^2\norm{\bv}^2=\frac{\abs{\ip{\bu}{\bv}}^2}{\norm{\bv}^2}.
+\]
+İki yanı $\norm{\bv}^2$ ile çarpıp karekök alırsak eşitsizlik çıkar. Eşitlik ancak ve yalnız $\norm{\bw}=0$, yani $\bu=c\bv$ iken sağlanır. $\bv\ne\bzero$ iken bu, $(\bu,\bv)$'nin bağımlı olmasına denktir: $\bu=a\bv$ ise $c=a\ip{\bv}{\bv}/\norm{\bv}^2=a$ ve $\bw=\bzero$; tersine $\bu=c\bv$ ise liste bağımlıdır (Teorem~5.1).
+\end{kanit}
+
+Kanıtın geometrisi açıktır: Hipotenüs dik kenardan kısa olamaz. M3, Bölüm~1'de aynı eşitsizliği $\R^n$'de $t\mapsto\norm{\bu-t\bv}^2$ ikinci dereceden polinomunun diskriminantıyla kanıtlamıştık; o yol karmaşık durumda bir ek hile ister (Alıştırma~\ref{b09:al-cs2}). Buradaki kanıt iki durumda da aynıdır. Eşitsizliğin özel durumları kendi başlarına ünlüdür: $\C^n$'de $\abs{\sum u_i\bar v_i}^2\le\sum\abs{u_i}^2\sum\abs{v_i}^2$, $C[a,b]$'de ise
+\[
+\Bigl(\int_a^bfg\Bigr)^2\le\int_a^bf^2\int_a^bg^2 .
+\]
+
+\begin{tanim}\label{b09:tanim-norm}
+$V$, $\F$ üzerinde bir vektör uzayı olsun. Her $\bv$'ye bir $\norm{\bv}\ge0$ sayısı karşılık getiren ve (N1) $\norm{\bv}=0\esdeg\bv=\bzero$, (N2) $\norm{a\bv}=\abs{a}\norm{\bv}$, (N3) $\norm{\bu+\bv}\le\norm{\bu}+\norm{\bv}$ koşullarını sağlayan fonksiyona bir \emph{norm} denir. $d(\bu,\bv)=\norm{\bu-\bv}$ sayısı $\bu$ ile $\bv$ arasındaki \emph{uzaklıktır}.
+\end{tanim}
+
+\begin{teorem}[Üçgen eşitsizliği]\label{b09:ucgen}
+Bir iç çarpım uzayında $\norm{\bv}=\sqrt{\ip{\bv}{\bv}}$ bir normdur; özel olarak $\norm{\bu+\bv}\le\norm{\bu}+\norm{\bv}$.
+\end{teorem}
+
+\begin{kanit}
+(N1) ve (N2), Önerme~\ref{b09:ilk}(b) ve (d)'dir. (N3) için \eqref{b09:acilim}, $\operatorname{Re}z\le\abs{z}$ ve Cauchy--Schwarz eşitsizliği kullanılır:
+\[
+\norm{\bu+\bv}^2=\norm{\bu}^2+2\operatorname{Re}\ip{\bu}{\bv}+\norm{\bv}^2\le\norm{\bu}^2+2\norm{\bu}\norm{\bv}+\norm{\bv}^2=\bigl(\norm{\bu}+\norm{\bv}\bigr)^2 .
+\]
+İki yan da negatif olmadığından karekök alınabilir.
+\end{kanit}
+
+Gerçel bir iç çarpım uzayında, sıfırdan farklı $\bu,\bv$ için Cauchy--Schwarz $-1\le\ip{\bu}{\bv}/(\norm{\bu}\norm{\bv})\le1$ verir; bu yüzden aralarındaki \emph{açıyı} $\theta\in[0,\pi]$, $\cos\theta=\ip{\bu}{\bv}/(\norm{\bu}\norm{\bv})$ diye tanımlayabiliriz.
+
+\begin{ornek}[İki fonksiyon arasındaki açı]\label{b09:ornek-aci}
+$C[0,1]$'de $\ip{1}{x}=\int_0^1x\,\dd x=\tfrac12$, $\norm{1}=1$, $\norm{x}=\bigl(\int_0^1x^2\,\dd x\bigr)^{1/2}=1/\sqrt3$. Öyleyse $\cos\theta=\tfrac12\sqrt3$ ve $1$ ile $x$ fonksiyonları arasındaki açı tam $30^\circ$'dir. $x$ ile $x^2$ arasında ise $\cos\theta=\tfrac14\big/\bigl(\tfrac1{\sqrt3}\cdot\tfrac1{\sqrt5}\bigr)=\tfrac14\sqrt{15}\approx0{,}968$, yani $\theta\approx14{,}5^\circ$: Yüksek dereceden kuvvetler $[0,1]$'de birbirine çok benzer ve neredeyse ``aynı doğrultuyu'' gösterir. Bu, Gram'ın derdiydi: $1,x,x^2,\dots$ ile en küçük kareler hesabı, neredeyse paralel vektörlerle yapılan bir hesaptır ve sayısal olarak kararsızdır. Çare, bu listeyi dikgenleştirmek olacak (Kısım~\ref{b09:s-gs}).
+\end{ornek}
+
+Hangi normlar bir iç çarpımdan gelir? Yanıt, düzlem geometrisinin eski bir teoreminde gizli.
+
+\begin{teorem}[Paralelkenar yasası ve polarizasyon]\label{b09:paralelkenar}
+Bir iç çarpım uzayında her $\bu,\bv$ için
+\textup{(a)} $\norm{\bu+\bv}^2+\norm{\bu-\bv}^2=2\norm{\bu}^2+2\norm{\bv}^2$;
+\textup{(b)} gerçel durumda $\ip{\bu}{\bv}=\tfrac14\bigl(\norm{\bu+\bv}^2-\norm{\bu-\bv}^2\bigr)$;
+\textup{(c)} karmaşık durumda $\ip{\bu}{\bv}=\tfrac14\sum_{k=0}^{3}i^k\norm{\bu+i^k\bv}^2$.
+\end{teorem}
+
+\begin{kanit}
+Her $c\in\F$ için, (İ1) ve Önerme~\ref{b09:ilk}(a),(d) ile
+\begin{equation}\label{b09:acilim-c}
+\norm{\bu+c\bv}^2=\norm{\bu}^2+\bar c\ip{\bu}{\bv}+c\,\overline{\ip{\bu}{\bv}}+\abs{c}^2\norm{\bv}^2 .
+\end{equation}
+(a) $c=1$ ve $c=-1$ için \eqref{b09:acilim-c} eşitliklerini toplayınca orta terimler gider. (b) Gerçel durumda aynı iki eşitliği çıkarınca $4\ip{\bu}{\bv}$ kalır. (c) $c=i^k$ için $\abs{c}=1$, $\bar c=i^{-k}$'dir. \eqref{b09:acilim-c} eşitliğini $i^k$ ile çarpıp $k=0,1,2,3$ üzerinden toplayalım. $\sum_ki^k=1+i-1-i=0$ olduğundan $\norm{\bu}^2$ ve $\norm{\bv}^2$ terimleri gider; $\sum_ki^ki^{-k}=4$ olduğundan $4\ip{\bu}{\bv}$ kalır; $\sum_ki^{2k}=1-1+1-1=0$ olduğundan $\overline{\ip{\bu}{\bv}}$'li terim de gider.
+\end{kanit}
+
+Polarizasyon, iç çarpımın normdan geri elde edilebileceğini söyler: Uzunlukları bilen biri açıları da bilir. Bunun önemli bir sonucu Bölüm~10'da çıkacak: Uzunlukları koruyan bir doğrusal dönüşüm açıları da korur. Paralelkenar yasası ise bir sınama verir: Bu yasayı sağlamayan bir norm hiçbir iç çarpımdan gelemez. Örneğin $\R^2$'deki ``taksi normu'' $\norm{\bx}_1=\abs{x_1}+\abs{x_2}$ için $\bu=\be_1$, $\bv=\be_2$ alınırsa $\norm{\bu+\bv}_1^2+\norm{\bu-\bv}_1^2=4+4=8$, ama $2\norm{\bu}_1^2+2\norm{\bv}_1^2=4$. Pascual Jordan ile John von Neumann 1935'te karşıtını kanıtladılar: Paralelkenar yasasını sağlayan her norm, (b) ya da (c)'deki formülle tanımlanan bir iç çarpımdan gelir (gerçel durum için Alıştırma~\ref{b09:al-jvn}).
+
+\begin{felsefe}[Fonksiyon bir nokta mıdır?]
+Fourier'nin çağdaşları için bir fonksiyon bir formüldü; bir eğri olarak çizilebilirdi, ama bir \emph{nokta} değildi. İç çarpım bu bakışı tersine çevirir: $C[a,b]$'nin her elemanı sonsuz boyutlu bir uzayda tek bir noktadır ve iki fonksiyon arasında bir uzaklık ($\norm{f-g}$), hatta bir açı vardır. Schmidt 1908'deki makalesinde bu geometrik dili getirdi; ``dik'', ``izdüşüm'', ``Pisagor'' sözcükleri düzlemden alınmıştı ve sonsuz boyutta da aynı teoremleri taşıyordu. Matematiğin sık rastlanan bir dersidir bu: Doğru soyutlama sezgiyi atmaz, onu yeni bir yere taşır. Ama bedeli de vardır. Sonsuz boyutta her sezgi taşınmaz (bkz. Kısım~\ref{b09:s-izdusum} sonundaki uyarı) ve hangisinin taşındığına ancak kanıt karar verir.
+\end{felsefe}
+
+\section{Dikgen birimli tabanlar ve Gram--Schmidt}\label{b09:s-gs}
+
+\begin{tanim}\label{b09:tanim-dikgen}
+Elemanları ikişer ikişer dik olan bir $(\be_1,\dots,\be_m)$ listesine \emph{dikgen} \eng{orthogonal} liste denir. Ayrıca her $\norm{\be_i}=1$ ise liste \emph{dikgen birimlidir} \eng{orthonormal}: $\ip{\be_i}{\be_j}=\delta_{ij}$ ($i=j$ ise $1$, değilse $0$). Taban olan dikgen birimli listeye \emph{dikgen birimli taban} denir.
+\end{tanim}
+
+$\F^n$'nin standart tabanı dikgen birimlidir. Sıfırdan farklı her $\bv$, $\bv/\norm{\bv}$ ile \emph{birimlenir}; Önerme~\ref{b09:ilk}(d) gereğince bunun normu $1$'dir.
+
+\begin{onerme}[Dikgen birimli listelerle hesap]\label{b09:dikgen-hesap}
+$(\be_1,\dots,\be_m)$ dikgen birimli bir liste olsun.
+\textup{(a)} $\norm{a_1\be_1+\dots+a_m\be_m}^2=\abs{a_1}^2+\dots+\abs{a_m}^2$.
+\textup{(b)} Liste doğrusal bağımsızdır. Daha genel olarak sıfırdan farklı vektörlerden oluşan her dikgen liste bağımsızdır.
+\textup{(c)} $\bv=a_1\be_1+\dots+a_m\be_m$ ise $a_j=\ip{\bv}{\be_j}$; özel olarak liste bir tabansa her $\bv$ için
+\[
+\bv=\sum_{j=1}^m\ip{\bv}{\be_j}\be_j,\qquad \norm{\bv}^2=\sum_{j=1}^m\abs{\ip{\bv}{\be_j}}^2\quad\text{(sonlu Parseval özdeşliği).}
+\]
+\end{onerme}
+
+\begin{kanit}
+(a) $a_j\be_j$'ler ikişer ikişer diktir; Pisagor teoremi (Teorem~\ref{b09:pisagor}) ve $\norm{a_j\be_j}=\abs{a_j}$. (b) $\sum a_j\be_j=\bzero$ ise (a) gereğince $\sum\abs{a_j}^2=0$, yani her $a_j=0$. Genel durumda $\sum a_j\bv_j=\bzero$ ile $\bv_k$'nin iç çarpımı alınırsa $a_k\norm{\bv_k}^2=0$, $a_k=0$ çıkar. (c) $\ip{\bv}{\be_j}=\sum_ia_i\ip{\be_i}{\be_j}=a_j$. Norm formülü (a)'dan gelir.
+\end{kanit}
+
+(c)'nin değeri büyüktür: Genel bir tabanda koordinatları bulmak bir doğrusal denklem sistemi çözmeyi gerektirir (Bölüm~5); dikgen birimli bir tabanda her koordinat tek bir iç çarpımdır. Fourier katsayıları bunun sonsuz boyutlu karşılığıdır. Peki dikgen birimli tabanlar her zaman var mıdır?
+
+\begin{teorem}[Gram--Schmidt]\label{b09:gs}
+$(\bv_1,\dots,\bv_m)$, $V$'de doğrusal bağımsız bir liste olsun. $\be_1=\bv_1/\norm{\bv_1}$ ve $k=2,\dots,m$ için
+\[
+\bw_k=\bv_k-\sum_{j=1}^{k-1}\ip{\bv_k}{\be_j}\be_j,\qquad \be_k=\frac{\bw_k}{\norm{\bw_k}}
+\]
+diye tanımlansın. O zaman her $\bw_k\ne\bzero$'dır, $(\be_1,\dots,\be_m)$ dikgen birimlidir ve her $k$ için
+\[
+\spn\{\be_1,\dots,\be_k\}=\spn\{\bv_1,\dots,\bv_k\},\qquad \ip{\bv_k}{\be_k}=\norm{\bw_k}>0
+\]
+(burada $\bw_1=\bv_1$).
+\end{teorem}
+
+\begin{kanit}
+$k$ üzerine tümevarım. $k=1$: $\bv_1\ne\bzero$'dır (bağımsız listede sıfır vektörü olamaz), $\be_1$ birimdir, iki germe de $\bv_1$'in doğrusudur ve $\ip{\bv_1}{\be_1}=\norm{\bv_1}^2/\norm{\bv_1}=\norm{\bv_1}$.
+
+$k\ge2$ olsun ve $(\be_1,\dots,\be_{k-1})$'in dikgen birimli olduğunu, $U_{k-1}=\spn\{\be_1,\dots,\be_{k-1}\}=\spn\{\bv_1,\dots,\bv_{k-1}\}$ olduğunu varsayalım. \emph{$\bw_k\ne\bzero$:} Aksi halde $\bv_k=\sum_{j<k}\ip{\bv_k}{\be_j}\be_j\in U_{k-1}=\spn\{\bv_1,\dots,\bv_{k-1}\}$ olurdu ve bu, $(\bv_1,\dots,\bv_k)$'nın bağımsızlığıyla çelişirdi (Teorem~5.1). \emph{Diklik:} $i<k$ için, $\ip{\be_j}{\be_i}=\delta_{ji}$ kullanılırsa
+\[
+\ip{\bw_k}{\be_i}=\ip{\bv_k}{\be_i}-\sum_{j<k}\ip{\bv_k}{\be_j}\ip{\be_j}{\be_i}=\ip{\bv_k}{\be_i}-\ip{\bv_k}{\be_i}=0 .
+\]
+Öyleyse $\be_k=\bw_k/\norm{\bw_k}$ birimdir ve öncekilerin hepsine diktir. \emph{Germeler:} $\bw_k$, $\bv_k$ ile $U_{k-1}$'deki bir vektörün farkıdır; $U_{k-1}\subseteq\spn\{\bv_1,\dots,\bv_k\}$ olduğundan $\be_k\in\spn\{\bv_1,\dots,\bv_k\}$. Tersine $\bv_k=\norm{\bw_k}\be_k+\sum_{j<k}\ip{\bv_k}{\be_j}\be_j\in\spn\{\be_1,\dots,\be_k\}$. Germe, içerdiği vektörleri kapsayan en küçük altuzay olduğundan (Teorem~4.10) iki germe birbirini kapsar, yani eşittir. \emph{Son eşitlik:} $\ip{\bv_k}{\be_k}=\norm{\bw_k}\ip{\be_k}{\be_k}+\sum_{j<k}\ip{\bv_k}{\be_j}\ip{\be_j}{\be_k}=\norm{\bw_k}$.
+\end{kanit}
+
+Formülün anlamı dik ayrışımdaki (Lemma~\ref{b09:dik-ayrisim}) gibidir: $\bw_k$, $\bv_k$'den önceki doğrultular boyunca olan bileşenlerin atılmasıyla kalan ``yeni'' parçadır (Şekil~\ref{b09:sekil-gs}). $\sum_{j<k}\ip{\bv_k}{\be_j}\be_j$'nin, $\bv_k$'nin $U_{k-1}$'e dik izdüşümü olduğunu ileride göreceğiz (Kısım~\ref{b09:s-izdusum}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth,scale=1.15]
+  \begin{scope}
+    \draw[->,gray!60] (-0.3,0) -- (3.6,0); \draw[->,gray!60] (0,-0.3) -- (0,2.6);
+    \draw[->,very thick,lacivert] (0,0) -- (3,1) node[right,font=\small] {$\bv_1$};
+    \draw[->,very thick,bordo] (0,0) -- (1.2,2.2) node[above,font=\small] {$\bv_2$};
+    \draw[->,ultra thick,zeytin] (0,0) -- (0.949,0.316) node[below right=-1pt,font=\small] {$\be_1$};
+    \node[font=\footnotesize,align=center] at (1.6,-0.75) {1. adım: $\be_1=\bv_1/\norm{\bv_1}$};
+  \end{scope}
+  \begin{scope}[xshift=5.2cm]
+    \draw[->,gray!60] (-0.3,0) -- (3.6,0); \draw[->,gray!60] (0,-0.3) -- (0,2.6);
+    \draw[gray,thin] (-0.3,-0.1) -- (3.6,1.2);
+    \draw[->,thick,lacivert!60] (0,0) -- (3,1) node[right,font=\small] {$\bv_1$};
+    \draw[->,very thick,bordo] (0,0) -- (1.2,2.2) node[above,font=\small] {$\bv_2$};
+    \draw[->,thick,turuncu] (0,0) -- (1.74,0.58);
+    \node[font=\scriptsize,turuncu!80!black] at (2.15,0.33) {$\ip{\bv_2}{\be_1}\be_1$};
+    \draw[dashed,bordo!70] (1.74,0.58) -- (1.2,2.2);
+    \draw[->,very thick,mor] (0,0) -- (-0.54,1.62) node[left,font=\small] {$\bw_2$};
+    \draw[->,ultra thick,zeytin] (0,0) -- (-0.316,0.949) node[left,font=\small] {$\be_2$};
+    \draw[gray] (1.645,0.548) -- (1.613,0.643) -- (1.708,0.675);
+    \node[font=\footnotesize,align=center] at (1.6,-0.75) {2. adım: $\bw_2=\bv_2-\ip{\bv_2}{\be_1}\be_1$, $\be_2=\bw_2/\norm{\bw_2}$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Gram--Schmidt'in iki adımı. $\bv_2$'nin $\be_1$ doğrultusundaki izdüşümü atılınca $\be_1$'e dik olan $\bw_2$ kalır; kesikli çizgi $\bw_2$'nin paralel ötelenmiş kopyasıdır.}
+\label{b09:sekil-gs}
+\end{figure}
+
+\begin{sonuc}[Dikgen birimli tabanların varlığı]\label{b09:var}
+Sonlu boyutlu her iç çarpım uzayının dikgen birimli bir tabanı vardır. Daha fazlası: Her dikgen birimli liste dikgen birimli bir tabana genişletilebilir.
+\end{sonuc}
+
+\begin{kanit}
+$(\be_1,\dots,\be_m)$ dikgen birimli olsun (boş liste de olabilir). Bağımsızdır (Önerme~\ref{b09:dikgen-hesap}), öyleyse bir $(\be_1,\dots,\be_m,\bv_{m+1},\dots,\bv_n)$ tabanına genişletilebilir (Sonuç~5.9). Gram--Schmidt'i bu tabana uygulayalım. İlk $m$ vektör değişmez: $k\le m$ için $\bw_k=\be_k-\sum_{j<k}\ip{\be_k}{\be_j}\be_j=\be_k$ ve $\norm{\be_k}=1$. Çıkan $n$ uzunluklu dikgen birimli liste bağımsızdır, öyleyse bir tabandır (Sonuç~5.9).
+\end{kanit}
+
+\begin{ornek}[$\R^3$'te Gram--Schmidt]\label{b09:ornek-gs}
+$\bv_1=(1,1,0)$, $\bv_2=(1,0,1)$, $\bv_3=(0,1,1)$ olsun. $\norm{\bv_1}=\sqrt2$, $\be_1=\frac1{\sqrt2}(1,1,0)$. Sonra $\ip{\bv_2}{\be_1}=\frac1{\sqrt2}$ ve
+\[
+\bw_2=(1,0,1)-\tfrac12(1,1,0)=\bigl(\tfrac12,-\tfrac12,1\bigr),\quad \norm{\bw_2}=\sqrt{3/2},\quad \be_2=\tfrac1{\sqrt6}(1,-1,2).
+\]
+Son olarak $\ip{\bv_3}{\be_1}=\frac1{\sqrt2}$, $\ip{\bv_3}{\be_2}=\frac1{\sqrt6}$ ve
+\[
+\bw_3=(0,1,1)-\tfrac12(1,1,0)-\tfrac16(1,-1,2)=\bigl(-\tfrac23,\tfrac23,\tfrac23\bigr),\quad \norm{\bw_3}=\tfrac2{\sqrt3},\quad \be_3=\tfrac1{\sqrt3}(-1,1,1).
+\]
+Denetim: $\ip{\be_1}{\be_2}\propto1-1+0=0$, $\ip{\be_1}{\be_3}\propto-1+1+0=0$, $\ip{\be_2}{\be_3}\propto-1-1+2=0$. Sırayı değiştirmek başka bir taban verir: Gram--Schmidt'in çıktısı listenin sırasına bağlıdır, yalnızca ardışık germeler sabittir.
+\end{ornek}
+
+Gram--Schmidt'i matris diliyle yazmak, bölümün ve sayısal lineer cebirin (Bölüm~14) en çok kullanılan ayrışımlarından birini verir. $m\times n$ bir $Q$ matrisinin sütunları $\F^m$'de dikgen birimliyse $Q^*Q=I_n$'dir, çünkü $(Q^*Q)_{ij}=\bq_i^*\bq_j=\ip{\bq_j}{\bq_i}=\delta_{ij}$.
+
+\begin{teorem}[QR ayrışımı]\label{b09:qr}
+$A\in M_{m\times n}(\F)$'nin sütunları doğrusal bağımsız olsun. O zaman $A=QR$ olacak biçimde, sütunları dikgen birimli bir $Q\in M_{m\times n}(\F)$ ile köşegen elemanları pozitif gerçel sayılar olan üst üçgensel bir $R\in M_n(\F)$ vardır ve bu çift tektir.
+\end{teorem}
+
+\begin{kanit}
+\emph{Varlık.} $A$'nın sütunları $\ba_1,\dots,\ba_n$'ye Gram--Schmidt uygulayıp $\be_1,\dots,\be_n$'yi elde edelim ve $Q=[\be_1\ \cdots\ \be_n]$ alalım. Teorem~\ref{b09:gs} gereğince $\ba_k\in\spn\{\be_1,\dots,\be_k\}$; Önerme~\ref{b09:dikgen-hesap}(c) bu germenin dikgen birimli tabanına uygulanırsa $\ba_k=\sum_{j\le k}\ip{\ba_k}{\be_j}\be_j$. $r_{jk}=\ip{\ba_k}{\be_j}$ ($j\le k$), $r_{jk}=0$ ($j>k$) dersek $R=(r_{jk})$ üst üçgenseldir, $A$'nın $k$'inci sütunu $Q$'nun $R$'nin $k$'inci sütunuyla çarpımıdır, yani $A=QR$, ve $r_{kk}=\norm{\bw_k}>0$.
+
+\emph{Teklik.} $A=QR$, $Q$'nun sütunları $\bq_j$ dikgen birimli, $R$ üst üçgensel ve $r_{kk}>0$ olsun. $k$'inci sütun $\ba_k=\sum_{j\le k}r_{jk}\bq_j$ demektir. $k$ üzerine tümevarımla $\bq_k=\be_k$ ve $r_{jk}=\ip{\ba_k}{\be_j}$ olduğunu gösterelim. $\bq_1,\dots,\bq_{k-1}$'in $\be_1,\dots,\be_{k-1}$'e eşit olduğu varsayılsın. $\ba_k$'nin $\bq_j$ ile ($j<k$) iç çarpımı $r_{jk}=\ip{\ba_k}{\be_j}$ verir; öyleyse
+\[
+r_{kk}\bq_k=\ba_k-\sum_{j<k}\ip{\ba_k}{\be_j}\be_j=\bw_k .
+\]
+$\norm{\bq_k}=1$ ve $r_{kk}>0$ olduğundan normlar $r_{kk}=\norm{\bw_k}$ ve $\bq_k=\bw_k/\norm{\bw_k}=\be_k$ verir. $k=1$ durumu, toplamın boş olduğu aynı hesaptır.
+\end{kanit}
+
+Örnek~\ref{b09:ornek-gs} yeniden: $A$'nın sütunları $\bv_1,\bv_2,\bv_3$ ise
+\[
+Q=\begin{pmatrix}\frac1{\sqrt2}&\frac1{\sqrt6}&-\frac1{\sqrt3}\\[2pt] \frac1{\sqrt2}&-\frac1{\sqrt6}&\frac1{\sqrt3}\\[2pt] 0&\frac2{\sqrt6}&\frac1{\sqrt3}\end{pmatrix},\qquad
+R=\begin{pmatrix}\sqrt2&\frac1{\sqrt2}&\frac1{\sqrt2}\\[2pt] 0&\sqrt{3/2}&\frac1{\sqrt6}\\[2pt] 0&0&\frac2{\sqrt3}\end{pmatrix}.
+\]
+
+\begin{derinlik}[Laplace'ın yöntemi neden daha iyiydi?]
+Gram--Schmidt'i bir bilgisayarda yazılan haliyle uygulamak sakıncalıdır. Her $\ip{\bv_k}{\be_j}$, \emph{özgün} $\bv_k$ ile hesaplanır; $\be_j$'ler yuvarlama hataları yüzünden tam dik değilse bu hatalar birikir ve neredeyse bağımlı sütunlarda çıkan $\be_k$'ler gözle görülür biçimde dikliğini yitirir. \emph{Değiştirilmiş} Gram--Schmidt aynı çıkarmaları başka bir sırayla yapar: $\be_1$ bulunur bulunmaz $\be_1$ doğrultusundaki bileşen geri kalan \emph{bütün} vektörlerden çıkarılır, sonra $\be_2$ bulunur ve onun doğrultusu kalanlardan çıkarılır, vb. Tam aritmetikte iki yöntem aynı sonucu verir (her adımda bir vektörün $\be_j$ doğrultusundaki bileşeni, ondan daha önce çıkarılmış $\be_i$-bileşenlerinden etkilenmez, çünkü $\be_i\perp\be_j$); kayan noktalı aritmetikte değiştirilmiş biçim çok daha kararlıdır. Laplace'ın 1816'da Bouvard'ın denklemlerini ayıklarken yaptığı tam olarak buydu. Bugün yüksek doğruluk isteyen QR hesapları Householder yansımalarıyla (Bölüm~10) yapılır; kararlılık çözümlemesi Bölüm~14'ün konusu.
+\end{derinlik}
+
+\section{Dikgen tümleyen ve izdüşüm teoremi}\label{b09:s-izdusum}
+
+\begin{tanim}\label{b09:tanim-tumleyen}
+$U\subseteq V$ bir altküme olsun. $U$'nun her elemanına dik olan vektörlerin kümesine $U$'nun \emph{dikgen tümleyeni} \eng{orthogonal complement} denir: $U^\perp=\set{\bv\in V}{\text{her }\bu\in U\text{ için }\ip{\bv}{\bu}=0}$.
+\end{tanim}
+
+\begin{onerme}\label{b09:tumleyen-ilk}
+\textup{(a)} $U^\perp$ bir altuzaydır. \textup{(b)} $U$ bir altuzaysa $U\cap U^\perp=\{\bzero\}$. \textup{(c)} $U\subseteq(U^\perp)^\perp$. \textup{(d)} $U=\spn\{\bu_1,\dots,\bu_k\}$ ise $\bv\in U^\perp\esdeg$ her $i$ için $\ip{\bv}{\bu_i}=0$.
+\end{onerme}
+
+\begin{kanit}
+(a) $\ip{\bzero}{\bu}=0$; $\bv,\bv'\in U^\perp$ ise $\ip{a\bv+b\bv'}{\bu}=a\ip{\bv}{\bu}+b\ip{\bv'}{\bu}=0$; altuzay ölçütü (Teorem~4.6). (b) $\bv\in U\cap U^\perp$ ise $\bv$ kendine diktir: $\norm{\bv}^2=0$. (c) $\bu\in U$ ve $\bv\in U^\perp$ ise $\ip{\bu}{\bv}=\overline{\ip{\bv}{\bu}}=0$. (d) ($\Leftarrow$) $\ip{\bv}{\sum a_i\bu_i}=\sum\bar a_i\ip{\bv}{\bu_i}=0$.
+\end{kanit}
+
+\begin{teorem}[Dikgen ayrışım]\label{b09:ayrisim}
+$U$, $V$'nin sonlu boyutlu bir altuzayı ve $(\be_1,\dots,\be_m)$, $U$'nun dikgen birimli bir tabanı olsun ($V$'nin kendisi sonsuz boyutlu olabilir). Her $\bv\in V$,
+\[
+\bv=P_U\bv+(\bv-P_U\bv),\qquad P_U\bv=\sum_{i=1}^m\ip{\bv}{\be_i}\be_i\in U,\quad \bv-P_U\bv\in U^\perp
+\]
+biçiminde yazılır ve $V=U\oplus U^\perp$. Ayrıca $(U^\perp)^\perp=U$; $V$ sonlu boyutluysa $\dim U^\perp=\dim V-\dim U$.
+\end{teorem}
+
+\begin{kanit}
+$U$'nun dikgen birimli bir tabanı vardır (Sonuç~\ref{b09:var}). $\ip{\bv-P_U\bv}{\be_j}=\ip{\bv}{\be_j}-\sum_i\ip{\bv}{\be_i}\delta_{ij}=0$; Önerme~\ref{b09:tumleyen-ilk}(d) gereğince $\bv-P_U\bv\in U^\perp$. Öyleyse $V=U+U^\perp$ ve Önerme~\ref{b09:tumleyen-ilk}(b) ile toplam direkttir (Teorem~4.14). Bu, $P_U\bv$'nin $\be_i$'lerin seçimine bağlı olmadığını da gösterir: $\bv=\bu+\bw$ ($\bu\in U$, $\bw\in U^\perp$) yazılışı tektir.
+
+$(U^\perp)^\perp\supseteq U$ Önerme~\ref{b09:tumleyen-ilk}(c)'dir. Tersine $\bv\in(U^\perp)^\perp$ olsun. $\bv-P_U\bv\in U^\perp$; öte yandan $\bv$ ve $P_U\bv\in U\subseteq(U^\perp)^\perp$ olduğundan $\bv-P_U\bv\in(U^\perp)^\perp$. $U^\perp\cap(U^\perp)^\perp=\{\bzero\}$ (Önerme~\ref{b09:tumleyen-ilk}(b), $U^\perp$'ye uygulanmış) gereğince $\bv=P_U\bv\in U$. Boyut formülü, direkt toplamın boyutu için Grassmann formülünden (Teorem~5.12) gelir: $\dim V=\dim U+\dim U^\perp-\dim(U\cap U^\perp)=\dim U+\dim U^\perp$.
+\end{kanit}
+
+$V$'nin $V=U\oplus W$ biçiminde yazılmasının sonsuz sayıda yolu vardır (Bölüm~4); iç çarpım bunlardan birini, $W=U^\perp$'yi, ayrıcalıklı kılar. Bölüm~6'daki sıfırlayıcıyla benzerlik rastlantı değildir: $\dim U+\dim U^0=\dim V$ (Teorem~6.16) ile buradaki formül aynıdır, ve $U^0$ ile $U^\perp$'nin Riesz eşlemesiyle birbirine karşılık geldiğini göreceğiz (Kısım~\ref{b09:s-riesz}).
+
+\begin{tanim}\label{b09:tanim-izdusum}
+Dikgen ayrışım teoremindeki (Teorem~\ref{b09:ayrisim}) $P_U\colon V\to V$ eşlemesine $U$ üzerine \emph{dik izdüşüm} \eng{orthogonal projection} denir.
+\end{tanim}
+
+$P_U$ doğrusaldır (formüldeki her $\bv\mapsto\ip{\bv}{\be_i}$ doğrusaldır), $\im P_U=U$, $\ker P_U=U^\perp$, $P_U^2=P_U$ (çünkü $\bu\in U$ için $P_U\bu=\bu$) ve Pisagor teoremi gereğince $\norm{\bv}^2=\norm{P_U\bv}^2+\norm{\bv-P_U\bv}^2$, yani $\norm{P_U\bv}\le\norm{\bv}$. Bölümün merkezi teoremi şimdi bir satırlık bir hesaptır.
+
+\begin{teorem}[İzdüşüm teoremi: en iyi yaklaşım]\label{b09:izdusum}
+$U$, $V$'nin sonlu boyutlu bir altuzayı ve $\bv\in V$ olsun. Her $\bu\in U$ için
+\[
+\norm{\bv-P_U\bv}\le\norm{\bv-\bu},
+\]
+ve eşitlik ancak ve yalnız $\bu=P_U\bv$ iken sağlanır. Ayrıca bir $\hat\bu\in U$'nun $\bv$'ye $U$'daki en yakın nokta olması, $\bv-\hat\bu\perp U$ olmasına denktir.
+\end{teorem}
+
+\begin{kanit}
+$\bv-\bu=(\bv-P_U\bv)+(P_U\bv-\bu)$ yazalım. Birinci terim $U^\perp$'de, ikincisi $U$'dadır; Pisagor teoremi ile
+\[
+\norm{\bv-\bu}^2=\norm{\bv-P_U\bv}^2+\norm{P_U\bv-\bu}^2\ \ge\ \norm{\bv-P_U\bv}^2,
+\]
+eşitlik ancak ve yalnız $\norm{P_U\bv-\bu}=0$ iken. Son önerme: $\bv-\hat\bu\perp U$ ise $\bv=\hat\bu+(\bv-\hat\bu)$, $V=U\oplus U^\perp$ ayrışımıdır ve yazılışın tekliği $\hat\bu=P_U\bv$ verir; tersine $\hat\bu=P_U\bv$ ise $\bv-\hat\bu\in U^\perp$'dir.
+\end{kanit}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth,scale=1.1]
+  \fill[acikmavi!40] (-1.6,-0.7) -- (3.4,-0.7) -- (4.6,1.1) -- (-0.4,1.1) -- cycle;
+  \draw[lacivert!60] (-1.6,-0.7) -- (3.4,-0.7) -- (4.6,1.1) -- (-0.4,1.1) -- cycle;
+  \node[lacivert,font=\small] at (4.05,0.35) {$U$};
+  \coordinate (O) at (0,0); \coordinate (P) at (2.2,0.4); \coordinate (V) at (2.2,2.9); \coordinate (Q) at (0.9,0.75);
+  \fill (O) circle (1.2pt) node[below left,font=\small] {$\bzero$};
+  \draw[->,very thick,bordo] (O) -- (V) node[above,font=\small] {$\bv$};
+  \draw[->,very thick,zeytin] (O) -- (P) node[below right=-1pt,font=\small] {$P_U\bv$};
+  \draw[dashed,thick,mor] (P) -- (V) node[midway,right,font=\small] {$\bv-P_U\bv\in U^\perp$};
+  \draw[mor] (2.2,0.62) -- (2.0,0.585) -- (2.0,0.365);
+  \fill[turuncu] (Q) circle (1.4pt) node[below left=-1pt,font=\small,turuncu!80!black] {$\bu$};
+  \draw[densely dotted,thick,turuncu!80!black] (Q) -- (V) node[pos=0.45,left,font=\small] {$\bv-\bu$};
+  \draw[densely dotted,turuncu!80!black] (Q) -- (P);
+\end{tikzpicture}
+\caption{Dik izdüşüm. $\bv-P_U\bv$, $U$'ya diktir; $U$'nun başka herhangi bir $\bu$ noktası için $\bv$, $P_U\bv$ ve $\bu$ bir dik üçgen oluşturur ve hipotenüs $\norm{\bv-\bu}$, dik kenar $\norm{\bv-P_U\bv}$'den uzundur.}
+\label{b09:sekil-izdusum}
+\end{figure}
+
+Teoremin gücü, $V$'nin sonsuz boyutlu olabilmesinden gelir: $C[a,b]$'de bir fonksiyona en yakın polinomu ya da trigonometrik toplamı bulmak, tam olarak bir izdüşüm hesabıdır (Kısım~\ref{b09:s-fonksiyon}).
+
+\begin{ornek}[Bir doğruya ve bir düzleme izdüşüm]\label{b09:ornek-izdusum}
+$\R^3$'te $\bv=(1,2,3)$ olsun. (a) $\ba=(1,1,1)$'in doğrusuna izdüşüm: $P\bv=\frac{\ip{\bv}{\ba}}{\norm{\ba}^2}\ba=\frac63(1,1,1)=(2,2,2)$; $\bv-P\bv=(-1,0,1)$ gerçekten $\ba$'ya diktir ve $\bv$'nin doğruya uzaklığı $\sqrt2$'dir.
+(b) $U=\spn\{(1,1,0),(1,0,1)\}$ düzlemine izdüşüm. Örnek~\ref{b09:ornek-gs} gereğince $\be_1=\frac1{\sqrt2}(1,1,0)$, $\be_2=\frac1{\sqrt6}(1,-1,2)$ bu düzlemin dikgen birimli tabanıdır: $\ip{\bv}{\be_1}=\frac3{\sqrt2}$, $\ip{\bv}{\be_2}=\frac5{\sqrt6}$ ve
+\[
+P_U\bv=\tfrac32(1,1,0)+\tfrac56(1,-1,2)=\bigl(\tfrac73,\tfrac23,\tfrac53\bigr).
+\]
+Kısa yol: $U^\perp$, $\be_3=\frac1{\sqrt3}(-1,1,1)$'in doğrusudur (Teorem~\ref{b09:ayrisim} gereğince bir boyutlu), öyleyse $P_U\bv=\bv-\ip{\bv}{\be_3}\be_3=(1,2,3)-\frac43(-1,1,1)$, aynı sonuç. $\bv$'nin düzleme uzaklığı $\abs{\ip{\bv}{\be_3}}=4/\sqrt3$'tür.
+\end{ornek}
+
+Dik izdüşümün normu korunamaz ama ``fazlası'' da olamaz; bu basit olgunun adı Bessel eşitsizliğidir. Friedrich Wilhelm Bessel 1828'de bunun bir özel durumunu türetmişti.
+
+\begin{teorem}[Bessel eşitsizliği]\label{b09:bessel}
+$(\be_1,\dots,\be_m)$, $V$'de dikgen birimli bir liste ise her $\bv\in V$ için
+\[
+\sum_{i=1}^m\abs{\ip{\bv}{\be_i}}^2\le\norm{\bv}^2 ,
+\]
+ve eşitlik ancak ve yalnız $\bv\in\spn\{\be_1,\dots,\be_m\}$ iken sağlanır. $(\be_i)_{i\ge1}$ sonsuz bir dikgen birimli diziyse $\sum_{i=1}^\infty\abs{\ip{\bv}{\be_i}}^2$ serisi yakınsar, toplamı en çok $\norm{\bv}^2$'dir ve $\ip{\bv}{\be_i}\to0$.
+\end{teorem}
+
+\begin{kanit}
+$c_i=\ip{\bv}{\be_i}$ ve $\bs=\sum_ic_i\be_i$ olsun. $\ip{\bv}{\bs}=\sum_i\bar c_i\ip{\bv}{\be_i}=\sum\abs{c_i}^2$ ve Önerme~\ref{b09:dikgen-hesap}(a) gereğince $\norm{\bs}^2=\sum\abs{c_i}^2$. \eqref{b09:acilim} ile
+\[
+0\le\norm{\bv-\bs}^2=\norm{\bv}^2-2\operatorname{Re}\ip{\bv}{\bs}+\norm{\bs}^2=\norm{\bv}^2-\sum_i\abs{c_i}^2 .
+\]
+Eşitlik $\norm{\bv-\bs}=0$, yani $\bv=\bs$ demektir; bu da $\bv$'nin germede olmasına denktir (Önerme~\ref{b09:dikgen-hesap}(c)). Sonsuz durumda kısmi toplamlar artan ve $\norm{\bv}^2$ ile sınırlıdır, öyleyse seri yakınsar (monoton yakınsaklık teoremi, M2, Bölüm~3) ve yakınsak bir serinin terimleri sıfıra gider.
+\end{kanit}
+
+Kanıt, (İ3)'ün yalnızca zayıf biçimini, $\ip{\bv}{\bv}\ge0$'ı kullandı. Bu küçük gözlem fonksiyon uzaylarında işe yarayacak (Kısım~\ref{b09:s-fonksiyon}).
+
+\emph{Sonsuz boyutta bir uyarı.} Dikgen ayrışım teoreminde $U$'nun sonlu boyutlu olması gerekliydi. $V=C[-1,1]$ ve $U$ bütün polinomların altuzayı olsun. Weierstrass'ın yaklaşım teoremi (1885; M2, Bölüm~15) her sürekli $f$ için $f$'ye düzgün yakınsayan bir $(p_n)$ polinom dizisi verir. $f\in U^\perp$ ise $\norm{f}^2=\ip{f}{f-p_n}\le\norm{f}\,\norm{f-p_n}$ ve $\norm{f-p_n}^2\le2\max\abs{f-p_n}^2\to0$; öyleyse $f=0$. Demek ki $U^\perp=\{0\}$ ve $(U^\perp)^\perp=V\ne U$: $V\ne U\oplus U^\perp$. Sonsuz boyutlu geometri, ``kapalı'' altuzaylar ve ``tam'' uzaylar (Hilbert uzayları) gibi analitik kavramlar ister; bu, fonksiyonel analizin işidir.
+
+\section{En küçük kareler}\label{b09:s-enkucuk}
+
+Bouvard'ın $129$ denklemi ve altı bilinmeyeni gibi, $A\bx=\bb$ sisteminde denklem sayısı bilinmeyenden fazlaysa sistem genellikle çözümsüzdür: $\bb$, $A$'nın sütun uzayı $\im A$'da değildir. Yapılabilecek en iyi şey $\norm{A\bx-\bb}$'yi, yani artık vektörün (hata vektörünün) uzunluğunu en küçük yapmaktır; $\F^m$'nin standart normunda bu, artıkların kareleri toplamını en küçük yapmak demektir. İzdüşüm teoremi soruyu hemen yanıtlar: $A\hat\bx$, $\bb$'nin $\im A$'ya dik izdüşümü olmalıdır.
+
+\begin{teorem}[Normal denklemler]\label{b09:normal}
+$A\in M_{m\times n}(\F)$ ve $\bb\in\F^m$ olsun. Bir $\hat\bx\in\F^n$'nin $\norm{A\bx-\bb}$'yi en küçük yapması, \emph{normal denklemleri}
+\[
+A^*A\,\hat\bx=A^*\bb
+\]
+sağlamasına denktir. Bu sistemin her zaman çözümü vardır ve $A\hat\bx=P_{\im A}\bb$ bütün çözümler için aynıdır. $A$'nın sütunları bağımsızsa $A^*A$ tersinirdir ve tek çözüm $\hat\bx=(A^*A)^{-1}A^*\bb$'dir.
+\end{teorem}
+
+\begin{kanit}
+$U=\im A=\spn\{\ba_1,\dots,\ba_n\}$ sonlu boyutludur. İzdüşüm teoremi (Teorem~\ref{b09:izdusum}) gereğince $A\hat\bx$'in $\bb$'ye $U$'daki en yakın nokta olması $\bb-A\hat\bx\perp U$ olmasına, bu da Önerme~\ref{b09:tumleyen-ilk}(d) gereğince her $j$ için $\ip{\bb-A\hat\bx}{\ba_j}=\ba_j^*(\bb-A\hat\bx)=0$ olmasına denktir. Bu $n$ eşitlik, $A^*$'ın satırları $\ba_j^*$ olduğundan, tam olarak $A^*(\bb-A\hat\bx)=\bzero$'dır. $P_U\bb\in U=\im A$ olduğundan $A\hat\bx=P_U\bb$ olan bir $\hat\bx$ vardır; en yakın nokta tek olduğundan $A\hat\bx$ her çözüm için $P_U\bb$'dir.
+
+Son önerme için $\ker(A^*A)=\ker A$ olduğunu gösterelim. $A\bx=\bzero$ ise $A^*A\bx=\bzero$. Tersine $A^*A\bx=\bzero$ ise $0=\bx^*A^*A\bx=(A\bx)^*(A\bx)=\norm{A\bx}^2$ (Önerme~2.12'nin karmaşık biçimi: $(A\bx)^*=\bx^*A^*$), öyleyse $A\bx=\bzero$. Sütunlar bağımsızsa $\ker A=\{\bzero\}$, öyleyse $n\times n$ matris $A^*A$'nın çekirdeği sıfırdır ve $A^*A$ tersinirdir (Teorem~2.9).
+\end{kanit}
+
+Gerçel durumda $A^*=A\T$ ve denklemler M3, Bölüm~5'teki $A\T A\hat\bx=A\T\bb$'dir. Orada aynı denklemlere kısmi türevleri sıfırlayarak ulaşmıştık; burada türev yok, yalnızca bir dik üçgen var. Normal denklemlerin adı da buradan gelir: $\bb-A\hat\bx$ artığı sütun uzayına \emph{normaldir} (diktir).
+
+\begin{sonuc}[QR ile en küçük kareler]\label{b09:qr-enkucuk}
+$A=QR$ ise (Teorem~\ref{b09:qr}) en küçük kareler çözümü $R\hat\bx=Q^*\bb$ üçgensel sisteminin çözümüdür ve $P_{\im A}=QQ^*=A(A^*A)^{-1}A^*$.
+\end{sonuc}
+
+\begin{kanit}
+$Q^*Q=I$ olduğundan $A^*A=R^*Q^*QR=R^*R$ ve $A^*\bb=R^*Q^*\bb$. $R$ köşegeni sıfırdan farklı üçgensel bir matris olduğundan $\det R\ne0$ (Önerme~3.3) ve $R^*$ tersinirdir (Teorem~3.8); normal denklemler $R^*R\hat\bx=R^*Q^*\bb$, yani $R\hat\bx=Q^*\bb$ olur. $Q$'nun sütunları $\im A$'nın dikgen birimli bir tabanıdır, öyleyse Teorem~\ref{b09:ayrisim} ile $P_{\im A}\bb=\sum_j\ip{\bb}{\bq_j}\bq_j=\sum_j\bq_j(\bq_j^*\bb)=QQ^*\bb$. Son eşitlik $A(A^*A)^{-1}A^*=QR(R^*R)^{-1}R^*Q^*=QRR^{-1}(R^*)^{-1}R^*Q^*=QQ^*$'dır.
+\end{kanit}
+
+Sayısal hesapta $A^*A$'yı oluşturmak koşullanmayı kötüleştirir (Bölüm~14); bu yüzden programlar QR yolunu kullanır.
+
+\begin{ornek}[Dört noktadan geçen en iyi doğru]\label{b09:ornek-dogru}
+$(0,1)$, $(1,1)$, $(2,2)$, $(3,4)$ noktalarına $y=c_0+c_1x$ doğrusunu uyduralım. Sistem ve normal denklemler:
+\[
+A=\begin{pmatrix}1&0\\1&1\\1&2\\1&3\end{pmatrix},\quad \bb=\begin{pmatrix}1\\1\\2\\4\end{pmatrix},\qquad
+A\T A=\begin{pmatrix}4&6\\6&14\end{pmatrix},\quad A\T\bb=\begin{pmatrix}8\\17\end{pmatrix}.
+\]
+$\det A\T A=20$ ve $\hat c_0=(14\cdot8-6\cdot17)/20=\tfrac12$, $\hat c_1=(4\cdot17-6\cdot8)/20=1$: En iyi doğru $y=\tfrac12+x$'tir. Artık vektörü $\bb-A\hat\bx=(\tfrac12,-\tfrac12,-\tfrac12,\tfrac12)$; bileşenlerinin toplamı $0$ (birinci sütuna dik) ve $0\cdot\tfrac12+1\cdot(-\tfrac12)+2\cdot(-\tfrac12)+3\cdot\tfrac12=0$ (ikinci sütuna dik). Artıkların kareleri toplamı $1$'dir; başka hiçbir doğru daha küçük bir toplam vermez.
+\end{ornek}
+
+\begin{ornek}[Kepler'in üçüncü yasası, veriden]\label{b09:ornek-kepler}
+Altı gezegenin yarı büyük eksenleri $a$ (gökbirimi) ve dolanım süreleri $T$ (yıl) şöyledir: Merkür $0{,}387$ ve $0{,}241$; Venüs $0{,}723$ ve $0{,}615$; Dünya $1$ ve $1$; Mars $1{,}524$ ve $1{,}881$; Jüpiter $5{,}203$ ve $11{,}862$; Satürn $9{,}537$ ve $29{,}457$. $T=Ca^k$ biçiminde bir yasa arıyorsak logaritma alıp $\log_{10}T=c_0+k\log_{10}a$ doğrusunu uydururuz. $X_i=\log_{10}a_i$, $Y_i=\log_{10}T_i$ ile normal denklemler
+\[
+\begin{pmatrix}6&\sum X_i\\ \sum X_i&\sum X_i^2\end{pmatrix}\begin{pmatrix}c_0\\k\end{pmatrix}=\begin{pmatrix}\sum Y_i\\ \sum X_iY_i\end{pmatrix},\qquad
+\begin{pmatrix}6&1{,}3255\\1{,}3255&1{,}6956\end{pmatrix}\begin{pmatrix}c_0\\k\end{pmatrix}=\begin{pmatrix}1{,}9886\\2{,}5430\end{pmatrix}
+\]
+olur; çözüm $k\approx1{,}4997$, $c_0\approx0{,}0001$. Kepler'in 1619'da bulduğu $T^2\propto a^3$ yasası, yani $k=\tfrac32$, dört basamakla geri gelir; artık vektörünün normu $0{,}0004$ kadardır.
+\end{ornek}
+
+\begin{etki}[Her yerde en küçük kareler]
+Adrien-Marie Legendre en küçük kareler yöntemini 1805'te kuyruklu yıldız yörüngeleri üzerine kitabının ekinde yayımladı; Gauss 1809'da yöntemi çok daha önceden kullandığını yazdı ve iki adam arasındaki öncelik kavgası uzun sürdü. Laplace'ın 1816'daki Satürn hesabı, yöntemin yalnızca bir ``en iyi değer'' değil, o değerin \emph{ne kadar güvenilir} olduğunu da verebileceğini gösterdi. Bugün aynı geometri her yerdedir: Bir GPS alıcısı dörtten çok uydudan gelen sinyalleri en küçük kareler ile birleştirir; ekonometrideki regresyon, deneysel fizikte bir ölçüm dizisine eğri uydurmak, makine öğrenmesindeki doğrusal modeller, hepsi $A^*A\hat\bx=A^*\bb$'nin birer örneğidir. Gauss'un yöntemi istatistiksel olarak neden haklı çıkardığı ve hesabın sayısal yönleri Bölüm~14'te ele alınacak.
+\end{etki}
+
+\section{Fonksiyon uzaylarında dikgenlik: Legendre ve Fourier}\label{b09:s-fonksiyon}
+
+\subsection*{Legendre polinomları}
+
+Adrien-Marie Legendre, 1782--83'te yazıp 1785'te yayımlanan ``Recherches sur l'attraction des sphéroïdes homogènes'' (Türdeş sferoidlerin çekimi üzerine araştırmalar) adlı çalışmasında, bir kütlenin çekim potansiyelini açarken bugün onun adını taşıyan polinomlarla karşılaştı: $(1-2xt+t^2)^{-1/2}=\sum_nP_n(x)t^n$ açılımının katsayıları. Bu polinomların $\int_{-1}^1P_mP_n\,\dd x=0$ ($m\ne n$) özelliği, Gram--Schmidt'in diliyle şaşırtıcı derecede basit bir kökene sahiptir.
+
+\begin{ornek}[Gram--Schmidt ile Legendre polinomları]\label{b09:ornek-legendre}
+$C[-1,1]$'de $\ip{f}{g}=\int_{-1}^1fg\,\dd x$ ile $1,x,x^2,x^3$'ü dikgenleştirelim; birimleme yerine yalnızca öncekilere dik parçaları ($\bw_k$'ler) hesaplayalım. Tek fonksiyonların $[-1,1]$ üzerindeki integrali sıfırdır; öyleyse $\ip{x^i}{x^j}=0$ ($i+j$ tek) ve $i+j$ çiftse $\ip{x^i}{x^j}=2/(i+j+1)$.
+\[
+q_0=1,\qquad q_1=x-\frac{\ip{x}{1}}{\ip{1}{1}}\,1=x,\qquad q_2=x^2-\frac{\ip{x^2}{1}}{\ip{1}{1}}\,1-\frac{\ip{x^2}{x}}{\ip{x}{x}}\,x=x^2-\frac13,
+\]
+\[
+q_3=x^3-\frac{\ip{x^3}{1}}{\ip{1}{1}}\,1-\frac{\ip{x^3}{x}}{\ip{x}{x}}\,x-\frac{\ip{x^3}{q_2}}{\ip{q_2}{q_2}}\,q_2=x^3-\frac{2/5}{2/3}\,x=x^3-\frac35x
+\]
+($\ip{x^3}{1}=0$ ve $\ip{x^3}{q_2}=\ip{x^3}{x^2}-\tfrac13\ip{x^3}{1}=0$). Geleneksel olarak $P_n(1)=1$ olacak biçimde ölçeklenir:
+\[
+P_0=1,\quad P_1=x,\quad P_2=\tfrac12(3x^2-1),\quad P_3=\tfrac12(5x^3-3x);\qquad \norm{P_n}^2=\frac2{2n+1}\ (n\le3).
+\]
+Bunlar Legendre'nin üreteç fonksiyonundan çıkan katsayılarla aynıdır (Taylor açılımıyla denetlenebilir). Gram--Schmidt'in germe özelliği gereğince $\spn\{P_0,\dots,P_n\}=\Pol_n$ ve $P_n\perp\Pol_{n-1}$; bu iki özellik $P_n$'yi bir sabit çarpan dışında belirler (Alıştırma~\ref{b09:al-rodrigues}).
+\end{ornek}
+
+\begin{ornek}[$\sin\pi x$'e en iyi kübik yaklaşım]\label{b09:ornek-sin}
+$f(x)=\sin\pi x$'e $[-1,1]$'de, $\norm{f-p}$ anlamında, en yakın $p\in\Pol_3$'ü bulalım. İzdüşüm teoremi ve Örnek~\ref{b09:ornek-legendre} gereğince $p=\sum_{n=0}^3c_nP_n$, $c_n=\ip{f}{P_n}/\norm{P_n}^2$. $f$ tek olduğundan $c_0=c_2=0$. Kısmi integrasyonla $\int_{-1}^1x\sin\pi x\,\dd x=2/\pi$ ve $\int_{-1}^1x^3\sin\pi x\,\dd x=2/\pi-12/\pi^3$; buradan
+\[
+c_1=\frac32\cdot\frac2\pi=\frac3\pi\approx0{,}9549,\qquad c_3=\frac72\Bigl[\frac52\Bigl(\frac2\pi-\frac{12}{\pi^3}\Bigr)-\frac32\cdot\frac2\pi\Bigr]=\frac7\pi-\frac{105}{\pi^3}\approx-1{,}1582,
+\]
+\[
+p(x)=\frac{315-15\pi^2}{2\pi^3}\,x+\frac{35(\pi^2-15)}{2\pi^3}\,x^3\approx2{,}6923\,x-2{,}8956\,x^3 .
+\]
+Karşılaştırma için $0$ çevresindeki Taylor polinomu $t(x)=\pi x-\pi^3x^3/6\approx3{,}1416\,x-5{,}1677\,x^3$'tür. Hata normları: $\norm{f-p}\approx0{,}0937$, $\norm{f-t}\approx0{,}8954$; en büyük sapmalar $[-1,1]$'de yaklaşık $0{,}203$ ve $2{,}026$. Taylor polinomu $0$'da kusursuzdur ama uçlarda kötüdür; Legendre izdüşümü hatayı bütün aralığa yayar (Şekil~\ref{b09:sekil-legendre}). Bessel eşitsizliği burada sayısal olarak görülür: $\norm{f}^2=1$ ve $c_1^2\norm{P_1}^2+c_3^2\norm{P_3}^2\approx0{,}9912$; aradaki fark $0{,}0088=\norm{f-p}^2$'dir.
+\end{ornek}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[name=sol,width=0.49\textwidth,height=5.2cm,xmin=-1,xmax=1,ymin=-1.1,ymax=1.1,
+  axis lines=middle,ticklabel style={font=\scriptsize,/pgf/number format/use comma},xtick={-1,-0.5,0.5,1},ytick={0.5},
+  legend style={font=\scriptsize,draw=none,fill=white,fill opacity=0.85,text opacity=1,at={(0.5,0.02)},anchor=south,legend columns=4},
+  samples=80,domain=-1:1]
+\addplot[gray,thick] {1};
+\addplot[lacivert,thick] {x};
+\addplot[bordo,thick] {(3*x^2-1)/2};
+\addplot[zeytin,thick] {(5*x^3-3*x)/2};
+\legend{$P_0$,$P_1$,$P_2$,$P_3$}
+\end{axis}
+\begin{axis}[at={(sol.east)},anchor=west,xshift=0.6cm,width=0.49\textwidth,height=5.2cm,xmin=-1,xmax=1,ymin=-1.6,ymax=1.75,
+  axis lines=middle,ticklabel style={font=\scriptsize,/pgf/number format/use comma},xtick={-1,-0.5,0.5,1},ytick={-1,1},
+  legend style={font=\scriptsize,draw=none,fill=white,fill opacity=0.85,text opacity=1,at={(0.5,0.99)},anchor=north,legend columns=3},
+  samples=100,domain=-1:1,restrict y to domain=-3:3]
+\addplot[black,very thick] {sin(deg(pi*x))};
+\addplot[bordo,thick,dashed] {2.69229*x-2.89560*x^3};
+\addplot[turuncu,thick,dotted] {pi*x-5.16771*x^3};
+\legend{$\sin\pi x$,Legendre,Taylor}
+\end{axis}
+\end{tikzpicture}
+\caption{Solda: ilk dört Legendre polinomu; $P_n$'nin $[-1,1]$'de $n$ kökü vardır ve $P_n(1)=1$. Sağda: $\sin\pi x$, ona $\Pol_3$'te en yakın polinom (kesikli) ve $0$ çevresindeki kübik Taylor polinomu (noktalı; uçlarda grafiğin dışına çıkar).}
+\label{b09:sekil-legendre}
+\end{figure}
+
+\subsection*{Fourier katsayıları}
+
+\begin{onerme}[Trigonometrik sistemin dikgenliği]\label{b09:trig}
+$C[-\pi,\pi]$'de $\ip{f}{g}=\int_{-\pi}^{\pi}fg\,\dd x$ ile $1,\cos x,\sin x,\cos2x,\sin2x,\dots$ fonksiyonları ikişer ikişer diktir; $\norm{1}^2=2\pi$ ve $n\ge1$ için $\norm{\cos nx}^2=\norm{\sin nx}^2=\pi$.
+\end{onerme}
+
+\begin{kanit}
+$k$ sıfırdan farklı bir tamsayıysa $\int_{-\pi}^{\pi}\cos kx\,\dd x=\bigl[\sin kx/k\bigr]_{-\pi}^{\pi}=0$ ve $\int_{-\pi}^{\pi}\sin kx\,\dd x=0$ (tek fonksiyon); $k=0$ için $\int\cos0=2\pi$. $m,n\ge0$ tamsayılar olsun. Çarpımı toplama çeviren formüller
+\[
+\cos mx\cos nx=\tfrac12[\cos(m-n)x+\cos(m+n)x],\quad \sin mx\sin nx=\tfrac12[\cos(m-n)x-\cos(m+n)x],
+\]
+\[
+\sin mx\cos nx=\tfrac12[\sin(m+n)x+\sin(m-n)x]
+\]
+ile her çarpım, $\cos kx$ ve $\sin kx$'lerin bir toplamına dönüşür. $m\ne n$ ise $m-n$ ve $m+n$ sıfırdan farklıdır ve ilk iki integral sıfırdır; üçüncüsü her durumda sıfırdır. $m=n\ge1$ ise $\cos0=1$ terimi $\tfrac12\cdot2\pi=\pi$ katkı verir, $\cos2nx$ terimi sıfır. $\norm{1}^2=2\pi$ açıktır.
+\end{kanit}
+
+Demek ki $\frac1{\sqrt{2\pi}},\frac{\cos x}{\sqrt\pi},\frac{\sin x}{\sqrt\pi},\dots,\frac{\cos Nx}{\sqrt\pi},\frac{\sin Nx}{\sqrt\pi}$, $N$'inci dereceden trigonometrik polinomların $\mathcal T_N$ uzayının dikgen birimli bir tabanıdır. İzdüşüm teoremi şunu verir: Sürekli bir $f$'ye $\mathcal T_N$'de en yakın eleman, katsayıları
+\[
+a_n=\frac1\pi\int_{-\pi}^{\pi}f(x)\cos nx\,\dd x,\qquad b_n=\frac1\pi\int_{-\pi}^{\pi}f(x)\sin nx\,\dd x
+\]
+olan Fourier kısmi toplamı
+\[
+S_Nf(x)=\frac{a_0}2+\sum_{n=1}^N(a_n\cos nx+b_n\sin nx)
+\]
+dir ve Bessel eşitsizliği
+\[
+\frac{a_0^2}2+\sum_{n=1}^N\bigl(a_n^2+b_n^2\bigr)\le\frac1\pi\int_{-\pi}^{\pi}f(x)^2\,\dd x
+\]
+biçimini alır. (Örneğin $\ip{f}{\cos nx/\sqrt\pi}=\sqrt\pi\,a_n$, karesi $\pi a_n^2$; $\ip{f}{1/\sqrt{2\pi}}=\sqrt{\pi/2}\,a_0$, karesi $\pi a_0^2/2$; iki yan $\pi$'ye bölünür.) Fourier'nin katsayı formülleri, yani, birer dik izdüşüm katsayısıdır ve kısmi toplamın ``en iyi'' olması, Fourier'nin hiç sormadığı bir sorunun yanıtıdır.
+
+\begin{ornek}[Kare dalga ve Bessel eşitsizliği]\label{b09:ornek-kare}
+$f(x)=-1$ ($-\pi<x<0$), $f(x)=1$ ($0<x<\pi$), $f(0)=f(\pm\pi)=0$ kare dalgası sürekli değildir, ama parçalı süreklidir ve integraller anlamlıdır. Parçalı sürekli fonksiyonlarda $\int f^2=0$ yalnızca $f$'nin sonlu sayıda nokta dışında sıfır olduğunu söyler; yani (İ3) bozulur ama $\ip{f}{f}\ge0$ geçerlidir. Bessel eşitsizliğinin kanıtı yalnızca bunu kullandığından (Teorem~\ref{b09:bessel}) eşitsizlik burada da doğrudur. $f$ tek olduğundan $a_n=0$ ve
+\[
+b_n=\frac2\pi\int_0^\pi\sin nx\,\dd x=\frac{2(1-\cos n\pi)}{n\pi}=\begin{cases}4/(n\pi),&n\text{ tek},\\0,&n\text{ çift}.\end{cases}
+\]
+$\frac1\pi\int f^2=2$ olduğundan Bessel: $\sum_{n\text{ tek},\,n\le N}\frac{16}{n^2\pi^2}\le2$. Sayısal olarak sol yan $N=1$ için $1{,}6211$ (sağ yanın $\%81{,}1$'i), $N=3$ için $1{,}8013$ ($\%90{,}1$), $N=5$ için $1{,}8661$ ($\%93{,}3$), $N=9$ için $1{,}9192$ ($\%96{,}0$), $N=99$ için $1{,}9919$ ($\%99{,}6$). Kısmi toplamlar $2$'ye tırmanıyor gibi görünür.
+\end{ornek}
+
+\begin{sasirtan}[Basel problemi bir Pisagor teoremidir]
+Kare dalga örneğinde eşitsizlik limitte eşitliğe dönüşür: $\sum_{n\text{ tek}}16/(n^2\pi^2)=2$. Bu, sonsuz boyutlu \emph{Parseval özdeşliğidir}; trigonometrik sistemin ``tam'' olduğunu, yani yeterince çok terimle her (parçalı sürekli) fonksiyona $\norm{\cdot}$ anlamında istenildiği kadar yaklaşılabildiğini söyler. (Kanıtı analize aittir. Marc-Antoine Parseval 1799'da sunduğu bir notta sonsuz seriler için bu türden bir özdeşliği ifade etmiş, ama sonucu apaçık sayıp kanıtlamamıştı.) Eşitlikten $\sum_{n\text{ tek}}1/n^2=\pi^2/8$ çıkar. Şimdi $S=\sum_{n\ge1}1/n^2$ dersek çift terimlerin toplamı $\sum1/(2k)^2=S/4$'tür, öyleyse $S-S/4=\pi^2/8$ ve
+\[
+1+\frac14+\frac19+\frac1{16}+\dots=\frac{\pi^2}6 .
+\]
+Euler'in 1730'larda bambaşka yollarla bulduğu bu ünlü sonuç (M2, Bölüm~12), bir kare dalganın sonsuz boyutlu bir uzaydaki ``uzunluğunun karesini'' iki yoldan hesaplamaktan, yani Pisagor teoreminden başka bir şey değildir.
+\end{sasirtan}
+
+\section{Riesz temsil teoremi ve ek işlemci}\label{b09:s-riesz}
+
+Her $\bu\in V$ bir doğrusal fonksiyonel verir: $\bv\mapsto\ip{\bv}{\bu}$. Sonlu boyutta bunun tersi de doğrudur.
+
+\begin{teorem}[Riesz temsil teoremi, sonlu boyut]\label{b09:riesz}
+$V$ sonlu boyutlu bir iç çarpım uzayı ve $\varphi\in V^*$ olsun. Her $\bv\in V$ için $\varphi(\bv)=\ip{\bv}{\bu}$ olacak biçimde tek bir $\bu\in V$ vardır. $(\be_1,\dots,\be_n)$ herhangi bir dikgen birimli tabansa $\bu=\sum_{i=1}^n\overline{\varphi(\be_i)}\,\be_i$.
+\end{teorem}
+
+\begin{kanit}
+\emph{Varlık.} Dikgen birimli bir taban vardır (Sonuç~\ref{b09:var}); $\bu$ formüldeki gibi olsun. Önerme~\ref{b09:dikgen-hesap}(c) ve $\varphi$'nin doğrusallığıyla
+\[
+\varphi(\bv)=\varphi\Bigl(\sum_i\ip{\bv}{\be_i}\be_i\Bigr)=\sum_i\ip{\bv}{\be_i}\varphi(\be_i)=\Bigl\langle\bv,\,\sum_i\overline{\varphi(\be_i)}\be_i\Bigr\rangle=\ip{\bv}{\bu},
+\]
+çünkü ikinci yuvadaki $\overline{\varphi(\be_i)}$ katsayısı dışarı $\varphi(\be_i)$ olarak çıkar (Önerme~\ref{b09:ilk}(a)). \emph{Teklik.} $\ip{\bv}{\bu}=\ip{\bv}{\bu'}$ her $\bv$ için doğruysa $\ip{\bv}{\bu-\bu'}=0$; $\bv=\bu-\bu'$ alınırsa $\bu=\bu'$.
+\end{kanit}
+
+Bölüm~6'da $V$ ile $V^*$'ın izomorf olduğunu bir taban ve onun dual tabanı aracılığıyla görmüştük (Teorem~6.14); o izomorfizm tabana bağlıydı. Riesz eşlemesi $\bu\mapsto\ip{\cdot}{\bu}$ ise hiçbir taban seçimi gerektirmez: Gerçel durumda doğrusal bir izomorfizmdir, karmaşık durumda $a\bu\mapsto\bar a\ip{\cdot}{\bu}$ olduğundan ``eşlenik doğrusal'' bir birebir örtendir. Bir $U$ altuzayının sıfırlayıcısı $U^0$ bu eşleme altında tam olarak $U^\perp$'ye karşılık gelir: $\ip{\cdot}{\bu}$, $U$'da sıfırdır $\esdeg$ $\bu\perp U$.
+
+\begin{ornek}[Bir noktada değer almanın temsilcisi]\label{b09:ornek-riesz}
+$\Pol_2$'de $\ip{p}{q}=\int_{-1}^1pq\,\dd x$ olsun ve $\varphi(p)=p(0)$. Dikgen birimli taban $\be_n=\sqrt{(2n+1)/2}\,P_n$ ($n=0,1,2$; Örnek~\ref{b09:ornek-legendre}) ile, $P_0(0)=1$, $P_1(0)=0$, $P_2(0)=-\tfrac12$ kullanılırsa
+\[
+q=\sum_n\varphi(\be_n)\be_n=\tfrac12P_0+\tfrac52\cdot\bigl(-\tfrac12\bigr)P_2=\tfrac12-\tfrac58(3x^2-1)=\tfrac98-\tfrac{15}8x^2 .
+\]
+Denetim: $\int_{-1}^1q\,\dd x=\tfrac94-\tfrac54=1$, $\int_{-1}^1xq\,\dd x=0$, $\int_{-1}^1x^2q\,\dd x=\tfrac34-\tfrac34=0$; yani her $p\in\Pol_2$ için $\int_{-1}^1p(x)q(x)\,\dd x=p(0)$. $q$, ikinci dereceden polinomlar için bir ``Dirac deltası'' gibi davranır. Bütün sürekli fonksiyonlar uzayında böyle bir temsilci yoktur (Alıştırma~\ref{b09:al-delta}); fizikçilerin $\delta(x)$'i bir fonksiyon değildir ve sonsuz boyutlu Riesz teoremi, fonksiyonelin bir süreklilik koşulunu sağlamasını ister.
+\end{ornek}
+
+Riesz teoremi, matrislerin devriğinin soyut karşılığını kurar.
+
+\begin{teorem}[Ek işlemci]\label{b09:ek}
+$V$ ve $W$ sonlu boyutlu iç çarpım uzayları ve $T\in\Lin(V,W)$ olsun. Her $\bv\in V$, $\bw\in W$ için
+\[
+\ip{T\bv}{\bw}=\ip{\bv}{T^*\bw}
+\]
+olacak biçimde tek bir $T^*\colon W\to V$ eşlemesi vardır ve $T^*$ doğrusaldır. $T^*$'a $T$'nin \emph{ek işlemcisi} \eng{adjoint} denir.
+\end{teorem}
+
+\begin{kanit}
+$\bw\in W$'yi sabitleyelim. $\bv\mapsto\ip{T\bv}{\bw}$, $V$ üzerinde doğrusal bir fonksiyoneldir ($T$ doğrusal, iç çarpım ilk yuvada doğrusal). Riesz teoremi gereğince her $\bv$ için $\ip{T\bv}{\bw}=\ip{\bv}{\bu}$ olan tek bir $\bu\in V$ vardır; $T^*\bw=\bu$ diyelim. Teklik de Riesz'den gelir. \emph{Doğrusallık:} $\bw,\bw'\in W$, $a,b\in\F$ ise her $\bv$ için
+\begin{align*}
+\ip{\bv}{T^*(a\bw+b\bw')}&=\ip{T\bv}{a\bw+b\bw'}=\bar a\ip{T\bv}{\bw}+\bar b\ip{T\bv}{\bw'}\\
+&=\bar a\ip{\bv}{T^*\bw}+\bar b\ip{\bv}{T^*\bw'}=\ip{\bv}{aT^*\bw+bT^*\bw'},
+\end{align*}
+ve Önerme~\ref{b09:ilk}(c) gereğince $T^*(a\bw+b\bw')=aT^*\bw+bT^*\bw'$.
+\end{kanit}
+
+Aynı ``iki yanı her $\bv$ ile çarp ve karşılaştır'' yöntemi şu kuralları verir: $(S+T)^*=S^*+T^*$, $(aT)^*=\bar aT^*$, $(T^*)^*=T$, $\id^*=\id$ ve (uygun uzaylarda) $(ST)^*=T^*S^*$. Örneğin sonuncusu için $\ip{ST\bv}{\bw}=\ip{T\bv}{S^*\bw}=\ip{\bv}{T^*S^*\bw}$; $(T^*)^*=T$ için $\ip{T^*\bw}{\bv}=\overline{\ip{\bv}{T^*\bw}}=\overline{\ip{T\bv}{\bw}}=\ip{\bw}{T\bv}$.
+
+\begin{teorem}[Ekin matrisi]\label{b09:ek-matris}
+$\B=(\bb_1,\dots,\bb_n)$, $V$'nin; $\mathcal C=(\bc_1,\dots,\bc_m)$, $W$'nin \emph{dikgen birimli} tabanları ise $[T^*]_{\B\leftarrow\mathcal C}=\bigl([T]_{\mathcal C\leftarrow\B}\bigr)^*$. Özel olarak standart iç çarpımlı $\F^n$ ve $\F^m$'de $T_A^*=T_{A^*}$: $\ip{A\bx}{\by}=\ip{\bx}{A^*\by}$.
+\end{teorem}
+
+\begin{kanit}
+Dikgen birimli tabanda koordinatlar iç çarpımlardır (Önerme~\ref{b09:dikgen-hesap}(c)): $[T]_{\mathcal C\leftarrow\B}$'nin $(i,j)$ elemanı, $T\bb_j$'nin $\bc_i$-koordinatı, yani $a_{ij}=\ip{T\bb_j}{\bc_i}$'dir (Bölüm~6'daki matris tanımı). Aynı nedenle $[T^*]_{\B\leftarrow\mathcal C}$'nin $(j,i)$ elemanı
+\[
+\ip{T^*\bc_i}{\bb_j}=\overline{\ip{\bb_j}{T^*\bc_i}}=\overline{\ip{T\bb_j}{\bc_i}}=\overline{a_{ij}} .
+\]
+Standart durum: $\ip{A\bx}{\by}=\by^*A\bx=(A^*\by)^*\bx=\ip{\bx}{A^*\by}$, çünkü $(A^*\by)^*=\by^*A$.
+\end{kanit}
+
+Dikgen birimlilik koşulu gereklidir: Başka bir tabanda ekin matrisi eşlenik devrik olmayabilir (Alıştırma~\ref{b09:al-ek-taban}). Gerçel durumda Teorem~6.17'deki dual dönüşüm $T'$ ile $T^*$ arasındaki ilişki de böylece açıklığa kavuşur: İkisinin matrisi de devriktir; Riesz eşlemesi $W^*$'ı $W$'ye, $V^*$'ı $V$'ye taşıyınca $T'$, $T^*$ olur.
+
+\begin{teorem}[Dört temel altuzay]\label{b09:dort}
+$V,W$ sonlu boyutlu ve $T\in\Lin(V,W)$ ise
+\[
+\ker T^*=(\im T)^\perp,\qquad \im T^*=(\ker T)^\perp,\qquad \ker T=(\im T^*)^\perp,\qquad \im T=(\ker T^*)^\perp,
+\]
+ve $\rank T^*=\rank T$. Özel olarak $W=\im T\oplus\ker T^*$ ve $V=\ker T\oplus\im T^*$.
+\end{teorem}
+
+\begin{kanit}
+$\bw\in\ker T^*\esdeg T^*\bw=\bzero\esdeg$ her $\bv$ için $\ip{\bv}{T^*\bw}=0$ (Önerme~\ref{b09:ilk}(c)) $\esdeg$ her $\bv$ için $\ip{T\bv}{\bw}=0\esdeg\bw\in(\im T)^\perp$. Bunu $T^*$'a uygulayıp $(T^*)^*=T$ kullanırsak $\ker T=(\im T^*)^\perp$. Bu iki eşitliğin dikgen tümleyenleri alınır ve $(U^\perp)^\perp=U$ (Teorem~\ref{b09:ayrisim}) kullanılırsa öbür ikisi çıkar. Son olarak Teorem~\ref{b09:ayrisim} ve rank--sıfırlık teoremi (Teorem~6.3) ile $\rank T^*=\dim(\ker T)^\perp=\dim V-\dim\ker T=\rank T$. Direkt toplamlar yine dikgen ayrışım teoreminden gelir.
+\end{kanit}
+
+Bu teorem bölümün iki ucunu birleştirir. $A\bx=\bb$ çözülebilir $\esdeg\bb\in\im A=(\ker A^*)^\perp$, yani $A^*\by=\bzero$'ın her çözümüne dik (Fredholm seçeneğinin iç çarpımlı biçimi; Bölüm~6). En küçük kareler de yeniden çıkar: $\bb-A\hat\bx\in(\im A)^\perp=\ker A^*$, yani $A^*(\bb-A\hat\bx)=\bzero$. $T^*=T$ olan işlemciler (\emph{öz-eşlenik} işlemciler) Bölüm~11'in, $T^*T=\id$ olanlar (izometriler) Bölüm~10'un konusudur.
+
+\begin{etki}[Hilbert uzayından kuantum mekaniğine]
+David Hilbert 1904--1910 arasında integral denklemleri üzerine yazdığı makalelerde sonsuz değişkenli kuadratik formlarla çalıştı; Schmidt 1908'de bunlara geometrik bir dil verdi. John von Neumann 1929'da \textit{Mathematische Annalen}'de yayımlanan, sınırsız Hermitsel işlemcilerin özdeğer kuramı üzerine makalesinde bu yapıyı aksiyomlarla tanımladı ve ona ``soyut Hilbert uzayı'' adını verdi. Amaç, Heisenberg'in matrisleriyle Schrödinger'in dalga fonksiyonlarını tek bir çatı altında toplamaktı: Bir kuantum sisteminin durumu bir karmaşık Hilbert uzayında birim vektör, ölçülebilir büyüklükler öz-eşlenik işlemciler, bir ölçümün sonuç olasılıkları ise dik izdüşümlerin normlarının kareleridir. Bu bölümdeki Pisagor teoremi ve Parseval özdeşliği, kuantum mekaniğinde ``olasılıkların toplamı $1$'dir'' cümlesine dönüşür. Von Neumann bu çerçeveyi 1932'deki \textit{Mathematische Grundlagen der Quantenmechanik} (Kuantum mekaniğinin matematiksel temelleri) kitabında bütünüyle kurdu (F4).
+\end{etki}
+
+\begin{ozet}
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item İç çarpım: ilk yuvada doğrusal, eşlenik simetrik, pozitif belirli. Örnekler: $\F^n$'de $\bv^*\bu$, ağırlıklı toplamlar, $C[a,b]$'de $\int fg$, matrislerde $\tr(B^*A)$. Norm $\norm{\bv}=\sqrt{\ip{\bv}{\bv}}$.
+\item Pisagor; \textbf{Cauchy--Schwarz} $\abs{\ip{\bu}{\bv}}\le\norm{\bu}\norm{\bv}$ (eşitlik $\esdeg$ bağımlılık); üçgen eşitsizliği; paralelkenar yasası ve polarizasyon: iç çarpım normdan geri elde edilir.
+\item Dikgen birimli listeler bağımsızdır; tabanda $\bv=\sum\ip{\bv}{\be_i}\be_i$. \textbf{Gram--Schmidt} ardışık germeleri koruyarak dikgenleştirir; her sonlu boyutlu iç çarpım uzayının dikgen birimli tabanı vardır; $A=QR$.
+\item $U$ sonlu boyutluysa $V=U\oplus U^\perp$, $(U^\perp)^\perp=U$; \textbf{izdüşüm teoremi}: $P_U\bv$, $\bv$'ye $U$'daki en yakın tek noktadır ve $\bv-P_U\bv\perp U$ ile belirlenir. Bessel: $\sum\abs{\ip{\bv}{\be_i}}^2\le\norm{\bv}^2$.
+\item En küçük kareler: $A^*A\hat\bx=A^*\bb$; sütunlar bağımsızsa tek çözüm; QR ile $R\hat\bx=Q^*\bb$.
+\item Legendre polinomları $1,x,x^2,\dots$'ın $[-1,1]$'de dikgenleştirilmesidir; Fourier katsayıları trigonometrik sisteme izdüşüm katsayılarıdır ve kısmi toplam en iyi yaklaşımdır.
+\item Riesz: sonlu boyutta her fonksiyonel $\ip{\cdot}{\bu}$'dur. Ek işlemci $\ip{T\bv}{\bw}=\ip{\bv}{T^*\bw}$; dikgen birimli tabanlarda matrisi $A^*$; $\ker T^*=(\im T)^\perp$, $\rank T^*=\rank T$.
+\end{itemize}
+\end{ozet}
+
+\alistirmalar
+\begin{alist}
+\item Hangileri $\R^2$'de iç çarpımdır? (a) $x_1y_1-x_2y_2$; (b) $x_1y_1+x_1y_2+x_2y_1+2x_2y_2$; (c) $x_1y_2+x_2y_1$; (d) $\abs{x_1y_1}+\abs{x_2y_2}$.
+\item $C[0,1]$'de $\norm{x^2}$'yi ve $x$ ile $x^2$ arasındaki açıyı bulun. $1$'e dik ve normu $1$ olan bir $a+bx$ polinomu bulun.
+\item\label{b09:al-pisagor} (a) Karmaşık bir iç çarpım uzayında $\norm{\bu+\bv}^2=\norm{\bu}^2+\norm{\bv}^2\esdeg\operatorname{Re}\ip{\bu}{\bv}=0$ olduğunu gösterin; $\C$'de $\bu=1$, $\bv=i$ için Pisagor eşitliğinin sağlandığını ama $\bu\not\perp\bv$ olduğunu görün. (b) $\norm{\bu+\bv}=\norm{\bu}+\norm{\bv}$ eşitliğinin, vektörlerden birinin öbürünün negatif olmayan bir katı olmasına denk olduğunu kanıtlayın.
+\item\label{b09:al-cs2} (Diskriminantla Cauchy--Schwarz) $\bv\ne\bzero$ ve $\ip{\bu}{\bv}=\abs{\ip{\bu}{\bv}}e^{i\alpha}$ olsun. Gerçel $t$ için $g(t)=\norm{\bu-te^{i\alpha}\bv}^2\ge0$ ikinci dereceden polinomunu açın ve diskriminantından Cauchy--Schwarz eşitsizliğini çıkarın.
+\item Cauchy--Schwarz ile kanıtlayın: (a) $(a_1+\dots+a_n)^2\le n(a_1^2+\dots+a_n^2)$; (b) $a_i>0$ ise $(\sum a_i)(\sum1/a_i)\ge n^2$; (c) $f\in C[0,1]$ ise $\bigl(\int_0^1f\bigr)^2\le\int_0^1f^2$.
+\item Sütunları $(1,2,2)$, $(3,3,0)$, $(0,0,9)$ olan $A$ matrisine Gram--Schmidt uygulayın ve $A=QR$ ayrışımını yazın.
+\item $(3,0,0)$'ın $x+2y+2z=0$ düzlemine dik izdüşümünü ve düzleme uzaklığını bulun.
+\item $C[0,1]$'de $x^2$'ye en yakın $a+bx$ polinomunu, $x^2-(a+bx)$'in $1$'e ve $x$'e dik olması koşuluyla bulun.
+\item $(-1,0)$, $(0,1)$, $(1,3)$, $(2,4)$ noktalarına en küçük kareler doğrusunu uydurun; artık vektörünün $A$'nın sütunlarına dik olduğunu denetleyin.
+\item $A$'nın sütunları bağımsız ve $P=A(A\T A)^{-1}A\T$ ise $P^2=P$ ve $P\T=P$ olduğunu gösterin; $A=(1,1,1)\T$ için $P$'yi yazın. Tersine, $P^2=P=P^*$ olan her $P\in M_n(\F)$'nin $\im P$ üzerine dik izdüşüm olduğunu kanıtlayın.
+\item $f(x)=x$'in $[-\pi,\pi]$'deki Fourier katsayılarını bulun. Bessel eşitsizliğinden $\sum_{n=1}^N1/n^2\le\pi^2/6$ olduğunu çıkarın; Parseval özdeşliğinin eşitliği verdiğini not edin.
+\item $\Pol_2$'de $\ip{p}{q}=\int_{-1}^1pq\,\dd x$ olsun. Her $p\in\Pol_2$ için (a) $\int_{-1}^1pq=p(1)$, (b) $\int_{-1}^1pq=p'(0)$ olacak biçimde $q$'yu bulun.
+\item\label{b09:al-ek-taban} $\R^2$'de standart iç çarpım ve $T(x,y)=(y,0)$ olsun. $T^*$'ı bulun. $\B=\bigl((1,0),(1,1)\bigr)$ tabanında $[T]_\B$ ile $[T^*]_\B$'yi hesaplayın ve $[T^*]_\B\ne[T]_\B\T$ olduğunu görün. Teorem~\ref{b09:ek-matris} neden uygulanmıyor?
+\item $A=\begin{psmallmatrix}1&2\\2&4\end{psmallmatrix}$ olsun. $A\bx=(1,c)\T$ sisteminin hangi $c$ için çözülebildiğini $\ker A\T$'yı bularak ve Teorem~\ref{b09:dort} ile belirleyin.
+\item\zor\label{b09:al-rodrigues} (Rodrigues formülü) $P_n=\frac1{2^nn!}\frac{\dd^n}{\dd x^n}(x^2-1)^n$ olsun. (a) $n$ kez kısmi integrasyonla $k<n$ için $\int_{-1}^1x^kP_n\,\dd x=0$ olduğunu gösterin. (b) $(x^2-1)^n=(x-1)^n(x+1)^n$ yazıp $P_n(1)=1$ olduğunu gösterin. (c) $\Pol_n$'de $\Pol_{n-1}$'in dikgen tümleyeninin bir boyutlu olduğunu kullanarak $P_n$'nin Gram--Schmidt'ten çıkan Legendre polinomu olduğunu kanıtlayın.
+\item\zor\label{b09:al-jvn} (Jordan--von Neumann, gerçel durum) $\norm{\cdot}$, $\R$ üzerinde paralelkenar yasasını sağlayan bir norm ve $\ip{\bu}{\bv}=\frac14(\norm{\bu+\bv}^2-\norm{\bu-\bv}^2)$ olsun. (a) Simetri ve $\ip{\bv}{\bv}=\norm{\bv}^2$'yi gösterin. (b) Paralelkenar yasasını $\bu+\bw\pm\bv$ çiftlerine uygulayarak $\ip{\bu+\bw}{\bv}+\ip{\bu-\bw}{\bv}=2\ip{\bu}{\bv}$ ve buradan toplamsallığı çıkarın. (c) $q$ rasyonelken $\ip{q\bu}{\bv}=q\ip{\bu}{\bv}$ olduğunu gösterin; normun sürekliliğiyle ($\abs{\norm{\bx}-\norm{\by}}\le\norm{\bx-\by}$) her gerçel sayıya genişletin.
+\item\zor\label{b09:al-delta} Her $f\in C[-1,1]$ için $\int_{-1}^1f\delta\,\dd x=f(0)$ olacak biçimde sürekli bir $\delta$ bulunmadığını kanıtlayın. (\emph{İpucu:} $f(x)=x^2\delta(x)$ alın.) Riesz teoreminin sonlu boyut varsayımı neden gereklidir?
+\end{alist}
