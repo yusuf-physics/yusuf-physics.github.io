@@ -15,7 +15,7 @@ Durum: ✅ yayımlandı · 🔄 yazılıyor · ⏳ sırada
 
 ## Yeniden ele alınacaklar (kalite, 22 Aralık 2026)
 
-(24 Aralık: her çalışma yine tek kitap; sıra F4 düzeltmesi ✅ → M3 ✅ (27 Aralık, 397 s.) → F1 düzeltmesi ✅ (29 Aralık, 369 s.) → **M4 (sıradaki)** → F2 düzeltmesi → M5 → F5 …)
+(24 Aralık: her çalışma yine tek kitap; sıra F4 düzeltmesi ✅ → M3 ✅ (27 Aralık, 397 s.) → F1 düzeltmesi ✅ (29 Aralık, 369 s.) → M4 ✅ (30 Aralık, 389 s.) → **F2 düzeltmesi (sıradaki)** → M5 → F5 …)
 Kullanıcının isteğiyle, F3 ve M1 düzeyinin altında kalan kitaplar kendi hatlarında yeni kitaplardan önce derinleştirilir;
 hatlar kitap kitap değişmeye devam eder. Fizik hattı: F4 → F1 → F2 (sonra F5). Matematik hattı: M2 (sonra M3). Derinleştirilen
 kitap kendi tablosunda 🔄 olarak işaretlidir; bir derinleştirme bitince o hattın sıradaki derinleştirmesi 🔄 yapılır
@@ -27,7 +27,7 @@ kitap kendi tablosunda 🔄 olarak işaretlidir; bir derinleştirme bitince o ha
 | 1 | F4 Modern Fizik | 242 s. | 37 KB / 56 / 26; çıtayı geçen bölüm 0/16 | ✅ 24 Aralık: 2. sürüm 428 s.; 82 KB / 139 / 73; 16/16 çıtayı geçiyor |
 | 2 | M2 Analiz I | 257 s. | 36 KB / 69 / 15; 0/15 | ✅ 23 Aralık: 2. sürüm 435 s.; 76 KB / 179 / 66; 15/15 çıtayı geçiyor |
 | 3 | F1 Mekanik | 210 s. | 31 KB / 39 / 12; 0/15 | ✅ 29 Aralık: 2. sürüm 369 s.; 68 KB / 121 / 58; 15/15 çıtayı geçiyor |
-| 4 | F2 Elektrik ve Manyetizma | 338 s. | 48 KB / 98 / 51; 3/19 | ⏳ (hafif: çoğunlukla örnek ve uzunluk; M4'ten sonra) |
+| 4 | F2 Elektrik ve Manyetizma | 338 s. | 48 KB / 98 / 51; 3/19 | ⏳ (sıradaki; hafif: çoğunlukla örnek ve uzunluk) |
 
 ## Fizik dizisi (ders sırasıyla)
 
@@ -66,7 +66,7 @@ kitap kendi tablosunda 🔄 olarak işaretlidir; bir derinleştirme bitince o ha
 | M1 | Mantık, Kümeler ve Kanıt | Önermeler mantığı, kümeler, bağıntılar, fonksiyonlar, sonsuzluklar, kanıt yöntemleri (409 s.) | ✅ |
 | M2 | Analiz I — Tek Değişkenli | Reel sayılar, diziler, limit, süreklilik, türev, integral, seriler (2. sürüm 435 s., 23 Aralık 2026; ilk sürüm 257 s.) | ✅ |
 | M3 | Analiz II — Akışın Hikâyesi (Çok Değişkenli ve Vektör Analizi) | Rⁿ, kısmi türev, türev ve zincir kuralı, uç değerler, ters/kapalı fonksiyon, Lagrange, katlı integral, değişken değiştirme, eğri ve yüzey integralleri, Green, Gauss, Stokes, diferansiyel formlar (397 s., 27 Aralık 2026; 73 KB / 141 / 47; 15/15 çıtayı geçiyor) | ✅ |
-| M4 | Lineer Cebir | Vektör uzayları, matrisler, determinant, özdeğerler, iç çarpım, spektral teorem | ⏳ |
+| M4 | Lineer Cebir — Doğrusallığın Hikâyesi | Doğrusal denklemler, matrisler, determinant, vektör uzayları, taban ve boyut, doğrusal dönüşümler, özdeğerler, Jordan biçimi, iç çarpım, dikgen dönüşümler, spektral teorem, SVD, Markov ve PageRank, sayısal lineer cebir, tensörler (389 s., 30 Aralık 2026; 71 KB / 127 / 45; 15/15 çıtayı geçiyor) | ✅ |
 | M5 | Diferansiyel Denklemler | Adi diferansiyel denklemler, varlık-teklik, sistemler, Laplace, seri çözümleri | ⏳ |
 | M6 | Soyut Cebir | Gruplar, halkalar, cisimler, Galois kuramı | ⏳ |
 | M7 | Reel Analiz ve Ölçü Teorisi | Lebesgue ölçüsü ve integrali, Lp uzayları | ⏳ |

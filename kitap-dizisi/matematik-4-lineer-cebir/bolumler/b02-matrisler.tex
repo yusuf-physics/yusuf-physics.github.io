@@ -1,0 +1,676 @@
+% =====================================================================
+\chapter{Matris Cebiri}
+\label{b02:ch}
+% =====================================================================
+
+\epigraph{Bir kareyle değil, dikdörtgen bir terim dizilişiyle başlamalıyız. Bu diziliş kendi başına bir determinant değildir; ama deyim yerindeyse, çeşitli determinant sistemlerini içinden türetebileceğimiz bir \emph{matristir}.}{--- J.\,J.~Sylvester, \textit{Philosophical Magazine} (1850)}
+
+\begin{hikaye}[Lincoln's Inn: Bir tablonun adı ve cebiri]
+1840'ların sonunda Londra'da Lincoln's Inn mahkemelerinin avlularında iki adam, duruşma aralarında yürüyüp matematik konuşurdu. Arthur Cayley 1846'da hukuk eğitimine başlamış, 1849'da baroya kabul edilmişti. Hukuk ona hep angarya geldi; yine de on dört yıl avukatlık yaptı ve bu yıllarda iki yüz elliye yakın matematik makalesi yayımladı. Öbürü James Joseph Sylvester'dı. Sylvester 1837'de Cambridge'in matematik sınavı Tripos'ta ikinci olmuş ama derece alamamıştı: Mezuniyet, İngiltere Kilisesi'nin Otuz Dokuz Maddesi'ni imzalamayı gerektiriyordu ve Yahudi olan Sylvester imzalamadı. Bu yüzden ne bir ödül ne de bir öğretim üyeliği alabildi; diplomasını 1841'de Dublin'deki Trinity College'dan aldı. Kısa bir Amerika macerasından sonra Londra'da bir hayat sigortası şirketinde aktüer ve sekreter olarak çalışıyor, bir yandan da hukuk okuyordu. İki avukat adayı ömür boyu dost kaldı.
+
+Sylvester'in uzmanlık alanı determinantlardı (Bölüm~3). 1850'de yayımladığı bir makalede, kare olmayan bir sayı tablosundan istediği kadar satır ve sütun seçerek çeşitli kare alt tablolar ve onların determinantlarını elde etmekten söz ediyordu. Bu dikdörtgen tabloya bir ad gerekiyordu; Sylvester ona \emph{matrix} dedi. Sözcük Latince \textit{mater} (``anne'') kökündendir ve ``rahim'', bir şeyin içinde biçimlenip doğduğu yer anlamına gelir. Sylvester için matris henüz bir nesne değildi: Determinantların doğduğu bir kalıptı.
+
+Tabloyu tek başına bir \emph{nicelik} gibi ele alan Cayley oldu. 1855'teki kısa notlarında matrislerin çarpımını (onun deyişiyle ``bileşimini'') ve tersini tanımladı; 1858'de Royal Society'nin \textit{Philosophical Transactions}'ında yayımlanan \textit{A Memoir on the Theory of Matrices}'te ise matrisleri tek bir harfle gösterip sayılar gibi topladı, çarptı, kuvvetlerini aldı ve bu cebirin kurallarını sistemli biçimde sıraladı. Çarpımın birleşme özelliğine uyduğunu ama değişme özelliğine uymadığını gördü. Aynı anıda bugün Cayley--Hamilton teoremi denen olguyu da $2\times2$ matrisler için doğruladı (Bölüm~8). Cayley 1863'te Cambridge'e Sadleir kürsüsüne döndü; avukatlıktan kazandığının çok altında bir maaşla.
+
+Matris cebiri yetmiş yıl boyunca matematikçilerin bir köşede yürüttüğü bir uğraş olarak kaldı. Sonra 1925 yazında, saman nezlesinden kaçıp Kuzey Denizi'ndeki Helgoland adasına giden yirmi üç yaşındaki Werner Heisenberg, atomun ışımasını betimlemek için sayı tabloları kullandı ve tabloların çarpımında $pq\ne qp$ olabildiğini fark etti. Kuramından emin değildi; makaleyi hocası Max Born'a bıraktı. Born, bu tuhaf kuralın matematikçilerin çoktandır bildiği matris çarpımı olduğunu tanıdı. Kuantum mekaniğinin ilk biçimine bu yüzden \emph{matris mekaniği} denir.
+
+Bu bölümde çarpımın üç yüzünü (satır--sütun kuralı, sütunların doğrusal bileşimi, dönüşümlerin bileşkesi) görecek, satır işlemlerinin soldan çarpma olduğunu kanıtlayıp \emph{tersinir matris teoremini} kuracağız. Sonra devrik, bloklar, yok etmeyi bir çarpanlara ayırma olarak okuyan $LU$ ayrışımı ve iz gelecek. Sonunda, iki $2\times2$ matrisin sekiz yerine yedi çarpmayla çarpılabildiğini göreceğiz.
+\end{hikaye}
+
+\section{Matrisler ve doğrusal işlemler}\label{b02:s-islemler}
+
+Bölüm~1'de (Tanım~1.3) matrisi bir sistemin katsayılarını düzenli tutan bir tablo olarak tanımladık ve $m$ satırlı, $n$ sütunlu matrislerin kümesini $M_{m\times n}(\F)$ ile gösterdik; $m=n$ ise kısaca $M_n(\F)$ yazarız ve matrise \emph{kare matris} deriz. $A=(a_{ij})$ ve $B=(b_{ij})$ aynı boyutta iki matris ise her $i,j$ için $a_{ij}=b_{ij}$ olduğunda $A=B$'dir; farklı boyuttaki matrisler hiçbir zaman eşit değildir. Bundan sonra $\F^n$'nin elemanlarını \emph{sütun} olarak, yani $n\times1$ matris olarak yazacağız: $\bx=(x_1,\dots,x_n)$ yazılışı, yer kazanmak için yatık yazılmış bir sütundur. $1\times n$ matrislere \emph{satır vektörü} denir.
+
+Bazı matrislerin adı vardır. Bütün elemanları $0$ olan $m\times n$ matris \emph{sıfır matristir} ve $O$ (gerekirse $O_{m\times n}$) ile gösterilir. Bir kare matrisin $a_{11},a_{22},\dots,a_{nn}$ elemanları \emph{köşegeni} oluşturur; köşegen dışındaki bütün elemanları sıfır olan matris \emph{köşegen matristir}, $\diag(d_1,\dots,d_n)$ diye yazılır. $I_n=\diag(1,\dots,1)$ \emph{birim matristir}; $I_n$'nin $j$'inci sütunu $\be_j$, $j$'inci bileşeni $1$, öbürleri $0$ olan sütundur. $i>j$ için $a_{ij}=0$ ise $A$ \emph{üst üçgen}, $i<j$ için $a_{ij}=0$ ise \emph{alt üçgen} matristir. Son olarak $E_{ij}\in M_{m\times n}(\F)$, $(i,j)$ yerinde $1$, başka her yerde $0$ olan matristir.
+
+\begin{tanim}\label{b02:tanim-toplama}
+$A,B\in M_{m\times n}(\F)$ ve $c\in\F$ için $A+B$ ve $cA$, elemanları
+\[
+(A+B)_{ij}=a_{ij}+b_{ij},\qquad (cA)_{ij}=c\,a_{ij}
+\]
+olan $m\times n$ matrislerdir. $-A=(-1)A$ ve $A-B=A+(-B)$ yazarız.
+\end{tanim}
+
+\begin{onerme}\label{b02:vektor-uzayi}
+Her $A,B,C\in M_{m\times n}(\F)$ ve $c,d\in\F$ için:
+(i) $(A+B)+C=A+(B+C)$; (ii) $A+B=B+A$; (iii) $A+O=A$; (iv) $A+(-A)=O$; (v) $c(A+B)=cA+cB$; (vi) $(c+d)A=cA+dA$; (vii) $c(dA)=(cd)A$; (viii) $1A=A$. Ayrıca her $A$, $E_{ij}$ matrislerinin tek türlü bir doğrusal bileşimidir: $A=\sum_{i,j}a_{ij}E_{ij}$.
+\end{onerme}
+
+\begin{kanit}
+İki matris, karşılıklı elemanları eşitse eşittir; öyleyse her kuralı tek bir $(i,j)$ yerinde denetlemek yeter. Örneğin (v)'te iki yanın $(i,j)$ elemanı $c(a_{ij}+b_{ij})$ ve $ca_{ij}+cb_{ij}$'dir ve bunlar $\F$'deki dağılma özelliğinden eşittir. (i)--(iv), (vi)--(viii) de aynı biçimde $\F$'deki birleşme, değişme, $0$ ve $1$'in özellikleri ve dağılmadan gelir. Son olarak $\sum_{k,l}c_{kl}E_{kl}$ matrisinin $(i,j)$ elemanı $c_{ij}$'dir, çünkü $(i,j)$ yerinde yalnızca $E_{ij}$'nin elemanı sıfırdan farklıdır; bu matris ancak her $(i,j)$ için $c_{ij}=a_{ij}$ ise $A$'ya eşittir.
+\end{kanit}
+
+Toplama ve sayıyla çarpma söz konusu olduğunda bir $m\times n$ matris, $mn$ sayıyı dizmenin bir başka yolundan ibarettir. Bölüm~4'te bu sekiz kuralı aksiyom olarak alıp \emph{vektör uzayı} kavramını tanımlayacağız; $M_{m\times n}(\F)$ ilk örneklerden biri olacak ve $E_{ij}$'ler onun ``doğal tabanını'' oluşturacak. Matrisleri vektörlerden ayıran şey, şimdi tanımlayacağımız çarpımdır.
+
+\section{Matris çarpımı: üç bakış}\label{b02:s-carpim}
+
+Çarpımın tanımı ilk bakışta keyfî görünür; ama doğrudan doğrusal denklemlerden çıkar. Bir hesapçının iki değişken dönüşümünü art arda uyguladığını düşünelim:
+\[
+\begin{aligned}
+y_1&=b_{11}x_1+b_{12}x_2\\ y_2&=b_{21}x_1+b_{22}x_2
+\end{aligned}
+\qquad\text{ve}\qquad
+\begin{aligned}
+z_1&=a_{11}y_1+a_{12}y_2\\ z_2&=a_{21}y_1+a_{22}y_2 .
+\end{aligned}
+\]
+$y$'leri yerine koyunca $z_1=(a_{11}b_{11}+a_{12}b_{21})x_1+(a_{11}b_{12}+a_{12}b_{22})x_2$ ve benzer biçimde $z_2$ bulunur. $z$'leri $x$'lere bağlayan katsayı tablosunun $(i,j)$ elemanı $a_{i1}b_{1j}+a_{i2}b_{2j}$'dir: $A$'nın $i$'inci satırı ile $B$'nin $j$'inci sütununun karşılıklı elemanlarının çarpımlarının toplamı. Cayley'nin ``bileşim'' dediği işlem budur ve tanımı genel boyutta aynen kopyalarız.
+
+\begin{tanim}\label{b02:tanim-carpim}
+$A\in M_{m\times n}(\F)$ ve $B\in M_{n\times p}(\F)$ ise \emph{çarpımları} \eng{matrix product} $AB\in M_{m\times p}(\F)$,
+\[
+(AB)_{ij}=\sum_{k=1}^{n}a_{ik}b_{kj}=a_{i1}b_{1j}+a_{i2}b_{2j}+\dots+a_{in}b_{nj}\qquad(1\le i\le m,\ 1\le j\le p)
+\]
+matrisidir. $AB$ yalnızca $A$'nın sütun sayısı $B$'nin satır sayısına eşitse tanımlıdır.
+\end{tanim}
+
+Boyutlar bir domino kuralına uyar: $(m\times n)(n\times p)=m\times p$; ortadaki eşit sayılar ``birbirini götürür''. Özel olarak $B=\bx$ bir $n\times1$ sütunsa $A\bx$, $i$'inci bileşeni $\sum_k a_{ik}x_k$ olan $m\times1$ sütundur; bu, Bölüm~1'de kısaltma olarak kullandığımız $A\bx$ ile aynıdır. Satır ile sütunun çarpımı $1\times1$ bir matristir ve onu bir sayıyla özdeşleştiririz: $(u_1\ \cdots\ u_n)\,\bv=u_1v_1+\dots+u_nv_n$. Böylece $(AB)_{ij}$, $A$'nın $i$'inci satırı ile $B$'nin $j$'inci sütununun çarpımıdır (Şekil~\ref{b02:sekil-carpim}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.55cm,y=0.55cm]
+  % B: 4x3, A: 3x4, AB: 3x3 (B sağ üstte, A sol altta)
+  \newcommand{\izgara}[5]{% x0 y0 satir sutun ad
+    \foreach \r in {1,...,#3}{\foreach \c in {1,...,#4}{
+      \draw[gray!70] ({#1+\c-1},{#2-\r+1}) rectangle ({#1+\c},{#2-\r});}}}
+  % vurgular
+  \fill[acikmavi] (0,-1) rectangle (4,-2);            % A'nın 2. satırı
+  \fill[acikturuncu] (6,4) rectangle (7,0);           % B'nin 2. sütunu
+  \fill[acikyesil] (6,-1) rectangle (7,-2);           % (AB)_{22}
+  \izgara{0}{0}{3}{4}{A}
+  \izgara{5}{4}{4}{3}{B}
+  \izgara{5}{0}{3}{3}{AB}
+  \draw[lacivert,thick] (0,-1) rectangle (4,-2);
+  \draw[turuncu,thick] (6,4) rectangle (7,0);
+  \draw[zeytin,very thick] (6,-1) rectangle (7,-2);
+  \node[font=\small] at (2,-3.6) {$A$ \ ($3\times4$)};
+  \node[font=\small,anchor=west] at (8.3,2) {$B$ \ ($4\times3$)};
+  \node[font=\small,anchor=west] at (8.3,-1.5) {$AB$ \ ($3\times3$)};
+  \foreach \k in {1,...,4}{
+    \node[font=\scriptsize,lacivert] at ({\k-0.5},-1.5) {$a_{2\k}$};
+    \node[font=\scriptsize,turuncu!80!black] at (6.5,{4.5-\k}) {$b_{\k2}$};}
+  \draw[->,lacivert,thick] (4.15,-1.5)--(5.85,-1.5);
+  \draw[->,turuncu!80!black,thick] (6.5,-0.1)--(6.5,-0.9);
+  \node[font=\footnotesize] at (6.5,-4.6) {$(AB)_{22}=a_{21}b_{12}+a_{22}b_{22}+a_{23}b_{32}+a_{24}b_{42}$};
+\end{tikzpicture}
+\caption{Satır--sütun kuralı. $B$'yi $A$'nın sağ üstüne, $AB$'yi ikisinin kesiştiği köşeye yazınca $(AB)_{ij}$ elemanı, kendi satırındaki $A$ satırı ile kendi sütunundaki $B$ sütununun buluştuğu yere düşer. $A$'nın sütun sayısı ile $B$'nin satır sayısı (burada $4$) eşit olmalıdır.}
+\label{b02:sekil-carpim}
+\end{figure}
+
+\begin{ornek}[Bir çarpım ve ters sıradaki çarpım]\label{b02:ornek-ilk}
+$A=\begin{psmallmatrix}1&2&0\\-1&3&1\end{psmallmatrix}$ ($2\times3$) ve $B=\begin{psmallmatrix}2&1\\0&-1\\4&2\end{psmallmatrix}$ ($3\times2$) için
+\[
+AB=\begin{pmatrix}1\cdot2+2\cdot0+0\cdot4 & 1\cdot1+2\cdot(-1)+0\cdot2\\ -1\cdot2+3\cdot0+1\cdot4 & -1\cdot1+3\cdot(-1)+1\cdot2\end{pmatrix}=\begin{pmatrix}2&-1\\2&-2\end{pmatrix}
+\]
+bir $2\times2$ matristir; aynı kuralla $BA=\begin{psmallmatrix}1&7&1\\1&-3&-1\\2&14&2\end{psmallmatrix}$ ise $3\times3$'tür. Çarpımda sıra önemlidir; bu, bölümün ana temalarından biri olacak.
+\end{ornek}
+
+Satır--sütun kuralı hesap için en elverişli bakıştır, ama düşünmek için en iyisi değildir. Aynı çarpımı sütunlar ve satırlar cinsinden okumak çoğu kanıtı tek satıra indirir. $A$'nın sütunlarını $\ba_1,\dots,\ba_n$, $B$'nin sütunlarını $\bb_1,\dots,\bb_p$ ile gösterelim ve $A=[\,\ba_1\ \cdots\ \ba_n\,]$ yazalım.
+
+\begin{onerme}[Çarpımın sütun ve satır betimlemesi]\label{b02:uc-bakis}
+$A\in M_{m\times n}(\F)$, $B\in M_{n\times p}(\F)$ ve $\bx\in\F^n$ olsun.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item $A\bx=x_1\ba_1+x_2\ba_2+\dots+x_n\ba_n$: $A\bx$, $A$'nın sütunlarının $\bx$'in bileşenleriyle kurulan doğrusal bileşimidir.
+\item $AB=[\,A\bb_1\ \cdots\ A\bb_p\,]$: $AB$'nin $j$'inci sütunu $A\bb_j$'dir, yani $A$'nın sütunlarının bir doğrusal bileşimidir.
+\item $AB$'nin $i$'inci satırı, ($A$'nın $i$'inci satırı)$\cdot B=\sum_k a_{ik}\,(B$'nin $k$'inci satırı$)$'dır, yani $B$'nin satırlarının bir doğrusal bileşimidir.
+\item $AB=\sum_{k=1}^n \ba_k\,\mathbf r_k$; burada $\mathbf r_k$, $B$'nin $k$'inci satırıdır ve $\ba_k\mathbf r_k$ bir $(m\times1)(1\times p)$ çarpımıdır.
+\end{enumerate}
+\end{onerme}
+
+\begin{kanit}
+Her eşitlikte iki yanın aynı yerdeki elemanlarını karşılaştırırız. (a) Sağ yanın $i$'inci bileşeni $\sum_k x_k a_{ik}$'dir; tanıma göre bu, $A\bx$'in $i$'inci bileşenidir. (b) $AB$'nin $j$'inci sütununun $i$'inci elemanı $\sum_k a_{ik}b_{kj}$'dir; $\bb_j$'nin bileşenleri $b_{1j},\dots,b_{nj}$ olduğundan bu, $A\bb_j$'nin $i$'inci bileşenidir. (c) Sağ yandaki satır vektörünün $j$'inci elemanı $\sum_k a_{ik}b_{kj}=(AB)_{ij}$'dir. (d) $\ba_k\mathbf r_k$ matrisinin $(i,j)$ elemanı $a_{ik}b_{kj}$'dir; bunları $k$ üzerinden toplamak $(AB)_{ij}$'yi verir.
+\end{kanit}
+
+(a) Bölüm~1'deki soruyu yeni bir dille sorar: $A\bx=\bb$'nin çözülebilmesi, $\bb$'nin $A$'nın sütunlarının bir doğrusal bileşimi olması demektir. (c) ise satır işlemlerinin dilidir: Bir matrisi soldan çarpmak onun satırlarını karıştırır. Bu iki gözlem, Bölüm~5'te sütun uzayı ve satır uzayı adını alacak.
+
+\paragraph{Dönüşümlerin bileşkesi.} Çarpımın en derin yüzü, onu bulduran yüzdür. Her $A\in M_{m\times n}(\F)$ bir fonksiyon tanımlar:
+\[
+T_A\colon\F^n\to\F^m,\qquad T_A(\bx)=A\bx .
+\]
+Bölüm~1'deki (1.2) eşitliklerine göre $T_A(\bx+\by)=T_A(\bx)+T_A(\by)$ ve $T_A(c\bx)=cT_A(\bx)$'tir; bu iki özelliği taşıyan fonksiyonlara \emph{doğrusal dönüşüm} \eng{linear transformation} denir. Bölüm~6'da doğrusal dönüşümleri soyut olarak inceleyeceğiz; şimdilik yalnızca matrislerden gelenlere bakıyoruz.
+
+\begin{teorem}[Çarpım bileşkedir]\label{b02:bileske}
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item $A,A'\in M_{m\times n}(\F)$ için $T_A=T_{A'}$ ise $A=A'$. Daha açıkçası $A$'nın $j$'inci sütunu $T_A(\be_j)$'dir.
+\item $A\in M_{m\times n}(\F)$ ve $B\in M_{n\times p}(\F)$ için $T_A\circ T_B=T_{AB}$, yani her $\bx\in\F^p$ için $A(B\bx)=(AB)\bx$.
+\end{enumerate}
+\end{teorem}
+
+\begin{kanit}
+(i) Önerme~\ref{b02:uc-bakis}(a) ile $A\be_j=0\cdot\ba_1+\dots+1\cdot\ba_j+\dots+0\cdot\ba_n=\ba_j$. $T_A=T_{A'}$ ise her $j$ için $\ba_j=T_A(\be_j)=T_{A'}(\be_j)=\ba'_j$, yani $A$ ile $A'$'nün bütün sütunları aynıdır.
+
+(ii) $\bx=(x_1,\dots,x_p)$ olsun. $B$'ye Önerme~\ref{b02:uc-bakis}(a) uygulanırsa $B\bx=\sum_j x_j\bb_j$; $T_A$ doğrusal olduğundan
+\[
+A(B\bx)=A\Bigl(\sum_{j=1}^p x_j\bb_j\Bigr)=\sum_{j=1}^p x_j\,(A\bb_j).
+\]
+Önerme~\ref{b02:uc-bakis}(b) uyarınca $A\bb_j$, $AB$'nin $j$'inci sütunudur; öyleyse son toplam, yine Önerme~\ref{b02:uc-bakis}(a) gereğince, $(AB)\bx$'tir.
+\end{kanit}
+
+(i), bir matrisin dönüşümünü tam olarak belirlediğini ve dönüşümün de matrisi geri verdiğini söyler: $A$'yı bulmak için $\be_1,\dots,\be_n$'nin görüntülerini sütun sütun yazmak yeter. (ii) ise çarpımın tanımının gerekçesidir: Satır--sütun kuralı, dönüşümleri art arda uygulamanın tablolara yansımasıdır. $AB$'de \emph{önce $B$, sonra $A$} uygulanır; fonksiyonların bileşkesinde olduğu gibi sağdaki önce gelir.
+
+\begin{ornek}[Dönmeler ve toplam formülleri]\label{b02:ornek-donme}
+Düzlemi orijin çevresinde $\theta$ açısı kadar (saat yönünün tersine) döndüren dönüşüm doğrusaldır: Dönme, iki vektörün kurduğu paralelkenarı yine bir paralelkenara götürür, dolayısıyla toplamı toplama götürür; bir vektörü uzatıp kısaltmakla da sıra değişmez. (Dönmelerin cebirsel incelemesi Bölüm~10'dadır.) $\be_1=(1,0)$ birim çember üzerinde $(\cos\theta,\sin\theta)$'ya, $\be_2=(0,1)$ ise $(-\sin\theta,\cos\theta)$'ya gider. Teorem~\ref{b02:bileske}(i) uyarınca dönmenin matrisi
+\[
+R_\theta=\begin{pmatrix}\cos\theta&-\sin\theta\\ \sin\theta&\cos\theta\end{pmatrix}
+\]
+olur. Önce $\beta$, sonra $\alpha$ kadar döndürmek $\alpha+\beta$ kadar döndürmektir; Teorem~\ref{b02:bileske}(ii) gereğince $R_\alpha R_\beta=R_{\alpha+\beta}$ olmalıdır. Sol yanı satır--sütun kuralıyla hesaplayalım:
+\[
+R_\alpha R_\beta=\begin{pmatrix}\cos\alpha\cos\beta-\sin\alpha\sin\beta & -(\sin\alpha\cos\beta+\cos\alpha\sin\beta)\\ \sin\alpha\cos\beta+\cos\alpha\sin\beta & \cos\alpha\cos\beta-\sin\alpha\sin\beta\end{pmatrix}.
+\]
+Birinci sütunları $R_{\alpha+\beta}$'nınkiyle karşılaştırınca
+\[
+\cos(\alpha+\beta)=\cos\alpha\cos\beta-\sin\alpha\sin\beta,\qquad \sin(\alpha+\beta)=\sin\alpha\cos\beta+\cos\alpha\sin\beta
+\]
+bulunur. Okulda ezberlenen toplam formülleri, iki dönmenin bileşkesinin bir matris çarpımı olmasından ibarettir. Aynı hesap, karmaşık sayılarla $e^{i\alpha}e^{i\beta}=e^{i(\alpha+\beta)}$ olarak da yapılabilir (M1, Bölüm~10); $a+bi\mapsto\begin{psmallmatrix}a&-b\\b&a\end{psmallmatrix}$ eşlemesi karmaşık çarpmayı tam olarak matris çarpımına çevirir (Alıştırma~\ref{b02:al-karmasik}). Düzlemdeki dönmeler birbiriyle değişmelidir: $R_\alpha R_\beta=R_{\alpha+\beta}=R_\beta R_\alpha$. Ama bu bir istisnadır.
+\end{ornek}
+
+Şekil~\ref{b02:sekil-bileske}, bir dönme ile bir kaymanın bileşkesinin sıraya bağlı olduğunu gösteriyor. $R=R_{\pi/2}=\begin{psmallmatrix}0&-1\\1&0\end{psmallmatrix}$ ve yatay kayma $K=\begin{psmallmatrix}1&1\\0&1\end{psmallmatrix}$ için
+\[
+RK=\begin{pmatrix}0&-1\\1&1\end{pmatrix}\ne\begin{pmatrix}1&-1\\1&0\end{pmatrix}=KR .
+\]
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.95,>=Stealth]
+  \newcommand{\cerceve}{%
+    \draw[gray!60,very thin] (-2.2,-0.6) grid (2.2,2.2);
+    \draw[->,gray] (-2.3,0)--(2.4,0); \draw[->,gray] (0,-0.7)--(0,2.4);}
+  \newcommand{\bayrak}{%
+    \fill[acikmavi,opacity=0.8] (0,0)--(1,0)--(1,1)--(0,1)--cycle;
+    \draw[lacivert,thick] (0,0)--(1,0)--(1,1)--(0,1)--cycle;
+    \fill[bordo] (0,1)--(0.5,1)--(0,0.5)--cycle;
+    \draw[->,very thick,bordo] (0,0)--(1,0);
+    \draw[->,very thick,zeytin] (0,0)--(0,1);}
+  % (a) özgün
+  \begin{scope}
+    \cerceve \bayrak
+    \node[font=\small] at (0,-1.2) {(a) birim kare};
+  \end{scope}
+  % (b) RK: önce kayma sonra dönme; cm={m11,m21,m12,m22}
+  \begin{scope}[xshift=5.4cm]
+    \cerceve
+    \begin{scope}[cm={0,1,-1,1,(0,0)}] \bayrak \end{scope}
+    \node[font=\small] at (0,-1.2) {(b) $RK$: önce $K$, sonra $R$};
+  \end{scope}
+  % (c) KR: önce dönme sonra kayma
+  \begin{scope}[xshift=10.8cm]
+    \cerceve
+    \begin{scope}[cm={1,1,-1,0,(0,0)}] \bayrak \end{scope}
+    \node[font=\small] at (0,-1.2) {(c) $KR$: önce $R$, sonra $K$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Bileşkenin sırası önemlidir. Kırmızı ok $\be_1$, yeşil ok $\be_2$, köşedeki üçgen karenin yönünü gösterir. (b) Önce yatay kayma $K$, sonra $90^\circ$ dönme $R$: $\be_1\mapsto(0,1)$, $\be_2\mapsto(-1,1)$. (c) Önce dönme, sonra kayma: $\be_1\mapsto(1,1)$, $\be_2\mapsto(-1,0)$. Görüntülerin koordinatları, Teorem~\ref{b02:bileske}(i) uyarınca $RK$ ve $KR$'nin sütunlarıdır.}
+\label{b02:sekil-bileske}
+\end{figure}
+
+\section{Çarpımın cebiri}\label{b02:s-cebir}
+
+Sayıların çarpımı birleşme, değişme ve dağılma özelliklerine uyar, $1$ etkisiz elemandır ve iki sıfırdan farklı sayının çarpımı sıfırdan farklıdır. Matrislerde bunlardan hangilerinin kaldığını görelim.
+
+\begin{teorem}[Matris çarpımının kuralları]\label{b02:kurallar}
+Boyutlar çarpımları tanımlı kılacak biçimde olmak üzere her $A,B,C$ matrisi ve $c\in\F$ için:
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item \emph{birleşme:} $(AB)C=A(BC)$;
+\item \emph{dağılma:} $A(B+C)=AB+AC$ ve $(A+B)C=AC+BC$;
+\item $c(AB)=(cA)B=A(cB)$;
+\item $A\in M_{m\times n}(\F)$ ise $I_mA=A=AI_n$.
+\end{enumerate}
+\end{teorem}
+
+\begin{kanit}
+(a) $A\in M_{m\times n}(\F)$, $B\in M_{n\times p}(\F)$, $C\in M_{p\times q}(\F)$ olsun; iki yan da $m\times q$'dur. $(i,j)$ elemanlarını hesaplayalım:
+\[
+\bigl((AB)C\bigr)_{ij}=\sum_{l=1}^p (AB)_{il}c_{lj}=\sum_{l=1}^p\Bigl(\sum_{k=1}^n a_{ik}b_{kl}\Bigr)c_{lj}=\sum_{l=1}^p\sum_{k=1}^n a_{ik}b_{kl}c_{lj},
+\]
+\[
+\bigl(A(BC)\bigr)_{ij}=\sum_{k=1}^n a_{ik}(BC)_{kj}=\sum_{k=1}^n a_{ik}\Bigl(\sum_{l=1}^p b_{kl}c_{lj}\Bigr)=\sum_{k=1}^n\sum_{l=1}^p a_{ik}b_{kl}c_{lj}.
+\]
+Her iki satırda $\F$'deki dağılma ve birleşme özelliklerini kullandık. Son toplamlar aynı $np$ terimin, yani bütün $(k,l)$ çiftleri üzerinden $a_{ik}b_{kl}c_{lj}$ terimlerinin toplamıdır; yalnızca toplama sırası farklıdır. $\F$'de toplama değişmeli ve birleşmeli olduğundan sonlu bir toplam sıraya bağlı değildir; iki yan eşittir.
+
+Aynı sonucun kavramsal bir kanıtı da vardır. Fonksiyonların bileşkesi her zaman birleşmelidir: $\bigl((f\circ g)\circ h\bigr)(\bx)=f(g(h(\bx)))=\bigl(f\circ(g\circ h)\bigr)(\bx)$. Teorem~\ref{b02:bileske}(ii) art arda uygulanırsa
+\[
+T_{(AB)C}=T_{AB}\circ T_C=(T_A\circ T_B)\circ T_C=T_A\circ(T_B\circ T_C)=T_A\circ T_{BC}=T_{A(BC)}
+\]
+bulunur ve Teorem~\ref{b02:bileske}(i) gereğince $(AB)C=A(BC)$.
+
+(b) $\bigl(A(B+C)\bigr)_{ij}=\sum_k a_{ik}(b_{kj}+c_{kj})=\sum_k a_{ik}b_{kj}+\sum_k a_{ik}c_{kj}=(AB+AC)_{ij}$; ikinci eşitlik de aynı biçimde gösterilir. (c) Üç matrisin $(i,j)$ elemanı da $\sum_k c\,a_{ik}b_{kj}$'ye eşittir. (d) $I_m$'nin $(i,k)$ elemanı $k=i$ ise $1$, değilse $0$'dır; öyleyse $(I_mA)_{ij}=\sum_k (I_m)_{ik}a_{kj}=a_{ij}$. $AI_n=A$ da aynı biçimde.
+\end{kanit}
+
+Birleşme özelliği küçük bir olgu gibi görünür ama her şeyi taşır: $ABC$ yazılışı ayraçsız anlamlıdır ve bir kare matrisin kuvvetleri $A^0=I$, $A^{k+1}=A^kA$ ile iyi tanımlıdır; $A^kA^l=A^{k+l}$ ve $(A^k)^l=A^{kl}$ kuralları, tümevarımla, yalnızca birleşmeden çıkar. Bir hesap açısından da önemlidir: $A$, $B$, $C$ sırasıyla $10\times100$, $100\times5$, $5\times50$ ise $(AB)C$ yolu $10\cdot100\cdot5+10\cdot5\cdot50=7500$, $A(BC)$ yolu ise $100\cdot5\cdot50+10\cdot100\cdot50=75\,000$ sayı çarpması ister. Sonuç aynıdır, emek on kat farklıdır.
+
+\paragraph{Neler kaybolur?} Değişme özelliği yoktur. $AB$ tanımlıyken $BA$ tanımsız olabilir ($2\times3$ ile $3\times5$); ikisi de tanımlı olup farklı boyutta olabilir (Örnek~\ref{b02:ornek-ilk}); ikisi de aynı boyutta olup farklı olabilir (Şekil~\ref{b02:sekil-bileske}). Bunun bir sonucu, okul cebirinin bazı özdeşliklerinin bozulmasıdır: $(A+B)^2=A^2+AB+BA+B^2$ olur ve bu ancak $AB=BA$ ise $A^2+2AB+B^2$'ye eşittir. Ayrıca sıfırdan farklı matrislerin çarpımı sıfır olabilir ve sadeleştirme yapılamaz.
+
+\begin{ornek}[Heisenberg tipi iki tablo]\label{b02:ornek-heisenberg}
+Heisenberg'in tablolarında satır ve sütunlar atomun enerji düzeylerine karşılık geliyordu; $(m,n)$ elemanı, $n$ düzeyinden $m$ düzeyine \emph{geçişe} ait bir nicelikti. İki düzeyli en basit örnekte
+\[
+A=\begin{pmatrix}0&1\\0&0\end{pmatrix},\qquad B=\begin{pmatrix}0&0\\1&0\end{pmatrix}
+\]
+alalım: $A$ yalnızca $2\to1$ geçişini, $B$ yalnızca $1\to2$ geçişini taşır. Satır--sütun kuralıyla
+\[
+AB=\begin{pmatrix}1&0\\0&0\end{pmatrix},\qquad BA=\begin{pmatrix}0&0\\0&1\end{pmatrix},\qquad AB-BA=\begin{pmatrix}1&0\\0&-1\end{pmatrix}.
+\]
+Bu hesabın bir okunuşu vardır: $AB$'de önce $B$ uygulanır; $(AB)_{11}$, ``$1\to2\to1$'' gidiş dönüşüdür ve bu yol $1$ düzeyinde başlayıp biter. $BA$'da ise önce $A$ uygulanır ve tek yol ``$2\to1\to2$''dir. Gidiş dönüşün hangi düzeyden başladığı sonucu değiştirir; değişmezlik buradan gelir.
+
+Aynı matrisler başka iki kaybı da gösterir. $A^2=O$'dır: $A\ne O$ olduğu hâlde bir kuvveti sıfırdır (böyle matrislere \emph{sıfırkuvvetli} \eng{nilpotent} denir), dolayısıyla $A$ bir \emph{sıfır bölendir}. $AB\ne O$ ama $A\cdot A=O=A\cdot O$ olduğundan $AX=AY$ eşitliğinden $X=Y$ çıkmaz: Sadeleştirme ancak tersinir bir matrisle yapılabilir (Kesim~\ref{b02:s-ters}).
+\end{ornek}
+
+\begin{etki}[Matris mekaniği: Helgoland, Göttingen, 1925]
+Heisenberg'in 1969'da yayımlanan anılarına göre, Haziran 1925'te ağır bir saman nezlesi geçirince polenin neredeyse hiç olmadığı Helgoland adasına gitti ve orada, bir gece hesaplarının tutarlı olduğunu görünce sabaha karşı bir kayalığa tırmanıp güneşin doğuşunu bekledi. Tarihçiler bu anlatıya ihtiyatla yaklaşır: Adada on gün kadar kaldığı mektuplardan bellidir, ama işin ne kadarını orada, ne kadarını öncesinde ve sonrasında yaptığı belirsizdir. Kesin olan, makalesini 29 Temmuz 1925'te \textit{Zeitschrift für Physik}'e gönderdiğidir. Heisenberg gözlenemeyen elektron yörüngelerini bırakıp yalnızca ölçülebilen geçiş frekansları ve şiddetleriyle çalışmak istiyordu; her niceliğe iki indisli bir tablo karşılık getirdi ve tabloların ``çarpımını'' frekansların toplanma kuralından türetti. Ortaya çıkan kural satır--sütun kuralıydı ve konum $q$ ile momentum $p$ tablolarının çarpımı sıraya bağlıydı.
+
+Born kısa sürede bu kuralın matematikçilerin ``matris'' dediği tabloların çarpımı olduğunu tanıdı ve genç Pascual Jordan'la birlikte kuramı matris diliyle yeniden kurdu. 27 Eylül 1925'te gönderilen \textit{Zur Quantenmechanik} makalesinin merkezinde
+\[
+pq-qp=\frac{h}{2\pi i}\,I
+\]
+bağıntısı vardır. Kasımda Heisenberg'in de katıldığı ``üç adamın makalesi'' kuramın ilk kapsamlı sunuşu oldu. Böylece Cayley'nin yetmiş yıl önce kurduğu cebir, değişmezliğiyle birlikte, fiziğin temel diline girdi. Bu bağıntı sonlu matrislerle sağlanamaz (Kesim~\ref{b02:s-iz}); Pauli matrisleri ve spin F4'ün, sonsuz boyutlu yorum Bölüm~15'in konusudur.
+\end{etki}
+
+\begin{kuramnotu}[Neden bu çarpım?]
+Matrisleri eleman eleman çarpmak da mümkündür; bu ``Hadamard çarpımı'' değişmelidir ve hesaplaması kolaydır. Yine de lineer cebirin çarpımı satır--sütun kuralıdır, çünkü bileşkeyi temsil eden çarpım odur (Teorem~\ref{b02:bileske}): Bir tanımı, ona yüklemek istediğimiz anlam belirler. Bu çarpımla $M_n(\F)$; toplama, çarpma, $O$ ve $I$ ile birlikte sayıların kurallarının değişme ve bölme dışında hepsini sağlayan bir yapıdır. Böyle yapılara \emph{halka} \eng{ring} denir; $M_n(\F)$ ayrıca $\F$ ile çarpılabildiği için bir \emph{cebirdir}. Hamilton'un 1843'te bulduğu kuaterniyonlar, değişmeli olmayan çarpımın ilk ünlü örneğiydi; matrisler ise bütün bu tür cebirleri içine alan evrensel model oldu (Alıştırma~\ref{b02:al-karmasik}).
+\end{kuramnotu}
+
+\paragraph{Kuvvetler ve yollar.} Matris kuvvetlerinin somut bir anlamı vardır. Köşeleri $1,\dots,n$ olan bir \emph{yönlü çizge} \eng{directed graph}, bazı sıralı $(i,j)$ çiftlerinin ``$i$'den $j$'ye bir ok'' olarak seçilmesidir; okları birer tek yönlü uçuş, bir web sayfasından ötekine bir bağlantı ya da bir besin zincirinde ``$i$, $j$'ye yem olur'' ilişkisi diye düşünebiliriz. Çizgenin \emph{komşuluk matrisi} \eng{adjacency matrix}, $i\to j$ oku varsa $a_{ij}=1$, yoksa $a_{ij}=0$ olan $A\in M_n(\R)$ matrisidir. Uzunluğu $k$ olan bir \emph{yürüyüş}, her biri bir ok olan $i_0\to i_1\to\dots\to i_k$ dizisidir (köşeler tekrar edebilir).
+
+\begin{onerme}[Kuvvetler yürüyüş sayar]\label{b02:yuruyus}
+$A$ bir yönlü çizgenin komşuluk matrisiyse her $k\ge1$ için $(A^k)_{ij}$, $i$'den $j$'ye uzunluğu $k$ olan yürüyüşlerin sayısıdır.
+\end{onerme}
+
+\begin{kanit}
+$k$ üzerine tümevarım. $k=1$ için uzunluğu $1$ olan bir yürüyüş tek bir oktur ve $i\to j$ oku varsa bir, yoksa sıfır tanedir; bu $a_{ij}$'dir. Önerme $k$ için doğru olsun. $i$'den $j$'ye uzunluğu $k+1$ olan her yürüyüş, sondan bir önceki köşesi $l$ ile tek türlü ``$i$'den $l$'ye uzunluğu $k$ olan bir yürüyüş, ardından $l\to j$ oku'' diye ayrışır. Sondan bir önceki köşeye göre gruplarsak, $l$ grubundaki yürüyüş sayısı $l\to j$ oku varsa $(A^k)_{il}$, yoksa $0$'dır, yani her durumda $(A^k)_{il}\,a_{lj}$'dir. Toplam sayı
+\[
+\sum_{l=1}^n (A^k)_{il}\,a_{lj}=(A^kA)_{ij}=(A^{k+1})_{ij}
+\]
+olur.
+\end{kanit}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth,kose/.style={circle,draw=lacivert,fill=acikmavi,thick,minimum size=7mm,font=\small}]
+  \node[kose] (1) at (0,2) {1};
+  \node[kose] (2) at (2.6,2) {2};
+  \node[kose] (3) at (2.6,0) {3};
+  \node[kose] (4) at (0,0) {4};
+  \draw[->,thick,bordo] (1)--(2);
+  \draw[->,thick,bordo] (1)--(3);
+  \draw[->,thick,bordo] (2)--(3);
+  \draw[->,thick,bordo] (2) to[bend left=10] (4);
+  \draw[->,thick,bordo] (3)--(4);
+  \draw[->,thick,bordo] (4)--(1);
+  \node[anchor=west,font=\small] at (3.9,1) {$A=\begin{pmatrix}0&1&1&0\\0&0&1&1\\0&0&0&1\\1&0&0&0\end{pmatrix},\ 
+  A^2=\begin{pmatrix}0&0&1&2\\1&0&0&1\\1&0&0&0\\0&1&1&0\end{pmatrix},\ 
+  A^3=\begin{pmatrix}2&0&0&1\\1&1&1&0\\0&1&1&0\\0&0&1&2\end{pmatrix}$};
+\end{tikzpicture}
+\caption{Dört köşeli bir yönlü çizge, komşuluk matrisi ve kuvvetleri. $(A^2)_{14}=2$: $1\to2\to4$ ve $1\to3\to4$. $(A^3)_{11}=2$: $1\to2\to4\to1$ ve $1\to3\to4\to1$.}
+\label{b02:sekil-cizge}
+\end{figure}
+
+\begin{ornek}[Bir çizgede yürüyüşler]\label{b02:ornek-cizge}
+Şekil~\ref{b02:sekil-cizge} çizgesinde $(A^3)_{14}=1$'dir: $1$'den $4$'e üç adımda yalnızca $1\to2\to3\to4$ yürüyüşüyle gidilir. Köşegendeki elemanlar kapalı yürüyüşleri sayar; $A^3$'ün köşegeni $(2,1,1,2)$'dir ve $\tr A^3=6$'dır (iz için bkz. Kesim~\ref{b02:s-iz}). Bu sayı, uzunluğu $3$ olan iki yönlü döngünün ($1\to2\to4\to1$ ve $1\to3\to4\to1$) her birinin üç köşesinden başlanarak üçer kez sayılmasından gelir: $2\cdot3=6$. $A+A^2+A^3$'ün her elemanı pozitiftir: Her köşeden her köşeye en çok üç adımda gidilir. Çizgelerin matrislerle incelenmesi Bölüm~13'te PageRank'e varacak.
+\end{ornek}
+
+\section{Tersinir matrisler ve temel matrisler}\label{b02:s-ters}
+
+Sayılarda $ax=b$ denklemini $a\ne0$ ise $a^{-1}$ ile çarparak çözeriz. $A\bx=\bb$ için de aynısını yapmak isteriz; ama hangi matrislerin bir ``tersi'' olduğu, sayılardaki ``sıfırdan farklı'' koşulu kadar kolay görülmez.
+
+\begin{tanim}\label{b02:tanim-ters}
+$A\in M_n(\F)$ olsun. $CA=I_n$ olan bir $C\in M_n(\F)$ matrisine $A$'nın bir \emph{sol tersi}, $AD=I_n$ olan bir $D$ matrisine bir \emph{sağ tersi} denir. Hem $BA=I_n$ hem $AB=I_n$ olan bir $B$ varsa $A$ \emph{tersinirdir} \eng{invertible}; tersinir olmayan kare matrislere \emph{tekil} \eng{singular} denir.
+\end{tanim}
+
+\begin{onerme}\label{b02:ters-ozellik}
+$A,B\in M_n(\F)$ olsun.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item $A$'nın bir sol tersi $C$ ve bir sağ tersi $D$ varsa $C=D$. Özel olarak tersinir bir matrisin tersi tektir; onu $A^{-1}$ ile gösteririz.
+\item $A$ tersinirse $A^{-1}$ tersinirdir ve $(A^{-1})^{-1}=A$; $c\ne0$ ise $(cA)^{-1}=c^{-1}A^{-1}$.
+\item $A$ ve $B$ tersinirse $AB$ tersinirdir ve $(AB)^{-1}=B^{-1}A^{-1}$. Genel olarak $(A_1A_2\cdots A_k)^{-1}=A_k^{-1}\cdots A_2^{-1}A_1^{-1}$.
+\item $A$ tersinirse her $\bb\in\F^n$ için $A\bx=\bb$'nin tek çözümü $\bx=A^{-1}\bb$'dir.
+\end{enumerate}
+\end{onerme}
+
+\begin{kanit}
+(a) Birleşme özelliğiyle $C=CI=C(AD)=(CA)D=ID=D$. (b) $AA^{-1}=I=A^{-1}A$ eşitlikleri, $A$'nın $A^{-1}$'in hem sol hem sağ tersi olduğunu söyler; (a)'dan $(A^{-1})^{-1}=A$. $(cA)(c^{-1}A^{-1})=(cc^{-1})AA^{-1}=I$ ve ters sıradaki çarpım da $I$'dır (Teorem~\ref{b02:kurallar}(c)). (c) Yine birleşmeyle $(AB)(B^{-1}A^{-1})=A(BB^{-1})A^{-1}=AA^{-1}=I$ ve $(B^{-1}A^{-1})(AB)=B^{-1}(A^{-1}A)B=I$. Genel durum $k$ üzerine tümevarımla, $A_1\cdots A_k=(A_1\cdots A_{k-1})A_k$ yazılarak bundan çıkar. (d) $\bx=A^{-1}\bb$ bir çözümdür: $A(A^{-1}\bb)=(AA^{-1})\bb=\bb$. $A\bx=\bb$ ise soldan $A^{-1}$ ile çarparak $\bx=A^{-1}A\bx=A^{-1}\bb$ buluruz; demek ki başka çözüm yoktur.
+\end{kanit}
+
+(c)'deki sıra değişikliği gündelik bir kuraldır: Çorabı giyip sonra ayakkabıyı giyen, önce ayakkabıyı sonra çorabı çıkarır. (d) ise uyarıyla okunmalıdır: $A^{-1}$'i hesaplayıp $\bb$ ile çarpmak, $A\bx=\bb$'yi çözmenin kuramsal olarak doğru ama pratikte genellikle en pahalı ve en az güvenilir yoludur; yok etme (ya da $LU$ ayrışımı, Kesim~\ref{b02:s-lu}) daha az işlemle aynı sonuca varır.
+
+\begin{ornek}[$2\times2$ matrisin tersi]\label{b02:ornek-2x2}
+$A=\begin{psmallmatrix}a&b\\c&d\end{psmallmatrix}$ ve $\tilde A=\begin{psmallmatrix}d&-b\\-c&a\end{psmallmatrix}$ olsun. Doğrudan çarparak
+\[
+\tilde AA=A\tilde A=(ad-bc)\,I_2
+\]
+buluruz. $ad-bc\ne0$ ise $\frac1{ad-bc}\tilde A$ hem sol hem sağ terstir, yani $A^{-1}=\frac1{ad-bc}\begin{psmallmatrix}d&-b\\-c&a\end{psmallmatrix}$. $ad-bc=0$ ise $A$ tekildir: Tersinir olsaydı $\tilde A=\tilde A(AA^{-1})=(\tilde AA)A^{-1}=O$, yani $a=b=c=d=0$ ve $A=O$ olurdu; ama $O$ tersinir değildir, çünkü her $B$ için $OB=O\ne I$. Öyleyse $2\times2$ bir matris ancak ve ancak $ad-bc\ne0$ ise tersinirdir. $ad-bc$ sayısı $A$'nın \emph{determinantıdır}; Bölüm~3'te her boyutta tanımlanacak ve aynı ölçütün ($\det A\ne0$) genel olarak geçerli olduğu kanıtlanacak. Örneğin dönme matrisi $R_\theta$ için $ad-bc=\cos^2\theta+\sin^2\theta=1$ ve $R_\theta^{-1}=R_{-\theta}$; geometrik olarak beklenen budur.
+\end{ornek}
+
+\paragraph{Temel matrisler.} Bölüm~1'deki yok etmenin her adımı bir temel satır işlemidir. Şimdi her işlemin bir matrisle soldan çarpma olduğunu göreceğiz; böylece Gauss--Jordan yöntemi tek bir matris eşitliğiyle yazılabilecek.
+
+\begin{tanim}\label{b02:tanim-temel}
+$I_m$'ye tek bir temel satır işlemi (Bölüm~1, Tanım~1.4) uygulanarak elde edilen matrise \emph{temel matris} \eng{elementary matrix} denir. Üç türü şunlardır: $P_{ij}$ ($I_m$'nin $i$'inci ve $j$'inci satırlarının yeri değişmiş), $D_i(c)$ ($i$'inci köşegen elemanı $c\ne0$ ile değiştirilmiş), $T_{ij}(c)=I_m+cE_{ij}$ ($i\ne j$; $j$'inci satırın $c$ katı $i$'inci satıra eklenmiş).
+\end{tanim}
+
+\begin{lemma}[Satır işlemi $=$ soldan çarpma]\label{b02:temel}
+$e$ bir temel satır işlemi, $E=e(I_m)$ karşılık gelen temel matris olsun. Her $A\in M_{m\times n}(\F)$ için $e(A)=EA$'dır. Her temel matris tersinirdir ve tersi aynı türden bir temel matristir: $P_{ij}^{-1}=P_{ij}$, $D_i(c)^{-1}=D_i(c^{-1})$, $T_{ij}(c)^{-1}=T_{ij}(-c)$.
+\end{lemma}
+
+\begin{kanit}
+Önerme~\ref{b02:uc-bakis}(c) uyarınca $EA$'nın $k$'inci satırı $\sum_l e_{kl}\,\mathsf S_l$'dir; burada $\mathsf S_l$, $A$'nın $l$'inci satırıdır. Demek ki $EA$'nın $k$'inci satırını, $E$'nin $k$'inci satırı belirler. $I_m$'nin $k$'inci satırında yalnızca $k$'inci eleman $1$, öbürleri $0$'dır; bu satır $A$'nın $k$'inci satırını olduğu gibi seçer. Üç durumu ayrı ayrı denetleyelim.
+(S1) $E=P_{ij}$: $E$'nin $i$'inci satırında yalnızca $j$'inci, $j$'inci satırında yalnızca $i$'inci eleman $1$'dir; öbür satırlar $I_m$'ninkilerdir. Öyleyse $EA$'nın $i$'inci satırı $\mathsf S_j$, $j$'inci satırı $\mathsf S_i$, öbürleri $\mathsf S_k$'dir: Bu, $\mathsf S_i\leftrightarrow\mathsf S_j$ işleminin $A$'ya etkisidir.
+(S2) $E=D_i(c)$: $E$'nin $i$'inci satırında yalnızca $i$'inci eleman sıfırdan farklıdır ve $c$'dir; $EA$'nın $i$'inci satırı $c\,\mathsf S_i$, öbürleri değişmez.
+(S3) $E=T_{ij}(c)$: $E$'nin $i$'inci satırında $i$'inci eleman $1$, $j$'inci eleman $c$'dir; $EA$'nın $i$'inci satırı $\mathsf S_i+c\,\mathsf S_j$, öbürleri değişmez.
+Her durumda $EA=e(A)$'dır.
+
+Tersler için Bölüm~1'deki Lemma~1.1'i kullanalım: $e$'nin etkisi aynı türden bir $e'$ işlemiyle geri alınır ($e'$, sırasıyla $\mathsf S_i\leftrightarrow\mathsf S_j$, $\mathsf S_i\to c^{-1}\mathsf S_i$, $\mathsf S_i\to\mathsf S_i-c\,\mathsf S_j$'dir); $e$ de $e'$'nün etkisini geri alır. $E'=e'(I_m)$ ise az önce kanıtladığımızdan $E'E=e'(E)=e'(e(I_m))=I_m$ ve aynı biçimde $EE'=I_m$.
+\end{kanit}
+
+\begin{sonuc}\label{b02:satir-denk}
+$A,B\in M_{m\times n}(\F)$ için $A\sim B$ (satır denk) olması, temel matrislerin bir $P=E_k\cdots E_1$ çarpımı için $B=PA$ olmasıyla denktir; böyle bir $P$ tersinirdir. Özel olarak $A$'nın indirgenmiş basamak biçimi $R$ ise $R=PA$ olan tersinir bir $P$ vardır.
+\end{sonuc}
+
+\begin{kanit}
+$A$'ya $e_1,\dots,e_k$ işlemleri sırayla uygulanınca Lemma~\ref{b02:temel} ve birleşme özelliğiyle $e_k(\cdots e_1(A))=E_k(\cdots(E_1A))=(E_k\cdots E_1)A$ elde edilir. Tersine, her temel matrisle soldan çarpma bir temel satır işlemidir. $P$, tersinir matrislerin çarpımı olarak Önerme~\ref{b02:ters-ozellik}(c) gereğince tersinirdir. Son cümle Bölüm~1'deki Teorem~1.4'ten çıkar.
+\end{kanit}
+
+\begin{ornek}[Bir matrisi temel matrislere ayırmak]\label{b02:ornek-temel}
+$A=\begin{psmallmatrix}1&2\\3&4\end{psmallmatrix}$'yı $\mathsf S_2\to\mathsf S_2-3\mathsf S_1$, $\mathsf S_2\to-\frac12\mathsf S_2$, $\mathsf S_1\to\mathsf S_1-2\mathsf S_2$ işlemleri sırasıyla $\begin{psmallmatrix}1&2\\0&-2\end{psmallmatrix}$, $\begin{psmallmatrix}1&2\\0&1\end{psmallmatrix}$, $I_2$'ye götürür. Sonuç~\ref{b02:satir-denk} ile
+\[
+\underbrace{\begin{pmatrix}1&-2\\0&1\end{pmatrix}}_{T_{12}(-2)}\underbrace{\begin{pmatrix}1&0\\0&-\frac12\end{pmatrix}}_{D_2(-1/2)}\underbrace{\begin{pmatrix}1&0\\-3&1\end{pmatrix}}_{T_{21}(-3)}A=I_2 .
+\]
+Soldaki üç matrisin çarpımı $\begin{psmallmatrix}-2&1\\ \frac32&-\frac12\end{psmallmatrix}$, $A$'nın bir sol tersidir ve Örnek~\ref{b02:ornek-2x2} formülünün verdiği $A^{-1}$ ile aynıdır. Eşitliği tersleri sırayla soldan çarparak çözersek $A=T_{21}(3)\,D_2(-2)\,T_{12}(2)$ buluruz: $A$, üç temel matrisin çarpımıdır.
+\end{ornek}
+
+Şimdi bölümün ana teoremine geldik. Bölüm~1'deki kare sistemler teoremini (Teorem~1.14) matrislerin diliyle genişletiyor ve özellikle, kare matrisler için tek taraflı bir tersin yettiğini söylüyor.
+
+\begin{teorem}[Tersinir matris teoremi]\label{b02:tmt}
+$A\in M_n(\F)$ için aşağıdakiler denktir:
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item $A$ tersinirdir;
+\item $A$'nın indirgenmiş basamak biçimi $I_n$'dir;
+\item $A\bx=\bzero$'ın yalnızca $\bx=\bzero$ çözümü vardır;
+\item $A$ temel matrislerin bir çarpımıdır;
+\item $A$'nın bir sol tersi vardır: $CA=I_n$ olan bir $C$;
+\item $A$'nın bir sağ tersi vardır: $AD=I_n$ olan bir $D$;
+\item her $\bb\in\F^n$ için $A\bx=\bb$'nin en az bir çözümü vardır.
+\end{enumerate}
+\end{teorem}
+
+\begin{kanit}
+İki zincir kuracağız: (a)$\gerek$(e)$\gerek$(c)$\gerek$(b)$\gerek$(d)$\gerek$(a) ve (a)$\gerek$(f)$\gerek$(g)$\gerek$(c).
+
+(a)$\gerek$(e) ve (a)$\gerek$(f): $C=D=A^{-1}$ alınır.
+
+(e)$\gerek$(c): $A\bx=\bzero$ ise $\bx=I\bx=(CA)\bx=C(A\bx)=C\bzero=\bzero$.
+
+(c)$\gerek$(b): Bölüm~1'deki Teorem~1.14'ün (i)$\gerek$(ii) kısmıdır.
+
+(b)$\gerek$(d): Sonuç~\ref{b02:satir-denk} uyarınca $E_k\cdots E_1A=I_n$ olan temel matrisler vardır. Soldan sırasıyla $E_k^{-1},\dots,E_1^{-1}$ ile çarparak $A=E_1^{-1}E_2^{-1}\cdots E_k^{-1}$ buluruz; Lemma~\ref{b02:temel} gereğince her $E_i^{-1}$ bir temel matristir.
+
+(d)$\gerek$(a): Temel matrisler tersinirdir (Lemma~\ref{b02:temel}) ve tersinir matrislerin çarpımı tersinirdir (Önerme~\ref{b02:ters-ozellik}(c)).
+
+(f)$\gerek$(g): $\bb$ verilsin; $\bx=D\bb$ alınırsa $A\bx=(AD)\bb=\bb$.
+
+(g)$\gerek$(c): Bölüm~1'deki Teorem~1.14'ün (iv)$\gerek$(i) kısmıdır.
+
+İki zincir (a)'da ve (c)'de buluşur: (e), (f), (g) (a)'dan çıkar ve (c)'yi, dolayısıyla birinci zincir üzerinden (a)'yı verir. Yedi koşulun hepsi denktir.
+\end{kanit}
+
+\begin{sonuc}\label{b02:tek-tarafli}
+$A,B\in M_n(\F)$ olsun. $AB=I_n$ ise $BA=I_n$'dir ve $B=A^{-1}$. $AB$ tersinirse $A$ ve $B$ de tersinirdir.
+\end{sonuc}
+
+\begin{kanit}
+$AB=I_n$ ise $B$, $A$'nın bir sağ tersidir; Teorem~\ref{b02:tmt} (f)$\gerek$(a) uyarınca $A$ tersinirdir ve Önerme~\ref{b02:ters-ozellik}(a) gereğince sol ters $A^{-1}$, sağ ters $B$'ye eşittir; öyleyse $BA=A^{-1}A=I_n$. $AB$ tersinir ve tersi $M$ ise $A(BM)=I$ ve $(MA)B=I$; birinci eşitlik $A$'nın bir sağ tersi, ikincisi $B$'nin bir sol tersi olduğunu söyler; teoremden ikisi de tersinirdir.
+\end{kanit}
+
+$AB=I$ ve $BA=I$ ayrı ayrı $n^2$ eşitliktir; sonuç, ikinci grubun birinciden \emph{kendiliğinden} çıktığını söylüyor. Kanıt Teorem~1.14 üzerinden bir sayma argümanına dayanır; boyutun sonlu olması belirleyicidir.
+
+\begin{derinlik}[Sonsuz tablolarda sol ters sağ ters değildir]
+Satır ve sütunları $1,2,3,\dots$ ile numaralanan sonsuz tablolara bakalım; her satırda ve her sütunda yalnızca sonlu çok sıfırdan farklı eleman bulunsun ki çarpım toplamları sonlu olsun. $S$, köşegenin hemen altında $1$'ler, başka her yerde $0$ olan tablo olsun ($s_{i+1,i}=1$); $S$'nin sütunlarla etkisi bir diziyi bir adım sağa kaydırır: $(x_1,x_2,\dots)\mapsto(0,x_1,x_2,\dots)$. $L$, köşegenin hemen üstünde $1$'ler olan tablo olsun ($l_{i,i+1}=1$); $L$ diziyi sola kaydırıp ilk terimi siler. Satır--sütun kuralıyla $LS=I$ bulunur; ama $SL$ birinci köşegen elemanı $0$ olan bir köşegen tablodur, yani $SL\ne I$. $S$'nin sol tersi vardır, sağ tersi yoktur. Tersinir matris teoreminin (e)$\gerek$(a) adımı sonsuz boyutta çöker (Bölüm~6).
+\end{derinlik}
+
+\paragraph{Tersin hesabı.} Teoremin kanıtı bir algoritma da verir.
+
+\begin{teorem}[Gauss--Jordan ile ters]\label{b02:gj-ters}
+$A\in M_n(\F)$ olsun ve $n\times 2n$ boyutlu $[A\mid I_n]$ matrisinin indirgenmiş basamak biçimi $[R\mid X]$ olsun. $R=I_n$ ise $A$ tersinirdir ve $A^{-1}=X$; $R\ne I_n$ ise $A$ tekildir.
+\end{teorem}
+
+\begin{kanit}
+Satır işlemleri sütun sütun etki eder (Bölüm~1, Sonuç~1.9'un kanıtı); $[A\mid I_n]$'yi indirgenmiş biçime götüren işlemler $A$'yı kendi indirgenmiş biçimine götürür, yani $R$, $A$'nın indirgenmiş basamak biçimidir. Bu işlemlerin temel matrislerinin çarpımı $P$ ise Önerme~\ref{b02:uc-bakis}(b) uyarınca $P[A\mid I_n]=[PA\mid PI_n]=[PA\mid P]$, öyleyse $R=PA$ ve $X=P$'dir. $R=I_n$ ise $XA=I_n$ ve Sonuç~\ref{b02:tek-tarafli} gereğince $X=A^{-1}$. $R\ne I_n$ ise Teorem~\ref{b02:tmt} (a)$\gerek$(b) gereğince $A$ tersinir olamaz.
+\end{kanit}
+
+\begin{ornek}[Bir $3\times3$ tersi]\label{b02:ornek-gj}
+$A=\begin{psmallmatrix}1&2&3\\0&1&4\\5&6&0\end{psmallmatrix}$ olsun. $[A\mid I_3]$'e sırasıyla $\mathsf S_3\to\mathsf S_3-5\mathsf S_1$ ve $\mathsf S_3\to\mathsf S_3+4\mathsf S_2$ uygulanınca
+\[
+\left[\begin{array}{ccc|ccc}1&2&3&1&0&0\\0&1&4&0&1&0\\0&-4&-15&-5&0&1\end{array}\right]\ \to\
+\left[\begin{array}{ccc|ccc}1&2&3&1&0&0\\0&1&4&0&1&0\\0&0&1&-5&4&1\end{array}\right]
+\]
+bulunur. Sol blok üst üçgen ve köşegeni $1$'lerdir; şimdi üstteki sayıları temizleriz: $\mathsf S_2\to\mathsf S_2-4\mathsf S_3$, $\mathsf S_1\to\mathsf S_1-3\mathsf S_3$, $\mathsf S_1\to\mathsf S_1-2\mathsf S_2$:
+\[
+\left[\begin{array}{ccc|ccc}1&2&0&16&-12&-3\\0&1&0&20&-15&-4\\0&0&1&-5&4&1\end{array}\right]\ \to\
+\left[\begin{array}{ccc|ccc}1&0&0&-24&18&5\\0&1&0&20&-15&-4\\0&0&1&-5&4&1\end{array}\right].
+\]
+Teorem~\ref{b02:gj-ters} uyarınca $A^{-1}=\begin{psmallmatrix}-24&18&5\\20&-15&-4\\-5&4&1\end{psmallmatrix}$. Denetim için $AA^{-1}$'in ilk satırı: $(-24+40-15,\ 18-30+12,\ 5-8+3)=(1,0,0)$. Tersin elemanlarının tamsayı çıkması rastlantı değildir: Bölüm~3'te göreceğimiz gibi $\det A=1$'dir.
+\end{ornek}
+
+\section{Devrik, simetri ve bloklar}\label{b02:s-devrik}
+
+\begin{tanim}\label{b02:tanim-devrik}
+$A\in M_{m\times n}(\F)$ matrisinin \emph{devriği} \eng{transpose}, $(A\T)_{ij}=a_{ji}$ ile tanımlanan $A\T\in M_{n\times m}(\F)$ matrisidir: $A$'nın satırları $A\T$'nin sütunlarıdır. $A\T=A$ ise $A$ \emph{simetrik}, $A\T=-A$ ise \emph{ters simetriktir} \eng{skew-symmetric}.
+\end{tanim}
+
+Bir $\bx\in\F^n$ sütununun devriği $\bx\T=(x_1\ \cdots\ x_n)$ satırıdır ve $\bx\T\by=x_1y_1+\dots+x_ny_n$, M3'ten tanıdık nokta çarpımdır (Bölüm~9'da iç çarpım olarak genelleşecek). Önerme~\ref{b02:uc-bakis}(d) içindeki $\ba_k\mathbf r_k$ terimleri ise $\bu\bv\T$ biçimindeki ``dış çarpımlardır''.
+
+\begin{onerme}[Devrik kuralları]\label{b02:devrik}
+Boyutlar uygun olmak üzere $(A\T)\T=A$, $(A+B)\T=A\T+B\T$, $(cA)\T=cA\T$ ve
+\[
+(AB)\T=B\T A\T .
+\]
+$A\in M_n(\F)$ tersinirse $A\T$ da tersinirdir ve $(A\T)^{-1}=(A^{-1})\T$.
+\end{onerme}
+
+\begin{kanit}
+İlk üç kural elemanlarla hemen görülür: Örneğin $((A+B)\T)_{ij}=a_{ji}+b_{ji}$. $A$, $m\times n$ ve $B$, $n\times p$ olsun; $(AB)\T$ ile $B\T A\T$ $p\times m$'dir ve
+\[
+\bigl((AB)\T\bigr)_{ij}=(AB)_{ji}=\sum_{k}a_{jk}b_{ki}=\sum_k (B\T)_{ik}(A\T)_{kj}=(B\T A\T)_{ij},
+\]
+burada $\F$'de çarpmanın değişmeli olduğunu kullandık ($a_{jk}b_{ki}=b_{ki}a_{jk}$). Son olarak $AA^{-1}=I=A^{-1}A$ eşitliklerinin devriğini alırsak, $I\T=I$ olduğundan, $(A^{-1})\T A\T=I=A\T(A^{-1})\T$.
+\end{kanit}
+
+Sıranın tersine dönmesi bir kez daha ``çorap ve ayakkabı'' kuralıdır; burada da değişmezliğin bir izi vardır. Kurallardan iki küçük sonuç çıkar. Birincisi, her $A\in M_{m\times n}(\F)$ için $A\T A$ ve $AA\T$ simetriktir: $(A\T A)\T=A\T(A\T)\T=A\T A$. Bölüm~9 ve Bölüm~12'de en küçük kareler ve tekil değerler bu matrisler üzerine kurulacak. İkincisi, \emph{sütun işlemleri sağdan çarpmadır}: $A$'ya bir temel sütun işlemi uygulamak, $A\T$'ye karşılık gelen satır işlemini uygulayıp sonucun devriğini almaktır, yani $(EA\T)\T=AE\T$; $P_{ij}\T=P_{ij}$, $D_i(c)\T=D_i(c)$ ve $T_{ij}(c)\T=T_{ji}(c)$ yine temel matrislerdir. Böylece tersinir matris teoreminin her koşulu, devrik alınarak bir ``sütun'' sürümüne çevrilir; örneğin $A$ tersinir $\esdeg$ $A\T$ tersinir $\esdeg$ $A$'nın satırlarıyla kurulan $A\T\bx=\bzero$'ın yalnız sıfır çözümü var.
+
+Simetrik matrisler doğada sık görülür: Yönsüz bir çizgenin komşuluk matrisi, M3'teki Hesse matrisi, F1'deki eylemsizlik tensörü simetriktir; Bölüm~11'deki spektral teorem bu matrislerin olağanüstü iyi davrandığını gösterecek. Ters simetrik matrislerin köşegeni sıfırdır ($a_{ii}=-a_{ii}$, yani $2a_{ii}=0$); $\R^3$'teki vektörel çarpım $\bv\mapsto\ba\times\bv$ böyle bir matrisle verilir (Alıştırma~\ref{b02:al-simetrik}).
+
+\paragraph{Blok matrisler.} Büyük bir matrisi yatay ve dikey çizgilerle küçük matrislere, \emph{bloklara} bölmek çoğu zaman yapıyı ortaya çıkarır. Örneğin $[A\mid\bb]$ genişletilmiş matrisi iki bloklu bir matristir. Blokların en güzel özelliği, sanki sayıymış gibi çarpılabilmeleridir.
+
+\begin{teorem}[Blok çarpım]\label{b02:blok}
+$A\in M_{m\times n}(\F)$ ve $B\in M_{n\times p}(\F)$ olsun; $m=m_1+\dots+m_r$, $n=n_1+\dots+n_s$, $p=p_1+\dots+p_t$ ayrışımlarına göre $A$'yı $A_{IK}$ ($m_I\times n_K$) ve $B$'yi $B_{KJ}$ ($n_K\times p_J$) bloklarına bölelim. $A$'nın sütun bölüşümü $B$'nin satır bölüşümüyle aynı olduğundan her $A_{IK}B_{KJ}$ çarpımı tanımlıdır ve $AB$'nin $(I,J)$ bloğu
+\[
+(AB)_{IJ}=\sum_{K=1}^s A_{IK}B_{KJ}
+\]
+olur.
+\end{teorem}
+
+\begin{kanit}
+$AB$'nin $(I,J)$ bloğundaki bir eleman, $AB$'nin $I$'inci satır grubundaki bir $i$ satırı ile $J$'inci sütun grubundaki bir $j$ sütununa karşılık gelir. $(AB)_{ij}=\sum_{k=1}^n a_{ik}b_{kj}$ toplamını, $k$ indisinin hangi sütun grubuna düştüğüne göre $s$ parçaya ayıralım:
+\[
+(AB)_{ij}=\sum_{K=1}^s\ \sum_{k\in\text{$K$'inci grup}} a_{ik}b_{kj}.
+\]
+$K$'inci iç toplam, $A_{IK}$'nın $i$'ye karşılık gelen satırı ile $B_{KJ}$'nın $j$'ye karşılık gelen sütununun çarpımı, yani $A_{IK}B_{KJ}$ matrisinin ilgili elemanıdır. Öyleyse $(AB)_{ij}$, $\sum_K A_{IK}B_{KJ}$ matrisinin aynı yerdeki elemanıdır.
+\end{kanit}
+
+Önerme~\ref{b02:uc-bakis} içindeki dört madde bu teoremin özel durumlarıdır: (b) $B$'yi sütunlarına, (c) $A$'yı satırlarına, (d) $A$'yı sütunlarına ve $B$'yi satırlarına bölmektir. Blokların sayı gibi çarpılabilmesi ama sayı gibi \emph{değişmemesi} (blok çarpımında $A_{IK}B_{KJ}$ sırası korunmalıdır) Strassen algoritmasının (Kesim~\ref{b02:s-iz}) anahtarı olacak.
+
+\begin{ornek}[Blok üçgen matrisin tersi]\label{b02:ornek-blok}
+$A\in M_k(\F)$ ve $D\in M_l(\F)$ tersinir, $B\in M_{k\times l}(\F)$ herhangi olsun. $M=\begin{psmallmatrix}A&B\\O&D\end{psmallmatrix}$'nin tersini $\begin{psmallmatrix}X&Y\\Z&W\end{psmallmatrix}$ biçiminde arayalım. Blok çarpımla
+\[
+\begin{pmatrix}A&B\\O&D\end{pmatrix}\begin{pmatrix}X&Y\\Z&W\end{pmatrix}=\begin{pmatrix}AX+BZ&AY+BW\\DZ&DW\end{pmatrix}=\begin{pmatrix}I_k&O\\O&I_l\end{pmatrix}
+\]
+koşulları $DZ=O$, $DW=I$, $AX+BZ=I$, $AY+BW=O$ olur. $D$ tersinir olduğundan $Z=O$, $W=D^{-1}$; sonra $X=A^{-1}$ ve $Y=-A^{-1}BD^{-1}$. Bulduğumuz matris bir sağ terstir ve Sonuç~\ref{b02:tek-tarafli} gereğince terstir:
+\[
+\begin{pmatrix}A&B\\O&D\end{pmatrix}^{-1}=\begin{pmatrix}A^{-1}&-A^{-1}BD^{-1}\\O&D^{-1}\end{pmatrix}.
+\]
+$k=l=1$ için bu, üst üçgen bir $2\times2$ matrisin tersidir: $\begin{psmallmatrix}a&b\\0&d\end{psmallmatrix}^{-1}=\begin{psmallmatrix}1/a&-b/(ad)\\0&1/d\end{psmallmatrix}$, Örnek~\ref{b02:ornek-2x2} ile uyumlu.
+\end{ornek}
+
+\begin{felsefe}[Bir tablo nasıl tek bir şey olur?]
+Cayley'nin asıl adımı bir hesap değil, bir bakış değişikliğiydi: Dokuz sayılık bir tabloyu tek bir harfle göstermek ve ona sayıymış gibi davranmak. Bu, 1830'larda George Peacock ve Augustus De Morgan'ın savunduğu \emph{sembolik cebir} anlayışının mirasıdır: Cebirin konusu sayılar değil, işlem kurallarıdır; kurallar tutarlıysa simgeler neyi temsil ederse etsin hesap geçerlidir. Kuaterniyonlar değişme kuralından vazgeçilebileceğini göstermişti; matrisler sıfır bölenleri de kabul etti, ama birleşme ve dağılmayı korudu. Blok çarpım bu soyutlamanın sınavıdır: Elemanları kendileri matris olan bir matris, sayılarla kurulan aynı kurallarla çarpılır. Bir şeyin ``ne olduğu'' yerine ``nasıl işlem gördüğünü'' sormak, yirminci yüzyılda Emmy Noether'in elinde bütün modern cebirin yöntemi olacaktı.
+\end{felsefe}
+
+\section{$LU$ ayrışımı: Yok etme bir çarpanlara ayırmadır}\label{b02:s-lu}
+
+Mühendislikte aynı $A$ ile pek çok sağ yan için $A\bx=\bb$ çözmek gerekir (aynı köprüye farklı yükler). Yok etmenin $A$'ya yaptığı iş $\bb$'den bağımsızdır; bu işi bir kez yapıp saklamanın yolu, yok etmeyi bir çarpanlara ayırma olarak okumaktır. John von Neumann ile Herman Goldstine 1947'de yok etmeyi bu biçimde incelediler; Alan Turing ertesi yıl yayımladığı \textit{Rounding-off errors in matrix processes} (1948) makalesinde ayrışımı $A=LDU$ ve $A=LU$ biçiminde yazdı ve bugünkü $LU$ adı buradan yerleşti. Turing'in aynı makalede ortaya attığı ``koşul sayısı'' kavramı Bölüm~14'ün konusudur.
+
+\begin{lemma}[Üçgen matrisler]\label{b02:ucgen}
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item İki üst üçgen matrisin çarpımı üst üçgendir ve köşegeni köşegenlerin çarpımıdır; alt üçgen için de aynısı geçerlidir.
+\item Üçgen bir matris ancak ve ancak köşegen elemanlarının hepsi sıfırdan farklıysa tersinirdir; bu durumda tersi de aynı türden üçgendir. Köşegeni $1$'lerden oluşan (\emph{birim}) alt üçgen matrislerin çarpımı ve tersleri yine birim alt üçgendir.
+\end{enumerate}
+\end{lemma}
+
+\begin{kanit}
+(i) $U,V$ üst üçgen olsun. $(UV)_{ij}=\sum_k u_{ik}v_{kj}$ toplamında $u_{ik}\ne0$ ancak $k\ge i$, $v_{kj}\ne0$ ancak $k\le j$ ise olabilir. $i>j$ ise hiçbir $k$ iki koşulu birden sağlamaz ve toplam sıfırdır; $i=j$ ise yalnızca $k=i$ kalır ve $(UV)_{ii}=u_{ii}v_{ii}$. Alt üçgen matrisler için ya aynı hesap yapılır ya da Önerme~\ref{b02:devrik} ile devriğe geçilir.
+
+(ii) $U$ üst üçgen ve köşegeni sıfırsız olsun. $U\bx=\bzero$ ise son denklem $u_{nn}x_n=0$, yani $x_n=0$ verir; sondan bir önceki denklem $u_{n-1,n-1}x_{n-1}+u_{n-1,n}x_n=0$ ile $x_{n-1}=0$ ve aşağıdan yukarı tümevarımla $\bx=\bzero$. Teorem~\ref{b02:tmt} gereğince $U$ tersinirdir. Tersin $j$'inci sütunu $\bx$, $U\bx=\be_j$'nin çözümüdür; aynı aşağıdan yukarı ilerleyiş $x_n=\dots=x_{j+1}=0$ ve $x_j=1/u_{jj}$ verir. Demek ki $U^{-1}$ üst üçgendir ve köşegeni $1/u_{jj}$'lerdir; birim üçgenin tersi birim üçgendir. Tersine, $k$, $u_{kk}=0$ olan en küçük indis olsun. $x_k=1$, $j>k$ için $x_j=0$ alıp $x_{k-1},\dots,x_1$'i sırayla $u_{ii}x_i=-\sum_{j=i+1}^k u_{ij}x_j$ denklemlerinden bulalım ($i<k$ için $u_{ii}\ne0$). Bu $\bx\ne\bzero$ vektörü $U\bx=\bzero$'ı sağlar: $i<k$ satırları kuruluş gereği, $k$'inci satır $u_{kk}=0$ olduğundan, $i>k$ satırları $x_i=x_{i+1}=\dots=0$ olduğundan. Teorem~\ref{b02:tmt} gereğince $U$ tekildir. Alt üçgen durum devrikle (Önerme~\ref{b02:devrik}) bundan çıkar; birim alt üçgenlerin çarpımı hakkındaki söz (i)'den gelir.
+\end{kanit}
+
+Bir $A\in M_n(\F)$ matrisinin sol üst köşesindeki $k\times k$ alt matrise $A$'nın $k$'inci \emph{öncü alt matrisi} diyelim ve $A_k$ ile gösterelim; $A_n=A$'dır.
+
+\begin{teorem}[$LU$ ayrışımı]\label{b02:lu}
+$A\in M_n(\F)$ tersinir olsun. $L$ birim alt üçgen ve $U$ üst üçgen olmak üzere $A=LU$ biçiminde bir ayrışımın var olması için gerek ve yeter koşul, bütün $A_1,\dots,A_n$ öncü alt matrislerinin tersinir olmasıdır. Ayrışım varsa tektir ve $U$'nun köşegen elemanları sıfırdan farklıdır.
+\end{teorem}
+
+\begin{kanit}
+\emph{Gereklik.} $A=LU$ olsun. $U=L^{-1}A$ tersinirdir (Lemma~\ref{b02:ucgen}(ii) ve Önerme~\ref{b02:ters-ozellik}(c)); dolayısıyla köşegeni sıfırsızdır. $L$ ve $U$'yu $k$ ve $n-k$ boyutlu bloklara bölelim: $L=\begin{psmallmatrix}L_k&O\\ \ast&\ast\end{psmallmatrix}$, $U=\begin{psmallmatrix}U_k&\ast\\ O&\ast\end{psmallmatrix}$. Blok çarpımla (Teorem~\ref{b02:blok}) $LU$'nun sol üst bloğu $L_kU_k+O\cdot O=L_kU_k$'dır, yani $A_k=L_kU_k$. $L_k$ ve $U_k$ köşegenleri sıfırsız üçgen matrisler olarak tersinirdir; $A_k$ da öyledir.
+
+\emph{Yeterlik.} $n$ üzerine tümevarım. $n=1$ için $L=(1)$, $U=A$. $n>1$ olsun ve $A$'yı
+\[
+A=\begin{pmatrix}A_{n-1}&\bb\\ \bc\T&d\end{pmatrix}\qquad(\bb,\bc\in\F^{n-1},\ d\in\F)
+\]
+diye bölelim. $A_{n-1}$'in öncü alt matrisleri $A_1,\dots,A_{n-1}$'dir; tümevarım varsayımıyla $A_{n-1}=L'U'$, $L'$ birim alt üçgen, $U'$ köşegeni sıfırsız üst üçgendir. $L$ ve $U$'yu
+\[
+L=\begin{pmatrix}L'&\bzero\\ \boldsymbol\ell\T&1\end{pmatrix},\qquad U=\begin{pmatrix}U'&\bu\\ \bzero\T&\delta\end{pmatrix}
+\]
+biçiminde arayalım. Blok çarpımla $LU=\begin{psmallmatrix}L'U'&L'\bu\\ \boldsymbol\ell\T U'&\boldsymbol\ell\T\bu+\delta\end{psmallmatrix}$; bunun $A$'ya eşit olması için $L'\bu=\bb$, $\boldsymbol\ell\T U'=\bc\T$, $\delta=d-\boldsymbol\ell\T\bu$ yeter. $L'$ ve $U'$ tersinir olduğundan $\bu=L'^{-1}\bb$, $\boldsymbol\ell\T=\bc\T U'^{-1}$ ve $\delta$ böylece belirlenir. $L$ birim alt üçgen, $U$ üst üçgendir; $A$ tersinir olduğundan gereklik kısmındaki gibi $\delta\ne0$.
+
+\emph{Teklik.} $L_1U_1=L_2U_2$ iki ayrışım olsun; hepsi tersinirdir. $L_2^{-1}L_1=U_2U_1^{-1}$ olur. Lemma~\ref{b02:ucgen} uyarınca sol yan birim alt üçgen, sağ yan üst üçgendir; ikisine birden uyan tek matris köşegeni $1$ olan köşegen matris, yani $I$'dır. Öyleyse $L_1=L_2$ ve $U_1=U_2$.
+\end{kanit}
+
+Ayrışım elde edilince $A\bx=\bb$ iki üçgen sisteme bölünür: Önce $L\by=\bb$ yukarıdan aşağı, sonra $U\bx=\by$ aşağıdan yukarı çözülür. Ayrışımın kendisi yok etmenin maliyetini ($\approx\frac23n^3$ işlem; Bölüm~1, Önerme~1.16) bir kez öder; her yeni $\bb$ için iki üçgen çözüm yalnızca $\approx2n^2$ işlem tutar. $n=1000$ için bu, yaklaşık $6{,}7\cdot10^8$ yerine $2\cdot10^6$ işlem demektir.
+
+\begin{ornek}[Çarpanlar $L$'yi doldurur]\label{b02:ornek-lu}
+$A=\begin{psmallmatrix}2&1&1\\4&3&3\\8&7&9\end{psmallmatrix}$'ya Gauss yok etmesi uygulayalım. Birinci adımda $\mathsf S_2\to\mathsf S_2-2\mathsf S_1$ ve $\mathsf S_3\to\mathsf S_3-4\mathsf S_1$ ile $\begin{psmallmatrix}2&1&1\\0&1&1\\0&3&5\end{psmallmatrix}$, ikinci adımda $\mathsf S_3\to\mathsf S_3-3\mathsf S_2$ ile $U=\begin{psmallmatrix}2&1&1\\0&1&1\\0&0&2\end{psmallmatrix}$ bulunur. Lemma~\ref{b02:temel} ile $T_{32}(-3)T_{31}(-4)T_{21}(-2)A=U$, öyleyse
+\[
+A=T_{21}(2)\,T_{31}(4)\,T_{32}(3)\,U=\begin{pmatrix}1&0&0\\2&1&0\\4&3&1\end{pmatrix}\begin{pmatrix}2&1&1\\0&1&1\\0&0&2\end{pmatrix}.
+\]
+$L$'nin köşegen altındaki elemanlar tam olarak yok etmede kullanılan çarpanlardır ($\ell_{21}=2$, $\ell_{31}=4$, $\ell_{32}=3$): $T_{21}(2)T_{31}(4)T_{32}(3)$ çarpımında, sağdan sola okununca her matris yalnızca kendi yerine bir sayı yazar ve sayılar birbirine karışmaz. (Ters sıradaki çarpım $T_{32}(-3)T_{31}(-4)T_{21}(-2)$'de ise $(3,1)$ yerinde $-4+(-3)(-2)=2$ oluşur; $L$'yi değil $L^{-1}$'i bulmak bu yüzden daha az şeffaftır.) Öncü alt matrisler $A_1=(2)$, $A_2=\begin{psmallmatrix}2&1\\4&3\end{psmallmatrix}$ ve $A_3=A$ tersinirdir; Teorem~\ref{b02:lu} ile uyumludur.
+\end{ornek}
+
+Öncü alt matrisler tekil olabilir: $A=\begin{psmallmatrix}0&1\\1&1\end{psmallmatrix}$ tersinirdir ama $A_1=(0)$ olduğundan $LU$ ayrışımı yoktur; yok etme ilk adımda pivot bulamaz. Çare, satırların yerini önceden değiştirmektir. Satırları $I_n$'nin satırlarının bir yeniden sıralanışı olan matrislere \emph{permütasyon matrisi} diyelim; $P_{ij}$'ler ve onların çarpımları böyledir (Alıştırma~\ref{b02:al-perm}).
+
+\begin{teorem}[$PA=LU$]\label{b02:plu}
+Her tersinir $A\in M_n(\F)$ için bir $P$ permütasyon matrisi, bir $L$ birim alt üçgen ve köşegeni sıfırsız bir $U$ üst üçgen matrisi vardır öyle ki $PA=LU$.
+\end{teorem}
+
+\begin{kanit}
+$n$ üzerine tümevarım; $n=1$ açıktır. $A$'nın birinci sütunu sıfır olamaz, yoksa $A\be_1=\bzero$ olurdu (Teorem~\ref{b02:tmt}(c)). $a_{i1}\ne0$ olan bir $i$ seçip $P_1=P_{1i}$ diyelim ($i=1$ ise $P_1=I$). $P_1A=\begin{psmallmatrix}a&\br\T\\ \bc&A'\end{psmallmatrix}$, $a\ne0$, diye bölünürse blok çarpımla doğrudan
+\[
+P_1A=\begin{pmatrix}1&\bzero\T\\ a^{-1}\bc&I\end{pmatrix}\begin{pmatrix}a&\br\T\\ \bzero&S\end{pmatrix},\qquad S=A'-a^{-1}\bc\,\br\T
+\]
+denetlenir. Sağdaki iki çarpan tersinirdir: Birincisi birim alt üçgendir, ikincisi ise $P_1A$ ile birincinin tersinin çarpımıdır. $S$ tersinirdir: $S\by=\bzero$ ise $\bx=(-a^{-1}\br\T\by,\ \by)$ vektörü ikinci çarpan tarafından sıfıra gönderilir, dolayısıyla $\bx=\bzero$ ve $\by=\bzero$. Tümevarım varsayımıyla $P'S=L'U'$. $P=\begin{psmallmatrix}1&\bzero\T\\ \bzero&P'\end{psmallmatrix}P_1$ bir permütasyon matrisidir ve blok çarpımla
+\[
+PA=\begin{pmatrix}1&\bzero\T\\ a^{-1}P'\bc&P'\end{pmatrix}\begin{pmatrix}a&\br\T\\ \bzero&S\end{pmatrix}
+=\begin{pmatrix}1&\bzero\T\\ a^{-1}P'\bc&I\end{pmatrix}\begin{pmatrix}a&\br\T\\ \bzero&P'S\end{pmatrix}
+=\begin{pmatrix}1&\bzero\T\\ a^{-1}P'\bc&L'\end{pmatrix}\begin{pmatrix}a&\br\T\\ \bzero&U'\end{pmatrix}.
+\]
+Son iki çarpan istenen $L$ ve $U$'dur.
+\end{kanit}
+
+Örneğin $A=\begin{psmallmatrix}1&2&1\\2&4&3\\1&3&2\end{psmallmatrix}$'da $A_2=\begin{psmallmatrix}1&2\\2&4\end{psmallmatrix}$ tekildir ve yok etmenin ikinci adımında pivot yerinde $0$ belirir. İkinci ve üçüncü satırların yeri değiştirilince $P_{23}A=\begin{psmallmatrix}1&0&0\\1&1&0\\2&0&1\end{psmallmatrix}\begin{psmallmatrix}1&2&1\\0&1&1\\0&0&1\end{psmallmatrix}$ olur. Uygulamada satır değişimi yalnızca sıfır pivotta değil, küçük pivotlarda da yapılır: Yuvarlama hatalarını sınırlamak için her adımda sütundaki en büyük elemanı pivot seçmek (\emph{kısmi pivotlama}) bugünkü bütün kütüphanelerin standardıdır. Gerekçesi Bölüm~14'tedir.
+
+\section{İz ve hızlı çarpım}\label{b02:s-iz}
+
+\begin{tanim}\label{b02:tanim-iz}
+$A\in M_n(\F)$ matrisinin \emph{izi} \eng{trace}, köşegen elemanlarının toplamıdır: $\tr A=a_{11}+a_{22}+\dots+a_{nn}$.
+\end{tanim}
+
+\begin{onerme}[İzin özellikleri]\label{b02:iz}
+$\tr(A+B)=\tr A+\tr B$, $\tr(cA)=c\tr A$, $\tr A\T=\tr A$ ve $A\in M_{m\times n}(\F)$, $B\in M_{n\times m}(\F)$ için
+\[
+\tr(AB)=\tr(BA).
+\]
+\end{onerme}
+
+\begin{kanit}
+İlk üçü tanımdan çıkar ($A\T$'nin köşegeni $A$'nınkiyle aynıdır). $AB$ bir $m\times m$, $BA$ bir $n\times n$ matristir ve
+\[
+\tr(AB)=\sum_{i=1}^m(AB)_{ii}=\sum_{i=1}^m\sum_{k=1}^n a_{ik}b_{ki}=\sum_{k=1}^n\sum_{i=1}^m b_{ki}a_{ik}=\sum_{k=1}^n(BA)_{kk}=\tr(BA);
+\]
+ortadaki eşitlikte sonlu toplamın sırasını değiştirdik ve $\F$'de çarpmanın değişmeli olduğunu kullandık.
+\end{kanit}
+
+$AB\ne BA$ olabilir ama izleri hep eşittir: İz, değişmezliğin göremediği bir niceliktir. Üç matriste yalnızca \emph{döngüsel} kaydırmalar izi korur, $\tr(ABC)=\tr(BCA)=\tr(CAB)$; $\tr(ABC)=\tr(BAC)$ genellikle yanlıştır (Alıştırma~\ref{b02:al-iz}). Önemli bir sonuç: $P$ tersinirse $\tr(P^{-1}AP)=\tr(APP^{-1})=\tr A$; Bölüm~6'da bu, izin bir doğrusal dönüşümün koordinattan bağımsız bir özelliği olduğunu söyleyecek, Bölüm~7'de izin özdeğerlerin toplamı olduğunu göreceğiz. Bir başka sonuç Heisenberg'in bağıntısıyla ilgilidir: $A,B\in M_n(\C)$ için $\tr(AB-BA)=0$ ama $\tr\bigl(\frac{h}{2\pi i}I_n\bigr)=\frac{h}{2\pi i}\,n\ne0$. Born ve Jordan'ın $pq-qp=\frac{h}{2\pi i}I$ bağıntısı hiçbir sonlu matris çiftiyle sağlanamaz; kuantum mekaniği sonsuz boyutlu uzaylar ister (Bölüm~15).
+
+\paragraph{Kaç çarpma?} Tanımla iki $n\times n$ matrisi çarpmak, $n^2$ elemanın her biri için $n$ çarpma ve $n-1$ toplama, toplam $n^3$ çarpma ve $n^3-n^2$ toplama ister. $n=2$ için sekiz çarpma. Daha azı mümkün müdür?
+
+\begin{onerme}[Strassen formülleri]\label{b02:strassen}
+$A=\begin{psmallmatrix}A_{11}&A_{12}\\A_{21}&A_{22}\end{psmallmatrix}$ ve $B=\begin{psmallmatrix}B_{11}&B_{12}\\B_{21}&B_{22}\end{psmallmatrix}$ aynı boyutlu kare bloklara bölünmüş olsun ve
+\[
+\begin{aligned}
+M_1&=(A_{11}+A_{22})(B_{11}+B_{22}), & M_2&=(A_{21}+A_{22})B_{11}, & M_3&=A_{11}(B_{12}-B_{22}),\\
+M_4&=A_{22}(B_{21}-B_{11}), & M_5&=(A_{11}+A_{12})B_{22}, & M_6&=(A_{21}-A_{11})(B_{11}+B_{12}),\\
+M_7&=(A_{12}-A_{22})(B_{21}+B_{22})
+\end{aligned}
+\]
+diyelim. O zaman $AB=\begin{psmallmatrix}M_1+M_4-M_5+M_7 & M_3+M_5\\ M_2+M_4 & M_1-M_2+M_3+M_6\end{psmallmatrix}$.
+\end{onerme}
+
+\begin{kanit}
+Teorem~\ref{b02:blok} gereğince $AB$'nin blokları $C_{11}=A_{11}B_{11}+A_{12}B_{21}$, $C_{12}=A_{11}B_{12}+A_{12}B_{22}$, $C_{21}=A_{21}B_{11}+A_{22}B_{21}$, $C_{22}=A_{21}B_{12}+A_{22}B_{22}$'dir. $M_i$'leri dağılma özelliğiyle (Teorem~\ref{b02:kurallar}(b)) açarken çarpanların sırasını koruyalım. $M_3+M_5=A_{11}B_{12}-A_{11}B_{22}+A_{11}B_{22}+A_{12}B_{22}=C_{12}$ ve $M_2+M_4=A_{21}B_{11}+A_{22}B_{11}+A_{22}B_{21}-A_{22}B_{11}=C_{21}$. Ayrıca
+\[
+\begin{aligned}
+M_1+M_4-M_5+M_7&=(A_{11}B_{11}+A_{11}B_{22}+A_{22}B_{11}+A_{22}B_{22})+(A_{22}B_{21}-A_{22}B_{11})\\
+&\quad-(A_{11}B_{22}+A_{12}B_{22})+(A_{12}B_{21}+A_{12}B_{22}-A_{22}B_{21}-A_{22}B_{22})\\
+&=A_{11}B_{11}+A_{12}B_{21},
+\end{aligned}
+\]
+\[
+\begin{aligned}
+M_1-M_2+M_3+M_6&=(A_{11}B_{11}+A_{11}B_{22}+A_{22}B_{11}+A_{22}B_{22})-(A_{21}B_{11}+A_{22}B_{11})\\
+&\quad+(A_{11}B_{12}-A_{11}B_{22})+(A_{21}B_{11}+A_{21}B_{12}-A_{11}B_{11}-A_{11}B_{12})\\
+&=A_{21}B_{12}+A_{22}B_{22}.
+\end{aligned}
+\]
+Hiçbir adımda iki bloğun yer değiştirmesi gerekmedi.
+\end{kanit}
+
+Son cümle her şeydir. Formüller değişme özelliğini kullanmadığı için bloklar sayı olmasa da geçerlidir: $n=2^k$ boyutlu matrisleri $2^{k-1}$ boyutlu bloklara ayırıp yedi blok çarpımını yine aynı yöntemle, yinelemeli olarak yapabiliriz. Çarpma sayısı her basamakta $7$ ile çarpılır ve toplam $7^k=n^{\log_27}\approx n^{2{,}807}$ olur; toplamalar da hesaba katılınca toplam işlem sayısı $n^{\log_27}$'nin sabit katıyla sınırlıdır (Alıştırma~\ref{b02:al-strassen}). Strassen'in sınırı $4{,}7\,n^{\log_27}$ idi. İki $n\times n$ matrisi $O(n^{\alpha})$ işlemle çarpmaya izin veren $\alpha$'ların en büyük alt sınırına \emph{matris çarpımının üsteli} $\omega$ denir. En az $n^2$ elemanı okumak gerektiğinden $2\le\omega\le\log_27$.
+
+\begin{sasirtan}[Gauss yok etmesi en iyisi değildir]
+Volker Strassen'in 1969'da \textit{Numerische Mathematik}'te çıkan üç sayfalık makalesinin başlığı bir meydan okumaydı: \textit{Gaussian elimination is not optimal}. Makale yalnızca çarpmanın değil, matris tersi almanın ve dolayısıyla doğrusal sistem çözmenin de $n^3$'ten esaslı biçimde daha az işlemle yapılabildiğini gösterdi; okulda öğretilen ve iki bin yıldır kullanılan yöntemlerin ``doğal'' maliyeti bir zorunluluk değildi. Strassen'in ardından üst sınır yarım yüzyıl boyunca adım adım düştü: Coppersmith ile Winograd 1990'da $2{,}376$'ya indirdi; Alman, Duan, Vassilevska Williams, Xu, Xu ve Zhou 2024'te $\omega<2{,}371339$'u kanıtladılar ve 2026'da yayımlanan bir ön baskıda, yapay zekâ destekli bir arama sistemiyle bulunan yapılar kullanılarak $\omega<2{,}371177$ bildirildi. Birçok uzman $\omega=2$ olduğunu tahmin eder; kanıt yoktur. Bir uyarı: Bu algoritmaların çoğu yalnızca astronomik boyutlarda üstündür ve pratikte, yuvarlama hatalarına daha duyarlı olan Strassen yöntemi bile ancak büyük matrislerde kullanılır.
+\end{sasirtan}
+
+\begin{ozet}
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+\item $(AB)_{ij}=\sum_k a_{ik}b_{kj}$. $AB$'nin sütunları $A$'nın sütunlarının, satırları $B$'nin satırlarının doğrusal bileşimleridir (Önerme~\ref{b02:uc-bakis}); çarpım bileşkeyi temsil eder: $T_A\circ T_B=T_{AB}$ (Teorem~\ref{b02:bileske}).
+\item Çarpım birleşmeli ve dağılmalıdır, $I$ etkisizdir (Teorem~\ref{b02:kurallar}); değişmeli değildir, sıfır bölenler vardır. $(A^k)_{ij}$ yürüyüş sayar (Önerme~\ref{b02:yuruyus}).
+\item Tersin tekliği, $(AB)^{-1}=B^{-1}A^{-1}$ (Önerme~\ref{b02:ters-ozellik}). Satır işlemleri temel matrislerle soldan çarpmadır (Lemma~\ref{b02:temel}).
+\item Tersinir matris teoremi (Teorem~\ref{b02:tmt}): tersinir $\esdeg$ indirgenmiş biçim $I$ $\esdeg$ $A\bx=\bzero$'ın yalnız sıfır çözümü $\esdeg$ temel matrislerin çarpımı $\esdeg$ sol ters var $\esdeg$ sağ ters var $\esdeg$ her $A\bx=\bb$ çözülebilir. Kare matriste $AB=I\gerek BA=I$. Ters, $[A\mid I]\to[I\mid A^{-1}]$ ile hesaplanır.
+\item $(AB)\T=B\T A\T$; bloklar sayı gibi, ama sıraları korunarak çarpılır (Teorem~\ref{b02:blok}).
+\item Tersinir $A$ için $A=LU$ $\esdeg$ bütün öncü alt matrisler tersinir; ayrışım tektir (Teorem~\ref{b02:lu}). Her tersinir $A$ için $PA=LU$ (Teorem~\ref{b02:plu}).
+\item $\tr(AB)=\tr(BA)$ (Önerme~\ref{b02:iz}). Strassen'in yedi çarpımı (Önerme~\ref{b02:strassen}) $n^{\log_27}$ maliyetini verir; $2\le\omega<2{,}3712$.
+\end{itemize}
+\end{ozet}
+
+\alistirmalar
+\begin{alist}
+\item $K=\begin{psmallmatrix}1&1\\0&1\end{psmallmatrix}$ için $K^n$'yi bulun ve tümevarımla kanıtlayın. $K$ ile değişen ($KX=XK$) bütün $X\in M_2(\F)$ matrislerini bulun.
+\item $A,B\in M_n(\F)$ için $(A+B)^2=A^2+2AB+B^2$ ve $(A+B)(A-B)=A^2-B^2$ eşitliklerinin her birinin $AB=BA$'ya denk olduğunu gösterin. Örnek~\ref{b02:ornek-heisenberg} matrisleriyle iki yanı hesaplayın.
+\item $N\in M_n(\F)$ köşegeni de sıfır olan bir üst üçgen matris olsun. $N^n=O$ olduğunu ve $(I-N)^{-1}=I+N+\dots+N^{n-1}$ olduğunu kanıtlayın. $N=\begin{psmallmatrix}0&1&2\\0&0&3\\0&0&0\end{psmallmatrix}$ için $(I-N)^{-1}$'i yazın.
+\item $A=\begin{psmallmatrix}2&1&0\\1&2&1\\0&1&2\end{psmallmatrix}$'nın tersini Gauss--Jordan yöntemiyle bulun; $A$'yı temel matrislerin bir çarpımı olarak yazın.
+\item\label{b02:al-karmasik} $\varphi(a+bi)=\begin{psmallmatrix}a&-b\\b&a\end{psmallmatrix}$ olsun. Her $z,w\in\C$ için $\varphi(z+w)=\varphi(z)+\varphi(w)$ ve $\varphi(zw)=\varphi(z)\varphi(w)$ olduğunu, $z\ne0$ ise $\varphi(z)^{-1}=\varphi(1/z)$ olduğunu gösterin. $\varphi(i)^2=-I$'yı ve $\varphi(\cos\theta+i\sin\theta)=R_\theta$'yı yorumlayın.
+\item $Y_\theta=\begin{psmallmatrix}\cos2\theta&\sin2\theta\\ \sin2\theta&-\cos2\theta\end{psmallmatrix}$, düzlemde orijinden geçen ve $x$ ekseniyle $\theta$ açısı yapan doğruya göre yansımanın matrisidir. $Y_\theta^2=I$ ve $Y_\alpha Y_\beta=R_{2(\alpha-\beta)}$ olduğunu kanıtlayın. İki yansımanın bileşkesi neden bir dönmedir; $Y_\alpha Y_\beta$ ile $Y_\beta Y_\alpha$ ne zaman eşittir?
+\item\label{b02:al-iz} (a) $\tr(ABC)\ne\tr(BAC)$ olan $2\times2$ matrisler bulun. (b) $\tr(A\T A)=\sum_{i,j}a_{ij}^2$ olduğunu gösterin ve $A\in M_{m\times n}(\R)$ için $A\T A=O\gerek A=O$ çıkarın. (c) Bunun karmaşık matrisler için yanlış olduğunu bir örnekle gösterin.
+\item\label{b02:al-simetrik} (a) Her $A\in M_n(\R)$'nın, bir simetrik ve bir ters simetrik matrisin toplamı olarak tek türlü yazıldığını kanıtlayın. (b) $\ba\in\R^3$ için $\bv\mapsto\ba\times\bv$ dönüşümünün matrisini yazın ve ters simetrik olduğunu gösterin. (c) $K$ ters simetrikse her $\bx$ için $\bx\T K\bx=0$ olduğunu gösterin.
+\item\label{b02:al-perm} (a) İki permütasyon matrisinin çarpımının permütasyon matrisi olduğunu, (b) her permütasyon matrisi için $P\T P=I$, yani $P^{-1}=P\T$ olduğunu, (c) her permütasyon matrisinin $P_{ij}$ biçimindeki matrislerin bir çarpımı olduğunu kanıtlayın.
+\item $A=\begin{psmallmatrix}1&1&1\\1&2&2\\1&2&3\end{psmallmatrix}$'nın $LU$ ayrışımını bulun ve $A\bx=(1,2,4)$ sistemini $L\by=\bb$, $U\bx=\by$ adımlarıyla çözün. $\begin{psmallmatrix}0&1\\1&1\end{psmallmatrix}$'nın $LU$ ayrışımının olmadığını doğrudan gösterin.
+\item Üç köşeli tam çizgede (her köşeden öbür ikisine birer ok) komşuluk matrisi $A$ için $A^2=A+2I$ olduğunu gösterin. Buradan bir köşeden kendisine uzunluğu $k$ olan yürüyüşlerin sayısının $\frac13\bigl(2^k+2(-1)^k\bigr)$ olduğunu kanıtlayın.
+\item\zor\label{b02:al-strassen} Strassen yöntemi $n=2^k$ boyutunda $1\times1$'e kadar yinelemeli uygulanırsa işlem sayısı $T(1)=1$, $T(n)=7T(n/2)+18(n/2)^2$ ile verilir. $T(2^k)=7^{k+1}-6\cdot4^k$ olduğunu kanıtlayın ve bunun olağan yöntemin $2n^3-n^2$ işleminden ilk kez hangi $n=2^k$ için az olduğunu bulun.
+\item\zor $M=\begin{psmallmatrix}A&B\\C&D\end{psmallmatrix}$, $A\in M_k(\F)$ tersinir olsun. $M=\begin{psmallmatrix}I&O\\CA^{-1}&I\end{psmallmatrix}\begin{psmallmatrix}A&B\\O&D-CA^{-1}B\end{psmallmatrix}$ olduğunu gösterin ve $M$'nin ancak ve ancak $S=D-CA^{-1}B$ (\emph{Schur tümleyeni}) tersinirse tersinir olduğunu kanıtlayın.
+\item\zor (a) $M_n(\F)$'de $E_{ij}E_{kl}$, $j=k$ ise $E_{il}$, değilse $O$'dır; kanıtlayın. (b) $A\in M_n(\F)$ bütün $E_{ij}$'lerle değişiyorsa $A=cI$ olduğunu gösterin. (c) Buradan bütün $n\times n$ matrislerle değişen matrislerin tam olarak $cI$ biçimindekiler olduğunu çıkarın.
+\end{alist}

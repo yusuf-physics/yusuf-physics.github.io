@@ -30,12 +30,13 @@ Sources are primary works (Principia, Discorsi, original papers), standard textb
 | M1 | [Logic, Sets and Proof: The Story of Certainty](/en/posts/mantik-kumeler-ve-kanit/) | Published (409 pp.) |
 | M2 | [Analysis I: The Story of the Limit](/en/posts/analiz-1-limitin-hikayesi/) | Published (2nd ed., 435 pp.) |
 | M3 | [Analysis II: The Story of Flow](/en/posts/analiz-2-akisin-hikayesi/) | Published (397 pp.) |
+| M4 | [Linear Algebra: The Story of Linearity](/en/posts/lineer-cebir-dogrusalligin-hikayesi/) | Published (389 pp.) |
 
 ### Planned
 
 **Physics:** F5 Mathematical Physics · F6 Analytical Mechanics · F7 Electromagnetic Theory · F8 Thermodynamics · F9 Statistical Physics · F10 Quantum Mechanics · F11 Special and General Relativity · F12 Atomic and Molecular Physics · F13 Condensed Matter Physics · F14 Nuclear Physics · F15 Particle Physics · F16 Quantum Field Theory · F17 Optics and Quantum Optics · F18 Astrophysics and Cosmology · F19 Fluid and Continuum Mechanics · F20 Nonlinear Dynamics and Chaos · F21 Quantum Information and Computation · F22 Computational Physics · F23 Space, Time and Philosophy of Physics.
 
-**Mathematics:** M4 Linear Algebra · M5 Differential Equations · M6 Abstract Algebra · M7 Real Analysis and Measure Theory · M8 Complex Analysis · M9 Topology · M10 Differential Geometry · M11 Functional Analysis · M12 Partial Differential Equations · M13 Probability and Statistics · M14 Number Theory · M15 Group Theory and Representations · M16 Numerical Analysis · M17 Algebraic Topology · M18 Discrete Mathematics and Combinatorics.
+**Mathematics:** M5 Differential Equations · M6 Abstract Algebra · M7 Real Analysis and Measure Theory · M8 Complex Analysis · M9 Topology · M10 Differential Geometry · M11 Functional Analysis · M12 Partial Differential Equations · M13 Probability and Statistics · M14 Number Theory · M15 Group Theory and Representations · M16 Numerical Analysis · M17 Algebraic Topology · M18 Discrete Mathematics and Combinatorics.
 
 LaTeX sources, the detailed plan (`SERI-PLANI.md`) and the style guide (`STIL.md`) are in the `kitap-dizisi/` folder of this site's repository.
 

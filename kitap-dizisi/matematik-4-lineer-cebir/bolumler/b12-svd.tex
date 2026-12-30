@@ -1,0 +1,564 @@
+% =====================================================================
+\chapter{Tekil Değer Ayrışımı}
+\label{b12:ch}
+% =====================================================================
+
+\epigraph{Profesör SVD bütün bunları, ve çok daha fazlasını, mümkün kıldı.}{--- Cleve Moler, \textit{Professor SVD} (2006)}
+
+\begin{hikaye}[Beş matematikçi, bir psikometri dergisi ve bir milyon dolar]
+1873'te Eugenio Beltrami, adı ``üniversite öğrencilerinin kullanımı için matematik dergisi'' anlamına gelen \textit{Giornale di Matematiche ad Uso degli Studenti delle Università}'de dokuz sayfalık bir yazı yayımladı: ``Sulle funzioni bilineari'' (Çift doğrusal fonksiyonlar üzerine). Amacı, öğrencileri $f(\bx,\by)=\bx\T A\by$ biçimindeki çift doğrusal formlarla tanıştırmaktı. Kuadratik formlarda tek bir dikgen değişken değişimi yeterliydi (Bölüm~11). Beltrami, çift doğrusal bir formda $\bx$ ve $\by$ için \emph{iki ayrı} dikgen değişimin, $\bx=U\boldsymbol\xi$ ve $\by=V\boldsymbol\eta$'nın, formu $\sigma_1\xi_1\eta_1+\dots+\sigma_n\xi_n\eta_n$ biçimine getirebileceğini gösterdi. Bunu yaparken $A$'nın tersinir ve $\sigma_i$'lerin birbirinden farklı olduğunu varsaydı. Bir yıl sonra Paris'te Camille Jordan, Beltrami'den habersiz, aynı sonuca \textit{Journal de Mathématiques Pures et Appliquées}'de ve \textit{Comptes Rendus}'de vardı. Jordan'ın yolu bambaşkaydı. $\bx\T A\by$'yi birim vektörler üzerinde en büyük yaptı, en büyük değerin $\sigma_1$ olduğunu gördü ve problemi bir boyut küçülterek yineledi. G.\,W.~Stewart, bu ayrışımın erken tarihini anlattığı 1993 tarihli \textit{SIAM Review} makalesinde Jordan'ın kanıtını ``eksiksiz ve zarif'' diye niteler.
+
+Ayrışım sonra birkaç kez daha bulundu. Sylvester 1889'da aynı ayrışıma üçüncü kez, bu kez yinelemeli bir hesapla ulaştı. Léon Autonne 1913'te karmaşık matrislere genişletti. Asıl atılım sonsuz boyutta geldi. Erhard Schmidt 1907'de simetrik olmayan çekirdekli integral denklemleri incelerken ayrışımın sonsuz boyutlu karşılığını kurdu. Daha fazlasını da yaptı: Ayrışımı, bir işlemciyi düşük ranklı işlemcilerle \emph{en iyi} biçimde yaklaşık göstermek için kullandı. 1912'de Hermann Weyl, tekil değerlerin küçük değişikliklere ne kadar duyarlı olduğunu inceleyen bir eşitsizlik kanıtladı ve Schmidt'in yaklaşım teoremine bu yoldan kısa bir kanıt verdi. ``Tekil değer'' adı da integral denklemlerinden kaldı: Harry Bateman 1908'de, Émile Picard 1910 dolaylarında bu sözcüğü bugünkünden biraz farklı anlamlarda kullanıyordu.
+
+1936'da ayrışım psikolojiye taşındı. Fizikçi Carl Eckart ile Gale Young, yeni kurulan \textit{Psychometrika} dergisinin ilk cildinde ``Bir matrisin daha düşük ranklı bir başkasıyla yaklaşık gösterilmesi'' başlıklı makaleyi yayımladılar. Zekâ testlerinin puan tablolarını az sayıda ``etken''le açıklamaya çalışan psikometriciler için en iyi düşük ranklı yaklaşım tam aranan araçtı. Eckart ve Young, Schmidt'in teoremini sonlu boyutta yeniden buldular. Bugün teorem çoğu kitapta onların adıyla anılır. İstatistikte de aynı matematik iki kez doğmuştu: Karl Pearson 1901'de bir nokta bulutuna ``en iyi uyan doğruları ve düzlemleri'' aradı. Harold Hotelling 1933'te değişkenleri ``temel bileşenlerine'' ayırdı.
+
+Ayrışımı her bilgisayarda hesaplanabilir kılan, Gene Golub ile William Kahan'ın 1965 tarihli makalesi ve Golub ile Christian Reinsch'in 1970'te yayımladığı, bugün de kullanılan algoritma oldu. MATLAB'i yaratan Cleve Moler, 2006'da Golub için yazdığı yazıya ``Profesör SVD'' adını verdi. Golub'un araba plakasında da PROF SVD yazdığı anlatılır. Moler'in yazısı bu plakanın fotoğrafını da içerir. Ayrışım 2006--2009 yıllarında bir kez daha manşetlere çıktı: Netflix'in bir milyon dolarlık ödül yarışmasını, film beğenilerini düşük ranklı matrislerle yaklaşık gösteren yöntemleri birleştiren bir ekip kazandı.
+
+Bu bölümün sorusu şu: Kare olsun olmasın, köşegenleşsin köşegenleşmesin, \emph{her} matris dikgen koordinatlarda ne kadar basit görünebilir? Yol haritası: $A^*A$ ve tekil değerler; ayrışımın varlığı ve tekliği; kürenin elipsoide gitmesi ve dört temel altuzay; normlar; Eckart--Young teoremi; Moore--Penrose sözde tersi; kutupsal ayrışım; temel bileşenler analizi.
+\end{hikaye}
+
+\section{Bir matris, iki taban}\label{b12:s-iki-taban}
+
+Bölüm~7 ile Bölüm~11'in sorusu, bir işlemcinin hangi tabanda en basit görüneceğiydi. Cevap köşegenleştirmeydi, ama bunun iki sınırı vardı. Birincisi, köşegenleştirme yalnızca kare matrislerde anlamlıdır. $A\in M_{m\times n}(\F)$ ve $m\ne n$ ise $A\bv=\lambda\bv$ yazılamaz bile, çünkü $\bv$ ile $A\bv$ farklı uzaylarda yaşar. İkincisi, kare matrislerde bile dikgen birimli bir özvektör tabanı yalnızca normal matrislerde vardır (Teorem~11.7). $\begin{psmallmatrix}0&1\\0&0\end{psmallmatrix}$ ise hiçbir tabanda köşegenleşmez. Bu bölümün fikri basittir: Tanım uzayında ve değer uzayında \emph{iki ayrı} dikgen birimli taban seçmemize izin verilseydi ne olurdu? Aradığımız,
+\[
+A\bv_i=\sigma_i\bu_i,\qquad \sigma_i\ge0,
+\]
+bağıntılarını sağlayan dikgen birimli $(\bv_1,\dots,\bv_n)$ ve $(\bu_1,\dots,\bu_m)$ tabanlarıdır. Bu tabanlarda $A$'nın matrisi ``köşegendir'' (dikdörtgen bir matrisin köşegeni, $(i,i)$ konumundaki elemanlardır). İki tarafta da uzunluklar korunduğu için $\sigma_i$ sayıları $A$'nın gerçek germe çarpanlarıdır.
+
+Böyle tabanların nereden geleceğini kısa bir hesap gösterir. Bu bölümde $\F^k$'deki iç çarpım standart iç çarpımdır: $\ip{\bx}{\by}=\by^*\bx$. Ek işlemci bağıntısı $\ip{A\bx}{\by}=\ip{\bx}{A^*\by}$ biçimini alır (Teorem~9.20). $A\bv_i=\sigma_i\bu_i$ ve $\bu_i$'ler dikgen birimli ise
+\[
+\ip{A^*A\bv_i}{\bv_j}=\ip{A\bv_i}{A\bv_j}=\sigma_i\sigma_j\ip{\bu_i}{\bu_j}=\sigma_i^2\,\delta_{ij}
+\]
+olur. $\bv_j$'ler bir taban olduğundan bu, $A^*A\bv_i=\sigma_i^2\bv_i$ demektir. Demek ki $\bv_i$'ler $A^*A$'nın özvektörleri, $\sigma_i^2$'ler de özdeğerleri olmalıdır. $A^*A$ ise $n\times n$ Hermitsel bir matristir. Bölüm~11'in spektral teoremi ona doğrudan uygulanır. Bütün bölüm bu gözleme dayanır.
+
+\begin{lemma}[$A^*A$ ve $AA^*$]\label{b12:ata}
+$A\in M_{m\times n}(\F)$ olsun.
+\textup{(a)} $A^*A\in M_n(\F)$ ve $AA^*\in M_m(\F)$ Hermitsel ve pozitif yarı belirlidir: $\ip{A^*A\bx}{\bx}=\norm{A\bx}^2\ge0$. Özdeğerleri gerçel ve $\ge0$'dır.
+\textup{(b)} $\ker A^*A=\ker A$. Özel olarak $\rank A^*A=\rank A$.
+\textup{(c)} $A^*A$ ile $AA^*$'ın sıfırdan farklı özdeğerleri katlılıklarıyla birlikte aynıdır. $A^*A\bv=\lambda\bv$, $\lambda\ne0$ ise $A\bv$, $AA^*$'ın $\lambda$'ya ait bir özvektörüdür.
+\end{lemma}
+
+\begin{kanit}
+(a) $(A^*A)^*=A^*(A^*)^*=A^*A$, aynı biçimde $(AA^*)^*=AA^*$. Ek işlemci bağıntısıyla $\ip{A^*A\bx}{\bx}=\ip{A\bx}{A\bx}=\norm{A\bx}^2\ge0$. $A^*A\bx=\lambda\bx$ ve $\bx\ne\bzero$ ise $\lambda\norm{\bx}^2=\ip{A^*A\bx}{\bx}=\norm{A\bx}^2\ge0$, öyleyse $\lambda$ gerçeldir ve $\lambda\ge0$. $AA^*$ için aynı hesap $A$ yerine $A^*$ ile yapılır.
+
+(b) $A\bx=\bzero$ ise $A^*A\bx=\bzero$. Tersine $A^*A\bx=\bzero$ ise $\norm{A\bx}^2=\ip{A^*A\bx}{\bx}=0$, yani $A\bx=\bzero$. İki matrisin de $n$ sütunu var. Rank--sıfırlık teoremine (Teorem~6.3) göre $\rank A^*A=n-\dim\ker A^*A=n-\dim\ker A=\rank A$.
+
+(c) $A^*A\bv=\lambda\bv$, $\bv\ne\bzero$, $\lambda\ne0$ olsun. $AA^*(A\bv)=A(A^*A\bv)=\lambda A\bv$, ayrıca $\norm{A\bv}^2=\lambda\norm{\bv}^2>0$. Öyleyse $A\bv$, $AA^*$'ın $\lambda$'ya ait bir özvektörüdür. $\bv\mapsto A\bv$ eşlemesi $E_\lambda(A^*A)$ özuzayını $E_\lambda(AA^*)$'a götüren doğrusal bir eşlemedir ve birebirdir: $A\bv=\bzero$ ise $\lambda\bv=A^*A\bv=\bzero$, yani $\bv=\bzero$. Bu yüzden $\dim E_\lambda(A^*A)\le\dim E_\lambda(AA^*)$. $A$ ile $A^*$'ın rolleri değiştirilince ters eşitsizlik çıkar. Hermitsel matrisler köşegenleştiği için (Teorem~11.4) bir özdeğerin katlılığı özuzayının boyutudur.
+\end{kanit}
+
+\begin{tanim}\label{b12:tanim-tekil}
+$A\in M_{m\times n}(\F)$, $p=\min(m,n)$ ve $\lambda_1\ge\lambda_2\ge\dots$, $A^*A$'nın (ya da, Lemma~\ref{b12:ata}(c) gereğince aynı sonucu veren $AA^*$'ın) katlılıklarıyla sıralanmış özdeğerleri olsun. $\sigma_i=\sqrt{\lambda_i}$ ($i=1,\dots,p$) sayılarına $A$'nın \emph{tekil değerleri} \eng{singular values} denir: $\sigma_1\ge\sigma_2\ge\dots\ge\sigma_p\ge0$.
+\end{tanim}
+
+$n>m$ ise $A^*A$'nın $n$ özdeğerinden en az $n-m$ tanesi sıfırdır (çünkü $\rank A^*A=\rank A\le m$). Bu yüzden tekil değerleri $p$ tane saymak doğaldır. Lemma~\ref{b12:ata}(b) ve spektral teorem birlikte şunu söyler: Köşegenleşen $A^*A$'nın rankı sıfırdan farklı özdeğerlerinin sayısıdır, öyleyse \emph{sıfırdan farklı tekil değerlerin sayısı $\rank A$'dır}. $\norm{A\bx}^2=\ip{A^*A\bx}{\bx}$ özdeşliği de tekil değerlerin neden ``germe çarpanı'' olduğunu gösterir. $A$'nın uzunluklara yaptığı her şey $A^*A$'nın kuadratik formunda saklıdır ve o formun asal eksenleri (Bölüm~11) $A^*A$'nın özvektörleridir.
+
+\section{Ayrışımın varlığı ve tekliği}\label{b12:s-varlik}
+
+\begin{teorem}[Tekil değer ayrışımı]\label{b12:svd}
+$A\in M_{m\times n}(\F)$, $\rank A=r$ ve $\sigma_1\ge\dots\ge\sigma_p$ tekil değerleri olsun ($p=\min(m,n)$). O zaman $\sigma_1\ge\dots\ge\sigma_r>0=\sigma_{r+1}=\dots=\sigma_p$ olur ve
+\[
+A=U\Sigma V^*
+\]
+olacak biçimde birimsel (gerçel durumda dikgen) $U\in M_m(\F)$ ve $V\in M_n(\F)$ matrisleri vardır. Burada $\Sigma\in M_{m\times n}(\R)$, $(i,i)$ elemanları $\sigma_i$ ($i\le p$), öteki elemanları sıfır olan matristir. $U$'nun ve $V$'nin sütunlarına $\bu_i$ ve $\bv_i$ (\emph{sol} ve \emph{sağ tekil vektörler}) dersek
+\[
+A\bv_i=\sigma_i\bu_i,\quad A^*\bu_i=\sigma_i\bv_i\ \ (i\le r);\qquad A\bv_i=\bzero\ (i>r),\quad A^*\bu_i=\bzero\ (i>r);\qquad A=\sum_{i=1}^r\sigma_i\,\bu_i\bv_i^*.
+\]
+\end{teorem}
+
+\begin{kanit}
+\emph{1. Sağ tekil vektörler.} $A^*A$ Hermitseldir (Lemma~\ref{b12:ata}(a)). Spektral teorem (Teorem~11.4; gerçel durumda (a), karmaşık durumda (b)) $\F^n$'nin $A^*A$'nın özvektörlerinden oluşan bir $(\bv_1,\dots,\bv_n)$ dikgen birimli tabanını verir. Özdeğerler $\ge0$'dır, onları $\lambda_1\ge\dots\ge\lambda_n\ge0$ olacak biçimde sıralayalım: $A^*A\bv_i=\lambda_i\bv_i$. $V=[\,\bv_1\ \cdots\ \bv_n\,]$ ise $A^*A=V\diag(\lambda_1,\dots,\lambda_n)V^*$ ve benzer matrislerin rankı eşit olduğundan $\rank A^*A$, sıfırdan farklı $\lambda_i$'lerin sayısıdır. Lemma~\ref{b12:ata}(b) ile bu sayı $r$'dir: $\lambda_1\ge\dots\ge\lambda_r>0=\lambda_{r+1}=\dots=\lambda_n$. $\sigma_i=\sqrt{\lambda_i}$ koyalım. Bu, teoremin ilk iddiasıdır.
+
+\emph{2. Sol tekil vektörler.} $i\le r$ için $\bu_i=\sigma_i^{-1}A\bv_i$ diyelim. Bunlar dikgen birimlidir:
+\[
+\ip{\bu_i}{\bu_j}=\frac{\ip{A\bv_i}{A\bv_j}}{\sigma_i\sigma_j}=\frac{\ip{A^*A\bv_i}{\bv_j}}{\sigma_i\sigma_j}=\frac{\lambda_i\ip{\bv_i}{\bv_j}}{\sigma_i\sigma_j}=\delta_{ij}.
+\]
+$i>r$ için $\norm{A\bv_i}^2=\ip{A^*A\bv_i}{\bv_i}=\lambda_i=0$, yani $A\bv_i=\bzero$. Dikgen birimli $(\bu_1,\dots,\bu_r)$ listesini $\F^m$'nin bir $(\bu_1,\dots,\bu_m)$ dikgen birimli tabanına genişletelim (Sonuç~9.9).
+
+\emph{3. Ayrışım.} Sütunları dikgen birimli olan kare matrisler birimseldir (gerçel durumda Sonuç~10.2; karmaşık durumda aynı hesap). $U=[\,\bu_1\ \cdots\ \bu_m\,]$ diyelim. $AV$'nin $i$'inci sütunu $A\bv_i$'dir: $i\le r$ için $\sigma_i\bu_i$, $i>r$ için $\bzero$. $U\Sigma$'nın $i$'inci sütunu da tam olarak budur. Öyleyse $AV=U\Sigma$ ve $V^*V=I$ olduğundan $A=U\Sigma V^*$. Ayrıca $A^*=V\Sigma\T U^*$, yani $A^*U=V\Sigma\T$. Sütun sütun okununca $i\le r$ için $A^*\bu_i=\sigma_i\bv_i$, $i>r$ için $A^*\bu_i=\bzero$ elde edilir. Son olarak $B=\sum_{i\le r}\sigma_i\bu_i\bv_i^*$ için $\bv_i^*\bv_j=\delta_{ij}$ olduğundan $B\bv_j=\sigma_j\bu_j=A\bv_j$ ($j\le r$) ve $B\bv_j=\bzero=A\bv_j$ ($j>r$). $A$ ile $B$ bir taban üzerinde anlaştıklarından $A=B$.
+\end{kanit}
+
+Kanıt bir algoritma da verir: $A^*A$'yı köşegenleştir, $\bu_i=A\bv_i/\sigma_i$ al, gerekirse $\bu$'ları tamamla. Son toplam formülüne \emph{ince} (ya da indirgenmiş) SVD de denir. $U_r=[\,\bu_1\cdots\bu_r\,]$, $V_r=[\,\bv_1\cdots\bv_r\,]$ ve $\Sigma_r=\diag(\sigma_1,\dots,\sigma_r)$ ile $A=U_r\Sigma_rV_r^*$ olur. $A$, $r$ tane rank-1 ``katmanın'' toplamıdır ve katmanlar önem sırasıyla dizilmiştir. Bu sıralamanın ne kadar derin bir anlamı olduğunu Eckart--Young teoremi gösterecek.
+
+\begin{teorem}[Teklik]\label{b12:teklik}
+$A=\tilde U\tilde\Sigma\tilde V^*$ olsun. Burada $\tilde U$, $\tilde V$ birimsel ve $\tilde\Sigma$, köşegeni $s_1\ge\dots\ge s_p\ge0$ olan $m\times n$ köşegen matristir. O zaman her $i$ için $s_i=\sigma_i$, $\tilde V$'nin sütunları $A^*A$'nın, $\tilde U$'nun sütunları $AA^*$'ın özvektörleridir. $\sigma_k>0$ tekil değerler listesinde yalnız bir kez geçiyorsa $\tilde\bv_k$ ile $\tilde\bu_k$, tekil değer ayrışımı teoremindeki (Teorem~\ref{b12:svd}) $\bv_k$ ve $\bu_k$'dan yalnızca ortak bir $c$ çarpanıyla ($\abs c=1$) ayrılır.
+\end{teorem}
+
+\begin{kanit}
+$A^*A=\tilde V\tilde\Sigma^*\tilde U^*\tilde U\tilde\Sigma\tilde V^*=\tilde V(\tilde\Sigma\T\tilde\Sigma)\tilde V^*$ ve $\tilde\Sigma\T\tilde\Sigma=\diag(s_1^2,\dots,s_p^2,0,\dots,0)\in M_n(\R)$. Öyleyse $A^*A\tilde V=\tilde V(\tilde\Sigma\T\tilde\Sigma)$, yani $\tilde V$'nin sütunları $A^*A$'nın $s_i^2$ (ve $0$) özdeğerlerine ait özvektörleridir. Benzer matrislerin karakteristik polinomu aynı olduğundan $A^*A$'nın katlılıklarıyla özdeğerleri $s_1^2,\dots,s_p^2$ ve $n-p$ tane sıfırdır. Bunların en büyük $p$ tanesi $s_1^2\ge\dots\ge s_p^2$ olduğundan $s_i=\sigma_i$. $AA^*=\tilde U(\tilde\Sigma\tilde\Sigma\T)\tilde U^*$ aynı biçimde işlenir. $\sigma_k>0$ listede bir kez geçiyorsa $\sigma_k^2$, $A^*A$'nın basit bir özdeğeridir (geri kalan $n-p$ özdeğer sıfırdır). Özuzayı bir boyutludur, bu yüzden birim vektör $\tilde\bv_k$, $\bv_k$'nın $\abs c=1$ olan bir $c$ katıdır. $A\tilde V=\tilde U\tilde\Sigma$ eşitliğinin $k$'ıncı sütunu $\tilde\bu_k=A\tilde\bv_k/\sigma_k=c\,\bu_k$ verir.
+\end{kanit}
+
+Tekrarlanan tekil değerlerde serbestlik büyüktür. $I_n=UIU^*$ eşitliği her birimsel $U$ için bir SVD'dir. Sıfır tekil değerlere ait $\bu_i$ ($i>r$) ve $\bv_i$ ($i>r$) vektörleri de yalnızca uzay olarak belirlidir, çünkü bunlar $\ker A^*$'ın ve $\ker A$'nın herhangi dikgen birimli tabanlarıdır (Teorem~\ref{b12:dort}). Tekil \emph{değerler} ise her zaman tektir. Teklik teoremi pratik bir kolaylık da sağlar: $m<n$ ise küçük olan $AA^*$'ı köşegenleştirip önce $\bu_i$'leri bulabilir, sonra $\bv_i=A^*\bu_i/\sigma_i$ ($i\le r$) alabiliriz. Kanıttaki hesap $A$ ile $A^*$'ın rolleri değiştirilerek aynen yürür.
+
+\begin{ornek}[Bir $2\times2$ matrisin SVD'si]\label{b12:ornek-2x2}
+$A=\begin{psmallmatrix}3&0\\4&5\end{psmallmatrix}$ olsun. $A\T A=\begin{psmallmatrix}25&20\\20&25\end{psmallmatrix}$ ve $\det(\lambda I-A\T A)=(\lambda-25)^2-400=(\lambda-45)(\lambda-5)$. Öyleyse $\sigma_1=\sqrt{45}=3\sqrt5$ ve $\sigma_2=\sqrt5$. Özvektörler $\bv_1=\frac1{\sqrt2}(1,1)$ ve $\bv_2=\frac1{\sqrt2}(1,-1)$'dir. Sol tekil vektörler
+\[
+\bu_1=\frac{A\bv_1}{\sigma_1}=\frac{(3,9)}{\sqrt2\cdot3\sqrt5}=\frac{(1,3)}{\sqrt{10}},\qquad
+\bu_2=\frac{A\bv_2}{\sigma_2}=\frac{(3,-1)}{\sqrt2\cdot\sqrt5}=\frac{(3,-1)}{\sqrt{10}},
+\]
+ve
+\[
+\begin{pmatrix}3&0\\4&5\end{pmatrix}=\frac1{\sqrt{10}}\begin{pmatrix}1&3\\3&-1\end{pmatrix}\begin{pmatrix}3\sqrt5&0\\0&\sqrt5\end{pmatrix}\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}.
+\]
+Denetim: $\abs{\det A}=15=\sigma_1\sigma_2$. Kare bir matriste bu her zaman doğrudur, çünkü $\abs{\det U}=\abs{\det V}=1$ (Teorem~10.18). $A$'nın özdeğerleri ise üçgensel olduğundan $3$ ve $5$'tir, tekil değerlerden ($\approx6{,}708$ ve $\approx2{,}236$) farklıdır. Özdeğerler $A$'yı \emph{yineleyince} ne olduğunu ($A^k\bx$), tekil değerler $A$'nın \emph{bir kez} uygulanınca uzunlukları en çok ve en az ne kadar değiştirdiğini anlatır.
+\end{ornek}
+
+\begin{ornek}[Bir $3\times2$ matrisin tam SVD'si]\label{b12:ornek-3x2}
+$A=\begin{psmallmatrix}1&1\\0&1\\1&0\end{psmallmatrix}$ için $A\T A=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$, özdeğerleri $3$ ve $1$'dir. $\sigma_1=\sqrt3$, $\sigma_2=1$, $\bv_1=\frac1{\sqrt2}(1,1)$, $\bv_2=\frac1{\sqrt2}(1,-1)$. Buradan $\bu_1=A\bv_1/\sqrt3=\frac1{\sqrt6}(2,1,1)$ ve $\bu_2=A\bv_2=\frac1{\sqrt2}(0,-1,1)$ bulunur. $\bu_3$, ikisine de dik bir birim vektör olmalıdır. Teorem~9.21 gereğince $\bu_3$, $\ker A\T$'yi gerer. $x_1+x_3=0$, $x_1+x_2=0$ sisteminden $\bu_3=\frac1{\sqrt3}(1,-1,-1)$ çıkar. Böylece
+\[
+A=\begin{pmatrix}\frac2{\sqrt6}&0&\frac1{\sqrt3}\\[2pt]\frac1{\sqrt6}&-\frac1{\sqrt2}&-\frac1{\sqrt3}\\[2pt]\frac1{\sqrt6}&\frac1{\sqrt2}&-\frac1{\sqrt3}\end{pmatrix}
+\begin{pmatrix}\sqrt3&0\\0&1\\0&0\end{pmatrix}
+\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}.
+\]
+$AA\T=\begin{psmallmatrix}2&1&1\\1&1&0\\1&0&1\end{psmallmatrix}$'ın özdeğerleri $3$, $1$, $0$'dır. Lemma~\ref{b12:ata}(c)'nin öngördüğü gibi sıfırdan farklı olanlar $A\T A$'nınkilerle aynıdır. İnce SVD yalnızca ilk iki sütunu kullanır: $A=\sqrt3\,\bu_1\bv_1\T+\bu_2\bv_2\T$.
+\end{ornek}
+
+\begin{kuramnotu}[Özdeğerler ile tekil değerler: iki ayrı soru]
+Normal bir matriste iki kavram buluşur: $A=WDW^*$ ($W$ birimsel) ise $\lambda_j=\abs{\lambda_j}e^{i\theta_j}$ yazıp $D=\abs D\cdot\diag(e^{i\theta_j})$ ayırınca $A=(W\diag(e^{i\theta_j}))\abs D\,W^*$ bir SVD olur. Yani tekil değerler, özdeğerlerin mutlak değerleridir (sıralanmış olarak). Pozitif yarı belirli bir matriste SVD ile spektral ayrışım aynı şeydir. Normal olmayan matrislerde ise iki liste birbirinden kopabilir. $N=\begin{psmallmatrix}0&1\\0&0\end{psmallmatrix}$'in özdeğerleri $0,0$'dır, tekil değerleri $1,0$'dır. $N^2=0$ olduğundan yinelemede $N$ ``ölüdür'', ama bir kez uygulandığında $\be_2$'yi boyu değişmeden $\be_1$'e taşır. Yine de iki liste arasında bağlar vardır. Kare bir matriste $\prod\abs{\lambda_j}=\abs{\det A}=\prod\sigma_j$, ve Teorem~\ref{b12:normlar} gereğince her özdeğer için $\abs\lambda\le\sigma_1$ (çünkü $\abs\lambda\norm\bv=\norm{A\bv}\le\sigma_1\norm\bv$). Sonsuz boyutta Schmidt'in kurduğu ayrışım, kompakt işlemcilerin kuramına ve kuantum mekaniğinde iki parçalı sistemlerin \emph{Schmidt ayrışımına} uzanır. Bunu Bölüm~15'te dolanıklığı tanımlarken göreceğiz.
+\end{kuramnotu}
+
+\section{Küreden elipsoide; dört temel altuzay}\label{b12:s-geometri}
+
+$A=U\Sigma V^*$ eşitliği, $\bx\mapsto A\bx$ eşlemesini üç adıma ayırır: $V^*$ koordinatları $\bv_i$ tabanına göre okur (uzunlukları koruyan bir dönme ya da yansıma), $\Sigma$ $i$'inci ekseni $\sigma_i$ kat gerer ve boyutu değiştirir (fazla eksenleri siler ya da yeni eksenler ekler), $U$ sonucu $\bu_i$ tabanına yerleştirir. Demek ki \emph{her} doğrusal dönüşüm, dikgen bir dönüşüm, eksenler boyunca bir germe ve yine dikgen bir dönüşümün bileşkesidir. Bu, en çok birim kürenin görüntüsünde göze çarpar.
+
+\begin{teorem}[Birim küre elipsoide gider]\label{b12:elipsoit}
+$A\in M_{m\times n}(\R)$, $\rank A=r$ ve $S=\set{\bx\in\R^n}{\norm\bx=1}$ olsun.
+\textup{(a)} $r=n$ ise $A(S)=\set{c_1\bu_1+\dots+c_n\bu_n}{\frac{c_1^2}{\sigma_1^2}+\dots+\frac{c_n^2}{\sigma_n^2}=1}$; bu, $\im A$ içinde yarı eksenleri $\sigma_i\bu_i$ olan bir elipsoit yüzeyidir.
+\textup{(b)} $r<n$ ise $A(S)=\set{c_1\bu_1+\dots+c_r\bu_r}{\frac{c_1^2}{\sigma_1^2}+\dots+\frac{c_r^2}{\sigma_r^2}\le1}$; bu, $r$ boyutlu dolu bir elipsoittir.
+\end{teorem}
+
+\begin{kanit}
+$\bx\in S$'yi $\bx=y_1\bv_1+\dots+y_n\bv_n$ biçiminde yazalım. Önerme~9.7(a) gereğince $\norm\bx^2=\sum y_i^2=1$. Teorem~\ref{b12:svd} ile $A\bx=\sum_{i\le r}\sigma_iy_i\bu_i$. $c_i=\sigma_iy_i$ dersek $\sum_{i\le r}c_i^2/\sigma_i^2=\sum_{i\le r}y_i^2$ olur. Bu toplam $r=n$ ise $1$'e eşittir. $r<n$ ise $1-\sum_{i>r}y_i^2\in[0,1]$ aralığındadır. Öyleyse $A(S)$ sağdaki kümenin içindedir. Tersine, koşulu sağlayan $(c_i)$ verilsin. $i\le r$ için $y_i=c_i/\sigma_i$ alalım. $r<n$ ise ayrıca $y_{r+1}=\bigl(1-\sum_{i\le r}y_i^2\bigr)^{1/2}$ ve öteki $y_i=0$ alalım. O zaman $\bx=\sum y_i\bv_i\in S$ ve $A\bx=\sum_{i\le r}c_i\bu_i$. $\bu_i$'ler dikgen birimli olduğundan $(c_i)$ sayıları $\im A$'daki dik koordinatlardır ve denklem, eksenleri $\bu_i$ doğrultusunda, yarı eksenleri $\sigma_i$ olan bir elipsoidin denklemidir.
+\end{kanit}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth,scale=0.93]
+  \foreach \cx in {0,3.7,8,12.2}{
+    \draw[acikgri!70!black,->] (\cx-1.75,0)--(\cx+1.75,0);
+    \draw[acikgri!70!black,->] (\cx,-1.3)--(\cx,1.35);}
+  % 1: x
+  \begin{scope}
+    \draw[lacivert,thick] (0,0) circle (1);
+    \draw[->,very thick,bordo] (0,0)--(58.28:1) node[above right=-3pt,font=\small] {$\bv_1$};
+    \draw[->,very thick,zeytin] (0,0)--(148.28:1) node[above left=-3pt,font=\small] {$\bv_2$};
+    \fill[turuncu] (90:1) circle (2.2pt);
+    \node[font=\small] at (0,-1.65) {$\bx$};
+  \end{scope}
+  % 2: V^T x
+  \begin{scope}[xshift=3.7cm]
+    \draw[lacivert,thick] (0,0) circle (1);
+    \draw[->,very thick,bordo] (0,0)--(1,0) node[below right=-2pt,font=\small] {$\be_1$};
+    \draw[->,very thick,zeytin] (0,0)--(0,1) node[above left=-2pt,font=\small] {$\be_2$};
+    \fill[turuncu] (31.72:1) circle (2.2pt);
+    \node[font=\small] at (0,-1.65) {$V\T\bx$};
+  \end{scope}
+  % 3: Sigma V^T x
+  \begin{scope}[xshift=8cm]
+    \draw[lacivert,thick] (0,0) ellipse (1.618 and 0.618);
+    \draw[->,very thick,bordo] (0,0)--(1.618,0) node[below right=-2pt,font=\small] {$\sigma_1\be_1$};
+    \draw[->,very thick,zeytin] (0,0)--(0,0.618) node[above left=-2pt,font=\small] {$\sigma_2\be_2$};
+    \fill[turuncu] (1.3764,0.3249) circle (2.2pt);
+    \node[font=\small] at (0,-1.65) {$\Sigma V\T\bx$};
+  \end{scope}
+  % 4: A x
+  \begin{scope}[xshift=12.2cm]
+    \draw[lacivert,thick,rotate=31.72] (0,0) ellipse (1.618 and 0.618);
+    \draw[->,very thick,bordo] (0,0)--(31.72:1.618) node[right=-1pt,font=\small] {$\sigma_1\bu_1$};
+    \draw[->,very thick,zeytin] (0,0)--(121.72:0.618) node[above left=-3pt,font=\small] {$\sigma_2\bu_2$};
+    \fill[turuncu] (1,1) circle (2.2pt);
+    \node[font=\small] at (0,-1.65) {$U\Sigma V\T\bx=A\bx$};
+  \end{scope}
+  \draw[->,thick,mor] (0.9,1.45) to[bend left=25] node[above,font=\small] {$V\T$} (2.8,1.45);
+  \draw[->,thick,mor] (4.6,1.45) to[bend left=25] node[above,font=\small] {$\Sigma$} (6.9,1.45);
+  \draw[->,thick,mor] (9.1,1.45) to[bend left=25] node[above,font=\small] {$U$} (11.1,1.45);
+\end{tikzpicture}
+\caption{Kayma matrisi $A=\begin{psmallmatrix}1&1\\0&1\end{psmallmatrix}$'in SVD'si üç adımda: $V\T$ birim çemberi döndürür ($\bv_i\mapsto\be_i$), $\Sigma=\diag(\varphi,1/\varphi)$ eksenler boyunca gerer, $U$ yeniden döndürür ($\be_i\mapsto\bu_i$). Tekil değerler altın oran $\varphi=\frac{1+\sqrt5}2\approx1{,}618$ ile $1/\varphi\approx0{,}618$'dir. $\bv_1$'in açısı $\arctan\varphi\approx58{,}3^\circ$, $\bu_1$'inki $\arctan(1/\varphi)\approx31{,}7^\circ$'dir. Turuncu nokta $\be_2$'nin yolculuğunu gösterir: sonunda $A\be_2=(1,1)$'e varır.}
+\label{b12:sekil-elips}
+\end{figure}
+
+Şekildeki (Şekil~\ref{b12:sekil-elips}) kayma, Bölüm~7'de köşegenleşmeyen bir matris örneği olarak karşımıza çıkmıştı. Tek özdeğeri $1$'dir ve tek özdoğrultusu $x$ eksenidir. Özdeğerler bu matrisin uzunlukları hiç değiştirmediğini düşündürür, oysa $(1,1)$'in görüntüsü $(2,1)$'dir. Tekil değerler gerçeği söyler: Bir doğrultu $\varphi\approx1{,}618$ kat uzar, ona dik olanın görüntüsü $1/\varphi$ kat kısalır ve alan korunur ($\sigma_1\sigma_2=\abs{\det A}=1$). $\begin{psmallmatrix}1&t\\0&1\end{psmallmatrix}$ kaymasının tekil değerleri bir alıştırmada (Alıştırma~\ref{b12:al-kayma}) bulunacak.
+
+İkinci geometrik bilgi, SVD'nin Bölüm~9'daki dört temel altuzayın (Teorem~9.21) hepsine birden \emph{dikgen birimli} taban vermesidir.
+
+\begin{teorem}[Dört temel altuzayın dikgen birimli tabanları]\label{b12:dort}
+$A=U\Sigma V^*$ ve $\rank A=r$ ise
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item $\bu_1,\dots,\bu_r$, $\im A$'nın; $\bu_{r+1},\dots,\bu_m$, $\ker A^*=(\im A)^\perp$'nin,
+\item $\bv_1,\dots,\bv_r$, $\im A^*$'ın; $\bv_{r+1},\dots,\bv_n$, $\ker A=(\im A^*)^\perp$'nin
+\end{enumerate}
+dikgen birimli tabanlarıdır. $A$, $\im A^*$'ı $\im A$'ya birebir ve örten olarak götürür ($\bv_i\mapsto\sigma_i\bu_i$) ve $\ker A$'yı sıfırlar.
+\end{teorem}
+
+\begin{kanit}
+Her $\bx\in\F^n$ için $\bx=\sum_i\ip{\bx}{\bv_i}\bv_i$ (Önerme~9.7(c)), öyleyse $A\bx=\sum_{i\le r}\sigma_i\ip{\bx}{\bv_i}\bu_i\in\spn\{\bu_1,\dots,\bu_r\}$. Tersine $\bu_i=A(\sigma_i^{-1}\bv_i)\in\im A$. Böylece $\im A=\spn\{\bu_1,\dots,\bu_r\}$ ve dikgen birimli listeler bağımsız olduğundan (Önerme~9.7(b)) bu bir tabandır. $\bv_{r+1},\dots,\bv_n\in\ker A$ (Teorem~\ref{b12:svd}). Bunlar $n-r$ tane bağımsız vektördür ve rank--sıfırlık teoremi gereğince $\dim\ker A=n-r$, öyleyse $\ker A$'nın bir tabanıdırlar. $A^*=V\Sigma\T U^*$ eşitliği $A^*$ için bir SVD'dir ($U$ ile $V$'nin rolleri değişmiştir). Aynı akıl yürütme $\im A^*=\spn\{\bv_1,\dots,\bv_r\}$ ve $\ker A^*=\spn\{\bu_{r+1},\dots,\bu_m\}$ verir. Diklik bağıntıları Teorem~9.21'dir. Son iddia: $A$, $\im A^*$'ın $(\bv_1,\dots,\bv_r)$ tabanını $\im A$'nın $(\sigma_1\bu_1,\dots,\sigma_r\bu_r)$ tabanına götürür.
+\end{kanit}
+
+Gilbert Strang ders kitaplarında bu tabloya ``lineer cebirin temel teoremi'' der. Rank--sıfırlık teoremi boyutları ($r$, $n-r$, $r$, $m-r$), Teorem~9.21 dikliği, SVD ise dikgen birimli tabanları ve bunların birbirine nasıl eşlendiğini verir. $3\times2$'lik örnekte (Örnek~\ref{b12:ornek-3x2}) $\im A$, $(1,-1,-1)$'e dik düzlemdir. $\ker A\T$ bu vektörün gerdiği doğrudur, $\im A\T=\R^2$ ve $\ker A=\{\bzero\}$'dır. Her $\bb\in\F^m$, $\im A$'daki bileşeni ile $\ker A^*$'daki bileşeninin toplamıdır. $A\bx=\bb$ denkleminin çözülebilmesi ikinci bileşenin sıfır olmasına bağlıdır. Çözüm varsa, çözümler $\ker A$ boyunca bir öteleme kadar serbesttir. Bu iki serbestliği birden ``en iyi'' biçimde gideren çözüm, sözde ters olacak (Kesim~\ref{b12:s-sozde}).
+
+\section{Bir matrisin büyüklüğü: işlemci normu ve Frobenius normu}\label{b12:s-norm}
+
+Bir matrisin ``ne kadar büyük'' olduğunu ölçmenin iki doğal yolu vardır. Birincisi, $A$'nın bir vektörü en çok kaç kat uzattığını sormaktır. İkincisi, matrisi $mn$ elemanlı uzun bir vektör sayıp onun uzunluğunu almaktır.
+
+\begin{tanim}\label{b12:tanim-norm}
+$A\in M_{m\times n}(\F)$ için
+\[
+\norm A_2=\sup_{\bx\ne\bzero}\frac{\norm{A\bx}}{\norm\bx},\qquad \norm A_F=\Bigl(\sum_{i,j}\abs{a_{ij}}^2\Bigr)^{1/2}=\bigl(\tr(A^*A)\bigr)^{1/2}
+\]
+sayılarına sırasıyla $A$'nın \emph{işlemci normu} (ya da spektral norm, 2-normu) \eng{operator norm} ve \emph{Frobenius normu} denir.
+\end{tanim}
+
+Frobenius normu, Bölüm~9'daki Frobenius iç çarpımı $\ip AB=\tr(B^*A)$'nın verdiği normdur. Öyleyse bir normun bütün özelliklerini (üçgen eşitsizliği dahil) taşır. $\norm A_2$'deki üst sınırın gerçekten bir en büyük değer olduğunu, yani bir $\bx$'te ulaşıldığını aşağıdaki teorem gösteriyor. Tanımdan hemen $\norm{A\bx}\le\norm A_2\norm\bx$ ve $\norm{AB}_2\le\norm A_2\norm B_2$ çıkar: $\norm{AB\bx}\le\norm A_2\norm{B\bx}\le\norm A_2\norm B_2\norm\bx$. Üçgen eşitsizliği de aynı yoldan gelir: $\norm{(A+B)\bx}\le\norm{A\bx}+\norm{B\bx}\le(\norm A_2+\norm B_2)\norm\bx$.
+
+\begin{teorem}[Normlar ve tekil değerler]\label{b12:normlar}
+$A\in M_{m\times n}(\F)$ tekil değerleri $\sigma_1\ge\dots\ge\sigma_p$ olsun.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item $\norm A_2=\sigma_1$ ve bu değere $\bx=\bv_1$'de ulaşılır. $n\le m$ ise $\min_{\bx\ne\bzero}\norm{A\bx}/\norm\bx=\sigma_n$.
+\item (Jordan) $\sigma_1=\max\set{\abs{\ip{A\bx}{\by}}}{\norm\bx=\norm\by=1}$.
+\item $\norm A_F^2=\sigma_1^2+\dots+\sigma_p^2$.
+\item $P\in M_m(\F)$ ve $Q\in M_n(\F)$ birimselse $PAQ$'nun tekil değerleri $A$'nınkilerle aynıdır. Özel olarak $\norm{PAQ}_2=\norm A_2$ ve $\norm{PAQ}_F=\norm A_F$.
+\end{enumerate}
+\end{teorem}
+
+\begin{kanit}
+(a) $\bx=V\bc$ yazalım. $V$ birimsel olduğundan $\norm\bx=\norm\bc$ (Teorem~10.1). $A\bx=U\Sigma\bc$, öyleyse
+\[
+\norm{A\bx}^2=\norm{\Sigma\bc}^2=\sum_{i=1}^p\sigma_i^2\abs{c_i}^2\le\sigma_1^2\sum_{i=1}^n\abs{c_i}^2=\sigma_1^2\norm\bx^2,
+\]
+ve $\bc=\be_1$ için, yani $\bx=\bv_1$ için eşitlik sağlanır. $n\le m$ ise $p=n$ ve aynı toplam $\ge\sigma_n^2\sum_i\abs{c_i}^2$'dir, eşitlik $\bx=\bv_n$'de sağlanır.
+(b) Cauchy--Schwarz eşitsizliği (Teorem~9.4) ve (a) ile $\abs{\ip{A\bx}{\by}}\le\norm{A\bx}\norm\by\le\sigma_1$. $\bx=\bv_1$, $\by=\bu_1$ için $\ip{A\bv_1}{\bu_1}=\ip{\sigma_1\bu_1}{\bu_1}=\sigma_1$.
+(c) İzin $\tr(XY)=\tr(YX)$ özelliğiyle (Önerme~2.17) $\tr(A^*A)=\tr(V\Sigma\T\Sigma V^*)=\tr(\Sigma\T\Sigma V^*V)=\tr(\Sigma\T\Sigma)=\sum\sigma_i^2$.
+(d) $PAQ=(PU)\Sigma(Q^*V)^*$ ve $PU$ ile $Q^*V$ birimseldir, yani bu $PAQ$'nun bir SVD'sidir. Teklik teoremi (Teorem~\ref{b12:teklik}) gereğince tekil değerler $\Sigma$'nın köşegenindekilerdir. Normlar için (a) ve (c)'yi kullanırız.
+\end{kanit}
+
+(b), Jordan'ın 1874'teki yoludur. $\sigma_1$'i bir en büyük değer problemi olarak bulur, sonra problemi $\bv_1$'e ve $\bu_1$'e dik altuzaylarda yineler. Böylece SVD'nin spektral teoreme hiç başvurmayan ikinci bir kanıtı elde edilir. Bu kanıtın tek eksiği, birim küre üzerinde sürekli bir fonksiyonun en büyük değerine ulaştığını bilmeyi gerektirmesidir. Bu da M3'ün konusudur.
+
+İki normun karşılaştırması da (a) ile (c)'den okunur: $\sigma_1^2\le\sum\sigma_i^2\le r\sigma_1^2$, yani $\norm A_2\le\norm A_F\le\sqrt r\,\norm A_2$. Birim matriste $\norm{I_n}_2=1$, ama $\norm{I_n}_F=\sqrt n$.
+
+Kare ve tersinir bir $A$ için $A^{-1}=V\Sigma^{-1}U^*$'dır. Bu bir SVD'dir (köşegen sırası ters çevrilerek), öyleyse $A^{-1}$'in tekil değerleri $1/\sigma_n\ge\dots\ge1/\sigma_1$ ve $\norm{A^{-1}}_2=1/\sigma_n$'dir. Bu yüzden
+\[
+\kappa(A)=\norm A_2\,\norm{A^{-1}}_2=\frac{\sigma_1}{\sigma_n}
+\]
+sayısına $A$'nın \emph{koşul sayısı} \eng{condition number} denir. Geometrik anlamı elipsoit teoreminden (Teorem~\ref{b12:elipsoit}) okunur: $\kappa(A)$, birim kürenin görüntüsü olan elipsoidin en uzun ve en kısa yarı eksenlerinin oranıdır. Dönmeler için $\kappa=1$'dir. İlk örneğimizdeki (Örnek~\ref{b12:ornek-2x2}) matris için $\kappa=3$'tür, kayma için $\kappa=\varphi^2\approx2{,}618$'dir. Koşul sayısı, $A\bx=\bb$'deki küçük bir $\bb$ hatasının $\bx$'te en çok kaç kat büyüyebileceğini ölçer. Bunun kanıtı ve sayısal hesaptaki sonuçları Bölüm~14'ün konusudur. Burada yalnızca şunu not edelim: Eckart--Young teoremi $\kappa(A)$'ya ikinci bir anlam verecek. $1/\kappa(A)$, $A$'nın ``tekil matrislere göreli uzaklığıdır'' (Sonuç~\ref{b12:tekil-uzaklik}).
+
+\begin{derinlik}[SVD nasıl hesaplanır? $A^*A$'dan uzak durun]
+Varlık teoreminin (Teorem~\ref{b12:svd}) kanıtı bir hesap yöntemi gibi görünür: $A\T A$'yı kur, özdeğerlerini bul, karekök al. Kayan noktalı aritmetikte bu kötü bir fikirdir. Bunu Läuchli'nin adıyla anılan bir örnek gösterir:
+\[
+A=\begin{pmatrix}1&1\\ \eps&0\\0&\eps\end{pmatrix},\qquad A\T A=\begin{pmatrix}1+\eps^2&1\\1&1+\eps^2\end{pmatrix},\qquad \sigma_1=\sqrt{2+\eps^2},\ \sigma_2=\eps.
+\]
+$\eps=10^{-8}$ olsun. Çift duyarlıklı aritmetikte bağıl yuvarlama birimi yaklaşık $1{,}1\cdot10^{-16}$'dır, bu yüzden $1+\eps^2=1+10^{-16}$ hesaplanırken $1$'e yuvarlanır. Bilgisayarın kurduğu $A\T A$ tam olarak $\begin{psmallmatrix}1&1\\1&1\end{psmallmatrix}$'dir ve $\sigma_2=0$ bulunur, oysa $A$'nın rankı $2$'dir. Aynı $A$'ya standart SVD yordamı (numpy) uygulanınca $\sigma_2=1{,}0000\cdot10^{-8}$ doğru olarak çıkar. Sorunun kaynağı, $\kappa(A\T A)=\kappa(A)^2$ olmasıdır. $A\T A$'ya geçmek, verideki yuvarlama hatasının etkisini karesine çıkarır. Golub ile Kahan'ın 1965'teki çözümü $A\T A$'yı hiç kurmamaktı. Önce soldan ve sağdan Householder yansımalarıyla (Bölüm~10) $A$ iki köşegenli bir $B=P\T AQ$ matrisine indirgenir. Teorem~\ref{b12:normlar}(d) gereğince $B$'nin tekil değerleri $A$'nınkilerle aynıdır. Sonra $B$'ye, $B\T B$'yi kurmadan, QR algoritmasının (Bölüm~14) örtük bir biçimi uygulanır. Golub ile Reinsch'in 1970'teki çeşitlemesi bugün de kullanılan yöntemin temelidir. Moler'e göre SVD 1960'ların başında sayısal çözümleme çevrelerinde hâlâ az bilinen bir kuramsal araçtı. Hesaplanabilir hale gelmesi onu bilimin her alanına taşıdı.
+\end{derinlik}
+
+\section{En iyi düşük ranklı yaklaşım: Eckart--Young teoremi}\label{b12:s-eckart}
+
+SVD, $A$'yı önem sırasıyla dizilmiş rank-1 katmanlara ayırır: $A=\sigma_1\bu_1\bv_1^*+\sigma_2\bu_2\bv_2^*+\cdots$. İlk $k$ katmanı tutup gerisini atalım:
+\[
+A_k=\sum_{i=1}^k\sigma_i\,\bu_i\bv_i^*\qquad(0\le k<r).
+\]
+$A_k=U\diag(\sigma_1,\dots,\sigma_k,0,\dots,0)V^*$ olduğundan $\rank A_k=k$ (Teorem~\ref{b12:dort}). Bu bölümün en önemli teoremi, $A_k$'nın rankı en çok $k$ olan bütün matrisler arasında $A$'ya \emph{en yakın} olanı olduğunu söyler.
+
+\begin{teorem}[Eckart--Young--Schmidt, işlemci normunda]\label{b12:eckart}
+$A\in M_{m\times n}(\F)$, $\rank A=r$ ve $0\le k<r$ olsun. O zaman $\norm{A-A_k}_2=\sigma_{k+1}$ olur ve $\rank B\le k$ olan her $B\in M_{m\times n}(\F)$ için
+\[
+\norm{A-B}_2\ge\sigma_{k+1}.
+\]
+\end{teorem}
+
+\begin{kanit}
+\emph{Eşitlik.} $A-A_k=\sum_{i=k+1}^r\sigma_i\bu_i\bv_i^*=U\diag(0,\dots,0,\sigma_{k+1},\dots,\sigma_r,0,\dots)V^*$. Teklik teoremine göre $A-A_k$'nın tekil değerleri $\sigma_{k+1},\dots,\sigma_r$ ve sıfırlardır. En büyüğü $\sigma_{k+1}$'dir, öyleyse Teorem~\ref{b12:normlar}(a) ile $\norm{A-A_k}_2=\sigma_{k+1}$.
+
+\emph{Alt sınır.} $\rank B\le k$ olsun. Rank--sıfırlık teoremi gereğince $\dim\ker B=n-\rank B\ge n-k$. $W=\spn\{\bv_1,\dots,\bv_{k+1}\}$ altuzayı $k+1$ boyutludur ($k+1\le r\le n$). $\dim\ker B+\dim W\ge n+1>n$ olduğundan Sonuç~5.13 gereğince $\ker B\cap W$ sıfırdan farklı bir vektör içerir. Bunu birim vektör olarak seçelim: $\bx=\sum_{i=1}^{k+1}c_i\bv_i$, $\sum\abs{c_i}^2=1$. $B\bx=\bzero$ olduğundan
+\[
+\norm{(A-B)\bx}^2=\norm{A\bx}^2=\Bigl\|\sum_{i=1}^{k+1}\sigma_ic_i\bu_i\Bigr\|^2=\sum_{i=1}^{k+1}\sigma_i^2\abs{c_i}^2\ge\sigma_{k+1}^2\sum_{i=1}^{k+1}\abs{c_i}^2=\sigma_{k+1}^2 .
+\]
+(Üçüncü eşitlik Önerme~9.7(a)'dır.) Öyleyse $\norm{A-B}_2\ge\norm{(A-B)\bx}\ge\sigma_{k+1}$.
+\end{kanit}
+
+Kanıtın özü bir boyut sayımıdır. Rankı $k$ olan bir matris en az $n-k$ boyutlu bir altuzayı öldürür. $A$'nın en az $\sigma_{k+1}$ kat germe yaptığı $k+1$ boyutlu bir altuzay vardır. Bu iki altuzay kesişmek zorundadır ve kesişimde $B$, $A$'yı hiç taklit edemez. Teoremin iki önemli sonucu vardır. Birincisi Weyl'in 1912'deki duyarlılık eşitsizliğidir. Bölüm~11'deki Weyl eşitsizliğinin (Sonuç~11.16) tekil değerler için karşılığıdır.
+
+\begin{sonuc}[Tekil değerler için Weyl eşitsizliği]\label{b12:weyl}
+$A,B\in M_{m\times n}(\F)$ ve $i+j-1\le p$ ise $\sigma_{i+j-1}(A+B)\le\sigma_i(A)+\sigma_j(B)$. Özel olarak her $i$ için
+\[
+\abs{\sigma_i(A+E)-\sigma_i(A)}\le\norm E_2 .
+\]
+\end{sonuc}
+
+\begin{kanit}
+$A_{i-1}$ ve $B_{j-1}$, $A$'nın ve $B$'nin kesilmiş SVD'leri olsun ($i-1\ge\rank A$ ise $A_{i-1}=A$ alırız; o zaman $\sigma_i(A)=0$ olur). $C=A_{i-1}+B_{j-1}$'in rankı en çok $(i-1)+(j-1)$'dir, çünkü $\im C\subseteq\im A_{i-1}+\im B_{j-1}$ ve Grassmann formülü (Teorem~5.12) toplamın boyutunu sınırlar. Eckart--Young teoremini (Teorem~\ref{b12:eckart}) $A+B$'ye ve $k=i+j-2$'ye uygulayalım ($k\ge\rank(A+B)$ ise sol yan sıfırdır ve söylenecek bir şey yoktur):
+\[
+\sigma_{i+j-1}(A+B)\le\norm{(A+B)-C}_2\le\norm{A-A_{i-1}}_2+\norm{B-B_{j-1}}_2=\sigma_i(A)+\sigma_j(B).
+\]
+İkinci iddia için $j=1$ alırız. $(A+E)=A+E$ ayrıştırması $\sigma_i(A+E)\le\sigma_i(A)+\norm E_2$, $A=(A+E)+(-E)$ ayrıştırması da $\sigma_i(A)\le\sigma_i(A+E)+\norm E_2$ verir.
+\end{kanit}
+
+Eşitsizliğin söylediği önemlidir. Tekil değerler \emph{kararlıdır}: Matrisi $\norm E_2$ kadar bozan bir ölçüm ya da yuvarlama hatası, hiçbir tekil değeri $\norm E_2$'den fazla kaydıramaz. Özdeğerler için bunun karşılığı yalnızca normal matrislerde doğrudur. Bu eşitsizlik, Eckart--Young teoreminin Frobenius normundaki biçimini de tek satırda verir.
+
+\begin{teorem}[Eckart--Young, Frobenius normunda]\label{b12:eckart-F}
+$\rank B\le k$ olan her $B\in M_{m\times n}(\F)$ için
+\[
+\norm{A-B}_F\ge\norm{A-A_k}_F=\bigl(\sigma_{k+1}^2+\dots+\sigma_r^2\bigr)^{1/2}.
+\]
+\end{teorem}
+
+\begin{kanit}
+$A-A_k$'nın tekil değerleri $\sigma_{k+1},\dots,\sigma_r$ olduğundan eşitlik Teorem~\ref{b12:normlar}(c)'dir. $\rank B\le k$ ise $\sigma_{k+1}(B)=0$. Weyl eşitsizliğini (Sonuç~\ref{b12:weyl}) $A=(A-B)+B$ ayrıştırmasına, $i$ ve $j=k+1$ indisleriyle uygulayalım: $1\le i\le p-k$ için $\sigma_{k+i}(A)\le\sigma_i(A-B)+\sigma_{k+1}(B)=\sigma_i(A-B)$. Kareleri toplanınca
+\[
+\norm{A-B}_F^2=\sum_{i=1}^p\sigma_i(A-B)^2\ge\sum_{i=1}^{p-k}\sigma_i(A-B)^2\ge\sum_{i=1}^{p-k}\sigma_{k+i}(A)^2=\sum_{i>k}\sigma_i^2. \qedhere
+\]
+\end{kanit}
+
+İkinci sonuç, koşul sayısının geometrik anlamıdır. Kötü koşullu bir matris, tekil bir matrise yakın olan matristir.
+
+\begin{sonuc}[Tekil matrislere uzaklık]\label{b12:tekil-uzaklik}
+$A\in M_n(\F)$ tersinirse $\min\set{\norm E_2}{A+E\text{ tekil}}=\sigma_n$ ve en küçük değere $E=-\sigma_n\bu_n\bv_n^*$'da ulaşılır. Göreli olarak, $\min\norm E_2/\norm A_2=1/\kappa(A)$.
+\end{sonuc}
+
+\begin{kanit}
+$A+E$ tekil ise $\rank(A+E)\le n-1$ ve Teorem~\ref{b12:eckart} ($k=n-1$) ile $\norm E_2=\norm{A-(A+E)}_2\ge\sigma_n$. $E=-\sigma_n\bu_n\bv_n^*$ için $A+E=A_{n-1}$'in rankı $n-1$'dir ve $\norm E_2=\sigma_n$. $\norm A_2=\sigma_1$'e bölünce göreli biçim çıkar.
+\end{kanit}
+
+\begin{ornek}[Bir ``ev'' resminin sıkıştırılması]\label{b12:ornek-ev}
+$5\times5$ piksellik siyah-beyaz bir resmi, siyah piksellere $1$, beyazlara $0$ yazarak bir matris olarak saklayalım:
+\[
+M=\begin{pmatrix}0&0&1&0&0\\0&1&1&1&0\\1&1&1&1&1\\1&1&0&1&1\\1&1&0&1&1\end{pmatrix}.
+\]
+Yalnızca üç farklı sütun vardır (birinci ile beşinci, ikinci ile dördüncü sütunlar aynıdır), öyleyse $\rank M=3$. Kısa bir hesap $\det(\lambda I-M\T M)=\lambda^2(\lambda^3-17\lambda^2+44\lambda-20)$ verir. Kübik denklemin kökleri $\sigma_i^2\approx13{,}948;\ 2{,}472;\ 0{,}580$'dir ve tekil değerler
+\[
+\sigma_1\approx3{,}735,\qquad \sigma_2\approx1{,}572,\qquad \sigma_3\approx0{,}762
+\]
+olur. Denetim: $\sum\sigma_i^2=17=\norm M_F^2$ (siyah piksel sayısı) ve $\sigma_1^2\sigma_2^2\sigma_3^2=20$. Eckart--Young'a göre en iyi rank-1 yaklaşımın hatası $\norm{M-M_1}_2=\sigma_2\approx1{,}572$ ve $\norm{M-M_1}_F=(\sigma_2^2+\sigma_3^2)^{1/2}\approx1{,}747$'dir. $M_1$, $\norm M_F^2$'nin ``enerjisinin'' $13{,}948/17\approx\%82$'sini taşır. $M_2$'nin hatası $\norm{M-M_2}_2=\norm{M-M_2}_F=\sigma_3\approx0{,}762$'dir ve enerjinin $\%96{,}6$'sını taşır. $M_3=M$'dir. Şekil~\ref{b12:sekil-ev}, $M_1$'de evin yalnızca bulanık bir leke olduğunu gösteriyor. Rank-1 bir matrisin bütün satırları aynı satırın katlarıdır, bu yüzden çatı ile kapı ayırt edilemez. $M_2$'de çatı belirir ve kapının yerindeki elemanlar $0{,}02$'ye iner.
+
+Gerçek bir fotoğrafta da durum aynıdır, ölçek büyüktür. $1000\times1000$ piksellik gri tonlu bir resmin tekil değerleri genellikle hızla küçülür. Rank-$k$ yaklaşımı saklamak için $mn$ yerine $k(m+n+1)$ sayı gerekir. $k=50$ için bu, milyon yerine $100\,050$ sayıdır, yani yaklaşık onda bir.
+\end{ornek}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.5]
+  \foreach \x/\y/\p in {2/4/100,1/3/100,2/3/100,3/3/100,0/2/100,1/2/100,2/2/100,3/2/100,4/2/100,0/1/100,1/1/100,3/1/100,4/1/100,0/0/100,1/0/100,3/0/100,4/0/100}
+    \fill[black!\p] (\x,\y) rectangle ++(1,1);
+  \draw[acikgri!60!black] (0,0) grid (5,5);
+  \node[below] at (2.5,-0.2) {$M$ (rank 3)};
+  \begin{scope}[xshift=7.5cm]
+  \foreach \x/\y/\p in {0/4/12,1/4/14,2/4/7,3/4/14,4/4/12,0/3/57,1/3/70,2/3/36,3/3/70,4/3/57,0/2/94,1/2/100,2/2/59,3/2/100,4/2/94,0/1/83,1/1/100,2/1/52,3/1/100,4/1/83,0/0/83,1/0/100,2/0/52,3/0/100,4/0/83}
+    \fill[black!\p] (\x,\y) rectangle ++(1,1);
+  \draw[acikgri!60!black] (0,0) grid (5,5);
+  \node[below] at (2.5,-0.2) {$M_1$ (enerji $\%82$)};
+  \end{scope}
+  \begin{scope}[xshift=15cm]
+  \foreach \x/\y/\p in {1/4/19,2/4/83,3/4/19,0/3/23,1/3/75,2/3/100,3/3/75,4/3/23,0/2/84,1/2/100,2/2/85,3/2/100,4/2/84,0/1/100,1/1/98,2/1/2,3/1/98,4/1/100,0/0/100,1/0/98,2/0/2,3/0/98,4/0/100}
+    \fill[black!\p] (\x,\y) rectangle ++(1,1);
+  \draw[acikgri!60!black] (0,0) grid (5,5);
+  \node[below] at (2.5,-0.2) {$M_2$ (enerji $\%96{,}6$)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Ev resmi (Örnek~\ref{b12:ornek-ev}) ve en iyi rank-1 ile rank-2 yaklaşımları. Gri ton, elemanın $[0,1]$ aralığına kırpılmış değeridir ($M_2$'de birkaç eleman $-0{,}18$'e iner ya da $1{,}2$'ye çıkar). Rank-1 yaklaşım ``sütun deseni çarpı satır deseni'' biçiminde bir lekedir. İkinci katman çatıyı ve kapıyı ekler.}
+\label{b12:sekil-ev}
+\end{figure}
+
+\begin{sasirtan}[Teoremin adı kimin?]
+Bu kesimin teoremini ders kitaplarının çoğu ``Eckart--Young teoremi'' diye anar. Oysa Stewart'ın 1993'teki tarih incelemesinin gösterdiği gibi teoremi ilk kanıtlayan, sonsuz boyutlu integral işlemcileri için, 1907'de Erhard Schmidt'tir. Hermann Weyl 1912'de bugün Sonuç~\ref{b12:weyl} dediğimiz duyarlılık eşitsizliğiyle Schmidt'in teoremine zarif bir kanıt verdi. Yukarıdaki Frobenius kanıtı da bu yoldan gider. Eckart ile Young'ın 1936 makalesi ise teoremi sonlu boyutta, dikdörtgen matrisler için \emph{yeniden} buldu ve onu psikometricilerin diline taşıdı. Stewart, teoremin Eckart--Young adıyla anılmasını ``sık sık (ve yanlış olarak)'' yapılan bir şey diye niteler. Matematikte adlar çoğu zaman bir sonucu ilk bulana değil, onu gereksinim duyan bir topluluğa ilk ulaştırana gider.
+\end{sasirtan}
+
+\begin{etki}[Netflix Ödülü: beğenilerin düşük ranklı dünyası]
+2 Ekim 2006'da Netflix, kendi öneri sistemi Cinematch'in tahminlerini yüzde on iyileştiren ilk ekibe bir milyon dolar vereceğini duyurdu. Yarışmacılara verilen veri, $480\,189$ kullanıcının $17\,770$ filme verdiği $100\,480\,507$ puandan oluşuyordu. Bunu $480\,189\times17\,770$'lik bir matris gibi düşünürsek, yaklaşık $8{,}5$ milyar elemandan yalnızca $\%1{,}2$'si doludur. Yarışmanın en verimli fikri, bu matrisin yaklaşık olarak \emph{düşük ranklı} olduğunu varsaymaktı. Her kullanıcı $u$ ve her film $i$, $k\approx50$ boyutlu ``beğeni uzayında'' birer $\bp_u$ ve $\bq_i$ vektörüyle temsil edilir ve puan $\bp_u\T\bq_i$ ile tahmin edilir. Tam bir matris olmadığı için klasik SVD doğrudan uygulanamaz. Etkenler, yalnızca bilinen puanlar üzerinden küçük karelerle (ve aşırı uyumu önleyen cezalarla) bulunur. Yarışmacılar yine de bu yöntemlere ``SVD'' dediler. Ödül 21 Eylül 2009'da, üç ekibin birleşmesiyle oluşan BellKor's Pragmatic Chaos'a verildi. Sınama kümesindeki ortalama karesel hata kökü Cinematch'in $0{,}9525$'inden $0{,}8567$'ye inmişti, yani iyileşme $\%10{,}06$'ydı. Rakip ekip The Ensemble da aynı puana ulaşmıştı. Kurallara göre ödülü belirleyen, kazananın sonucunu yirmi dakika önce göndermiş olmasıydı. Kazanan ekipten Koren, Bell ve Volinsky'nin 2009'da yayımladığı ``Öneri sistemleri için matris çarpanlarına ayırma teknikleri'' makalesi, bu fikri öneri sistemlerinin standart aracı yaptı.
+\end{etki}
+
+\section{Moore--Penrose sözde tersi}\label{b12:s-sozde}
+
+Tersinir olmayan, hatta kare olmayan bir matrisi ``ters çevirmek'' ne demektir? Eliakim Hastings Moore 1920'de Amerikan Matematik Derneği'nin bir toplantısında ``genel cebirsel matrisin tersi'' üzerine bir bildiri sundu. Bildirinin yalnızca iki sayfalık bir özeti yayımlandı ve fikir uzun süre pek bilinmedi. Jeodezici Arne Bjerhammar 1951'de, Roger Penrose da 1955'te aynı nesneyi birbirinden bağımsız olarak yeniden buldular. Penrose o sırada Cambridge'de genç bir araştırmacıydı (2020'de kara delikler üzerine çalışmalarıyla Nobel Fizik Ödülü'nü alacaktı). Ters matrisi dört cebirsel koşulla niteledi. SVD ile tanım tek satırdır: Germeleri ters çevir, sıfırları sıfır bırak.
+
+\begin{tanim}\label{b12:tanim-sozde}
+$A=U\Sigma V^*$ ve $\rank A=r$ olsun. $\Sigma^+\in M_{n\times m}(\R)$, $(i,i)$ elemanları $1/\sigma_i$ ($i\le r$), öteki elemanları sıfır olan matristir. $A^+=V\Sigma^+U^*=\sum_{i=1}^r\sigma_i^{-1}\bv_i\bu_i^*$ matrisine $A$'nın \emph{Moore--Penrose sözde tersi} \eng{pseudoinverse} denir.
+\end{tanim}
+
+SVD tek olmadığı için bu tanımın ayrışımın seçimine bağlı olmadığını göstermek gerekir. Bunu Penrose'un koşulları sağlar.
+
+\begin{teorem}[Penrose koşulları]\label{b12:penrose}
+$X=A^+$ matrisi
+\[
+\textup{(P1)}\ AXA=A,\qquad \textup{(P2)}\ XAX=X,\qquad \textup{(P3)}\ (AX)^*=AX,\qquad \textup{(P4)}\ (XA)^*=XA
+\]
+koşullarını sağlar ve bu dört koşulu sağlayan tek $X\in M_{n\times m}(\F)$ matrisidir. Özel olarak $A^+$ SVD'nin seçimine bağlı değildir ve $A$ tersinirse $A^+=A^{-1}$.
+\end{teorem}
+
+\begin{kanit}
+\emph{Varlık.} $\Sigma\Sigma^+=\diag(1,\dots,1,0,\dots,0)\in M_m(\R)$ ve $\Sigma^+\Sigma=\diag(1,\dots,1,0,\dots,0)\in M_n(\R)$ ($r$ tane $1$). İkisi de gerçel köşegendir. Ayrıca $\Sigma\Sigma^+\Sigma=\Sigma$ ve $\Sigma^+\Sigma\Sigma^+=\Sigma^+$. $U^*U=I$, $V^*V=I$ kullanılarak
+$AA^+A=U\Sigma\Sigma^+\Sigma V^*=A$, $A^+AA^+=V\Sigma^+\Sigma\Sigma^+U^*=A^+$, $AA^+=U(\Sigma\Sigma^+)U^*$ ve $A^+A=V(\Sigma^+\Sigma)V^*$ bulunur. Son ikisi Hermitseldir.
+
+\emph{Teklik.} $X$ ve $Y$ dört koşulu sağlasın. Her adımda hangi koşulun kullanıldığını yazarak:
+\begin{align*}
+X&\overset{\text{P2}}=X(AX)\overset{\text{P3}}=X(AX)^*=XX^*A^*\overset{\text{P1}}=XX^*(AYA)^*=XX^*A^*(AY)^*\\
+&\overset{\text{P3}}=X(AX)^*(AY)\overset{\text{P3}}=XAXAY\overset{\text{P2}}=XAY,\\
+Y&\overset{\text{P2}}=(YA)Y\overset{\text{P4}}=(YA)^*Y=A^*Y^*Y\overset{\text{P1}}=(AXA)^*Y^*Y=(XA)^*A^*Y^*Y\\
+&\overset{\text{P4}}=(XA)(YA)^*Y\overset{\text{P4}}=XAYAY\overset{\text{P2}}=XAY.
+\end{align*}
+Öyleyse $X=Y$. Farklı SVD'lerden elde edilen sözde terslerin her biri dört koşulu sağladığından hepsi eşittir. $A$ tersinirse $X=A^{-1}$ dört koşulu açıkça sağlar.
+\end{kanit}
+
+Sözde tersin asıl anlamı en küçük kareler problemindedir. $A\bx=\bb$'nin çözümü olmayabilir ($\bb\notin\im A$), ya da sonsuz çok çözümü olabilir ($\ker A\ne\{\bzero\}$). Bölüm~9'da birinci sorunu normal denklemlerle çözmüştük (Teorem~9.15), ama $A^*A$ tersinir değilse en küçük kareler çözümü tek değildir. Sözde ters iki sorunu birden çözer.
+
+\begin{teorem}[En küçük normlu en küçük kareler çözümü]\label{b12:enkucuk}
+$A\in M_{m\times n}(\F)$, $\bb\in\F^m$ ve $\bx^+=A^+\bb$ olsun.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item $AA^+$, $\im A$ üzerine; $A^+A$, $\im A^*=(\ker A)^\perp$ üzerine dik izdüşümdür.
+\item $\bx^+$, $\norm{A\bx-\bb}$'yi en küçük yapar. Bunu yapan vektörlerin kümesi $\bx^+ +\ker A$'dır ve $\bx^+$ bunların arasında normu en küçük olan tek vektördür.
+\item $\rank A=n$ ise $A^+=(A^*A)^{-1}A^*$ ve $\bx^+$, normal denklemlerin tek çözümüdür.
+\end{enumerate}
+\end{teorem}
+
+\begin{kanit}
+(a) $AA^+=U(\Sigma\Sigma^+)U^*=\sum_{i\le r}\bu_i\bu_i^*$, yani $AA^+\bb=\sum_{i\le r}\ip{\bb}{\bu_i}\bu_i$. $(\bu_1,\dots,\bu_r)$, $\im A$'nın dikgen birimli bir tabanı olduğundan (Teorem~\ref{b12:dort}), bu Teorem~9.12'deki izdüşüm formülüdür. Aynı biçimde $A^+A=\sum_{i\le r}\bv_i\bv_i^*$, $\im A^*=\spn\{\bv_1,\dots,\bv_r\}$ üzerine izdüşümdür.
+
+(b) İzdüşüm teoremine (Teorem~9.13) göre $\norm{A\bx-\bb}$, $A\bx=P\bb$ olduğunda ve yalnızca o zaman en küçüktür ($P=AA^+$, $\im A$ üzerine izdüşüm). $A\bx^+=AA^+\bb=P\bb$, öyleyse $\bx^+$ en küçük yapar. Başka bir $\bx$ için $A\bx=P\bb=A\bx^+\esdeg\bx-\bx^+\in\ker A$. Son olarak $\bx^+=\sum_{i\le r}\sigma_i^{-1}\ip{\bb}{\bu_i}\bv_i\in\im A^*=(\ker A)^\perp$. Öyleyse $\bz\in\ker A$ için Pisagor teoremi (Teorem~9.2) $\norm{\bx^++\bz}^2=\norm{\bx^+}^2+\norm\bz^2$ verir. Bu, ancak $\bz=\bzero$ iken $\norm{\bx^+}^2$'ye eşittir.
+
+(c) $\rank A=n$ ise $\ker A=\{\bzero\}$ ve Lemma~\ref{b12:ata}(b) ile $A^*A$ tersinirdir. $X=(A^*A)^{-1}A^*$ için $XA=I$. Buradan (P1), (P2) ve (P4) hemen çıkar. $AX=A(A^*A)^{-1}A^*$ Hermitseldir, yani (P3) de sağlanır. Teklik gereğince $X=A^+$. Normal denklemlerin çözümü $\hat\bx=(A^*A)^{-1}A^*\bb=\bx^+$'dır.
+\end{kanit}
+
+\begin{ornek}[Rankı düşük bir en küçük kareler problemi]\label{b12:ornek-sozde}
+$A=\begin{psmallmatrix}1&2\\2&4\\2&4\end{psmallmatrix}$, $\bb=(1,0,3)$ olsun. $A=\bc\,\bd\T$, burada $\bc=(1,2,2)$ ve $\bd=(1,2)$. Rankı $1$'dir ve ince SVD'si $A=\sigma_1\bu_1\bv_1\T$, $\sigma_1=\norm\bc\norm\bd=3\sqrt5$, $\bu_1=\bc/3$, $\bv_1=\bd/\sqrt5$. Öyleyse
+\[
+A^+=\frac1{\sigma_1}\bv_1\bu_1\T=\frac{\bd\,\bc\T}{\norm\bc^2\norm\bd^2}=\frac1{45}\begin{pmatrix}1&2&2\\2&4&4\end{pmatrix},\qquad \bx^+=A^+\bb=\frac1{45}\begin{pmatrix}7\\14\end{pmatrix}.
+\]
+Denetim: Normal denklemler $A\T A\bx=A\T\bb$, yani $9\begin{psmallmatrix}1&2\\2&4\end{psmallmatrix}\bx=\begin{psmallmatrix}7\\14\end{psmallmatrix}$, tek bir denkleme iner: $x_1+2x_2=7/9$. Bu doğrunun her noktası bir en küçük kareler çözümüdür. Doğrunun orijine en yakın noktası, doğrultusuna dik olan $(1,2)$ yönündeki $\frac{7/9}{5}(1,2)=\frac1{45}(7,14)$ noktasıdır, yani tam $\bx^+$. Artık vektör $\bb-A\bx^+=\frac19(2,-14,13)$ ve en küçük hata karesi $\norm{\bb-A\bx^+}^2=41/9$'dur.
+\end{ornek}
+
+Gerçek verilerde $A$'nın tam olarak tekil olması nadirdir. Daha sık karşılaşılan durum, birkaç tekil değerin çok küçük olmasıdır. $1/\sigma_i$ çarpanları o zaman verideki gürültüyü büyütür. Pratikte iki çare kullanılır: belli bir eşiğin altındaki $\sigma_i$'leri sıfır sayan \emph{kesilmiş} SVD ve $1/\sigma_i$ yerine $\sigma_i/(\sigma_i^2+\alpha)$ koyan Tikhonov düzenlileştirmesi. İkisi de Eckart--Young teoreminin ruhuna uygundur: Verinin güvenilir kısmı büyük tekil değerlerde, gürültü küçüklerde yaşar.
+
+\section{Kutupsal ayrışım}\label{b12:s-kutupsal}
+
+Her karmaşık sayı $z=e^{i\theta}\abs z$ biçiminde, birim çember üzerindeki bir sayı ile negatif olmayan bir gerçel sayının çarpımı olarak yazılır. Bölüm~11'deki benzetmede (birimsel $\leftrightarrow$ birim çember, pozitif yarı belirli $\leftrightarrow$ $[0,\infty)$) bunun matris karşılığı şudur. Léon Autonne bu ayrışımı 1902'de ve 1915'te türetmişti.
+
+\begin{teorem}[Kutupsal ayrışım]\label{b12:kutupsal}
+Her $A\in M_n(\F)$, $Q$ birimsel ve $P$ pozitif yarı belirli olmak üzere
+\[
+A=QP
+\]
+biçiminde yazılabilir. $P=\sqrt{A^*A}$ ve tektir. $A$ tersinirse $P$ pozitif belirlidir ve $Q=AP^{-1}$ de tektir. Benzer biçimde $A=P'Q$, $P'=\sqrt{AA^*}$ (aynı $Q$ ile).
+\end{teorem}
+
+\begin{kanit}
+$A=U\Sigma V^*$ bir SVD olsun ($\Sigma=\diag(\sigma_1,\dots,\sigma_n)$ karedir). $V^*V=I$ araya sokularak
+\[
+A=U\Sigma V^*=(UV^*)(V\Sigma V^*)=(U\Sigma U^*)(UV^*).
+\]
+$Q=UV^*$ birimseldir (birimsel matrislerin çarpımı). $P=V\Sigma V^*$ Hermitseldir ve $\ip{P\bx}{\bx}=\sum\sigma_i\abs{(V^*\bx)_i}^2\ge0$, yani pozitif yarı belirlidir. Aynı biçimde $P'=U\Sigma U^*$ pozitif yarı belirlidir ve $A=P'Q$.
+
+\emph{Teklik.} $A=QP$, $Q$ birimsel ve $P$ pozitif yarı belirli ise $A^*A=PQ^*QP=P^2$. Pozitif karekök teoremine (Teorem~11.10) göre $A^*A$'nın pozitif yarı belirli tek bir karekökü vardır, öyleyse $P=\sqrt{A^*A}$. Aynı akıl yürütme $AA^*=P'^2$'den $P'=\sqrt{AA^*}$ verir. $A$ tersinirse $(\det P)^2=\det(A^*A)=\abs{\det A}^2\ne0$. $P$'nin özdeğerleri $\ge0$ ve sıfırdan farklıdır, yani pozitif belirlidir ve $Q=AP^{-1}$ zorunludur.
+\end{kanit}
+
+Geometrik okuma açıktır: $A$ önce $P$ ile dik eksenler ($\bv_i$) boyunca $\sigma_i$ kat gerer, sonra $Q$ ile katı bir hareket (dönme ya da yansıma) yapar. $A$ tersinir değilse $Q$ tek değildir. $A=0$ için her birimsel $Q$ iş görür. $m>n$ ise ince SVD'den yine $A=QP$ yazılır, ama $Q=U_nV^*$'ın sütunları yalnızca dikgen birimli bir liste olur.
+
+\begin{ornek}[$\begin{psmallmatrix}3&0\\4&5\end{psmallmatrix}$'in kutupsal ayrışımı]\label{b12:ornek-kutupsal}
+İlk örnekteki (Örnek~\ref{b12:ornek-2x2}) SVD'den $P=V\Sigma V\T$ ve $Q=UV\T$ hesaplanır:
+\begin{align*}
+P&=\frac12\begin{pmatrix}\sigma_1+\sigma_2&\sigma_1-\sigma_2\\ \sigma_1-\sigma_2&\sigma_1+\sigma_2\end{pmatrix}=\sqrt5\begin{pmatrix}2&1\\1&2\end{pmatrix},\\
+Q&=\frac1{\sqrt{20}}\begin{pmatrix}1&3\\3&-1\end{pmatrix}\begin{pmatrix}1&1\\1&-1\end{pmatrix}=\frac1{\sqrt5}\begin{pmatrix}2&-1\\1&2\end{pmatrix}.
+\end{align*}
+Denetim: $P^2=5\begin{psmallmatrix}5&4\\4&5\end{psmallmatrix}=A\T A$ ve $QP=\begin{psmallmatrix}3&0\\4&5\end{psmallmatrix}$. $Q$, $\arctan\frac12\approx26{,}57^\circ$'lik bir dönmedir ($\det Q=1$). $U$ ile $V$'nin determinantları $-1$ olduğu halde çarpımları bir dönmedir. Demek ki $A$, $(1,1)$ doğrultusunu $3\sqrt5$, $(1,-1)$ doğrultusunu $\sqrt5$ kat geren simetrik bir germe ile $26{,}57^\circ$'lik bir dönmenin bileşkesidir.
+\end{ornek}
+
+\begin{etki}[Deformasyon: germe ve dönme]
+Sürekli ortamlar mekaniğinde bir cismin küçük bir bölgesinin deformasyonu, \emph{deformasyon gradyanı} denen $3\times3$'lük bir $F$ matrisiyle betimlenir ($\det F>0$). Kutupsal ayrışım $F=RU$, deformasyonu ``önce germe, sonra katı dönme'' olarak ayırır. $U=\sqrt{F\T F}$'ye sağ germe tensörü, $F\T F$'ye sağ Cauchy--Green tensörü denir. $F$'nin tekil değerleri \emph{asal uzamalardır}, yani malzemenin üç dik doğrultuda ne kadar uzadığını gösterir. Malzemedeki gerilmeyi yalnızca germe kısmı üretir. Katı bir dönme hiçbir yayı germez. Esneklik kuramı bu yüzden enerjiyi $U$'nun, ya da tekil değerlerin, fonksiyonu olarak yazar. Bu bağlantıya F19'da döneceğiz. Bilgisayar grafiklerinde ve robotikte de aynı ayrışım kullanılır. Ölçüm hatasıyla bozulmuş bir dönme matrisinin yerine onun kutupsal ayrışımındaki $Q$ konur. Alıştırma~\ref{b12:al-procrustes} bu $Q$'nun Frobenius normunda $A$'ya en yakın dikgen matris olduğunu gösterir.
+\end{etki}
+
+\section{Temel bileşenler analizi}\label{b12:s-pca}
+
+Pearson'ın 1901'deki sorusu şuydu: Uzayda bir nokta bulutu verilmişse, noktalara ``en iyi uyan'' doğru ya da düzlem hangisidir? Pearson'a göre ``en iyi'', noktaların doğruya \emph{dik} uzaklıklarının kareleri toplamının en küçük olmasıydı. Hotelling 1933'te soruyu tersinden sordu: Hangi doğrultuda verinin \emph{varyansı} en büyüktür? İki soru aynı cevabı verir ve cevap SVD'dir.
+
+$N$ gözlemde $p$ değişken ölçülmüş olsun. Gözlemleri satır olarak dizdiğimiz $N\times p$ boyutlu gerçel matrisin her sütunundan o sütunun ortalamasını çıkaralım. Elde edilen $X$ matrisine \emph{merkezlenmiş veri matrisi} diyelim. $X$'in satırları $\bx_1\T,\dots,\bx_N\T$ ve $\bone\T X=\bzero\T$ olur. $S=\frac1{N-1}X\T X$'e \emph{örneklem kovaryans matrisi} denir. Birim bir $\bw\in\R^p$ doğrultusuna izdüşümler $z_k=\ip{\bx_k}{\bw}$, yani $\bz=X\bw$ olsun. Bunların ortalaması sıfırdır, örneklem varyansı da
+\[
+\frac1{N-1}\sum_kz_k^2=\frac{\norm{X\bw}^2}{N-1}=\bw\T S\bw
+\]
+olur. $X=U\Sigma V\T$ bir SVD ise $\bv_j$ doğrultularına \emph{temel bileşen doğrultuları}, $X\bv_j=\sigma_j\bu_j$ vektörlerine de $j$'inci \emph{temel bileşen puanları} denir.
+
+\begin{teorem}[Temel bileşenler]\label{b12:pca}
+$X\in M_{N\times p}(\R)$ merkezlenmiş, $X=U\Sigma V\T$ ve $\sigma_1\ge\dots\ge\sigma_p$ olsun.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item Birim $\bw$'ler arasında izdüşüm varyansı $\bw\T S\bw$'nin en büyük değeri $\sigma_1^2/(N-1)$'dir ve $\bw=\bv_1$'de alınır. $\bv_1,\dots,\bv_{j-1}$'e dik birim $\bw$'ler arasında en büyük değer $\sigma_j^2/(N-1)$'dir ve $\bw=\bv_j$'de alınır.
+\item Farklı temel bileşen puanları birbiriyle ilişkisizdir: $j\ne l$ için $\ip{X\bv_j}{X\bv_l}=0$. Toplam varyans korunur: $\tr S=\sum_j\sigma_j^2/(N-1)$.
+\item \textup{(Pearson)} $\R^p$'nin $d$ boyutlu her $W$ altuzayı için, $\delta(\bx_k,W)$ noktanın $W$'ye uzaklığı olmak üzere,
+\[
+\sum_{k=1}^N\delta(\bx_k,W)^2\ge\sigma_{d+1}^2+\dots+\sigma_p^2,
+\]
+ve eşitlik $W=\spn\{\bv_1,\dots,\bv_d\}$ için sağlanır.
+\end{enumerate}
+\end{teorem}
+
+\begin{kanit}
+(a) $X\T X=V(\Sigma\T\Sigma)V\T$, yani $X\T X$'in özdeğerleri $\sigma_j^2$, özvektörleri $\bv_j$'dir. Birim $\bw$ için $\bw\T X\T X\bw$, $X\T X$'in Rayleigh bölümüdür. Rayleigh bölümünün sınırlarına (Önerme~11.14) göre bunun en büyük değeri $\sigma_1^2$'dir ve özvektör $\bv_1$'de alınır. $\bw\perp\bv_1,\dots,\bv_{j-1}$ ise $\bw\in\spn\{\bv_j,\dots,\bv_p\}$ ve aynı önermenin son kısmı $\bw\T X\T X\bw\le\sigma_j^2$ verir. Eşitlik $\bw=\bv_j$'de sağlanır. $N-1$'e bölmek sonucu değiştirmez.
+(b) $\ip{X\bv_j}{X\bv_l}=\sigma_j\sigma_l\ip{\bu_j}{\bu_l}=0$ ($j\ne l$; bir $\sigma$ sıfırsa ilgili vektör zaten sıfırdır). Puanların ortalaması da sıfırdır: $\bone\T X\bv_j=0$. Toplam varyans için $\tr(X\T X)=\norm X_F^2=\sum\sigma_j^2$ (Teorem~\ref{b12:normlar}(c)).
+(c) $P_W$, $W$ üzerine dik izdüşümün $p\times p$ matrisi olsun. Teorem~9.12'deki formülden $P_W=\sum_{i\le d}\bw_i\bw_i\T$ bulunur ($\bw_i$, $W$'nin dikgen birimli bir tabanıdır). $P_W$ simetriktir ve rankı $d$'dir. Satırları $(P_W\bx_k)\T=\bx_k\T P_W$ olan matris $XP_W$'dir ve $\rank XP_W\le d$. İzdüşüm teoremine (Teorem~9.13) göre $\bx_k$'nın $W$'ye uzaklığı $\norm{\bx_k-P_W\bx_k}$'dir. Öyleyse uzaklıkların kareleri toplamı $\norm{X-XP_W}_F^2$'dir ve Frobenius normundaki Eckart--Young teoremi (Teorem~\ref{b12:eckart-F}) ile bu en az $\sum_{j>d}\sigma_j^2$'dir. $W=\spn\{\bv_1,\dots,\bv_d\}$ için $XP_W=\sum_{j\le d}X\bv_j\bv_j\T=\sum_{j\le d}\sigma_j\bu_j\bv_j\T=X_d$ ve eşitlik sağlanır.
+\end{kanit}
+
+Teoremin (a) kısmı Hotelling'in, (c) kısmı Pearson'ın sorusudur. İki soru aynı cevabı verir, çünkü her noktanın uzunluğunun karesi, $W$'deki izdüşümünün ve $W$'ye uzaklığının karelerinin toplamıdır (Pisagor). Toplam sabit olduğundan izdüşüm varyansını en büyük yapmak, uzaklıkları en küçük yapmakla aynı şeydir. Pratikte PCA her zaman $X$'in SVD'siyle hesaplanır, $S$ hiç kurulmaz (Läuchli örneğinin dersi; Kesim~\ref{b12:s-norm}).
+
+PCA'nın asıl kullanımı \emph{boyut indirgemedir}. Yüzlerce değişkenli bir veride her gözlem, yalnızca ilk $d$ temel bileşen puanıyla temsil edilir. Atılan bilginin ölçüsü Teorem~\ref{b12:pca}(c)'nin sağ yanıdır. Elde tutulan payı ise
+\[
+\frac{\sigma_1^2+\dots+\sigma_d^2}{\sigma_1^2+\dots+\sigma_p^2}
+\]
+\emph{açıklanan varyans oranıdır}. Bu oran, ev örneğindeki (Örnek~\ref{b12:ornek-ev}) ``enerji'' payıyla ($\%82$ ve $\%96{,}6$) aynı nesnedir. Fark yalnızca verinin önce merkezlenmesidir. $d$'yi seçmenin evrensel bir kuralı yoktur. Uygulamada tekil değerlerin karelerinin grafiğine bakılır ve hızlı düşüşün bittiği yerden kesilir. Eckart--Young teoremi bu seçimin bedelini kesin olarak söyler: Hangi $d$ seçilirse seçilsin, $d$ boyutlu hiçbir temsil verinin daha büyük bir kısmını koruyamaz.
+
+\begin{ornek}[Altı öğrencinin iki sınavı]\label{b12:ornek-pca}
+Altı öğrencinin iki sınavdan aldığı notlar $(66,59)$, $(67,58)$, $(68,60)$, $(72,58)$, $(73,62)$, $(74,63)$ olsun. Ortalama $(70,60)$'tır. Merkezlenmiş veri
+\[
+X\T=\begin{pmatrix}-4&-3&-2&2&3&4\\-1&-2&0&-2&2&3\end{pmatrix},\qquad X\T X=\begin{pmatrix}58&24\\24&22\end{pmatrix}.
+\]
+$\det(\lambda I-X\T X)=\lambda^2-80\lambda+700=(\lambda-70)(\lambda-10)$. Öyleyse $\sigma_1^2=70$, $\sigma_2^2=10$ ve $\bv_1=\frac1{\sqrt5}(2,1)$, $\bv_2=\frac1{\sqrt5}(-1,2)$. Kovaryans matrisi $S=\begin{psmallmatrix}11{,}6&4{,}8\\4{,}8&4{,}4\end{psmallmatrix}$, toplam varyans $\tr S=16$'dır. Birinci temel bileşen doğrultusunda varyans $70/5=14$, ikincisinde $10/5=2$'dir. Birinci bileşen toplam varyansın $70/80=\%87{,}5$'ini açıklar. Puanlar $\sqrt5X\bv_1=(-9,-8,-4,2,8,11)$ ve $\sqrt5X\bv_2=(2,-1,2,-6,1,2)$'dir. Kareleri toplamı $350/5=70$ ve $50/5=10$'dur. İki puan vektörü birbirine diktir: $-18+8-8-12+8+22=0$. Pearson'ın en iyi doğrusu, ortalama noktasından geçen ve doğrultusu $(2,1)$ olan doğrudur. Noktaların bu doğruya dik uzaklıklarının kareleri toplamı $\sigma_2^2=10$'dur (Şekil~\ref{b12:sekil-pca}). İki sınav arasındaki ilişki katsayısı $24/\sqrt{58\cdot22}\approx0{,}67$'dir.
+\end{ornek}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth,scale=0.72]
+  \draw[acikgri!70!black,->] (-5.3,0)--(5.5,0) node[below left,font=\small] {$x-70$};
+  \draw[acikgri!70!black,->] (0,-3.3)--(0,3.6) node[right,font=\small] {$y-60$};
+  \draw[bordo,thick] (-5.2,-2.6)--(5.2,2.6) node[right,font=\small] {$\bv_1$ (PC1)};
+  \draw[zeytin,thick] (1.55,-3.1)--(-1.6,3.2) node[left,font=\small] {$\bv_2$ (PC2)};
+  \draw[acikgri!80!black,densely dashed] (-5.2,-2.152)--(5.2,2.152);
+  \draw[acikgri!80!black,densely dotted,thick] (-3.6,-3.3)--(3.6,3.3);
+  \foreach \x/\y in {-4/-1,-3/-2,-2/0,2/-2,3/2,4/3}{
+    \draw[lacivert!60] (\x,\y) -- ($(0,0)!(\x,\y)!(2,1)$);
+    \fill[lacivert] (\x,\y) circle (2.6pt);}
+  \node[font=\footnotesize,acikgri!40!black,align=left,anchor=west] at (6.4,1.2) {kesikli: $y$'nin $x$'e\\ regresyonu (eğim $0{,}41$)};
+  \node[font=\footnotesize,acikgri!40!black,align=left,anchor=west] at (6.4,-0.3) {noktalı: $x$'in $y$'ye\\ regresyonu (eğim $0{,}92$)};
+  \node[font=\footnotesize,bordo,align=left,anchor=west] at (6.4,-1.6) {PC1: eğim $0{,}5$};
+\end{tikzpicture}
+\caption{Sınav örneğindeki (Örnek~\ref{b12:ornek-pca}) merkezlenmiş veri ve temel bileşen eksenleri. İnce mavi çizgiler noktaların birinci temel bileşen doğrusuna dik uzaklıklarıdır. Bunların kareleri toplamı $\sigma_2^2=10$'dur ve ortalama noktasından geçen başka hiçbir doğru daha küçük bir toplam vermez. Gri doğrular, dikey ve yatay uzaklıkları en küçük yapan iki regresyon doğrusudur.}
+\label{b12:sekil-pca}
+\end{figure}
+
+\begin{felsefe}[Hangi doğru ``en iyi''? Veride yapı mı, bakışımızda mı?]
+Temel bileşen şeklinde (Şekil~\ref{b12:sekil-pca}) üç ayrı ``en iyi doğru'' var. Dikey uzaklıkları en küçük yapan $y$'nin $x$'e regresyonu ($24/58\approx0{,}41$ eğimli), yatay uzaklıkları en küçük yapan $x$'in $y$'ye regresyonu ($22/24\approx0{,}92$ eğimli) ve dik uzaklıkları en küçük yapan Pearson doğrusu ($0{,}5$ eğimli). Regresyon, değişkenlerden birini ``açıklanan'', ötekini ``açıklayan'' sayar ve sonuç bu seçime bağlıdır. PCA değişkenlere simetrik davranır ve bu yüzden daha ``nesnel'' görünür. Ama PCA'nın da bir bedeli vardır: Birimlere bağlıdır. İkinci sınav $100$ yerine $50$ üzerinden notlansaydı ($y$ değerleri yarıya inseydi), birinci temel bileşen özgün birimlerle yaklaşık $0{,}44$ eğimli bir doğru olurdu. Her değişken standart sapmasına bölünerek ölçeklenseydi bu eğim yaklaşık $0{,}62$ olurdu. Dik uzaklık, iki eksende aynı birimi kullanmayı gerektirir ve ``bir puan'' ile ``bir kilogram'' arasında doğal bir kur yoktur. Bu yüzden uygulamada veri çoğu zaman önce standartlaştırılır, yani kovaryans yerine ilişki matrisi kullanılır. Ama bu da bir seçimdir. Matematik verilen bir iç çarpımda en iyi altuzayı kesin olarak bulur. İç çarpımı seçmek ise, yani neyin neye ne kadar uzak olduğuna karar vermek, verinin değil çözümlemeyi yapanın işidir.
+\end{felsefe}
+
+\begin{ozet}
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item $A^*A$ ve $AA^*$ pozitif yarı belirlidir, sıfırdan farklı özdeğerleri ortaktır, $\ker A^*A=\ker A$. Tekil değerler $\sigma_i=\sqrt{\lambda_i(A^*A)}$'dır. Sıfırdan farklı olanların sayısı $\rank A$'dır.
+\item \textbf{SVD}: $A=U\Sigma V^*=\sum_{i\le r}\sigma_i\bu_i\bv_i^*$, $A\bv_i=\sigma_i\bu_i$, $A^*\bu_i=\sigma_i\bv_i$. Tekil değerler tektir, basit tekil değerlere ait tekil vektörler ortak bir $c$ ($\abs c=1$) çarpanı dışında tektir.
+\item Birim küre, yarı eksenleri $\sigma_i\bu_i$ olan bir elipsoide gider. Her doğrusal dönüşüm dikgen--germe--dikgen bileşkesidir. $\bu$'lar ve $\bv$'ler dört temel altuzayın dikgen birimli tabanlarıdır.
+\item $\norm A_2=\sigma_1=\max\abs{\ip{A\bx}{\by}}$, $\norm A_F^2=\sum\sigma_i^2$, ikisi de birimsel değişmezdir. $\kappa(A)=\sigma_1/\sigma_n$. SVD $A^*A$ kurulmadan hesaplanır (Golub--Kahan--Reinsch).
+\item \textbf{Eckart--Young--Schmidt}: $A_k=\sum_{i\le k}\sigma_i\bu_i\bv_i^*$, rankı $\le k$ olanlar arasında $A$'ya en yakındır: $\norm{A-A_k}_2=\sigma_{k+1}$, $\norm{A-A_k}_F^2=\sum_{i>k}\sigma_i^2$. \textbf{Weyl}: $\abs{\sigma_i(A+E)-\sigma_i(A)}\le\norm E_2$. Tekil matrislere uzaklık $\sigma_n$'dir.
+\item \textbf{Sözde ters} $A^+=V\Sigma^+U^*$, dört Penrose koşulunu sağlayan tek matristir. $A^+\bb$ en küçük normlu en küçük kareler çözümüdür. $AA^+$ ve $A^+A$ dik izdüşümlerdir.
+\item \textbf{Kutupsal ayrışım}: $A=QP$, $P=\sqrt{A^*A}$ (germe), $Q=UV^*$ (dönme).
+\item \textbf{PCA}: Merkezlenmiş $X=U\Sigma V\T$. $\bv_1$ varyansı en büyük yapan doğrultudur (varyans $\sigma_1^2/(N-1)$). $\spn\{\bv_1,\dots,\bv_d\}$ dik uzaklıkların kareleri toplamını en küçük yapar (Pearson).
+\end{itemize}
+\end{ozet}
+
+\alistirmalar
+\begin{alist}
+\item SVD'yi bulun: (a) $\begin{psmallmatrix}2&2\\-1&1\end{psmallmatrix}$; (b) $\begin{psmallmatrix}1&1&0\\0&1&1\end{psmallmatrix}$ ($3\times3$ $V$'nin üçüncü sütunu dahil).
+\item\label{b12:al-kayma} $K_t=\begin{psmallmatrix}1&t\\0&1\end{psmallmatrix}$ olsun. $\sigma_1\sigma_2=1$ ve $\sigma_1^2+\sigma_2^2=2+t^2$ olduğunu gösterin. Buradan $\sigma_1-\sigma_2=\abs t$ ve $\sigma_1=\frac{\abs t+\sqrt{t^2+4}}2$ bulun. $t=1$ için altın oranı elde edin.
+\item (a) $A$ normalse tekil değerlerinin özdeğerlerinin mutlak değerleri olduğunu, (b) $A$ Hermitsel ve pozitif yarı belirliyse SVD'sinin spektral ayrışımı olduğunu gösterin. (c) Kare her $A$ için $\abs{\det A}=\sigma_1\cdots\sigma_n$ ve her özdeğer için $\sigma_n\le\abs\lambda\le\sigma_1$ olduğunu kanıtlayın.
+\item $\sigma_i(A^*)=\sigma_i(A)$ ve $\sigma_i(cA)=\abs c\,\sigma_i(A)$ olduğunu gösterin. $\norm A_2\le\norm A_F\le\sqrt r\,\norm A_2$ eşitsizliklerinde eşitliğin ne zaman sağlandığını belirleyin.
+\item $A=\begin{psmallmatrix}4&0\\3&-5\end{psmallmatrix}$'nın tekil değerlerini, en iyi rank-1 yaklaşımı $A_1$'i ve $\norm{A-A_1}_2$'yi bulun.
+\item İlk örnekteki (Örnek~\ref{b12:ornek-2x2}) $A$'ya işlemci normunda en yakın tekil matrisi bulun ve determinantının sıfır olduğunu denetleyin. $\kappa(A)$ nedir?
+\item $A=\diag(2,1)$ olsun. $1\le b\le3$ için her $B=\diag(b,0)$ matrisinin $\norm{A-B}_2=1=\sigma_2$ verdiğini, yani işlemci normunda en iyi rank-1 yaklaşımın tek olmadığını gösterin. Bunlardan hangisi Frobenius normunda en iyidir?
+\item (a) Sıfırdan farklı bir $\ba\in\F^m$ sütun vektörü için $\ba^+=\ba^*/\norm\ba^2$; (b) $A$'nın sütunları bağımsızsa $A^+=(A^*A)^{-1}A^*$, satırları bağımsızsa $A^+=A^*(AA^*)^{-1}$ olduğunu gösterin. (c) $\diag(3,0)^+$ nedir?
+\item $(A^+)^+=A$ ve $(A^*)^+=(A^+)^*$ olduğunu Penrose koşullarıyla kanıtlayın. $A=\begin{psmallmatrix}1&1\end{psmallmatrix}$, $B=\begin{psmallmatrix}1\\0\end{psmallmatrix}$ için $(AB)^+\ne B^+A^+$ olduğunu gösterin.
+\item $x_1+x_2+x_3=3$, $x_1-x_3=1$ sisteminin normu en küçük çözümünü sözde tersle bulun ve bu çözümün $\im A\T$'de olduğunu denetleyin.
+\item Kayma matrisi $K_1=\begin{psmallmatrix}1&1\\0&1\end{psmallmatrix}$'in kutupsal ayrışımını bulun: $P=\frac1{\sqrt5}\begin{psmallmatrix}2&1\\1&3\end{psmallmatrix}$ olduğunu ve $Q$'nun bir dönme olduğunu gösterin. Dönme açısı nedir?
+\item Tersinir bir $A=QP$ için $A$'nın normal olmasının $QP=PQ$ olmasına denk olduğunu gösterin.
+\item Merkezlenmiş $(3,1)$, $(1,3)$, $(-1,-3)$, $(-3,-1)$ noktaları için temel bileşen doğrultularını, her doğrultudaki varyansı ve birinci bileşenin açıkladığı varyans oranını bulun.
+\item $\bw_1,\dots,\bw_d\in\R^p$ dikgen birimli ise $\sum_{i\le d}\norm{X\bw_i}^2\le\sigma_1^2+\dots+\sigma_d^2$ olduğunu Teorem~\ref{b12:pca}(c)'den çıkarın. (\emph{İpucu:} Pisagor ile $\norm X_F^2=\norm{XP_W}_F^2+\norm{X-XP_W}_F^2$.)
+\item Eckart--Young teoremini kullanarak $\sigma_i(AB)\le\norm A_2\,\sigma_i(B)$ olduğunu kanıtlayın. (\emph{İpucu:} $AB_{i-1}$'in rankı en çok $i-1$'dir.) Buradan $\sigma_i(AB)\le\sigma_1(A)\sigma_i(B)$ ve $\sigma_i(AB)\le\sigma_i(A)\sigma_1(B)$ eşitsizliklerini çıkarın.
+\item\zor (Jordan--Wielandt matrisi) $A\in M_{m\times n}(\R)$ için $H=\begin{psmallmatrix}0&A\\A\T&0\end{psmallmatrix}$ simetriktir. $(\bu_i,\pm\bv_i)$ vektörlerinin $H$'nin $\pm\sigma_i$ özdeğerlerine ait özvektörleri olduğunu ve $H$'nin geri kalan özdeğerlerinin sıfır olduğunu gösterin. Sonuç~11.16'yı $H$'ye uygulayarak Weyl eşitsizliğindeki (Sonuç~\ref{b12:weyl}) $\abs{\sigma_i(A+E)-\sigma_i(A)}\le\norm E_2$ sınırına ikinci bir kanıt verin.
+\item\zor\label{b12:al-procrustes} (Dikgen Procrustes problemi) $A,B\in M_{n\times k}(\R)$ ve $AB\T=U\Sigma V\T$ olsun. (a) $\norm{A-QB}_F^2=\norm A_F^2+\norm B_F^2-2\tr(QBA\T)$ olduğunu gösterin. (b) Her $Q\in O(n)$ için $\tr(QBA\T)=\sum_i\sigma_iz_{ii}\le\sum_i\sigma_i$ olduğunu gösterin; burada $Z=U\T QV$. (c) $\norm{A-QB}_F$'yi $O(n)$ üzerinde en küçük yapan matrisin $Q=UV\T$ olduğunu çıkarın. (d) $B=I$ alarak tersinir bir $A$'ya Frobenius normunda en yakın dikgen matrisin, kutupsal ayrışımdaki $Q$ olduğunu gösterin.
+\end{alist}

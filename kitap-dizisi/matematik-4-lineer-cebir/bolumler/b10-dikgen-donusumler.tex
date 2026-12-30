@@ -1,0 +1,626 @@
+% =====================================================================
+\chapter{Dikgen Dönüşümler, Dönmeler ve Yansımalar}
+\label{b10:ch}
+% =====================================================================
+
+\epigraph{Bir küre merkezi çevresinde nasıl döndürülürse döndürülsün, her zaman öyle bir çap bulunabilir ki yer değiştirmiş konumdaki doğrultusu ilk konumdaki doğrultusuyla çakışır.}{--- Leonhard Euler, \textit{Formulae generales pro translatione quacunque corporum rigidorum} (1776)}
+
+\begin{hikaye}[Kıpırdamayan çap, bir bankacı ve bir dördüncü gimbal]
+9 Ekim 1775'te St. Petersburg Bilimler Akademisi'ne, katı cisimlerin her türlü yer değiştirmesini veren ``genel formüller'' üzerine bir anı sunuldu. Yazarı Leonhard Euler altmış sekiz yaşındaydı ve gözleri artık neredeyse hiç görmüyordu. Soru mekaniğin en temel sorularından biriydi: Katı bir cisim bir konumdan başka bir konuma götürülünce, noktalarının yeni koordinatları eski koordinatlarına nasıl bağlıdır? Euler formüllerini kurduktan sonra, ertesi yıl \textit{Novi Commentarii}'de basılan makalesine bir ek koydu ve orada bu bölümün epigrafındaki teoremi kanıtladı. Merkezi sabit kalan bir küre nasıl oynatılırsa oynatılsın, kürenin bir çapı yerinden kıpırdamaz; öyleyse her böyle hareket, o çap çevresinde tek bir dönmedir. Euler'in kanıtı küresel geometriyle yapılmıştı. Matrisler ve özdeğerler henüz ortada yoktu. Bu bölümde aynı teoremi birkaç satırda kanıtlayacağız: $3\times3$ bir dönme matrisinin $1$ özdeğeri vardır.
+
+1840'ta Liouville'in \textit{Journal de Mathématiques Pures et Appliquées}'sinde, katı bir sistemin yer değiştirmelerini yöneten geometrik yasalar üzerine bir makale çıktı. Yazarı Olinde Rodrigues bir bankacı ve toplum eleştirmeniydi; yıllarca Saint-Simon'un toplumsal reform hareketini desteklemişti. 1815'teki doktora tezinde Legendre polinomları için bugün adını taşıyan formülü vermişti (Bölüm~9). Rodrigues bu makalede iki dönmenin bileşkesinin eksenini ve açısını, açıların \emph{yarılarıyla} yazılan formüllerle verdi. Üç yıl sonra, 16 Ekim 1843'te, William Rowan Hamilton Dublin'de $i^2=j^2=k^2=ijk=-1$ bağıntılarına ulaştı ve \emph{kuaterniyonları} buldu. Kuaterniyon çarpımı Rodrigues'in yarım açılı formüllerini kendiliğinden içeriyordu. 1846'da Arthur Cayley, Crelle'in dergisinde yayımlanan kısa bir notta, ters simetrik bir matristen dikgen bir matris üreten formülü verdi. Bugün buna \emph{Cayley dönüşümü} diyoruz.
+
+Yüz yılı aşkın bir süre sonra konu elektronik hesap makinelerine taşındı. 1958'de Alston Householder yansımalarla, Wallace Givens düzlemsel dönmelerle bir matrisi üçgensel biçime getirmenin yollarını yayımladı. Uzunlukları koruyan bu dönüşümler, yuvarlama hatalarını büyütmedikleri için sayısal lineer cebirin en güvenilir aletleri oldu. 20 Temmuz 1969'da ise Ay'ın çevresinde tek başına dolanan Michael Collins, dönmeleri üç açıyla izlemenin bedelini Houston'a bir espriyle hatırlattı (Kesim~\ref{b10:s-kuaterniyon}).
+
+Bu bölümün sorusu şu: Uzunlukları koruyan doğrusal dönüşümler hangileridir ve neye benzerler? Yol haritası: izometriler ve dikgen grup; düzlemin dönmeleri ve yansımaları; Euler'in teoremi; Rodrigues ve Cayley formülleri; Householder yansımaları; Öklid uzayının izometrileri; birimsel matrisler ve kuaterniyonlar.
+\end{hikaye}
+
+\section{İzometriler ve dikgen matrisler}\label{b10:s-izometri}
+
+Bölüm~9'un sonunda $T^*T=\id$ olan işlemcileri bu bölüme bırakmıştık. Onlara geometrik bir tanımla başlayalım. Bu bölümde $\F$, $\R$ ya da $\C$'dir. Birimsel matrislere (Kesim~\ref{b10:s-birimsel}) kadar ağırlık gerçel durumdadır.
+
+\begin{tanim}\label{b10:tanim-izometri}
+$V$ ve $W$ iç çarpım uzayları olsun. Her $\bv\in V$ için $\norm{T\bv}=\norm{\bv}$ olan doğrusal bir $T\colon V\to W$ dönüşümüne (doğrusal) \emph{izometri} \eng{isometry} denir.
+\end{tanim}
+
+Bir izometri birebirdir, çünkü $T\bv=\bzero$ ise $\norm{\bv}=\norm{T\bv}=0$. Uzaklıkları da korur: $\norm{T\bu-T\bv}=\norm{T(\bu-\bv)}=\norm{\bu-\bv}$. Tanım yalnızca uzunluklardan söz ediyor. Açıların da korunduğunu Bölüm~9'daki polarizasyon özdeşliği söyler.
+
+\begin{teorem}[İzometri ölçütleri]\label{b10:olcut}
+$V$, $W$ iç çarpım uzayları ve $T\in\Lin(V,W)$ olsun. Şunlar denktir:
+\textup{(a)} her $\bv$ için $\norm{T\bv}=\norm{\bv}$;
+\textup{(b)} her $\bu,\bv$ için $\ip{T\bu}{T\bv}=\ip{\bu}{\bv}$;
+\textup{(c)} $T$ her dikgen birimli listeyi dikgen birimli bir listeye götürür.
+$V$ sonlu boyutluysa bunlar
+\textup{(d)} $T$, $V$'nin \emph{bir} dikgen birimli tabanını dikgen birimli bir listeye götürür
+koşuluna da denktir; $V$ ve $W$ sonlu boyutluysa
+\textup{(e)} $T^*T=\id_V$
+koşuluna da denktir.
+\end{teorem}
+
+\begin{kanit}
+(a)$\gerek$(b): $T$ doğrusal olduğundan $T(\bu+i^k\bv)=T\bu+i^kT\bv$. Gerçel durumda polarizasyon özdeşliği (Teorem~9.6(b)) ve (a) ile
+\begin{align*}
+\ip{T\bu}{T\bv}&=\tfrac14\bigl(\norm{T\bu+T\bv}^2-\norm{T\bu-T\bv}^2\bigr)=\tfrac14\bigl(\norm{T(\bu+\bv)}^2-\norm{T(\bu-\bv)}^2\bigr)\\
+&=\tfrac14\bigl(\norm{\bu+\bv}^2-\norm{\bu-\bv}^2\bigr)=\ip{\bu}{\bv}.
+\end{align*}
+Karmaşık durumda aynı hesap Teorem~9.6(c)'deki dört terimli formülle yapılır: $\ip{T\bu}{T\bv}=\frac14\sum_ki^k\norm{T(\bu+i^k\bv)}^2=\frac14\sum_ki^k\norm{\bu+i^k\bv}^2=\ip{\bu}{\bv}$.
+
+(b)$\gerek$(c): $\ip{T\be_i}{T\be_j}=\ip{\be_i}{\be_j}=\delta_{ij}$.
+
+(c)$\gerek$(d): Sonlu boyutlu $V$'nin dikgen birimli bir tabanı vardır (Sonuç~9.9); (c) onu dikgen birimli bir listeye götürür.
+
+(d)$\gerek$(a): $(\be_1,\dots,\be_n)$ dikgen birimli taban, $(T\be_1,\dots,T\be_n)$ dikgen birimli liste olsun. $\bv=\sum a_j\be_j$ ise $T\bv=\sum a_jT\be_j$ ve Önerme~9.7(a) iki kez uygulanınca $\norm{T\bv}^2=\sum\abs{a_j}^2=\norm{\bv}^2$.
+
+(b)$\esdeg$(e): Ek işlemci (Teorem~9.19) $V$ ve $W$ sonlu boyutluyken vardır ve $\ip{T\bu}{T\bv}=\ip{T^*T\bu}{\bv}$. Öyleyse (b), her $\bu,\bv$ için $\ip{T^*T\bu-\bu}{\bv}=0$ demektir. Bu da Önerme~9.1(c) gereğince her $\bu$ için $T^*T\bu=\bu$, yani $T^*T=\id_V$ demektir.
+\end{kanit}
+
+$\dim V=\dim W<\infty$ ise bir izometri birebir olduğu için rank--sıfırlık teoremi (Teorem~6.3) gereğince örtendir de. Bu durumda $T$ tersinirdir ve (e) ile $T^{-1}=T^*$ olur. Bir izometrinin tersini bulmak için hiçbir denklem çözmek gerekmez; ekini almak yeter.
+
+\begin{tanim}\label{b10:tanim-dikgen}
+$Q\T Q=I$ olan $Q\in M_n(\R)$ matrisine \emph{dikgen matris} \eng{orthogonal matrix}, $U^*U=I$ olan $U\in M_n(\C)$ matrisine \emph{birimsel matris} \eng{unitary matrix} denir.
+\end{tanim}
+
+Ad biraz yanıltıcıdır: Dikgen bir matrisin sütunları dikgen \emph{birimlidir}. Sütunları dik ama birim olmayan $\begin{psmallmatrix}1&-2\\1&2\end{psmallmatrix}$ dikgen matris değildir.
+
+\begin{sonuc}[Dikgen matrislerin nitelenmesi]\label{b10:nitele}
+$Q\in M_n(\R)$ için şunlar denktir:
+\textup{(a)} $Q\T Q=I$;
+\textup{(b)} $QQ\T=I$;
+\textup{(c)} $Q$ tersinir ve $Q^{-1}=Q\T$;
+\textup{(d)} $Q$'nun sütunları $\R^n$'nin dikgen birimli bir tabanıdır;
+\textup{(e)} $Q$'nun satırları dikgen birimlidir;
+\textup{(f)} her $\bx\in\R^n$ için $\norm{Q\bx}=\norm{\bx}$;
+\textup{(g)} her $\bx,\by$ için $Q\bx\cdot Q\by=\bx\cdot\by$.
+Aynı denklikler $M_n(\C)$'de $\T$ yerine ${}^*$ ile ve $\C^n$'nin standart iç çarpımıyla birimsel matrisler için geçerlidir.
+\end{sonuc}
+
+\begin{kanit}
+$Q$'nun sütunları $\bq_1,\dots,\bq_n$ ise $Q\T Q$'nun $(i,j)$ elemanı $\bq_i\T\bq_j=\ip{\bq_j}{\bq_i}$'dir. Öyleyse (a), $\ip{\bq_j}{\bq_i}=\delta_{ij}$ demektir. $n$ elemanlı dikgen birimli bir liste bağımsızdır (Önerme~9.7(b)), dolayısıyla bir tabandır (Sonuç~5.9); böylece (a)$\esdeg$(d). Kare matrislerde tek yanlı ters yeter (Sonuç~2.10): $Q\T Q=I$ ise $QQ\T=I$ ve $Q^{-1}=Q\T$, ve tersi de doğrudur; bu (a)$\esdeg$(b)$\esdeg$(c)'dir. (b), (a)'nın $Q\T$'ye uygulanışıdır ve $Q\T$'nin sütunları $Q$'nun satırlarıdır; bu (b)$\esdeg$(e)'yi verir. Son olarak $T_Q(\bx)=Q\bx$ için standart iç çarpımda $T_Q^*=T_{Q\T}$'dir (Teorem~9.20). İzometri ölçütlerindeki (Teorem~\ref{b10:olcut}) (a), (b) ve (e)'nin denkliği burada (f)$\esdeg$(g)$\esdeg$(a)'dır. Karmaşık durumda kanıt sözcüğü sözcüğüne aynıdır.
+\end{kanit}
+
+\begin{ornek}[Dikgen matris galerisi]\label{b10:ornek-galeri}
+(a) Bölüm~2'deki dönme matrisi $R_\theta=\begin{psmallmatrix}\cos\theta&-\sin\theta\\ \sin\theta&\cos\theta\end{psmallmatrix}$ ve $x$ ekseniyle $\theta$ açısı yapan doğruya göre yansıma $Y_\theta=\begin{psmallmatrix}\cos2\theta&\sin2\theta\\ \sin2\theta&-\cos2\theta\end{psmallmatrix}$ dikgendir. İkisinin de sütunları birim çember üzerindedir ve birbirine diktir.
+
+(b) \emph{Permütasyon matrisleri.} Sütunları $\be_1,\dots,\be_n$'nin bir sıralaması olan matrisler dikgendir. Örneğin
+\[
+P=\begin{pmatrix}0&0&1\\1&0&0\\0&1&0\end{pmatrix},\qquad P\be_1=\be_2,\quad P\be_2=\be_3,\quad P\be_3=\be_1 .
+\]
+$P$ koordinat eksenlerini döngüsel olarak birbirine götürür. Bunun küpün köşegeni çevresinde $120^\circ$'lik bir dönme olduğunu göreceğiz (Kesim~\ref{b10:s-euler}).
+
+(c) Bölüm~9'da Gram--Schmidt ile bulduğumuz $Q=\frac13\begin{psmallmatrix}1&2&2\\2&1&-2\\2&-2&1\end{psmallmatrix}$ dikgendir. Ayrıca simetriktir, öyleyse $Q^2=QQ\T=I$; bunun bir yansıma olduğunu göreceğiz (Kesim~\ref{b10:s-householder}).
+
+(d) \emph{Olmayanlar.} Kayma $\begin{psmallmatrix}1&1\\0&1\end{psmallmatrix}$'nin determinantı $1$'dir ve alanı korur, ama $\be_2$'yi uzunluğu $\sqrt2$ olan $(1,1)$'e götürür. Alan korumak uzunluk korumak demek değildir.
+\end{ornek}
+
+\begin{onerme}\label{b10:det}
+Dikgen bir matrisin determinantı $1$ ya da $-1$'dir.
+\end{onerme}
+
+\begin{kanit}
+Çarpım teoremi (Teorem~3.10) ve devriğin determinantı (Teorem~3.4) ile $1=\det I=\det(Q\T Q)=\det Q\T\det Q=(\det Q)^2$.
+\end{kanit}
+
+Determinant işaretli hacim çarpanıdır (Önerme~3.18, Sonuç~3.19). $\abs{\det Q}=1$, dikgen dönüşümlerin hacmi koruduğunu söyler; işaret ise yönelimi. $\det Q=1$ olan dikgen matrislere \emph{dönme} \eng{rotation} ya da \emph{öz dikgen} matris, $\det Q=-1$ olanlara \emph{yönelimi ters çeviren} dikgen matris denir. Galerideki $R_\theta$ ve $P$ dönmedir; $Y_\theta$ ve (c)'deki $Q$ ise yönelimi ters çevirir (Alıştırma~\ref{b10:al-temel}).
+
+Dikgen matrislerin çarpımı ve tersi yine dikgendir. Bu tür ``kapalı'' yapılar matematiğin her yerinde karşımıza çıkar ve kendi adları vardır.
+
+\begin{tanim}\label{b10:tanim-grup}
+Bir $G$ kümesi ve her $g,h\in G$ çiftine bir $gh\in G$ karşılık getiren bir işlem verilsin. Her $g,h,k\in G$ için $(gh)k=g(hk)$ ise, her $g$ için $eg=ge=g$ olan bir $e\in G$ \emph{birim elemanı} varsa ve her $g$'nin $gg^{-1}=g^{-1}g=e$ olan bir $g^{-1}$ \emph{tersi} varsa $G$'ye bir \emph{grup} \eng{group} denir. Her $g,h$ için $gh=hg$ ise grup \emph{değişmelidir}. $G$'nin $e$'yi içeren, çarpım ve ters alma altında kapalı bir $H$ altkümesine \emph{altgrup} denir; $H$ de aynı işlemle bir gruptur.
+\end{tanim}
+
+$(\Z,+)$, $(\R\setminus\{0\},\cdot)$, Bölüm~3'teki permütasyonlar grubu $S_n$ (işlem bileşke) ve tersinir $n\times n$ matrislerin $GL_n(\F)$ kümesi (işlem matris çarpımı; Önerme~2.6) birer gruptur. Son ikisi $n\ge3$ (sırasıyla $n\ge2$) için değişmeli değildir.
+
+\begin{teorem}[Dikgen grup]\label{b10:grup}
+$O(n)=\set{Q\in M_n(\R)}{Q\T Q=I}$, $GL_n(\R)$'nin bir altgrubudur; $SO(n)=\set{Q\in O(n)}{\det Q=1}$ de $O(n)$'nin bir altgrubudur. $\det Y=-1$ olan herhangi bir $Y\in O(n)$ için $O(n)$, birbirinden ayrık $SO(n)$ ve $Y\,SO(n)=\set{YR}{R\in SO(n)}$ kümelerinin birleşimidir.
+\end{teorem}
+
+\begin{kanit}
+$I\T I=I$. $Q_1,Q_2\in O(n)$ ise devrik kuralı (Önerme~2.12) ile $(Q_1Q_2)\T(Q_1Q_2)=Q_2\T Q_1\T Q_1Q_2=Q_2\T Q_2=I$. Sonuç~\ref{b10:nitele}(c) gereğince $Q^{-1}=Q\T$ ve $(Q\T)\T Q\T=QQ\T=I$, yani $Q^{-1}\in O(n)$. Öyleyse $O(n)$ bir altgruptur. $\det$ çarpımsal olduğundan $\det Q_1=\det Q_2=1$ ise $\det(Q_1Q_2)=1$ ve $\det Q^{-1}=1/\det Q=1$; bu $SO(n)$'nin altgrup olduğunu verir. Son olarak $Q\in O(n)$ ve $\det Q=-1$ ise $R=Y^{-1}Q\in O(n)$ ve $\det R=(-1)(-1)=1$, yani $Q=YR\in Y\,SO(n)$; tersine $\det(YR)=-1$. Önerme~\ref{b10:det} gereğince başka olasılık yoktur.
+\end{kanit}
+
+$O(n)$'ye \emph{dikgen grup}, $SO(n)$'ye \emph{özel dikgen grup} ya da \emph{dönme grubu} denir. $SO(2)$ değişmelidir ($R_\alpha R_\beta=R_{\alpha+\beta}$; Bölüm~2). $SO(3)$ değişmeli değildir: $x$ ekseni çevresinde $90^\circ$ ve $z$ ekseni çevresinde $90^\circ$'lik dönmelerin iki sırayla bileşkeleri farklıdır (Alıştırma~\ref{b10:al-sira}).
+
+\begin{kuramnotu}[Grup kavramı nereden geldi?]
+``Grup'' sözcüğünü bu anlamda ilk kullanan, 1830--1832 yıllarında denklemlerin köklerinin permütasyonlarını inceleyen Évariste Galois'dır. Galois'nın grupları permütasyon gruplarıydı. Soyut tanıma, yani yalnızca bir işlemin özelliklerine dayanan tanıma doğru ilk adımı 1854'te Cayley attı. Felix Klein ve Sophus Lie ise 1870'lerde geometrik dönüşümlerin gruplarını incelediler; dikgen grup bunların ilk örneğidir. Grup kuramının ayrıntıları M6'nın konusudur. Burada grup kavramını yalnızca bir dil olarak kullanıyoruz: ``Dikgen matrisler bir gruptur'' cümlesi, ``çarpımı ve tersi yine dikgendir, birim matris dikgendir'' cümlesinin kısaltmasıdır.
+\end{kuramnotu}
+
+\section{Düzlemin dikgen dönüşümleri ve iki ayna}\label{b10:s-duzlem}
+
+Düzlemde uzunlukları koruyan doğrusal dönüşümlerin tam listesini çıkarmak kolaydır ve sonucu bir sürpriz içermez: dönmeler ve yansımalar. Asıl ilginç olan, iki türün birbiriyle nasıl birleştiğidir.
+
+\begin{teorem}[$O(2)$'nin sınıflandırılması]\label{b10:o2}
+Her $Q\in O(2)$ ya bir $R_\theta$ dönmesidir ($\det Q=1$) ya da bir $Y_\varphi$ yansımasıdır ($\det Q=-1$). $Y_\varphi$, $\ba=(\cos\varphi,\sin\varphi)$'yi sabit bırakır ve $\ba^\perp=(-\sin\varphi,\cos\varphi)$'yi $-\ba^\perp$'ye götürür. Yani $Y_\varphi$, $\ba$'nın gerdiği doğruya göre yansımadır.
+\end{teorem}
+
+\begin{kanit}
+$Q$'nun birinci sütunu $(a,b)$ birim vektördür: $a^2+b^2=1$. Öyleyse $a=\cos\theta$, $b=\sin\theta$ olan bir $\theta\in[0,2\pi)$ vardır (birim çemberin her noktası $e^{i\theta}$ biçimindedir; M1, Bölüm~10). $\bq_1=(\cos\theta,\sin\theta)$ ve $\bq_1^\perp=(-\sin\theta,\cos\theta)$, $\R^2$'nin dikgen birimli bir tabanıdır. İkinci sütun $\bq_2$'yi bu tabanda yazalım: $\bq_2=s\bq_1+t\bq_1^\perp$. Önerme~9.7(c) gereğince $s=\ip{\bq_2}{\bq_1}=0$, $t^2=\norm{\bq_2}^2=1$, yani $t=\pm1$. $t=1$ ise $\bq_2=(-\sin\theta,\cos\theta)$ ve $Q=R_\theta$; $\det Q=1$. $t=-1$ ise
+\[
+Q=\begin{pmatrix}\cos\theta&\sin\theta\\ \sin\theta&-\cos\theta\end{pmatrix}=Y_{\theta/2},\qquad \det Q=-1 .
+\]
+$\varphi=\theta/2$ için toplam formülleriyle
+\[
+Y_\varphi\ba=\bigl(\cos2\varphi\cos\varphi+\sin2\varphi\sin\varphi,\ \sin2\varphi\cos\varphi-\cos2\varphi\sin\varphi\bigr)=(\cos\varphi,\sin\varphi)=\ba,
+\]
+ve aynı biçimde $Y_\varphi\ba^\perp=(\sin\varphi,-\cos\varphi)=-\ba^\perp$.
+\end{kanit}
+
+Tabanı $(\ba,\ba^\perp)$ seçersek yansımanın matrisi $\diag(1,-1)$ olur. Bölüm~7'de geometriden okuduğumuz özdeğerler ($1$ ve $-1$) buradan da görülür. $Y_0=\diag(1,-1)$, $x$ eksenine göre yansımadır. İki gözlem sonraki teoremin anahtarıdır:
+\begin{equation}\label{b10:Y-R}
+Y_\varphi=R_{2\varphi}Y_0,\qquad Y_0R_\alpha=R_{-\alpha}Y_0 .
+\end{equation}
+Birincisi çarpımın doğrudan hesabıdır: $R_{2\varphi}Y_0$, $R_{2\varphi}$'nin ikinci sütununun işaretini değiştirir. İkincisinde iki yan da $\begin{psmallmatrix}\cos\alpha&-\sin\alpha\\-\sin\alpha&-\cos\alpha\end{psmallmatrix}$'dır. Geometrik anlamı açıktır: Aynada görülen bir saat ters yönde döner.
+
+\begin{teorem}[İki aynanın bileşkesi]\label{b10:iki-ayna}
+Her $\alpha,\beta,\varphi$ için
+\[
+Y_\alpha Y_\beta=R_{2(\alpha-\beta)},\qquad R_\varphi Y_\beta=Y_{\beta+\varphi/2},\qquad Y_\alpha R_\varphi=Y_{\alpha-\varphi/2}.
+\]
+Özel olarak, aralarındaki açı $\alpha-\beta$ olan iki doğruya göre art arda yansıma, $2(\alpha-\beta)$ açılı bir dönmedir. Her dönme iki yansımanın bileşkesidir ve aynalardan biri keyfi seçilebilir.
+\end{teorem}
+
+\begin{kanit}
+\eqref{b10:Y-R} ve $Y_0^2=I$ ile
+$Y_\alpha Y_\beta=R_{2\alpha}Y_0R_{2\beta}Y_0=R_{2\alpha}R_{-2\beta}Y_0Y_0=R_{2\alpha-2\beta}$. Benzer biçimde $R_\varphi Y_\beta=R_\varphi R_{2\beta}Y_0=R_{2\beta+\varphi}Y_0=Y_{\beta+\varphi/2}$ ve $Y_\alpha R_\varphi=R_{2\alpha}Y_0R_\varphi=R_{2\alpha}R_{-\varphi}Y_0=Y_{\alpha-\varphi/2}$. Son cümle için: $R_\theta$ verilsin ve $\beta$ keyfi olsun; $\alpha=\beta+\theta/2$ alınırsa $Y_\alpha Y_\beta=R_\theta$.
+\end{kanit}
+
+Bölüm~2'deki bir alıştırmada bu eşitlik toplam formülleriyle hesaplanmıştı; buradaki kanıt nedenini de gösteriyor: Her yansıma, sabit bir yansımanın bir dönmeyle bileşkesidir. Geometrik resim için bkz. Şekil~\ref{b10:sekil-iki-ayna}: $\bx$'ten $\ell_\beta$'ya, oradan $\ell_\alpha$'ya ölçülen açılar iki kez sayılır ve toplam $\bx$'e bağlı değildir. Sıra önemlidir: $Y_\beta Y_\alpha=R_{-2(\alpha-\beta)}$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth,scale=1.25]
+  % aynalar: beta=10 derece, alpha=55 derece
+  \draw[lacivert,thick] (190:2.6)--(10:2.6) node[right] {$\ell_\beta$};
+  \draw[bordo,thick] (235:2.2)--(55:2.6) node[above right] {$\ell_\alpha$};
+  \fill (0,0) circle (1pt) node[below=2pt] {$\bzero$};
+  % x noktasi: aci -25
+  \coordinate (X) at (-25:2.1);
+  \coordinate (X1) at (45:2.1);   % beta'ya gore yansima: 2*10-(-25)=45
+  \coordinate (X2) at (65:2.1);   % alpha'ya gore: 2*55-45=65
+  \draw[->,thick,zeytin] (0,0)--(X) node[below right] {$\bx$};
+  \draw[->,thick,turuncu] (0,0)--(X1) node[right] {$Y_\beta\bx$};
+  \draw[->,thick,mor] (0,0)--(X2) node[above] {$Y_\alpha Y_\beta\bx$};
+  \draw[densely dashed,acikgri!70!black] (X)--(X1);
+  \draw[densely dashed,acikgri!70!black] (X1)--(X2);
+  \draw[->,mor] (-25:1.5) arc (-25:65:1.5);
+  \node[mor,font=\small] at (-9:1.05) {$2(\alpha-\beta)$};
+\end{tikzpicture}
+\caption{İki aynanın bileşkesi bir dönmedir. $\bx$ önce $\ell_\beta$'ya, sonra $\ell_\alpha$'ya göre yansıtılınca, aynalar arasındaki açının iki katı kadar döner. Açı $\bx$'in nerede olduğuna bağlı değildir (Teorem~\ref{b10:iki-ayna}).}
+\label{b10:sekil-iki-ayna}
+\end{figure}
+
+\begin{ornek}[İki ayna arasındaki görüntüler]\label{b10:ornek-kaleydoskop}
+Aralarındaki açı $\pi/m$ olan iki düz ayna ($m\ge2$ bir tamsayı) düşünelim: $\ell_0$ ve $\ell_{\pi/m}$. Aradaki bir nesnenin bütün görüntüleri, iki yansımanın art arda uygulanmasıyla elde edilen dönüşümlerle bulunur. Teorem~\ref{b10:iki-ayna} ile $Y_{\pi/m}Y_0=R_{2\pi/m}$ ve genel olarak
+\[
+Y_{j\pi/m}Y_{k\pi/m}=R_{2\pi(j-k)/m},\qquad R_{2\pi j/m}Y_{k\pi/m}=Y_{(k+j)\pi/m},\qquad Y_{k\pi/m}R_{2\pi j/m}=Y_{(k-j)\pi/m}.
+\]
+$R_{2\pi}=I$ ve $Y_{\varphi+\pi}=Y_\varphi$ olduğundan
+\[
+D_m=\{R_0,R_{2\pi/m},\dots,R_{2\pi(m-1)/m},\ Y_0,Y_{\pi/m},\dots,Y_{(m-1)\pi/m}\}
+\]
+kümesi çarpım altında kapalıdır. Birim elemanı içerir ve her elemanın tersi de kümededir ($R_\theta^{-1}=R_{-\theta}$, $Y^{-1}=Y$). Öyleyse $D_m$, $2m$ elemanlı bir gruptur; buna \emph{dihedral grup} denir. Nesnenin kendisi dışında $2m-1$ görüntü görülür. Bunların $m-1$'i dönmüş, $m$'si yansımış görüntüdür. $m=2$ (dik aynalar) için üç görüntü vardır. Köşedeki görüntü $R_\pi$ ile elde edilir, yani \emph{yansımış değil, dönmüştür}: Köşe aynası sizi, sıradan aynanın aksine, başkalarının gördüğü gibi gösterir. $m=3$ ($60^\circ$) için beş görüntü ve nesneyle birlikte altı kopya vardır. David Brewster'in 1816'da bulduğu kaleydoskobun düzeni budur. Açı $\pi$'nin rasyonel olmayan bir katıysa $R_{2(\alpha-\beta)}$'nın kuvvetleri birbirinden farklıdır ve grup sonsuzdur.
+\end{ornek}
+
+\section{Euler'in dönme teoremi}\label{b10:s-euler}
+
+Üç boyutta da dikgen matrisleri sınıflandırabiliriz; anahtar, Bölüm~7'deki özdeğer ölçütüdür. Önce her boyutta geçerli bir determinant oyunu.
+
+\begin{lemma}\label{b10:pm1}
+$Q\in O(n)$ olsun. \textup{(a)} $\det Q=-1$ ise $-1$, $Q$'nun bir özdeğeridir. \textup{(b)} $n$ tek ve $\det Q=1$ ise $1$, $Q$'nun bir özdeğeridir. Her iki durumda da gerçel bir özvektör vardır.
+\end{lemma}
+
+\begin{kanit}
+$\lambda=\pm1$ için $Q-\lambda I=Q-\lambda QQ\T=Q(I-\lambda Q\T)=Q(I-\lambda Q)\T$, çünkü $\lambda Q\T=(\lambda Q)\T$. Çarpım teoremi ve devriğin determinantı ile
+\[
+\det(Q-\lambda I)=\det Q\cdot\det(I-\lambda Q).
+\]
+(a) $\lambda=-1$: $\det(Q+I)=\det Q\cdot\det(I+Q)=-\det(Q+I)$, öyleyse $\det(Q+I)=0$. (b) $\lambda=1$: $I-Q=-(Q-I)$ ve $n$ tek olduğundan $\det(I-Q)=(-1)^n\det(Q-I)=-\det(Q-I)$; böylece $\det(Q-I)=-\det(Q-I)$, yani $\det(Q-I)=0$. Her iki durumda $Q-\lambda I$ tersinir değildir ve özdeğer ölçütü (Teorem~7.1) $\lambda$'nın özdeğer olduğunu söyler. $Q-\lambda I$ gerçel olduğundan $(Q-\lambda I)\bx=\bzero$'ın yok etme yöntemiyle bulunan sıfırdan farklı gerçel bir çözümü vardır.
+\end{kanit}
+
+\begin{teorem}[Euler'in dönme teoremi]\label{b10:euler}
+$Q\in SO(3)$ olsun. $Q\bu=\bu$ olan bir $\bu$ birim vektörü vardır. Dahası, $\det[\bu\ \bv\ \bw]=1$ olan bir $(\bu,\bv,\bw)$ dikgen birimli tabanı ve bir $\theta$ açısı için
+\[
+P\T QP=\begin{pmatrix}1&0&0\\0&\cos\theta&-\sin\theta\\0&\sin\theta&\cos\theta\end{pmatrix},\qquad P=[\bu\ \bv\ \bw]\in SO(3).
+\]
+$Q\ne I$ ise $Q$'nun sabit bıraktığı vektörler tam olarak $\bu$'nun katlarıdır.
+\end{teorem}
+
+\begin{kanit}
+Lemma~\ref{b10:pm1}(b) $n=3$ için $Q\bu=\bu$ olan gerçel bir özvektör verir; onu birimleyelim. $U=\bu^\perp$ altuzayı $Q$ altında değişmezdir: $\bx\perp\bu$ ise, Teorem~\ref{b10:olcut}(b) ile, $\ip{Q\bx}{\bu}=\ip{Q\bx}{Q\bu}=\ip{\bx}{\bu}=0$. Dikgen ayrışım (Teorem~9.12) $\R^3=\spn\{\bu\}\oplus U$ verir, öyleyse $\dim U=2$. $U$'nun dikgen birimli bir tabanı $(\bv,\bw)$ olsun (Sonuç~9.9). $\det[\bu\ \bv\ \bw]=\pm1$'dir (Önerme~\ref{b10:det}). $-1$ ise $\bw$ yerine $-\bw$ alarak determinantı $1$ yaparız. $P=[\bu\ \bv\ \bw]$ dikgendir ve $M=P\T QP$'nin $(i,j)$ elemanı $\bp_i\T Q\bp_j=\ip{Q\bp_j}{\bp_i}$'dir. $Q\bu=\bu$ olduğundan $M$'nin birinci sütunu $\be_1$'dir. $Q\bv,Q\bw\in U$ olduğundan $j=2,3$ için $\ip{Q\bp_j}{\bu}=0$, yani birinci satır da $(1,0,0)$'dır. Öyleyse $M=\begin{psmallmatrix}1&0\\0&B\end{psmallmatrix}$ biçimindedir, $B\in M_2(\R)$. $M$ üç dikgen matrisin çarpımı olarak dikgendir (Teorem~\ref{b10:grup}); sütunlarının dikgen birimliliği $B$'nin sütunlarının dikgen birimliliğini verir, yani $B\in O(2)$. Ayrıca $\det B=\det M=\det P\T\det Q\det P=1$. Teorem~\ref{b10:o2} gereğince $B=R_\theta$. Son iddia: $M\bx=\bx$ ise $x_1$ keyfi ve $R_\theta(x_2,x_3)\T=(x_2,x_3)\T$'dir. $\theta\notin2\pi\Z$ ise $R_\theta$'nın özdeğerleri $e^{\pm i\theta}\ne1$ olduğundan $x_2=x_3=0$. $\theta\in2\pi\Z$ ise $M=I$, yani $Q=I$.
+\end{kanit}
+
+$\bu$'nun gerdiği doğruya $Q$'nun \emph{dönme ekseni}, $\theta$'ya \emph{dönme açısı} denir. Teorem, $Q$'nun $(\bu,\bv,\bw)$ ``çerçevesinde'' $\bu$'yu sabit bırakıp $\bv$, $\bw$ düzleminde $R_\theta$ gibi davrandığını söylüyor: Euler'in kıpırdamayan çapı $\bu$'dur. Üç dikgen birimli vektörden oluşan $\det=1$ koşullu bir çerçeveye \emph{sağ elli} çerçeve denir. Sağ elin başparmağı $\bu$'yu gösterirken öbür parmaklar $\bv$'den $\bw$'ye doğru kıvrılır ve $\theta>0$ bu yöndeki dönmedir.
+
+\begin{sonuc}[Dönme açısı ve iz]\label{b10:iz}
+$Q\in SO(3)$, $\theta$ açılı bir dönmeyse $\tr Q=1+2\cos\theta$. Özel olarak $\abs\theta\in[0,\pi]$, $\cos\abs\theta=(\tr Q-1)/2$ ile belirlidir.
+\end{sonuc}
+
+\begin{kanit}
+$P\T=P^{-1}$ olduğundan $Q$ ile $P\T QP$ benzerdir ve benzer matrislerin izleri eşittir (Teorem~7.4). İkincinin izi $1+2\cos\theta$'dır.
+\end{kanit}
+
+$\det Q=-1$ olan bir $Q\in O(3)$ için de Lemma~\ref{b10:pm1}(a) ve aynı kanıt, bir $\bu$ ekseni için $P\T QP=\diag(-1,R_\theta)$ verir. Yani $Q$, $\bu$ çevresinde bir dönmeyle $\bu^\perp$ düzlemine göre yansımanın bileşkesidir (\emph{dönerek yansıma}). $\theta=0$ düz yansımayı, $\theta=\pi$ ise $\bx\mapsto-\bx$ ``noktaya göre yansımayı'' verir.
+
+\begin{ornek}[Küpün köşegeni çevresinde $120^\circ$]\label{b10:ornek-kup}
+Galerideki $P=\begin{psmallmatrix}0&0&1\\1&0&0\\0&1&0\end{psmallmatrix}$'yi ele alalım. Sütunları dikgen birimlidir ve $\det P=1$'dir (Sarrus kuralıyla ya da $P$'nin bir çift permütasyona karşılık gelmesinden; Bölüm~3). Öyleyse $P$ bir dönmedir. Ekseni: $P(1,1,1)\T=(1,1,1)\T$, yani eksen küpün $\bzero$'dan $(1,1,1)$'e uzanan köşegenidir. Açısı: $\tr P=0=1+2\cos\theta$, $\cos\theta=-\frac12$, $\abs\theta=120^\circ$. Bu sonucu doğrudan da görebiliriz: $P^3=I$ ($\be_1\to\be_2\to\be_3\to\be_1$), öyleyse $3\theta\in2\pi\Z$ olmalıdır. Geometrik olarak, birim küpün $\bzero$'daki köşesinden çıkan üç kenar köşegenle eşit açılar yapar ve köşegen çevresinde üçte bir tur döndürülünce yer değiştirir. Dönme yönünü, yani $\theta=+120^\circ$ mi $-120^\circ$ mi olduğunu, bir formülle belirleyeceğiz (Kesim~\ref{b10:s-rodrigues}).
+\end{ornek}
+
+$SO(3)$ bir grup olduğundan iki dönmenin bileşkesi de tek bir eksen çevresinde tek bir dönmedir: Önce $x$, sonra $z$ ekseni çevresinde çeyrek tur, bir eksen çevresinde $120^\circ$'dir (Alıştırma~\ref{b10:al-sira}).
+
+\subsection*{Kristalografik kısıt}
+
+Bir kristalde atomlar uzayda düzenli, kendini yineleyen bir desen oluşturur. Matematiksel modeli bir \emph{kafestir} \eng{lattice}: $\R^n$'nin bir $(\bb_1,\dots,\bb_n)$ tabanı için
+\[
+L=\set{m_1\bb_1+\dots+m_n\bb_n}{m_1,\dots,m_n\in\Z}.
+\]
+Bir $Q\in SO(n)$ dönmesi $QL\subseteq L$ koşulunu sağlıyorsa, $Q$'ya kafesin bir \emph{simetrisi} diyelim. Kare kafesin ($\bb_1=\be_1$, $\bb_2=\be_2$) $90^\circ$'lik, eşkenar üçgen kafesin $60^\circ$'lik dönme simetrisi vardır. Beşgen simetrisi olan bir düzlem kafesi bulmaya çalışan biri başarılı olamaz:
+
+\begin{teorem}[Kristalografik kısıt]\label{b10:kristal}
+$n=2$ ya da $n=3$ olsun ve $Q\in SO(n)$, bir $L$ kafesinin $\theta$ açılı bir dönme simetrisi olsun. O zaman $2\cos\theta\in\{-2,-1,0,1,2\}$'dir. Yani $\abs\theta\in\{0,60^\circ,90^\circ,120^\circ,180^\circ\}$ ve $Q$'nun mertebesi (en küçük $Q^k=I$ kuvveti) $1$, $6$, $4$, $3$ ya da $2$'dir.
+\end{teorem}
+
+\begin{kanit}
+$Q\bb_j\in L$ olduğundan $Q\bb_j=\sum_im_{ij}\bb_i$ olacak biçimde $m_{ij}\in\Z$ vardır. Yani $T_Q$'nun $\B=(\bb_1,\dots,\bb_n)$ tabanındaki matrisi $M=(m_{ij})$ \emph{tamsayılı} bir matristir. Taban değişimi teoremi (Teorem~6.12) gereğince $M=B^{-1}QB$, burada $B=[\bb_1\ \cdots\ \bb_n]$. Öyleyse $\tr Q=\tr M\in\Z$ (Teorem~7.4). $n=2$ ise $Q=R_\theta$ ve $\tr Q=2\cos\theta$; $n=3$ ise Sonuç~\ref{b10:iz} ile $\tr Q=1+2\cos\theta$. Her iki durumda $2\cos\theta$, $[-2,2]$ aralığında bir tamsayıdır. $2\cos\theta=-2,-1,0,1,2$ sırasıyla $\abs\theta=180^\circ,120^\circ,90^\circ,60^\circ,0^\circ$ verir; mertebeler $2,3,4,6,1$'dir.
+\end{kanit}
+
+Örneğin $72^\circ$'lik dönme için $2\cos72^\circ=(\sqrt5-1)/2\approx0{,}618$ tamsayı değildir. Kanıtın özü, tabandan bağımsız bir sayının (izin) iki yoldan hesaplanmasıdır: Kafes tabanında tamsayı, dikgen birimli tabanda $1+2\cos\theta$.
+
+\begin{sasirtan}[Yasak simetrili kristaller]
+Kristalografik kısıt on dokuzuncu yüzyıldan beri kristalografların temel kuralıydı: Kristallerde beş katlı simetri olamaz. 8 Nisan 1982'de Dan Shechtman, hızla soğutulmuş bir alüminyum--mangan alaşımının elektron kırınım deseninde on katlı bir simetri gördü. Defterine düştüğü notun yanına üç soru işareti koyduğu anlatılır. Bulgu 1984'te yayımlandı ve uzun süre kuşkuyla karşılandı. Linus Pauling yıllarca buna karşı çıktı. Çözüm, Roger Penrose'un 1974'te bulduğu, beş katlı simetriye sahip ama \emph{periyodik olmayan} döşemelerdeydi. Shechtman'ın ``yarı kristalleri'' düzenliydi ama bir kafes değildi. Teorem~\ref{b10:kristal} yanlış değildi; varsayımı (atomların bir kafes üzerinde yinelenmesi) sağlanmıyordu. Shechtman 2011'de Nobel Kimya Ödülü'nü aldı ve kristalin tanımı periyodiklik yerine kırınım deseninin keskinliğine dayanacak biçimde değiştirildi.
+\end{sasirtan}
+
+\section{Rodrigues formülü ve Cayley dönüşümü}\label{b10:s-rodrigues}
+
+Euler'in teoremi her dönmenin bir ekseni ve açısı olduğunu söyler. Tersine, bir $\bn$ birim vektörü ve bir $\theta$ açısı verildiğinde, ``$\bn$ çevresinde $\theta$ kadar dönme''nin matrisi nedir? Yanıt için vektörel çarpımı bir matrisle yazacağız. $\ba\in\R^3$ için
+\[
+K_\ba=\begin{pmatrix}0&-a_3&a_2\\ a_3&0&-a_1\\ -a_2&a_1&0\end{pmatrix},\qquad \ba\times\bx=K_\ba\bx=(a_2x_3-a_3x_2,\ a_3x_1-a_1x_3,\ a_1x_2-a_2x_1).
+\]
+Bu, M3, Bölüm~1'deki vektörel çarpımdır; burada onu yalnızca bu formülle tanımlıyor ve gereken özelliklerini kanıtlıyoruz.
+
+\begin{lemma}[Vektörel çarpımın matrisi]\label{b10:capraz}
+$\ba,\bx,\by,\bz\in\R^3$ olsun.
+\textup{(a)} $K_\ba\T=-K_\ba$, $\ba\times\ba=\bzero$ ve $\ip{\ba\times\bx}{\bx}=\ip{\ba\times\bx}{\ba}=0$.
+\textup{(b)} $\det[\bx\ \by\ \bz]=\ip{\bz}{\bx\times\by}$; özel olarak $\det[\bx\ \by\ \bx\times\by]=\norm{\bx\times\by}^2$.
+\textup{(c)} $\norm{\bn}=1$ ise $K_\bn^2=\bn\bn\T-I$, yani $\bn\times(\bn\times\bx)=(\bn\cdot\bx)\bn-\bx$, ve $\norm{\bn\times\bx}^2=\norm{\bx}^2-(\bn\cdot\bx)^2$.
+\end{lemma}
+
+\begin{kanit}
+(a) $K_\ba\T=-K_\ba$ matrise bakınca görülür. $K_\ba\ba$'nın birinci bileşeni $a_2a_3-a_3a_2=0$; öbürleri de böyle. Ters simetri her $\bx,\by$ için $\ip{K_\ba\bx}{\by}=\by\T K_\ba\bx=(K_\ba\T\by)\T\bx=-\ip{K_\ba\by}{\bx}$ verir; $\by=\bx$ alınınca $\ip{K_\ba\bx}{\bx}=0$, $\by=\ba$ alınınca $\ip{K_\ba\bx}{\ba}=-\ip{K_\ba\ba}{\bx}=0$.
+(b) Üçüncü sütuna göre Laplace açılımı (Teorem~3.13): $\det[\bx\ \by\ \bz]=z_1(x_2y_3-x_3y_2)-z_2(x_1y_3-x_3y_1)+z_3(x_1y_2-x_2y_1)=\ip{\bz}{\bx\times\by}$.
+(c) $K_\bn$'nin birinci satırı $(0,-n_3,n_2)$, sütunları $(0,n_3,-n_2)\T$, $(-n_3,0,n_1)\T$, $(n_2,-n_1,0)\T$'dir. Satır--sütun çarpımları $K_\bn^2$'nin birinci satırını verir: $-n_3^2-n_2^2=n_1^2-1$, $n_1n_2$ ve $n_1n_3$. İndisleri $1\to2\to3\to1$ döngüsel olarak kaydırmak $K_\bn$'nin girdilerini aynı biçimde kaydırdığından öbür satırlar da böyle hesaplanır: $(K_\bn^2)_{ij}=n_in_j-\delta_{ij}$. Son eşitlik: (a) ile $\norm{K_\bn\bx}^2=\bx\T K_\bn\T K_\bn\bx=-\bx\T K_\bn^2\bx=\bx\T(I-\bn\bn\T)\bx=\norm{\bx}^2-(\bn\cdot\bx)^2$.
+\end{kanit}
+
+\begin{teorem}[Rodrigues formülü]\label{b10:rodrigues}
+$\bn$ birim vektör, $(\bn,\bv,\bw)$ sağ elli bir dikgen birimli çerçeve olsun ve $Q$, bu çerçevedeki matrisi $\diag(1,R_\theta)$ olan doğrusal dönüşüm olsun. O zaman $\bw=\bn\times\bv$ ve
+\begin{equation}\label{b10:rod}
+Q=I+\sin\theta\,K_\bn+(1-\cos\theta)K_\bn^2,\qquad Q\bx=\cos\theta\,\bx+\sin\theta\,(\bn\times\bx)+(1-\cos\theta)(\bn\cdot\bx)\,\bn .
+\end{equation}
+Özel olarak $Q$ yalnızca $\bn$'ye ve $\theta$'ya bağlıdır; ona $\bn$ çevresinde $\theta$ açılı dönme diyecek ve $R_{\bn,\theta}$ ile göstereceğiz. Ayrıca $\tr R_{\bn,\theta}=1+2\cos\theta$ ve $R_{\bn,\theta}-R_{\bn,\theta}\T=2\sin\theta\,K_\bn$.
+\end{teorem}
+
+\begin{kanit}
+$\bn\times\bv$, $\bn$'ye ve $\bv$'ye diktir (Lemma~\ref{b10:capraz}(a)) ve normu $\sqrt{1-(\bn\cdot\bv)^2}=1$'dir (Lemma~\ref{b10:capraz}(c)). $\spn\{\bn,\bv\}^\perp$ bir boyutlu olduğundan $\bn\times\bv=\pm\bw$. Lemma~\ref{b10:capraz}(b) ile $\det[\bn\ \bv\ \bn\times\bv]=1>0$; $\det[\bn\ \bv\ \bw]=1$ olduğundan işaret artıdır: $\bw=\bn\times\bv$. Lemma~\ref{b10:capraz}(c) ile $\bn\times\bw=\bn\times(\bn\times\bv)=-\bv$. Öyleyse $K_\bn$ çerçeveyi $\bn\mapsto\bzero$, $\bv\mapsto\bw$, $\bw\mapsto-\bv$ diye götürür; çerçevedeki matrisi $\diag(0,J)$'dir, burada $J=R_{\pi/2}=\begin{psmallmatrix}0&-1\\1&0\end{psmallmatrix}$, ve $K_\bn^2$'ninki $\diag(0,-I_2)$'dir. Öyleyse \eqref{b10:rod} eşitliğinin sağ yanının çerçevedeki matrisi
+\[
+\begin{pmatrix}1&0\\0&I_2+\sin\theta\,J-(1-\cos\theta)I_2\end{pmatrix}=\begin{pmatrix}1&0\\0&\cos\theta\,I_2+\sin\theta\,J\end{pmatrix}=\diag(1,R_\theta).
+\]
+Aynı tabandaki matrisleri eşit olan iki dönüşüm eşittir (Teorem~6.9). İkinci biçim $K_\bn^2\bx=(\bn\cdot\bx)\bn-\bx$'ten gelir. İz: $\tr K_\bn=0$, $\tr K_\bn^2=\tr(\bn\bn\T)-3=\norm{\bn}^2-3=-2$; toplam $3-2(1-\cos\theta)=1+2\cos\theta$. Son olarak $K_\bn\T=-K_\bn$ ve $K_\bn^2$ simetrik olduğundan $Q\T=I-\sin\theta K_\bn+(1-\cos\theta)K_\bn^2$ ve $Q-Q\T=2\sin\theta K_\bn$.
+\end{kanit}
+
+Rodrigues formülünün \eqref{b10:rod} ikinci biçimi geometrik olarak okunur (Şekil~\ref{b10:sekil-eksen}): $\bx=\bx_\parallel+\bx_\perp$, $\bx_\parallel=(\bn\cdot\bx)\bn$ yazılırsa $\bx_\parallel$ yerinde kalır, $\bx_\perp$ ise kendisiyle aynı uzunlukta ve ona dik olan $\bn\times\bx$ ile gerdiği düzlemde $\theta$ kadar döner: $Q\bx=\bx_\parallel+\cos\theta\,\bx_\perp+\sin\theta\,(\bn\times\bx)$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth,scale=1.35]
+  \coordinate (O) at (0,0);
+  \coordinate (C) at (0,1.8);
+  \def\rx{1.8} \def\ry{0.6}
+  \draw[acikgri!80!black] (C) ellipse ({\rx} and {\ry});
+  \draw[->,thick] (0,-0.35)--(0,3.3) node[above] {$\bn$};
+  \fill (O) circle (1pt) node[left] {$\bzero$};
+  \coordinate (X) at ({\rx*cos(-110)},{1.8+\ry*sin(-110)});
+  \coordinate (N) at ({\rx*cos(-20)},{1.8+\ry*sin(-20)});
+  \coordinate (QX) at ({\rx*cos(40)},{1.8+\ry*sin(40)});
+  \draw[->,very thick,lacivert] (O)--(C) node[midway,left] {$\bx_\parallel$};
+  \draw[->,thick,zeytin] (O)--(X) node[below left] {$\bx$};
+  \draw[->,thick,bordo] (O)--(QX) node[right] {$Q\bx$};
+  \draw[->,densely dashed,zeytin] (C)--(X) node[midway,above left=-1pt,font=\small] {$\bx_\perp$};
+  \draw[->,densely dashed,turuncu] (C)--(N) node[right,font=\small] {$\bn\times\bx$};
+  \draw[densely dashed,bordo] (C)--(QX);
+  \draw[->,mor] ({0.6*cos(-110)},{1.8+0.2*sin(-110)}) arc[start angle=-110,end angle=40,x radius=0.6,y radius=0.2];
+  \node[mor] at (0.15,1.45) {$\theta$};
+\end{tikzpicture}
+\caption{Rodrigues formülünün geometrisi. $\bx_\parallel$ eksen üzerinde kalır; $\bx_\perp$, $\bn$'ye dik düzlemde $\bn\times\bx$ yönüne doğru $\theta$ kadar döner. Dönme, $\bn$'nin ucundan bakıldığında saat yönünün tersinedir (sağ el kuralı).}
+\label{b10:sekil-eksen}
+\end{figure}
+
+\begin{sonuc}[Eksen ve açının bulunması]\label{b10:eksen-aci}
+$Q\in SO(3)$ ve $Q-Q\T=K_\bc$ olsun. \textup{(a)} $\bc\ne\bzero$ ise $Q=R_{\bn,\theta}$, burada $\bn=\bc/\norm\bc$, $\sin\theta=\norm\bc/2$, $\cos\theta=(\tr Q-1)/2$ ve $0<\theta<\pi$. \textup{(b)} $\bc=\bzero$ ise ya $Q=I$ ya da $Q=R_{\bn,\pi}=2\bn\bn\T-I$; ikinci durumda $Q+I=2\bn\bn\T$'nin sıfırdan farklı her sütunu $\bn$'nin bir katıdır.
+\end{sonuc}
+
+\begin{kanit}
+Euler'in teoremi ve Teorem~\ref{b10:rodrigues} gereğince $Q=R_{\bn,\theta}$ olan bir $(\bn,\theta)$ vardır. $K_{-\bn}=-K_\bn$ ve $\sin(-\theta)=-\sin\theta$ olduğundan \eqref{b10:rod}, $R_{-\bn,-\theta}=R_{\bn,\theta}$ verir; gerekirse $(\bn,\theta)$'yı $(-\bn,-\theta)$ ile değiştirerek $\theta\in[0,\pi]$ alabiliriz. Teorem~\ref{b10:rodrigues} ile $\bc=2\sin\theta\,\bn$ ve $\tr Q=1+2\cos\theta$. (a) $\bc\ne\bzero$ ise $\sin\theta>0$, yani $0<\theta<\pi$, $\norm\bc=2\sin\theta$ ve $\bn=\bc/\norm\bc$. (b) $\bc=\bzero$ ise $\sin\theta=0$, yani $\theta=0$ ($Q=I$) ya da $\theta=\pi$; ikincisinde \eqref{b10:rod} $Q=I+2K_\bn^2=2\bn\bn\T-I$ verir.
+\end{kanit}
+
+Küp örneğindeki (Örnek~\ref{b10:ornek-kup}) $P$ için $P-P\T=\begin{psmallmatrix}0&-1&1\\1&0&-1\\-1&1&0\end{psmallmatrix}=K_{(1,1,1)}$. Öyleyse $\bn=\frac1{\sqrt3}(1,1,1)$, $\sin\theta=\frac{\sqrt3}2$ ve $\theta=+120^\circ$: $(1,1,1)$'in ucundan bakan biri, $P$'nin küpü saat yönünün tersine döndürdüğünü görür.
+
+\begin{ornek}[Verilen bir dikgen matrisin ekseni ve açısı]\label{b10:ornek-eksen}
+\[
+A=\frac19\begin{pmatrix}1&-4&8\\8&4&1\\-4&7&4\end{pmatrix}
+\]
+olsun. Sütunların normlarının karesi $(1+64+16)/81=(16+16+49)/81=(64+1+16)/81=1$; birinci ile ikinci sütunun iç çarpımı $(-4+32-28)/81=0$ ve öbür ikisi de sıfırdır. Öyleyse $A\in O(3)$. Sarrus kuralıyla $\det A=1$, yani $A$ bir dönmedir. $\tr A=9/9=1$, öyleyse $\cos\theta=0$. Ters simetrik kısım
+\[
+A-A\T=\frac19\begin{pmatrix}0&-12&12\\12&0&-6\\-12&6&0\end{pmatrix}=K_\bc,\qquad \bc=\tfrac19(6,12,12)=\tfrac23(1,2,2).
+\]
+$\norm\bc=2$, öyleyse $\sin\theta=1$, $\theta=90^\circ$ ve $\bn=\frac13(1,2,2)$. Sağlama: $A(1,2,2)\T=\frac19(1-8+16,\ 8+8+2,\ -4+14+8)\T=(1,2,2)\T$. $A$, $(1,2,2)$ doğrultusu çevresinde çeyrek turluk bir dönmedir. Rodrigues formülü (Teorem~\ref{b10:rodrigues}) $\bn=\frac13(1,2,2)$, $\theta=\pi/2$ ile $I+K_\bn+K_\bn^2=K_\bn+\bn\bn\T$ verir ve bu tam olarak $A$'dır.
+\end{ornek}
+
+\subsection*{Cayley dönüşümü}
+
+Euler'in teoremi bir dönmeyi üç sayıyla (eksen doğrultusu için iki, açı için bir) betimler, ama bu sayılar trigonometrik fonksiyonların içinden çıkar. Cayley 1846'da dönmeleri yalnızca dört işlemle, rasyonel olarak üretmenin bir yolunu gösterdi. $A\T=-A$ olan matrislere \emph{ters simetrik} \eng{skew-symmetric} denir; $K_\ba$ böyledir ve her $3\times3$ ters simetrik matris bir $K_\ba$'dır.
+
+\begin{teorem}[Cayley dönüşümü]\label{b10:cayley}
+$A\in M_n(\R)$ ters simetrik olsun. $I-A$ tersinirdir ve
+\[
+Q=(I+A)(I-A)^{-1}
+\]
+bir dönmedir ($Q\in SO(n)$); ayrıca $-1$, $Q$'nun özdeğeri değildir. Tersine, $-1$'i özdeğer olarak taşımayan her $Q\in O(n)$ tek bir ters simetrik matristen bu yolla elde edilir: $A=(Q-I)(Q+I)^{-1}$.
+\end{teorem}
+
+\begin{kanit}
+$(I-A)\bx=\bzero$ ise $0=\bx\T(I-A)\bx=\norm\bx^2-\bx\T A\bx$. $\bx\T A\bx$ bir sayıdır ve devriğine eşittir: $\bx\T A\bx=\bx\T A\T\bx=-\bx\T A\bx$, yani $\bx\T A\bx=0$. Öyleyse $\bx=\bzero$ ve $I-A$ tersinirdir (Teorem~2.9). $(I-A)(I+A)=I-A^2=(I+A)(I-A)$ eşitliğinin iki yanı soldan ve sağdan $(I-A)^{-1}$ ile çarpılınca $(I+A)(I-A)^{-1}=(I-A)^{-1}(I+A)$ çıkar. Devrik kuralları (Önerme~2.12; tersin devriği devriğin tersidir) ile $Q\T=\bigl((I-A)^{-1}\bigr)\T(I+A)\T=(I+A)^{-1}(I-A)$. Öyleyse
+\[
+Q\T Q=(I+A)^{-1}(I-A)(I+A)(I-A)^{-1}=(I+A)^{-1}(I+A)(I-A)(I-A)^{-1}=I .
+\]
+$I+A=(I-A)\T$ olduğundan $\det(I+A)=\det(I-A)$ ve $\det Q=1$. Ayrıca $Q+I=(I+A)(I-A)^{-1}+(I-A)(I-A)^{-1}=2(I-A)^{-1}$ tersinirdir, yani $-1$ özdeğer değildir (Teorem~7.1). Bu son hesap $A$'yı da geri verir: $Q-I=2A(I-A)^{-1}$, dolayısıyla $(Q-I)(Q+I)^{-1}=2A(I-A)^{-1}\cdot\frac12(I-A)=A$.
+
+Tersine $Q\in O(n)$ ve $Q+I$ tersinir olsun; $A=(Q-I)(Q+I)^{-1}$ diyelim. $Q\T+I=Q\T(I+Q)$ ve $Q\T-I=Q\T(I-Q)$ olduğundan
+\[
+A\T=(Q\T+I)^{-1}(Q\T-I)=(I+Q)^{-1}QQ\T(I-Q)=-(Q+I)^{-1}(Q-I)=-A,
+\]
+son adımda $Q-I$ ile $(Q+I)^{-1}$'in değişmeliliği kullanıldı. $I-A=\bigl((Q+I)-(Q-I)\bigr)(Q+I)^{-1}=2(Q+I)^{-1}$ ve $I+A=2Q(Q+I)^{-1}$; öyleyse $(I+A)(I-A)^{-1}=2Q(Q+I)^{-1}\cdot\frac12(Q+I)=Q$. Teklik, bir önceki paragrafta $A$'nın $Q$'dan geri elde edilmesidir.
+\end{kanit}
+
+\begin{ornek}[Rasyonel dönmeler ve Pisagor üçlüleri]\label{b10:ornek-cayley}
+$n=2$ ve $A=\begin{psmallmatrix}0&-t\\t&0\end{psmallmatrix}$ ise $(I-A)^{-1}=\frac1{1+t^2}\begin{psmallmatrix}1&-t\\t&1\end{psmallmatrix}$ ve
+\[
+Q=(I+A)(I-A)^{-1}=\frac1{1+t^2}\begin{pmatrix}1-t^2&-2t\\2t&1-t^2\end{pmatrix}=R_\theta,
+\]
+burada $\cos\theta=(1-t^2)/(1+t^2)$ ve $\sin\theta=2t/(1+t^2)$.
+$t=\tan(\theta/2)$ olduğu yarım açı formüllerinden görülür. $t$ rasyonelse $R_\theta$'nın elemanları rasyoneldir. $t=p/q$ yazınca $(q^2-p^2)^2+(2pq)^2=(q^2+p^2)^2$ çıkar: Öklid'in Pisagor üçlüleri formülü. $t=\frac12$, $\bigl(\frac35,\frac45\bigr)$'ü; $t=\frac23$, $\bigl(\frac5{13},\frac{12}{13}\bigr)$'ü verir. Dışarıda kalan tek dönme $-1$ özdeğerli $R_\pi=-I$'dır ve $t\to\infty$'a karşılık gelir.
+
+$n=3$'te $A=\tan(\theta/2)K_\bn$ alınırsa $Q=R_{\bn,\theta}$ olur. Kanıt için Teorem~\ref{b10:rodrigues} kanıtındaki çerçeveyi kullanalım: Orada $A$'nın matrisi $\diag(0,tJ)$, $t=\tan(\theta/2)$, olur ve iki boyutlu hesap $(I+tJ)(I-tJ)^{-1}=R_\theta$ verir. Örneğin $\bc=\tan45^\circ\cdot\frac13(1,2,2)$ için $(I+K_\bc)(I-K_\bc)^{-1}$, Örnek~\ref{b10:ornek-eksen} içindeki $A$ matrisidir. Rasyonel bir $\bc$, elemanları rasyonel bir dönme verir.
+\end{ornek}
+
+\section{Yansımalar: Householder ve Cartan--Dieudonné}\label{b10:s-householder}
+
+Düzlemde her dönme iki yansımanın bileşkesiydi (Teorem~\ref{b10:iki-ayna}). Bu kesimde aynı şeyin her boyutta doğru olduğunu göreceğiz: Yansımalar dikgen grubun yapı taşlarıdır.
+
+\begin{tanim}\label{b10:tanim-householder}
+$\bu\in\R^n$ birim vektör olsun. $H_\bu=I-2\bu\bu\T$ matrisine $\bu^\perp$ hiperdüzlemine göre \emph{yansıma} ya da \emph{Householder matrisi} denir: $H_\bu\bx=\bx-2\ip{\bx}{\bu}\bu$.
+\end{tanim}
+
+\begin{onerme}\label{b10:householder}
+$H=H_\bu$ için: \textup{(a)} $\bx\perp\bu$ ise $H\bx=\bx$; $H\bu=-\bu$. \textup{(b)} $H\T=H$, $H^2=I$, $H\in O(n)$ ve $\det H=-1$. \textup{(c)} $\norm\bx=\norm\by$ ve $\bx\ne\by$ ise $\bu=(\bx-\by)/\norm{\bx-\by}$ için $H_\bu\bx=\by$ ve $H_\bu\by=\bx$.
+\end{onerme}
+
+\begin{kanit}
+(a) $\ip{\bx}{\bu}=0$ ise $H\bx=\bx$; $H\bu=\bu-2\bu(\bu\T\bu)=-\bu$. (b) $(\bu\bu\T)\T=\bu\bu\T$, ve $\bu\T\bu=1$ olduğundan $H^2=I-4\bu\bu\T+4\bu(\bu\T\bu)\bu\T=I$; öyleyse $H\T H=H^2=I$. $\bu$'yu dikgen birimli bir $(\bu,\bff_2,\dots,\bff_n)$ tabanına genişletelim (Sonuç~9.9). (a) gereğince $H$'nin bu tabandaki matrisi $\diag(-1,1,\dots,1)$'dir; benzer matrislerin determinantı eşit olduğundan $\det H=-1$. (c) $\ip{\bx-\by}{\bx+\by}=\norm\bx^2-\norm\by^2=0$ (gerçel iç çarpım simetriktir). $\bx=\frac12(\bx+\by)+\frac12(\bx-\by)$ yazalım. İlk terim $\bu$'ya dik olduğundan $H$ onu sabit bırakır, ikincisi $\bu$'nun katı olduğundan işaret değiştirir: $H\bx=\frac12(\bx+\by)-\frac12(\bx-\by)=\by$. $H^2=I$ olduğundan $H\by=\bx$.
+\end{kanit}
+
+$n=2$ ve $\bu=(-\sin\varphi,\cos\varphi)$ için $H_\bu=\begin{psmallmatrix}1-2\sin^2\varphi&2\sin\varphi\cos\varphi\\2\sin\varphi\cos\varphi&1-2\cos^2\varphi\end{psmallmatrix}=Y_\varphi$, yani düzlemdeki yansıma (Kesim~\ref{b10:s-duzlem}). Galerideki (Örnek~\ref{b10:ornek-galeri}(c)) simetrik dikgen $Q$, $H_\bu$ biçimindedir: $I-Q=\frac13\begin{psmallmatrix}2&-2&-2\\-2&2&2\\-2&2&2\end{psmallmatrix}=2\bu\bu\T$, $\bu=\frac1{\sqrt3}(1,-1,-1)$. (c)'nin geometrisi için bkz. Şekil~\ref{b10:sekil-householder}: Ayna, $\bx$ ile $\by$'nin ``açıortay'' hiperdüzlemidir.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth,scale=1.15]
+  \fill[acikmavi!35] (-2.6,-1.0)--(1.6,-1.0)--(2.8,0.9)--(-1.4,0.9)--cycle;
+  \node[lacivert] at (2.25,0.55) {$\bu^\perp$};
+  \coordinate (O) at (0,0);
+  \coordinate (X) at (1.0,2.3);
+  \coordinate (Y) at (1.0,-2.3);
+  \coordinate (M) at (1.0,0);
+  \draw[->,thick,zeytin] (O)--(X) node[above] {$\bx$};
+  \draw[->,thick,bordo] (O)--(Y) node[below] {$H_\bu\bx=\by$};
+  \draw[densely dashed] (X)--(Y);
+  \draw[->,very thick,turuncu] (O)--(0,1.1) node[left] {$\bu$};
+  \draw[->,thick,mor] (O)--(M) node[below right] {$\tfrac12(\bx+\by)$};
+  \draw (1.0,0.18)--(0.82,0.18)--(0.82,0);
+  \fill (O) circle (1pt) node[left] {$\bzero$};
+\end{tikzpicture}
+\caption{Hiperdüzleme göre yansıma. $H_\bu$, $\bu^\perp$'deki her vektörü sabit bırakır ve $\bu$'yu $-\bu$'ya götürür. Normları eşit $\bx$ ile $\by$ için $\bu\parallel\bx-\by$ alınırsa $H_\bu\bx=\by$: $\frac12(\bx+\by)$ aynada kalır, $\frac12(\bx-\by)$ işaret değiştirir.}
+\label{b10:sekil-householder}
+\end{figure}
+
+\begin{teorem}[Cartan--Dieudonné, $\R^n$ için]\label{b10:cartan}
+Her $Q\in O(n)$ en çok $n$ yansımanın çarpımıdır ($Q=I$ için boş çarpım). Yansıma sayısı $r$ ise $\det Q=(-1)^r$; özel olarak her dönme çift sayıda yansımanın çarpımıdır.
+\end{teorem}
+
+\begin{kanit}
+$m=0,1,\dots,n$ üzerine tümevarımla şunu gösterelim: En çok $m$ yansımanın bir $G_m$ çarpımı vardır ki $G_mQ$ dönüşümü $\be_1,\dots,\be_m$'yi sabit bırakır. $m=0$ için $G_0=I$. $G_mQ$, $\be_1,\dots,\be_m$'yi sabit bıraksın ve $m<n$ olsun. $\bx=G_mQ\be_{m+1}$ diyelim. $\bx=\be_{m+1}$ ise $G_{m+1}=G_m$ alırız. Değilse $\norm\bx=\norm{\be_{m+1}}=1$ olduğundan, Önerme~\ref{b10:householder}(c) ile $\bu=(\bx-\be_{m+1})/\norm{\bx-\be_{m+1}}$ için $H_\bu\bx=\be_{m+1}$. $H_\bu$, $\be_1,\dots,\be_m$'yi bozmaz: $i\le m$ için $G_mQ$ dikgen olduğundan ve $\be_i$'yi sabit bıraktığından
+\[
+\ip{\bx}{\be_i}=\ip{G_mQ\be_{m+1}}{G_mQ\be_i}=\ip{\be_{m+1}}{\be_i}=0,
+\]
+yani $\bu\perp\be_i$ ve $H_\bu\be_i=\be_i$. $G_{m+1}=H_\bu G_m$, en çok $m+1$ yansımanın çarpımıdır ve $G_{m+1}Q$, $\be_1,\dots,\be_{m+1}$'i sabit bırakır. $m=n$'de $G_nQ=I$ olur. $G_n=H_r\cdots H_1$ ($r\le n$) ve $H_i^{-1}=H_i$ olduğundan $Q=H_1H_2\cdots H_r$. Determinant çarpımsaldır ve her $\det H_i=-1$.
+\end{kanit}
+
+$n=3$ için sonuç Euler'in teoremine yeni bir ışık tutar: Bir dönme en çok üç ve çift sayıda, yani iki yansımanın çarpımıdır. İki aynanın kesiştiği doğru dönme eksenidir. Aynalar arasındaki açı, düzlemdeki gibi (Teorem~\ref{b10:iki-ayna}), dönme açısının yarısıdır. Teorem, adını Élie Cartan ile Jean Dieudonné'den alır. Genel biçimi, karakteristiği $2$ olmayan her cisim üzerinde, dejenere olmayan simetrik iki doğrusal formların dikgen grupları için geçerlidir.
+
+\subsection*{Hesap aracı olarak yansımalar: QR yeniden}
+
+Kanıttaki yöntem, Bölüm~9'daki QR ayrışımının sayısal açıdan en sağlam algoritmasıdır. Bir $A$ matrisinin birinci sütununu $\ba_1$, birinci koordinat ekseni üzerine yansıtan bir $H_1$ seçilir. Sonra $H_1A$'nın sağ alt bloğunun birinci sütunu aynı yolla eksene yansıtılır, ve böyle devam edilir. $H_k\cdots H_1A=R$ üst üçgensel olunca $A=QR$, $Q=H_1\cdots H_k$ elde edilir.
+
+\begin{ornek}[Householder ile QR]\label{b10:ornek-qr}
+$A=\begin{psmallmatrix}1&1\\2&-3\\2&4\end{psmallmatrix}$, $\ba_1=(1,2,2)$, $\norm{\ba_1}=3$ olsun. $\ba_1$'i $\by=(-3,0,0)$'a götürelim. (Hedefin işaretini $a_{11}$'inkinin tersi seçmek, $\ba_1-\by$'de birbirine yakın sayıların çıkarılmasını önler; sayısal kararlılık için standart seçim budur.) $\ba_1-\by=(4,2,2)$, $\bu=\frac1{\sqrt6}(2,1,1)$ ve
+\[
+H_1=I-\tfrac13\begin{pmatrix}4&2&2\\2&1&1\\2&1&1\end{pmatrix}=\frac13\begin{pmatrix}-1&-2&-2\\-2&2&-1\\-2&-1&2\end{pmatrix},\qquad H_1A=\begin{pmatrix}-3&-1\\0&-4\\0&3\end{pmatrix}.
+\]
+İkinci adımda $(-4,3)$, normu $5$ olduğundan $(5,0)$'a yansıtılır: $\bu_2=\frac1{\sqrt{10}}(-3,1)$, $H_2'=I-2\bu_2\bu_2\T=\frac15\begin{psmallmatrix}-4&3\\3&4\end{psmallmatrix}$ ve $H_2=\diag(1,H_2')$. Sonuçta
+\[
+H_2H_1A=\begin{pmatrix}-3&-1\\0&5\\0&0\end{pmatrix}=R,\qquad Q=H_1H_2=\frac1{15}\begin{pmatrix}-5&2&-14\\-10&-11&2\\-10&10&5\end{pmatrix}.
+\]
+$Q$'nun ilk iki sütunu ve $R$'nin ilk iki satırı, Gram--Schmidt'in verdiği $\frac13(1,2,2)$, $\frac1{15}(2,-11,10)$ ve $\begin{psmallmatrix}3&1\\0&5\end{psmallmatrix}$ ile işaretler dışında aynıdır. Teorem~9.10'daki teklik, köşegen elemanların işaretini artı seçince geri gelir. $Q$'nun üçüncü sütunu ise $\im A$'ya dik birim vektördür: Householder yöntemi tam bir dikgen taban verir.
+\end{ornek}
+
+Yansımalar bir seferde bir sütunun bütün alt kısmını sıfırlar. Wallace Givens'ın 1958'de yayımladığı yöntem ise tek tek elemanları sıfırlar: $(i,j)$ koordinat düzleminde $c=\cos\theta$, $s=\sin\theta$ ile çalışan bir \emph{Givens dönmesi} $G$, $\R^n$'nin geri kalanına dokunmadan $(x_i,x_j)$'yi $(cx_i-sx_j,\ sx_i+cx_j)$'ye götürür. $c=x_i/r$, $s=-x_j/r$, $r=\sqrt{x_i^2+x_j^2}$ seçilirse ikinci bileşen sıfırlanır. Çoğu elemanı zaten sıfır olan büyük seyrek matrislerde ya da satırların teker teker geldiği hesaplarda Givens dönmeleri daha uygundur.
+
+\begin{derinlik}[Neden dikgen dönüşümler?]
+Gauss yok etmesinde bir satırdan başka bir satırın büyük bir katı çıkarılabilir. Bu durumda yuvarlama hataları o katla birlikte büyür. Dikgen bir $Q$ ise uzunlukları korur. Bir hata vektörü $\boldsymbol\delta$, $Q$ ile çarpılınca $\norm{Q\boldsymbol\delta}=\norm{\boldsymbol\delta}$ olarak kalır, hiçbir adım hatayı büyütmez. James H.~Wilkinson 1960'larda bu sezgiyi kesin bir ``geriye doğru hata çözümlemesine'' dönüştürdü: Householder QR ile hesaplanan sonuç, $A$'ya çok yakın bir matrisin \emph{tam} QR ayrışımıdır. Householder'ın 1958'de \textit{Journal of the ACM}'de yayımladığı dört sayfalık not, bugün LAPACK gibi kütüphanelerde ve onları kullanan hemen her bilimsel yazılımda çalışan QR hesabının temelidir. Bedeli, Gauss yok etmesinin yaklaşık iki katı işlemdir. Kararlılık çözümlemesinin ayrıntısı Bölüm~14'te.
+\end{derinlik}
+
+\section{Katı hareketler: Öklid uzayının izometrileri}\label{b10:s-kati}
+
+Şimdiye kadar izometrileri doğrusal varsaydık. Oysa ``katı hareket'' sezgisi yalnızca uzaklıkların korunmasını ister. Öteleme $\bx\mapsto\bx+\bb$ uzaklıkları korur ama $\bb\ne\bzero$ ise doğrusal değildir. Aşağıdaki teorem, ötelemeleri bir kenara bırakınca doğrusallığın uzaklıkları korumanın kendiliğinden bir sonucu olduğunu söylüyor.
+
+\begin{teorem}[$\R^n$'nin izometrileri]\label{b10:izometri-rn}
+$f\colon\R^n\to\R^n$ her $\bx,\by$ için $\norm{f(\bx)-f(\by)}=\norm{\bx-\by}$ koşulunu sağlasın. O zaman tek bir $Q\in O(n)$ ve tek bir $\bb\in\R^n$ için her $\bx$'te $f(\bx)=Q\bx+\bb$'dir.
+\end{teorem}
+
+\begin{kanit}
+$\bb=f(\bzero)$ ve $g(\bx)=f(\bx)-\bb$ diyelim. $g(\bzero)=\bzero$ ve $\norm{g(\bx)-g(\by)}=\norm{\bx-\by}$; $\by=\bzero$ alınca $\norm{g(\bx)}=\norm\bx$. Gerçel iç çarpımda $\norm{\bx-\by}^2=\norm\bx^2-2\ip\bx\by+\norm\by^2$ olduğundan
+\[
+\ip{g(\bx)}{g(\by)}=\tfrac12\bigl(\norm{g(\bx)}^2+\norm{g(\by)}^2-\norm{g(\bx)-g(\by)}^2\bigr)=\tfrac12\bigl(\norm\bx^2+\norm\by^2-\norm{\bx-\by}^2\bigr)=\ip\bx\by .
+\]
+Öyleyse $\bff_i=g(\be_i)$ vektörleri dikgen birimlidir. $n$ tane oldukları için $\R^n$'nin bir tabanıdırlar (Önerme~9.7(b), Sonuç~5.9). Önerme~9.7(c) ile her $\bx$ için
+\[
+g(\bx)=\sum_{i=1}^n\ip{g(\bx)}{\bff_i}\bff_i=\sum_{i=1}^n\ip{g(\bx)}{g(\be_i)}\bff_i=\sum_{i=1}^n\ip{\bx}{\be_i}\bff_i=\sum_{i=1}^nx_i\bff_i=Q\bx,
+\]
+burada $Q=[\bff_1\ \cdots\ \bff_n]$, sütunları dikgen birimli olduğundan dikgendir. Teklik: $f(\bx)=Q\bx+\bb$ ise $\bb=f(\bzero)$ ve $Q$'nun $i$'nci sütunu $f(\be_i)-f(\bzero)$'dır.
+\end{kanit}
+
+Kanıtta ne doğrusallık, ne süreklilik, ne de örtenlik varsaydık; hepsi uzaklık korumadan çıktı. Anahtar, iç çarpımın uzaklıklardan geri elde edilebilmesiydi (polarizasyon). Stanisław Mazur ile Stanisław Ulam 1932'de, örten izometrilerin, iç çarpımdan gelmeyen normlarda bile, her gerçel normlu uzayda afin ($\bx\mapsto T\bx+\bb$, $T$ doğrusal) olduğunu kanıtladılar.
+
+$\det Q=1$ ise $f$'ye \emph{katı hareket} denir; $\det Q=-1$ olanlar aynadaki görüntüyü üretir. Üç boyutta bir katı hareket, Euler'in teoremiyle birleşince daha da sadeleşir. $Q=R_{\bn,\theta}$ ve $Q\ne I$ ise $\bb$'yi eksene paralel ve dik parçalara ayırıp başlangıç noktasını uygun biçimde kaydırarak, her katı hareketin bir eksen çevresinde dönme ile o eksen boyunca ötelemenin bileşkesi, yani bir \emph{vida hareketi} olduğu gösterilebilir (Alıştırma~\ref{b10:al-vida}). Bu sonuç Michel Chasles'ın adıyla anılır; Rodrigues 1840'taki makalesinde onu yer değiştirmelerin temel teoremi olarak ele aldı.
+
+\begin{ornek}[Açısal hız: F1'e köprü]\label{b10:ornek-acisal}
+Dönen bir katı cismin $t$ anındaki konumu, bir $R(t)\in SO(3)$ ile verilsin: Başlangıçta $\br_0$'da olan nokta $t$ anında $\br(t)=R(t)\br_0$'dadır. $R(t)$'nin elemanları türevlenebilir olsun. $R(t)R(t)\T=I$ eşitliğinin türevini çarpım kuralıyla eleman eleman alalım (M2, Bölüm~7):
+\[
+\dot R R\T+R\dot R\T=O,\qquad\text{yani}\qquad \Omega=\dot RR\T\ \text{ için }\ \Omega\T=R\dot R\T=-\Omega .
+\]
+$\Omega(t)$ ters simetriktir, öyleyse tek bir $\boldsymbol\omega(t)\in\R^3$ için $\Omega=K_{\boldsymbol\omega}$'dir. Noktanın hızı
+\[
+\dot\br=\dot R\br_0=\dot RR\T R\br_0=\Omega\br=\boldsymbol\omega\times\br .
+\]
+$\boldsymbol\omega$, cismin \emph{açısal hız vektörüdür}: Her an cisim $\boldsymbol\omega$ doğrultusundaki eksen çevresinde $\norm{\boldsymbol\omega}$ hızıyla döner. Örneğin $z$ ekseni çevresinde sabit $\omega$ hızıyla dönen bir cisim için $R(t)=\diag(R_{\omega t},1)$ ve
+\[
+\dot RR\T=\omega\begin{pmatrix}-\sin\omega t&-\cos\omega t&0\\ \cos\omega t&-\sin\omega t&0\\0&0&0\end{pmatrix}\begin{pmatrix}\cos\omega t&\sin\omega t&0\\-\sin\omega t&\cos\omega t&0\\0&0&1\end{pmatrix}=\begin{pmatrix}0&-\omega&0\\ \omega&0&0\\0&0&0\end{pmatrix}=K_{(0,0,\omega)} .
+\]
+F1'deki katı cisim dinamiği bu formülle başlar: $\dot\br=\boldsymbol\omega\times\br$. Ters simetrik matrisler, dönmelerin ``sonsuz küçük'' biçimleridir. Bunların uzayı, $SO(3)$ grubunun \emph{Lie cebiri} denen yapıdır (M6).
+\end{ornek}
+
+\begin{felsefe}[Geometri bir grubun değişmezleridir]
+1872'de Felix Klein, Erlangen Üniversitesi'ne girişi vesilesiyle yayımladığı bir programda geometriyi yeniden tanımladı: Bir geometri, bir dönüşüm grubunun değiştirmediği özelliklerin incelenmesidir. Öklid geometrisinin grubu, $\bx\mapsto Q\bx+\bb$ dönüşümlerinin grubudur (Teorem~\ref{b10:izometri-rn}). Uzunluk, açı ve alan bu grubun değişmezleridir; ``yatay'' ya da ``sol'' değildir. Gruba benzerlikleri ($\bx\mapsto cQ\bx+\bb$) katarsak uzunluk değişmez olmaktan çıkar ama açı kalır. Tersinir doğrusal dönüşümleri katarsak açı da gider, paralellik kalır. Sağ el ile sol el arasındaki fark da bu dille anlaşılır. Kant 1768'de, birbirinin ayna görüntüsü olan ama üst üste getirilemeyen ``eşleşmeyen karşılıklar'' üzerine düşünmüştü. $\det$ sürekli bir fonksiyondur ve $O(3)$ üzerinde yalnızca $\pm1$ değerini alır. Ara değer teoremi (M2, Bölüm~6) gereğince $[0,1]$'den $O(3)$'e giden sürekli bir yol, $\det=1$'den $\det=-1$'e geçemez. Hiçbir katı hareket sağ eldiveni sol eldivene çeviremez. Sağ ile sol arasındaki fark tek başına uzunluklarda yazılı değildir; bir grubun bileşenlerinde yazılıdır.
+\end{felsefe}
+
+\section{Birimsel matrisler}\label{b10:s-birimsel}
+
+Karmaşık iç çarpım uzaylarında izometrilerin matrisleri birimseldir (Tanım~\ref{b10:tanim-dikgen}, Sonuç~\ref{b10:nitele}). Dikgen grup teoreminin (Teorem~\ref{b10:grup}) kanıtı, $(AB)^*=B^*A^*$ kuralıyla (Önerme~2.12'nin eşlenikli biçimi) sözcüğü sözcüğüne yinelenince $U(n)=\set{U\in M_n(\C)}{U^*U=I}$ \emph{birimsel grubu} ve $SU(n)=\set{U\in U(n)}{\det U=1}$ \emph{özel birimsel grubu} elde edilir. Gerçel dikgen matrisler, elemanları gerçel olan birimsel matrislerdir: $O(n)=U(n)\cap M_n(\R)$.
+
+\begin{teorem}[Birimsel matrislerin özdeğerleri]\label{b10:birimsel}
+$U\in U(n)$ olsun. \textup{(a)} $\abs{\det U}=1$. \textup{(b)} $U$'nun her özdeğerinin modülü $1$'dir. \textup{(c)} Farklı özdeğerlere ait özvektörler birbirine diktir.
+Özel olarak gerçel dikgen bir matrisin karmaşık özdeğerleri birim çember üzerindedir ve gerçel olmayanlar $e^{\pm i\theta}$ eşlenik çiftleri halinde gelir.
+\end{teorem}
+
+\begin{kanit}
+(a) Leibniz formülü $\det A$'yı elemanların tamsayı katsayılı bir polinomu olarak verir. Eşlenik alma toplama ve çarpmayla uyumlu olduğundan (M1, Bölüm~10) $\det\overline A=\overline{\det A}$'dır. Teorem~3.4 ile $\det U^*=\overline{\det U}$ ve $1=\det(U^*U)=\overline{\det U}\det U=\abs{\det U}^2$.
+(b) $U\bx=\lambda\bx$, $\bx\ne\bzero$ ise Teorem~\ref{b10:olcut}(a) ile $\norm\bx=\norm{U\bx}=\abs\lambda\norm\bx$, öyleyse $\abs\lambda=1$.
+(c) $U\bx=\lambda\bx$, $U\by=\mu\by$, $\lambda\ne\mu$ olsun. Teorem~\ref{b10:olcut}(b) ile $\ip\bx\by=\ip{U\bx}{U\by}=\lambda\bar\mu\ip\bx\by$. $\abs\mu=1$ olduğundan $\bar\mu=1/\mu$ ve $\lambda\bar\mu=\lambda/\mu\ne1$; öyleyse $\ip\bx\by=0$. Son cümle (b)'den ve gerçel matrislerin gerçel olmayan özdeğerlerinin eşlenik çiftler halinde geldiğinden (Önerme~7.9(a)) çıkar.
+\end{kanit}
+
+Örneğin $U=\frac1{\sqrt2}\begin{psmallmatrix}1&i\\i&1\end{psmallmatrix}$ birimseldir. Özdeğerleri $e^{\pm i\pi/4}=(1\pm i)/\sqrt2$, özvektörleri $(1,1)$ ve $(1,-1)$'dir ve bunlar birbirine diktir. Teorem~\ref{b10:birimsel}, Euler'in teoremini genelleyen şu yapı teoreminin ilk adımıdır: Bir $e^{i\theta}$ özdeğerine ait $\bx+i\by$ özvektörünün gerçel ve sanal kısımları, $Q$'nun $R_\theta$ gibi döndürdüğü bir düzlemi gerer.
+
+\begin{teorem}[Dikgen matrislerin kanonik biçimi]\label{b10:kanonik}
+Her $Q\in O(n)$ için öyle bir $P\in O(n)$ vardır ki
+\[
+P\T QP=\diag\bigl(R_{\theta_1},\dots,R_{\theta_k},\,1,\dots,1,\,-1,\dots,-1\bigr).
+\]
+\end{teorem}
+
+Bu teoremi burada kanıtlamıyoruz. Bölüm~11'de normal matrislerin ($A^*A=AA^*$) spektral teoreminin bir sonucu olarak kanıtlanacak; $Q\T Q=I=QQ\T$ olduğundan dikgen matrisler normaldir. $n=3$ ve $\det Q=1$ durumu Euler'in teoremidir. $n=4$'te yeni bir olgu ortaya çıkar: $\diag(R_\alpha,R_\beta)$, $\alpha,\beta\notin2\pi\Z$ iken hiçbir sıfırdan farklı vektörü sabit bırakmaz. Dört boyutta bir dönmenin ekseni olmayabilir; iki dik düzlemde aynı anda dönebilir (\emph{çift dönme}).
+
+\section{Kuaterniyonlar ve dönmelerin hesabı}\label{b10:s-kuaterniyon}
+
+Hamilton kuaterniyonları $a+bi+cj+dk$ biçimindeki ``sayılar'' olarak tanımladı ve çarpımı $i^2=j^2=k^2=ijk=-1$ kurallarıyla belirledi. Çarpımın birleşmeli olduğunu doğrudan denetlemek sıkıcıdır. Matrislerle ise bu kendiliğinden gelir:
+\[
+\mathbf 1=I,\quad \mathbf i=\begin{pmatrix}i&0\\0&-i\end{pmatrix},\quad \mathbf j=\begin{pmatrix}0&1\\-1&0\end{pmatrix},\quad \mathbf k=\begin{pmatrix}0&i\\i&0\end{pmatrix},\qquad a\mathbf 1+b\mathbf i+c\mathbf j+d\mathbf k=\begin{pmatrix}\alpha&\beta\\-\bar\beta&\bar\alpha\end{pmatrix},
+\]
+burada $\alpha=a+bi$, $\beta=c+di$. Doğrudan çarpımla $\mathbf i^2=\mathbf j^2=\mathbf k^2=-I$, $\mathbf{ij}=\mathbf k=-\mathbf{ji}$, $\mathbf{jk}=\mathbf i=-\mathbf{kj}$, $\mathbf{ki}=\mathbf j=-\mathbf{ik}$ bulunur. $\mathbb H$, $\begin{psmallmatrix}\alpha&\beta\\-\bar\beta&\bar\alpha\end{psmallmatrix}$ biçimindeki matrislerin kümesi olsun. Bu küme toplama ve çarpma altında kapalıdır (Alıştırma~\ref{b10:al-kuaterniyon}) ve çarpım birleşmelidir, çünkü matris çarpımı birleşmelidir. $q=a+b\mathbf i+c\mathbf j+d\mathbf k$'nin \emph{eşleniği} $\bar q=a-b\mathbf i-c\mathbf j-d\mathbf k$, matrisin $q^*$ eşlenik devriğidir. Öyleyse $\overline{pq}=\bar q\bar p$. Ayrıca $q\bar q=(\abs\alpha^2+\abs\beta^2)I=(a^2+b^2+c^2+d^2)I$; bu sayının karekökü $\abs q$'dur. $\abs q=1$ olan \emph{birim kuaterniyonlar}, $\abs\alpha^2+\abs\beta^2=1$ olan matrislerdir, ki bunlar tam olarak $SU(2)$'nin elemanlarıdır (Alıştırma~\ref{b10:al-kuaterniyon}).
+
+$b\mathbf i+c\mathbf j+d\mathbf k$ biçimindeki \emph{saf} kuaterniyonları $\R^3$'ün $(b,c,d)$ vektörleriyle özdeşleştirelim. İki saf kuaterniyonun çarpımı
+\begin{equation}\label{b10:saf}
+\bp\bq=-\,\bp\cdot\bq+\bp\times\bq
+\end{equation}
+formülüyle verilir. Gerçekten iki yan da $\bp$'de ve $\bq$'da doğrusaldır. Taban elemanları üzerinde ise $\mathbf i\mathbf i=-1=-\be_1\cdot\be_1+\be_1\times\be_1$, $\mathbf{ij}=\mathbf k=\be_1\times\be_2$, $\mathbf{ji}=-\mathbf k=\be_2\times\be_1$ ve öbürleri de böyledir. Hamilton'un çarpımı, nokta çarpımı ile vektörel çarpımı tek bir işlemde birleştirir. Tarihte sıra tersine işledi: Gibbs ve Heaviside 1880'lerde nokta ve vektörel çarpımı tam da kuaterniyon çarpımını ikiye bölerek elde ettiler.
+
+\begin{teorem}[Kuaterniyonla dönme]\label{b10:kuaterniyon}
+$\bn$ birim vektör ve $q=\cos\frac\theta2+\sin\frac\theta2\,\bn$ olsun. Her $\bv\in\R^3$ için $q\bv\bar q$ saf bir kuaterniyondur ve
+\[
+q\bv\bar q=R_{\bn,\theta}\bv .
+\]
+Birim kuaterniyonlarla dönmelerin bileşkesi kuaterniyon çarpımıdır: $q_2(q_1\bv\bar q_1)\bar q_2=(q_2q_1)\bv\,\overline{q_2q_1}$. Ayrıca $q$ ile $-q$ aynı dönmeyi verir.
+\end{teorem}
+
+\begin{kanit}
+$c=\cos\frac\theta2$, $s=\sin\frac\theta2$ diyelim; $\bar q=c-s\bn$. \eqref{b10:saf} ile $\bn\bv=-\bn\cdot\bv+\bn\times\bv$ ve $\bv\bn=-\bn\cdot\bv-\bn\times\bv$, öyleyse $\bn\bv-\bv\bn=2\,\bn\times\bv$. Yine \eqref{b10:saf} ve $\bn\cdot(\bn\times\bv)=0$ ile
+\[
+\bn\bv\bn=(-\bn\cdot\bv+\bn\times\bv)\bn=-(\bn\cdot\bv)\bn+(\bn\times\bv)\times\bn=-(\bn\cdot\bv)\bn+\bv-(\bn\cdot\bv)\bn,
+\]
+çünkü Lemma~\ref{b10:capraz}(c) gereğince $(\bn\times\bv)\times\bn=-\bn\times(\bn\times\bv)=\bv-(\bn\cdot\bv)\bn$. Birleşmeliliği kullanarak açalım:
+\begin{align*}
+q\bv\bar q&=(c+s\bn)\bv(c-s\bn)=c^2\bv+cs(\bn\bv-\bv\bn)-s^2\,\bn\bv\bn\\
+&=(c^2-s^2)\bv+2cs\,(\bn\times\bv)+2s^2(\bn\cdot\bv)\bn=\cos\theta\,\bv+\sin\theta\,(\bn\times\bv)+(1-\cos\theta)(\bn\cdot\bv)\bn .
+\end{align*}
+Bu saf bir kuaterniyondur ve Rodrigues formülü \eqref{b10:rod} gereğince $R_{\bn,\theta}\bv$'ye eşittir. Bileşke: birleşmelilik ve $\overline{q_2q_1}=\bar q_1\bar q_2$. Son iddia: $(-q)\bv\overline{(-q)}=q\bv\bar q$.
+\end{kanit}
+
+Her birim kuaterniyon $\cos\frac\theta2+\sin\frac\theta2\,\bn$ biçiminde yazılabildiğinden, $q\mapsto(\bv\mapsto q\bv\bar q)$ eşlemesi $SU(2)$'yi $SO(3)$'ün üstüne götürür ve her dönme tam iki kuaterniyondan ($\pm q$) gelir. $SU(2)\to SO(3)$ bu ``ikiye bir örtü'' fizikte derin sonuçlar doğurur. Bir eksen çevresinde $\theta$'yı $0$'dan $2\pi$'ye sürekli artırınca dönme $I$'ya geri döner, ama $q$, $1$'den $-1$'e gider; başlangıca dönmek için $4\pi$ gerekir. Elektron gibi spini $\frac12$ olan parçacıkların durum vektörleri $SU(2)$ ile dönüşür ve $360^\circ$'lik bir dönmede işaret değiştirir. Bu işaret 1975'te nötron girişimölçeri deneyleriyle gözlendi (F4).
+
+\begin{ornek}[Kuaterniyonla $120^\circ$]\label{b10:ornek-kuaterniyon}
+$\bn=\frac1{\sqrt3}(1,1,1)$, $\theta=120^\circ$ için $\cos60^\circ=\frac12$, $\sin60^\circ\cdot\frac1{\sqrt3}=\frac12$, öyleyse $q=\frac12(1+\mathbf i+\mathbf j+\mathbf k)$ ve $\bar q=\frac12(1-\mathbf i-\mathbf j-\mathbf k)$. Çarpım kurallarıyla $q\mathbf i=\frac12(\mathbf i-1-\mathbf k+\mathbf j)$ ve
+\[
+q\mathbf i\bar q=\tfrac14(-1+\mathbf i+\mathbf j-\mathbf k)(1-\mathbf i-\mathbf j-\mathbf k)=\tfrac14\cdot4\mathbf j=\mathbf j .
+\]
+(On altı terim açılınca gerçel kısım ile $\mathbf i$ ve $\mathbf k$ bileşenleri sıfır, $\mathbf j$ bileşeni $4$ çıkar.) Benzer biçimde $q\mathbf j\bar q=\mathbf k$, $q\mathbf k\bar q=\mathbf i$. Bu, küp örneğindeki (Örnek~\ref{b10:ornek-kup}) $P$'dir. Bir dönme dokuz yerine dört sayıyla taşındı ve hiçbir trigonometrik hesap gerekmedi.
+\end{ornek}
+
+\begin{sasirtan}[``Noel için bir dördüncü gimbal'']
+Apollo komuta modülünün yönelimi, üç iç içe gimbale (yalpa çemberine) asılmış bir eylemsizlik platformuyla ölçülüyordu. Üç gimbal açısı, bugünkü dille, bir dönmenin üç açıyla (Euler açılarının bir türüyle) yazılmasıydı. Gimballerden ikisinin eksenleri çakışınca bir serbestlik derecesi yitirilir ve platform yönelimini koruyamaz; buna \emph{gimbal kilidi} denir. 20 Temmuz 1969 akşamı Armstrong ile Aldrin Ay yüzeyindeyken, yörüngede tek başına kalan Michael Collins'e Houston, gimbal kilidine tehlikeli biçimde yaklaştığını bildirdi. Collins etrafından dolaştığını söyledi, ardından ekledi: ``Bana Noel için bir dördüncü gimbal göndermeye ne dersiniz?'' Houston sesi anlaşılmadığı için tekrarlamasını istedi; Collins ``Boş verin'' dedi. Matematik açısından sorun açılarda değil, \emph{üç} sayı kullanmaktadır: Her biri bir çember üzerinde değer alan üç açıyla yapılan hiçbir parametrizasyon $SO(3)$'ü tekilliksiz örtemez (nedeni topolojiktir ve kanıtı bu kitabın kapsamı dışındadır). Birim kuaterniyonlar, tek bir koşula ($\abs q=1$) bağlı dört sayı kullanarak bu engeli aşar.
+\end{sasirtan}
+
+\begin{etki}[Canlandırmada kuaterniyonlar]
+1985'te Ken Shoemake, SIGGRAPH konferansında ``Animating rotation with quaternion curves'' (Kuaterniyon eğrileriyle dönme canlandırması) başlıklı bir bildiri sundu. Bir cismin iki duruşu arasında yumuşak bir geçiş istendiğinde Euler açılarını doğrusal olarak değiştirmek, tuhaf salınımlar ve dolambaçlı hareketler üretir. Shoemake, birim kuaterniyonları $\R^4$'teki birim kürenin noktaları olarak gördü. Geçişi bu küre üzerindeki büyük çember yayıyla yaptı:
+\[
+\operatorname{slerp}(q_0,q_1;t)=\frac{\sin\bigl((1-t)\Omega\bigr)}{\sin\Omega}\,q_0+\frac{\sin(t\Omega)}{\sin\Omega}\,q_1,\qquad \cos\Omega=a_0a_1+b_0b_1+c_0c_1+d_0d_1 .
+\]
+Ara duruşlar sabit açısal hızla tek bir eksen çevresinde döner. ``Slerp'' (küresel doğrusal ara değer bulma) bugün bilgisayar canlandırmasının, oyun motorlarının ve robotik yazılımların standart aracıdır. Hamilton'un ömrünün son yirmi yılını adadığı kuaterniyonlar, bugün ekranlarda her gün sayısız kez çarpılıyor.
+\end{etki}
+
+\begin{ozet}
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item Doğrusal $T$ için: normu korur $\esdeg$ iç çarpımı korur (polarizasyon) $\esdeg$ dikgen birimli tabanı dikgen birimli listeye götürür $\esdeg$ $T^*T=\id$. Matrislerde $Q\T Q=I$ $\esdeg$ sütunlar (satırlar) dikgen birimli $\esdeg$ $Q^{-1}=Q\T$.
+\item $\det Q=\pm1$; $O(n)\supset SO(n)$ ve $U(n)\supset SU(n)$ gruplardır. Birimsel matrislerin özdeğerleri birim çember üzerindedir, farklı özdeğerlerin özvektörleri diktir.
+\item $O(2)$: dönmeler $R_\theta$ ve yansımalar $Y_\varphi$; $Y_\alpha Y_\beta=R_{2(\alpha-\beta)}$. Kaleydoskop: dihedral grup $D_m$.
+\item \textbf{Euler}: her $Q\in SO(3)$ bir eksen çevresinde dönmedir; $\tr Q=1+2\cos\theta$. Kafes simetrileri yalnız $1,2,3,4,6$ katlıdır.
+\item \textbf{Rodrigues}: $R_{\bn,\theta}=I+\sin\theta K_\bn+(1-\cos\theta)K_\bn^2$; eksen ve açı $Q-Q\T=2\sin\theta K_\bn$ ve izden okunur. \textbf{Cayley}: $Q=(I+A)(I-A)^{-1}$, $A\T=-A$.
+\item Householder $H_\bu=I-2\bu\bu\T$; \textbf{Cartan--Dieudonné}: $O(n)$'nin her elemanı en çok $n$ yansımanın çarpımıdır; Householder QR.
+\item $\R^n$'de uzaklığı koruyan her dönüşüm $\bx\mapsto Q\bx+\bb$; açısal hız $\dot RR\T=K_{\boldsymbol\omega}$.
+\item Dikgen kanonik biçim $\diag(R_{\theta_i},\pm1)$ (kanıtı Bölüm~11'de). Kuaterniyonlar: $q=\cos\frac\theta2+\sin\frac\theta2\bn$ için $\bv\mapsto q\bv\bar q=R_{\bn,\theta}\bv$; $SU(2)\to SO(3)$ ikiye birdir.
+\end{itemize}
+\end{ozet}
+
+\alistirmalar
+\begin{alist}
+\item\label{b10:al-temel} (a) $\det Y_\theta=-1$ olduğunu ve galerideki (Örnek~\ref{b10:ornek-galeri}(c)) $Q$'nun determinantının $-1$ olduğunu gösterin. (b) $\frac17\begin{psmallmatrix}2&a&6\\3&6&b\\c&-2&-3\end{psmallmatrix}$ dikgen olacak biçimde $a,b,c$'yi bulun. Bir dönme midir? (c) Üst üçgensel dikgen bir matrisin, köşegen elemanları $\pm1$ olan köşegen bir matris olduğunu kanıtlayın.
+\item\label{b10:al-sira} $R_x$ ve $R_z$, sırasıyla $x$ ve $z$ eksenleri çevresinde $90^\circ$'lik dönmeler olsun. $R_zR_x$ ile $R_xR_z$'yi hesaplayın, birbirinden farklı olduklarını görün ve her birinin eksenini ve açısını Sonuç~\ref{b10:eksen-aci} ile bulun.
+\item $B=\frac13\begin{psmallmatrix}2&-1&2\\2&2&-1\\-1&2&2\end{psmallmatrix}$'nin bir dönme olduğunu gösterin; eksenini ve açısını bulun.
+\item $(3,0,4)$'ü $(5,0,0)$'a götüren Householder matrisini yazın; $H^2=I$ ve $\det H=-1$ olduğunu denetleyin.
+\item (a) $n$ çift iken Lemma~\ref{b10:pm1}(b) iddiasının yanlış olduğunu $SO(2)$ ve $SO(4)$'ten örneklerle gösterin. (b) $Q\in O(3)$ ve $\det Q=-1$ ise $-Q\in SO(3)$ olduğunu, yani $Q$'nun bir dönme ile $\bx\mapsto-\bx$'in bileşkesi olduğunu gösterin.
+\item Aralarındaki açı $45^\circ$ olan iki aynanın oluşturduğu $D_4$ grubunun elemanlarını listeleyin. Kaç görüntü görülür ve bunların kaçı ``yansımış değildir''?
+\item (a) Örnek~\ref{b10:ornek-cayley} içindeki formülle $t=\frac23$ için dönme matrisini yazın. (b) $A=K_{\be_3}$ için Cayley dönüşümünü hesaplayın ve sonucun $z$ ekseni çevresinde $90^\circ$'lik dönme olduğunu görün. Bu, $\tan(\theta/2)=1$ ile nasıl uyuşur?
+\item $q=\frac1{\sqrt2}(1+\mathbf i)$ olsun. $q\mathbf j\bar q$ ile $q\mathbf k\bar q$'yu hesaplayın ve $q$'nun hangi dönmeyi verdiğini söyleyin. $q'=\frac12(1+\mathbf i+\mathbf j+\mathbf k)$ (Örnek~\ref{b10:ornek-kuaterniyon}) ile $q'q$'yu hesaplayın: Önce $x$ ekseni çevresinde $90^\circ$, sonra $(1,1,1)$ çevresinde $120^\circ$ döndürmek hangi dönmedir? Sonucu $PR_x$ matrisiyle denetleyin.
+\item\label{b10:al-kuaterniyon} (a) $\begin{psmallmatrix}\alpha&\beta\\-\bar\beta&\bar\alpha\end{psmallmatrix}$ biçimindeki matrislerin toplama ve çarpma altında kapalı olduğunu gösterin. (b) $SU(2)$'nin elemanlarının tam olarak $\abs\alpha^2+\abs\beta^2=1$ olan bu biçimdeki matrisler olduğunu kanıtlayın. (\emph{İpucu:} $U\in SU(2)$ ise $U^{-1}=U^*$ ile $2\times2$ tersin formülünü karşılaştırın.)
+\item $\omega=e^{2\pi i/3}$ ve $F=\frac1{\sqrt3}(\omega^{jk})_{j,k=0,1,2}$ olsun. $1+\omega+\omega^2=0$ eşitliğini kullanarak $F$'nin birimsel olduğunu gösterin. ($F$, ayrık Fourier dönüşümünün matrisidir.)
+\item $R(t)=R_{\bn,\omega t}$ ise $\dot RR\T=\omega K_\bn$ olduğunu gösterin. (\emph{İpucu:} Lemma~\ref{b10:capraz}(c) gereğince $K_\bn^3=-K_\bn$.)
+\item Uzaklığı koruyan bir $f\colon\R^2\to\R^2$ için $f(0,0)=(1,1)$, $f(1,0)=(1,2)$, $f(0,1)=(0,1)$ ise $f$'yi bulun. $f$ bir dönme müdür; merkezi nerededir?
+\item\label{b10:al-vida} (Chasles) $f(\bx)=Q\bx+\bb$, $Q=R_{\bn,\theta}$, $\theta\notin2\pi\Z$ olsun ve $\bb=\bb_\parallel+\bb_\perp$ ($\bb_\parallel\parallel\bn$, $\bb_\perp\perp\bn$). $I-Q$'nun $\bn^\perp$ üzerinde tersinir olduğunu ve $(I-Q)\bp=\bb_\perp$ olan bir $\bp\perp\bn$ bulunduğunu gösterin. $f(\bx)=Q(\bx-\bp)+\bp+\bb_\parallel$ olduğunu çıkarın: $f$, $\bp$'den geçen $\bn$ doğrultulu eksen çevresinde bir dönme ile eksen boyunca bir ötelemenin bileşkesidir.
+\item\zor (Euler açıları ve gimbal kilidi) Her $R\in SO(3)$'ün $R=R_z(\alpha)R_x(\beta)R_z(\gamma)$ biçiminde yazılabildiğini gösterin ($R_x(\beta)$, $R_z(\alpha)$ eksen çevresinde dönmeler; \emph{ipucu:} önce $R\be_3$'ün küresel koordinatlarını kullanın). $\beta=0$ iken yalnızca $\alpha+\gamma$'nın belirlendiğini, yani bir serbestlik derecesinin yitirildiğini gösterin.
+\item\zor $Q\in SO(3)$ her dönmeyle değişmeliyse $Q=I$ olduğunu kanıtlayın. (\emph{İpucu:} $QR_{\bn,\pi}Q^{-1}=R_{Q\bn,\pi}$ olduğunu gösterin ve $Q\bn=\pm\bn$ çıkarın.)
+\item\zor $q=a+b\mathbf i+c\mathbf j+d\mathbf k\ne0$ olsun. $\bv\mapsto q\bv\bar q/\abs q^2$ dönmesinin matrisinin birinci sütununun $\frac1{\abs q^2}\bigl(a^2+b^2-c^2-d^2,\ 2(bc+ad),\ 2(bd-ac)\bigr)$ olduğunu gösterin. Buradan $(a^2+b^2+c^2+d^2)^2$'nin üç karenin toplamı olduğunu çıkarın ve tamsayılı $q$'larla elemanları rasyonel dönmeler üretin. ($q=1+\mathbf i+\mathbf j+\mathbf k$ hangi dönmeyi verir?)
+\end{alist}
