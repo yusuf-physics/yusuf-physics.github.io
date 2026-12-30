@@ -91,6 +91,7 @@ category: "App"
 | 56 | Physics | [Quantum entanglement and Bell's inequality](/en/posts/bilim-lab-56-kuantum-dolaniklik/) |
 | 57 | Geography | [Traffic and urbanisation](/en/posts/bilim-lab-57-trafik-kentlesme/) |
 | 58 | Computer Science | [Training a neural network](/en/posts/bilim-lab-58-yapay-sinir-agi/) |
+| 59 | Physics | [The Ising model](/en/posts/bilim-lab-59-ising-modeli/) |
 
 ### Before Bilim Lab
 

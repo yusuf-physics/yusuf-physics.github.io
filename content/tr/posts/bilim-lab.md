@@ -91,6 +91,7 @@ category: "Uygulama"
 | 56 | Fizik | [Kuantum dolanıklık ve Bell eşitsizliği](/posts/bilim-lab-56-kuantum-dolaniklik/) |
 | 57 | Coğrafya | [Trafik ve kentleşme](/posts/bilim-lab-57-trafik-kentlesme/) |
 | 58 | Bilgisayar | [Yapay sinir ağı eğitimi](/posts/bilim-lab-58-yapay-sinir-agi/) |
+| 59 | Fizik | [Ising modeli](/posts/bilim-lab-59-ising-modeli/) |
 
 ### Bilim Lab'den önce
 
