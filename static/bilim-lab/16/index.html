@@ -101,13 +101,20 @@ footer{font:14px Inter,system-ui,sans-serif;color:var(--mute);border-top:1px sol
 @media(max-width:700px){.charts,.clt{grid-template-columns:minmax(0,1fr)}#fQ{height:280px}#fH{height:340px}}
 @media(max-width:600px){#main{height:400px}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:26px}table{font-size:13px}th,td{padding:6px 4px}#fP{height:320px}#fE,#fL{height:300px}}
 [hidden]{display:none!important}
+.jump{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:16px;font:500 14px/1.4 Inter,system-ui,sans-serif}.jump a{color:#fff;opacity:.9;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.45)}.jump a:hover{opacity:1}
+.quad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.card{border:1px solid var(--rule);border-radius:6px;padding:14px 16px;display:grid;gap:10px;align-content:start;background:var(--bg)}.card h3{margin:0}.card .sub{margin:0}
+#fO,#fW,#fA,#fV,#fK{height:360px}
+.inp{display:grid;gap:4px;font:14px Inter,system-ui,sans-serif}input[type=text]{font:15px Inter,system-ui,sans-serif;min-height:40px;padding:0 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+details.share{padding:8px 12px}details.share input{flex:1;min-width:160px;width:auto}
+@media(max-width:800px){.quad{grid-template-columns:minmax(0,1fr)}#fO,#fW,#fA,#fV,#fK{height:300px}}
 </style>
 </head>
 <body>
 <header class="band top"><div class="wrap">
 <p class="crumb"><a href="/bilim-lab/">Bilim Lab</a> · 16 · Matematik</p>
 <h1>Olasılık ve merkezi limit teoremi</h1>
-<p class="lead">Tek bir topun hangi kutuya düşeceğini, tek bir zarın kaç geleceğini bilemezsin. Ama binlerce topun ya da zarın toplamı şaşırtıcı derecede öngörülebilirdir: hemen her zaman çan biçimli normal dağılım ortaya çıkar ve ortalamanın hatası 1/√N ile küçülür. Bu sayfada Galton tahtasıyla, örnek ortalamalarıyla, rastgele atışlarla π'yi bularak ve yazı-tura atarak bunu kendin görebilirsin.</p>
+<p class="lead">Tek bir topun hangi kutuya düşeceğini, tek bir zarın kaç geleceğini bilemezsin. Ama binlerce topun ya da zarın toplamı şaşırtıcı derecede öngörülebilirdir: hemen her zaman çan biçimli normal dağılım ortaya çıkar ve ortalamanın hatası 1/√N ile küçülür. Bu sayfada kendi Galton tahtanı kurarak, kendi dağılımını çizerek, rastgele atışlarla π'yi bularak, tarihî verileri sınayarak, rastgele yürüyüşlerle, olasılık paradokslarıyla ve güven aralıklarıyla bunu kendin görebilirsin.</p>
+<nav class="jump" aria-label="Bölümler"><a href="#main">Galton tahtası</a><a href="#mlt">Merkezi limit</a><a href="#pi">Monte Carlo π</a><a href="#bsy">Büyük sayılar</a><a href="#poi">Poisson</a><a href="#yur">Rastgele yürüyüş</a><a href="#par">Paradokslar</a><a href="#gva">Güven aralığı</a><a href="#bas">Başvuru</a><a href="#teori">Teori</a></nav>
 </div></header>
 
 <main>
@@ -128,7 +135,9 @@ footer{font:14px Inter,system-ui,sans-serif;color:var(--mute);border-top:1px sol
   </div>
   <p class="sub" style="margin:4px 0 0">Hazır tahtalar</p>
   <div class="chips" id="pre" role="group" aria-label="Hazır tahtalar"></div>
-  <div class="leg"><span><i style="background:var(--acc)"></i>kutulardaki toplar</span><span><i style="background:var(--ink)"></i>tam binom beklentisi N·P(k)</span><span><i class="ln" style="background:var(--cA)"></i>normal yaklaşım</span></div>
+  <div class="leg"><span><i style="background:var(--acc)"></i>kutulardaki toplar</span><span><i style="background:var(--ink)"></i>kesin beklenti N·P(k)</span><span><i class="ln" style="background:var(--cA)"></i>normal yaklaşım</span><span><i style="background:var(--cA)"></i><i style="background:var(--cD)"></i>sağa / sola iten çivi</span></div>
+  <p class="sub" style="margin:2px 0 0">Bir çiviye tıkla: o çivinin sağa sekme olasılığı değişir ve kesin dağılım yeniden hesaplanır. <button id="bRst" hidden style="min-height:32px;padding:0 10px;font-size:13px;margin-left:6px">Çivileri sıfırla</button></p>
+  <details class="share"><summary>Tahtayı paylaş ya da yükle</summary><div class="bar" style="margin-top:8px"><input id="shIn" type="text" placeholder="BL16:…" aria-label="Paylaşım kodu"><button id="shBtn">Kodu oluştur</button><button id="shLd">Koddan yükle</button></div><p class="sub" id="shMsg" style="margin:6px 0 0"></p></details>
  </div>
  <aside class="side">
   <div class="read big sticky">
@@ -137,13 +146,13 @@ footer{font:14px Inter,system-ui,sans-serif;color:var(--mute);border-top:1px sol
   </div>
   <p class="status" id="status">–</p>
   <div class="read">
-   <div><span>Varyans (örnek / np(1−p))</span><strong id="r1">–</strong></div>
+   <div><span>Varyans (örnek / kesin)</span><strong id="r1">–</strong></div>
    <div><span>Standart sapma σ</span><strong id="r2">–</strong></div>
    <div><span>En olası kutu · olasılığı</span><strong id="r3">–</strong></div>
-   <div><span>Binomdan uzaklık (TV)</span><strong id="r4">–</strong></div>
+   <div><span>Kesin dağılımdan uzaklık (TV)</span><strong id="r4">–</strong></div>
   </div>
   <div class="ctl">
-   <label>Çivi sırası sayısı n<output id="oN"></output><input type="range" id="sN" min="2" max="24" step="1"></label>
+   <label>Çivi sırası sayısı n<output id="oN"></output><input type="range" id="sN" min="2" max="40" step="1"></label>
    <label>Sağa sekme olasılığı p<output id="oP"></output><input type="range" id="sP" min="0.05" max="0.95" step="0.01"></label>
    <label>Hız (top / saniye)<output id="oS"></output><input type="range" id="sS" min="1" max="8" step="1"></label>
   </div>
@@ -166,6 +175,7 @@ footer{font:14px Inter,system-ui,sans-serif;color:var(--mute);border-top:1px sol
   </div>
   <div style="display:grid;gap:16px">
    <div class="chips" id="dch" role="group" aria-label="Kaynak dağılım"></div>
+   <div id="drawW" hidden><p class="sub">Kaynağı kendin çiz: çubukları fareyle ya da parmakla sürükle (aralık 0–1)</p><div class="fig box" style="height:110px;min-height:0"><canvas id="cZ" style="touch-action:none" aria-label="Kendi kaynak dağılımını çizmek için on çubuk"></canvas></div></div>
    <div class="ctl">
     <label>Her ortalamadaki sayı adedi n<output id="oCn"></output><input type="range" id="sCn" min="0" max="11" step="1"></label>
    </div>
@@ -227,7 +237,156 @@ footer{font:14px Inter,system-ui,sans-serif;color:var(--mute);border-top:1px sol
  </div>
 </div></section>
 
-<section class="band" id="teori"><div class="wrap cols">
+<section class="band" id="poi"><div class="wrap">
+ <h2>Poisson dağılımı: nadir olaylar ve gerçek veriler</h2>
+ <p>Çok sayıda denemenin her birinde olayın olasılığı küçükse, olay sayısı Poisson dağılımına uyar: P(k) = λ<sup>k</sup> e<sup>−λ</sup> / k!. Radyoaktif bozunmalar, bir sayfadaki dizgi hataları, bir saatte gelen telefon çağrıları… Aşağıda tarihî üç veri setini ve kendi sayımını kuramla karşılaştırabilirsin. Uyumun ne kadar iyi olduğunu ki-kare testi söyler.</p>
+ <div class="two" style="margin-top:14px">
+  <div class="fig box" id="fO"><canvas id="cO" aria-label="Gözlenen sayımların çubuk grafiği ve uydurulan Poisson ya da binom dağılımının beklenen değerleri"></canvas></div>
+  <div style="display:grid;gap:14px">
+   <div class="chips" id="och" role="group" aria-label="Veri seti"></div>
+   <p class="status" id="oInfo" style="min-height:0">–</p>
+   <label class="inp" id="oOwnL" hidden>Kendi sayımların (k = 0, 1, 2, … için kaç kez; virgül ya da boşlukla)<input id="oOwn" type="text" inputmode="numeric" value="12, 25, 27, 18, 10, 5, 2, 1"></label>
+   <div class="ctl" id="oBinL" hidden>
+    <label>Deneme sayısı n<output id="oBn"></output><input type="range" id="sBn" min="0" max="100" step="1" value="40"></label>
+    <label>Ortalama λ = np<output id="oBl"></output><input type="range" id="sBl" min="0.5" max="8" step="0.1" value="3"></label>
+   </div>
+   <div class="read">
+    <div><span id="o1l">λ (ortalama)</span><strong id="o1">–</strong></div>
+    <div><span id="o2l">Varyans / ortalama</span><strong id="o2">–</strong></div>
+    <div><span id="o3l">χ² · serbestlik derecesi</span><strong id="o3">–</strong></div>
+    <div><span id="o4l">p-değeri</span><strong id="o4">–</strong></div>
+   </div>
+   <p class="status" id="oStatus">–</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band alt" id="yur"><div class="wrap">
+ <h2>Rastgele yürüyüş ve kumarbazın iflası</h2>
+ <p>Her adımda yazı-tura at: tura gelirse bir adım yukarı, yazı gelirse bir adım aşağı. Tek bir yürüyüş başıboş görünür, ama binlercesinin vardığı yerler yine normal dağılır ve tipik uzaklık √n ile büyür. Şaşırtıcı bir sonuç: adil bir oyunda bile bir oyuncu çoğu zaman sürekli önde ya da sürekli geride kalır (arksinüs yasası).</p>
+ <div class="charts" style="margin-top:14px;gap:16px">
+  <div><p class="sub">Yürüyüşler ve bitiş noktalarının histogramı (sağda). Kesikli: ±√n ve ±2√n</p><div class="fig box" id="fW"><canvas id="cW" aria-label="Sıfırdan başlayan rastgele yürüyüşlerin yolları ve bitiş noktalarının normal eğriyle karşılaştırılan histogramı"></canvas></div></div>
+  <div><p class="sub">Artıda geçen süre oranı: U biçimli arksinüs yasası (turuncu)</p><div class="fig box" id="fA"><canvas id="cA" aria-label="Yürüyüşlerin sıfırın üstünde geçirdiği süre oranının histogramı ve arksinüs yoğunluğu"></canvas></div></div>
+ </div>
+ <div class="two" style="margin-top:16px">
+  <div style="display:grid;gap:12px">
+   <div class="ctl">
+    <label>Adım sayısı n<output id="oWn"></output><input type="range" id="sWn" min="1" max="4" step="1" value="3"></label>
+    <label>Yukarı adım olasılığı<output id="oWp"></output><input type="range" id="sWp" min="0.4" max="0.6" step="0.01" value="0.5"></label>
+   </div>
+   <div class="bar"><button class="pri" id="wPlay">Durdur</button><button id="wAdd">+1000 yürüyüş</button><button id="wClr">Temizle</button></div>
+   <div class="read">
+    <div><span>Yürüyüş sayısı</span><strong id="w1">–</strong></div>
+    <div><span>Bitişin ortalaması · std. sapması</span><strong id="w2">–</strong><small id="w2b">–</small></div>
+    <div><span>Sürenin %90’ından fazlası tek tarafta</span><strong id="w3">–</strong><small id="w3b">–</small></div>
+    <div><span>En az bir kez başa dönen</span><strong id="w4">–</strong><small id="w4b">–</small></div>
+   </div>
+  </div>
+  <div style="display:grid;gap:12px">
+   <h3 style="margin:0">Kumarbazın iflası</h3>
+   <p style="margin:0">Cebinde i lira var, her elde 1 lira kazanıyor ya da kaybediyorsun. N liraya ulaşınca ya da paran bitince oyun biter. Kumarhanedeki küçük bir avantaj (p &lt; ½) uzun oyunda nasıl büyüyor?</p>
+   <div class="ctl">
+    <label>Başlangıç parası i<output id="oRi"></output><input type="range" id="sRi" min="1" max="99" step="1" value="10"></label>
+    <label>Hedef N<output id="oRN"></output><input type="range" id="sRN" min="2" max="100" step="1" value="20"></label>
+    <label>Bir eli kazanma olasılığı p<output id="oRp"></output><input type="range" id="sRp" min="0.4" max="0.6" step="0.001" value="0.4737"></label>
+   </div>
+   <div class="chips" id="rch" role="group" aria-label="Hazır oyunlar"></div>
+   <div class="bar"><button id="rRun">2000 oyun oyna</button></div>
+   <div class="read">
+    <div><span>Hedefe ulaşma (formül)</span><strong id="r5">–</strong></div>
+    <div><span>Ortalama el sayısı (formül)</span><strong id="r6">–</strong></div>
+    <div><span>Benzetim: ulaşma oranı</span><strong id="r7">–</strong></div>
+    <div><span>Benzetim: ortalama el</span><strong id="r8">–</strong></div>
+   </div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="par"><div class="wrap">
+ <h2>Sezgiyi yanıltan olasılıklar</h2>
+ <p>Olasılık, sezgilerimizin en çok yanıldığı konulardandır. Dört klasik soruyu benzetimle sına: kesin hesap ile binlerce denemenin sonucu yan yana.</p>
+ <div class="quad" style="margin-top:14px">
+  <div class="card">
+   <h3>Monty Hall</h3>
+   <p class="sub">Kapılardan birinin arkasında araba var. Sen bir kapı seçiyorsun; sunucu kalan kapılardan biri hariç hepsini açıp keçileri gösteriyor. Değiştirmeli misin?</p>
+   <div class="ctl"><label>Kapı sayısı<output id="oMd"></output><input type="range" id="sMd" min="3" max="10" step="1" value="3"></label></div>
+   <div class="fig" style="height:150px"><canvas id="cM" aria-label="Değiştiren ve kalan oyuncuların kazanma oranları ve kesin değerleri"></canvas></div>
+   <div class="bar"><button id="mRun">1000 oyun daha</button><button id="mClr">Sıfırla</button></div>
+   <p class="status" id="mStatus" style="min-height:0">–</p>
+  </div>
+  <div class="card">
+   <h3>Doğum günü problemi</h3>
+   <p class="sub">Bir odada kaç kişi olmalı ki ikisinin aynı gün doğmuş olma olasılığı %50’yi geçsin?</p>
+   <div class="ctl"><label>Kişi sayısı<output id="oBk"></output><input type="range" id="sBk" min="2" max="80" step="1" value="23"></label></div>
+   <div class="fig" style="height:150px"><canvas id="cB" aria-label="Kişi sayısına göre ortak doğum günü olasılığı eğrisi ve benzetim noktası"></canvas></div>
+   <div class="bar"><button id="bRun">10 000 oda dene</button></div>
+   <p class="status" id="bStatus" style="min-height:0">–</p>
+  </div>
+  <div class="card">
+   <h3>Pozitif test ve taban oranı (Bayes)</h3>
+   <p class="sub">Nadir bir hastalığın testi pozitif çıktı. Gerçekten hasta olma olasılığın kaç?</p>
+   <div class="ctl">
+    <label>Toplumda yaygınlık<output id="oYp"></output><input type="range" id="sYp" min="-4" max="-0.3" step="0.01" value="-2"></label>
+    <label>Duyarlılık (hastada pozitif)<output id="oYs"></output><input type="range" id="sYs" min="0.5" max="0.999" step="0.001" value="0.99"></label>
+    <label>Özgüllük (sağlamda negatif)<output id="oYc"></output><input type="range" id="sYc" min="0.5" max="0.999" step="0.001" value="0.95"></label>
+   </div>
+   <div class="fig" style="height:170px"><canvas id="cY" aria-label="1000 kişilik nokta ızgarası: gerçek pozitifler, yanlış pozitifler, yanlış negatifler ve gerçek negatifler"></canvas></div>
+   <p class="status" id="yStatus" style="min-height:0">–</p>
+  </div>
+  <div class="card">
+   <h3>Buffon’un iğnesi</h3>
+   <p class="sub">Aralıkları d olan paralel çizgilerin üstüne l boyunda iğneler at. Çizgiyi kesme olasılığı 2l/(πd): yere iğne atarak π bulunur (1777).</p>
+   <div class="ctl"><label>İğne boyu l / aralık d<output id="oFl"></output><input type="range" id="sFl" min="0.2" max="1" step="0.05" value="1"></label></div>
+   <div class="fig" style="height:170px"><canvas id="cF" aria-label="Paralel çizgiler üzerine düşen iğneler; çizgiyi kesenler farklı renkte"></canvas></div>
+   <div class="bar"><button id="fRun">+500 iğne</button><button id="fRun2">+100 000</button><button id="fClr">Sıfırla</button></div>
+   <p class="status" id="fStatus" style="min-height:0">–</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band alt" id="gva"><div class="wrap">
+ <h2>Güven aralığı ne demek?</h2>
+ <p>“%95 güven aralığı” şu demektir: bu yöntemi çok kez uygularsan, üretilen aralıkların yaklaşık %95’i gerçek değeri içerir. Tek bir aralığın gerçeği içerme olasılığı %95 değildir; ya içerir ya içermez. Aşağıda aynı ankete 100 kez çıkılıyor. Kırmızı aralıklar gerçek oranı ıskalıyor. Okullarda öğretilen basit (Wald) formülü küçük örneklemde ve uç oranlarda söz verdiğinden çok daha sık ıskalar; Wilson aralığı bu sorunu büyük ölçüde giderir.</p>
+ <div class="charts" style="margin-top:14px;gap:16px">
+  <div><p class="sub">100 anketin %95 aralıkları. Dikey çizgi: gerçek oran</p><div class="fig box" id="fV"><canvas id="cV" aria-label="Yüz anketin güven aralıkları yatay çubuklar olarak; gerçek oranı içermeyenler kırmızı"></canvas></div></div>
+  <div><p class="sub">Yöntemin gerçek kapsama olasılığı (kesin, binom toplamı) ve gerçek oran</p><div class="fig box" id="fK"><canvas id="cK" aria-label="Wald ve Wilson aralıklarının kesin kapsama olasılığının gerçek orana göre değişimi; yüzde 95 çizgisi"></canvas></div></div>
+ </div>
+ <div class="two" style="margin-top:16px">
+  <div class="ctl">
+   <label>Ankete katılan kişi n<output id="oVn"></output><input type="range" id="sVn" min="1" max="3" step="0.01" value="1.3"></label>
+   <label>Gerçek oran p<output id="oVp"></output><input type="range" id="sVp" min="0.01" max="0.99" step="0.01" value="0.1"></label>
+   <div class="chips" id="vch" role="group" aria-label="Yöntem"></div>
+   <div class="bar"><button class="pri" id="vRun">Yeni 100 anket</button></div>
+  </div>
+  <div class="read">
+   <div><span>Bu 100 aralıktan ıskalayan</span><strong id="v1">–</strong></div>
+   <div><span>Yöntemin gerçek kapsaması (kesin)</span><strong id="v2">–</strong></div>
+   <div><span>Ortalama aralık genişliği</span><strong id="v3">–</strong></div>
+   <div><span>Kural: np ve n(1 − p) ≥ 10?</span><strong id="v4">–</strong></div>
+   <p class="status" id="vStatus" style="grid-column:1/-1">–</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="bas"><div class="wrap">
+ <h2>Başvuru</h2>
+ <h3>Dağılımlar kataloğu</h3>
+ <div class="scroll"><table><thead><tr><th>Dağılım</th><th>Olasılık / yoğunluk</th><th>Ortalama</th><th>Varyans</th><th>Nerede çıkar?</th></tr></thead><tbody id="dtab"></tbody></table></div>
+ <div class="cols" style="margin-top:22px">
+  <div>
+   <h3>Tarihçe</h3>
+   <div class="scroll"><table><tbody id="htab"></tbody></table></div>
+  </div>
+  <div>
+   <h3>Sık yapılan yanlışlar</h3>
+   <div class="try" style="grid-template-columns:1fr" id="myth"></div>
+   <h3>Kullanışlı sayılar</h3>
+   <div class="scroll"><table><tbody id="ntab"></tbody></table></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band alt" id="teori"><div class="wrap cols">
  <div>
   <h2>Teori: rastlantıdan düzene</h2>
   <h3>Galton tahtası ve binom dağılımı</h3>
@@ -241,8 +400,14 @@ footer{font:14px Inter,system-ui,sans-serif;color:var(--mute);border-top:1px sol
   <p>X₁, X₂, … ortalaması μ ve sonlu standart sapması σ olan bağımsız, aynı dağılımlı sayılar olsun. Örnek ortalaması X̄ₙ'nin standartlaştırılmışı n → ∞ iken standart normale yakınsar:</p>
   <div class="eq">(X̄ₙ − μ) / (σ/√n)  →  N(0, 1)</div>
   <p>Ne kadar hızlı? Berry–Esseen eşitsizliği farkın en fazla C ρ / (σ³ √n) olduğunu söyler; ρ = E|X − μ|³ ve C ≤ 0,4748 (Shevtsova 2011). Çarpıklık da γ/√n ile söner. Bu yüzden simetrik kaynaklarda n = 5 bile yeterken, çok çarpık kaynaklar için n = 30 “kuralı” yetmeyebilir.</p>
+  <h3>Poisson dağılımı ve nadir olaylar yasası</h3>
+  <p>n büyük, p küçük ve np = λ sabitken binom dağılımı Poisson dağılımına yaklaşır (Poisson 1837). Le Cam eşitsizliği farkın np²’den küçük olduğunu söyler. Ladislaus Bortkiewicz 1898’de Prusya ordusunda attan tekme yiyerek ölen askerlerin sayısının, Rutherford ve Geiger 1910’da bir polonyum kaynağından 7,5 saniyede gelen α parçacıklarının bu dağılıma uyduğunu gösterdi. Poisson’da varyans ortalamaya eşittir; varyans/ortalama oranının 1’den çok büyük olması olayların kümelendiğini gösterir.</p>
+  <div class="eq">P(k) = λ<sup>k</sup> e<sup>−λ</sup> / k!,   ortalama = varyans = λ</div>
+  <h3>Ki-kare uyum testi</h3>
+  <p>Gözlenen sayılar O<sub>i</sub> ile beklenenler E<sub>i</sub> arasındaki uzaklık χ² = Σ (O<sub>i</sub> − E<sub>i</sub>)² / E<sub>i</sub> (Pearson 1900). Model doğruysa χ², serbestlik derecesi “kutu sayısı − 1 − uydurulan parametre sayısı” olan ki-kare dağılımına uyar. p-değeri, model doğruyken en az bu kadar büyük bir uzaklık görme olasılığıdır. Küçük p (ör. &lt; 0,05) modelden kuşkulanmak için gerekçedir; büyük p modelin doğru olduğunu kanıtlamaz, yalnızca verinin onunla çelişmediğini gösterir.</p>
  </div>
  <div>
+
   <h3>Büyük sayılar yasası</h3>
   <p>Ortalama μ'ye yakınsar (Bernoulli 1713, Ars Conjectandi). Merkezi limit teoremi buna yakınsamanın hızını ekler: sapma tipik olarak σ/√n kadardır. 100 kez yazı-tura atınca tura oranı çoğunlukla %40–60, 10 000 kez atınca %49–51 arasında kalır. Kumarhanenin her gece kazanması, sigortacılığın işlemesi bu yasaya dayanır.</p>
   <h3>Anketler ve hata payı</h3>
@@ -252,7 +417,16 @@ footer{font:14px Inter,system-ui,sans-serif;color:var(--mute);border-top:1px sol
   <h3>Monte Carlo yöntemi</h3>
   <p>Adını Monaco'daki kumarhaneden alan yöntem Los Alamos'ta, nötronların maddede yayılmasını hesaplamak için geliştirildi (Metropolis ve Ulam 1949). Bir integrali, rastgele noktaların ortalamasıyla tahmin eder; hata her boyutta 1/√N'dir. Bugün parçacık fiziğinde dedektör benzetiminden finansal risk hesabına, ışın izlemeli bilgisayar grafiğinden hava tahmini topluluklarına kadar yaygındır.</p>
   <h3>Teorem ne zaman işlemez?</h3>
-  <p>Varyansı sonsuz olan dağılımlarda. Cauchy dağılımından çekilen n sayının ortalaması yine aynı Cauchy dağılımına sahiptir: 1 sayı da çeksen 1000 sayı da çeksen ortalama daralmaz. Tek bir aşırı değer bütün ortalamayı sürükler. Gerçek hayatta servet dağılımları, deprem enerjileri ve finansal çöküşler gibi “ağır kuyruklu” olaylarda ortalamaya bu yüzden dikkatle bakmak gerekir.</p>
+  <p>Varyansı sonsuz olan dağılımlarda. Cauchy dağılımından çekilen n sayının ortalaması yine aynı Cauchy dağılımına sahiptir: 1 sayı da çeksen 1000 sayı da çeksen ortalama daralmaz. Tek bir aşırı değer bütün ortalamayı sürükler. Gerçek hayatta servet dağılımları, deprem enerjileri ve finansal çöküşler gibi “ağır kuyruklu” olaylarda ortalamaya bu yüzden dikkatle bakmak gerekir. Varyansı sonsuz ama ortalaması sonlu dağılımlarda (Pareto, α = 1,5) ortalama yine μ’ye gider, ama dalgalanmalar n^(1/α − 1) ile yavaş söner ve limit normal değil, “kararlı” bir dağılımdır (Lévy; Gnedenko ve Kolmogorov 1949).</p>
+  <h3>Rastgele yürüyüş</h3>
+  <p>±1 adımların toplamı S<sub>n</sub>’nin ortalaması 0, standart sapması √n’dir; MLT gereği S<sub>n</sub>/√n normal dağılır. Tek ve iki boyutta yürüyüş başlangıç noktasına mutlaka geri döner, üç boyutta ise dönmeme olasılığı %66’dır (Pólya 1921). Paul Lévy’nin arksinüs yasasına göre, yürüyüşün artı tarafta geçirdiği süre oranı en olası olarak 0’a ya da 1’e yakındır, ½ civarı en az olasıdır. Bu yüzden adil bir yazı-tura oyununda bile bir oyuncunun uzun süre önde kalması olağandır. Brown hareketi, hisse fiyatı modelleri ve difüzyon bu yürüyüşün sürekli hâlidir.</p>
+  <h3>Kumarbazın iflası</h3>
+  <p>i lirayla başlayıp N’ye ulaşma olasılığı adil oyunda i/N, p ≠ ½ iken r = (1 − p)/p olmak üzere (1 − r<sup>i</sup>) / (1 − r<sup>N</sup>). Ruletteki gibi p = 18/38 ≈ 0,474 olan bir oyunda 10 lirayla 20’ye ulaşma olasılığı %26’dır; hedef 100 olsa 50 lirayla başlayan neredeyse hiç kazanamaz (%0,5). Pascal ve Fermat’nın yazışmalarından (1654) doğan bu problem, Huygens’in 1657’deki olasılık kitabında yer aldı.</p>
+  <h3>Koşullu olasılık ve Bayes kuralı</h3>
+  <div class="eq">P(hasta | pozitif) = P(pozitif | hasta) P(hasta) / P(pozitif)</div>
+  <p>Hastalık nadirse, iyi bir testte bile pozitif sonuçların çoğu yanlış pozitif olabilir: %1 yaygınlık, %99 duyarlılık ve %95 özgüllükte pozitif çıkanların yalnızca %17’si hastadır. Bu “taban oranı ihmali” tıpta, mahkemede ve güvenlik taramalarında sık yapılan bir hatadır. Thomas Bayes’in yazısı ölümünden sonra, 1763’te yayımlandı; Laplace kuralı genel biçimde 1774’te kurdu.</p>
+  <h3>Güven aralığı</h3>
+  <p>Basit (Wald) aralık p̂ ± 1,96√(p̂(1 − p̂)/n), p̂ sıfıra ya da bire yakınken ve n küçükken söz verdiği %95’i tutturamaz; p̂ = 0 çıktığında genişliği sıfır olur. Wilson (1927) aralığı denklemi p için çözer ve hem kısa hem güvenilirdir. Binom dağılımı ayrık olduğu için hiçbir yöntemin kapsaması her p için tam %95 olamaz; grafikte görülen testere dişleri bundandır (Brown, Cai ve DasGupta 2001).</p>
  </div>
 </div></section>
 
@@ -261,15 +435,16 @@ footer{font:14px Inter,system-ui,sans-serif;color:var(--mute);border-top:1px sol
  <div class="cols">
   <div>
    <p><b>Rastgele sayılar:</b> sayfadaki her deney tohumlu mulberry32 üreteciyle yapılır; aynı tohum aynı sonucu verir. Normal sayılar Box–Muller dönüşümüyle, üstel sayılar ters dağılım fonksiyonuyla (−ln(1 − U)), Cauchy tan(π(U − ½)) ile üretilir.</p>
-   <p><b>Galton tahtası:</b> her top her sırada bağımsız olarak p olasılıkla sağa sapar; topun düştüğü kutu tam olarak Binom(n, p) dağılır. Topların çivi üstündeki sekişleri yalnızca görseldir: gerçek bir tahtada topların hızı ve birbirine çarpması bağımsızlığı bozabilir. Tam binom olasılıkları çarpımsal yinelemeyle, normal dağılım fonksiyonu Abramowitz–Stegun 7.1.26 yaklaşımıyla (hata &lt; 1,5·10⁻⁷) hesaplanır.</p>
+   <p><b>Galton tahtası:</b> her top her sırada bağımsız olarak p olasılıkla sağa sapar; topun düştüğü kutu tam olarak Binom(n, p) dağılır. Kendi tahtanda her çivinin olasılığı ayrıdır; kesin dağılım satır satır olasılık aktarılarak (dinamik programlama) hesaplanır ve benzetimle ki-kare testiyle karşılaştırılır. Topların çivi üstündeki sekişleri yalnızca görseldir: gerçek bir tahtada topların hızı ve birbirine çarpması bağımsızlığı bozabilir. Tam binom olasılıkları çarpımsal yinelemeyle, normal dağılım fonksiyonu Abramowitz–Stegun 7.1.26 yaklaşımıyla (hata &lt; 1,5·10⁻⁷) hesaplanır.</p>
   </div>
   <div>
    <p><b>Ölçüler:</b> toplam varyasyon uzaklığı TV = ½ Σ |f<sub>k</sub> − P(k)|; beklenen değeri yaklaşık ½ Σ √(2P(k)(1 − P(k)) / (πN)). Kolmogorov–Smirnov uzaklığı, örneğin dağılım fonksiyonu ile normal dağılım fonksiyonu arasındaki en büyük farktır; ayrık kaynaklarda (zar, çok çarpık) küçük n'de basamaklı yapı yüzünden sıfıra inmez. Üstel kaynak için kesin karşılaştırma n üstelin toplamının Gamma(n, 1) dağılımıyla yapılır.</p>
-   <p><b>Kaynaklar:</b> Galton F. (1889) <i>Natural Inheritance</i>, s. 63–70; de Moivre A. (1733, <i>The Doctrine of Chances</i> 1738 baskısı); Berry A.C. (1941) Trans. AMS 49, 122; Esseen C.-G. (1942); Shevtsova I. (2011) arXiv:1111.6554; Metropolis N. ve Ulam S. (1949) J. Am. Stat. Assoc. 44, 335; Abramowitz M. ve Stegun I. (1964) <i>Handbook of Mathematical Functions</i> 7.1.26.</p>
+   <p><b>Ek araçlar:</b> ki-kare kuyruk olasılığı düzenlenmiş eksik gama fonksiyonundan (seri ve sürekli kesir) hesaplanır; beklenen sayısı 5’ten az olan uç kutular birleştirilir. Güven aralıklarının kapsaması benzetimle değil, tüm k değerleri üzerinden binom olasılıklarıyla kesin toplanır. Kumarbazın iflasında olasılık ve ortalama süre kapalı formüllerle, rastgele yürüyüşte başa dönüş olasılığı C(2m, m)/4ᵐ ile karşılaştırılır.</p>
+   <p><b>Kaynaklar:</b> Galton F. (1889) <i>Natural Inheritance</i>, s. 63–70; de Moivre A. (1733, <i>The Doctrine of Chances</i> 1738 baskısı); Berry A.C. (1941) Trans. AMS 49, 122; Esseen C.-G. (1942); Shevtsova I. (2011) arXiv:1111.6554; Metropolis N. ve Ulam S. (1949) J. Am. Stat. Assoc. 44, 335; Abramowitz M. ve Stegun I. (1964) <i>Handbook of Mathematical Functions</i> 7.1.26; Bortkiewicz L. (1898) <i>Das Gesetz der kleinen Zahlen</i>; Rutherford E. ve Geiger H. (1910) Phil. Mag. 20, 698; Mendel G. (1866) Verh. Naturforsch. Ver. Brünn 4, 3; Pearson K. (1900) Phil. Mag. 50, 157; Le Cam L. (1960) Pacific J. Math. 10, 1181; Pólya G. (1921) Math. Ann. 84, 149; Wilson E.B. (1927) J. Am. Stat. Assoc. 22, 209; Brown L.D., Cai T.T. ve DasGupta A. (2001) Statist. Sci. 16, 101; Feller W. (1968) <i>An Introduction to Probability Theory and Its Applications</i> I, III. bölüm; Clarke R.D. (1946) J. Inst. Actuaries 72, 481; Tversky A. ve Kahneman D. (1971) Psychol. Bull. 76, 105.</p>
   </div>
  </div>
- <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th></tr></thead><tbody id="vbody"></tbody></table></div>
- <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları (tohum 16). Aynı testleri şimdi tarayıcında çalıştırabilirsin (birkaç saniye sürer).</p>
+ <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th style="text-align:right">Sonuç</th><th style="text-align:right">Beklenen</th><th>Durum</th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <p class="sub" style="margin-top:10px" id="vnote">Yayın öncesi çalıştırmanın sonuçları: 31 testin 31’i geçti. Aynı testleri şimdi tarayıcında çalıştırabilirsin (birkaç saniye sürer).</p>
  <button id="runT">Testleri tarayıcıda çalıştır</button>
 </div></section>
 
@@ -282,6 +457,10 @@ footer{font:14px Inter,system-ui,sans-serif;color:var(--mute);border-top:1px sol
   <details><summary>4. π'yi Monte Carlo ile iki ondalık basamağa (hata ≈ 0,01) bulmak için kaç atış gerekir?</summary><p>Hata yaklaşık 1,642/√N olduğuna göre 1,642/√N = 0,01'den N ≈ 27 000 atış (bir standart sapma düzeyinde). Üç basamak için 100 kat, yaklaşık 2,7 milyon atış gerekir. Grafikte gerçek hatanın kesikli çizginin çevresinde dalgalandığını görürsün.</p></details>
   <details><summary>5. Bir anketin hata payını ± 2 puana indirmek için kaç kişiye sorulmalı?</summary><p>1,96·√(0,25/n) = 0,02'den n = 2401. 1000 kişide hata payı ± 3,1 puan, 10 000 kişide ± 0,98 puan. İki aday arasındaki fark hata payının iki katından küçükse anket kimin önde olduğunu güvenle söyleyemez.</p></details>
   <details><summary>6. MLT laboratuvarında Cauchy'yi seç, n'yi 1'den 100'e çıkar. Histogram daralıyor mu?</summary><p>Hayır. Cauchy sayılarının ortalaması yine aynı Cauchy dağılımına uyar; |ortalama| &gt; 1 olasılığı n = 1'de de n = 1000'de de %50'dir (testte 20 000 ortalamayla %50,6 ve %49,8). Büyük sayılar yasası bölümünde de Cauchy serileri ara sıra büyük sıçramalar yapar ve hiç oturmaz.</p></details>
+  <details><summary>7. Monty Hall’da 10 kapıyla oyna. Değiştirmenin avantajı neden daha açık görünüyor?</summary><p>İlk seçimin doğru olma olasılığı 1/10. Sunucu araba olmayan 8 kapıyı bildiği için açıyor; kalan tek kapı, ilk seçim yanlışsa (olasılık 9/10) kesin olarak arabayı saklıyor. Değiştiren %90, kalan %10 kazanır. Üç kapıda aynı mantık 2/3 ile 1/3 verir.</p></details>
+  <details><summary>8. Bayes kartında yaygınlığı %0,1’e indir. Pozitif sonucun anlamı ne olur?</summary><p>%99 duyarlılık ve %95 özgüllükle pozitif çıkanların yalnızca yaklaşık %2’si gerçekten hastadır: 1000 kişide 1 hasta, ama yaklaşık 50 yanlış pozitif var. Bu yüzden taramalarda pozitif sonuç, daha özgül ikinci bir testle doğrulanır. Özgüllüğü 0,999’a çıkarınca oran %50’ye yaklaşır.</p></details>
+  <details><summary>9. Kumarbazın iflasında “Rulet” hazır oyununu seç ve hedefi 100 yap (başlangıç 50). Kazanma şansın ne olur?</summary><p>Yaklaşık %0,5. Hem i hem N büyüdükçe küçük kumarhane avantajı üstel olarak birikir. Adil oyunda (p = ½) aynı şans %50 olurdu. Çıkış yolu daha büyük bahislerle daha az el oynamaktır; ama bu da yalnızca kaybetmeyi yavaşlatır, avantajı ortadan kaldırmaz.</p></details>
+  <details><summary>10. Güven aralığında n = 20, p = 0,05 seç ve Wald yöntemine bak. Kaç aralık ıskalıyor?</summary><p>Wald aralığının kesin kapsaması yalnızca %64: 100 aralıktan yaklaşık 36’sı gerçek oranı ıskalar. Çoğu, örneklemde hiç “evet” çıkmadığı için genişliği sıfır olan aralıklardır. Wilson aralığı aynı koşulda %92,5 kapsar.</p></details>
  </div>
 </div></section>
 
@@ -293,11 +472,11 @@ footer{font:14px Inter,system-ui,sans-serif;color:var(--mute);border-top:1px sol
   <a href="/bilim-lab/10/"><b>Bilim Lab 10 · Fraktallar</b><small>Rastgele adımlarla oluşan desenler ve kaos oyunu.</small></a>
   <a href="/bilim-lab/21/"><b>Bilim Lab 21 · Gaz yasaları ve moleküler dinamik</b><small>Sayısız çarpışmadan Maxwell–Boltzmann hız dağılımı.</small></a>
   <a href="/bilim-lab/17/"><b>Bilim Lab 17 · Salgın modelleri</b><small>Rastlantının küçük salgınlarda belirleyici olması.</small></a>
-  <span class="soon"><b>Ising modeli</b><small>Bilim Lab 59 · Monte Carlo ile mıknatıslanma ve faz geçişi, yakında</small></span>
+  <a href="/bilim-lab/59/"><b>Bilim Lab 59 · Ising modeli</b><small>Monte Carlo ile mıknatıslanma ve faz geçişi; spinlerle hafıza (Hopfield ağı).</small></a>
  </div>
 </div></section>
 </main>
-<footer class="band"><div class="wrap">Bilim Lab serisi · 16 / Matematik. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="/bilim-lab/" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 16 / Matematik · Sürüm 2 · 31 Aralık 2026. Tüm hesaplar tarayıcında yapılır; hiçbir veri gönderilmez. <a href="/bilim-lab/" style="color:inherit">Ana sayfaya dön</a></div></footer>
 <script>
 {
 /*CORE-START*/
@@ -343,45 +522,110 @@ const PI_SD1=4*Math.sqrt(Math.PI/4*(1-Math.PI/4));// tek atışın standart sapm
 // en küçük kareler eğimi (log–log)
 function slope(xs,ys){const n=xs.length;let a=0,b=0,c=0,d=0;for(let i=0;i<n;i++){a+=xs[i];b+=ys[i];c+=xs[i]*xs[i];d+=xs[i]*ys[i];}return(n*d-a*b)/(n*c-a*a);}
 const moe=(n,p,z)=>(z||1.96)*Math.sqrt(p*(1-p)/n);// anket hata payı (oran için)
+// ===== Sürüm 2 eklemeleri =====
+// Ek kaynak dağılımlar
+DIST.par={n:'Pareto α = 1,5 (varyans sonsuz)',mu:3,sd:Infinity,sk:NaN,s:r=>Math.pow(1-r(),-1/1.5),pdf:x=>x>=1?1.5*Math.pow(x,-2.5):0,lo:0,hi:12};
+DIST.lgn={n:'Log-normal (gelir benzeri)',mu:Math.exp(0.5),sd:Math.sqrt((Math.E-1)*Math.E),sk:(Math.E+2)*Math.sqrt(Math.E-1),s:r=>Math.exp(gauss(r)),pdf:x=>x>0?Math.exp(-0.5*Math.log(x)**2)/(x*Math.sqrt(2*Math.PI)):0,lo:0,hi:8};
+DIST.poi={n:'Poisson λ = 2 (sayım)',mu:2,sd:Math.SQRT2,sk:1/Math.SQRT2,s:r=>{let k=0,p=Math.exp(-2),F=p;const u=r();while(u>F&&k<60){k++;p*=2/k;F+=p;}return k;},lat:1,pmf:Array.from({length:11},(_,k)=>[k,Math.exp(-2)*2**k/Math.exp(lgam(k+1))]),lo:-0.5,hi:10.5};
+// Kullanıcının çizdiği dağılım: [0, 1] aralığında B eşit kutunun ağırlıkları
+function makeDrawn(w){const B=w.length;let S=0;for(const v of w)S+=Math.max(0,v);if(!(S>0))w=w.map(()=>1),S=B;const p=w.map(v=>Math.max(0,v)/S),cum=[];let c=0;for(const v of p){c+=v;cum.push(c);}
+ let mu=0,m2=0,m3=0;for(let i=0;i<B;i++){const a=i/B,b=(i+1)/B;mu+=p[i]*(a+b)/2;m2+=p[i]*(a*a+a*b+b*b)/3;}const v=m2-mu*mu;
+ for(let i=0;i<B;i++){const a=i/B,N=200;for(let j=0;j<N;j++){const x=a+(j+0.5)/(N*B);m3+=p[i]/N*(x-mu)**3;}}const sd=Math.sqrt(v);
+ return{n:'Kendi çizdiğin',mu,sd,sk:m3/(sd*sd*sd),s:r=>{const u=r();let i=0;while(i<B-1&&cum[i]<u)i++;return(i+r())/B;},pdf:x=>x>=0&&x<1?p[Math.min(B-1,Math.floor(x*B))]*B:0,lo:0,hi:1,w:p};}
+// Düzenlenmiş eksik gama fonksiyonu P(a, x) ve ki-kare kuyruk olasılığı
+function gammaP(a,x){if(x<=0)return 0;if(x<a+1){let s=1/a,t=s;for(let n=1;n<500;n++){t*=x/(a+n);s+=t;if(Math.abs(t)<Math.abs(s)*1e-15)break;}return s*Math.exp(-x+a*Math.log(x)-lgam(a));}
+ let b=x+1-a,c=1e300,d=1/b,h=d;for(let i=1;i<500;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<1e-15)break;}return 1-Math.exp(-x+a*Math.log(x)-lgam(a))*h;}
+const chi2Q=(k,x)=>1-gammaP(k/2,x/2);
+// Uyum iyiliği: beklenen sayısı 5'ten az olan uç kutular komşularıyla birleştirilir
+function chi2Test(obs,expd,fitted=0){const O=[],E=[];let o=0,e=0;for(let i=0;i<obs.length;i++){o+=obs[i];e+=expd[i];if(e>=5){O.push(o);E.push(e);o=0;e=0;}}if(e>0||o>0){if(E.length){O[O.length-1]+=o;E[E.length-1]+=e;}else{O.push(o);E.push(e);}}
+ let x=0;for(let i=0;i<O.length;i++)x+=(O[i]-E[i])**2/E[i];const df=Math.max(1,O.length-1-fitted);return{chi2:x,df,p:chi2Q(df,x),bins:O.length};}
+const poisPmf=(lam,k)=>Math.exp(k*Math.log(lam)-lam-lgam(k+1));
+// Kendi Galton tahtan: n sıra, i. sırada i+1 çivi; her çivinin sağa saptırma olasılığı ayrı ayarlanabilir
+function boardNew(n,p){return Array.from({length:n},(_,i)=>new Float64Array(i+1).fill(p));}
+function boardExact(B){let P=new Float64Array([1]);for(let i=0;i<B.length;i++){const Q=new Float64Array(i+2);for(let j=0;j<=i;j++){const q=B[i][j];Q[j]+=P[j]*(1-q);Q[j+1]+=P[j]*q;}P=Q;}return P;}
+function boardBall(B,r){let j=0;for(let i=0;i<B.length;i++)if(r()<B[i][j])j++;return j;}
+// Rastgele yürüyüş
+function walk(n,r,p=0.5){const x=new Int32Array(n+1);for(let i=1;i<=n;i++)x[i]=x[i-1]+(r()<p?1:-1);return x;}
+const returnProb=n=>Math.exp(lchoose(2*n,n)-2*n*Math.LN2); // P(S₂ₙ = 0)
+const arcsineCdf=x=>2/Math.PI*Math.asin(Math.sqrt(Math.max(0,Math.min(1,x))));
+function ruinWin(i,N,p){if(Math.abs(p-0.5)<1e-12)return i/N;const q=(1-p)/p;return(1-q**i)/(1-q**N);} // N'ye 0'dan önce ulaşma olasılığı
+function ruinDur(i,N,p){if(Math.abs(p-0.5)<1e-12)return i*(N-i);const q=1-p,r=q/p;return i/(q-p)-N/(q-p)*(1-r**i)/(1-r**N);} // ortalama oyun süresi
+function ruinSim(i,N,p,M,r){let w=0,steps=0;for(let m=0;m<M;m++){let x=i;while(x>0&&x<N){x+=r()<p?1:-1;steps++;}if(x===N)w++;}return{win:w/M,steps:steps/M};}
+// Paradokslar
+function montyHall(N,sw,r,doors=3){let w=0;for(let i=0;i<N;i++){const car=Math.floor(r()*doors),pick=Math.floor(r()*doors);if(sw){w+=pick!==car?1:0;/* sunucu öteki keçileri açar; kalan tek kapıda araba vardır ancak ilk seçim yanlışsa */}else w+=pick===car?1:0;}return w/N;}
+function birthday(n,d=365){let q=1;for(let k=0;k<n;k++)q*=(d-k)/d;return 1-q;}
+function birthdaySim(n,M,r,d=365){let hit=0;const seen=new Int32Array(d);for(let m=0;m<M;m++){let h=false;for(let k=0;k<n;k++){const b=Math.floor(r()*d);if(seen[b]===m+1){h=true;}seen[b]=m+1;}if(h)hit++;}return hit/M;}
+function bayes(prev,sens,spec){const tp=prev*sens,fp=(1-prev)*(1-spec),fn=prev*(1-sens),tn=(1-prev)*spec;return{ppv:tp/(tp+fp),npv:tn/(tn+fn),pos:tp+fp};}
+// Buffon iğnesi: aralıkları d olan paralel çizgiler, l ≤ d boyunda iğne; kesme olasılığı 2l/(πd)
+function buffon(N,l,d,r){let h=0;for(let i=0;i<N;i++){const y=r()*d/2,th=r()*Math.PI/2;if(y<=l/2*Math.sin(th))h++;}return{hits:h,p:h/N,pi:h?2*l*N/(d*h):Infinity};}
+// Oran için güven aralıkları ve kesin kapsama olasılığı
+function waldCI(k,n,z=1.96){const p=k/n,h=z*Math.sqrt(p*(1-p)/n);return[p-h,p+h];}
+function wilsonCI(k,n,z=1.96){const p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return[c-h,c+h];}
+function coverage(n,p,ci){const P=binomPmf(n,p);let c=0;for(let k=0;k<=n;k++){const[a,b]=ci(k,n);if(a<=p&&p<=b)c+=P[k];}return c;}
+// Gerçek veri setleri
+const RUTH=[57,203,383,525,532,408,273,139,45,27,10,4,0,1,1]; // Rutherford ve Geiger 1910: 7,5 sn’lik 2608 aralıkta sayılan α parçacığı
+const BORT=[109,65,22,3,1]; // Bortkiewicz 1898: Prusya ordusunda 20 yıl × 10 kolorduda attan tekme yiyerek ölenler
+const MENDEL=[5474,1850]; // Mendel 1866: yuvarlak ve buruşuk bezelye tohumları (3:1 beklenir)
+function poisFit(counts){let N=0,S=0;counts.forEach((c,k)=>{N+=c;S+=k*c;});const lam=S/N;const E=counts.map((_,k)=>N*poisPmf(lam,k));const tail=N-E.reduce((a,b)=>a+b,0);E[E.length-1]+=tail;return{lam,N,E,test:chi2Test(counts,E,1)};}
+// Sayısal Loto türü çekilişler: n sayıdan k tanesini bilme olasılığı
+function lottoP(n,k,hit){return Math.exp(lchoose(k,hit)+lchoose(n-k,k-hit)-lchoose(n,k));}
 // ===== testler =====
-async function runTests(cb){const rows=[];const push=r=>{rows.push(r);cb&&cb(rows.slice());};const f=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');const tick=()=>new Promise(r=>setTimeout(r,0));
+async function runTests(cb){const rows=[];const push=(r,ok)=>{rows.push(r.concat([ok?'geçti':'kaldı']));cb&&cb(rows.slice());};const f=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');const tick=()=>new Promise(r=>setTimeout(r,0));
  const pct=(v,d)=>'%'+f(100*v,d);
- {const P=binomPmf(12,0.5);push(['Tam binom olasılığı','n = 12, p = ½, k = 6','P(k = 6)',f(P[6],7),'924 / 4096 = 0,2255859']);
-  let s=0;const Q=binomPmf(24,0.3);for(const q of Q)s+=q;push(['Binom olasılıklarının toplamı','n = 24, p = 0,3','Σ P(k)',f(s,10),'1']);}
- {const r=mulberry(16),c=galtonSim(12,0.5,100000,r),h=histStats(c);push(['Galton tahtası: ortalama','n = 12, p = ½, 100 000 top (tohum 16)','örnek / kesin np',f(h.mean,4)+' / 6','fark < 3σ/√N = 0,016']);
-  push(['Galton tahtası: varyans','aynı','örnek / kesin np(1−p)',f(h.var,4)+' / 3','fark < %1']);
-  const r2=mulberry(16),c2=galtonSim(20,0.3,100000,r2),h2=histStats(c2);push(['Eğik tahta','n = 20, p = 0,3, 100 000 top','ortalama · varyans',f(h2.mean,3)+' · '+f(h2.var,3),'6 · 4,2']);
+ {const P=binomPmf(12,0.5);push(['Tam binom olasılığı','n = 12, p = ½, k = 6','P(k = 6)',f(P[6],7),'924 / 4096 = 0,2255859'],Math.abs(P[6]-924/4096)<1e-12);
+  let s=0;const Q=binomPmf(24,0.3);for(const q of Q)s+=q;push(['Binom olasılıklarının toplamı','n = 24, p = 0,3','Σ P(k)',f(s,10),'1 (± 10⁻¹⁰)'],Math.abs(s-1)<1e-10);}
+ {const r=mulberry(16),c=galtonSim(12,0.5,100000,r),h=histStats(c);push(['Galton tahtası: ortalama ve varyans','n = 12, p = ½, 100 000 top (tohum 16)','ortalama · varyans',f(h.mean,4)+' · '+f(h.var,4),'6 (± 0,016) · 3 (± %1)'],Math.abs(h.mean-6)<0.016&&Math.abs(h.var/3-1)<0.01);
+  const r2=mulberry(16),c2=galtonSim(20,0.3,100000,r2),h2=histStats(c2);push(['Eğik tahta','n = 20, p = 0,3, 100 000 top','ortalama · varyans',f(h2.mean,3)+' · '+f(h2.var,3),'6 · 4,2 (± %1)'],Math.abs(h2.mean-6)<0.02&&Math.abs(h2.var/4.2-1)<0.01);
   const r3=mulberry(16),c3=galtonSim(12,0.5,100000,r3);let same=true;for(let k=0;k<13;k++)if(c3[k]!==c[k])same=false;const c4=galtonSim(12,0.5,100000,mulberry(17));let diff=0;for(let k=0;k<13;k++)diff+=Math.abs(c4[k]-c[k]);
-  push(['Tohumlu üreteç','aynı tohum iki kez / farklı tohum','kutu sayıları',same?'birebir aynı':'FARKLI',diff>0?'farklı tohum: farklı ('+diff+' top fark)':'?']);}
+  push(['Tohumlu üreteç','aynı tohum iki kez · farklı tohum','kutu sayıları',(same?'birebir aynı':'FARKLI')+' · '+diff+' top fark','aynı · farklı'],same&&diff>0);}
+ {const B=boardNew(10,0.5);B[3][1]=0.9;B[5][2]=0.1;B[6][4]=1;B[8][0]=0.8;B[8][7]=0.2;const P=boardExact(B);let s=0;for(const v of P)s+=v;const r=mulberry(5),c=new Float64Array(11);for(let i=0;i<200000;i++)c[boardBall(B,r)]++;
+  const t=chi2Test(Array.from(c),Array.from(P).map(v=>v*200000));const E0=boardExact(boardNew(12,0.5)),B12=binomPmf(12,0.5);let dmax=0;for(let k=0;k<13;k++)dmax=Math.max(dmax,Math.abs(E0[k]-B12[k]));
+  push(['Kendi tahtan: kesin hesap ↔ benzetim','10 sıra, 5 çivi elle değiştirilmiş; 200 000 top','Σ P · ki-kare p · düzgün tahtada binomdan fark',f(s,10)+' · '+f(t.p,3)+' · '+dmax.toExponential(1).replace('.',','),'1 · > 0,01 · < 10⁻¹⁰'],Math.abs(s-1)<1e-12&&t.p>0.01&&dmax<1e-10);}
  await tick();
- {const a=ksBinom(12,0.5,false),b=ksBinom(12,0.5,true),c=ksBinom(100,0.5,true);push(['de Moivre–Laplace','n = 12, p = ½: düzeltmesiz / yarım düzeltmeli','en büyük F farkı',f(a,4)+' / '+f(b,4),'yarım düzeltme farkı küçültür']);
-  push(['de Moivre–Laplace','n = 100, p = ½, yarım düzeltmeli','en büyük F farkı',f(c,5),'n arttıkça → 0']);}
+ {const a=ksBinom(12,0.5,false),b=ksBinom(12,0.5,true),c=ksBinom(100,0.5,true);push(['de Moivre–Laplace','n = 12 düzeltmesiz · yarım düzeltmeli · n = 100','en büyük F farkı',f(a,4)+' · '+f(b,4)+' · '+f(c,5),'yarım düzeltme farkı küçültür; n arttıkça → 0'],b<a&&c<b);}
  {const d4=ksExpExact(4),d16=ksExpExact(16),d64=ksExpExact(64);const be=n=>0.4748*DIST.ust.rho/Math.sqrt(n);
-  push(['MLT, üstel dağılım (kesin Gamma)','n = 4 / 16 / 64','sup |F − Φ|',f(d4,4)+' / '+f(d16,4)+' / '+f(d64,4),'her n×4’te yarıya iner (oran '+f(d4/d16,2)+', '+f(d16/d64,2)+')']);
-  push(['Berry–Esseen sınırı','n = 16, ρ = E|X−μ|³ = 12/e − 2','sup |F − Φ| ≤ 0,4748 ρ/(σ³√n)',f(d16,4),'≤ '+f(be(16),4)+' (Shevtsova 2011)']);}
+  push(['MLT, üstel dağılım (kesin Gamma)','n = 4 / 16 / 64','sup |F − Φ|',f(d4,4)+' / '+f(d16,4)+' / '+f(d64,4),'her n×4’te yarıya iner (oran '+f(d4/d16,2)+', '+f(d16/d64,2)+')'],Math.abs(d4/d16-2)<0.2&&Math.abs(d16/d64-2)<0.2);
+  push(['Berry–Esseen sınırı','n = 16, ρ = E|X−μ|³ = 12/e − 2','sup |F − Φ| ≤ 0,4748 ρ/(σ³√n)',f(d16,4),'≤ '+f(be(16),4)+' (Shevtsova 2011)'],d16<=be(16));}
  await tick();
- {const r=mulberry(16),M=20000,a=[];for(let i=0;i<M;i++)a.push(sampleMean(DIST.duz,12,r));const m=moments(a);push(['Ortalamaların yayılımı','düzgün, n = 12, 20 000 ortalama','standart sapma',f(m.sd,4),'σ/√n = 1/12 = 0,0833']);
-  const b=[];const r2=mulberry(16);for(let i=0;i<M;i++)b.push(sampleMean(DIST.ust,16,r2));const mb=moments(b);push(['Çarpıklık azalır','üstel, n = 16','örnek çarpıklık',f(mb.skew,3),'γ/√n = 2/4 = 0,5']);
-  const c=[];const r3=mulberry(16);for(let i=0;i<M;i++)c.push(sampleMean(DIST.pyn,30,r3));const mc=moments(c);push(['Çok çarpık kaynak','%10: 10, n = 30','ortalama · sd · çarpıklık',f(mc.mean,3)+' · '+f(mc.sd,3)+' · '+f(mc.skew,3),'1 · '+f(3/Math.sqrt(30),3)+' · '+f(DIST.pyn.sk/Math.sqrt(30),3)]);}
+ {const r=mulberry(16),M=20000,a=[];for(let i=0;i<M;i++)a.push(sampleMean(DIST.duz,12,r));const m=moments(a);push(['Ortalamaların yayılımı','düzgün, n = 12, 20 000 ortalama','standart sapma',f(m.sd,4),'σ/√n = 1/12 = 0,0833'],Math.abs(m.sd-1/12)<0.0015);
+  const b=[];const r2=mulberry(16);for(let i=0;i<M;i++)b.push(sampleMean(DIST.ust,16,r2));const mb=moments(b);push(['Çarpıklık azalır','üstel, n = 16','örnek çarpıklık',f(mb.skew,3),'γ/√n = 2/4 = 0,5 (± 0,06)'],Math.abs(mb.skew-0.5)<0.06);
+  const c=[];const r3=mulberry(16);for(let i=0;i<M;i++)c.push(sampleMean(DIST.pyn,30,r3));const mc=moments(c);push(['Çok çarpık kaynak','%10: 10, n = 30','ortalama · sd · çarpıklık',f(mc.mean,3)+' · '+f(mc.sd,3)+' · '+f(mc.skew,3),'1 · '+f(3/Math.sqrt(30),3)+' · '+f(DIST.pyn.sk/Math.sqrt(30),3)],Math.abs(mc.mean-1)<0.02&&Math.abs(mc.sd/(3/Math.sqrt(30))-1)<0.03&&Math.abs(mc.skew-DIST.pyn.sk/Math.sqrt(30))<0.08);
+  const d=makeDrawn([0,0,4,1,0,0,0,1,4,0]);const e=[];const r4=mulberry(7);for(let i=0;i<M;i++)e.push(d.s(r4));const me=moments(e);push(['Çizilen dağılımdan örnekleme','iki tepeli çizim, 10 kutu, 20 000 örnek','ortalama · sd (örnek · kesin)',f(me.mean,4)+' · '+f(me.sd,4)+' ; '+f(d.mu,4)+' · '+f(d.sd,4),'fark < 0,005'],Math.abs(me.mean-d.mu)<0.005&&Math.abs(me.sd-d.sd)<0.005);}
  await tick();
  {const r=mulberry(16),M=20000;let o1=0,o2=0;for(let i=0;i<M;i++){if(Math.abs(sampleMean(DIST.cau,1,r))>1)o1++;}const r2=mulberry(16);for(let i=0;i<M;i++){if(Math.abs(sampleMean(DIST.cau,1000,r2))>1)o2++;}
-  push(['Cauchy karşı örneği','n = 1 ve n = 1000, 20 000 ortalama','P(|ortalama| > 1)',pct(o1/M,1)+' · '+pct(o2/M,1),'%50 ve %50: ortalama hiç daralmaz']);}
+  push(['Cauchy karşı örneği','n = 1 ve n = 1000, 20 000 ortalama','P(|ortalama| > 1)',pct(o1/M,1)+' · '+pct(o2/M,1),'%50 ve %50: ortalama hiç daralmaz'],Math.abs(o1/M-0.5)<0.015&&Math.abs(o2/M-0.5)<0.015);}
  await tick();
  {const Ns=[100,300,1000,3000,10000,30000,100000],R=200,rms=Ns.map(()=>0),r=mulberry(16);
   for(let j=0;j<R;j++)Ns.forEach((N,i)=>{const e=piRun(N,r)-Math.PI;rms[i]+=e*e;});const rr=rms.map(v=>Math.sqrt(v/R));const sl=slope(Ns.map(Math.log),rr.map(Math.log));
-  push(['Monte Carlo π: hata ölçeklenmesi','200 bağımsız deneme, N = 10² … 10⁵','log–log eğim',f(sl,3),'−0,5 (hata ∝ 1/√N)']);
-  push(['Monte Carlo π: hata büyüklüğü','N = 10 000','kök ortalama kare hata',f(rr[4],4),f(PI_SD1/100,4)+' = 4√(π/4 · (1 − π/4))/√N']);
-  const big=piRun(1e7,mulberry(16));push(['Monte Carlo π','N = 10⁷ (tohum 16)','tahmin',f(big,5),'3,14159 ± '+f(PI_SD1/Math.sqrt(1e7),5)]);}
+  push(['Monte Carlo π: hata ölçeklenmesi','200 bağımsız deneme, N = 10² … 10⁵','log–log eğim · N = 10⁴’te hata',f(sl,3)+' · '+f(rr[4],4),'−0,5 (± 0,06) · '+f(PI_SD1/100,4)+' (± %15)'],Math.abs(sl+0.5)<0.06&&Math.abs(rr[4]/(PI_SD1/100)-1)<0.15);
+  const big=piRun(1e7,mulberry(16));push(['Monte Carlo π','N = 10⁷ (tohum 16)','tahmin',f(big,5),'3,14159 ± '+f(PI_SD1/Math.sqrt(1e7),5)+' (3σ içinde)'],Math.abs(big-Math.PI)<3*PI_SD1/Math.sqrt(1e7));
+  const bf=buffon(1e6,1,1,mulberry(3));push(['Buffon iğnesi','l = d, 10⁶ iğne','kesme oranı · π tahmini',f(bf.p,4)+' · '+f(bf.pi,4),'2/π = 0,6366 · π (± 0,01)'],Math.abs(bf.p-2/Math.PI)<0.002&&Math.abs(bf.pi-Math.PI)<0.01);}
  await tick();
  {const r=mulberry(16),R=2000,n=1000;let inn=0;for(let j=0;j<R;j++){let s=0;for(let i=0;i<n;i++)s+=1+Math.floor(6*r());if(Math.abs(s/n-3.5)<=1.96*DIST.zar.sd/Math.sqrt(n))inn++;}
-  push(['Büyük sayılar yasası','2000 seri × 1000 zar','±1,96 σ/√n bandında kalan',pct(inn/R,1),'%95']);
+  push(['Büyük sayılar yasası','2000 seri × 1000 zar','±1,96 σ/√n bandında kalan',pct(inn/R,1),'%95 (± 1,5 puan)'],Math.abs(inn/R-0.95)<0.015);
   const r2=mulberry(16),R2=5000,np=1000;let cov=0;for(let j=0;j<R2;j++){let y=0;for(let i=0;i<np;i++)if(r2()<0.5)y++;if(Math.abs(y/np-0.5)<=moe(np,0.5))cov++;}
-  push(['Anket hata payı','1000 kişilik 5000 anket, gerçek oran %50','± hata payı · kapsama','± '+f(100*moe(1000,0.5),2)+' puan · '+pct(cov/R2,1),'1,96·√(0,25/1000) = 3,10 puan · ≈ %95']);}
+  push(['Anket hata payı','1000 kişilik 5000 anket, gerçek oran %50','± hata payı · kapsama','± '+f(100*moe(1000,0.5),2)+' puan · '+pct(cov/R2,1),'3,10 puan · ≈ %95'],Math.abs(cov/R2-0.95)<0.012);
+  const cw=coverage(20,0.05,waldCI),cs=coverage(20,0.05,wilsonCI);push(['Güven aralığının gerçek kapsaması (kesin)','n = 20, gerçek oran %5, “%95” aralık; binom üzerinden kesin toplam','Wald · Wilson',pct(cw,1)+' · '+pct(cs,1),'Wald çok düşük (< %70) · Wilson %90–98'],cw<0.7&&cs>0.9&&cs<0.98);}
+ await tick();
+ {const t1=chi2Q(1,3.841459),t2=chi2Q(10,18.307038),t3=chi2Q(4,0);push(['Ki-kare kuyruk olasılığı','sd = 1, χ² = 3,8415 · sd = 10, χ² = 18,307','p',f(t1,5)+' · '+f(t2,5),'0,05000 · 0,05000 (tablo değerleri)'],Math.abs(t1-0.05)<1e-5&&Math.abs(t2-0.05)<1e-5&&Math.abs(t3-1)<1e-12);
+  const R=poisFit(RUTH),B=poisFit(BORT);push(['Rutherford–Geiger (1910) α sayımları','2608 aralık, Poisson uydurma','λ · ki-kare p',f(R.lam,4)+' · '+f(R.test.p,3),'3,8716 · > 0,05 (Poisson ile uyumlu)'],Math.abs(R.lam-10097/2608)<1e-9&&R.test.p>0.05);
+  push(['Bortkiewicz (1898) at tekmesi ölümleri','200 kolordu-yılı, Poisson uydurma','λ · ki-kare p',f(B.lam,2)+' · '+f(B.test.p,3),'0,61 · > 0,05'],Math.abs(B.lam-0.61)<1e-12&&B.test.p>0.05);
+  const m=chi2Test(MENDEL,[0.75*7324,0.25*7324]);push(['Mendel (1866) bezelyeleri','5474 yuvarlak, 1850 buruşuk; 3:1 beklentisi','oran · ki-kare p',f(5474/1850,3)+' · '+f(m.p,3),'≈ 3 · > 0,05'],m.p>0.05);}
+ await tick();
+ {let tv=0;const P=binomPmf(1000,0.003);for(let k=0;k<=1000;k++)tv+=Math.abs(P[k]-poisPmf(3,k));tv/=2;push(['Nadir olaylar yasası','Binom(1000; 0,003) ↔ Poisson(3)','toplam değişim uzaklığı',f(tv,5),'≤ np² = 0,009 (Le Cam sınırı)'],tv<=0.009);
+  const b23=birthday(23),b50=birthday(50),bs=birthdaySim(23,50000,mulberry(23));push(['Doğum günü problemi','23 ve 50 kişi, 365 gün; 50 000 deneme','P(ortak gün): kesin · benzetim',f(b23,4)+' · '+f(bs,4)+' ; '+f(b50,4),'0,5073 · ± 0,007 ; 0,9704'],Math.abs(b23-0.507297)<1e-5&&Math.abs(b50-0.970374)<1e-5&&Math.abs(bs-b23)<0.007);
+  const sw=montyHall(100000,true,mulberry(9)),st=montyHall(100000,false,mulberry(10));push(['Monty Hall','3 kapı, 100 000 oyun','değiştir · kal (kazanma oranı)',f(sw,4)+' · '+f(st,4),'2/3 · 1/3 (± 0,005)'],Math.abs(sw-2/3)<0.005&&Math.abs(st-1/3)<0.005);
+  const by=bayes(0.01,0.99,0.95);push(['Bayes: taban oranı','yaygınlık %1, duyarlılık %99, özgüllük %95','pozitif sonuçta gerçekten hasta olma',pct(by.ppv,2),'0,0099 / (0,0099 + 0,0495) = %16,67'],Math.abs(by.ppv-0.0099/(0.0099+0.0495))<1e-12);}
+ await tick();
+ {const r=mulberry(11),M=40000;let z=0,low=0;for(let m=0;m<M;m++){const x=walk(1000,r);if(x[20]===0)z++;let pos=0;for(let i=1;i<=1000;i++)if(x[i]>0||(x[i]===0&&x[i-1]>0))pos++;if(pos/1000<=0.1)low++;}
+  push(['Rastgele yürüyüş: başa dönüş ve arksinüs yasası','40 000 yürüyüş × 1000 adım','P(S₂₀ = 0) · P(artıda geçen süre ≤ %10)',f(z/M,4)+' · '+f(low/M,4),f(returnProb(10),4)+' · (2/π) arcsin √0,1 = '+f(arcsineCdf(0.1),4)+' (± 0,008)'],Math.abs(z/M-returnProb(10))<0.006&&Math.abs(low/M-arcsineCdf(0.1))<0.008);
+  const g=ruinSim(10,20,0.49,20000,mulberry(12));push(['Kumarbazın iflası','10 liradan başla, 20’ye ulaş ya da bat; p = 0,49; 20 000 oyun','kazanma olasılığı · ortalama süre (benzetim ; formül)',f(g.win,4)+' · '+f(g.steps,1)+' ; '+f(ruinWin(10,20,0.49),4)+' · '+f(ruinDur(10,20,0.49),1),'olasılık farkı < 0,01 · süre farkı < %2'],Math.abs(g.win-ruinWin(10,20,0.49))<0.01&&Math.abs(g.steps/ruinDur(10,20,0.49)-1)<0.02&&ruinWin(10,20,0.5)===0.5);
+  const l1=lottoP(60,6,6),l2=lottoP(90,6,6);push(['Loto olasılıkları','6/60 ve 6/90 çekilişinde altı bilme','1 / olasılık',String(Math.round(1/l1)).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' · '+String(Math.round(1/l2)).replace(/\B(?=(\d{3})+(?!\d))/g,' '),'C(60, 6) = 50 063 860 · C(90, 6) = 622 614 630'],Math.round(1/l1)===50063860&&Math.round(1/l2)===622614630);}
  return rows;}
-if(typeof module!=='undefined')module.exports={mulberry,gauss,erf,Phi,npdf,binomPmf,galtonBall,galtonSim,histStats,DIST,sampleMean,moments,ksDist,gammaCdfInt,ksExpExact,ksBinom,piRun,PI_SD1,slope,moe,runTests};
+if(typeof module!=='undefined')module.exports={mulberry,gauss,erf,Phi,npdf,lgam,lchoose,binomPmf,galtonBall,galtonSim,histStats,DIST,sampleMean,moments,ksDist,gammaCdfInt,ksExpExact,ksBinom,piRun,PI_SD1,slope,moe,makeDrawn,gammaP,chi2Q,chi2Test,poisPmf,boardNew,boardExact,boardBall,walk,returnProb,arcsineCdf,ruinWin,ruinDur,ruinSim,montyHall,birthday,birthdaySim,bayes,buffon,waldCI,wilsonCI,coverage,RUTH,BORT,MENDEL,poisFit,lottoP,runTests};
 
 const $=id=>document.getElementById(id);
-const STATIC={"rows":[["Tam binom olasılığı","n = 12, p = ½, k = 6","P(k = 6)","0,2255859","924 / 4096 = 0,2255859"],["Binom olasılıklarının toplamı","n = 24, p = 0,3","Σ P(k)","1,0000000000","1"],["Galton tahtası: ortalama","n = 12, p = ½, 100 000 top (tohum 16)","örnek / kesin np","6,0045 / 6","fark < 3σ/√N = 0,016"],["Galton tahtası: varyans","aynı","örnek / kesin np(1−p)","3,0095 / 3","fark < %1"],["Eğik tahta","n = 20, p = 0,3, 100 000 top","ortalama · varyans","6,001 · 4,219","6 · 4,2"],["Tohumlu üreteç","aynı tohum iki kez / farklı tohum","kutu sayıları","birebir aynı","farklı tohum: farklı (954 top fark)"],["de Moivre–Laplace","n = 12, p = ½: düzeltmesiz / yarım düzeltmeli","en büyük F farkı","0,1128 / 0,0024","yarım düzeltme farkı küçültür"],["de Moivre–Laplace","n = 100, p = ½, yarım düzeltmeli","en büyük F farkı","0,00027","n arttıkça → 0"],["MLT, üstel dağılım (kesin Gamma)","n = 4 / 16 / 64","sup |F − Φ|","0,0667 / 0,0333 / 0,0166","her n×4’te yarıya iner (oran 2,00, 2,00)"],["Berry–Esseen sınırı","n = 16, ρ = E|X−μ|³ = 12/e − 2","sup |F − Φ| ≤ 0,4748 ρ/(σ³√n)","0,0333","≤ 0,2866 (Shevtsova 2011)"],["Ortalamaların yayılımı","düzgün, n = 12, 20 000 ortalama","standart sapma","0,0834","σ/√n = 1/12 = 0,0833"],["Çarpıklık azalır","üstel, n = 16","örnek çarpıklık","0,537","γ/√n = 2/4 = 0,5"],["Çok çarpık kaynak","%10: 10, n = 30","ortalama · sd · çarpıklık","1,003 · 0,549 · 0,481","1 · 0,548 · 0,487"],["Cauchy karşı örneği","n = 1 ve n = 1000, 20 000 ortalama","P(|ortalama| > 1)","%50,6 · %49,8","%50 ve %50: ortalama hiç daralmaz"],["Monte Carlo π: hata ölçeklenmesi","200 bağımsız deneme, N = 10² … 10⁵","log–log eğim","−0,496","−0,5 (hata ∝ 1/√N)"],["Monte Carlo π: hata büyüklüğü","N = 10 000","kök ortalama kare hata","0,0160","0,0164 = 4√(π/4 · (1 − π/4))/√N"],["Monte Carlo π","N = 10⁷ (tohum 16)","tahmin","3,14200","3,14159 ± 0,00052"],["Büyük sayılar yasası","2000 seri × 1000 zar","±1,96 σ/√n bandında kalan","%95,3","%95"],["Anket hata payı","1000 kişilik 5000 anket, gerçek oran %50","± hata payı · kapsama","± 3,10 puan · %94,8","1,96·√(0,25/1000) = 3,10 puan · ≈ %95"]]};
+const STATIC={"rows":[["Tam binom olasılığı","n = 12, p = ½, k = 6","P(k = 6)","0,2255859","924 / 4096 = 0,2255859","geçti"],["Binom olasılıklarının toplamı","n = 24, p = 0,3","Σ P(k)","1,0000000000","1 (± 10⁻¹⁰)","geçti"],["Galton tahtası: ortalama ve varyans","n = 12, p = ½, 100 000 top (tohum 16)","ortalama · varyans","6,0045 · 3,0095","6 (± 0,016) · 3 (± %1)","geçti"],["Eğik tahta","n = 20, p = 0,3, 100 000 top","ortalama · varyans","6,001 · 4,219","6 · 4,2 (± %1)","geçti"],["Tohumlu üreteç","aynı tohum iki kez · farklı tohum","kutu sayıları","birebir aynı · 954 top fark","aynı · farklı","geçti"],["Kendi tahtan: kesin hesap ↔ benzetim","10 sıra, 5 çivi elle değiştirilmiş; 200 000 top","Σ P · ki-kare p · düzgün tahtada binomdan fark","1,0000000000 · 0,132 · 4,6e-13","1 · > 0,01 · < 10⁻¹⁰","geçti"],["de Moivre–Laplace","n = 12 düzeltmesiz · yarım düzeltmeli · n = 100","en büyük F farkı","0,1128 · 0,0024 · 0,00027","yarım düzeltme farkı küçültür; n arttıkça → 0","geçti"],["MLT, üstel dağılım (kesin Gamma)","n = 4 / 16 / 64","sup |F − Φ|","0,0667 / 0,0333 / 0,0166","her n×4’te yarıya iner (oran 2,00, 2,00)","geçti"],["Berry–Esseen sınırı","n = 16, ρ = E|X−μ|³ = 12/e − 2","sup |F − Φ| ≤ 0,4748 ρ/(σ³√n)","0,0333","≤ 0,2866 (Shevtsova 2011)","geçti"],["Ortalamaların yayılımı","düzgün, n = 12, 20 000 ortalama","standart sapma","0,0834","σ/√n = 1/12 = 0,0833","geçti"],["Çarpıklık azalır","üstel, n = 16","örnek çarpıklık","0,537","γ/√n = 2/4 = 0,5 (± 0,06)","geçti"],["Çok çarpık kaynak","%10: 10, n = 30","ortalama · sd · çarpıklık","1,003 · 0,549 · 0,481","1 · 0,548 · 0,487","geçti"],["Çizilen dağılımdan örnekleme","iki tepeli çizim, 10 kutu, 20 000 örnek","ortalama · sd (örnek · kesin)","0,5473 · 0,2844 ; 0,5500 · 0,2843","fark < 0,005","geçti"],["Cauchy karşı örneği","n = 1 ve n = 1000, 20 000 ortalama","P(|ortalama| > 1)","%50,6 · %49,8","%50 ve %50: ortalama hiç daralmaz","geçti"],["Monte Carlo π: hata ölçeklenmesi","200 bağımsız deneme, N = 10² … 10⁵","log–log eğim · N = 10⁴’te hata","−0,496 · 0,0160","−0,5 (± 0,06) · 0,0164 (± %15)","geçti"],["Monte Carlo π","N = 10⁷ (tohum 16)","tahmin","3,14200","3,14159 ± 0,00052 (3σ içinde)","geçti"],["Buffon iğnesi","l = d, 10⁶ iğne","kesme oranı · π tahmini","0,6365 · 3,1423","2/π = 0,6366 · π (± 0,01)","geçti"],["Büyük sayılar yasası","2000 seri × 1000 zar","±1,96 σ/√n bandında kalan","%95,3","%95 (± 1,5 puan)","geçti"],["Anket hata payı","1000 kişilik 5000 anket, gerçek oran %50","± hata payı · kapsama","± 3,10 puan · %94,8","3,10 puan · ≈ %95","geçti"],["Güven aralığının gerçek kapsaması (kesin)","n = 20, gerçek oran %5, “%95” aralık; binom üzerinden kesin toplam","Wald · Wilson","%63,9 · %92,5","Wald çok düşük (< %70) · Wilson %90–98","geçti"],["Ki-kare kuyruk olasılığı","sd = 1, χ² = 3,8415 · sd = 10, χ² = 18,307","p","0,05000 · 0,05000","0,05000 · 0,05000 (tablo değerleri)","geçti"],["Rutherford–Geiger (1910) α sayımları","2608 aralık, Poisson uydurma","λ · ki-kare p","3,8715 · 0,226","3,8716 · > 0,05 (Poisson ile uyumlu)","geçti"],["Bortkiewicz (1898) at tekmesi ölümleri","200 kolordu-yılı, Poisson uydurma","λ · ki-kare p","0,61 · 0,802","0,61 · > 0,05","geçti"],["Mendel (1866) bezelyeleri","5474 yuvarlak, 1850 buruşuk; 3:1 beklentisi","oran · ki-kare p","2,959 · 0,608","≈ 3 · > 0,05","geçti"],["Nadir olaylar yasası","Binom(1000; 0,003) ↔ Poisson(3)","toplam değişim uzaklığı","0,00075","≤ np² = 0,009 (Le Cam sınırı)","geçti"],["Doğum günü problemi","23 ve 50 kişi, 365 gün; 50 000 deneme","P(ortak gün): kesin · benzetim","0,5073 · 0,5064 ; 0,9704","0,5073 · ± 0,007 ; 0,9704","geçti"],["Monty Hall","3 kapı, 100 000 oyun","değiştir · kal (kazanma oranı)","0,6682 · 0,3325","2/3 · 1/3 (± 0,005)","geçti"],["Bayes: taban oranı","yaygınlık %1, duyarlılık %99, özgüllük %95","pozitif sonuçta gerçekten hasta olma","%16,67","0,0099 / (0,0099 + 0,0495) = %16,67","geçti"],["Rastgele yürüyüş: başa dönüş ve arksinüs yasası","40 000 yürüyüş × 1000 adım","P(S₂₀ = 0) · P(artıda geçen süre ≤ %10)","0,1722 · 0,2058","0,1762 · (2/π) arcsin √0,1 = 0,2048 (± 0,008)","geçti"],["Kumarbazın iflası","10 liradan başla, 20’ye ulaş ya da bat; p = 0,49; 20 000 oyun","kazanma olasılığı · ortalama süre (benzetim ; formül)","0,3990 · 99,0 ; 0,4013 · 98,7","olasılık farkı < 0,01 · süre farkı < %2","geçti"],["Loto olasılıkları","6/60 ve 6/90 çekilişinde altı bilme","1 / olasılık","50 063 860 · 622 614 630","C(60, 6) = 50 063 860 · C(90, 6) = 622 614 630","geçti"]]};
 const tr=(v,d)=>v.toFixed(d).replace('.',',').replace('-','−');
 const thou=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g,'.');
 function sig(v,n){if(!v)return'0';const p=Math.floor(Math.log10(Math.abs(v)));return tr(v,Math.max(0,Math.min(6,n-1-p)));}
@@ -396,29 +640,35 @@ function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute
 const pow10=v=>v>=1e6?thou(v/1e6)+' mn':v>=1e3?thou(v/1e3)+' bin':thou(v);
 // =============== GALTON ===============
 const RATE=[2,5,12,25,50,100,200,400];
-const PRE={klasik:{n:'Klasik (12 sıra, p = ½)',N:12,p:0.5},egik:{n:'Eğik (p = 0,3)',N:12,p:0.3},az:{n:'Az sıra (4)',N:4,p:0.5},cok:{n:'Çok sıra (24)',N:24,p:0.5},cokegik:{n:'Çok eğik (24 sıra, p = 0,1)',N:24,p:0.1}};
-let S={pre:'klasik',n:12,p:0.5,sp:6,run:true,seed:16,bin:true,gau:true};
+const PRE={klasik:{n:'Klasik (12 sıra, p = ½)',N:12,p:0.5},egik:{n:'Eğik (p = 0,3)',N:12,p:0.3},az:{n:'Az sıra (4)',N:4,p:0.5},cok:{n:'Çok sıra (24)',N:24,p:0.5},cokegik:{n:'Çok eğik (24 sıra, p = 0,1)',N:24,p:0.1},
+ poi:{n:'Poisson’a doğru (40 sıra, p = 0,05)',N:40,p:0.05},
+ merkez:{n:'Merkeze çeken çiviler',N:16,p:0.5,b:(r,j)=>0.5-0.42*(j-r/2)/(r/2+1)},
+ itici:{n:'Dışarı iten çiviler',N:16,p:0.5,b:(r,j)=>r===0?0.5:Math.max(0.02,Math.min(0.98,0.5+0.9*(j-r/2)/(r/2+1)))},
+ bozuk:{n:'Tek bozuk çivi',N:12,p:0.5,b:(r,j)=>r===2&&j===1?1:0.5},
+ duvar:{n:'İki kanal',N:14,p:0.5,b:(r,j)=>r===4?(j<=2?0:1):0.5}};
+let S={pre:'klasik',n:12,p:0.5,sp:6,run:true,seed:16,bin:true,gau:true,B:null};
+const pegP=(r,j)=>S.B?S.B[r][j]:S.p;
 let G=null;
-function gReset(){const n=S.n;G={rng:mulberry(S.seed),c:new Float64Array(n+1),N:0,sum:0,sum2:0,balls:[],acc:0,hist:[],P:binomPmf(n,S.p),nextH:1};}
+function gReset(){const n=S.n,P=S.B?boardExact(S.B):binomPmf(n,S.p);let mu=0,v=0;for(let k=0;k<=n;k++)mu+=k*P[k];for(let k=0;k<=n;k++)v+=P[k]*(k-mu)**2;G={rng:mulberry(S.seed),c:new Float64Array(n+1),N:0,sum:0,sum2:0,balls:[],acc:0,hist:[],P,mu,v,nextH:1};}
 function tv(){let s=0;for(let k=0;k<=S.n;k++)s+=Math.abs(G.c[k]/G.N-G.P[k]);return s/2;}
 function tvExp(N){let s=0;for(const q of G.P)s+=Math.sqrt(2*q*(1-q)/(Math.PI*N));return s/2;}
 function land(k){G.c[k]++;G.N++;G.sum+=k;G.sum2+=k*k;if(G.N>=G.nextH){G.hist.push([G.N,G.sum/G.N,tv()]);G.nextH=Math.max(G.N+1,Math.ceil(G.N*1.04));}}
-function addInstant(m){const r=G.rng;for(let i=0;i<m;i++)land(galtonBall(S.n,S.p,r));}
-function spawn(){G.balls.push({r:0,k:0,t:0,d:G.rng()<S.p?1:0,jit:(G.rng()-0.5)});}
+function addInstant(m){const r=G.rng;for(let i=0;i<m;i++)land(S.B?boardBall(S.B,r):galtonBall(S.n,S.p,r));}
+function spawn(){G.balls.push({r:0,k:0,t:0,d:G.rng()<pegP(0,0)?1:0,jit:(G.rng()-0.5)});}
 function geom(W,H){const n=S.n,top=26,pegH=H*0.5,dy=(pegH-top)/n,dx=Math.min((W-30)/(n+1.5),dy*1.9),cx=W/2;return{n,top,dy,dx,cx,binTop:top+n*dy+dy*0.6,bot:H-26};}
 function gStep(dt){if(!S.run)return;const hop=Math.max(0.035,0.2/Math.sqrt(RATE[S.sp-1]/2));G.acc+=dt*RATE[S.sp-1];let m=0;while(G.acc>=1&&m<50){G.acc-=1;m++;if(G.balls.length<600)spawn();else addInstant(1);}
- const keep=[];for(const b of G.balls){b.t+=dt/hop;while(b.t>=1){b.t-=1;if(b.r<S.n){b.k+=b.d;b.r++;b.d=b.r<S.n?(G.rng()<S.p?1:0):0;}else{land(b.k);b.r=-1;break;}}if(b.r>=0)keep.push(b);}G.balls=keep;}
+ const keep=[];for(const b of G.balls){b.t+=dt/hop;while(b.t>=1){b.t-=1;if(b.r<S.n){b.k+=b.d;b.r++;b.d=b.r<S.n?(G.rng()<pegP(b.r,b.k)?1:0):0;}else{land(b.k);b.r=-1;break;}}if(b.r>=0)keep.push(b);}G.balls=keep;}
 function drawMain(){const[g,W,H]=fitc($('cv')),Q=geom(W,H),{n,top,dy,dx,cx,binTop,bot}=Q;
  const px=(r,j)=>cx+(j-r/2)*dx,py=r=>top+r*dy;
  // çiviler
- g.fillStyle=col.mute;const pr=Math.max(1.6,Math.min(3.2,dx*0.09));for(let r=0;r<n;r++)for(let j=0;j<=r;j++){g.beginPath();g.arc(px(r,j),py(r),pr,0,2*Math.PI);g.fill();}
+ const pr=Math.max(1.6,Math.min(3.2,dx*0.09));for(let r=0;r<n;r++)for(let j=0;j<=r;j++){const q=pegP(r,j),odd=S.B&&Math.abs(q-0.5)>0.01;g.fillStyle=odd?(q>0.5?col.cA:col.cD):col.mute;g.beginPath();g.arc(px(r,j),py(r),odd?pr*1.7:pr,0,2*Math.PI);g.fill();if(odd&&dx>14){g.strokeStyle=g.fillStyle;g.lineWidth=1.5;const s=q>0.5?1:-1,L=pr*1.7+2+5*Math.abs(q-0.5)*2;g.beginPath();g.moveTo(px(r,j),py(r));g.lineTo(px(r,j)+s*L,py(r)+L*0.6);g.stroke();}}
  // kutular
  const bw=dx*0.86;let mx=1;for(let k=0;k<=n;k++)mx=Math.max(mx,G.c[k],G.N*G.P[k]);const hh=bot-binTop-16,sc=hh/mx;
  g.strokeStyle=col.rule;g.lineWidth=1;for(let k=0;k<=n+1;k++){const x=px(n,k)-dx/2;g.beginPath();g.moveTo(x,binTop);g.lineTo(x,bot);g.stroke();}
  g.beginPath();g.moveTo(px(n,0)-dx/2,bot);g.lineTo(px(n,n)+dx/2,bot);g.stroke();
  g.fillStyle=rgbA(col.acc,0.55);for(let k=0;k<=n;k++){const h=G.c[k]*sc;g.fillRect(px(n,k)-bw/2,bot-h,bw,h);}
  // normal eğri
- const m=n*S.p,s=Math.sqrt(n*S.p*(1-S.p));
+ const m=G.mu,s=Math.sqrt(G.v);
  if(S.gau&&G.N>0&&s>0){g.strokeStyle=col.cA;g.lineWidth=2.4;g.beginPath();for(let i=0;i<=300;i++){const x=-0.5+(n+1)*i/300,y=bot-G.N*npdf(x,m,s)*sc;const X=px(n,0)+x*dx;i?g.lineTo(X,Math.max(binTop-10,y)):g.moveTo(X,Math.max(binTop-10,y));}g.stroke();}
  if(S.bin&&G.N>0){g.strokeStyle=col.ink;g.lineWidth=2;for(let k=0;k<=n;k++){const y=bot-G.N*G.P[k]*sc;g.beginPath();g.moveTo(px(n,k)-bw/2,y);g.lineTo(px(n,k)+bw/2,y);g.stroke();}}
  // etiketler
@@ -432,37 +682,45 @@ function drawMain(){const[g,W,H]=fitc($('cv')),Q=geom(W,H),{n,top,dy,dx,cx,binTo
   else{x=px(n,b.k);const yy=py(n)-pr-br;const yb=bot-G.c[b.k]*sc-br;y=yy+(yb-yy)*t*t;}
   g.beginPath();g.arc(x,y,br,0,2*Math.PI);g.fill();}
  // kenar notu
- g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='top';g.font='12px Inter,system-ui,sans-serif';g.fillText('n = '+n+' · p = '+tr(S.p,2),W-8,8);}
-function drawR(){const[g,W,H]=fitc($('cR')),l=44,r=W-12,t=22,b=H-24;const hs=G.hist,Nmax=Math.max(100,G.N),x0=0,x1=Math.log10(Nmax);const m=S.n*S.p,s=Math.sqrt(S.n*S.p*(1-S.p));
+ g.fillStyle=col.mute;g.textAlign='right';g.textBaseline='top';g.font='12px Inter,system-ui,sans-serif';g.fillText(S.B?'n = '+n+' · kendi tahtan (çivilere tıkla)':'n = '+n+' · p = '+tr(S.p,2)+' · çivilere tıklayarak değiştir',W-8,8);}
+function drawR(){const[g,W,H]=fitc($('cR')),l=44,r=W-12,t=22,b=H-24;const hs=G.hist,Nmax=Math.max(100,G.N),x0=0,x1=Math.log10(Nmax);const m=G.mu,s=Math.sqrt(G.v);
  const w=Math.max(s*1.2,0.2),y0=m-w*2.2,y1=m+w*2.2;const X=v=>l+(r-l)*(Math.log10(v)-x0)/(x1-x0),Y=v=>b-(b-t)*(v-y0)/(y1-y0);
  const xt=[];for(let v=0;v<=x1;v++)xt.push([X(10**v),pow10(10**v)]);const yt=[];const st=w>1.5?1:w>0.6?0.5:0.25;for(let v=Math.ceil(y0/st)*st;v<=y1;v+=st)yt.push([Y(v),tr(v,st<1?2:0)]);axes(g,l,r,t,b,xt,yt,'N →','↑ ortalama kutu');
  g.save();g.beginPath();g.rect(l,t,r-l,b-t);g.clip();
  g.fillStyle=rgbA(col.cA,0.16);g.beginPath();for(let i=0;i<=120;i++){const N=10**(x1*i/120);g.lineTo(X(N),Y(m+1.96*s/Math.sqrt(N)));}for(let i=120;i>=0;i--){const N=10**(x1*i/120);g.lineTo(X(N),Y(m-1.96*s/Math.sqrt(N)));}g.fill();
  g.strokeStyle=col.cA;g.lineWidth=1.4;g.setLineDash([5,4]);g.beginPath();g.moveTo(l,Y(m));g.lineTo(r,Y(m));g.stroke();g.setLineDash([]);
  g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();hs.forEach((h,i)=>{i?g.lineTo(X(h[0]),Y(h[1])):g.moveTo(X(h[0]),Y(h[1]));});g.stroke();g.restore();
- g.fillStyle=col.cA;g.font='11px Inter,system-ui,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText('np = '+tr(m,2),r-2,Y(m)-3);}
+ g.fillStyle=col.cA;g.font='11px Inter,system-ui,sans-serif';g.textAlign='right';g.textBaseline='bottom';g.fillText((S.B?'kesin ortalama = ':'np = ')+tr(m,2),r-2,Y(m)-3);}
 function drawT(){const[g,W,H]=fitc($('cT')),l=44,r=W-12,t=22,b=H-24;const Nmax=Math.max(100,G.N),x1=Math.log10(Nmax),y0=-3,y1=0;const X=v=>l+(r-l)*Math.log10(v)/x1,Y=v=>b-(b-t)*(Math.log10(Math.max(v,1e-3))-y0)/(y1-y0);
  const xt=[];for(let v=0;v<=x1;v++)xt.push([X(10**v),pow10(10**v)]);const yt=[[Y(1),'1'],[Y(0.1),'0,1'],[Y(0.01),'0,01'],[Y(0.001),'0,001']];axes(g,l,r,t,b,xt,yt,'N →','↑ TV uzaklığı');
  g.save();g.beginPath();g.rect(l,t,r-l,b-t);g.clip();g.strokeStyle=col.cA;g.lineWidth=1.6;g.setLineDash([5,4]);g.beginPath();for(let i=0;i<=100;i++){const N=10**(x1*i/100);const v=Math.min(1,tvExp(N));i?g.lineTo(X(N),Y(v)):g.moveTo(X(N),Y(v));}g.stroke();g.setLineDash([]);
  g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();G.hist.forEach((h,i)=>{i?g.lineTo(X(h[0]),Y(h[2])):g.moveTo(X(h[0]),Y(h[2]));});g.stroke();g.restore();}
-function gReadouts(){const n=S.n,p=S.p,m=n*p,v=n*p*(1-p);$('vN').textContent=thou(G.N);
- const em=G.N?G.sum/G.N:NaN,ev=G.N>1?(G.sum2-G.N*em*em)/(G.N-1):NaN;$('vM').textContent=G.N?tr(em,G.N>999?3:2):'–';$('vM2').textContent='kesin np = '+tr(m,2);
+function gReadouts(){const n=S.n,p=S.p,m=G.mu,v=G.v;$('vN').textContent=thou(G.N);
+ const em=G.N?G.sum/G.N:NaN,ev=G.N>1?(G.sum2-G.N*em*em)/(G.N-1):NaN;$('vM').textContent=G.N?tr(em,G.N>999?3:2):'–';$('vM2').textContent=(S.B?'kesin ':'kesin np = ')+tr(m,2);
  $('r1').textContent=(G.N>1?tr(ev,2):'–')+' / '+tr(v,2);$('r2').textContent=tr(Math.sqrt(v),3);let km=0;for(let k=0;k<=n;k++)if(G.P[k]>G.P[km])km=k;$('r3').textContent='k = '+km+' · %'+tr(100*G.P[km],1);
  $('r4').textContent=G.N?tr(tv(),3):'–';
- let st;if(G.N<30)st='Toplar çivilere çarpıp sağa ya da sola sekiyor. Tek bir topun nereye düşeceği öngörülemez.';else if(G.N<1000)st='Kutular doluyor; histogram hâlâ pürüzlü. Siyah çizgiler tam binom beklentisi N·P(k).';
+ let st;if(S.B&&G.N>=30)st='Kendi tahtan: renkli çiviler topu bir yöne itiyor. Siyah çizgiler kesin dağılım (her çivinin olasılığından satır satır hesaplanıyor). Çiviler eşit olmadığında dağılım çoğu zaman yine çana benzer, ama her zaman değil.';else if(G.N<30)st='Toplar çivilere çarpıp sağa ya da sola sekiyor. Tek bir topun nereye düşeceği öngörülemez.';else if(G.N<1000)st='Kutular doluyor; histogram hâlâ pürüzlü. Siyah çizgiler tam binom beklentisi N·P(k).';
  else if(Math.min(m,n-m)<5)st='np ya da n(1 − p) küçük: dağılım çarpık, normal eğri kenarda kötü uyuyor (Poisson’a benziyor).';else st='Binlerce topta histogram binoma ve normal eğriye oturdu. Uzaklık yaklaşık 1/√N ile küçülüyor.';$('status').textContent=st;}
-function gUi(){$('sN').value=S.n;$('oN').textContent=S.n;$('sP').value=S.p;$('oP').textContent=tr(S.p,2);$('sS').value=S.sp;$('oS').textContent=RATE[S.sp-1];$('play').textContent=S.run?'Durdur':'Oynat';$('play').setAttribute('aria-pressed',S.run);
+function gUi(){$('bRst').hidden=!S.B;$('sN').value=S.n;$('oN').textContent=S.n;$('sP').value=S.p;$('oP').textContent=tr(S.p,2);$('sS').value=S.sp;$('oS').textContent=RATE[S.sp-1];$('play').textContent=S.run?'Durdur':'Oynat';$('play').setAttribute('aria-pressed',S.run);
  $('tB').checked=S.bin;$('tG').checked=S.gau;for(const b of $('pre').children)b.setAttribute('aria-pressed',b.dataset.k===S.pre);}
 function gFull(){gUi();gReadouts();drawMain();drawR();drawT();}
 $('pre').innerHTML=Object.entries(PRE).map(([k,p])=>`<button data-k="${k}">${p.n}</button>`).join('');
-$('pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[b.dataset.k];S.pre=b.dataset.k;S.n=p.N;S.p=p.p;gReset();addInstant(0);S.run=true;gFull();};
-$('sN').oninput=e=>{S.n=+e.target.value;S.pre=null;gReset();gFull();};$('sP').oninput=e=>{S.p=+e.target.value;S.pre=null;gReset();gFull();};$('sS').oninput=e=>{S.sp=+e.target.value;gUi();};
+$('pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[b.dataset.k];S.pre=b.dataset.k;S.n=p.N;S.p=p.p;S.B=p.b?Array.from({length:p.N},(_,r)=>Float64Array.from({length:r+1},(_,j)=>p.b(r,j))):null;gReset();addInstant(0);S.run=true;gFull();};
+const PEGC=[0.5,0.75,0.9,1,0,0.1,0.25];
+$('cv').addEventListener('click',e=>{const c=$('cv').getBoundingClientRect(),x=e.clientX-c.left,y=e.clientY-c.top,Q=geom(c.width,c.height);let best=null,bd=1e9;
+ for(let r=0;r<Q.n;r++){const py=Q.top+r*Q.dy;if(Math.abs(y-py)>Q.dy*0.6)continue;for(let j=0;j<=r;j++){const d=Math.hypot(x-(Q.cx+(j-r/2)*Q.dx),y-py);if(d<bd){bd=d;best=[r,j];}}}
+ if(!best||bd>Math.max(12,Q.dx*0.45))return;if(!S.B)S.B=Array.from({length:S.n},(_,r)=>new Float64Array(r+1).fill(S.p));const[r,j]=best,q=S.B[r][j];let i=PEGC.findIndex(v=>Math.abs(v-q)<0.005);S.B[r][j]=PEGC[(i+1)%PEGC.length];S.pre=null;gReset();addInstant(0);gFull();
+ $('status').textContent='Çivi (sıra '+(r+1)+', '+(j+1)+'. çivi): sağa sekme olasılığı '+tr(S.B[r][j],2)+'. Tekrar tıklayarak 0,5 → 0,75 → 0,9 → 1 → 0 → 0,1 → 0,25 arasında değiştir.';});
+$('bRst').onclick=()=>{S.B=null;S.pre=null;gReset();gFull();};
+$('shBtn').onclick=async()=>{const code='BL16:'+btoa(JSON.stringify({n:S.n,p:S.p,B:S.B?S.B.map(a=>Array.from(a,v=>Math.round(v*1000)/1000)):null}));$('shIn').value=code;try{await navigator.clipboard.writeText(code);$('shMsg').textContent='Kod panoya kopyalandı.';}catch(e){$('shMsg').textContent='Kod kutuya yazıldı; elle kopyala.';}};
+$('shLd').onclick=()=>{try{const v=$('shIn').value.trim();if(!v.startsWith('BL16:'))throw 0;const d=JSON.parse(atob(v.slice(5)));const n=Math.max(2,Math.min(40,d.n|0));S.n=n;S.p=Math.max(0.01,Math.min(0.99,+d.p||0.5));S.B=Array.isArray(d.B)&&d.B.length===n?d.B.map((a,r)=>Float64Array.from({length:r+1},(_,j)=>Math.max(0,Math.min(1,+a[j]||0)))):null;S.pre=null;gReset();gFull();$('shMsg').textContent='Tahta yüklendi.';}catch(e){$('shMsg').textContent='Kod okunamadı.';}};
+$('sN').oninput=e=>{S.n=+e.target.value;S.pre=null;S.B=null;gReset();gFull();};$('sP').oninput=e=>{S.p=+e.target.value;S.pre=null;S.B=null;gReset();gFull();};$('sS').oninput=e=>{S.sp=+e.target.value;gUi();};
 $('tB').onchange=e=>{S.bin=e.target.checked;drawMain();};$('tG').onchange=e=>{S.gau=e.target.checked;drawMain();};
 $('play').onclick=()=>{S.run=!S.run;gUi();};$('reset').onclick=()=>{gReset();gFull();};
 $('add1k').onclick=()=>{addInstant(1000);gFull();};$('add10k').onclick=()=>{addInstant(10000);gFull();};
 // dışa aktarım
 function csv(){let o='# Bilim Lab 16 · Galton tahtasi · n='+S.n+', p='+S.p.toFixed(3)+', N='+G.N+', tohum='+S.seed+'\nkutu_k,top_sayisi,goreli_siklik,binom_P,normal_yaklasim_yarim_duzeltmeli\n';
- const m=S.n*S.p,s=Math.sqrt(S.n*S.p*(1-S.p));for(let k=0;k<=S.n;k++){const nz=s>0?Phi((k+0.5-m)/s)-Phi((k-0.5-m)/s):0;o+=k+','+G.c[k]+','+(G.N?(G.c[k]/G.N).toFixed(6):'0')+','+G.P[k].toExponential(6)+','+nz.toExponential(6)+'\n';}return o;}
+ const m=G.mu,s=Math.sqrt(G.v);for(let k=0;k<=S.n;k++){const nz=s>0?Phi((k+0.5-m)/s)-Phi((k-0.5-m)/s):0;o+=k+','+G.c[k]+','+(G.N?(G.c[k]/G.N).toFixed(6):'0')+','+G.P[k].toExponential(6)+','+nz.toExponential(6)+'\n';}return o;}
 $('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent="CSV'yi kopyala",1600);};
 window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;$('csvBtn').hidden=false;$('pngBtn').hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
 const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
@@ -470,12 +728,13 @@ $('csvBtn').onclick=()=>save('galton-tahtasi.csv',csv(),$('csvBtn'));
 $('pngBtn').onclick=()=>{const c=$('cv'),o=document.createElement('canvas');o.width=c.width;o.height=c.height;const x=o.getContext('2d');x.fillStyle=col.bg;x.fillRect(0,0,o.width,o.height);x.drawImage(c,0,0);o.toBlob(b=>b&&save('galton-tahtasi.png',b,$('pngBtn')),'image/png');};
 // =============== MLT ===============
 const NS=[1,2,3,4,5,8,10,15,20,30,50,100];
+let ZW=[1,2,4,6,3,1,0.5,2,5,2];DIST.ciz=makeDrawn(ZW);const inf=d=>!isFinite(d.sd);
 let C={d:'ust',ni:4,run:true,zoom:false,a:[],rng:mulberry(16),acc:0,ks:null,ksN:-1,mom:null};
 function cClear(){C.a=[];C.rng=mulberry(16+C.ni*7+Object.keys(DIST).indexOf(C.d)*101);C.ks=null;C.ksN=-1;C.mom=null;}
 function cAdd(m){const d=DIST[C.d],n=NS[C.ni];for(let i=0;i<m;i++)C.a.push(sampleMean(d,n,C.rng));if(C.a.length>60000)C.a.splice(0,C.a.length-60000);}
-function cRange(){const d=DIST[C.d],n=NS[C.ni];if(C.zoom&&C.d!=='cau'){const w=4*d.sd/Math.sqrt(n);return[d.mu-w,d.mu+w];}return[d.lo,d.hi];}
+function cRange(){const d=DIST[C.d],n=NS[C.ni];if(C.zoom&&C.d!=='cau'&&!inf(DIST[C.d])){const w=4*d.sd/Math.sqrt(n);return[d.mu-w,d.mu+w];}return[d.lo,d.hi];}
 function cStats(){if(C.a.length<20)return;if(C.ksN===C.a.length)return;const d=DIST[C.d],n=NS[C.ni];C.mom=moments(C.a);
- if(C.d==='cau')C.ks=ksDist(C.a,x=>0.5+Math.atan(x)/Math.PI);else{const s=d.sd/Math.sqrt(n);C.ks=ksDist(C.a,x=>Phi((x-d.mu)/s));}C.ksN=C.a.length;}
+ if(C.d==='cau')C.ks=ksDist(C.a,x=>0.5+Math.atan(x)/Math.PI);else if(inf(d))C.ks=NaN;else{const s=d.sd/Math.sqrt(n);C.ks=ksDist(C.a,x=>Phi((x-d.mu)/s));}C.ksN=C.a.length;}
 function drawH(){const[g,W,H]=fitc($('cH')),d=DIST[C.d],n=NS[C.ni],[lo,hi]=cRange();const l=14,r=W-14;const X=v=>l+(r-l)*(v-lo)/(hi-lo);
  // kaynak (üst şerit)
  const t0=20,b0=Math.round(H*0.27);g.fillStyle=col.mute;g.font='11px Inter,system-ui,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('Kaynak dağılım: '+d.n,l,4);
@@ -490,14 +749,14 @@ function drawH(){const[g,W,H]=fitc($('cH')),d=DIST[C.d],n=NS[C.ni],[lo,hi]=cRang
  const cnt=new Float64Array(NB);let out=0;
  for(const v of C.a){const i=Math.floor((v-e0)/bw+1e-9);if(i>=0&&i<NB)cnt[i]++;else out++;}
  const M=C.a.length;const dens=i=>M?cnt[i]/(M*bw):0;let mx=0;for(let i=0;i<NB;i++)mx=Math.max(mx,dens(i));
- let curve=null;if(C.d==='cau')curve=x=>1/(Math.PI*(1+x*x));else{const s=d.sd/Math.sqrt(n);curve=x=>npdf(x,d.mu,s);}
+ let curve=null;if(C.d==='cau')curve=x=>1/(Math.PI*(1+x*x));else if(inf(d))curve=x=>0;else{const s=d.sd/Math.sqrt(n);curve=x=>npdf(x,d.mu,s);}
  let cm=0;for(let i=0;i<=300;i++)cm=Math.max(cm,curve(lo+(hi-lo)*i/300));const top=Math.max(mx,cm)*1.05||1,Y=v=>b-(b-t)*v/top;
  g.save();g.beginPath();g.rect(l,0,r-l,H);g.clip();g.fillStyle=rgbA(col.acc,0.55);for(let i=0;i<NB;i++){const h=b-Y(dens(i));if(h>0)g.fillRect(X(e0+i*bw)+0.5,b-h,Math.max(1,X(e0+(i+1)*bw)-X(e0+i*bw)-1),h);}
  g.strokeStyle=col.cA;g.lineWidth=2.2;g.beginPath();for(let i=0;i<=300;i++){const x=lo+(hi-lo)*i/300;i?g.lineTo(X(x),Y(curve(x))):g.moveTo(X(x),Y(curve(x)));}g.stroke();g.restore();
  g.strokeStyle=col.rule;g.lineWidth=1;g.beginPath();g.moveTo(l,b+0.5);g.lineTo(r,b+0.5);g.stroke();
  g.fillStyle=col.mute;g.textBaseline='top';g.textAlign='center';const span=hi-lo,st=span>12?4:span>5?1:span>2.5?0.5:span>1?0.25:span>0.4?0.1:span>0.2?0.05:span>0.08?0.02:0.01;const dg=st>=1?0:Math.abs(st*10-Math.round(st*10))<1e-9?1:2;
  let lastX=-1e9;for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st){const x=X(v);if(x-lastX<34)continue;g.fillText(tr(Math.abs(v)<1e-9?0:v,dg),x,b+4);lastX=x;}
- g.textAlign='right';g.fillStyle=col.cA;g.fillText(C.d==='cau'?'turuncu: Cauchy yoğunluğu (n’den bağımsız)':'turuncu: N(μ, σ²/n)',r,b0+12);
+ g.textAlign='right';g.fillStyle=col.cA;g.fillText(C.d==='cau'?'turuncu: Cauchy yoğunluğu (n’den bağımsız)':inf(d)?'σ sonsuz: karşılaştırılacak normal eğri yok':'turuncu: N(μ, σ²/n)',r,b0+12);
  if(out>0){g.fillStyle=col.mute;g.textAlign='right';g.fillText('aralık dışı: '+thou(out),r,b0+26);}}
 function qn(p){// ters normal (Acklam)
  const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416];
@@ -510,15 +769,16 @@ function drawQ(){const[g,W,H]=fitc($('cQ')),l=36,r=W-10,t=42,b=H-26,R=3.5,X=v=>l
  g.strokeStyle=col.cA;g.lineWidth=1.5;g.beginPath();g.moveTo(X(-R),Y(-R));g.lineTo(X(R),Y(R));g.stroke();
  const d=DIST[C.d],n=NS[C.ni],M=C.a.length;if(M<20)return;
  if(!qCache||qCache.N!==M){const s=Float64Array.from(C.a).sort();qCache={N:M,s};}
- const s=qCache.s,mu=C.d==='cau'?0:d.mu,sd=C.d==='cau'?1:d.sd/Math.sqrt(n);g.fillStyle=col.acc;g.save();g.beginPath();g.rect(l,t,r-l,b-t);g.clip();
+ const s=qCache.s,mu=C.d==='cau'?0:inf(d)?(C.mom?C.mom.mean:d.mu):d.mu,sd=C.d==='cau'?1:inf(d)?(C.mom?C.mom.sd:1):d.sd/Math.sqrt(n);g.fillStyle=col.acc;g.save();g.beginPath();g.rect(l,t,r-l,b-t);g.clip();
  const K=Math.min(300,M);for(let i=0;i<K;i++){const p=(i+0.5)/K,j=Math.min(M-1,Math.floor(p*M)),z=(s[j]-mu)/sd;const y=Math.max(-R-1,Math.min(R+1,z));g.beginPath();g.arc(X(qn(p)),Y(y),2.2,0,2*Math.PI);g.fill();}g.restore();
- g.fillStyle=col.mute;g.font='11px Inter,system-ui,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(C.d==='cau'?'Q-Q (ölçek: Cauchy, ham)':'Q-Q: çizgi üstünde = normal',l+4,4);}
+ g.fillStyle=col.mute;g.font='11px Inter,system-ui,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(C.d==='cau'?'Q-Q (ölçek: Cauchy, ham)':inf(d)?'Q-Q (örnek ortalama ve sd ile)':'Q-Q: çizgi üstünde = normal',l+4,4);}
 function cReadouts(){const d=DIST[C.d],n=NS[C.ni],M=C.a.length;$('c1').textContent=thou(M);
- if(C.mom&&M>=20){$('c2').textContent=tr(C.mom.mean,3);$('c3').textContent=sig(C.mom.sd,3);$('c4').textContent=tr(C.mom.skew,2);$('c5').textContent=tr(C.ks,3);}
+ if(C.mom&&M>=20){$('c2').textContent=tr(C.mom.mean,3);$('c3').textContent=sig(C.mom.sd,3);$('c4').textContent=tr(C.mom.skew,2);$('c5').textContent=isNaN(C.ks)?'–':tr(C.ks,3);}
  else{for(const k of['c2','c3','c4','c5'])$(k).textContent='–';}
- if(C.d==='cau'){$('c2b').textContent='μ tanımsız';$('c3b').textContent='σ sonsuz';$('c4b').textContent='tanımsız';$('c5b').textContent='Cauchy’ye göre';}
+ if(inf(d)&&C.d!=='cau'){$('c2b').textContent='μ = '+tr(d.mu,3);$('c3b').textContent='σ sonsuz';$('c4b').textContent='tanımsız';$('c5b').textContent='normal eğri yok';}
+ else if(C.d==='cau'){$('c2b').textContent='μ tanımsız';$('c3b').textContent='σ sonsuz';$('c4b').textContent='tanımsız';$('c5b').textContent='Cauchy’ye göre';}
  else{$('c2b').textContent='μ = '+tr(d.mu,3);$('c3b').textContent='σ/√n = '+sig(d.sd/Math.sqrt(n),3);$('c4b').textContent='γ/√n = '+tr(d.sk/Math.sqrt(n),2);$('c5b').textContent='örnek gürültüsü ≈ '+tr(0.87/Math.sqrt(Math.max(M,1)),3);}
- let st;if(C.d==='cau')st='Cauchy dağılımının varyansı sonsuz: ortalamaların histogramı n büyüdükçe hiç daralmıyor ve hep aynı Cauchy eğrisine uyuyor. MLT burada geçersiz.';
+ let st;if(C.d==='par')st='Pareto (α = 1,5): ortalama var (3) ama varyans sonsuz. Ortalamalar μ’ye yaklaşıyor, ama dağılımları sağa çarpık kalıyor ve yalnızca n^(−1/3) gibi yavaş daralıyor. Normal yerine “kararlı” bir dağılıma gidiyor (genelleştirilmiş MLT). Servet ve şehir nüfusları böyledir.';else if(C.d==='ciz'&&n===1)st='Kendi çizdiğin dağılım: üstteki kutuda çubukları sürükleyerek değiştir, sonra n’yi artır.';else if(C.d==='cau')st='Cauchy dağılımının varyansı sonsuz: ortalamaların histogramı n büyüdükçe hiç daralmıyor ve hep aynı Cauchy eğrisine uyuyor. MLT burada geçersiz.';
  else if(n===1)st='n = 1: ortalamalar kaynak dağılımın kendisi. n’yi artır.';
  else if(Math.abs(d.sk/Math.sqrt(n))>0.3)st='Ortalamalar hâlâ çarpık (çarpıklık γ/√n). Q-Q grafiğinde uçlar çizgiden sapıyor; n’yi artırmaya devam et.';
  else if(d.pmf&&n<10)st='Ayrık kaynak: ortalamalar yalnızca belirli değerleri alabiliyor; histogram basamaklı ama zarfı normal eğriye uyuyor.';
@@ -526,7 +786,11 @@ function cReadouts(){const d=DIST[C.d],n=NS[C.ni],M=C.a.length;$('c1').textConte
 function cUi(){$('sCn').value=C.ni;$('oCn').textContent=NS[C.ni];$('cPlay').textContent=C.run?'Durdur':'Oynat';$('cPlay').setAttribute('aria-pressed',C.run);$('tZ').checked=C.zoom;for(const b of $('dch').children)b.setAttribute('aria-pressed',b.dataset.k===C.d);}
 function cFull(){cStats();cUi();cReadouts();drawH();drawQ();}
 $('dch').innerHTML=Object.entries(DIST).map(([k,d])=>`<button data-k="${k}">${d.n}</button>`).join('');
-$('dch').onclick=e=>{const b=e.target.closest('button');if(!b)return;C.d=b.dataset.k;cClear();cAdd(2000);cFull();};
+$('dch').onclick=e=>{const b=e.target.closest('button');if(!b)return;C.d=b.dataset.k;$('drawW').hidden=C.d!=='ciz';if(C.d==='ciz')drawZ();cClear();cAdd(2000);cFull();};
+function drawZ(){const[g,W,H]=fitc($('cZ')),B=ZW.length,bw=(W-8)/B,mx=Math.max(...ZW,1e-9);g.fillStyle=rgbA(col.cD,0.55);for(let i=0;i<B;i++){const h=(H-10)*ZW[i]/mx;g.fillRect(4+i*bw+1,H-4-h,bw-2,h);}g.strokeStyle=col.rule;g.beginPath();g.moveTo(4,H-3.5);g.lineTo(W-4,H-3.5);g.stroke();}
+let zDown=false;const zSet=e=>{const c=$('cZ').getBoundingClientRect(),B=ZW.length,i=Math.floor((e.clientX-c.left-4)/((c.width-8)/B));if(i<0||i>=B)return;const mx=Math.max(...ZW,1e-9);ZW[i]=Math.max(0,Math.min(1,(c.bottom-4-e.clientY)/(c.height-10)))*mx;if(ZW.every(v=>v<=0))ZW[i]=1;DIST.ciz=makeDrawn(ZW);drawZ();};
+$('cZ').addEventListener('pointerdown',e=>{zDown=true;$('cZ').setPointerCapture(e.pointerId);zSet(e);});$('cZ').addEventListener('pointermove',e=>{if(zDown)zSet(e);});
+$('cZ').addEventListener('pointerup',()=>{zDown=false;cClear();cAdd(2000);cFull();});
 $('sCn').oninput=e=>{C.ni=+e.target.value;cClear();cAdd(2000);cFull();};$('tZ').onchange=e=>{C.zoom=e.target.checked;drawH();};
 $('cPlay').onclick=()=>{C.run=!C.run;cUi();};$('cAdd').onclick=()=>{cAdd(5000);cFull();};$('cClr').onclick=()=>{cClear();cFull();};
 // =============== π ===============
@@ -571,25 +835,167 @@ $('lPlay').onclick=()=>{if(!L.run&&L.n>=LMAX){lReset();}L.run=!L.run;lReadouts()
 function aUpd(){const n=Math.round(10**+$('sA').value),e=moe(n,0.5);$('oA').textContent=thou(n);$('a1').textContent='± '+tr(100*e,e<0.01?2:1)+' puan';$('a2').textContent=tr(200*e,e<0.01?2:1)+' puan';
  $('aStatus').textContent='Örnek: gerçek oran %50 ise anketlerin %95’i %'+tr(50-100*e,1)+' ile %'+tr(50+100*e,1)+' arasında sonuç verir. Hata payını yarıya indirmek için '+thou(4*n)+' kişi gerekir.';}
 $('sA').oninput=aUpd;
+// =============== Poisson ve gerçek veriler ===============
+const OD={rut:{n:'Rutherford–Geiger 1910 (α sayımı)'},bort:{n:'Bortkiewicz 1898 (at tekmesi)'},men:{n:'Mendel 1866 (bezelye)'},own:{n:'Kendi sayımın'},bin:{n:'Binom → Poisson'}};
+let O={k:'rut',bn:40,bl:3};
+const oNs=()=>{const lo=Math.log10(Math.max(2,Math.ceil(O.bl*1.25))),v=+$('sBn').value;return Math.round(10**(lo+(3-lo)*v/100));};
+function oData(){if(O.k==='rut'||O.k==='bort'||O.k==='own'){let c;if(O.k==='rut')c=RUTH.slice();else if(O.k==='bort')c=BORT.slice();else{c=($('oOwn').value.match(/\d+/g)||[]).map(Number).slice(0,40);if(c.length<2)c=[0,0];}
+  const f=poisFit(c);let S2=0;c.forEach((v,k)=>S2+=v*(k-f.lam)**2);return{type:'pois',obs:c,exp:f.E,lam:f.lam,vr:f.N>1?S2/(f.N-1)/f.lam:NaN,t:f.test,N:f.N};}
+ if(O.k==='men'){const N=MENDEL[0]+MENDEL[1],E=[0.75*N,0.25*N];return{type:'men',obs:MENDEL,exp:E,t:chi2Test(MENDEL,E),N};}
+ const n=oNs(),p=O.bl/n,P=binomPmf(n,p),K=Math.max(12,Math.ceil(O.bl+5*Math.sqrt(O.bl)));let tvd=0;for(let k=0;k<=n;k++)tvd+=Math.abs(P[k]-poisPmf(O.bl,k));let tail=0;for(let k=n+1;k<n+200;k++)tail+=poisPmf(O.bl,k);
+ return{type:'bin',n,p,obs:Array.from({length:K+1},(_,k)=>k<=n?P[k]:0),exp:Array.from({length:K+1},(_,k)=>poisPmf(O.bl,k)),tv:(tvd+tail)/2};}
+function drawO(){const[g,W,H]=fitc($('cO')),D=oData(),l=52,r=W-12,t=26,b=H-26;const K=D.obs.length;let mx=0;for(let k=0;k<K;k++)mx=Math.max(mx,D.obs[k],D.exp[k]);mx*=1.1;
+ const X=k=>l+(r-l)*(k+0.5)/K,Y=v=>b-(b-t)*v/mx,bw=Math.min(40,(r-l)/K*0.7);
+ const st=mx/5,e=10**Math.floor(Math.log10(st)),s2=[1,2,5,10].map(m=>m*e).find(m=>m>=st)||st;const yt=[];for(let v=0;v<=mx;v+=s2)yt.push([Y(v),D.type==='bin'?tr(v,s2<0.01?3:2):thou(v)]);
+ const xt=[];const lab=D.type==='men'?['yuvarlak','buruşuk']:null;const xs=K>24?2:1;for(let k=0;k<K;k+=xs)xt.push([X(k),lab?lab[k]:String(k)]);
+ axes(g,l,r,t,b,xt,yt,D.type==='men'?'':'k →',D.type==='bin'?'↑ olasılık':'↑ sayı');
+ g.fillStyle=rgbA(col.acc,0.6);for(let k=0;k<K;k++){const h=b-Y(D.obs[k]);g.fillRect(X(k)-bw/2,b-h,bw,h);}
+ g.strokeStyle=col.cA;g.fillStyle=col.cA;g.lineWidth=2;for(let k=0;k<K;k++){const y=Y(D.exp[k]);g.beginPath();g.moveTo(X(k)-bw/2-3,y);g.lineTo(X(k)+bw/2+3,y);g.stroke();g.beginPath();g.arc(X(k),y,3,0,2*Math.PI);g.fill();}
+ g.font='12px Inter,system-ui,sans-serif';g.textAlign='right';g.textBaseline='top';g.fillStyle=col.acc;const L1=D.type==='bin'?'mor: Binom(n, λ/n)':'mor: gözlenen';const L2=D.type==='bin'?'turuncu: Poisson(λ)':D.type==='men'?'turuncu: 3 : 1 beklentisi':'turuncu: uydurulan Poisson';g.fillText(L1,r,4);g.fillStyle=col.cA;g.fillText(L2,r,20);}
+function oUi(){const D=oData();for(const b of $('och').children)b.setAttribute('aria-pressed',b.dataset.k===O.k);$('oOwnL').hidden=O.k!=='own';$('oBinL').hidden=O.k!=='bin';
+ const L=(a,b,c,d)=>{$('o1l').textContent=a;$('o2l').textContent=b;$('o3l').textContent=c;$('o4l').textContent=d;};
+ const info={rut:'Rutherford ve Geiger bir polonyum kaynağından gelen α parçacıklarını 7,5 saniyelik 2608 aralıkta saydı: toplam 10 097 parçacık. Her atomun bozunma olasılığı çok küçük, atom sayısı çok büyük: tam Poisson koşulu.',bort:'Bortkiewicz, Prusya ordusunun 10 kolordusunda 20 yıl boyunca (200 kolordu-yılı) attan tekme yiyerek ölen askerleri saydı. Kitabının adı “Küçük sayılar yasası”ydı.',men:'Mendel, iki melez bezelyenin çaprazlamasında 7324 tohum saydı: 5474 yuvarlak, 1850 buruşuk. Baskın–çekinik kalıtım 3 : 1 öngörür. (Fisher 1936’da Mendel’in verilerinin beklenenden bile “fazla iyi” uyduğunu öne sürdü.)',own:'k = 0, 1, 2, … olaydan kaçar kez gördüğünü yaz: örneğin bir dakikada geçen araba, bir sayfadaki yazım hatası ya da bir saatte gelen e-posta sayıları.',bin:'n deneme, her birinde olasılık λ/n. n büyüdükçe binom dağılımı Poisson’a yaklaşır; fark en fazla np² = λ²/n kadardır (Le Cam 1960).'};$('oInfo').textContent=info[O.k];
+ const ps=p=>p<0.001?'< 0,001':tr(p,3);
+ if(D.type==='pois'){L('λ (ortalama)','Varyans / ortalama','χ² · serbestlik derecesi','p-değeri');$('o1').textContent=tr(D.lam,3);$('o2').textContent=isNaN(D.vr)?'–':tr(D.vr,3);$('o3').textContent=tr(D.t.chi2,2)+' · '+D.t.df;$('o4').textContent=ps(D.t.p);
+  $('oStatus').textContent=D.N<20?'Çok az gözlem: test anlamlı değil.':D.t.p>0.05?'Veri Poisson dağılımıyla uyumlu (p > 0,05). Varyansın ortalamaya yakın olması da bunu destekler.':D.vr>1.3?'Poisson’dan sapma var: varyans ortalamadan büyük, olaylar kümeleniyor olabilir.':D.vr<0.75?'Poisson’dan sapma var: varyans ortalamadan küçük, olaylar fazla düzenli.':'Poisson’dan anlamlı sapma var (p < 0,05).';}
+ else if(D.type==='men'){L('Yuvarlak : buruşuk','Beklenen','χ² · serbestlik derecesi','p-değeri');$('o1').textContent=tr(D.obs[0]/D.obs[1],3)+' : 1';$('o2').textContent='3 : 1';$('o3').textContent=tr(D.t.chi2,3)+' · '+D.t.df;$('o4').textContent=ps(D.t.p);
+  $('oStatus').textContent='Sapma küçük: rastlantıyla kolayca açıklanır (p = '+tr(D.t.p,2)+'). Aynı oranla 74 tohum sayılsaydı da test geçerdi; çok büyük örneklemde ise küçücük sapmalar bile anlamlı çıkar.';}
+ else{L('n · p','Toplam değişim uzaklığı','Le Cam sınırı λ²/n','Binom varyansı / λ');$('o1').textContent=thou(D.n)+' · '+sig(D.p,3);$('o2').textContent=sig(D.tv,2);$('o3').textContent=sig(O.bl*O.bl/D.n,2);$('o4').textContent=tr(1-D.p,4);
+  $('oStatus').textContent=D.n<20?'Az deneme: binom ile Poisson belirgin biçimde farklı.':'n arttıkça fark 1/n ile küçülüyor; n = 1000’de iki dağılım gözle ayırt edilemez.';}
+ $('oBn').textContent=thou(oNs());$('oBl').textContent=tr(O.bl,1);}
+function oFull(){oUi();drawO();}
+$('och').innerHTML=Object.entries(OD).map(([k,d])=>`<button data-k="${k}">${d.n}</button>`).join('');
+$('och').onclick=e=>{const b=e.target.closest('button');if(!b)return;O.k=b.dataset.k;oFull();};
+$('oOwn').oninput=oFull;$('sBn').oninput=oFull;$('sBl').oninput=e=>{O.bl=+e.target.value;oFull();};
+// =============== Rastgele yürüyüş ===============
+const WN=[10,100,1000,10000];
+let Wk={ni:3,p:0.5,run:true,rng:mulberry(21),paths:[],end:[],frac:[],ret:0,acc:0};
+function wClear(){Wk.rng=mulberry(21+Wk.ni*13+Math.round(Wk.p*1000));Wk.paths=[];Wk.end=[];Wk.frac=[];Wk.ret=0;}
+function wAdd(m){const n=WN[Wk.ni-1],r=Wk.rng,p=Wk.p,st=Math.max(1,Math.floor(n/400));for(let w=0;w<m&&Wk.end.length<20000;w++){let x=0,pos=0,ret=false;const keep=Wk.paths.length<40,path=keep?[0]:null;
+  for(let i=1;i<=n;i++){const y=x+(r()<p?1:-1);if(y>0||(y===0&&x>0))pos++;if(y===0)ret=true;x=y;if(keep&&i%st===0)path.push(x);}
+  if(keep)Wk.paths.push(path);Wk.end.push(x);Wk.frac.push(pos/n);if(ret)Wk.ret++;}}
+function drawW(){const[g,W,H]=fitc($('cW')),n=WN[Wk.ni-1],p=Wk.p,mu=n*(2*p-1),sd=2*Math.sqrt(p*(1-p)*n),l=44,t=18,b=H-24,rH=Math.max(70,(W-l)*0.24),r=W-rH-14;
+ const ym=Math.max(3.3*sd,Math.abs(mu)+3.3*sd,4),X=i=>l+(r-l)*i/n,Y=v=>(t+b)/2-(b-t)/2*v/ym;
+ const st=ym/3,e=10**Math.floor(Math.log10(st)),s2=[1,2,5,10].map(m=>m*e).find(m=>m>=st);const yt=[];for(let v=-Math.floor(ym/s2)*s2;v<=ym;v+=s2)yt.push([Y(v),tr(v,0)]);
+ axes(g,l,r,t,b,[[X(0),'0'],[X(n/2),thou(n/2)],[X(n),thou(n)]],yt,'adım →','↑ konum');
+ g.save();g.beginPath();g.rect(l,t,r-l,b-t);g.clip();g.strokeStyle=col.cA;g.lineWidth=1.2;g.setLineDash([5,4]);for(const k of[-2,-1,1,2]){g.beginPath();for(let i=0;i<=100;i++){const s=n*i/100,y=Y(s*(2*p-1)+k*2*Math.sqrt(p*(1-p)*s));i?g.lineTo(X(s),y):g.moveTo(X(s),y);}g.stroke();}g.setLineDash([]);
+ const cs=[col.acc,col.cD,col.cC,col.red];const stp=Math.max(1,Math.floor(n/400));Wk.paths.forEach((P,j)=>{g.strokeStyle=rgbA(cs[j%4],j<4?0.95:0.35);g.lineWidth=j<4?1.6:1;g.beginPath();P.forEach((v,i)=>{const x=X(Math.min(n,i*stp));i?g.lineTo(x,Y(v)):g.moveTo(x,Y(v));});g.stroke();});g.restore();
+ // bitiş histogramı
+ const hl=r+10,hr=W-6;g.strokeStyle=col.rule;g.beginPath();g.moveTo(hl,t);g.lineTo(hl,b);g.stroke();const M=Wk.end.length;if(!M)return;
+ const NB=40,bw=2*ym/NB;const c=new Float64Array(NB);for(const v of Wk.end){const i=Math.floor((v+ym)/bw);if(i>=0&&i<NB)c[i]++;}
+ const lat=2,dens=i=>c[i]/(M*bw),pk=1/(Math.sqrt(2*Math.PI)*sd);let mx=pk;for(let i=0;i<NB;i++)mx=Math.max(mx,dens(i));const Xh=v=>hl+(hr-hl)*v/(mx*1.05);
+ g.fillStyle=rgbA(col.acc,0.55);for(let i=0;i<NB;i++){const y0=Y(-ym+(i+1)*bw),y1=Y(-ym+i*bw);g.fillRect(hl,y0+0.5,Xh(dens(i))-hl,Math.max(1,y1-y0-1));}
+ g.strokeStyle=col.cA;g.lineWidth=2;g.beginPath();for(let i=0;i<=120;i++){const v=-ym+2*ym*i/120;const x=Xh(npdf(v,mu,sd));i?g.lineTo(x,Y(v)):g.moveTo(x,Y(v));}g.stroke();
+ g.fillStyle=col.mute;g.font='11px Inter,system-ui,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('bitiş',hl+4,t-14<0?0:t-14);}
+function drawA(){const[g,W,H]=fitc($('cA')),l=40,r=W-12,t=22,b=H-24,M=Wk.frac.length,NB=20;const c=new Float64Array(NB);for(const f of Wk.frac)c[Math.min(NB-1,Math.floor(f*NB))]++;
+ const dens=i=>M?c[i]*NB/M:0;let mx=3.2;for(let i=0;i<NB;i++)mx=Math.max(mx,dens(i)*1.05);const X=v=>l+(r-l)*v,Y=v=>b-(b-t)*Math.min(v,mx)/mx;
+ axes(g,l,r,t,b,[0,0.25,0.5,0.75,1].map(v=>[X(v),tr(v,2)]),[0,1,2,3].map(v=>[Y(v),String(v)]),'artıda geçen süre oranı →','↑ yoğunluk');
+ g.fillStyle=rgbA(col.acc,0.55);for(let i=0;i<NB;i++){const h=b-Y(dens(i));g.fillRect(X(i/NB)+1,b-h,X(1/NB)-l-2,h);}
+ if(Math.abs(Wk.p-0.5)<1e-9){g.strokeStyle=col.cA;g.lineWidth=2;g.beginPath();for(let i=1;i<200;i++){const x=i/200,y=Y(1/(Math.PI*Math.sqrt(x*(1-x))));i>1?g.lineTo(X(x),y):g.moveTo(X(x),y);}g.stroke();}
+ else{g.fillStyle=col.mute;g.font='12px Inter,system-ui,sans-serif';g.textAlign='center';g.textBaseline='top';g.fillText('p ≠ ½: yürüyüş bir yöne sürükleniyor, arksinüs yasası geçerli değil',(l+r)/2,t+4);}}
+function wReadouts(){const n=WN[Wk.ni-1],p=Wk.p,M=Wk.end.length;$('oWn').textContent=thou(n);$('oWp').textContent=tr(p,2);$('w1').textContent=thou(M);
+ if(M>1){const m=moments(Wk.end);$('w2').textContent=tr(m.mean,1)+' · '+tr(m.sd,1);}else $('w2').textContent='–';$('w2b').textContent='kuram '+tr(n*(2*p-1),1)+' · '+tr(2*Math.sqrt(p*(1-p)*n),1);
+ let o=0;for(const f of Wk.frac)if(f<=0.1||f>=0.9)o++;$('w3').textContent=M?'%'+tr(100*o/M,1):'–';$('w3b').textContent=Math.abs(p-0.5)<1e-9?'arksinüs yasası: %'+tr(200*arcsineCdf(0.1),1):'–';
+ $('w4').textContent=M?'%'+tr(100*Wk.ret/M,1):'–';$('w4b').textContent=Math.abs(p-0.5)<1e-9?'kesin: %'+tr(100*(1-returnProb(Math.floor(n/2))),1):'–';
+ $('wPlay').textContent=Wk.run?'Durdur':'Oynat';$('wPlay').setAttribute('aria-pressed',Wk.run);}
+function wFull(){wReadouts();drawW();drawA();}
+$('sWn').oninput=e=>{Wk.ni=+e.target.value;wClear();Wk.run=true;wFull();};$('sWp').oninput=e=>{Wk.p=+e.target.value;wClear();Wk.run=true;wFull();};
+$('wPlay').onclick=()=>{Wk.run=!Wk.run;wReadouts();};$('wAdd').onclick=()=>{wAdd(1000);wFull();};$('wClr').onclick=()=>{wClear();wFull();};
+// kumarbazın iflası
+const RP={adil:{n:'Adil oyun',i:10,N:20,p:0.5},rul:{n:'Rulet, kırmızıya (18/38)',i:10,N:20,p:18/38},uzun:{n:'Rulet, 50 → 100',i:50,N:100,p:18/38},avr:{n:'Avrupa ruleti (18/37)',i:10,N:20,p:18/37},avt:{n:'Avantaj sende (p = 0,51)',i:10,N:50,p:0.51}};
+let R={i:10,N:20,p:18/38,sim:null,k:'rul'};
+function rUi(){$('sRi').value=R.i;$('sRN').value=R.N;$('sRp').value=R.p;$('oRi').textContent=R.i;$('oRN').textContent=R.N;$('oRp').textContent=tr(R.p,4);
+ for(const b of $('rch').children)b.setAttribute('aria-pressed',b.dataset.k===R.k);
+ $('r5').textContent='%'+tr(100*ruinWin(R.i,R.N,R.p),2);$('r6').textContent=tr(ruinDur(R.i,R.N,R.p),1);
+ $('r7').textContent=R.sim?'%'+tr(100*R.sim.win,1):'–';$('r8').textContent=R.sim?tr(R.sim.steps,1):'–';}
+$('rch').innerHTML=Object.entries(RP).map(([k,d])=>`<button data-k="${k}">${d.n}</button>`).join('');
+$('rch').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=RP[b.dataset.k];R={i:q.i,N:q.N,p:q.p,sim:null,k:b.dataset.k};rUi();};
+$('sRi').oninput=e=>{R.i=+e.target.value;if(R.i>=R.N){R.N=Math.min(100,R.i+1);if(R.i>=R.N)R.i=R.N-1;}R.sim=null;R.k=null;rUi();};
+$('sRN').oninput=e=>{R.N=+e.target.value;if(R.i>=R.N)R.i=R.N-1;R.sim=null;R.k=null;rUi();};$('sRp').oninput=e=>{R.p=+e.target.value;R.sim=null;R.k=null;rUi();};
+let rSeed=40;$('rRun').onclick=()=>{R.sim=ruinSim(R.i,R.N,R.p,2000,mulberry(rSeed++));rUi();};
+// =============== paradokslar ===============
+let MH={d:3,sw:0,sg:0,st:0,tg:0,seed:50};
+function drawM(){const[g,W,H]=fitc($('cM')),l=110,r=W-40,t=10,b=H-8,X=v=>l+(r-l)*v;const rows=[['değiştiren',MH.sg?MH.sw/MH.sg:NaN,(MH.d-1)/MH.d,col.acc],['kalan',MH.tg?MH.st/MH.tg:NaN,1/MH.d,col.cD]];const bh=(b-t)/2-14;
+ g.font='13px Inter,system-ui,sans-serif';rows.forEach(([n,v,ex,c],i)=>{const y=t+i*((b-t)/2)+8;g.fillStyle=col.ink;g.textAlign='right';g.textBaseline='middle';g.fillText(n,l-8,y+bh/2);
+  g.fillStyle=rgbA(col.rule,1);g.fillRect(l,y,r-l,bh);if(!isNaN(v)){g.fillStyle=c;g.fillRect(l,y,X(v)-l,bh);g.fillStyle=col.ink;g.textAlign='left';g.fillText('%'+tr(100*v,1),Math.min(X(v)+6,r+2),y+bh/2);}
+  g.strokeStyle=col.cA;g.lineWidth=2.5;g.beginPath();g.moveTo(X(ex),y-4);g.lineTo(X(ex),y+bh+4);g.stroke();});}
+function mUi(){$('oMd').textContent=MH.d;$('mStatus').textContent=(MH.sg?thou(MH.sg)+' oyun. ':'')+'Kesin: değiştiren '+(MH.d-1)+'/'+MH.d+', kalan 1/'+MH.d+' kazanır (turuncu çizgiler). İlk seçim çoğunlukla yanlıştır ve sunucu bunu bilerek kapı açar.';drawM();}
+$('sMd').oninput=e=>{MH={d:+e.target.value,sw:0,sg:0,st:0,tg:0,seed:MH.seed};mUi();};
+$('mRun').onclick=()=>{MH.sw+=Math.round(1000*montyHall(1000,true,mulberry(MH.seed++),MH.d));MH.sg+=1000;MH.st+=Math.round(1000*montyHall(1000,false,mulberry(MH.seed++),MH.d));MH.tg+=1000;mUi();};
+$('mClr').onclick=()=>{MH.sw=MH.sg=MH.st=MH.tg=0;mUi();};
+let BD={k:23,sim:null,seed:70};
+function drawB(){const[g,W,H]=fitc($('cB')),l=34,r=W-10,t=10,b=H-22,X=k=>l+(r-l)*(k-1)/79,Y=v=>b-(b-t)*v;
+ axes(g,l,r,t,b,[1,20,40,60,80].map(k=>[X(k),String(k)]),[[Y(0),'0'],[Y(0.5),'½'],[Y(1),'1']],'kişi →','');
+ g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();for(let k=1;k<=80;k++){k>1?g.lineTo(X(k),Y(birthday(k))):g.moveTo(X(k),Y(birthday(k)));}g.stroke();
+ g.strokeStyle=col.cA;g.setLineDash([4,3]);g.lineWidth=1.2;g.beginPath();g.moveTo(X(BD.k),b);g.lineTo(X(BD.k),Y(birthday(BD.k)));g.lineTo(l,Y(birthday(BD.k)));g.stroke();g.setLineDash([]);
+ g.fillStyle=col.cA;g.beginPath();g.arc(X(BD.k),Y(birthday(BD.k)),4,0,2*Math.PI);g.fill();if(BD.sim&&BD.sim.k===BD.k){g.strokeStyle=col.ink;g.lineWidth=2;g.beginPath();g.arc(X(BD.k),Y(BD.sim.v),6,0,2*Math.PI);g.stroke();}}
+function bUi(){$('oBk').textContent=BD.k;const v=birthday(BD.k);const pairs=BD.k*(BD.k-1)/2;$('bStatus').textContent=BD.k+' kişide ortak doğum günü olasılığı %'+tr(100*v,1)+(BD.sim&&BD.sim.k===BD.k?' (benzetim: %'+tr(100*BD.sim.v,1)+', halka)':'')+'. Sırrı: '+thou(pairs)+' farklı ikili var ve her biri 1/365 şansla eşleşiyor.';drawB();}
+$('sBk').oninput=e=>{BD.k=+e.target.value;bUi();};$('bRun').onclick=()=>{BD.sim={k:BD.k,v:birthdaySim(BD.k,10000,mulberry(BD.seed++))};bUi();};
+function yVals(){return{prev:10**+$('sYp').value,sens:+$('sYs').value,spec:+$('sYc').value};}
+function drawY(){const[g,W,H]=fitc($('cY')),{prev,sens,spec}=yVals();const cols=50,rows=20,cw=Math.min((W-4)/cols,(H-22)/rows),ox=(W-cw*cols)/2;
+ const tp=Math.round(1000*prev*sens),fn=Math.round(1000*prev*(1-sens)),fp=Math.round(1000*(1-prev)*(1-spec));const cat=i=>i<tp?0:i<tp+fn?1:i<tp+fn+fp?2:3;const cc=[col.acc,col.cD,col.red,rgbA(col.mute,0.35)];
+ for(let i=0;i<1000;i++){const x=ox+(i%cols)*cw+cw/2,y=Math.floor(i/cols)*cw+cw/2;g.fillStyle=cc[cat(i)];g.beginPath();g.arc(x,y,cw*0.36,0,2*Math.PI);g.fill();}
+ g.font='11px Inter,system-ui,sans-serif';g.textBaseline='top';g.textAlign='left';const yy=rows*cw+5;let x=ox;for(const[n,c]of[['hasta, pozitif '+tp,cc[0]],['hasta, negatif '+fn,cc[1]],['sağlam, pozitif '+fp,cc[2]]]){g.fillStyle=c;g.fillRect(x,yy+2,9,9);g.fillStyle=col.mute;g.fillText(n,x+12,yy);x+=g.measureText(n).width+26;}}
+function yUi(){const{prev,sens,spec}=yVals(),B=bayes(prev,sens,spec);$('oYp').textContent='%'+sig(100*prev,2);$('oYs').textContent='%'+tr(100*sens,1);$('oYc').textContent='%'+tr(100*spec,1);
+ $('yStatus').innerHTML='Pozitif çıkanın gerçekten hasta olma olasılığı: <b>%'+sig(100*B.ppv,3)+'</b>. Negatif çıkanın sağlam olma olasılığı %'+tr(100*B.npv,2)+'. Izgarada her nokta bir kişi (1000 kişi).';drawY();}
+for(const id of['sYp','sYs','sYc'])$(id).oninput=yUi;
+let BF={l:1,N:0,h:0,nd:[],seed:90,rng:mulberry(90)};
+function fAdd(m){const r=BF.rng;for(let i=0;i<m;i++){const y=r()*5,x=r(),th=r()*Math.PI,dy=BF.l/2*Math.sin(th),dx=BF.l/2*Math.cos(th),hit=Math.floor(y-dy)!==Math.floor(y+dy);BF.N++;if(hit)BF.h++;if(BF.nd.length<400)BF.nd.push([x,y,dx,dy,hit]);else BF.nd[Math.floor(r()*400)]=[x,y,dx,dy,hit];}}
+function drawF(){const[g,W,H]=fitc($('cF')),D=(H-8)/5,ox=4;g.strokeStyle=col.ink;g.lineWidth=1.2;for(let k=0;k<=5;k++){g.beginPath();g.moveTo(0,4+k*D);g.lineTo(W,4+k*D);g.stroke();}
+ const sx=x=>ox+(W-2*ox-BF.l*D)*x+BF.l*D/2;for(const[x,y,dx,dy,hit]of BF.nd){g.strokeStyle=hit?col.red:rgbA(col.acc,0.7);g.lineWidth=1.6;g.beginPath();g.moveTo(sx(x)-dx*D,4+(y-dy)*D);g.lineTo(sx(x)+dx*D,4+(y+dy)*D);g.stroke();}}
+function fUi(){$('oFl').textContent=tr(BF.l,2);const pe=2*BF.l/Math.PI;$('fStatus').textContent=BF.N?thou(BF.N)+' iğne, '+thou(BF.h)+' tanesi çizgiyi kesti (oran '+tr(BF.h/BF.N,4)+', kuram '+tr(pe,4)+'). π tahmini 2lN/(d·kesen) = '+(BF.h?tr(2*BF.l*BF.N/BF.h,4):'–')+'.':'Kesme olasılığı 2l/(πd) = '+tr(pe,4)+'. İğne at.';drawF();}
+$('sFl').oninput=e=>{BF={l:+e.target.value,N:0,h:0,nd:[],seed:BF.seed+1,rng:mulberry(BF.seed+1)};fUi();};$('fRun').onclick=()=>{fAdd(500);fUi();};$('fRun2').onclick=()=>{fAdd(100000);fUi();};$('fClr').onclick=()=>{BF={l:BF.l,N:0,h:0,nd:[],seed:BF.seed+1,rng:mulberry(BF.seed+1)};fUi();};
+// =============== güven aralıkları ===============
+const VM={wald:{n:'Wald (okul formülü)',f:waldCI},wil:{n:'Wilson',f:wilsonCI}};
+let V={m:'wald',seed:120,ks:[]};const vN=()=>Math.round(10**+$('sVn').value),vP=()=>+$('sVp').value;
+function vSample(){const n=vN(),p=vP(),r=mulberry(V.seed);V.ks=[];for(let j=0;j<100;j++){let k=0;for(let i=0;i<n;i++)if(r()<p)k++;V.ks.push(k);}}
+function drawV(){const[g,W,H]=fitc($('cV')),n=vN(),p=vP(),f=VM[V.m].f,l=14,r=W-14,t=8,b=H-24,X=v=>l+(r-l)*Math.max(-0.05,Math.min(1.05,v)),rh=(b-t)/100;
+ axes(g,l,r,t,b,[0,0.25,0.5,0.75,1].map(v=>[X(v),tr(v,2)]),[],'oran →','');
+ V.ks.forEach((k,j)=>{const[a,c]=f(k,n),miss=!(a<=p&&p<=c),y=t+j*rh+rh/2;g.strokeStyle=miss?col.red:rgbA(col.acc,0.75);g.lineWidth=Math.max(1.2,rh*0.55);g.beginPath();g.moveTo(X(a),y);g.lineTo(Math.max(X(c),X(a)+1.5),y);g.stroke();g.fillStyle=col.ink;g.fillRect(X(k/n)-1,y-rh*0.35,2,rh*0.7);});
+ g.strokeStyle=col.cA;g.lineWidth=2;g.beginPath();g.moveTo(X(p),t);g.lineTo(X(p),b);g.stroke();}
+const covCache={};function covCurve(n,m){const key=n+m;if(covCache[key])return covCache[key];const a=[];for(let i=0;i<=392;i++){const p=0.01+0.98*i/392;a.push([p,coverage(n,p,VM[m].f)]);}return covCache[key]=a;}
+function drawK(){const[g,W,H]=fitc($('cK')),n=vN(),l=40,r=W-12,t=20,b=H-24,X=v=>l+(r-l)*v,Y=v=>b-(b-t)*(Math.max(0.5,v)-0.5)/0.5;
+ axes(g,l,r,t,b,[0,0.25,0.5,0.75,1].map(v=>[X(v),tr(v,2)]),[0.5,0.6,0.7,0.8,0.9,1].map(v=>[Y(v),'%'+Math.round(v*100)]),'gerçek oran p →','↑ kapsama');
+ g.strokeStyle=col.cA;g.setLineDash([5,4]);g.lineWidth=1.4;g.beginPath();g.moveTo(l,Y(0.95));g.lineTo(r,Y(0.95));g.stroke();g.setLineDash([]);
+ for(const[m,c]of[['wald',col.red],['wil',col.cC]]){g.strokeStyle=c;g.lineWidth=m===V.m?2:1.1;g.globalAlpha=m===V.m?1:0.55;g.beginPath();covCurve(n,m).forEach(([p,v],i)=>{i?g.lineTo(X(p),Y(v)):g.moveTo(X(p),Y(v));});g.stroke();g.globalAlpha=1;}
+ g.strokeStyle=col.ink;g.lineWidth=1;g.beginPath();g.moveTo(X(vP()),t);g.lineTo(X(vP()),b);g.stroke();
+ g.font='12px Inter,system-ui,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.fillStyle=col.cC;g.fillText('Wilson',l+8,b-22);g.fillStyle=col.red;g.fillText('Wald',l+8,b-6);}
+function vUi(){const n=vN(),p=vP(),f=VM[V.m].f;$('oVn').textContent=thou(n);$('oVp').textContent=tr(p,2);for(const b of $('vch').children)b.setAttribute('aria-pressed',b.dataset.k===V.m);
+ let miss=0,wd=0;for(const k of V.ks){const[a,c]=f(k,n);if(!(a<=p&&p<=c))miss++;wd+=c-a;}const cv=coverage(n,p,f);$('v1').textContent=miss+' / 100';$('v2').textContent='%'+tr(100*cv,1);$('v3').textContent='± '+tr(50*wd/100,1)+' puan';
+ const ok=n*p>=10&&n*(1-p)>=10;$('v4').textContent=ok?'evet':'hayır';$('vStatus').textContent=cv<0.9?'Bu yöntem burada söz verdiği %95’i tutturamıyor: aralıklar gerçek oranı çok sık ıskalıyor.':cv>0.975?'Aralıklar gereğinden geniş (temkinli).':'Kapsama %95’e yakın. Tek bir aralık ya gerçek oranı içerir ya içermez; %95, yöntemin uzun vadeli başarısıdır.';drawV();drawK();}
+$('vch').innerHTML=Object.entries(VM).map(([k,d])=>`<button data-k="${k}">${d.n}</button>`).join('');
+$('vch').onclick=e=>{const b=e.target.closest('button');if(!b)return;V.m=b.dataset.k;vUi();};
+$('sVn').oninput=()=>{vSample();vUi();};$('sVp').oninput=()=>{vSample();vUi();};$('vRun').onclick=()=>{V.seed++;vSample();vUi();};
+// =============== başvuru ===============
+const DTAB=[['Bernoulli(p)','P(1) = p, P(0) = 1 − p','p','p(1 − p)','Tek yazı-tura, evet/hayır sorusu'],['Binom(n, p)','C(n, k) pᵏ (1 − p)ⁿ⁻ᵏ','np','np(1 − p)','Galton tahtası, anket, kalite kontrol'],['Poisson(λ)','λᵏ e⁻λ / k!','λ','λ','Radyoaktif bozunma sayımı, çağrılar, mutasyonlar'],['Geometrik(p)','(1 − p)ᵏ⁻¹ p','1/p','(1 − p)/p²','İlk başarıya kadar deneme: ilk 6’ya kadar ortalama 6 zar'],['Hipergeometrik','C(K, k) C(N − K, n − k) / C(N, n)','nK/N','nK/N (1 − K/N)(N − n)/(N − 1)','Loto, iadesiz çekiliş, kart oyunları'],['Düzgün [a, b]','1/(b − a)','(a + b)/2','(b − a)²/12','Yuvarlama hatası, rastgele sayı üreteci'],['Normal(μ, σ²)','e^(−(x − μ)²/2σ²) / (σ√(2π))','μ','σ²','Ölçüm hataları, boy uzunluğu, MLT’nin limiti'],['Üstel(λ)','λ e^(−λx)','1/λ','1/λ²','Bekleme süreleri, radyoaktif ömür (belleksiz)'],['Gamma(k, θ)','xᵏ⁻¹ e^(−x/θ) / (Γ(k) θᵏ)','kθ','kθ²','k bekleme süresinin toplamı, yağış miktarı'],['Log-normal(μ, σ)','ln x normal dağılır','e^(μ + σ²/2)','(e^(σ²) − 1) e^(2μ + σ²)','Gelir, tane boyu, hisse fiyatı (çarpımsal etkiler)'],['Pareto(α, xₘ)','α xₘ^α / x^(α + 1)','α xₘ/(α − 1), α > 1','α ≤ 2 ise sonsuz','Servet, şehir nüfusları, dosya boyutları'],['Cauchy','1 / (π (1 + x²))','tanımsız','tanımsız','Rezonans çizgi biçimi (Lorentz), iki normalin oranı'],['Ki-kare(k)','k standart normalin karelerinin toplamı','k','2k','Uyum testleri, varyans tahmini']];
+const HTAB=[['1564 dolayı','Cardano zar oyunlarındaki şansı inceliyor (Liber de ludo aleae, 1663’te basıldı).'],['1654','Pascal–Fermat yazışmaları: yarıda kalan oyunun payları; olasılık kuramının doğuşu.'],['1657','Huygens, ilk olasılık kitabı: beklenen değer ve kumarbazın iflası.'],['1713','Jakob Bernoulli, Ars Conjectandi: büyük sayılar yasası.'],['1733','de Moivre: binom dağılımının normal yaklaşımı.'],['1763','Bayes’in makalesi, Price aracılığıyla yayımlanıyor.'],['1777','Buffon’un iğnesi: geometrik olasılık.'],['1809','Gauss: ölçüm hataları için normal dağılım ve en küçük kareler.'],['1810','Laplace: merkezi limit teoreminin genel biçimi.'],['1837','Poisson: nadir olayların dağılımı.'],['1889','Galton, Natural Inheritance: quincunx (Galton tahtası).'],['1898','Bortkiewicz, “Küçük sayılar yasası”: at tekmesi verisi.'],['1900','Pearson: ki-kare uyum testi.'],['1901','Lyapunov: MLT’nin kesin ispatı.'],['1910','Rutherford ve Geiger: α sayımları Poisson’a uyuyor.'],['1921','Pólya: rastgele yürüyüş 1B ve 2B’de geri döner, 3B’de dönmeyebilir.'],['1922','Lindeberg koşulu: aynı dağılımlı olmayan toplamlar için MLT.'],['1927','Wilson güven aralığı.'],['1933','Kolmogorov: olasılığın aksiyomları.'],['1941–42','Berry ve Esseen: MLT’nin yakınsama hızı.'],['1946–49','Ulam, von Neumann, Metropolis: Monte Carlo yöntemi.'],['1990','Monty Hall tartışması (Parade dergisi).'],['2011','Shevtsova: Berry–Esseen sabiti ≤ 0,4748.']];
+const MYTH=[['“Rulette art arda 10 kez kırmızı geldi, sıra siyahta.”','Kumarbaz yanılgısı. Her tur bağımsızdır; topun hafızası yoktur. Büyük sayılar yasası sapmaları düzelterek değil, binlerce yeni turla seyrelterek işler. 1913’te Monte Carlo kumarhanesinde siyah 26 kez üst üste geldi ve oyuncular kırmızıya oynayarak büyük paralar kaybetti.'],['“n = 30 her zaman yeter.”','Simetrik kaynaklarda n = 5 bile yeter, ama çok çarpık kaynaklarda n = 30’da çarpıklık hâlâ yaklaşık 0,5’tir (Doğrulama tablosu). Gereken n, kaynağın çarpıklığına bağlıdır: γ/√n küçük olmalı.'],['“Her şey normal dağılır.”','Yalnızca birçok küçük, bağımsız etkinin toplamı normale yaklaşır. Servet, deprem enerjisi ve şehir nüfusları ağır kuyrukludur; çarpımsal etkiler log-normal verir. Varyansı sonsuz dağılımlarda MLT işlemez.'],['“%95 güven aralığı, gerçek değerin bu aralıkta olma olasılığı %95 demektir.”','Gerçek değer sabittir; ya aralıktadır ya değildir. %95, yöntemin pek çok tekrarda tutturma oranıdır. Güven aralığı bölümünde 100 aralığın kaçının ıskaladığına bak.'],['“Test %99 doğruysa, pozitif sonuç %99 hasta demektir.”','Taban oranı ihmali. Hastalık nadirse yanlış pozitifler gerçek pozitiflerden çok olabilir. Bayes kartında yaygınlığı değiştir.'],['“Küçük bir örneklem de büyük kadar temsil eder.”','“Küçük sayılar yasası” yanılgısı (Tversky ve Kahneman 1971). Küçük örneklemler uç sonuçlara çok daha yatkındır: küçük bir hastanede doğanların %60’ının erkek olduğu günler büyük hastaneden çok daha sık görülür.'],['“Rastgele olaylar düzgün yayılır, kümelenmez.”','Gerçek rastlantı kümeler ve boşluklar üretir. II. Dünya Savaşı’nda Londra’ya düşen V-1 bombaları hedeflenmiş gibi kümelenmiş görünüyordu; Clarke (1946) dağılımın Poisson’a uyduğunu gösterdi.']];
+const NTAB=[['%68,27 · %95,45 · %99,73','Normal dağılımda ±1σ, ±2σ, ±3σ içindeki olasılık'],['1,960 · 2,576','İki yanlı %95 ve %99 için z değeri'],['5σ ≈ 3,5 milyonda 1','Parçacık fiziğinde keşif ölçütü (tek yanlı)'],['± 3,1 puan','1000 kişilik anketin %95 hata payı (oran %50 civarında)'],['23 kişi · %50,7','Ortak doğum günü olasılığının %50’yi geçtiği kişi sayısı'],['1,64/√N','Monte Carlo ile π tahmininin standart hatası'],['18/38 = %47,4 · 18/37 = %48,6','Amerikan ve Avrupa ruletinde kırmızıya oynayınca kazanma olasılığı'],['1 / 50 063 860 · 1 / 622 614 630','6/60 ve 6/90 bir loto çekilişinde altıyı bilme'],['2/π ≈ 0,6366','Buffon iğnesinde l = d iken kesme olasılığı']];
+$('dtab').innerHTML=DTAB.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('');
+$('htab').innerHTML=HTAB.map(r=>`<tr><td style="white-space:nowrap"><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('');
+$('myth').innerHTML=MYTH.map(r=>`<details><summary>${r[0]}</summary><p>${r[1]}</p></details>`).join('');
+$('ntab').innerHTML=NTAB.map(r=>`<tr><td style="white-space:nowrap"><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('');
+
 // =============== doğrulama ===============
-function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('');}
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td><td style="color:${r[5]==='geçti'?'var(--cC)':'var(--red)'};font-weight:600">${r[5]||''}</td></tr>`).join('');}
 vtable(STATIC.rows);
 $('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const t0=performance.now();await runTests(rows=>vtable(rows));b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,2)+' sn).';};
 // =============== döngü ===============
-const vis={main:true,mlt:true,pi:true,bsy:true};const io=new IntersectionObserver(es=>{for(const e of es)vis[e.target.dataset.v]=e.isIntersecting;});
-[['main',$('main')],['mlt',$('mlt')],['pi',$('pi')],['bsy',$('bsy')]].forEach(([k,el])=>{el.dataset.v=k;io.observe(el);});
+const vis={main:true,mlt:true,pi:true,bsy:true,yur:true};const io=new IntersectionObserver(es=>{for(const e of es)vis[e.target.dataset.v]=e.isIntersecting;});
+[['main',$('main')],['mlt',$('mlt')],['pi',$('pi')],['bsy',$('bsy')],['yur',$('yur')]].forEach(([k,el])=>{el.dataset.v=k;io.observe(el);});
 let last=0,fr=0;
 function loop(ts){const dt=Math.min(0.05,last?(ts-last)/1000:0);last=ts;fr++;const still=red.matches;
  if(vis.main){if(S.run){if(still){G.acc+=dt*RATE[S.sp-1];const m=Math.floor(G.acc);G.acc-=m;addInstant(m);}else gStep(dt);}drawMain();if(S.run&&fr%3===0){gReadouts();drawR();drawT();}}
  if(vis.mlt&&C.run){C.acc+=dt*400;const m=Math.floor(C.acc);C.acc-=m;if(m){cAdd(m);}if(fr%15===0){cStats();cReadouts();drawQ();}drawH();}
  if(vis.pi&&PI.run){PI.acc+=dt*PRATE[PI.sp-1];const m=Math.floor(PI.acc);PI.acc-=m;pAdd(m);if(fr%2===0){pFull();}}
  if(vis.bsy&&L.run){const m=Math.max(1,Math.ceil(L.n*dt*0.9));lAdd(m);if(L.n>=LMAX)L.run=false;lReadouts();drawL();}
+ if(vis.yur&&Wk.run&&Wk.end.length<20000){const n=WN[Wk.ni-1];Wk.acc+=dt*Math.max(20,4e6/n);const m=Math.floor(Wk.acc);Wk.acc-=m;if(m){wAdd(m);}if(fr%4===0)wFull();}else if(vis.yur&&Wk.run){Wk.run=false;wFull();}
  requestAnimationFrame(loop);}
-function redrawAll(){colors();gFull();cFull();pFull();lReadouts();drawL();}
-const ro=new ResizeObserver(()=>{if(G)redrawAll();});for(const id of['main','fR','fT','fH','fQ','fP','fE','fL'])ro.observe($(id));
+function redrawAll(){colors();gFull();cFull();pFull();lReadouts();drawL();oFull();wFull();rUi();mUi();bUi();yUi();fUi();vUi();if(C.d==='ciz')drawZ();}
+const ro=new ResizeObserver(()=>{if(G)redrawAll();});for(const id of['main','fR','fT','fH','fQ','fP','fE','fL','fO','fW','fA','fV','fK','cM','cB','cY','cF'])ro.observe($(id));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
 new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-function start(d){colors();if(d&&d.S)Object.assign(S,d.S);gReset();addInstant(150);cClear();cAdd(3000);pReset(16);pAdd(2000);lReset();lAdd(10);aUpd();redrawAll();requestAnimationFrame(loop);}
+function start(d){colors();if(d&&d.S)Object.assign(S,d.S);gReset();addInstant(150);cClear();cAdd(3000);pReset(16);pAdd(2000);lReset();lAdd(10);aUpd();wClear();wAdd(40);vSample();redrawAll();requestAnimationFrame(loop);}
 hot?.snapshot?.(()=>({S:{...S}}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
