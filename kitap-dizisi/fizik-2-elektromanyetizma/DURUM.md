@@ -33,3 +33,13 @@ Başlangıç: 10 Aralık 2026 (zamanlanmış görev).
 
 **20 Aralık 2026: tamamlandı ve yayımlandı (338 s.).** Adres: https://yusuf-physics.github.io/posts/fizik-2-elektrik-ve-manyetizma/
 Kronoloji, kim kimdir ve kaynakça `notlar/bNN.md` dosyalarından birleştirildi; düzeltme gerekirse `bolumler/ek-kronoloji-kim.tex` ve `bolumler/kaynakca.tex` doğrudan düzenlenebilir.
+
+## Derinleştirme (2. sürüm), 31 Aralık 2026'da başladı — 🔄 sürüyor
+Plan, bölüm bölüm öneriler ve ilerleme tablosu: `notlar/DERINLESTIRME.md`; yazar yönergesi (az token kipi): `notlar/DERINLESTIRME-YONERGESI.md`.
+Başlangıç ölçümü (`araclar/olc.py`, 31 Aralık): ortalama 47,7 KB/bölüm; 152 kanıt, 98 örnek, 51 şekil, 251 alıştırma; çıtayı geçen 3/19
+(b03, b04, b11); test sayfaları 10–20 (≥18 olan: b02, b03, b15). Yöntem: tek bölümlük yazar alt ajanı, aynı anda en çok bir ajan; her
+bölümden sonra olc.py + test derlemesi + numara denetimi + commit/push.
+
+**Kalan iş:** `notlar/DERINLESTIRME.md` → İlerleme tablosunda ⏳ olan bölümler (sırayla), sonra ekleri birleştir, bütün kitabı derle,
+yeniden yayımla.
+

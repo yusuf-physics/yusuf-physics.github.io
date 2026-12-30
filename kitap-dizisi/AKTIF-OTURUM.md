@@ -5,3 +5,4 @@ Bir oturum, burada başka bir oturuma ait geçerli bir satır görürse o kitaba
 
 | Hat | Kitap | Üstlenen oturum | Başlangıç (UTC) |
 |---|---|---|---|
+| Fizik | F2 Elektrik ve Manyetizma (derinleştirme) | https://claude.ai/code/session_01MqEZBznj2Zw4GPUKK3ahSE | 2026-12-30 23:01 |
