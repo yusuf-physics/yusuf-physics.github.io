@@ -5,4 +5,3 @@ Bir oturum, burada başka bir oturuma ait geçerli bir satır görürse o kitaba
 
 | Hat | Kitap | Üstlenen oturum | Başlangıç (UTC) |
 |---|---|---|---|
-| Matematik | M4 Lineer Cebir (yeni kitap) | https://claude.ai/code/session_01MqEZBy2G4Xc84YcfpqwGqZ | 2026-12-30 06:15 (sürdürme; ilk başlangıç 2026-12-29 23:00) |
