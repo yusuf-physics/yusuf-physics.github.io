@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 58 · Bilgisayar · Yapay sinir ağı eğitimi</title>
+<meta name="claude:search" content="Etkileşimli yapay sinir ağı laboratuvarı: çok katmanlı algılayıcı, nöronlar, katmanlar, etkinleştirme fonksiyonları (ReLU, tanh, sigmoid, GELU), softmax ve çapraz entropi, gradyan inişi, geri yayılım ve zincir kuralı, SGD, momentum, Nesterov, RMSprop, Adam, öğrenme hızı, yığın boyu, L2 düzenleme, dropout, aşırı uydurma, eğitim ve test hatası, karar sınırı, XOR, sarmal, süsen çiçeği veri seti (Fisher 1936), evrensel yaklaşım teoremi, Runge olayı, yan–varyans, algılayıcı yakınsama teoremi, mantık kapıları, He ve Xavier başlatma, kaybolan gradyan, eniyileme manzaraları (Rosenbrock, eyer noktası), tarihî ağlar (LeNet, AlexNet, ResNet, Transformer)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#2f4560,#1f2d3f);--acc:light-dark(#3d5f86,#9db9dc);--red:light-dark(#c1121f,#ff6b6b);--eq:light-dark(#3d5f86,#9db9dc);
+--c2:light-dark(#1d5fb8,#6aa8f0);--c3:light-dark(#b87a00,#f2c14e);--c4:light-dark(#2e8a57,#6fd19a);--c5:light-dark(#c1121f,#ff6b6b);--grid:light-dark(#eef0f3,#1b2028)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:10px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:auto;aspect-ratio:8/5;max-height:640px;min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cv{touch-action:none!important;cursor:grab}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.leg i.ln{width:16px;height:3px;border-radius:0;vertical-align:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--rule)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.row>.sub{margin:10px 0 0;min-width:72px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+#hint{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px;align-content:start}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:24px;letter-spacing:-.01em;white-space:normal;line-height:1.15}
+#status{font:14px/1.5 Inter,sans-serif;color:var(--ink);margin:0;min-height:4.5em;background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 4px 4px 0}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:280px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.data{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols,.data{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,1fr)}.row>.sub{margin:4px 0 0}}
+[hidden]{display:none!important}
+.sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){#main{aspect-ratio:4/3}}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:0 max(5vw,16px)}
+.nav .wrap{display:flex;gap:4px 18px;flex-wrap:wrap;font:500 14px/1 Inter,sans-serif;padding:12px 0}
+.nav a{color:var(--mute);text-decoration:none;padding:6px 0}.nav a:hover{color:var(--acc)}
+#main{aspect-ratio:4/3;max-height:720px}
+.small{font:13px/1.45 Inter,sans-serif;color:var(--mute);margin:0}
+#log{font:13px/1.45 Inter,sans-serif;max-height:150px;overflow:auto;margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+#log li{padding:5px 0;border-bottom:1px solid var(--rule);margin:0;max-width:none}
+#log b{color:var(--acc);font-weight:600}
+.box{border:1px solid var(--rule);border-radius:6px;padding:12px 14px;display:grid;gap:8px;font-family:Inter,sans-serif}
+.box h3{margin:0;font:600 15px Inter,sans-serif}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font:14px/1.4 Inter,sans-serif}.kv span{color:var(--mute)}.kv b{font-weight:600;font-variant-numeric:tabular-nums}
+.stack{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:13px Inter,sans-serif}
+.stack .it{border:1px solid var(--rule);border-radius:4px;padding:4px 8px;font-variant-numeric:tabular-nums;background:var(--panel)}
+.tool{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+.tool .fig{aspect-ratio:4/3;border:1px solid var(--rule);border-radius:6px;min-height:0}
+.tool .fig.half{aspect-ratio:auto;height:300px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.out{font:14px/1.5 Inter,sans-serif;display:grid;gap:10px;overflow-x:auto}
+.ref{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px}
+.tl{list-style:none;padding:0;margin:0;border-left:2px solid var(--acc)}
+.tl li{padding:0 0 12px 16px;position:relative;max-width:none}.tl li::before{content:'';position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tl b{font-family:Inter,sans-serif}
+@media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}#main{aspect-ratio:1/1}.mgrid{grid-template-columns:repeat(var(--n,2),minmax(0,64px))}}
+
+select{font:500 15px Inter,sans-serif;min-height:40px;padding:0 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);max-width:100%}
+.sel{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font:14px Inter,sans-serif}
+.sel label{display:flex;gap:8px;align-items:center}
+#main{aspect-ratio:auto;height:clamp(420px,62vh,640px);max-height:none}
+#cv{cursor:crosshair}
+#tlw{height:64px;min-height:0;border:1px solid var(--rule);border-radius:6px}
+#tlw canvas{cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{min-height:34px;padding:0 10px;font-size:13px}
+.grp{display:grid;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.grp:last-child{border-bottom:0;padding-bottom:0}
+.grp h4{margin:0;font:600 14px Inter,sans-serif;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.grp h4 output{font-weight:600;font-variant-numeric:tabular-nums}
+.ev{display:grid;gap:4px;font:13px/1.4 Inter,sans-serif;margin:0;padding:0;list-style:none}
+.ev li{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--rule);border-radius:4px;padding:4px 4px 4px 8px;margin:0;max-width:none}
+.ev li button{min-height:30px;padding:0 8px;font-size:13px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font:600 12px/1.6 Inter,sans-serif;background:color-mix(in srgb,var(--acc) 15%,var(--bg));color:var(--ink)}
+.pill.warn{background:color-mix(in srgb,var(--red) 15%,var(--bg))}
+th.sort{cursor:pointer;user-select:none}th.sort:hover{color:var(--acc)}
+.tbl-sm td,.tbl-sm th{padding:5px 8px}
+.read.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){#main{height:auto;aspect-ratio:3/4}}
+.ovl{position:absolute;right:8px;bottom:30px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
+.ovl button{font:500 12px Inter,sans-serif;padding:4px 9px;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:rgba(15,18,30,.72);color:#e6e9ef;cursor:pointer}
+.ovl button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:10px}
+.clock{display:flex;flex-direction:column;min-width:220px}.clock strong{font:600 20px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .ch{font:600 11px Inter,sans-serif;color:var(--mute);text-align:center;padding:2px 0}
+.cal .cd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border:1px solid var(--rule);border-radius:4px;background:var(--panel);cursor:pointer;color:var(--ink);font:500 12px Inter,sans-serif}
+.cal .cd:hover{border-color:var(--acc)}.cal .cd canvas{width:34px;height:34px}
+.ok{color:var(--eq);font-weight:600}.bad{color:var(--red);font-weight:600}
+input.num{width:96px}
+#eBody td:first-child{white-space:nowrap}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:14px;align-items:start}
+@media (max-width:700px){.cols2{grid-template-columns:1fr}}
+
+/* VOICE a training bench: a small network you build layer by layer, a plane of labelled points, and a loss curve that falls (or refuses to)
+   IDEA learning is just going downhill on a loss surface; every number on the page is computed by backpropagation that is checked against finite differences
+   PICTURE left: the input plane coloured by what the network believes; below it the network itself, each neuron a tiny map of what it responds to; edges blue (+) and orange (−)
+   COLOUR Bilim Lab computing slate for the interface; class colours blue, orange, green; weights blue/orange
+   TYPE Literata for prose, Inter for controls and figures
+   LAYOUT laptop: map and network on the left, four charts under; side column with readouts and grouped controls; tools in tabs; reference and theory below */
+/* 58 */
+#mainW{height:clamp(380px,56vh,560px);min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--panel);position:relative}
+#netW{height:clamp(240px,34vh,330px);min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--panel);margin-top:12px}
+#mainW canvas,#netW canvas{touch-action:none;width:100%;height:100%;display:block}
+.charts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.charts .fig{height:240px}
+#oV4{color:var(--acc)}
+.calc{display:grid;gap:14px}
+.calc .cr{border:1px solid var(--rule);border-radius:6px;padding:10px 12px;display:grid;gap:8px;font:14px/1.4 Inter,sans-serif;background:var(--bg)}
+.calc .cr h4{margin:0;font:600 14px Inter,sans-serif}
+.calc .in{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.calc .in label{display:flex;gap:6px;align-items:center}
+.calc input,.calc select{width:92px;min-height:36px;font:14px Inter,sans-serif;padding:0 8px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.calc input.wide{width:200px}
+.calc .res{font-weight:600;font-variant-numeric:tabular-nums}
+.leg2{display:flex;align-items:center;gap:6px 14px;font:12px Inter,sans-serif;color:var(--mute);margin-top:6px;flex-wrap:wrap}
+.leg2 b{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.leg2 i{display:inline-block;width:22px;height:3px;margin-right:4px;vertical-align:3px}
+.arch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:13px Inter,sans-serif}
+.arch .ly{display:inline-flex;align-items:center;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.arch .ly button{min-height:30px;padding:0 8px;border:0;border-radius:0}
+.arch .ly span{padding:0 6px;font-variant-numeric:tabular-nums}
+.feats{display:flex;flex-wrap:wrap;gap:4px 12px;font:13px Inter,sans-serif}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cards div{border:1px solid var(--rule);border-left:4px solid var(--acc);border-radius:6px;padding:10px 14px;background:var(--bg)}
+.cards h4{margin:0 0 6px;font:600 15px Inter,sans-serif}
+.cards p{margin:0;font-size:15px}
+#bpT td,#bpT th{font-variant-numeric:tabular-nums}
+@media(max-width:1000px){.cards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}#mainW{height:min(96vw,460px)}#netW{height:260px}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 58 · Bilgisayar</p>
+<h1>Yapay sinir ağı eğitimi</h1>
+<p class="lead">Bir sinir ağı, binlerce düğmesi olan bir formüldür. Eğitim, bu düğmeleri hatayı azaltacak yönde azar azar çevirmektir. Bu laboratuvarda ağı katman katman kendin kuruyorsun, düzleme noktalar koyuyorsun ve eğitimi canlı izliyorsun. Ağın düzlemi nasıl böldüğü, her nöronun neye tepki verdiği ve hatanın nasıl düştüğü (ya da neden düşmediği) ekranda. Her gradyan geri yayılımla hesaplanıyor ve sayısal türevle doğrulanıyor.</p>
+</div></header>
+<nav class="nav" aria-label="Bölümler"><div class="wrap"><a href="#lab">Laboratuvar</a><a href="#araclar">Araçlar</a><a href="#basvuru">Başvuru</a><a href="#dikkat">Dikkat</a><a href="#teori">Teori</a><a href="#yontem">Doğrulama</a><a href="#dene">Kendin dene</a><a href="#ilgili">Bağlantılar</a></div></nav>
+<main>
+<section class="band" id="lab"><div class="wrap lab">
+ <div class="stage">
+  <div class="row"><p class="sub">Hazır</p><div class="chips" id="pre"></div></div>
+  <div class="row"><p class="sub">Fare</p><div class="seg" id="toolSeg"></div></div>
+  <div class="fig" id="mainW"><canvas id="cv" tabindex="0" aria-label="Girdi düzlemi: noktalar sınıflarına göre renkli (dolu: eğitim, halka: test). Arka plan ağın her noktada hangi sınıfı ne kadar emin seçtiğini gösterir. Fare aracına göre tıklayınca nokta seçilir, eklenir ya da silinir."></canvas></div>
+  <div class="leg2" id="mapLeg"></div>
+  <div class="fig" id="netW"><canvas id="nv" aria-label="Ağın çizimi: soldan sağa girdiler, gizli katmanlar ve çıkış. Her nöron, girdi düzleminde ne zaman etkinleştiğini gösteren küçük bir harita. Çizgiler ağırlıklar: mavi pozitif, turuncu negatif, kalınlık büyüklük. Bir nörona tıklayınca haritası büyük düzlemde gösterilir."></canvas></div>
+  <div class="bar"><button id="play" class="pri">Eğit</button><button id="stepB">Bir dönem</button>
+   <span class="sub" style="margin:0">Hız</span><div class="seg" id="spd"></div>
+   <button id="reset">Ağırlıkları sıfırla</button><button id="undo" disabled>Geri al</button>
+   <button id="csvBtn" hidden>CSV indir</button><button id="pngBtn" hidden>Görüntü indir</button><button id="copyBtn">CSV’yi kopyala</button></div>
+  <div class="charts">
+   <div><p class="sub">Kayıp (log ölçek)</p><div class="fig"><canvas id="fL" aria-label="Dönemlere göre eğitim ve test kaybı, logaritmik eksen"></canvas></div></div>
+   <div><p class="sub">Doğruluk</p><div class="fig"><canvas id="fA" aria-label="Dönemlere göre eğitim ve test doğruluğu"></canvas></div></div>
+   <div><p class="sub">Katman katman gradyan büyüklüğü</p><div class="fig"><canvas id="fG" aria-label="Her katmanın ağırlık gradyanının karesel ortalaması, logaritmik eksen; kaybolan ya da patlayan gradyanı gösterir"></canvas></div></div>
+   <div><p class="sub" id="fXh">Ağırlıkların dağılımı</p><div class="fig"><canvas id="fX" aria-label="Katmanlara göre ağırlık histogramı ya da karışıklık matrisi"></canvas></div></div>
+  </div>
+ </div>
+ <aside class="side">
+  <div class="read sticky">
+   <div><span>Dönem</span><strong id="oV1">0</strong></div>
+   <div><span>Eğitim kaybı</span><strong id="oV2">–</strong></div>
+   <div><span>Test kaybı</span><strong id="oV3">–</strong></div>
+   <div><span>Test doğruluğu</span><strong id="oV4">–</strong></div>
+  </div>
+  <p id="status" aria-live="polite"></p>
+  <div class="grp"><h4>Veri</h4>
+   <div class="chips" id="dsSeg" style="gap:6px"></div>
+   <div class="ctl" id="ctlData"></div>
+   <div class="bar" style="gap:6px"><button id="regen">Yeni örnek çek</button><button id="clearPts">Noktaları temizle</button></div>
+  </div>
+  <div class="grp"><h4>Girdiler</h4><div class="feats" id="feats"></div><p class="small">Ağa yalnızca x ve y verilebilir ya da hazır türetilmiş öznitelikler eklenebilir. Doğru öznitelik, gizli katman ihtiyacını azaltır.</p></div>
+  <div class="grp"><h4>Mimari</h4>
+   <div class="arch" id="arch"></div>
+   <p class="small" style="margin:6px 0 2px">Etkinleştirme</p><div class="seg" id="actSeg"></div>
+   <p class="small" style="margin:6px 0 2px">Başlatma</p><div class="seg" id="initSeg"></div>
+  </div>
+  <div class="grp"><h4>Eğitim</h4>
+   <div class="seg" id="optSeg"></div>
+   <div class="ctl" id="ctlTrain"></div>
+  </div>
+  <div class="grp"><h4>Ölçümler</h4><div class="kv" id="sumOut"></div></div>
+  <div class="grp"><h4 id="selH">Seçili nokta</h4><div class="kv" id="selOut"></div></div>
+  <div class="grp"><h4>Katmanlar</h4><div class="tg" id="lay"></div></div>
+  <div class="grp"><h4>Olay günlüğü</h4><ul id="log"></ul></div>
+  <div class="grp"><h4>Durumu paylaş</h4>
+   <div class="bar" style="gap:6px"><button id="shCopy">Kodu kopyala</button><button id="shLoad">Koddan yükle</button></div>
+   <input id="shIn" aria-label="Paylaşım kodu" placeholder="BL58:… kodunu buraya yapıştır" style="min-height:36px;font:13px Inter,sans-serif;padding:0 8px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink);min-width:0">
+   <p class="small">Kod veri kümesini, eklediğin noktaları (300’e kadar), mimariyi ve eğitim ayarlarını taşır; öğrenilmiş ağırlıkları taşımaz.</p></div>
+ </aside>
+</div></section>
+
+<section class="band alt" id="araclar"><div class="wrap">
+ <h2>Araçlar</h2>
+ <p>Altı araç: eniyileyicileri bir manzarada yarıştırma, aşırı uydurmayı polinomla görme, tek nöron ve mantık kapıları, adım adım geri yayılım, etkinleştirme fonksiyonları ve derinlikte sinyalin kaybolması, hesap makineleri.</p>
+ <div class="chips" id="tabs" role="tablist" aria-label="Araçlar"></div>
+ <div id="tA" class="tool">
+  <div><div class="fig"><canvas id="cA" aria-label="Bir kayıp yüzeyinin eş yükselti eğrileri ve farklı eniyileyicilerin izlediği yollar; tıklanan yer başlangıç noktası olur"></canvas></div></div>
+  <div class="out">
+   <p><b>Eniyileme manzarası.</b> Eğitim, kayıp yüzeyinde aşağı inmektir. Gerçek ağlarda bu yüzeyin milyonlarca boyutu vardır; burada iki boyutlu örneklerle eniyileyicileri yarıştırıyorsun. Uzun ve dar bir vadide düz gradyan inişi duvarlar arasında zikzak çizer. Momentum hız kazanır, Adam her yönü ayrı ölçekler. Grafiğe tıklayınca başlangıç noktası değişir.</p>
+   <div class="gsel" id="landSel"></div>
+   <div class="feats" id="optPick"></div>
+   <div class="ctl" id="ctlA"></div>
+   <div class="kv" id="aOut"></div>
+  </div>
+ </div>
+ <div id="tB" class="tool" hidden>
+  <div><div class="fig"><canvas id="cB" aria-label="Üstte gürültülü veri noktaları, gerçek fonksiyon ve uydurulan polinom; altta derecesine göre eğitim ve test hatası"></canvas></div></div>
+  <div class="out">
+   <p><b>Aşırı uydurma ve yan–varyans.</b> Az veriye çok esnek bir model uydurursan model gürültüyü de ezberler. Eğitim hatası sıfıra iner ama yeni noktalarda hata büyür. Alttaki grafik bunu derecenin fonksiyonu olarak gösterir: düşük derece fazla kabadır (yan), yüksek derece fazla oynaktır (varyans). Düzenleme (λ) oynaklığı bastırır.</p>
+   <div class="gsel" id="funSel"></div>
+   <div class="ctl" id="ctlB"></div>
+   <div class="kv" id="bOut"></div>
+  </div>
+ </div>
+ <div id="tC" class="tool" hidden>
+  <div><div class="fig"><canvas id="cC" aria-label="Birim karede dört girdi noktası ve tek nöronun karar doğrusu; doğrunun bir yanı 1, öteki yanı 0"></canvas></div></div>
+  <div class="out">
+   <p><b>Tek nöron ve mantık kapıları.</b> Tek bir nöron düzlemi bir doğruyla ikiye böler: w₁x₁ + w₂x₂ + b &gt; 0 ise 1, değilse 0. VE, VEYA ve DEĞİL-VE kapıları böyle bir doğruyla kurulur. XOR kurulamaz: hiçbir doğru (0,1) ve (1,0)’ı bir yana, (0,0) ve (1,1)’i öbür yana ayıramaz. Minsky ve Papert’in 1969’da vurguladığı bu sınır, gizli katmanların neden gerektiğini gösterir.</p>
+   <div class="seg" id="gateSeg"></div>
+   <div class="ctl" id="ctlC"></div>
+   <div class="bar" style="gap:6px"><button id="pcStep">Algılayıcı kuralıyla bir tur</button><button id="pcReset">Ağırlıkları sıfırla</button></div>
+   <div class="kv" id="cOut"></div>
+  </div>
+ </div>
+ <div id="tD" class="tool" hidden>
+  <div><div class="fig"><canvas id="cD" aria-label="İki girdi, iki gizli nöron ve bir çıkıştan oluşan küçük ağ; her bağlantıda ağırlık ve gradyan, her nöronda değer ve delta yazılı"></canvas></div></div>
+  <div class="out">
+   <p><b>Adım adım geri yayılım.</b> 2-2-1 sigmoid ağ, tek bir örnek. İleri geçişte her nöron girdilerinin ağırlıklı toplamını alır ve sıkıştırır. Geri geçişte hata çıkıştan başlayıp zincir kuralıyla geriye yayılır: her ağırlığın gradyanı “önündeki nöronun deltası × arkasındaki nöronun değeri”dir. Düğmeye bastıkça ağırlıklar bir adım güncellenir.</p>
+   <div class="seg" id="bpIn"></div>
+   <div class="ctl" id="ctlD"></div>
+   <div class="bar" style="gap:6px"><button id="bpStep">Bir adım güncelle</button><button id="bp100">100 adım (dört örnek)</button><button id="bpReset">Baştan</button></div>
+   <div class="scroll"><table class="tbl-sm" id="bpT"><thead><tr><th>Ağırlık</th><th class="n">değer</th><th class="n">∂L/∂w (geri yayılım)</th><th class="n">sayısal türev</th></tr></thead><tbody></tbody></table></div>
+   <div class="kv" id="dOut"></div>
+  </div>
+ </div>
+ <div id="tE" class="tool" hidden>
+  <div><div class="fig"><canvas id="cE" aria-label="Üstte seçilen etkinleştirme fonksiyonu ve türevi; altta derin bir ağda katman katman sinyal ve gradyan büyüklüğü, logaritmik eksen"></canvas></div></div>
+  <div class="out">
+   <p><b>Etkinleştirme ve derinlik.</b> Her katman sinyali bir ağırlık matrisiyle çarpar ve bir fonksiyondan geçirir. Ağırlıklar biraz küçükse sinyal katman katman söner, biraz büyükse patlar. Geri yayılan gradyan da aynı yolu ters yönde yürür. Xavier (1/n) ve He (2/n) başlatmaları, varyansı her katmanda yaklaşık sabit tutmak için seçilmiştir. Grafik 200 nöron genişliğinde rastgele bir ağı ölçer.</p>
+   <div class="seg" id="actPick"></div>
+   <div class="seg" id="initPick" style="margin-top:6px"></div>
+   <div class="ctl" id="ctlE"></div>
+   <div class="kv" id="eOut"></div>
+  </div>
+ </div>
+ <div id="tF" class="tool" hidden>
+  <div class="calc" id="calc"></div>
+  <div class="out"><p><b>Hesaplar.</b> Her satır bir formül. Değerleri değiştir, sonuç hemen güncellenir. Mimari satırında katman genişliklerini virgülle yaz (ör. 784, 128, 64, 10: MNIST için küçük bir ağ).</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="basvuru"><div class="wrap">
+ <h2>Başvuru</h2>
+ <h3>Tarihî ağlar</h3>
+ <div class="scroll"><table class="tbl-sm" id="netT"><thead><tr><th>Yıl</th><th>Ağ</th><th>Kim</th><th>Boyut ve yenilik</th><th>Görev, sonuç</th></tr></thead><tbody></tbody></table></div>
+ <p class="small">Parametre sayıları ve ImageNet (ILSVRC) ilk 5 hata oranları ilgili makalelerden ve yarışma sonuçlarından; kaynaklar arasında küçük farklar vardır (ör. AlexNet için 60–62 milyon). “Topluluk”: birkaç modelin birleşik sonucu.</p>
+ <div class="ref" style="margin-top:24px">
+  <div><h3>Etkinleştirme fonksiyonları</h3><div class="scroll"><table class="tbl-sm" id="actT"><thead><tr><th>Ad</th><th>f(x)</th><th>Aralık</th><th>Not</th></tr></thead><tbody></tbody></table></div></div>
+  <div><h3>Eniyileyiciler</h3><div class="scroll"><table class="tbl-sm" id="optT"><thead><tr><th>Ad</th><th>Güncelleme</th><th>Kaynak</th></tr></thead><tbody></tbody></table></div></div>
+ </div>
+ <h3 style="margin-top:28px">Gerçek veri: süsen çiçekleri</h3>
+ <p class="small">Edgar Anderson’ın Gaspé Yarımadası’nda ölçtüğü, R. A. Fisher’ın 1936’da doğrusal ayırma yöntemini tanıtırken kullandığı 150 çiçek (her türden 50). Laboratuvardaki “Süsen” veri kümeleri bu ölçümleri kullanır. Değerler cm, ortalama ± standart sapma. Kaynak: UCI Machine Learning Repository, Iris veri seti (Dua ve Graff); bu sürümde Fisher’ın tablosundan iki küçük fark olduğu bilinir (35. ve 38. örnek).</p>
+ <div class="scroll"><table class="tbl-sm" id="irisT"><thead><tr><th>Tür</th><th class="n">Çanak yaprak boyu</th><th class="n">Çanak yaprak eni</th><th class="n">Taç yaprak boyu</th><th class="n">Taç yaprak eni</th></tr></thead><tbody></tbody></table></div>
+ <div class="ref" style="margin-top:28px">
+  <div><h3>Sözlük</h3><div class="scroll"><table class="tbl-sm" id="gloT"><tbody></tbody></table></div></div>
+  <div><h3>Tarihçe</h3><ul class="tl" id="hist"></ul></div>
+ </div>
+ <h3 style="margin-top:24px">Sık yapılan yanlışlar</h3>
+ <ul id="myth"></ul>
+</div></section>
+
+<section class="band alt" id="dikkat"><div class="wrap">
+ <h2>Dikkat edilmesi gerekenler</h2>
+ <p>Bir ağın eğitim verisinde iyi sonuç vermesi, gerçek dünyada da iyi çalışacağı anlamına gelmez. Model kuranların en sık düştüğü tuzaklar:</p>
+ <div class="cards" id="cards"></div>
+</div></section>
+
+<section class="band" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori</h2>
+  <h3>1. Yapay nöron</h3>
+  <p>Bir nöron girdilerini ağırlıklarla çarpıp toplar, bir sabit (yanlılık, b) ekler ve sonucu doğrusal olmayan bir fonksiyondan geçirir:</p>
+  <div class="eq">a = φ(z), &nbsp; z = w₁x₁ + w₂x₂ + … + wₙxₙ + b</div>
+  <p>φ basamak fonksiyonuysa bu, McCulloch ve Pitts’in 1943 nöronu ya da Rosenblatt’ın 1958 algılayıcısıdır. Böyle bir nöron düzlemi bir doğruyla (çok boyutta bir düzlemle) ikiye böler. Ağırlık vektörü doğruya diktir, yanlılık doğruyu kaydırır.</p>
+  <h3>2. Katmanlar ve evrensel yaklaşım</h3>
+  <p>Nöronları katmanlar halinde dizip her katmanın çıkışını bir sonrakine verince çok katmanlı algılayıcı elde edilir. Her gizli nöron düzlemi bir doğruyla böler. Sonraki katman bu bölgeleri birleştirerek eğri sınırlar kurar. Evrensel yaklaşım teoremine göre (Cybenko 1989, Hornik 1991) tek bir gizli katman, yeterince nöronla, kapalı bir bölgedeki her sürekli fonksiyona istenen kadar yaklaşabilir. Teorem kaç nöron gerektiğini ya da eğitimle o ağırlıkların bulunacağını söylemez. Derin ağlar pratikte aynı işi çok daha az nöronla yapar.</p>
+  <h3>3. Çıkış, softmax ve çapraz entropi</h3>
+  <p>Sınıflandırmada son katmanın K çıkışı softmax ile olasılığa çevrilir. Kayıp, doğru sınıfa verilen olasılığın negatif logaritmasıdır:</p>
+  <div class="eq">p<sub>k</sub> = e<sup>z<sub>k</sub></sup> / Σ<sub>j</sub> e<sup>z<sub>j</sub></sup>, &nbsp; L = −ln p<sub>doğru</sub></div>
+  <p>Ağ hiçbir şey bilmiyorsa her sınıfa 1/K verir ve kayıp ln K olur (iki sınıfta 0,693). Tam eminse ve haklıysa kayıp sıfıra yaklaşır; emin ama yanılıyorsa çok büyür. Bu ikilinin güzel bir özelliği vardır: kaybın çıkış toplamına göre türevi yalnızca p − y’dir.</p>
+  <h3>4. Gradyan inişi</h3>
+  <p>Kayıp, bütün ağırlıkların bir fonksiyonudur. Gradyan, kaybın en hızlı arttığı yönü gösterir; eğitim ters yönde küçük bir adım atar:</p>
+  <div class="eq">w ← w − η ∂L/∂w</div>
+  <p>η öğrenme hızıdır. Çok küçükse eğitim yavaşlar, çok büyükse adımlar vadinin karşı duvarına çarpıp büyür. Eğriliği L olan bir kuadratikte sınır η &lt; 2/L’dir. Gradyan bütün veri yerine rastgele bir yığın (mini-batch) üzerinden hesaplanırsa buna stokastik gradyan inişi denir. Gürültülüdür ama çok daha ucuzdur ve gürültü sığ çukurlardan kaçmaya da yardım eder.</p>
+  <h3>5. Geri yayılım: zincir kuralı</h3>
+  <p>Milyonlarca türevi tek tek hesaplamak yerine, hata çıkıştan girdiye doğru bir kez geri yürütülür. Her nöronun “deltası” δ = ∂L/∂z, bir sonraki katmanın deltalarından bulunur:</p>
+  <div class="eq">δ<sup>(l)</sup> = (W<sup>(l+1)</sup>)<sup>T</sup> δ<sup>(l+1)</sup> ⊙ φ′(z<sup>(l)</sup>), &nbsp; ∂L/∂W<sup>(l)</sup> = δ<sup>(l)</sup> (a<sup>(l−1)</sup>)<sup>T</sup></div>
+  <p>Geri geçişin maliyeti ileri geçişinkine yakındır. Rumelhart, Hinton ve Williams 1986’da bu yöntemin gizli katmanlarda kullanışlı iç temsiller öğrettiğini gösterdi. Fikrin kökleri Linnainmaa’nın 1970 otomatik türev çalışmasına ve Werbos’un 1974 tezine uzanır.</p>
+  <h3>6. Eniyileyiciler</h3>
+  <p>Momentum, geçmiş adımların hareketli ortalamasını tutar. Vadinin dibinde ilerleyen bileşen birikir, duvarlar arasında gidip gelen bileşen söner. Koşul sayısı κ olan bir vadide gradyan inişi κ ile, iyi ayarlanmış momentum √κ ile orantılı adım ister. RMSprop ve Adam her parametrenin gradyanını kendi geçmiş büyüklüğüne bölerek ölçekler. Adam ayrıca momentum taşır ve ilk adımlardaki yanlılığı düzeltir. Bugün en yaygın varsayılan seçimdir, ama her problemde en iyisi değildir.</p>
+  <h3>7. Aşırı uydurma ve düzenleme</h3>
+  <p>Modelin amacı yeni veride iyi olmaktır. Bunu ölçmek için verinin bir kısmı eğitimden saklanır (test kümesi). Eğitim kaybı düşmeye devam ederken test kaybı yükselmeye başlarsa model gürültüyü ezberliyordur. Çareler: daha çok veri; daha küçük model; L2 düzenleme (kayba ½λ‖w‖² eklenir, ağırlıklar küçük tutulur); dropout (eğitimde nöronların rastgele bir kısmı kapatılır); erken durdurma. Yeterince büyük bir ağ tamamen rastgele etiketleri bile ezberleyebilir (Zhang ve ark. 2017). İyi genellemenin kaynağı hâlâ araştırılıyor.</p>
+  <h3>8. Başlatma ve derin ağlar</h3>
+  <p>Ağırlıklar sıfırdan başlarsa bir katmandaki bütün nöronlar aynı kalır. Rastgele başlatmanın ölçeği önemlidir: n girdili bir nöronda ağırlık varyansı 1/n (Xavier, Glorot ve Bengio 2010) ya da ReLU için 2/n (He ve ark. 2015) seçilir. Böylece sinyalin ve gradyanın büyüklüğü katmandan katmana korunur. Sigmoid’in türevi en fazla 0,25 olduğundan, onunla kurulan derin ağlarda gradyan geriye doğru giderek söner (kaybolan gradyan, Hochreiter 1991). ReLU, iyi başlatma, toplu normalleştirme ve artık bağlantılar (ResNet) yüzlerce katmanlı ağları eğitilebilir kıldı.</p>
+ </div>
+ <div>
+  <h3>Gerçek dünyada</h3>
+  <p>Telefonunun yüz tanıma kilidi, yazdığın metnin sonraki kelimesini öneren klavye, bir fotoğraftaki çiçeğin türünü söyleyen uygulama ve sesli asistanlar, bu sayfadaki ağların çok daha büyük kuzenleriyle çalışır. Hepsi gradyan inişiyle eğitilir. Görüntülerde evrişimli ağlar, dilde dikkat mekanizmalı Transformer ağları kullanılır. Yapı taşları aynıdır: ağırlıklı toplam, etkinleştirme, kayıp ve geri yayılım.</p>
+  <p>Fark ölçektedir. Bu sayfadaki ağların birkaç yüz parametresi vardır, büyük dil modellerinin yüz milyarlarca. Burada bir dönem milisaniyeler sürer; büyük modellerin eğitimi binlerce grafik işlemcisiyle haftalar alır.</p>
+  <h3>Simülasyonun içi</h3>
+  <p>Ağ tamamen tarayıcında, sıfırdan yazılmış bir JavaScript çekirdeğiyle çalışır; hazır kütüphane yoktur. Ağırlıklar 64 bit kayan noktalı dizilerde tutulur. İleri geçiş, geri yayılım ve beş eniyileyici (SGD, momentum, Nesterov, RMSprop, Adam) doğrudan formülleriyle uygulanmıştır. Gizli katmanlarda seçilen etkinleştirme, çıkışta softmax ve çapraz entropi kullanılır. Her dönemde eğitim kümesi karıştırılır ve yığınlara bölünür. Kayıp, doğruluk ve katman başına gradyan büyüklüğü her dönem kaydedilir.</p>
+  <p>Karar haritası 72 × 72’lik bir ızgarada ağın çıktısından çizilir. Renk tonu kazanan sınıfı, doygunluk ağın ne kadar emin olduğunu gösterir. Ağ çizimindeki her küçük harita, o nöronun 18 × 18 ızgaradaki etkinliğidir. Rastgele sayılar tohumlu bir üreteçten gelir: aynı ayarlarla aynı eğitim bit bit tekrarlanır.</p>
+ </div>
+</div></section>
+
+<section class="band alt" id="yontem"><div class="wrap">
+ <h2>Doğrulama</h2>
+ <p>Çekirdek, ağın kendi geri yayılımını sayısal türevle karşılaştırır, bilinen teoremleri ve analitik sonuçları sınar. Tablo yayın öncesi çalıştırmanın sonuçlarıdır; aynı testleri şimdi tarayıcında çalıştırabilirsin (birkaç saniye).</p>
+ <div class="scroll"><table class="tbl-sm"><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th>Sonuç</th><th>Beklenen</th><th></th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <div class="bar" style="margin-top:12px"><button id="runT">Testleri tarayıcıda çalıştır</button><span class="small" id="vnote"></span></div>
+ <h3 style="margin-top:24px">Basitleştirmeler</h3>
+ <p>Buradaki ağlar küçük ve tam bağlantılıdır. Görüntü ve dil için kullanılan evrişim, dikkat, toplu normalleştirme ve artık bağlantılar yoktur. Veri iki boyutludur; gerçek problemlerde girdi binlerce boyutludur ve sezgilerin bir kısmı (ör. yerel çukurların önemi) yüksek boyutta değişir. Eniyileme manzarası aracındaki yüzeyler gerçek bir ağın kayıp yüzeyi değil, bilinen test fonksiyonlarıdır. Süsen veri kümesi küçüktür; test doğruluğu birkaç örnekle birkaç yüzde oynar.</p>
+ <p class="small"><b>Kaynaklar:</b> W. S. McCulloch, W. Pitts, <i>Bull. Math. Biophys.</i> 5, 115 (1943); F. Rosenblatt, <i>Psychol. Rev.</i> 65, 386 (1958); A. B. J. Novikoff, <i>Proc. Symp. Math. Theory of Automata</i> 12, 615 (1962); M. Minsky, S. Papert, <i>Perceptrons</i> (1969); D. E. Rumelhart, G. E. Hinton, R. J. Williams, <i>Nature</i> 323, 533 (1986); G. Cybenko, <i>Math. Control Signals Syst.</i> 2, 303 (1989); K. Hornik, <i>Neural Netw.</i> 4, 251 (1991); B. T. Polyak, <i>USSR Comp. Math. Math. Phys.</i> 4, 1 (1964); Y. Nesterov (1983); T. Tieleman, G. Hinton, RMSprop ders notu (2012); D. P. Kingma, J. Ba, <i>arXiv:1412.6980</i> (2014); X. Glorot, Y. Bengio, <i>AISTATS</i> (2010); K. He ve ark., <i>ICCV</i> (2015); N. Srivastava ve ark., <i>JMLR</i> 15, 1929 (2014); C. Zhang ve ark., <i>ICLR</i> (2017); C. Runge, <i>Z. Math. Phys.</i> 46, 224 (1901); R. A. Fisher, <i>Ann. Eugenics</i> 7, 179 (1936); UCI Machine Learning Repository, Iris veri seti.</p>
+</div></section>
+
+<section class="band" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div id="tryBox"></div>
+</div></section>
+
+<section class="band alt" id="ilgili"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/WmDDd1R12H3dvW9VEyWQae"><b>Bilim Lab 40 · Doğrusal cebir</b><small>Her katman bir matris çarpımıdır; ağırlık matrislerinin düzlemi nasıl büktüğünü orada gör.</small></a>
+  <a href="https://claude.ai/artifact/LAwMmynEQajpciBUpWxBmg"><b>Bilim Lab 16 · Olasılık ve merkezi limit teoremi</b><small>Stokastik gradyanın gürültüsü ve rastgele başlatmanın varyansı.</small></a>
+  <a href="https://claude.ai/artifact/7mBwQqUPBZk8LRcXwz3H8Q"><b>Bilim Lab 28 · Diferansiyel denklemler ve faz uzayı</b><small>Gradyan inişi, kayıp yüzeyinde akan bir dinamik sistemdir.</small></a>
+  <a href="https://claude.ai/artifact/V8duiRkEre35tZFDLMhN7M"><b>Bilim Lab 30 · Sinir hücresi</b><small>Yapay nöronun esinlendiği gerçek nöron: aksiyon potansiyeli ve sinaps.</small></a>
+  <a href="https://claude.ai/artifact/U4BBenVNov9T2svVNWMPxC"><b>Bilim Lab 50 · Sıralama ve arama algoritmaları</b><small>Algoritmaların maliyeti; burada bir dönemin maliyeti parametre sayısıyla orantılı.</small></a>
+  <a href="https://claude.ai/artifact/V6q3KqTPFaACUXasR54z7G"><b>Bilim Lab 04 · Fourier serileri</b><small>Bir fonksiyonu basit parçaların toplamıyla kurmak: evrensel yaklaşımın akrabası.</small></a>
+  <span class="soon"><b>Ising modeli</b><small>Bilim Lab 59 · Hopfield ağları ve Boltzmann makineleri Ising modelinin akrabasıdır, yakında</small></span>
+  <span class="soon"><b>Oyun teorisi</b><small>Bilim Lab 63 · öğrenen ajanlar ve işbirliğinin evrimi, yakında</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 58 / Bilgisayar · 31 Aralık 2026 · Tüm hesaplar tarayıcında yapılır, veri gönderilmez · Yapay zekâ (Claude) yardımıyla hazırlandı · <a href="__HUB__" style="color:inherit">Ana sayfaya dön</a></div></footer>
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const tr=(v,d)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const sig=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const sup=s=>String(s).replace('-','⁻').replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+const ex10=(v,d=2)=>{if(!isFinite(v)||v===0)return'0';const e=Math.floor(Math.log10(Math.abs(v)));if(e>=-2&&e<=4)return sig(v,d+1);return tr(v/10**e,Math.max(1,d-1))+' × 10'+sup(e);};
+const fi=v=>Math.round(v).toLocaleString('tr-TR').replace('-','−');
+const pct=(v,d=1)=>'%'+tr(v*100,d);
+const hot=window.claude?.hot;const red=matchMedia('(prefers-reduced-motion: reduce)');
+let col={},rgb={},dl=null;
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return{g,W:r.width,H:r.height};}
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9*s;v+=s)o.push(Math.abs(v)<1e-12*s?0:v);return o;}
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of xt){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}
+ g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='bottom';g.fillText(yl,l+4,t-2);}
+function frame(id,x0,x1,y0,y1,xl,yl,o={}){const c=typeof id==='string'?$(id):id,{g,W,H:HH}=fitc(c);if(!o.keep)g.clearRect(0,0,W,HH);const l=(o.ox||0)+(o.l??46),r=(o.rx??W)-12,t=o.t??(o.leg?40:24),b=(o.bh??HH)-26;
+ const lx=o.logx;const tx=v=>lx?Math.log10(v):v;const X=x=>l+(tx(x)-tx(x0))/(tx(x1)-tx(x0))*(r-l),Y=y=>b-(y-y0)/(y1-y0)*(b-t);
+ const xt=o.xt||(lx?ticks(Math.log10(x0),Math.log10(x1),5).filter(v=>Math.abs(v-Math.round(v))<1e-9).map(v=>10**v):ticks(x0,x1,5)),yt=o.yt||ticks(y0,y1,4);
+ axes(g,l,r,t,b,xt.map(v=>[X(v),o.xf?o.xf(v):sig(v,3)]),yt.map(v=>[Y(v),o.yf?o.yf(v):sig(v,3)]),xl,yl);
+ const line=(pts,c,w=1.8,dash)=>{g.strokeStyle=c;g.lineWidth=w;if(dash)g.setLineDash(dash);g.beginPath();let f=true;for(const[x,y]of pts){if(!isFinite(y)){f=true;continue;}f?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));f=false;}g.stroke();g.setLineDash([]);};
+ const dot=(x,y,c,r=3.5)=>{g.fillStyle=c;g.beginPath();g.arc(X(x),Y(y),r,0,7);g.fill();};
+ const leg=items=>{let lx2=l,ly2=3;g.font='600 11px Inter,sans-serif';g.textBaseline='top';g.textAlign='left';for(const[s,c]of items){const w=g.measureText(s).width;if(lx2+w>r&&lx2>l){lx2=l;ly2+=14;}g.fillStyle=c;g.fillText(s,lx2,ly2);lx2+=w+14;}};
+ g.save();g.beginPath();g.rect(l,t-2,r-l,b-t+4);g.clip();return{g,X,Y,l,r,t,b,W,H:HH,line,dot,leg,done:()=>g.restore()};}
+const STATIC=__STATIC__;
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','red','grid','panel','c2','c3','c4','c5','eq','field'])col[k]=rs('--'+k);el.remove();
+ for(const k in col){const m=col[k].match(/[\d.]+/g);rgb[k]=m?m.slice(0,3).map(Number):[0,0,0];}}
+const rgba=(k,a)=>'rgba('+rgb[k].join(',')+','+a+')';
+function chips(id,items,cur,fn){const el=$(id);el.innerHTML='';for(const[k,t]of items){const b=document.createElement('button');b.textContent=t;b.dataset.k=k;b.setAttribute('aria-pressed',String(k===cur));b.onclick=()=>fn(k,b);el.appendChild(b);}}
+const press=(id,k)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.k===k));};
+function mkSlider(host,lab,mn,mx,st,fm,get,set,live=true){const lb=document.createElement('label');lb.innerHTML=lab+' <output></output><input type="range" min="'+mn+'" max="'+mx+'" step="'+st+'">';const inp=lb.querySelector('input'),out=lb.querySelector('output');
+ let first=true;inp.value=get();out.textContent=fm(+inp.value);inp.oninput=()=>{if(first){pushUndo();first=false;}out.textContent=fm(+inp.value);if(live)set(+inp.value,false);};inp.onchange=()=>{first=true;set(+inp.value,true);};host.appendChild(lb);return{inp,out,lb,sync:()=>{inp.value=get();out.textContent=fm(+inp.value);}};}
+function setStatus(t){$('status').innerHTML=t;}
+function logE(t){const li=document.createElement('li');li.innerHTML=t;$('log').prepend(li);while($('log').children.length>40)$('log').lastChild.remove();}
+// ================= DURUM =================
+const CLS=[[47,111,184],[224,122,40],[46,138,87]],CLSH=CLS.map(c=>'rgb('+c.join(',')+')');
+const CLN=k=>C.ds==='iris'||C.ds==='irisS'?IRIS_N[k]:['A','B','C'][k]+' sınıfı';
+const newC=()=>({pre:'spiral',ds:'spiral',n:200,noise:0.1,test:0.3,seed:1,wseed:1,feats:['x','y'],hid:[8,8],act:'tanh',init:'xavier',opt:'adam',lr:-2,bs:16,l2:0,drop:0,spd:'2',tool:'sel',pts:null,Ly:{train:true,test:true,conf:true,edge:true,mis:true,wts:true}});
+let C=newC(),D={pts:[],k:2,scale:null},net=null,H=[],sel=-1,focus=null,run=false,best={te:Infinity,e:0},flags={};const UNDO=[];
+function snap(){return JSON.stringify({C,pts:C.pts?D.pts:null});}
+function pushUndo(){UNDO.push(snap());if(UNDO.length>40)UNDO.shift();$('undo').disabled=false;}
+const SPD=[['1','yavaş'],['2','normal'],['3','hızlı']],SPN={1:1,2:4,3:25};
+const LR=()=>10**C.lr;
+const PRE={
+ tek:['Tek nöron yeter',{ds:'gauss',n:160,noise:0.15,hid:[],lr:-1.3},'İki bulut doğrusal olarak ayrılabilir: gizli katmansız tek bir çıkış nöronu (lojistik regresyon) düz bir sınır çizip işi bitirir.'],
+ xor0:['XOR: gizli katman yok',{ds:'xor',n:200,noise:0,hid:[],lr:-1.3},'Gizli katman yok. Dört köşeli XOR desenini hiçbir doğru ayıramaz; doğruluk %50 civarında takılı kalır. Sonra “XOR: bir gizli katman”ı dene.'],
+ xor:['XOR: bir gizli katman',{ds:'xor',n:200,noise:0,hid:[4],act:'tanh',lr:-1.7},'Dört nöronlu tek bir gizli katman yeter: her nöron bir doğru çizer, çıkış nöronu bunları birleştirir. Ağ çizimindeki küçük haritalarda her nöronun doğrusunu gör.'],
+ xorF:['XOR: doğru öznitelik',{ds:'xor',n:200,noise:0,hid:[],feats:['x','y','xy'],lr:-1},'Gizli katman yok ama girdiye x·y çarpımı eklendi. XOR tam olarak x·y’nin işaretidir: iyi bir öznitelik, öğrenilecek şeyi kolaylaştırır.'],
+ circle:['Halka',{ds:'circle',n:240,noise:0.1,hid:[6],act:'tanh',lr:-1.7},'Merkezdeki nokta bulutu bir halkayla çevrili. Altı gizli nöron, merkezi çokgen biçimli bir bölgeyle çevirir.'],
+ spiral:['İki kollu sarmal',{ds:'spiral',n:240,noise:0.05,hid:[12,12,8],act:'tanh',lr:-1.8,bs:16},'Zor bir problem: iç içe dolanan iki kol. Üç gizli katmanlı bir ağ birkaç yüz dönemde sarmalı izleyen kıvrımlı bir sınır öğrenir.'],
+ spiral3:['Üç kollu sarmal',{ds:'spiral3',n:300,noise:0.05,hid:[16,16,12],act:'relu',init:'he',lr:-2,bs:16},'Üç sınıf, softmax çıkış. ReLU nöronları sınırı kırık doğru parçalarından kurar.'],
+ check:['Dama tahtası',{ds:'check',n:400,noise:0,hid:[16,16],act:'relu',init:'he',lr:-2,bs:32},'Dokuz karelik dama deseni. Sınırlar köşeli olduğundan ReLU ağı iyi uyar.'],
+ iris:['Süsen çiçekleri',{ds:'iris',hid:[8],act:'tanh',lr:-1.8,bs:16,test:0.3},'Gerçek veri: 150 süsen çiçeğinin taç yaprak boyu ve eni (cm). Setosa kolayca ayrılır, versicolor ile virginica biraz iç içedir; test doğruluğu %95 civarında kalır.'],
+ irisS:['Süsen: çanak yaprak',{ds:'irisS',hid:[16,8],act:'tanh',lr:-1.8,bs:16,test:0.3},'Aynı çiçekler, bu kez çanak yaprak boyu ve eniyle. Versicolor ve virginica çok iç içe: hiçbir ağ bu iki öznitelikle mükemmel olamaz. Eğitim doğruluğu artarken test doğruluğunun takıldığını izle.'],
+ overfit:['Aşırı uydurma',{ds:'moons',n:50,noise:0.6,test:0.5,hid:[32,32],act:'relu',init:'he',lr:-2,bs:8},'Az ve çok gürültülü veri, büyük ağ, düzenleme yok. Bir süre sonra eğitim kaybı düşmeye devam ederken test kaybı yükselir: ağ gürültüyü ezberliyor. Karar sınırının tek tek noktalar için kıvrıldığına bak.'],
+ duzen:['Düzenleme',{ds:'moons',n:50,noise:0.6,test:0.5,hid:[32,32],act:'relu',init:'he',lr:-2,bs:8,l2:-2.3,drop:0.2},'Aynı veri ve ağ; bu kez L2 düzenleme ve dropout açık. Sınır yumuşak kalır, test kaybı daha düşükte durur.'],
+ lrbig:['Çok büyük öğrenme hızı',{ds:'circle',n:240,noise:0.1,hid:[8],act:'tanh',opt:'sgd',lr:1.18,bs:0},'Düz gradyan inişi (bütün veri tek yığın), öğrenme hızı 15. Adımlar vadinin karşı duvarına çarpıyor: kayıp her dönem zıplıyor, bir türlü düşmüyor. Öğrenme hızını 2’ye indir: kayıp düzgün düşer.'],
+ vanish:['Kaybolan gradyan',{ds:'circle',n:240,noise:0.1,hid:[8,8,8,8,8,8],act:'sigmoid',init:'small',opt:'sgd',lr:-0.5,bs:32},'Altı katman sigmoid, çok küçük başlangıç ağırlıkları. Gradyan grafiğinde ilk katmanların gradyanı son katmanınkinden binlerce kat küçük: ağ hiç öğrenmiyor. Etkinleştirmeyi ReLU, başlatmayı He yap.'],
+ rand:['Rastgele etiketler',{ds:'rand',n:80,noise:0,test:0.5,hid:[64,64],act:'relu',init:'he',lr:-2,bs:8},'Etiketler yazı-tura. Öğrenilecek bir desen yok, ama büyük ağ 40 eğitim noktasını tek tek ezberler (%100). Testte ise yazı-tura kadar başarılıdır.']};
+function cfg(o){const n=newC();for(const k in o)n[k]=Array.isArray(o[k])?[...o[k]]:o[k];if(o.l2===undefined)n.l2=0;return n;}
+// ================= VERİ =================
+function buildData(){if(C.pts){D.pts=C.pts.map(p=>[...p]);D.scale=null;D.k=Math.max(2,...D.pts.map(p=>p[2]+1));return;}
+ const g=makeData(C.ds,C.n,C.noise,C.seed);D.scale=g.scale||null;const S=split(g.P,C.test,C.seed+101);D.pts=[...S.train.map(p=>[p[0],p[1],p[2],0]),...S.test.map(p=>[p[0],p[1],p[2],1])];D.k=DS[C.ds]?DS[C.ds].k:2;}
+const xin=p=>featVec(C.feats,p[0],p[1]);
+function sets(){const a={X:[],T:[],I:[]},b={X:[],T:[],I:[]};D.pts.forEach((p,i)=>{const s=p[3]?b:a;s.X.push(xin(p));s.T.push(p[2]);s.I.push(i);});return[a,b];}
+function buildNet(){const k=Math.max(D.k,2);net=makeNet({nin:C.feats.length,hid:C.hid,nout:k,act:C.act,out:'softmax',init:C.init,seed:C.wseed*7919+C.hid.length*31+C.feats.length});H=[];best={te:Infinity,e:0};flags={};MAPKEY='';}
+function trainOpts(){return{lr:LR(),opt:C.opt,bs:C.bs,l2:C.l2===0?0:10**C.l2,drop:C.drop};}
+// ================= EĞİTİM =================
+function oneEpoch(){const[a,b]=sets();if(!a.X.length)return false;const t0=performance.now();const r=epoch(net,a.X,a.T,trainOpts());const ra=evalSet(net,a.X,a.T),rb=evalSet(net,b.X,b.T);
+ const e=H.length?H[H.length-1].e+1:1;const h={e,trL:ra.loss,teL:rb.loss,trA:ra.acc,teA:rb.acc,gn:r.gn,wn:weightNorm(net),ms:performance.now()-t0};H.push(h);if(H.length>4000)H.splice(0,H.length-4000);
+ milestones(h);return isFinite(ra.loss);}
+function milestones(h){if(!isFinite(h.trL)&&!flags.nan){flags.nan=1;logE('<b>Iraksadı:</b> kayıp sonsuza gitti ('+h.e+'. dönem). Öğrenme hızını düşür ve ağırlıkları sıfırla.');run=false;$('play').textContent='Eğit';}
+ if(h.trA===1&&!flags.full){flags.full=1;logE(h.e+'. dönemde eğitim kümesinin tamamı doğru sınıflandı.');}
+ if(isFinite(h.teA)&&h.teA>=0.9&&!flags.t90){flags.t90=1;logE(h.e+'. dönemde test doğruluğu %90’ı geçti.');}
+ if(isFinite(h.teL)){if(h.teL<best.te){best={te:h.teL,e:h.e};}else if(!flags.of&&h.e-best.e>40&&h.teL>best.te*1.15&&H[H.length-1].trL<H[Math.max(0,H.length-41)].trL){flags.of=1;logE('<b>Aşırı uydurma:</b> test kaybı '+best.e+'. dönemde en düşüğe indi ('+tr(best.te,3)+'), o zamandan beri eğitim kaybı düşerken test kaybı yükseliyor.');}}
+ if(h.gn.length>2&&!flags.van&&h.e>20&&h.gn[0]<1e-3*h.gn[h.gn.length-1]){flags.van=1;logE('<b>Kaybolan gradyan:</b> ilk katmanın gradyanı son katmanınkinin binde birinden küçük.');}}
+// ================= KARAR HARİTASI =================
+const GN=72,DOM=1.15;let geo=null,MAPKEY='',mapImg=null;const off=document.createElement('canvas');off.width=GN;off.height=GN;
+function gridOut(){// her hücre için çıkış olasılıkları ve (odak varsa) nöron değeri
+ const out=new Float32Array(GN*GN*3),arg=new Uint8Array(GN*GN),fv=focus?new Float32Array(GN*GN):null;
+ for(let j=0;j<GN;j++)for(let i=0;i<GN;i++){const x=-DOM+2*DOM*(i+0.5)/GN,y=DOM-2*DOM*(j+0.5)/GN;const F=forward(net,featVec(C.feats,x,y));const p=F.out,q=j*GN+i;let b=0;for(let c=0;c<p.length;c++){out[q*3+c]=p[c];if(p[c]>p[b])b=c;}arg[q]=b;if(fv)fv[q]=F.A[focus[0]][focus[1]];}
+ return{out,arg,fv};}
+function renderMap(){const G=gridOut(),im=off.getContext('2d').createImageData(GN,GN),bg=rgb.bg,K=net.sz[net.L];
+ let lo=Infinity,hi=-Infinity;if(G.fv)for(const v of G.fv){lo=Math.min(lo,v);hi=Math.max(hi,v);}
+ for(let q=0;q<GN*GN;q++){let r,g,b;
+  if(G.fv){const v=G.fv[q];let t=(hi>lo)?(v-lo)/(hi-lo):0.5;const sym=lo<0&&hi>0;if(sym){const m=Math.max(-lo,hi);t=0.5+v/(2*m);}const c=t<0.5?CLS[0]:CLS[1],a=Math.abs(t-0.5)*2*0.85;r=bg[0]+(c[0]-bg[0])*a;g=bg[1]+(c[1]-bg[1])*a;b=bg[2]+(c[2]-bg[2])*a;}
+  else{const k=G.arg[q],p=G.out[q*3+k],a=C.Ly.conf?0.08+0.62*Math.max(0,(p-1/K)/(1-1/K)):0.35,c=CLS[k];r=bg[0]+(c[0]-bg[0])*a;g=bg[1]+(c[1]-bg[1])*a;b=bg[2]+(c[2]-bg[2])*a;
+   if(C.Ly.edge){const i=q%GN,j=(q/GN)|0;if((i<GN-1&&G.arg[q+1]!==k)||(j<GN-1&&G.arg[q+GN]!==k)){r=r*0.45+rgb.ink[0]*0.55;g=g*0.45+rgb.ink[1]*0.55;b=b*0.45+rgb.ink[2]*0.55;}}}
+  im.data[q*4]=r;im.data[q*4+1]=g;im.data[q*4+2]=b;im.data[q*4+3]=255;}
+ off.getContext('2d').putImageData(im,0,0);mapImg={lo,hi};}
+function drawMap(){const c=$('cv'),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const pad=34,s=Math.min(W-pad-12,HH-pad-14),ox=pad+(W-pad-12-s)/2,oy=10;geo={ox,oy,s};
+ const X=x=>ox+(x+DOM)/(2*DOM)*s,Y=y=>oy+(DOM-y)/(2*DOM)*s;g.imageSmoothingEnabled=true;g.drawImage(off,ox,oy,s,s);g.strokeStyle=col.rule;g.lineWidth=1;g.strokeRect(ox,oy,s,s);
+ // eksenler
+ g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';
+ const sc=D.scale;const tk=sc?null:[-1,-0.5,0,0.5,1];
+ if(sc){const a2=sc.sx,ax=v=>(v-sc.mx)/sc.sx,ay=v=>(v-sc.my)/sc.sy;const xs=[],ys=[];for(let v=Math.ceil((sc.mx-DOM*sc.sx)*2)/2;v<=sc.mx+DOM*sc.sx;v+=0.5)xs.push(v);for(let v=Math.ceil((sc.my-DOM*sc.sy)*2)/2;v<=sc.my+DOM*sc.sy;v+=sc.sy>0.8?0.5:0.25)ys.push(v);
+  for(const v of xs)g.fillText(tr(v,1),X(ax(v)),oy+s+4);g.textAlign='right';g.textBaseline='middle';for(const v of ys)g.fillText(tr(v,v%0.5?2:1),ox-5,Y(ay(v)));
+  g.textAlign='left';g.textBaseline='bottom';g.fillStyle=col.ink;g.fillText((sc.a===2?'yatay: taç yaprak boyu':'yatay: çanak yaprak boyu')+' · '+(sc.b===3?'dikey: taç yaprak eni':'dikey: çanak yaprak eni')+' (cm)',ox+6,oy+s-4);}
+ else{for(const v of tk)g.fillText(tr(v,1),X(v),oy+s+4);g.textAlign='right';g.textBaseline='middle';for(const v of tk)g.fillText(tr(v,1),ox-5,Y(v));}
+ // noktalar
+ const[a,b]=sets();const wrong=new Set();if(C.Ly.mis)for(const S2 of[a,b])S2.X.forEach((x,k)=>{const p=predict(net,x);let m=0;for(let c=1;c<p.length;c++)if(p[c]>p[m])m=c;if(m!==S2.T[k])wrong.add(S2.I[k]);});
+ D.pts.forEach((p,i)=>{if(p[3]?!C.Ly.test:!C.Ly.train)return;const x=X(p[0]),y=Y(p[1]);g.beginPath();g.arc(x,y,p[3]?4.2:4.6,0,7);
+  if(p[3]){g.lineWidth=2.4;g.strokeStyle=CLSH[p[2]];g.fillStyle=col.bg;g.fill();g.stroke();}else{g.fillStyle=CLSH[p[2]];g.fill();g.lineWidth=1.2;g.strokeStyle=col.bg;g.stroke();}
+  if(wrong.has(i)){g.strokeStyle=col.red;g.lineWidth=1.6;g.beginPath();g.moveTo(x-6,y-6);g.lineTo(x+6,y+6);g.moveTo(x+6,y-6);g.lineTo(x-6,y+6);g.stroke();}});
+ if(sel>=0&&sel<D.pts.length){const p=D.pts[sel];g.strokeStyle=col.ink;g.lineWidth=2;g.beginPath();g.arc(X(p[0]),Y(p[1]),9,0,7);g.stroke();}
+ if(focus){g.fillStyle=col.ink;g.font='600 12px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';const nm=focus[0]===net.L?'çıkış: '+CLN(focus[1]):focus[0]===0?'girdi: '+FEAT[C.feats[focus[1]]].n:focus[0]+'. gizli katman, '+(focus[1]+1)+'. nöron';
+  g.fillText('Gösterilen: '+nm+' (aralık '+sig(mapImg.lo,2)+' … '+sig(mapImg.hi,2)+') · çıkmak için düğüme yeniden tıkla',ox+6,oy+6);}
+ legMap();}
+function legMap(){const K=net?net.sz[net.L]:2;let h='';for(let k=0;k<K;k++)h+='<span><b style="background:'+CLSH[k]+'"></b>'+CLN(k)+'</span>';h+='<span>dolu: eğitim · halka: test</span>';if(C.Ly.mis)h+='<span style="color:var(--red)">✕ yanlış sınıflanan</span>';h+='<span>arka plan: ağın tahmini (koyu = emin)</span>';$('mapLeg').innerHTML=h;}
+// ================= AĞ ÇİZİMİ =================
+let NG=null;const NN=18;
+function drawNet(){const c=$('nv'),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const sz=net.sz,L=sz.length,mx=Math.max(...sz);
+ const colX=l=>34+(W-80)*(L===1?0.5:l/(L-1)),bs=Math.max(10,Math.min(38,(HH-34)/mx-6)),gap=Math.min(bs+10,(HH-30)/mx);
+ const pos=sz.map((n,l)=>Array.from({length:n},(_,j)=>[colX(l),HH/2+(j-(n-1)/2)*gap]));NG={pos,bs};
+ // nöron haritaları için ızgara
+ const A=[];for(let j=0;j<NN;j++)for(let i=0;i<NN;i++){const x=-DOM+2*DOM*(i+0.5)/NN,y=DOM-2*DOM*(j+0.5)/NN;A.push(forward(net,featVec(C.feats,x,y)).A);}
+ // kenarlar
+ if(C.Ly.wts){let wm=1e-9;for(const w of net.W)for(const v of w)wm=Math.max(wm,Math.abs(v));const many=net.W.reduce((s,w)=>s+w.length,0)>500;
+  for(let l=0;l<L-1;l++){const ni=sz[l],no=sz[l+1],w=net.W[l];for(let j=0;j<no;j++)for(let i=0;i<ni;i++){const v=w[j*ni+i],a=Math.min(1,Math.abs(v)/wm);if(a<0.04)continue;g.strokeStyle=v>0?'rgba(47,111,184,'+(many?0.15+0.5*a:0.25+0.65*a)+')':'rgba(224,122,40,'+(many?0.15+0.5*a:0.25+0.65*a)+')';g.lineWidth=0.4+3.2*a;g.beginPath();g.moveTo(pos[l][i][0]+bs/2,pos[l][i][1]);g.lineTo(pos[l+1][j][0]-bs/2,pos[l+1][j][1]);g.stroke();}}}
+ // düğümler
+ const tmp=document.createElement('canvas');tmp.width=NN;tmp.height=NN;const tg=tmp.getContext('2d'),bg=rgb.bg;
+ for(let l=0;l<L;l++)for(let j=0;j<sz[l];j++){const im=tg.createImageData(NN,NN);let lo=Infinity,hi=-Infinity;for(const a of A){const v=a[l][j];lo=Math.min(lo,v);hi=Math.max(hi,v);}
+  for(let q=0;q<NN*NN;q++){const v=A[q][l][j];let r,gg,b;if(l===L-1){const c=CLS[j],a2=0.1+0.8*v;r=bg[0]+(c[0]-bg[0])*a2;gg=bg[1]+(c[1]-bg[1])*a2;b=bg[2]+(c[2]-bg[2])*a2;}
+   else{const m=Math.max(Math.abs(lo),Math.abs(hi),1e-9);const t=lo<0?v/m:(v-lo)/Math.max(1e-9,hi-lo)*2-1;const c=t<0?CLS[1]:CLS[0],a2=Math.min(1,Math.abs(t))*0.85;r=bg[0]+(c[0]-bg[0])*a2;gg=bg[1]+(c[1]-bg[1])*a2;b=bg[2]+(c[2]-bg[2])*a2;}
+   im.data[q*4]=r;im.data[q*4+1]=gg;im.data[q*4+2]=b;im.data[q*4+3]=255;}
+  tg.putImageData(im,0,0);const[x,y]=pos[l][j];g.imageSmoothingEnabled=true;g.drawImage(tmp,x-bs/2,y-bs/2,bs,bs);const f=focus&&focus[0]===l&&focus[1]===j;g.strokeStyle=f?col.ink:col.rule;g.lineWidth=f?2.5:1;g.strokeRect(x-bs/2,y-bs/2,bs,bs);}
+ g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='right';g.textBaseline='middle';
+ C.feats.forEach((k,j)=>{const[x,y]=pos[0][j];g.fillText(FEAT[k].n,x-bs/2-4,y);});
+ g.textAlign='center';g.textBaseline='bottom';for(let l=0;l<L;l++){const t=l===0?'girdi':l===L-1?'çıkış (softmax)':l+'. gizli · '+sz[l];g.fillText(t,colX(l),Math.max(12,pos[l][0][1]-bs/2-4));}}
+// ================= GRAFİKLER =================
+function charts(){drawL();drawA();drawG();drawX();}
+const hs=()=>H.length>1200?H.filter((h,i)=>i%Math.ceil(H.length/1200)===0||i===H.length-1):H;
+function drawL(){const P=hs();if(!P.length){frame('fL',0,10,-2,0,'dönem','kayıp',{xf:v=>fi(v),yf:v=>v%1?'':sig(10**v,2),yt:[-2,-1,0]}).done();return;}const e1=Math.max(10,P[P.length-1].e);let lo=Infinity,hi=-Infinity;
+ for(const h of P)for(const v of[h.trL,h.teL])if(isFinite(v)&&v>0){lo=Math.min(lo,Math.log10(v));hi=Math.max(hi,Math.log10(v));}if(!isFinite(lo)){lo=-2;hi=0;}lo=Math.floor(lo*2)/2;hi=Math.ceil(hi*2)/2;if(hi-lo<1)lo=hi-1;
+ const F=frame('fL',0,e1,lo,hi,'dönem','kayıp',{leg:true,xf:v=>fi(v),yf:v=>v%1?'':(v>=-2&&v<=2?sig(10**v,2):'10'+sup(v)),yt:ticks(lo,hi,4)});const K=net.sz[net.L];
+ F.line([[0,Math.log10(Math.log(K))],[e1,Math.log10(Math.log(K))]],col.mute,1,[3,4]);
+ F.line(P.map(h=>[h.e,h.trL>0?Math.log10(h.trL):NaN]),col.acc,2);if(P.some(h=>isFinite(h.teL)))F.line(P.map(h=>[h.e,h.teL>0?Math.log10(h.teL):NaN]),'#e07a28',2);
+ if(best.e&&isFinite(best.te))F.dot(best.e,Math.log10(best.te),'#e07a28',4);F.done();F.leg([['eğitim',col.acc],['test','#e07a28'],['ln K: tahminsiz ağ',col.mute]]);}
+function drawA(){const P=hs();const e1=Math.max(10,P.length?P[P.length-1].e:10);const F=frame('fA',0,e1,0,1,'dönem','doğruluk',{leg:true,xf:v=>fi(v),yf:v=>pct(v,0)});const K=net.sz[net.L];
+ F.line([[0,1/K],[e1,1/K]],col.mute,1,[3,4]);F.line(P.map(h=>[h.e,h.trA]),col.acc,2);if(P.some(h=>isFinite(h.teA)))F.line(P.map(h=>[h.e,h.teA]),'#e07a28',2);F.done();F.leg([['eğitim',col.acc],['test','#e07a28'],['şans: 1/K',col.mute]]);}
+function drawG(){const P=hs();const nl=net.L;let lo=Infinity,hi=-Infinity;for(const h of P)for(const v of h.gn)if(v>0){lo=Math.min(lo,Math.log10(v));hi=Math.max(hi,Math.log10(v));}if(!isFinite(lo)){lo=-4;hi=0;}lo=Math.floor(lo);hi=Math.ceil(hi);if(hi-lo<2)lo=hi-2;
+ const e1=Math.max(10,P.length?P[P.length-1].e:10);const F=frame('fG',0,e1,lo,hi,'dönem','gradyan (RMS)',{leg:true,xf:v=>fi(v),yf:v=>'10'+sup(v),yt:ticks(lo,hi,4).filter(v=>v%1===0)});
+ const cl=l=>{const t=nl>1?l/(nl-1):1;return'rgb('+Math.round(157+(47-157)*t)+','+Math.round(185+(69-185)*t)+','+Math.round(220+(96-220)*t)+')';};
+ for(let l=0;l<nl;l++)F.line(P.map(h=>[h.e,h.gn[l]>0?Math.log10(h.gn[l]):NaN]),cl(l),1.8);F.done();F.leg(Array.from({length:nl},(_,l)=>[l===nl-1?'çıkış':(l+1)+'. katman',cl(l)]));}
+function drawX(){const c=$('fX'),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const K=net.sz[net.L],[a,b]=sets();const S2=b.X.length?b:a;const M=Array.from({length:K},()=>new Array(K).fill(0));
+ S2.X.forEach((x,k)=>{const p=predict(net,x);let m=0;for(let q=1;q<K;q++)if(p[q]>p[m])m=q;M[S2.T[k]][m]++;});
+ const cw=Math.min((W*0.45-40)/K,(HH-60)/K),ox=38,oy=36;g.font='11px Inter,sans-serif';g.fillStyle=col.ink;g.textAlign='left';g.textBaseline='top';g.font='600 11px Inter,sans-serif';g.fillText('Karışıklık ('+(b.X.length?'test':'eğitim')+')',4,4);
+ g.font='11px Inter,sans-serif';const mxv=Math.max(1,...M.flat());for(let i=0;i<K;i++)for(let j=0;j<K;j++){const v=M[i][j],t=v/mxv;g.fillStyle=i===j?'rgba(61,95,134,'+(0.1+0.75*t)+')':'rgba(193,18,31,'+(v?0.12+0.6*t:0.03)+')';g.fillRect(ox+j*cw,oy+i*cw,cw-2,cw-2);g.fillStyle=t>0.55&&i===j?'#fff':col.ink;g.textAlign='center';g.textBaseline='middle';g.fillText(String(v),ox+j*cw+cw/2-1,oy+i*cw+cw/2-1);}
+ g.fillStyle=col.mute;g.textAlign='center';g.textBaseline='bottom';g.fillText('tahmin →',ox+K*cw/2,oy-4);g.save();g.translate(ox-22,oy+K*cw/2);g.rotate(-Math.PI/2);g.fillText('gerçek →',0,0);g.restore();
+ g.textBaseline='middle';for(let i=0;i<K;i++){g.fillStyle=CLSH[i];g.fillRect(ox-12,oy+i*cw+cw/2-5,8,8);g.fillRect(ox+i*cw+cw/2-4,oy+K*cw+3,8,8);}
+ // ağırlık histogramı
+ let wm=1e-9;for(const w of net.W)for(const v of w)wm=Math.max(wm,Math.abs(v));wm=nice(wm);const nb=30;const hs2=net.W.map(w=>{const h=new Array(nb).fill(0);for(const v of w){const k=Math.min(nb-1,Math.floor((v+wm)/(2*wm)*nb));h[k]++;}return h.map(x=>x/w.length);});const ym=Math.max(...hs2.flat())*1.1||1;
+ const F=frame(c,-wm,wm,0,ym,'ağırlık','',{keep:true,ox:W*0.47,l:10,t:34,yt:[],xf:v=>sig(v,2)});const nl=net.L;const cl=l=>{const t=nl>1?l/(nl-1):1;return'rgb('+Math.round(157+(47-157)*t)+','+Math.round(185+(69-185)*t)+','+Math.round(220+(96-220)*t)+')';};
+ hs2.forEach((h,l)=>{const pts=[];for(let k=0;k<nb;k++){const x0=-wm+2*wm*k/nb,x1=x0+2*wm/nb;pts.push([x0,h[k]],[x1,h[k]]);}F.line(pts,cl(l),1.6);});F.done();
+ g.fillStyle=col.ink;g.font='600 11px Inter,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('Ağırlık dağılımı (katman katman)',W*0.47+10,4);}
+// ================= OKUMALAR =================
+const kvh=a=>a.map(([k,v])=>'<span>'+k+'</span><b>'+v+'</b>').join('');
+function readouts(){const h=H[H.length-1];const[a,b]=sets();$('oV1').textContent=h?fi(h.e):'0';$('oV2').textContent=h?sig(h.trL,3):'–';$('oV3').textContent=h&&isFinite(h.teL)?sig(h.teL,3):'–';$('oV4').textContent=h&&isFinite(h.teA)?pct(h.teA,1):'–';
+ const kv=[['Mimari',net.sz.join(' – ')],['Parametre sayısı',fi(nParams(net))],['Eğitim · test noktası',a.X.length+' · '+b.X.length],['Eğitim doğruluğu',h?pct(h.trA,1):'–'],['Ağırlık normu ‖W‖',sig(weightNorm(net),3)],['Eniyileyici adımı',fi(net.opt.t)]];
+ if(h)kv.push(['Son gradyan (ilk · son katman)',ex10(h.gn[0],1)+' · '+ex10(h.gn[h.gn.length-1],1)]);if(h&&isFinite(h.teL))kv.push(['En iyi test kaybı',sig(best.te,3)+' ('+best.e+'. dönem)']);if(h)kv.push(['Bir dönemin süresi',sig(h.ms,2)+' ms']);
+ $('sumOut').innerHTML=kvh(kv);selOut();const p=PRE[C.pre];let st=p?p[2]:'Kendi düzenin.';
+ if(h&&!isFinite(h.trL))st='<b>Kayıp ıraksadı.</b> Öğrenme hızını düşür, sonra “Ağırlıkları sıfırla”.';else if(!a.X.length)st='Eğitim kümesinde nokta yok. Fare aracını bir sınıfa ayarlayıp düzleme tıkla.';else if(D.k>net.sz[net.L])st+=' Yeni bir sınıf eklendi: ağ yeniden kuruldu.';
+ setStatus(st);}
+function selOut(){if(sel<0||sel>=D.pts.length){$('selH').textContent='Seçili nokta';$('selOut').innerHTML='<span>Bir noktaya tıkla</span><b>–</b>';return;}const p=D.pts[sel],q=predict(net,xin(p));
+ const kv=[['Küme',p[3]?'test':'eğitim'],['Gerçek sınıf',CLN(p[2])]];if(D.scale){const s=D.scale;kv.push(['Ölçüm (cm)',tr(p[0]*s.sx+s.mx,1)+' · '+tr(p[1]*s.sy+s.my,1)]);}else kv.push(['Konum (x, y)',tr(p[0],2)+' · '+tr(p[1],2)]);
+ for(let k=0;k<q.length;k++)kv.push(['P('+CLN(k)+')',pct(q[k],1)]);kv.push(['Bu noktanın kaybı −ln p',sig(-Math.log(Math.max(1e-300,q[p[2]])),3)]);$('selH').textContent='Seçili nokta #'+(sel+1);$('selOut').innerHTML=kvh(kv);}
+// ================= FARE =================
+const TOOLS=[['sel','Seç'],['a','A ekle'],['b','B ekle'],['c','C ekle'],['del','Sil']];
+const cv=$('cv');
+const posOf=e=>{const r=cv.getBoundingClientRect();return[((e.clientX-r.left)-geo.ox)/geo.s*2*DOM-DOM,DOM-((e.clientY-r.top)-geo.oy)/geo.s*2*DOM];};
+function nearest(x,y){let b=-1,bd=0.006;D.pts.forEach((p,i)=>{const d=(p[0]-x)**2+(p[1]-y)**2;if(d<bd){bd=d;b=i;}});return b;}
+function toCustom(){if(!C.pts){C.pts=D.pts.map(p=>[...p]);C.pre='kendi';press('pre','');}}
+cv.addEventListener('pointerdown',e=>{if(!geo)return;const[x,y]=posOf(e);if(Math.abs(x)>DOM||Math.abs(y)>DOM)return;
+ if(C.tool==='sel'){sel=nearest(x,y);selOut();drawMap();return;}
+ if(C.tool==='del'){const i=nearest(x,y);if(i<0)return;pushUndo();toCustom();D.pts.splice(i,1);C.pts=D.pts.map(p=>[...p]);if(sel===i)sel=-1;logE('Bir nokta silindi ('+D.pts.length+' nokta kaldı).');MAPKEY='';redraw();return;}
+ const k={a:0,b:1,c:2}[C.tool];pushUndo();toCustom();D.pts.push([x,y,k,0]);C.pts=D.pts.map(p=>[...p]);const nk=Math.max(2,...D.pts.map(p=>p[2]+1));
+ if(nk>net.sz[net.L]){D.k=nk;buildNet();logE('Üçüncü sınıf eklendi: çıkış katmanı 3 nörona çıkarıldı, ağ yeniden başlatıldı.');}else logE(CLN(k)+' noktası eklendi (eğitim kümesine).');MAPKEY='';redraw();});
+cv.addEventListener('pointermove',e=>{if(!geo)return;cv.style.cursor=C.tool==='sel'?'pointer':'crosshair';});
+$('nv').addEventListener('pointerdown',e=>{if(!NG)return;const r=$('nv').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ for(let l=0;l<NG.pos.length;l++)for(let j=0;j<NG.pos[l].length;j++){const[px,py]=NG.pos[l][j];if(Math.abs(x-px)<=NG.bs/2+3&&Math.abs(y-py)<=NG.bs/2+3){focus=focus&&focus[0]===l&&focus[1]===j?null:[l,j];MAPKEY='';redraw();return;}}
+ if(focus){focus=null;MAPKEY='';redraw();}});
+function redraw(){renderMap();drawMap();drawNet();charts();readouts();}
+// ================= KONTROLLER =================
+const CT={};const NEUR=[1,2,3,4,5,6,8,10,12,16,24,32,48,64];const BSL=[1,2,4,8,16,32,64,128,256,0];
+const LAYS=[['train','Eğitim noktaları'],['test','Test noktaları'],['conf','Güven (koyuluk)'],['edge','Karar sınırı çizgisi'],['mis','Yanlışları işaretle'],['wts','Ağ çiziminde ağırlıklar']];
+function rebuild(msg){buildNet();sel=-1;focus=null;if(msg)logE(msg);redraw();}
+function ctlBuild(){for(const id of['ctlData','ctlTrain'])$(id).innerHTML='';
+ chips('dsSeg',Object.keys(DS).map(k=>[k,DS[k].n]),C.pts?'':C.ds,k=>{pushUndo();C.ds=k;C.pts=null;C.pre='';press('pre','');buildData();press('dsSeg',k);syncCtl();rebuild('Veri: <b>'+DS[k].n+'</b> ('+D.pts.length+' nokta).');});
+ CT.n=mkSlider($('ctlData'),'Nokta sayısı',20,600,10,v=>fi(v),()=>C.n,(v,f)=>{if(!f)return;C.n=v;C.pts=null;buildData();rebuild('Nokta sayısı: '+v+'.');});
+ CT.noise=mkSlider($('ctlData'),'Gürültü',0,1,0.02,v=>pct(v,0),()=>C.noise,(v,f)=>{if(!f)return;C.noise=v;C.pts=null;buildData();rebuild('Gürültü: %'+Math.round(v*100)+'.');});
+ CT.test=mkSlider($('ctlData'),'Test için ayrılan',0,0.7,0.05,v=>pct(v,0),()=>C.test,(v,f)=>{if(!f)return;C.test=v;C.pts=null;buildData();rebuild('Verinin %'+Math.round(v*100)+'’i teste ayrıldı.');});
+ const F=$('feats');F.innerHTML='';for(const k of Object.keys(FEAT)){const lb=document.createElement('label');lb.innerHTML='<input type="checkbox"> '+FEAT[k].n;const i=lb.querySelector('input');i.dataset.k=k;i.checked=C.feats.includes(k);
+  i.onchange=()=>{const on=[...F.querySelectorAll('input')].filter(x=>x.checked).map(x=>x.dataset.k);if(!on.length){i.checked=true;return;}pushUndo();C.feats=on;rebuild('Girdiler: '+on.map(q=>FEAT[q].n).join(', ')+'.');};F.appendChild(lb);}
+ archBuild();
+ chips('actSeg',['relu','leaky','tanh','sigmoid','gelu'].map(k=>[k,ACT[k].n]),C.act,k=>{pushUndo();C.act=k;if(k==='relu'||k==='leaky')C.init=C.init==='xavier'?'he':C.init;else if(C.init==='he')C.init='xavier';press('actSeg',k);press('initSeg',C.init);rebuild('Etkinleştirme: '+ACT[k].n+' (başlatma '+INITN[C.init]+').');});
+ chips('initSeg',Object.entries(INITN),C.init,k=>{pushUndo();C.init=k;press('initSeg',k);rebuild('Başlatma: '+INITN[k]+'.');});
+ chips('optSeg',Object.entries(OPT),C.opt,k=>{pushUndo();C.opt=k;resetOpt(net);press('optSeg',k);logE('Eniyileyici: '+OPT[k]+' (ağırlıklar korunuyor).');});
+ CT.lr=mkSlider($('ctlTrain'),'Öğrenme hızı η',-4,1.3,0.05,v=>sig(10**v,2),()=>C.lr,(v,f)=>{C.lr=v;if(f)logE('Öğrenme hızı: '+sig(10**v,2)+'.');});
+ CT.bs=mkSlider($('ctlTrain'),'Yığın boyu',0,BSL.length-1,1,v=>BSL[v]?String(BSL[v]):'tümü',()=>Math.max(0,BSL.indexOf(C.bs)),(v,f)=>{C.bs=BSL[v];if(f)logE('Yığın boyu: '+(BSL[v]||'tümü')+'.');});
+ CT.l2=mkSlider($('ctlTrain'),'L2 düzenleme λ',-5.5,-1,0.1,v=>v<-5?'kapalı':sig(10**v,2),()=>C.l2===0?-5.5:C.l2,(v,f)=>{C.l2=v<-5?0:v;if(f)logE('L2: '+(C.l2?sig(10**v,2):'kapalı')+'.');});
+ CT.drop=mkSlider($('ctlTrain'),'Dropout (gizli nöron kapatma)',0,0.6,0.05,v=>v?pct(v,0):'kapalı',()=>C.drop,(v,f)=>{C.drop=v;if(f)logE('Dropout: '+(v?'%'+Math.round(v*100):'kapalı')+'.');});
+ const L=$('lay');L.innerHTML='';for(const[k,t]of LAYS){const lb=document.createElement('label');lb.innerHTML='<input type="checkbox"> '+t;const i=lb.querySelector('input');i.dataset.k=k;i.checked=!!C.Ly[k];i.onchange=()=>{C.Ly[k]=i.checked;MAPKEY='';redraw();};L.appendChild(lb);}
+ chips('toolSeg',TOOLS,C.tool,k=>{C.tool=k;press('toolSeg',k);});syncCtl();}
+const INITN={xavier:'Xavier',he:'He',small:'Küçük (σ 0,01)',big:'Büyük'};
+function archBuild(){const A=$('arch');let h='<span class="ly"><button data-a="l-" aria-label="Gizli katman çıkar">−</button><span>'+C.hid.length+' gizli katman</span><button data-a="l+" aria-label="Gizli katman ekle">+</button></span>';
+ C.hid.forEach((n,i)=>{h+='<span class="ly"><button data-a="n-" data-i="'+i+'" aria-label="'+(i+1)+'. katmandan nöron çıkar">−</button><span>'+n+'</span><button data-a="n+" data-i="'+i+'" aria-label="'+(i+1)+'. katmana nöron ekle">+</button></span>';});A.innerHTML=h;
+ A.onclick=e=>{const b=e.target.closest('button');if(!b)return;pushUndo();const a=b.dataset.a,i=+b.dataset.i;
+  if(a==='l+'){if(C.hid.length>=6)return;C.hid.push(C.hid.length?C.hid[C.hid.length-1]:4);}else if(a==='l-'){if(!C.hid.length)return;C.hid.pop();}
+  else{const k=NEUR.indexOf(C.hid[i]);const nk=Math.max(0,Math.min(NEUR.length-1,(k<0?6:k)+(a==='n+'?1:-1)));C.hid[i]=NEUR[nk];}
+  archBuild();rebuild('Mimari: '+[C.feats.length,...C.hid,Math.max(2,D.k)].join(' – ')+'.');};}
+function syncCtl(){for(const k in CT)CT[k].sync();press('actSeg',C.act);press('initSeg',C.init);press('optSeg',C.opt);press('spd',C.spd);press('toolSeg',C.tool);press('dsSeg',C.pts?'':C.ds);
+ const ir=!C.pts&&(C.ds==='iris'||C.ds==='irisS');CT.n.lb.hidden=ir||!!C.pts;CT.noise.lb.hidden=!!C.pts;CT.test.lb.hidden=!!C.pts;
+ for(const i of $('feats').querySelectorAll('input'))i.checked=C.feats.includes(i.dataset.k);for(const i of $('lay').querySelectorAll('input'))i.checked=!!C.Ly[i.dataset.k];archBuild();}
+function loadPreset(k,silent){if(!PRE[k])return;if(!silent)pushUndo();const P=PRE[k];C=cfg(P[1]);C.pre=k;C.Ly=newC().Ly;buildData();buildNet();sel=-1;focus=null;ctlBuild();press('pre',k);if(!silent)logE('<b>'+P[0]+'</b>: '+P[2]);run=!silent||run;$('play').textContent=run?'Durdur':'Eğit';redraw();}
+// ================= ARAÇLAR =================
+const TABS=[['tA','Eniyileme manzarası'],['tB','Aşırı uydurma'],['tC','Tek nöron'],['tD','Adım adım geri yayılım'],['tE','Etkinleştirme ve derinlik'],['tF','Hesap makinesi']];
+const OC={sgd:'#c1121f',mom:'#e07a28',nest:'#b87a00',rms:'#2e8a57',adam:'#2f6fb8'};
+const TL={tab:'tA',A:{L:'quad',on:new Set(['sgd','mom','adam']),lr1:-1.3,lr2:-1,n:200,k:1,noise:0,start:null},B:{fn:'runge',n:12,noise:0.05,d:6,lam:-9,seed:3},C:{g:'AND',w:[1,1],b:-1.5},D:{x:3,lr:0.5,net:null,init:null},E:{act:'tanh',init:'xavier',depth:30}};
+const LANDLR={quad:[-1.3,-1.0],rosen:[-2.9,-1.7],himm:[-2.2,-1.0],saddle:[-1,-1.3],bumpy:[-2.3,-1.2]};
+function toolTab(k){TL.tab=k;press('tabs',k);for(const[t]of TABS)$(t).hidden=t!==k;drawTool();}
+function drawTool(){const k=TL.tab;if(k==='tA')drawLand();else if(k==='tB')drawOver();else if(k==='tC')drawNeuron();else if(k==='tD')drawBP();else if(k==='tE')drawDepth();}
+// --- A: manzara ---
+let landImg=null,landKey='';
+function drawLand(){const A=TL.A,L=LAND[A.L],[x0,x1,y0,y1]=L.box,kk=10**A.k;const c=$('cA'),{g,W,H:HH}=fitc(c);
+ const F=frame(c,x0,x1,y0,y1,'w₁','w₂',{leg:true,xf:v=>sig(v,2),yf:v=>sig(v,2)});const nx=120,ny=Math.round(nx*(F.b-F.t)/(F.r-F.l));
+ const key=A.L+'|'+A.k+'|'+nx+'|'+ny+'|'+col.bg;if(key!==landKey){landKey=key;const o=document.createElement('canvas');o.width=nx;o.height=ny;const og=o.getContext('2d'),im=og.createImageData(nx,ny);let lo=Infinity,hi=-Infinity;const V=new Float64Array(nx*ny);
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=x0+(x1-x0)*(i+0.5)/nx,y=y1-(y1-y0)*(j+0.5)/ny;const v=L.f(x,y,kk);V[j*nx+i]=v;lo=Math.min(lo,v);hi=Math.max(hi,v);}
+  const bg=rgb.bg,cc=[61,95,134];for(let q=0;q<V.length;q++){const t=Math.log(1+(V[q]-lo))/Math.log(1+(hi-lo));const band=Math.floor(t*16)/16;const a=0.06+0.55*(1-band)*(1-band);const edge=(Math.floor(t*16)!==Math.floor((q%nx<nx-1?Math.log(1+(V[q+1]-lo))/Math.log(1+(hi-lo)):t)*16));
+   im.data[q*4]=edge?bg[0]*0.6+cc[0]*0.4:bg[0]+(cc[0]-bg[0])*a;im.data[q*4+1]=edge?bg[1]*0.6+cc[1]*0.4:bg[1]+(cc[1]-bg[1])*a;im.data[q*4+2]=edge?bg[2]*0.6+cc[2]*0.4:bg[2]+(cc[2]-bg[2])*a;im.data[q*4+3]=255;}
+  og.putImageData(im,0,0);landImg=o;}
+ g.imageSmoothingEnabled=true;g.drawImage(landImg,F.l,F.t,F.r-F.l,F.b-F.t);
+ const st=A.start||L.start,res=[];const fmin=A.L==='saddle'?L.f(0,Math.sqrt(1/0.32)):0;
+ for(const k of Object.keys(OPT)){if(!A.on.has(k))continue;const lr=10**(k==='rms'||k==='adam'?A.lr2:A.lr1);const P=descend(L,{lr,opt:k,mu:0.9,noise:A.noise,seed:5},st,A.n,kk);F.line(P.map(p=>[p[0],p[1]]),OC[k],2);const e=P[P.length-1];F.dot(e[0],e[1],OC[k],4);
+  let hit=Infinity;for(let i=0;i<P.length;i++)if(L.f(P[i][0],P[i][1],kk)-fmin<1e-4){hit=i;break;}res.push([OPT[k]+' (η = '+sig(lr,2)+')',(isFinite(e[0])&&Math.abs(e[0])<1e6?'f = '+ex10(L.f(e[0],e[1],kk),2):'ıraksadı')+' · '+(isFinite(hit)?hit+'. adımda f − f<sub>min</sub> &lt; 10⁻⁴':'eşiğe ulaşmadı')]);}
+ F.dot(st[0],st[1],col.ink,5);if(A.L!=='himm'&&A.L!=='saddle')F.dot(L.min[0],L.min[1],col.ink,3);F.done();F.leg([...A.on].map(k=>[OPT[k],OC[k]]).concat([['● başlangıç',col.ink]]));
+ const kv=[['Yüzey',L.n+(A.L==='quad'?', koşul sayısı κ = '+sig(kk,3):'')]];$('aOut').innerHTML=kvh(kv.concat(res));}
+$('cA').addEventListener('pointerdown',e=>{const A=TL.A,L=LAND[A.L],[x0,x1,y0,y1]=L.box,c=$('cA'),r=c.getBoundingClientRect();const l=46,rr=r.width-12,t=40,b=r.height-26;const x=x0+(e.clientX-r.left-l)/(rr-l)*(x1-x0),y=y1-(e.clientY-r.top-t)/(b-t)*(y1-y0);if(x<x0||x>x1||y<y0||y>y1)return;A.start=[x,y];drawLand();});
+// --- B: aşırı uydurma ---
+function overData(){const B=TL.B;const tr_=regData(B.fn,B.n,B.noise,B.seed),te=regData(B.fn,200,B.noise,B.seed+999);return{tr_,te};}
+function drawOver(){const B=TL.B,{tr_,te}=overData(),lam=B.lam<-8.5?0:10**B.lam;const c=$('cB'),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const f=FUNS[B.fn].f;
+ const fit=polyFit(tr_.X,tr_.Y,Math.min(B.d,40),lam);let lo=Infinity,hi=-Infinity;for(const y of tr_.Y){lo=Math.min(lo,y);hi=Math.max(hi,y);}const pad=(hi-lo)*0.35+0.2;lo-=pad;hi+=pad;
+ const F=frame(c,-1,1,lo,hi,'x','y',{bh:HH*0.56,leg:true,yf:v=>sig(v,2)});const fx=[],ff=[];for(let i=0;i<=300;i++){const x=-1+i/150;fx.push([x,f(x)]);ff.push([x,fit.f(x)]);}F.line(fx,col.mute,1.4,[5,4]);F.line(ff,col.acc,2.4);
+ te.X.forEach((x,i)=>{if(i%4)return;F.g.strokeStyle='#e07a28';F.g.lineWidth=1;F.g.beginPath();F.g.arc(F.X(x),F.Y(te.Y[i]),2.6,0,7);F.g.stroke();});tr_.X.forEach((x,i)=>F.dot(x,tr_.Y[i],col.ink,4));F.done();
+ F.leg([['gerçek fonksiyon',col.mute],['uydurulan polinom, derece '+B.d,col.acc],['● eğitim',col.ink],['○ test','#e07a28']]);
+ const ds=[],a=[],b=[];for(let d=0;d<=20;d++){const p=polyFit(tr_.X,tr_.Y,d,lam);ds.push(d);a.push(Math.log10(Math.max(1e-12,mse(p.f,tr_.X,tr_.Y))));b.push(Math.log10(Math.max(1e-12,mse(p.f,te.X,te.Y))));}
+ let ylo=Math.floor(Math.min(...a,...b)),yhi=Math.ceil(Math.max(...b));ylo=Math.max(ylo,yhi-8);const F2=frame(c,0,20,ylo,yhi,'polinom derecesi','MSE',{keep:true,t:HH*0.56+34,yf:v=>'10'+sup(v),yt:ticks(ylo,yhi,4).filter(v=>v%1===0),xf:v=>fi(v)});
+ F2.line(ds.map((d,i)=>[d,a[i]]),col.acc,2);F2.line(ds.map((d,i)=>[d,b[i]]),'#e07a28',2);F2.line([[B.d,ylo],[B.d,yhi]],col.ink,1,[3,3]);const bd=b.indexOf(Math.min(...b));F2.dot(bd,b[bd],'#e07a28',4.5);
+ const nv=Math.log10(B.noise*B.noise||1e-12);if(B.noise>0)F2.line([[0,nv],[20,nv]],col.mute,1,[2,4]);F2.done();
+ F2.g.fillStyle=col.mute;F2.g.font='600 11px Inter,sans-serif';F2.g.textAlign='left';F2.g.textBaseline='top';F2.g.fillText('eğitim hatası (mavi) · test hatası (turuncu) · gürültü düzeyi σ² (kesikli)',F2.l,HH*0.56+6);
+ $('bOut').innerHTML=kvh([['Eğitim MSE',ex10(mse(fit.f,tr_.X,tr_.Y),2)],['Test MSE',ex10(mse(fit.f,te.X,te.Y),2)],['Gürültü varyansı σ² (ulaşılabilecek en iyi test hatası)',ex10(B.noise*B.noise,2)],['En iyi derece (bu örnekte)',String(bd)],['Parametre · eğitim noktası',(B.d+1)+' · '+B.n+(B.d+1>=B.n?' (parametre ≥ nokta: her noktadan geçebilir)':'')]]);}
+// --- C: tek nöron ---
+function drawNeuron(){const Cc=TL.C,c=$('cC');const F=frame(c,-0.5,1.5,-0.5,1.5,'x₁','x₂',{leg:true,xf:v=>tr(v,1),yf:v=>tr(v,1)});const g=F.g,[w1,w2]=Cc.w,b=Cc.b;
+ const n=40;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=-0.5+2*(i+0.5)/n,y=1.5-2*(j+0.5)/n,o=w1*x+w2*y+b>0;g.fillStyle=o?'rgba(224,122,40,0.16)':'rgba(47,111,184,0.12)';g.fillRect(F.X(-0.5+2*i/n),F.Y(1.5-2*j/n),(F.r-F.l)/n+1,(F.b-F.t)/n+1);}
+ if(Math.abs(w2)>1e-9)F.line([[-0.5,-(w1*-0.5+b)/w2],[1.5,-(w1*1.5+b)/w2]],col.ink,2);else if(Math.abs(w1)>1e-9)F.line([[-b/w1,-0.5],[-b/w1,1.5]],col.ink,2);
+ const T=GATES[Cc.g];let okc=0;const rows=[];GIN.forEach((p,k)=>{const z=w1*p[0]+w2*p[1]+b,y=z>0?1:0,ok=y===T[k];if(ok)okc++;g.fillStyle=T[k]?'#e07a28':'#2f6fb8';g.beginPath();g.arc(F.X(p[0]),F.Y(p[1]),9,0,7);g.fill();if(!ok){g.strokeStyle=col.red;g.lineWidth=3;g.beginPath();g.arc(F.X(p[0]),F.Y(p[1]),14,0,7);g.stroke();}
+  g.fillStyle='#fff';g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(T[k]),F.X(p[0]),F.Y(p[1]));rows.push(['('+p.join(', ')+'): z = '+tr(z,2),'çıkış '+y+' · hedef '+T[k]+(ok?' ✓':' ✗')]);});
+ const wn=Math.hypot(w1,w2);if(wn>1e-9){const cx=Math.abs(w2)>1e-9?0.5:-b/w1,cy=Math.abs(w2)>1e-9?-(w1*0.5+b)/w2:0.5;g.strokeStyle=col.acc;g.lineWidth=2;g.beginPath();g.moveTo(F.X(cx),F.Y(cy));g.lineTo(F.X(cx+0.3*w1/wn),F.Y(cy+0.3*w2/wn));g.stroke();}
+ F.done();F.leg([['hedef 1',' #e07a28'.trim()],['hedef 0','#2f6fb8'],['karar doğrusu w₁x₁ + w₂x₂ + b = 0',col.ink],['ağırlık vektörü (doğruya dik)',col.acc]]);
+ $('cOut').innerHTML=kvh([['Kapı',Cc.g+' · '+okc+' / 4 doğru'+(okc===4?' ✓':'')]].concat(rows).concat(Cc.g==='XOR'||Cc.g==='XNOR'?[['Not','Bu kapı tek bir doğruyla ayrılamaz: ağırlıkları nasıl seçersen seç en fazla 3 / 4.']]:[]).concat(Cc.msg?[['Algılayıcı',Cc.msg]]:[]));}
+// --- D: adım adım geri yayılım ---
+function bpInit(){const n=makeNet({nin:2,hid:[2],nout:1,act:'sigmoid',out:'sigmoid',init:'xavier',seed:4});n.W[0].set([0.6,-0.4,-0.7,0.5]);n.B[0].set([0.1,-0.2]);n.W[1].set([0.8,-0.9]);n.B[1].set([0.05]);TL.D.net=n;TL.D.hist=[];}
+function bpNumeric(n,X,T){const res=[];for(let l=0;l<n.L;l++)for(const P of[n.W[l],n.B[l]])for(let i=0;i<P.length;i++){const v=P[i],h=1e-6;P[i]=v+h;const a=backprop(n,X,T).loss;P[i]=v-h;const b=backprop(n,X,T).loss;P[i]=v;res.push((a-b)/(2*h));}return res;}
+function drawBP(){const Dd=TL.D;if(!Dd.net)bpInit();const n=Dd.net,x=GIN[Dd.x],t=GATES.XOR[Dd.x];const Fw=forward(n,x),G=backprop(n,[x],[t]),num=bpNumeric(n,[x],[t]);
+ const d2=Fw.out[0]-t,d1=[0,1].map(j=>n.W[1][j]*d2*Fw.A[1][j]*(1-Fw.A[1][j]));
+ const c=$('cD'),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const P=[[[W*0.14,HH*0.32],[W*0.14,HH*0.7]],[[W*0.5,HH*0.28],[W*0.5,HH*0.74]],[[W*0.84,HH*0.51]]];
+ g.font='12px Inter,sans-serif';const lab=(x2,y2,s,c2,al)=>{g.fillStyle=col.bg;const w=g.measureText(s).width+8;g.fillRect(x2-w/2,y2-9,w,18);g.fillStyle=c2;g.textAlign='center';g.textBaseline='middle';g.fillText(s,x2,y2);};
+ const edge=(a,b,w,gr,frac)=>{g.strokeStyle=w>0?'rgba(47,111,184,0.75)':'rgba(224,122,40,0.8)';g.lineWidth=1+2.5*Math.min(1,Math.abs(w));g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();const mx=a[0]+(b[0]-a[0])*frac,my=a[1]+(b[1]-a[1])*frac;if(W<520){lab(mx,my,tr(w,2),col.ink);}else{lab(mx,my-9,'w = '+tr(w,3),col.ink);lab(mx,my+9,'∂L/∂w = '+tr(gr,4),col.red);}};
+ for(let j=0;j<2;j++)for(let i=0;i<2;i++)edge(P[0][i],P[1][j],n.W[0][j*2+i],G.gW[0][j*2+i],i===j?0.5:(i===0?0.33:0.67));for(let j=0;j<2;j++)edge(P[1][j],P[2][0],n.W[1][j],G.gW[1][j],0.5);
+ const node=(p,t1,t2,t3)=>{g.fillStyle=col.panel;g.strokeStyle=col.ink;g.lineWidth=1.5;g.beginPath();g.arc(p[0],p[1],W<520?24:30,0,7);g.fill();g.stroke();g.fillStyle=col.ink;g.textAlign='center';g.textBaseline='middle';g.font='600 12px Inter,sans-serif';g.fillText(t1,p[0],p[1]-9);g.font='11px Inter,sans-serif';g.fillText(t2,p[0],p[1]+5);if(t3){g.fillStyle=col.red;g.fillText(t3,p[0],p[1]+18);}};
+ node(P[0][0],'x₁',tr(x[0],0));node(P[0][1],'x₂',tr(x[1],0));for(let j=0;j<2;j++)node(P[1][j],'h'+(j?'₂':'₁'),'a = '+tr(Fw.A[1][j],3),'δ = '+tr(d1[j],4));node(P[2][0],'y','a = '+tr(Fw.out[0],3),'δ = '+tr(d2,4));
+ g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';g.fillText('girdi',P[0][0][0],8);g.fillText('gizli (sigmoid)',P[1][0][0],8);g.fillText('çıkış (sigmoid)',P[2][0][0],8);
+ g.textBaseline='bottom';g.fillText('hedef t = '+t+' · kayıp L = '+tr(G.loss,4)+' (ikili çapraz entropi)',W/2,HH-6);
+ const names=['w₁₁ (x₁→h₁)','w₁₂ (x₂→h₁)','w₂₁ (x₁→h₂)','w₂₂ (x₂→h₂)','b₁','b₂','v₁ (h₁→y)','v₂ (h₂→y)','c (çıkış)'];const vals=[...n.W[0],...n.B[0],...n.W[1],...n.B[1]],grs=[...G.gW[0],...G.gB[0],...G.gW[1],...G.gB[1]];
+ $('bpT').querySelector('tbody').innerHTML=names.map((s,i)=>'<tr><td>'+s+'</td><td class="n">'+tr(vals[i],4)+'</td><td class="n">'+tr(grs[i],6)+'</td><td class="n">'+tr(num[i],6)+'</td></tr>').join('');
+ const all=GIN.map((p,k)=>predict(n,p)[0]);const Lall=evalSet(n,GIN,GATES.XOR);
+ $('dOut').innerHTML=kvh([['Çıkış deltası δ = y − t',tr(d2,4)],['Gizli deltalar δⱼ = vⱼ δ · a(1 − a)',tr(d1[0],4)+' · '+tr(d1[1],4)],['Dört XOR girdisinde çıkış',all.map(v=>tr(v,2)).join(' · ')+' (hedef 0 · 1 · 1 · 0)'],['Ortalama kayıp · doğruluk',tr(Lall.loss,4)+' · '+pct(Lall.acc,0)],['Toplam adım',String(Dd.steps||0)]]);}
+// --- E: derinlik ---
+function drawDepth(){const E=TL.E,c=$('cE'),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const A=ACT[E.act];const fx=[],dx=[];let lo=Infinity,hi=-Infinity;for(let i=0;i<=200;i++){const x=-4+i/25,y=A.f(x),d=A.d(x,y);fx.push([x,y]);dx.push([x,d]);lo=Math.min(lo,y,d);hi=Math.max(hi,y,d);}
+ const F=frame(c,-4,4,Math.min(-1,Math.floor(lo)),Math.max(1,Math.ceil(hi)),'z','',{bh:HH*0.46,leg:true,yf:v=>sig(v,2)});F.line([[-4,0],[4,0]],col.rule,1);F.line(fx,col.acc,2.4);F.line(dx,'#e07a28',2,[5,3]);F.done();F.leg([[A.n+' f(z)',col.acc],['türevi f′(z)','#e07a28']]);
+ const P=depthProbe(E.act,E.init,E.depth,200,7);const ls=P.sd.map(v=>Math.log10(Math.max(v,1e-300))),lg=P.gs.map(v=>Math.log10(Math.max(v,1e-300)));let ylo=Math.floor(Math.min(...ls,...lg)),yhi=Math.ceil(Math.max(...ls,...lg));if(yhi-ylo<2)ylo=yhi-2;ylo=Math.max(ylo,-60);
+ const F2=frame(c,1,E.depth,ylo,yhi,'katman','',{keep:true,t:HH*0.46+40,leg:false,xf:v=>fi(v),yf:v=>'10'+sup(v),yt:ticks(ylo,yhi,4).filter(v=>v%1===0)});F2.line(ls.map((v,i)=>[i+1,v]),col.acc,2.2);F2.line(lg.map((v,i)=>[i+1,v]),'#e07a28',2.2);F2.done();
+ F2.g.fillStyle=col.mute;F2.g.font='600 11px Inter,sans-serif';F2.g.textAlign='left';F2.g.textBaseline='top';F2.g.fillText('derin ağda: sinyalin std’si (mavi) · geri yayılan gradyanın büyüklüğü (turuncu), '+INITN[E.init]+' başlatma',F2.l,HH*0.46+8);
+ const r1=P.sd[P.sd.length-1]/P.sd[0],r2=P.gs[0]/P.gs[P.gs.length-1];$('eOut').innerHTML=kvh([['f′’nin en büyük değeri',sig(Math.max(...dx.map(p=>p[1])),3)],['Sinyal: son / ilk katman',ex10(r1,2)],['Gradyan: ilk / son katman',ex10(r2,2)],['Durum',r1<1e-3||r2<1e-3?'sönüyor (kaybolan sinyal ya da gradyan)':r1>1e3||r2>1e3?'patlıyor':'korunuyor']]);}
+// --- F: hesap makinesi ---
+function calcBuild(){const n=(id,v,cls)=>`<input id="${id}" type="text" inputmode="decimal" value="${v}"${cls?' class="'+cls+'"':''}>`;
+ $('calc').innerHTML=`
+ <div class="cr"><h4>Mimari: parametre, işlem ve bellek</h4><div class="in"><label>katmanlar ${n('k1',"784, 128, 64, 10",'wide')}</label></div><div class="res" id="k1o"></div></div>
+ <div class="cr"><h4>Softmax ve çapraz entropi</h4><div class="in"><label>ham çıkışlar ${n('k2',"2, 1, 0.1",'wide')}</label><label>sıcaklık ${n('k2t',1)}</label><label>doğru sınıf ${n('k2c',1)}</label></div><div class="res" id="k2o"></div></div>
+ <div class="cr"><h4>Öğrenme hızı sınırı ve momentum</h4><div class="in"><label>en büyük eğrilik λ<sub>maks</sub> ${n('k3a',10)}</label><label>en küçük λ<sub>min</sub> ${n('k3b',0.1)}</label></div><div class="res" id="k3o"></div></div>
+ <div class="cr"><h4>Evrişim katmanının çıkış boyutu</h4><div class="in"><label>girdi n ${n('k4n',28)}</label><label>çekirdek k ${n('k4k',5)}</label><label>dolgu p ${n('k4p',0)}</label><label>adım s ${n('k4s',1)}</label></div><div class="res" id="k4o"></div></div>
+ <div class="cr"><h4>Eğitim hesabı: 6·N·D kuralı</h4><div class="in"><label>parametre N ${n('k5n',"1.5e9")}</label><label>eğitim jetonu D ${n('k5d',"4e10")}</label><label>hız (TFLOP/s) ${n('k5f',100)}</label></div><div class="res" id="k5o"></div></div>
+ <div class="cr"><h4>Test doğruluğunun güven aralığı</h4><div class="in"><label>test örneği ${n('k6n',45)}</label><label>doğru ${n('k6k',43)}</label></div><div class="res" id="k6o"></div></div>`;
+ const num=id=>parseFloat(String($(id).value).replace(',','.')),list=id=>String($(id).value).split(/[;,\s]+/).map(s=>parseFloat(s)).filter(v=>isFinite(v));
+ const up=()=>{
+  {const s=list('k1').map(Math.round);if(s.length<2||s.some(v=>v<1))$('k1o').textContent='En az iki pozitif katman genişliği yaz.';else{const a=archCount(s);$('k1o').textContent=fi(a.p)+' parametre · örnek başına ileri geçiş ≈ '+ex10(a.fl,2)+' işlem · 32 bit ağırlıklar '+sig(a.p*4/1e6,3)+' MB, Adam ile eğitimde ≈ '+sig(a.p*16/1e6,3)+' MB (ağırlık, gradyan, iki moment)';}}
+  {const z=list('k2'),T=num('k2t')||1,c=Math.round(num('k2c'))-1;if(!z.length)$('k2o').textContent='Ham çıkışları virgülle yaz.';else{const m=Math.max(...z),e=z.map(v=>Math.exp((v-m)/T)),s=e.reduce((a,b)=>a+b,0),p=e.map(v=>v/s);$('k2o').textContent='olasılıklar: '+p.map(v=>pct(v,1)).join(' · ')+(c>=0&&c<p.length?' · kayıp −ln p = '+sig(-Math.log(p[c]),3)+' (rastgele tahmin ln K = '+sig(Math.log(p.length),3)+')':'');}}
+  {const a=num('k3a'),b=num('k3b');if(!(a>0&&b>0&&a>=b))$('k3o').textContent='λmaks ≥ λmin > 0 olmalı.';else{const k=a/b,q=Math.sqrt(k);$('k3o').textContent='gradyan inişi η < 2/λ = '+sig(2/a,3)+', en iyi η = 2/(λmaks+λmin) = '+sig(2/(a+b),3)+' · koşul sayısı κ = '+sig(k,3)+' · GD her adımda hatayı en az '+sig((k-1)/(k+1),3)+' katına indirir; en iyi momentum (μ = '+sig(((q-1)/(q+1))**2,3)+') ile '+sig((q-1)/(q+1),3)+' katına';}}
+  {const n2=num('k4n'),k=num('k4k'),p=num('k4p'),s=num('k4s');const o=Math.floor((n2+2*p-k)/s)+1;$('k4o').textContent=o>0?'çıkış '+o+' × '+o+' (formül ⌊(n + 2p − k)/s⌋ + 1); her filtre '+(k*k)+' ağırlık + 1 yanlılık (tek kanal)':'Çekirdek girdiden büyük.';}
+  {const N=num('k5n'),Dd=num('k5d'),f=num('k5f')*1e12;const fl=6*N*Dd;$('k5o').textContent=N>0&&Dd>0&&f>0?'≈ '+ex10(fl,2)+' işlem · tek hızlandırıcıyla %100 verimde '+sig(fl/f/86400,3)+' gün ('+sig(fl/f/86400/365,2)+' yıl); gerçekte verim %30–50 civarıdır':'Pozitif değerler gir.';}
+  {const n2=Math.round(num('k6n')),k=Math.round(num('k6k'));if(!(n2>0&&k>=0&&k<=n2))$('k6o').textContent='0 ≤ doğru ≤ örnek olmalı.';else{const p=k/n2,z=1.96,d=1+z*z/n2,c=(p+z*z/(2*n2))/d,h=z*Math.sqrt(p*(1-p)/n2+z*z/(4*n2*n2))/d;$('k6o').textContent='doğruluk '+pct(p,1)+' · %95 güven aralığı (Wilson) '+pct(c-h,1)+' … '+pct(c+h,1)+': '+n2+' örnekle tek bir hata ±'+tr(100/n2,1)+' puan oynatır';}}};
+ for(const i of $('calc').querySelectorAll('input'))i.oninput=up;up();}
+function toolCtl(){
+ $('landSel').innerHTML=Object.keys(LAND).map(k=>`<button data-k="${k}" aria-pressed="${k===TL.A.L}">${LAND[k].n}</button>`).join('');$('landSel').onclick=e=>{const b=e.target.closest('button');if(!b)return;TL.A.L=b.dataset.k;TL.A.start=null;[TL.A.lr1,TL.A.lr2]=LANDLR[TL.A.L];for(const x of $('landSel').children)x.setAttribute('aria-pressed',String(x===b));for(const s of TL.A.sl)s.sync();TL.A.sk.lb.hidden=TL.A.L!=='quad';drawLand();};
+ const op=$('optPick');op.innerHTML='';for(const k of Object.keys(OPT)){const lb=document.createElement('label');lb.innerHTML='<input type="checkbox"> <span style="color:'+OC[k]+';font-weight:600">'+OPT[k]+'</span>';const i=lb.querySelector('input');i.checked=TL.A.on.has(k);i.onchange=()=>{i.checked?TL.A.on.add(k):TL.A.on.delete(k);drawLand();};op.appendChild(lb);}
+ $('ctlA').innerHTML='';TL.A.sl=[mkSlider($('ctlA'),'η: SGD, momentum, Nesterov',-4,0,0.05,v=>sig(10**v,2),()=>TL.A.lr1,v=>{TL.A.lr1=v;drawLand();}),mkSlider($('ctlA'),'η: RMSprop, Adam',-4,0,0.05,v=>sig(10**v,2),()=>TL.A.lr2,v=>{TL.A.lr2=v;drawLand();})];
+ mkSlider($('ctlA'),'Adım sayısı',10,3000,10,v=>fi(v),()=>TL.A.n,v=>{TL.A.n=v;drawLand();});TL.A.sk=mkSlider($('ctlA'),'Koşul sayısı κ (vadinin darlığı)',0,2.5,0.05,v=>sig(10**v,3),()=>TL.A.k,v=>{TL.A.k=v;landKey='';drawLand();});
+ mkSlider($('ctlA'),'Gradyan gürültüsü (küçük yığın)',0,3,0.05,v=>v?sig(v,2):'yok',()=>TL.A.noise,v=>{TL.A.noise=v;drawLand();});
+ $('funSel').innerHTML=Object.keys(FUNS).map(k=>`<button data-k="${k}" aria-pressed="${k===TL.B.fn}">${FUNS[k].n}</button>`).join('');$('funSel').onclick=e=>{const b=e.target.closest('button');if(!b)return;TL.B.fn=b.dataset.k;for(const x of $('funSel').children)x.setAttribute('aria-pressed',String(x===b));drawOver();};
+ $('ctlB').innerHTML='';mkSlider($('ctlB'),'Eğitim noktası',4,40,1,v=>fi(v),()=>TL.B.n,v=>{TL.B.n=v;drawOver();});mkSlider($('ctlB'),'Gürültü σ',0,0.5,0.01,v=>tr(v,2),()=>TL.B.noise,v=>{TL.B.noise=v;drawOver();});
+ mkSlider($('ctlB'),'Polinom derecesi',0,20,1,v=>fi(v),()=>TL.B.d,v=>{TL.B.d=v;drawOver();});mkSlider($('ctlB'),'Düzenleme λ',-9,1,0.1,v=>v<-8.5?'kapalı':sig(10**v,2),()=>TL.B.lam,v=>{TL.B.lam=v;drawOver();});
+ const nb=document.createElement('button');nb.textContent='Yeni örnek çek';nb.onclick=()=>{TL.B.seed++;drawOver();};$('ctlB').appendChild(nb);
+ chips('gateSeg',Object.keys(GATES).map(k=>[k,k]),TL.C.g,k=>{TL.C.g=k;TL.C.msg='';press('gateSeg',k);drawNeuron();});$('ctlC').innerHTML='';
+ TL.C.sl=[mkSlider($('ctlC'),'w₁',-3,3,0.05,v=>tr(v,2),()=>TL.C.w[0],v=>{TL.C.w[0]=v;drawNeuron();}),mkSlider($('ctlC'),'w₂',-3,3,0.05,v=>tr(v,2),()=>TL.C.w[1],v=>{TL.C.w[1]=v;drawNeuron();}),mkSlider($('ctlC'),'b (yanlılık)',-3,3,0.05,v=>tr(v,2),()=>TL.C.b,v=>{TL.C.b=v;drawNeuron();})];
+ chips('bpIn',GIN.map((p,i)=>[String(i),'('+p.join(', ')+') → '+GATES.XOR[i]]),String(TL.D.x),k=>{TL.D.x=+k;press('bpIn',k);drawBP();});$('ctlD').innerHTML='';mkSlider($('ctlD'),'Öğrenme hızı η',0.05,5,0.05,v=>tr(v,2),()=>TL.D.lr,v=>{TL.D.lr=v;});
+ chips('actPick',['relu','leaky','tanh','sigmoid','gelu','softplus'].map(k=>[k,ACT[k].n]),TL.E.act,k=>{TL.E.act=k;press('actPick',k);drawDepth();});chips('initPick',Object.entries(INITN),TL.E.init,k=>{TL.E.init=k;press('initPick',k);drawDepth();});
+ $('ctlE').innerHTML='';mkSlider($('ctlE'),'Derinlik (katman)',5,60,1,v=>fi(v),()=>TL.E.depth,v=>{TL.E.depth=v;drawDepth();});}
+$('pcStep').onclick=()=>{const Cc=TL.C,T=GATES[Cc.g];let e=0;GIN.forEach((p,k)=>{const y=Cc.w[0]*p[0]+Cc.w[1]*p[1]+Cc.b>0?1:0;if(y!==T[k]){const d=(T[k]-y)*0.5;Cc.w[0]+=d*p[0];Cc.w[1]+=d*p[1];Cc.b+=d;e++;}});Cc.msg=e?'bu turda '+e+' hata düzeltildi (η = 0,5)':'hata yok: kural durdu';for(const s of Cc.sl)s.sync();drawNeuron();};
+$('pcReset').onclick=()=>{TL.C.w=[0,0];TL.C.b=0;TL.C.msg='';for(const s of TL.C.sl)s.sync();drawNeuron();};
+$('bpStep').onclick=()=>{const Dd=TL.D,n=Dd.net,x=GIN[Dd.x],t=GATES.XOR[Dd.x];const G=backprop(n,[x],[t]);resetOpt(n);applyGrad(n,G,{lr:Dd.lr,opt:'sgd'});Dd.steps=(Dd.steps||0)+1;drawBP();};
+$('bp100').onclick=()=>{const Dd=TL.D,n=Dd.net;for(let i=0;i<100;i++){const G=backprop(n,GIN,GATES.XOR);resetOpt(n);applyGrad(n,G,{lr:Dd.lr,opt:'sgd'});}Dd.steps=(Dd.steps||0)+100;drawBP();};
+$('bpReset').onclick=()=>{bpInit();TL.D.steps=0;drawBP();};
+// ================= BAŞVURU =================
+function refBuild(){
+ $('netT').querySelector('tbody').innerHTML=NETS.map(r=>'<tr><td>'+r[0]+'</td><td><b>'+r[1]+'</b></td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td></tr>').join('');
+ const AT=[['ReLU','max(0, z)','[0, ∞)','Hızlı, gradyan pozitifte 1; negatifte “ölü” kalabilir. 2010’lardan beri varsayılan.'],['Sızdıran ReLU','z > 0 ise z, değilse 0,01z','(−∞, ∞)','Negatif tarafta küçük eğim: ölü nöron sorunu azalır.'],['tanh','(e^z − e^−z)/(e^z + e^−z)','(−1, 1)','Sıfır merkezli; uçlarda doyar, türev en fazla 1.'],['Sigmoid','1/(1 + e^−z)','(0, 1)','Olasılık çıkışı için; gizli katmanda türev en fazla 0,25 olduğundan gradyan söner.'],['GELU','z · Φ(z)','≈ (−0,17, ∞)','Yumuşak ReLU; Transformer ağlarında yaygın.'],['Softplus','ln(1 + e^z)','(0, ∞)','ReLU’nun pürüzsüz hali; türevi sigmoid.'],['Softmax','e^zₖ / Σ e^zⱼ','(0, 1), toplam 1','Çok sınıflı çıkış katmanı.']];
+ $('actT').querySelector('tbody').innerHTML=AT.map(r=>'<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>').join('');
+ const OT=[['SGD','w ← w − η g','Robbins ve Monro (1951)'],['Momentum','v ← μv − ηg; w ← w + v','Polyak (1964)'],['Nesterov','gradyan “ileriye bakılan” noktada','Nesterov (1983)'],['RMSprop','s ← 0,9s + 0,1g²; w ← w − ηg/√s','Tieleman ve Hinton (2012)'],['Adam','m, s hareketli ortalamaları; yanlılık düzeltmeli; w ← w − η m̂/(√ŝ + ε)','Kingma ve Ba (2014)']];
+ $('optT').querySelector('tbody').innerHTML=OT.map(r=>'<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('');
+ $('irisT').querySelector('tbody').innerHTML=[0,1,2].map(s=>{const R=IRIS.filter(r=>r[4]===s);return'<tr><td><i>'+IRIS_N[s]+'</i></td>'+[0,1,2,3].map(j=>{const v=R.map(r=>r[j]),m=v.reduce((a,b)=>a+b,0)/v.length,sd=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/(v.length-1));return'<td class="n">'+tr(m,2)+' ± '+tr(sd,2)+'</td>';}).join('')+'</tr>';}).join('');
+ const GL=[['Ağırlık (weight)','Bir bağlantının gücü; eğitimle ayarlanan sayı.'],['Yanlılık (bias)','Nöronun eşiğini kaydıran sabit.'],['Etkinleştirme (activation)','Nöronun toplamına uygulanan doğrusal olmayan fonksiyon.'],['Kayıp (loss)','Tahminin ne kadar kötü olduğunu ölçen sayı; eğitim onu küçültür.'],['Gradyan','Kaybın her ağırlığa göre türevi; en dik artış yönü.'],['Geri yayılım (backpropagation)','Gradyanları zincir kuralıyla çıkıştan girdiye hesaplama.'],['Öğrenme hızı (learning rate)','Her adımın boyu, η.'],['Dönem (epoch)','Eğitim verisinin tamamının bir kez kullanılması.'],['Yığın (mini-batch)','Bir adımda kullanılan örnek grubu.'],['Aşırı uydurma (overfitting)','Eğitim verisini ezberleyip yeni veride kötüleşme.'],['Düzenleme (regularization)','Modeli basit tutmaya zorlayan ek terim ya da yöntem.'],['Dropout','Eğitimde nöronların rastgele kapatılması.'],['Test kümesi','Eğitimde hiç kullanılmayan, genellemeyi ölçen veri.'],['Hiperparametre','Eğitimle değil elle seçilen ayar: η, yığın boyu, katman sayısı.']];
+ $('gloT').querySelector('tbody').innerHTML=GL.map(([a,b])=>'<tr><td><b>'+a+'</b></td><td>'+b+'</td></tr>').join('');
+ const HI=[['1943','McCulloch ve Pitts: mantık kapısı gibi çalışan yapay nöron.'],['1949','Hebb: “birlikte ateşlenen nöronlar birbirine bağlanır”.'],['1951','Robbins ve Monro: stokastik yaklaşım, SGD’nin temeli.'],['1958','Rosenblatt’ın algılayıcısı ve Mark I makinesi.'],['1962','Novikoff: algılayıcı yakınsama teoremi.'],['1969','Minsky ve Papert, “Perceptrons”: tek katmanın sınırları; ilgi azalır.'],['1970–74','Linnainmaa (otomatik türev) ve Werbos (tez): geri yayılımın kökleri.'],['1982','Hopfield ağı: belleği enerji minimumu olarak saklayan ağ.'],['1986','Rumelhart, Hinton ve Williams: geri yayılım gizli temsiller öğretir.'],['1989','Cybenko: evrensel yaklaşım teoremi; LeCun: posta kodu okuyan evrişimli ağ.'],['1997','Hochreiter ve Schmidhuber: LSTM.'],['1998','LeNet-5 ve MNIST veri seti.'],['2006','Hinton ve ark.: derin ağları katman katman ön eğitim.'],['2010','Glorot ve Bengio: başlatma; ReLU yaygınlaşır.'],['2012','AlexNet ImageNet’i büyük farkla kazanır; derin öğrenme patlaması.'],['2014','Adam, dropout, GAN.'],['2015','Toplu normalleştirme ve ResNet: yüzlerce katman.'],['2017','Transformer: “Attention Is All You Need”.'],['2018–2020','BERT, GPT-2, GPT-3: büyük dil modelleri.'],['2024','Hopfield ve Hinton’a Nobel Fizik Ödülü: yapay sinir ağlarıyla makine öğrenmesini mümkün kılan temel keşifler.']];
+ $('hist').innerHTML=HI.map(([y,t])=>'<li><b>'+y+'</b> '+t+'</li>').join('');
+ const MY=[['Yapay nöron beyindeki nöronun kopyasıdır.','Esinlenme vardır ama benzerlik kabadır: gerçek nöronlar zaman içinde atım üretir, binlerce sinapsla karmaşık kimyasal süreçler yürütür. Yapay nöron bir ağırlıklı toplam ve bir fonksiyondan ibarettir.'],
+  ['Eğitim kaybı düştükçe model iyileşir.','Yalnızca test (doğrulama) kaybı düşüyorsa. “Aşırı uydurma” düzeninde eğitim kaybı sıfıra giderken test kaybı yükselir.'],
+  ['Daha büyük öğrenme hızı daha hızlı öğrenme demektir.','Bir sınıra kadar. Eğriliği L olan bir vadide η > 2/L olunca adımlar büyüyerek ıraksar.'],
+  ['Ağ doğrusal olmayan bir şey öğreniyorsa çok katmanlı olmalıdır.','Doğru öznitelikle tek nöron da yeter: XOR, x·y özniteliğiyle gizli katmansız çözülür. Derin ağların gücü, bu öznitelikleri kendi başına bulabilmesidir.'],
+  ['%97 test doğruluğu %97 kesinlik demektir.','45 test örneğinde tek bir hata doğruluğu 2,2 puan oynatır; güven aralığı geniştir. Hesap makinesindeki Wilson aralığına bak.'],
+  ['Ağ yerel bir çukura takılırsa öğrenemez.','Yüksek boyutta kritik noktaların çoğu eyer noktasıdır ve yerel minimumların kaybı genellikle küresel minimuma yakındır. Asıl zorluk çoğu zaman düzlükler ve kötü koşullanmadır.']];
+ $('myth').innerHTML=MY.map(([a,b])=>'<li><b>“'+a+'”</b> '+b+'</li>').join('');
+ const CA=[['Veri sızıntısı','Test verisi eğitim sırasında herhangi bir yoldan (ön işleme, ayar seçimi, kopya örnekler) modele sızarsa ölçülen başarı gerçeği yansıtmaz. Test kümesi en sona saklanmalı; ayar seçimi için ayrı bir doğrulama kümesi kullanılmalı.'],
+  ['Yanlı veri','Model, verinin aynasıdır. Bir grubun az ya da çarpık temsil edildiği veriyle eğitilen model o grupta daha kötü çalışır. Ortalama doğruluk bu farkı gizleyebilir: sonuçları alt gruplara göre ayrı ölç.'],
+  ['Aşırı güven','Softmax çıkışı bir olasılık gibi görünse de büyük ağlar çoğu zaman gereğinden emindir. Eğitim verisinden uzak bir noktada bile %99 diyebilir: laboratuvarda verinin dışında kalan köşelere bak.'],
+  ['Dağılım kayması','Model, eğitim verisine benzeyen girdilerde güvenilirdir. Kamera, mevsim, cihaz ya da kullanıcı kitlesi değişince başarı sessizce düşebilir; canlıdaki performansı izle.'],
+  ['Ezberleme ve gizlilik','Büyük ağlar eğitim örneklerini kelimesi kelimesine ezberleyebilir (rastgele etiketler düzenine bak). Kişisel veriyle eğitilen bir model bu veriyi istemeden geri verebilir.'],
+  ['Küçük test kümesi','Birkaç düzine örnekle ölçülen doğruluğun belirsizliği büyüktür. İki modeli karşılaştırırken farkın güven aralığından büyük olup olmadığına bak.']];
+ $('cards').innerHTML=CA.map(([a,b])=>`<div><h4>${a}</h4><p>${b}</p></div>`).join('');}
+function tryBuild(){const T=[
+ ['“XOR: gizli katman yok” düzenini çalıştır. Doğruluk neden %50 civarında takılıyor? Sonra girdilere x·y ekle.','Tek çıkış nöronu düzlemi bir doğruyla böler; XOR’da karşı köşeler aynı sınıftır ve hiçbir doğru bunları ayıramaz. Kayıp ln 2 ≈ 0,69 civarında kalır. x·y eklenince sınıf tam olarak bu özniteliğin işaretine bağlı olur: tek nöron birkaç dönemde %100’e ulaşır.'],
+ ['“İki kollu sarmal”ı önce 1 gizli katman × 4 nöronla, sonra varsayılan mimariyle eğit. Fark nedir?','Dört nöron en fazla dört doğru çizer; sarmalın kıvrımlarını izleyemez ve doğruluk %60–70’te kalır. 12-12-8 ağ, katmanlar üst üste bindikçe kıvrımlı bir sınır kurar ve %99’a çıkar. Ağ çizimindeki küçük haritalarda katman ilerledikçe nöronların karmaşıklaştığını gör.'],
+ ['“Çok büyük öğrenme hızı” düzeninde η’yı adım adım düşür. Kayıp hangi değerin altında düzgün düşmeye başlıyor?','Bu ağda yaklaşık 4’ün altında kayıp yerleşir, 2’de baştan sona düzgün düşer. Teori: eğriliği λ olan bir yönde η < 2/λ olmalı; kayıp yüzeyinin en dik yönü sınırı belirler. Eniyileme manzarası aracında aynı sınırı kuadratik vadide gör: κ = 1 iken η = 2’de salınım başlar.'],
+ ['“Aşırı uydurma” düzeninde test kaybının en düşük olduğu dönemi bul. O andan sonra karar sınırına ne oluyor?','Birkaç düzine dönemde test kaybı en düşüğe iner (grafikte turuncu nokta), sonra yükselir. Bu sırada sınır tek tek gürültülü noktaları çevrelemek için kıvrılır. Erken durdurma, eğitimi o noktada kesmektir. “Düzenleme” düzeninde aynı veri ve ağla sınırın yumuşak kaldığını gör.'],
+ ['“Kaybolan gradyan” düzeninde gradyan grafiğine bak. Sonra etkinleştirmeyi ReLU yap. Ne değişti?','Sigmoid’in türevi en fazla 0,25’tir; altı katman geriye gidince gradyan binlerce kat küçülür ve ilk katmanlar neredeyse hiç güncellenmez. ReLU (türevi 1) ve He başlatmayla katmanların gradyanları aynı büyüklükte kalır ve ağ öğrenmeye başlar.'],
+ ['Tek nöron aracında VE kapısı için ağırlıkları elle bul. Sonra XOR’u dene.','VE için w₁ = w₂ = 1, b = −1,5 çalışır: yalnızca (1, 1)’de toplam pozitif olur. VEYA için b = −0,5 yeter. XOR’da en fazla 3 / 4 doğru alırsın; algılayıcı kuralı da sonsuza kadar döner.'],
+ ['Aşırı uydurma aracında Runge fonksiyonunu 12 noktayla seç. Derece 11’de ne oluyor? Sonra λ’yı 10⁻³ yap.','Derece 11 ile polinom 12 noktanın hepsinden geçer (eğitim hatası ≈ 0) ama uçlarda çılgınca salınır: test hatası patlar. Bu, Runge’nin 1901’de bulduğu olaydır. Küçük bir L2 düzenlemesi katsayıları bastırır, salınım söner ve test hatası en iyi dereceye yakın düzeye iner.'],
+ ['Süsen düzeninde Setosa noktalarından birini seç. Ağ ne kadar emin? Versicolor ile Virginica’nın sınırındaki bir noktayla karşılaştır.','Setosa taç yaprakları belirgin biçimde küçüktür; ağ bu noktalarda %99’dan emin olur. Versicolor–Virginica sınırındaki noktalarda olasılıklar %50–70 civarındadır; testte yapılan bir iki hata hep bu bölgededir. Fisher’ın 1936 verisi tam bu yüzden sınıflandırmanın klasik örneğidir.']];
+ $('tryBox').innerHTML=T.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');}
+// ================= DOĞRULAMA =================
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]==='geçti'?'<span class="ok">geçti</span>':'<span class="bad">'+r[5]+'</span>'}</td></tr>`).join('');}
+$('runT').onclick=async()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';const was=run;run=false;await new Promise(r=>setTimeout(r,30));const t0=performance.now();const R2=runTests();vtable(R2);b.disabled=false;b.textContent='Testleri tekrar çalıştır';run=was;$('vnote').textContent='Şimdi tarayıcında çalıştırıldı ('+tr((performance.now()-t0)/1000,1)+' sn); '+R2.filter(r=>r[5]==='geçti').length+' / '+R2.length+' geçti.';};
+// ================= İNDİRME VE PAYLAŞIM =================
+function csv(){let o='# Bilim Lab 58 · Yapay sinir agi egitimi · veri='+(C.pts?'kendi':C.ds)+'; mimari='+net.sz.join('-')+'; etkinlestirme='+C.act+'; eniyileyici='+C.opt+'; lr='+sig(LR(),3)+'; yigin='+(C.bs||'tumu')+'; L2='+(C.l2?sig(10**C.l2,3):0)+'; dropout='+C.drop+'\ndonem;egitim_kaybi;test_kaybi;egitim_dogrulugu;test_dogrulugu;agirlik_normu;'+net.W.map((w,l)=>'gradyan_k'+(l+1)).join(';')+'\n';
+ const f=(v,d)=>isFinite(v)?tr(v,d):'';for(const h of H)o+=[h.e,f(h.trL,6),f(h.teL,6),f(h.trA,4),f(h.teA,4),f(h.wn,4),...h.gn.map(v=>v.toExponential(3).replace('.',','))].join(';')+'\n';
+ o+='\n# noktalar\nno;x;y;sinif;kume;'+Array.from({length:net.sz[net.L]},(_,k)=>'p'+k).join(';')+'\n';D.pts.forEach((p,i)=>{const q=predict(net,xin(p));o+=[i+1,f(p[0],4),f(p[1],4),p[2],p[3]?'test':'egitim',...[...q].map(v=>f(v,4))].join(';')+'\n';});return o.replace(/−/g,'-');}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent='CSV’yi kopyala',1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;for(const id of['csvBtn','pngBtn'])$(id).hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>dl&&save('sinir-agi-'+(C.pre||'kendi')+'.csv',csv(),$('csvBtn'));$('pngBtn').onclick=()=>{if(!dl)return;drawMap();$('cv').toBlob(b=>b&&save('sinir-agi-'+(C.pre||'kendi')+'.png',b,$('pngBtn')),'image/png');};
+function fromObj(o){if(!o||typeof o!=='object')throw 0;const n=newC();const N=v=>typeof v==='number'&&isFinite(v);const cl=(v,a,b,d)=>N(v)?Math.max(a,Math.min(b,v)):d;
+ n.pre=PRE[o.pre]?o.pre:'';if(DS[o.ds])n.ds=o.ds;n.n=Math.round(cl(o.n,20,600,200));n.noise=cl(o.noise,0,1,0.1);n.test=cl(o.test,0,0.7,0.3);n.seed=Math.round(cl(o.seed,1,1e6,1));n.wseed=Math.round(cl(o.wseed,1,1e6,1));
+ if(Array.isArray(o.feats)){const f=o.feats.filter(k=>FEAT[k]);if(f.length)n.feats=[...new Set(f)];}if(Array.isArray(o.hid))n.hid=o.hid.slice(0,6).map(v=>Math.round(cl(v,1,64,4)));
+ if(['relu','leaky','tanh','sigmoid','gelu'].includes(o.act))n.act=o.act;if(INITN[o.init])n.init=o.init;if(OPT[o.opt])n.opt=o.opt;n.lr=cl(o.lr,-4,1.3,-2);n.bs=BSL.includes(o.bs)?o.bs:16;n.l2=o.l2===0?0:cl(o.l2,-5,-1,0);n.drop=cl(o.drop,0,0.6,0);
+ if(['1','2','3'].includes(o.spd))n.spd=o.spd;const l=o.Ly||{};for(const k in n.Ly)if(typeof l[k]==='boolean')n.Ly[k]=l[k];
+ if(Array.isArray(o.pts)){const p=o.pts.slice(0,300).filter(q=>Array.isArray(q)&&q.length>=3&&N(q[0])&&N(q[1])).map(q=>[cl(q[0],-1.15,1.15,0),cl(q[1],-1.15,1.15,0),[0,1,2].includes(q[2])?q[2]:0,q[3]?1:0]);if(p.length)n.pts=p;}return n;}
+function applyObj(o){C=fromObj(o);buildData();buildNet();sel=-1;focus=null;ctlBuild();press('pre',C.pre);redraw();}
+$('shCopy').onclick=async()=>{const o=JSON.parse(JSON.stringify(C));if(o.pts&&o.pts.length>300)o.pts=o.pts.slice(0,300);if(o.pts)o.pts=o.pts.map(p=>[+p[0].toFixed(3),+p[1].toFixed(3),p[2],p[3]]);const code='BL58:'+JSON.stringify(o);$('shIn').value=code;try{await navigator.clipboard.writeText(code);$('shCopy').textContent='Kopyalandı';}catch(e){$('shCopy').textContent='Kutudan kopyala';}setTimeout(()=>$('shCopy').textContent='Kodu kopyala',1600);logE('Paylaşım kodu üretildi.');};
+$('shLoad').onclick=()=>{const t=$('shIn').value.trim();try{if(!t.startsWith('BL58:'))throw 0;const o=JSON.parse(t.slice(5));pushUndo();applyObj(o);logE('Paylaşım kodundan yüklendi.');}catch(e){$('shLoad').textContent='Kod geçersiz';setTimeout(()=>$('shLoad').textContent='Koddan yükle',1600);}};
+// ================= DÜĞMELER, DÖNGÜ, AÇILIŞ =================
+$('play').onclick=()=>{run=!run;$('play').textContent=run?'Durdur':'Eğit';if(run&&H.length&&!isFinite(H[H.length-1].trL)){buildNet();}};
+$('stepB').onclick=()=>{oneEpoch();redraw();};
+$('reset').onclick=()=>{C.wseed++;buildNet();logE('Ağırlıklar yeni rastgele değerlerle başlatıldı.');redraw();};
+$('regen').onclick=()=>{pushUndo();C.seed++;C.pts=null;buildData();rebuild('Yeni bir örnek çekildi.');};
+$('clearPts').onclick=()=>{pushUndo();C.pts=[];D.pts=[];D.k=2;C.pre='';press('pre','');press('dsSeg','');rebuild('Noktalar temizlendi. Fare aracını “A ekle” ya da “B ekle” yapıp düzleme tıkla.');C.tool='a';press('toolSeg','a');};
+$('undo').onclick=()=>{if(!UNDO.length)return;const s=JSON.parse(UNDO.pop());$('undo').disabled=!UNDO.length;C=fromObj({...s.C,pts:s.pts||s.C.pts});buildData();buildNet();ctlBuild();press('pre',C.pre);logE('Geri alındı.');redraw();};
+document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea,button'))return;if(e.key===' '){e.preventDefault();$('play').click();}else if(e.key==='z'||e.key==='Z'){$('undo').click();}});
+let fr=0;
+function loop(){if(run&&net){const t0=performance.now(),n=SPN[C.spd];let k=0;while(k<n&&performance.now()-t0<14){if(!oneEpoch())break;k++;}fr++;renderMap();drawMap();if(fr%2===0)drawNet();if(fr%3===0){charts();readouts();}}requestAnimationFrame(loop);}
+function redrawAll(){colors();landKey='';if(net)redraw();drawTool();}
+const ro=new ResizeObserver(()=>{if(net){drawMap();drawNet();charts();drawTool();}});for(const id of['mainW','netW','araclar'])ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if(location.search.includes('pwtest'))window.__t={get C(){return C;},get net(){return net;},get H(){return H;},get D(){return D;},TL,loadPreset,oneEpoch,redraw,toolTab,fromObj,applyObj,csv,runTests,setRun:v=>{run=v;}};
+function start(d){colors();chips('spd',SPD,'2',k=>{C.spd=k;press('spd',k);});chips('pre',Object.entries(PRE).map(([k,v])=>[k,v[0]]),'spiral',k=>loadPreset(k));chips('tabs',TABS,'tA',k=>toolTab(k));
+ refBuild();tryBuild();vtable(STATIC.rows);[TL.A.lr1,TL.A.lr2]=LANDLR.quad;toolCtl();calcBuild();bpInit();
+ let ok=false;if(d&&d.C){try{applyObj(d.C);ok=true;}catch(e){}}if(!ok)loadPreset('spiral',true);UNDO.length=0;$('undo').disabled=true;
+ toolTab('tA');logE('Laboratuvar açıldı: '+net.sz.join(' – ')+' ağ, '+D.pts.length+' nokta. “Eğit”e bas.');requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({C:JSON.parse(JSON.stringify(C))}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

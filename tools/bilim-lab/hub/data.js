@@ -56,6 +56,7 @@ const D={
 ,55:{tarih:'29 Aralık 2026',baslik:'Topoloji',ozet:'Möbius şeridinde ayna görüntüsüne dönen karınca, Klein şişesi ve Boy yüzeyi; çokyüzlüleri kesip biçince değişmeyen V − E + F; düğümleri döndür ve gevşet: Alexander polinomu ve renklendirmeler değişmez. Şerit kesme, Gauss–Bonnet, Königsberg; Knot Atlas ile karşılaştırıldı.'}
 ,56:{tarih:'30 Aralık 2026',baslik:'Kuantum dolanıklık ve Bell eşitsizliği',ozet:'Bell testi tezgâhı: dolanık foton ve spin çiftleri, Bell durumları, gürültü, uzaklık, fiber kaybı, dedektör verimi ve ışık konisi. S’yi ölç; yerel gizli değişken modelleri, tespit hilesi ve haberleşen model; CHSH oyunu, GHZ–Mermin, E91 kuantum anahtarı ve boşluk avcısı. Aspect 1982’den ETH 2023’e deneylerle karşılaştırıldı, 18 test.'}
 ,57:{tarih:'30 Aralık 2026',baslik:'Trafik ve kentleşme',ozet:'Sebepsiz doğan hayalet sıkışıklıklar (IDM ve Nagel–Schreckenberg), dalga sönümleyen araçlar, ışıkta kuyruğun dalga kuramı, Braess paradoksu, fraktal kent büyümesi, Zipf yasası ve Türkiye, kentsel ölçeklenme. 17 test.'}
+,58:{tarih:'31 Aralık 2026',baslik:'Yapay sinir ağı eğitimi',ozet:'Sıfırdan yazılmış bir sinir ağını tarayıcıda eğit: karar sınırı, nöron haritaları, kayıp ve katman katman gradyan. XOR, sarmallar, süsen çiçekleri, aşırı uydurma, kaybolan gradyan, ezberleme; eniyileme manzarası, Runge olayı, algılayıcı, adım adım geri yayılım. 17 test.'}
 };
 const PREV=[
 ["Atom ve Molekül Orbital Simülatörü","Kuantum · orbitaller","https://claude.ai/artifact/8PhqyS1AKUjDywBJsjnPmE"],
