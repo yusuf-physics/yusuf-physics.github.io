@@ -28,7 +28,7 @@ kitap kendi tablosunda 🔄 olarak işaretlidir; bir derinleştirme bitince o ha
 | 2 | M2 Analiz I | 257 s. | 36 KB / 69 / 15; 0/15 | ✅ 23 Aralık: 2. sürüm 435 s.; 76 KB / 179 / 66; 15/15 çıtayı geçiyor |
 | 3 | F1 Mekanik | 210 s. | 31 KB / 39 / 12; 0/15 | ✅ 29 Aralık: 2. sürüm 369 s.; 68 KB / 121 / 58; 15/15 çıtayı geçiyor |
 | 4 | F2 Elektrik ve Manyetizma | 338 s. | 48 KB / 98 / 51; 3/19 | ✅ 31 Aralık: 2. sürüm 447 s.; 67 KB / 146 / 82; 19/19 çıtayı geçiyor |
-| 5 | F3 Titreşimler, Dalgalar ve Optik | 388 s. | 70 KB / 111 / 47; 15/16 | 🔄 31 Aralık: küçük eksikler (b03 kanıt; b06, b07 sayfa; 16 bölümün doğrulanması) |
+| 5 | F3 Titreşimler, Dalgalar ve Optik | 388 s. | 70 KB / 111 / 47; 15/16 | ✅ 31 Aralık: 393 s.; 71 KB / 114 / 49; 16/16 çıtayı geçiyor, 16/16 doğrulandı |
 | 6 | M1 Mantık, Kümeler ve Kanıt | 409 s. | 69 KB / 136 / 42; 13/17 | 🔄 31 Aralık: küçük eksikler (b08, b10, b12, b13; 17 bölümün doğrulanması) |
 
 **31 Aralık 2026:** Kullanıcının isteğiyle 5 ve 6 bitince bu tablo kapanır; bundan sonra her gün bir yeni kitap, ilk yazımda çıtayı sağlayarak yazılır (sıra: M5 → F5 → M6 → F6 …).
@@ -40,7 +40,7 @@ kitap kendi tablosunda 🔄 olarak işaretlidir; bir derinleştirme bitince o ha
 | F0 | Fiziksel Model Nasıl Kurulur? | Tek başına da yayımlanan giriş kısmı (21 s.) | ✅ |
 | F1 | Fizik I — Mekanik: Hareketin Hikâyesi | Ölçme, kinematik, Newton, enerji, momentum, dönme, kütleçekim, salınımlar, akışkanlar (2. sürüm 369 s., 29 Aralık 2026; ilk sürüm 210 s.) | ✅ |
 | F2 | Fizik II — Elektrik ve Manyetizma | Coulomb'dan Maxwell'e: alanlar, Gauss, potansiyel, devreler, manyetizma, indüksiyon, Maxwell denklemleri (2. sürüm 447 s., 31 Aralık 2026; ilk sürüm 338 s.) | ✅ |
-| F3 | Fizik III — Titreşimler, Dalgalar ve Optik | Dalga denklemi, ses, girişim, kırınım, geometrik ve dalga optiği, polarizasyon (388 s.) | ✅ |
+| F3 | Fizik III — Titreşimler, Dalgalar ve Optik | Dalga denklemi, ses, girişim, kırınım, geometrik ve dalga optiği, polarizasyon (gözden geçirilmiş sürüm 393 s., 31 Aralık 2026; ilk sürüm 388 s.) | ✅ |
 | F4 | Fizik IV — Modern Fizik | Görelilik, atomlar, kara cisim, ışık kuantumu, Bohr, madde dalgaları, Schrödinger, tünelleme, belirsizlik ve Bell, hidrojen ve spin, çekirdek, fisyon ve füzyon (2. sürüm 428 s., 24 Aralık 2026; ilk sürüm 242 s.) | ✅ |
 | F5 | Matematiksel Fizik | Vektör ve tensör analizi, lineer uzaylar, Fourier, özel fonksiyonlar, Green fonksiyonları, kompleks yöntemler, grup teorisi | ⏳ |
 | F6 | Klasik Mekanik (Analitik Mekanik) | Varyasyon hesabı, Lagrange, Hamilton, Noether, kanonik dönüşümler, Hamilton–Jacobi, katı cisim | ⏳ |
