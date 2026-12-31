@@ -37,6 +37,9 @@ def ek(num,suf):
     if base in('den','dan','ten','tan'): return d+a2+'n'
     if base in('i','ı','u','ü','yi','yı','yu','yü'): return ('y' if vf else '')+i4
     if base in('in','ın','un','ün','nin','nın','nun','nün'): return ('n' if vf else '')+i4+'n'
+    if re.fullmatch('[dt][iıuü]r',base): return d+i4+'r'
+    if base in('le','la','yle','yla'): return ('y' if vf else '')+'l'+a2
+    if re.fullmatch('n?[iıuü]nki',base): return ('n' if vf else '')+i4+'nki'
     return None
 yaz='--yaz' in sys.argv
 deg=0

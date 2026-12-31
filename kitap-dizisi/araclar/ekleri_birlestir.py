@@ -69,9 +69,15 @@ bas, kalan = t.split('\\midrule\n\\endhead\n', 1)
 satirlar_kron, son = kalan.split('\\bottomrule', 1)
 var_kron = [l for l in satirlar_kron.split('\n') if l.strip()]
 def yil(s):
+    """Sıralama yılı; MÖ eksi, ``4.\\ yy'' gibi yüzyıllar yüzyılın ortası sayılır."""
+    s = s.replace('\\', ' ')
+    eksi = -1 if 'MÖ' in s else 1
     m = re.search(r'(\d{3,4})', s)
-    return int(m.group(1)) if m else 9999
-mevcut = {(yil(l.split('&')[0]), norm(l.split('&', 1)[1])[:40]) for l in var_kron if '&' in l}
+    if m:
+        return eksi * int(m.group(1))
+    m = re.search(r'(\d{1,2})\.\s*(?:yy|yüzyıl)', s)
+    return eksi * (int(m.group(1)) * 100 - 50) if m else 9999
+mevcut = {(yil(l.split('&')[0]), norm(re.sub(r'\s*\(\d+\)\s*\\\\\s*$', '', l.split('&', 1)[1]))[:40]) for l in var_kron if '&' in l}
 eklenen_kron = []
 for y, olay, n in yeni_kron:
     olay = olay.rstrip('.') + '.'
@@ -87,8 +93,8 @@ desc_bas, desc_govde = kk.split('\n', 1)
 desc_govde, desc_son = desc_govde.split('\\end{description}', 1)
 var_kim = [l for l in desc_govde.split('\n') if l.strip().startswith('\\item')]
 def dogum(l):
-    m = re.search(r'\((?:y\.\s*)?(?:MÖ\s*)?(\d{3,4})', l)
-    return int(m.group(1)) if m else 9999
+    m = re.search(r'\(([^)]*\d[^)]*)\)', l)
+    return yil(re.split('--|–', m.group(1))[0]) if m else 9999
 var_adlar = [norm(re.match(r'\\item\[(.*?)\(', l).group(1)) if re.match(r'\\item\[(.*?)\(', l) else norm(l) for l in var_kim]
 eklenen_kim = []
 for ad, acik, n in yeni_kim:
