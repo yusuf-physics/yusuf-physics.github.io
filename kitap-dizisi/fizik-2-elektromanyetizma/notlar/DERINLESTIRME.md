@@ -148,5 +148,5 @@ derinleştirecek; F2 giriş düzeyinde ama eksiksiz kanıtla kalır.
 | b16 | ✅ 31 Aralık | 66,2 / 16 / 9 / 4 / 18 / 6 (tamam) | 19 |
 | b17 | ✅ 31 Aralık | 65,2 / 12 / 6 / 4 / 16 / 8 (tamam) | 19 |
 | b18 | ✅ 31 Aralık | 60,8 / 15 / 9 / 4 / 15 / 6 (tamam) | 18 |
-| b19 | ⏳ | 46,5 / 8 / 4 / 3 / 13 / 7 | 14 |
+| b19 | ✅ 31 Aralık | 63,8 / 12 / 7 / 4 / 14 / 7 (tamam) | 18 |
 | ekler, kaynakça, bütün kitap, yayım | ⏳ | | |
