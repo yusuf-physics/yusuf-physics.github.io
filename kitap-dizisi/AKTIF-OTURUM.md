@@ -5,3 +5,4 @@ Bir oturum, burada başka bir oturuma ait geçerli bir satır görürse o kitaba
 
 | Hat | Kitap | Üstlenen oturum | Başlangıç (UTC) |
 |---|---|---|---|
+| Matematik | M5 Diferansiyel Denklemler | zamanlanmış görev, https://claude.ai/code/session_01MqEZByVxCj2o5EuiYFFFGZ | 2026-12-31 23:00 |

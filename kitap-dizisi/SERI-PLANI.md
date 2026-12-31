@@ -71,7 +71,7 @@ kitap kendi tablosunda 🔄 olarak işaretlidir; bir derinleştirme bitince o ha
 | M2 | Analiz I — Tek Değişkenli | Reel sayılar, diziler, limit, süreklilik, türev, integral, seriler (2. sürüm 435 s., 23 Aralık 2026; ilk sürüm 257 s.) | ✅ |
 | M3 | Analiz II — Akışın Hikâyesi (Çok Değişkenli ve Vektör Analizi) | Rⁿ, kısmi türev, türev ve zincir kuralı, uç değerler, ters/kapalı fonksiyon, Lagrange, katlı integral, değişken değiştirme, eğri ve yüzey integralleri, Green, Gauss, Stokes, diferansiyel formlar (397 s., 27 Aralık 2026; 73 KB / 141 / 47; 15/15 çıtayı geçiyor) | ✅ |
 | M4 | Lineer Cebir — Doğrusallığın Hikâyesi | Doğrusal denklemler, matrisler, determinant, vektör uzayları, taban ve boyut, doğrusal dönüşümler, özdeğerler, Jordan biçimi, iç çarpım, dikgen dönüşümler, spektral teorem, SVD, Markov ve PageRank, sayısal lineer cebir, tensörler (389 s., 30 Aralık 2026; 71 KB / 127 / 45; 15/15 çıtayı geçiyor) | ✅ |
-| M5 | Diferansiyel Denklemler | Adi diferansiyel denklemler, varlık-teklik, sistemler, Laplace, seri çözümleri | ⏳ |
+| M5 | Diferansiyel Denklemler — Değişimin Hikâyesi | Adi diferansiyel denklemler, varlık-teklik, sayısal yöntemler, ikinci mertebe doğrusal denklemler ve titreşimler, Laplace, sistemler ve faz düzlemi, kararlılık, limit çevrimleri ve kaos, seri çözümleri, Bessel, Sturm–Liouville, simetriler | 🔄 |
 | M6 | Soyut Cebir | Gruplar, halkalar, cisimler, Galois kuramı | ⏳ |
 | M7 | Reel Analiz ve Ölçü Teorisi | Lebesgue ölçüsü ve integrali, Lp uzayları | ⏳ |
 | M8 | Kompleks Analiz | Holomorf fonksiyonlar, Cauchy, rezidüler, konformal dönüşümler | ⏳ |
