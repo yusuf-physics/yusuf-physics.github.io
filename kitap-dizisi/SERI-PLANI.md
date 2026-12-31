@@ -29,9 +29,9 @@ kitap kendi tablosunda 🔄 olarak işaretlidir; bir derinleştirme bitince o ha
 | 3 | F1 Mekanik | 210 s. | 31 KB / 39 / 12; 0/15 | ✅ 29 Aralık: 2. sürüm 369 s.; 68 KB / 121 / 58; 15/15 çıtayı geçiyor |
 | 4 | F2 Elektrik ve Manyetizma | 338 s. | 48 KB / 98 / 51; 3/19 | ✅ 31 Aralık: 2. sürüm 447 s.; 67 KB / 146 / 82; 19/19 çıtayı geçiyor |
 | 5 | F3 Titreşimler, Dalgalar ve Optik | 388 s. | 70 KB / 111 / 47; 15/16 | ✅ 31 Aralık: 393 s.; 71 KB / 114 / 49; 16/16 çıtayı geçiyor, 16/16 doğrulandı |
-| 6 | M1 Mantık, Kümeler ve Kanıt | 409 s. | 69 KB / 136 / 42; 13/17 | 🔄 31 Aralık: küçük eksikler (b08, b10, b12, b13; 17 bölümün doğrulanması) |
+| 6 | M1 Mantık, Kümeler ve Kanıt | 409 s. | 69 KB / 136 / 42; 13/17 | ✅ 31 Aralık: 421 s.; 72 KB / 146 / 45; 17/17 çıtayı geçiyor, 17/17 doğrulandı |
 
-**31 Aralık 2026:** Kullanıcının isteğiyle 5 ve 6 bitince bu tablo kapanır; bundan sonra her gün bir yeni kitap, ilk yazımda çıtayı sağlayarak yazılır (sıra: M5 → F5 → M6 → F6 …).
+**31 Aralık 2026: BU TABLO KAPANDI.** Zenginleştirme aşaması kullanıcının isteğiyle bitti; bundan sonra her gün bir yeni kitap, ilk yazımda çıtayı sağlayarak yazılır (sıra: M5 → F5 → M6 → F6 …).
 
 ## Fizik dizisi (ders sırasıyla)
 
@@ -67,7 +67,7 @@ kitap kendi tablosunda 🔄 olarak işaretlidir; bir derinleştirme bitince o ha
 | No | Kitap | Kapsam | Durum |
 |---|---|---|---|
 | M0 | Matematiksel Kuram Nasıl Kurulur? | Aksiyom, tanım, teorem, kanıt, karşı örnek, soyutlama (46 s.) | ✅ |
-| M1 | Mantık, Kümeler ve Kanıt | Önermeler mantığı, kümeler, bağıntılar, fonksiyonlar, sonsuzluklar, kanıt yöntemleri (409 s.) | ✅ |
+| M1 | Mantık, Kümeler ve Kanıt | Önermeler mantığı, kümeler, bağıntılar, fonksiyonlar, sonsuzluklar, kanıt yöntemleri (gözden geçirilmiş sürüm 421 s., 31 Aralık 2026; ilk sürüm 409 s.) | ✅ |
 | M2 | Analiz I — Tek Değişkenli | Reel sayılar, diziler, limit, süreklilik, türev, integral, seriler (2. sürüm 435 s., 23 Aralık 2026; ilk sürüm 257 s.) | ✅ |
 | M3 | Analiz II — Akışın Hikâyesi (Çok Değişkenli ve Vektör Analizi) | Rⁿ, kısmi türev, türev ve zincir kuralı, uç değerler, ters/kapalı fonksiyon, Lagrange, katlı integral, değişken değiştirme, eğri ve yüzey integralleri, Green, Gauss, Stokes, diferansiyel formlar (397 s., 27 Aralık 2026; 73 KB / 141 / 47; 15/15 çıtayı geçiyor) | ✅ |
 | M4 | Lineer Cebir — Doğrusallığın Hikâyesi | Doğrusal denklemler, matrisler, determinant, vektör uzayları, taban ve boyut, doğrusal dönüşümler, özdeğerler, Jordan biçimi, iç çarpım, dikgen dönüşümler, spektral teorem, SVD, Markov ve PageRank, sayısal lineer cebir, tensörler (389 s., 30 Aralık 2026; 71 KB / 127 / 45; 15/15 çıtayı geçiyor) | ✅ |

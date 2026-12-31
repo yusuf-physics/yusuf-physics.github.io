@@ -51,7 +51,7 @@ Kaynaklar birincil eserler (Principia, Discorsi, özgün makaleler) ile standart
 | No | Kitap | Durum |
 |---|---|---|
 | M0 | [Matematiksel Kuram Nasıl Kurulur?](/posts/matematiksel-kuram-nasil-kurulur/) | Yayımlandı (46 s.) |
-| M1 | [Mantık, Kümeler ve Kanıt: Kesinliğin Hikâyesi](/posts/mantik-kumeler-ve-kanit/) | Yayımlandı (409 s.) |
+| M1 | [Mantık, Kümeler ve Kanıt: Kesinliğin Hikâyesi](/posts/mantik-kumeler-ve-kanit/) | Yayımlandı (gözden geçirilmiş, 421 s.) |
 | M2 | [Analiz I: Limitin Hikâyesi](/posts/analiz-1-limitin-hikayesi/) | Yayımlandı (2. sürüm, 435 s.) |
 | M3 | [Analiz II: Akışın Hikâyesi](/posts/analiz-2-akisin-hikayesi/) | Yayımlandı (397 s.) |
 | M4 | [Lineer Cebir: Doğrusallığın Hikâyesi](/posts/lineer-cebir-dogrusalligin-hikayesi/) | Yayımlandı (389 s.) |

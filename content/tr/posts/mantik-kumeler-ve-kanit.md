@@ -1,22 +1,24 @@
 ---
 title: "Mantık, Kümeler ve Kanıt: Kesinliğin Hikâyesi"
 date: 2026-12-16T02:00:00+03:00
-summary: "Formülün Hikâyesi dizisinin ilk matematik ders kitabı: Aristoteles'in kıyaslarından Boole'un cebirine, Cantor'un sonsuzluklarından Gödel ile Turing'in sınırlarına mantık, kümeler ve kanıt. Bütün kanıtlarıyla, kimin hangi soruya nasıl yanıt bulduğunu, tarihsel etkilerini ve felsefi sonuçlarını anlatan 409 sayfalık bir kitap."
+summary: "Formülün Hikâyesi dizisinin ilk matematik ders kitabı: Aristoteles'in kıyaslarından Boole'un cebirine, Cantor'un sonsuzluklarından Gödel ile Turing'in sınırlarına mantık, kümeler ve kanıt. Bütün kanıtlarıyla, kimin hangi soruya nasıl yanıt bulduğunu, tarihsel etkilerini ve felsefi sonuçlarını anlatan 421 sayfalık bir kitap."
 tags: ["Matematik", "Mantık", "Küme Kuramı", "Kanıt", "Matematik Tarihi", "Kitap", "Formülün Hikâyesi"]
 category: "Kitap"
 pdf: "/Mantik_Kumeler_ve_Kanit.pdf"
-pdfPages: 409
+pdfPages: 421
 math: true
 ---
 
 Bu kitap, popüler bilimden ciddi matematik çalışmasına geçmek isteyenler için yazılmış **Formülün Hikâyesi** dizisinin ilk matematik ders kitabıdır ([dizinin tamamı](/posts/formulun-hikayesi-dizisi/)). Bir üniversitenin "matematiğe giriş" ya da "soyut matematik" dersinin bütün içeriğini **eksiksiz kanıtlarıyla** verir: önermeler ve niceleyiciler mantığı, kanıt yöntemleri, kümeler, bağıntılar, fonksiyonlar, sayıların inşası, sonsuzlukların aritmetiği ve temellerin sınırları. Her sonucun arkasındaki insanı ve soruyu da anlatır: Kim sordu, elinde hangi araçlar vardı, nasıl yanıtladı, kim karşı çıktı?
+
+> **Gözden geçirilmiş sürüm (31 Aralık 2026, 421 sayfa).** Her bölümde en az dört tarih, sayı ya da anekdot kaynaklardan yeniden doğrulandı ve bulunan küçük yanlışlar düzeltildi. Bağıntılar, sayıların inşası, kardinaller ve sıra sayıları bölümlerine yeni teoremler (kanıtlarıyla), örnekler ve şekiller eklendi; birkaç simgenin basılmamasına yol açan bir dizgi hatası giderildi. Kitabın ilk sürümü (16 Aralık) 409 sayfaydı.
 
 > **Kitap nasıl açılıyor?** Dizideki her matematik kitabı gibi, göze çarpan bir **Kısım 0 — Matematiksel Kuram Nasıl Kurulur?** bölümüyle. Bu kısım [ayrı bir PDF olarak da](/posts/matematiksel-kuram-nasil-kurulur/) yayımlandı.
 
 ### Her bölümde
 
 - **Hikâye** kutusu: bölümün konusunu doğuran tarihsel soru
-- Tanımlar, teoremler ve **eksiksiz kanıtlar** (kitapta 262 kanıt var), çözümlü örnekler ve zorluk sırasıyla alıştırmalar (269 alıştırma)
+- Tanımlar, teoremler ve **eksiksiz kanıtlar** (kitapta 272 kanıt var), 146 çözümlü örnek ve zorluk sırasıyla 273 alıştırma
 - **Tarihsel Etki**, **Felsefi Çıkarım**, **Şaşırtan Gerçek** ve **Kuram Kurma Notu** kutuları
 
 ### Bölümler
@@ -33,15 +35,15 @@ Bu kitap, popüler bilimden ciddi matematik çalışmasına geçmek isteyenler i
 **Kısım II — Kümeler, Bağıntılar, Fonksiyonlar**
 
 7. **Kümeler ve İşlemleri:** Cantor ve nokta kümeleri, küme cebiri, Boole halkası, kapsama–dışlama ve düzensizlikler, Kuratowski'nin sıralı ikilisi
-8. **Bağıntılar:** Gauss'un kongrüansı, denklik ve bölüntüler, Hasse diyagramları, kafesler ve kuantum mantığı, topolojik sıralama, geçişli kapanış, Condorcet paradoksu ve Arrow
+8. **Bağıntılar:** Gauss'un kongrüansı, denklik ve bölüntüler, Hasse diyagramları, kafesler ve kuantum mantığı, topolojik sıralama, geçişli kapanış, Condorcet paradoksu ve Arrow, Mirsky ve Dilworth teoremleri, De Morgan'ın bağıntılar cebirinden Codd'un veri tabanlarına
 9. **Fonksiyonlar:** bire bir ve örten, sol ve sağ tersler (ve seçim aksiyomu), permütasyonlar ve on beş bulmacası, Erdős–Szekeres teoremi, Stirling sayıları
 10. **Sayıların İnşası:** tam ve rasyonel sayılar, Dedekind kesimleri, Cauchy dizileri, tam sıralı cismin tekliği, Hamilton'ın kompleks sayıları ve Broom Köprüsü'ndeki dörtlüler
 
 **Kısım III — Sonsuzluk**
 
 11. **Sayılabilir Sonsuzluk:** Galileo ve Bolzano, Hilbert oteli, cebirsel sayılar, Cantor'un 1874 kanıtı, Liouville'in aşkın sayıları
-12. **Sayılamazlık ve Kardinal Sayılar:** Cantor teoremi, Cantor–Schröder–Bernstein, "Görüyorum ama inanmıyorum", kardinal aritmetik, Cantor kümesi, süreklilik hipotezi ve Cantor'un son yılları
-13. **İyi Sıralama ve Sıra Sayıları:** von Neumann sıra sayıları, sonsuz ötesi tümevarım, sıra sayısı aritmetiği, Cantor normal biçimi, Goodstein teoremi ve Kirby–Paris, Hartogs sayısı
+12. **Sayılamazlık ve Kardinal Sayılar:** Cantor teoremi, Cantor–Schröder–Bernstein, "Görüyorum ama inanmıyorum", kardinal aritmetik, Cantor kümesi, Kőnig eşitsizliği, süreklilik hipotezi ve Cantor'un son yılları
+13. **İyi Sıralama ve Sıra Sayıları:** von Neumann sıra sayıları, sonsuz ötesi tümevarım, sıra sayısı aritmetiği, Cantor normal biçimi, Goodstein teoremi ve Kirby–Paris, 4'ün dizisinin kesin uzunluğu, Herkül ile Hydra, Hartogs sayısı
 
 **Kısım IV — Temeller ve Sınırlar**
 
