@@ -149,4 +149,4 @@ derinleştirecek; F2 giriş düzeyinde ama eksiksiz kanıtla kalır.
 | b17 | ✅ 31 Aralık | 65,2 / 12 / 6 / 4 / 16 / 8 (tamam) | 19 |
 | b18 | ✅ 31 Aralık | 60,8 / 15 / 9 / 4 / 15 / 6 (tamam) | 18 |
 | b19 | ✅ 31 Aralık | 63,8 / 12 / 7 / 4 / 14 / 7 (tamam) | 18 |
-| ekler, kaynakça, bütün kitap, yayım | ⏳ | | |
+| ekler, kaynakça, bütün kitap, yayım | ✅ 31 Aralık | ortalama 67,0 KB; 221 kanıt, 146 örnek, 82 şekil, 295 alıştırma; 19/19 tamam | kitap 447 |
