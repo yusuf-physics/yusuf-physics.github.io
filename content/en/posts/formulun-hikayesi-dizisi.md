@@ -23,7 +23,7 @@ Sources are primary works (Principia, Discorsi, original papers), standard textb
 |---|---|---|
 | F0 | [How to Build a Physical Model](/en/posts/fiziksel-model-nasil-kurulur/) | Published (21 pp.) |
 | F1 | [Physics I — Mechanics: The Story of Motion](/en/posts/fizik-1-mekanik/) | Published (2nd ed., 369 pp.) |
-| F2 | [Physics II — Electricity and Magnetism: The Story of the Field](/en/posts/fizik-2-elektrik-ve-manyetizma/) | Published (338 pp.) |
+| F2 | [Physics II — Electricity and Magnetism: The Story of the Field](/en/posts/fizik-2-elektrik-ve-manyetizma/) | Published (2nd ed., 447 pp.) |
 | F3 | [Physics III — Oscillations, Waves and Optics: The Story of the Wave](/en/posts/fizik-3-dalgalar-optik/) | Published (388 pp.) |
 | F4 | [Physics IV — Modern Physics: The Story of the Quantum and Relativity](/en/posts/fizik-4-modern-fizik/) | Published (2nd ed., 428 pp.) |
 | M0 | [How to Build a Mathematical Theory](/en/posts/matematiksel-kuram-nasil-kurulur/) | Published (46 pp.) |
