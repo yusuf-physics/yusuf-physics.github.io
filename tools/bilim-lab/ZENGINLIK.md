@@ -82,7 +82,7 @@ Sıra, sayfaların bugünkü sadeliğine göre belirlendi. Yapılanları işaret
 - [x] 32 · Coğrafya · Harita projeksiyonları — 29 Aralık 2026
 - [x] 21 · Kimya/Fizik · Gaz yasaları ve moleküler dinamik — 30 Aralık 2026
 - [x] 16 · Matematik · Olasılık ve merkezi limit teoremi — 31 Aralık 2026
-- [ ] 09 · Kimya · Kristal yapılar
+- [x] 09 · Kimya · Kristal yapılar — 1 Ocak 2027
 - [ ] 11 · Jeoloji · Depremler ve sismik dalgalar
 - [ ] 19 · Fizik · Kara delik ışın izleme
 - [ ] 22 · Matematik · Graf teorisi
