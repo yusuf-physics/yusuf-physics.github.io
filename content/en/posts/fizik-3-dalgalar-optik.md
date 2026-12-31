@@ -1,15 +1,17 @@
 ---
 title: "Physics III — Oscillations, Waves and Optics: The Story of the Wave"
 date: 2026-12-14
-summary: "The third physics book of the Story of the Formula series: from Pythagoras's string to Fourier, from Ibn al-Haytham to Fresnel, from Young to photon-counting detectors. A 388-page textbook with complete proofs, telling who answered which question and how, along with the historical impact and philosophical consequences. (Full text in Turkish.)"
+summary: "The third physics book of the Story of the Formula series: from Pythagoras's string to Fourier, from Ibn al-Haytham to Fresnel, from Young to photon-counting detectors. A 393-page textbook with complete proofs, telling who answered which question and how, along with the historical impact and philosophical consequences. (Full text in Turkish.)"
 tags: ["Physics", "Waves", "Optics", "History of Physics", "Book", "Story of the Formula"]
 category: "Book"
 pdf: "/Fizik_3_Titresimler_Dalgalar_ve_Optik.pdf"
-pdfPages: 388
+pdfPages: 393
 math: true
 ---
 
-This is the third physics book of the **Story of the Formula** (*Formülün Hikâyesi*) series, written for readers moving from popular science to serious study of physics ([the whole series](/en/posts/formulun-hikayesi-dizisi/)). It covers the full content of university courses on oscillations and waves and on optics **with complete proofs** (173 in total), and tells the story behind each formula: who asked the question, what tools they had, how they answered it, and who objected.
+This is the third physics book of the **Story of the Formula** (*Formülün Hikâyesi*) series, written for readers moving from popular science to serious study of physics ([the whole series](/en/posts/formulun-hikayesi-dizisi/)). It covers the full content of university courses on oscillations and waves and on optics **with complete proofs** (178 in total), and tells the story behind each formula: who asked the question, what tools they had, how they answered it, and who objected.
+
+> **Revised edition (31 December 2026, 393 pages).** At least four dates, figures or anecdotes per chapter were re-checked against sources and the small errors found were corrected. The uniqueness of the solution for a string with fixed ends, Sabine's reverberation formula and the inner structure of shock waves (Rankine–Hugoniot relations) were added with proofs. The first edition (14 December) had 388 pages.
 
 > **How it opens:** Like every physics book in the series, it begins with **Part 0 — How to Build a Physical Model**, [also published as a separate PDF](/en/posts/fiziksel-model-nasil-kurulur/).
 

@@ -24,7 +24,7 @@ Kaynaklar birincil eserler (Principia, Discorsi, özgün makaleler) ile standart
 | F0 | [Fiziksel Model Nasıl Kurulur?](/posts/fiziksel-model-nasil-kurulur/) | Yayımlandı (21 s.) |
 | F1 | [Fizik I — Mekanik: Hareketin Hikâyesi](/posts/fizik-1-mekanik/) | Yayımlandı (2. sürüm, 369 s.) |
 | F2 | [Fizik II — Elektrik ve Manyetizma: Alanın Hikâyesi](/posts/fizik-2-elektrik-ve-manyetizma/) | Yayımlandı (2. sürüm, 447 s.) |
-| F3 | [Fizik III — Titreşimler, Dalgalar ve Optik: Dalganın Hikâyesi](/posts/fizik-3-dalgalar-optik/) | Yayımlandı (388 s.) |
+| F3 | [Fizik III — Titreşimler, Dalgalar ve Optik: Dalganın Hikâyesi](/posts/fizik-3-dalgalar-optik/) | Yayımlandı (gözden geçirilmiş, 393 s.) |
 | F4 | [Fizik IV — Modern Fizik: Kuantumun ve Göreliliğin Hikâyesi](/posts/fizik-4-modern-fizik/) | Yayımlandı (2. sürüm, 428 s.) |
 | F5 | Matematiksel Fizik | Sırada |
 | F6 | Klasik (Analitik) Mekanik | Sırada |

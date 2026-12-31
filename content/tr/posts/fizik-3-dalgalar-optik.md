@@ -1,22 +1,24 @@
 ---
 title: "Fizik III — Titreşimler, Dalgalar ve Optik: Dalganın Hikâyesi"
 date: 2026-12-14
-summary: "Formülün Hikâyesi dizisinin üçüncü fizik kitabı: Pisagor'un telinden Fourier'ye, İbn el-Heysem'den Fresnel'e, Young'dan foton sayan dedektörlere titreşimler, dalgalar ve optik. Bütün kanıtlarıyla, kimin hangi soruya nasıl yanıt bulduğunu, tarihsel etkilerini ve felsefi sonuçlarını anlatan 388 sayfalık bir ders kitabı."
+summary: "Formülün Hikâyesi dizisinin üçüncü fizik kitabı: Pisagor'un telinden Fourier'ye, İbn el-Heysem'den Fresnel'e, Young'dan foton sayan dedektörlere titreşimler, dalgalar ve optik. Bütün kanıtlarıyla, kimin hangi soruya nasıl yanıt bulduğunu, tarihsel etkilerini ve felsefi sonuçlarını anlatan 393 sayfalık bir ders kitabı."
 tags: ["Fizik", "Dalgalar", "Optik", "Fizik Tarihi", "Kitap", "Formülün Hikâyesi"]
 category: "Kitap"
 pdf: "/Fizik_3_Titresimler_Dalgalar_ve_Optik.pdf"
-pdfPages: 388
+pdfPages: 393
 math: true
 ---
 
 Bu kitap, popüler bilimden ciddi fizik çalışmasına geçmek isteyenler için yazılmış **Formülün Hikâyesi** dizisinin üçüncü fizik kitabıdır ([dizinin tamamı](/posts/formulun-hikayesi-dizisi/)). Bir üniversitenin "titreşimler ve dalgalar" ile "optik" derslerinin bütün içeriğini **eksiksiz kanıtlarıyla** verir. Her formülün arkasındaki insanı ve soruyu da anlatır: Kim sordu, elinde hangi araçlar vardı, nasıl yanıtladı, kim karşı çıktı?
+
+> **Gözden geçirilmiş sürüm (31 Aralık 2026, 393 sayfa).** Her bölümde en az dört tarih, sayı ya da anekdot kaynaklardan yeniden doğrulandı ve bulunan küçük yanlışlar düzeltildi. Uçları sabit telde çözümün tekliği, Sabine'in yankılanım formülü ve şok dalgasının iç yapısı (Rankine–Hugoniot bağıntıları) kanıtlarıyla eklendi. Kitabın ilk sürümü (14 Aralık) 388 sayfaydı.
 
 > **Kitap nasıl açılıyor?** Dizideki her fizik kitabı gibi, göze çarpan bir **Kısım 0 — Fiziksel Model Nasıl Kurulur?** bölümüyle. Bu kısım [ayrı bir PDF olarak da](/posts/fiziksel-model-nasil-kurulur/) yayımlandı.
 
 ### Her bölümde
 
 - **Hikâye** kutusu: bölümün konusunu doğuran tarihsel soru
-- Tanımlar, yasalar, teoremler ve **eksiksiz kanıtlar** (kitapta 173 kanıt var), çözümlü örnekler ve zorluk sırasıyla alıştırmalar
+- Tanımlar, yasalar, teoremler ve **eksiksiz kanıtlar** (kitapta 178 kanıt var), 114 çözümlü örnek, 49 şekil ve zorluk sırasıyla 217 alıştırma
 - **Tarihsel Etki**, **Felsefi Çıkarım**, **Şaşırtan Gerçek** ve **Model Kurma Notu** kutuları
 
 ### Bölümler
@@ -28,8 +30,8 @@ Bu kitap, popüler bilimden ciddi fizik çalışmasına geçmek isteyenler için
 3. **Titreşen Tel ve Dalga Denklemi:** Mersenne'in tel yasaları, d'Alembert ile Euler'in kavgası, d'Alembert çözümü
 4. **Fourier ve Duran Dalgalar:** Fourier'nin hayatı ve 1807 anısı, Fourier serilerinin kanıtı, Gibbs aşması, dalga paketleri ve belirsizliğin önizlemesi
 5. **Dalgaların Enerjisi, Sınırlar ve Dağınım:** empedans, yansıma ve geçme, grup hızı, Russell'ın tek dalgası ve solitonlar
-6. **Ses:** Pisagor söylencesi, Newton'un ses hızı hatası ve Laplace'ın düzeltmesi, borular, Chladni levhaları ve Sophie Germain, Helmholtz, Pisagor koması ve eşit tampere
-7. **Doppler Etkisi ve Şok Dalgaları:** Doppler ve Buys Ballot, Fizeau ve Huggins, kozmolojik kırmızıya kayma, radar ve yarasalar, Mach konisi, Çerenkov ışıması
+6. **Ses:** Pisagor söylencesi, Newton'un ses hızı hatası ve Laplace'ın düzeltmesi, borular, Chladni levhaları ve Sophie Germain, Helmholtz, Pisagor koması ve eşit tampere, Sabine ve konser salonlarının akustiği
+7. **Doppler Etkisi ve Şok Dalgaları:** Doppler ve Buys Ballot, Fizeau ve Huggins, kozmolojik kırmızıya kayma, radar ve yarasalar, Mach konisi, şok dalgasının içi, Çerenkov ışıması
 8. **İki ve Üç Boyutta Dalgalar — Huygens İlkesi:** küresel dalgalar, Kirchhoff, Huygens ilkesinin neden yalnızca tek sayılı boyutlarda keskin olduğu, "davulun biçimi duyulabilir mi?", sismik dalgalar ve Dünya'nın çekirdeği
 
 **Kısım II — Işık ve Geometrik Optik**
