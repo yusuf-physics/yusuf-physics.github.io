@@ -21,6 +21,7 @@ Bütün kitap: `kitap.tex`'in başındaki komut (kum havuzu yüzünden kitap-diz
 | Bölüm | KB | örnek | şekil | kanıt | alıştırma | kutu | test s. | doğrulama | durum |
 |---|---|---|---|---|---|---|---|---|---|
 | b01-degisimin-dili | 84,3 | 9 | 3 | 9 | 17 | 5 | 23 | 12 | ✅ 1 Ocak (Newton anagramı 24 Ekim 1676, Leibniz–Huygens 1691, Scala graduum caloris 1701, Malthus 1798, Verhulst 1838/1845, Pearl–Reed 1920, Libby 1949 ve 5568/5730, Torricelli 1643; ayrılabilir BDP teoremi, özerk denklemler ve kararlılık, lojistik, Torricelli kabında geçmişin belirsizliği) |
+| b02-dogrusal-birinci-mertebe | 69,7 | 12 | 3 | 11 | 15 | 5 | 21 | 8 | ✅ 1 Ocak (Jacob Bernoulli 1695, Leibniz 1696, Johann 1697, Riccati 1720/1724, Teorell 1937, von Bertalanffy 1938, Liouville 1841; integral çarpanı ve global teorem, sabitin değişimi, tanklar ve ilaç bölmeleri, RC devresi, limit hız, kalıcı rejim, Bernoulli, Riccati ve çapraz oran) |
 
 ## Kalan iş
-b02–b15, önsöz, ekler, bütün kitabın derlenmesi ve denetimi, yayım.
+b03–b15, önsöz, ekler, bütün kitabın derlenmesi ve denetimi, yayım.
