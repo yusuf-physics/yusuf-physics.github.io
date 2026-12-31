@@ -93,6 +93,7 @@ category: "App"
 | 58 | Computer Science | [Training a neural network](/en/posts/bilim-lab-58-yapay-sinir-agi/) |
 | 59 | Physics | [The Ising model](/en/posts/bilim-lab-59-ising-modeli/) |
 | 60 | Astronomy | [Exoplanet discovery](/en/posts/bilim-lab-60-otegezegen-kesfi/) |
+| 61 | Physics | [Special relativity](/en/posts/bilim-lab-61-ozel-gorelilik/) |
 
 ### Before Bilim Lab
 

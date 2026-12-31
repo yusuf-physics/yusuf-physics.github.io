@@ -59,7 +59,7 @@ const T=[
 [58, "Bilgisayar", "Yapay sinir ağı eğitimi", "https://claude.ai/artifact/G37nqCYCu5xTeDUFHw8bGN"],
 [59, "Fizik", "Ising modeli", "https://claude.ai/artifact/1cuXEgPv5S6x4J2wnJYw11"],
 [60, "Astronomi", "Ötegezegen keşfi", "https://claude.ai/artifact/CBuj4F5Xo19h52BWd7dZF5"],
-[61, "Fizik", "Özel görelilik", null],
+[61, "Fizik", "Özel görelilik", "https://claude.ai/artifact/7uNJyE277xf93XWYbqZe7S"],
 [62, "Biyoloji", "Bağışıklık sistemi", null],
 [63, "Matematik", "Oyun teorisi", null],
 [64, "Fizik", "Feynman diyagramı çizici", null],

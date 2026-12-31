@@ -93,6 +93,7 @@ category: "Uygulama"
 | 58 | Bilgisayar | [Yapay sinir ağı eğitimi](/posts/bilim-lab-58-yapay-sinir-agi/) |
 | 59 | Fizik | [Ising modeli](/posts/bilim-lab-59-ising-modeli/) |
 | 60 | Astronomi | [Ötegezegen keşfi](/posts/bilim-lab-60-otegezegen-kesfi/) |
+| 61 | Fizik | [Özel görelilik](/posts/bilim-lab-61-ozel-gorelilik/) |
 
 ### Bilim Lab'den önce
 
