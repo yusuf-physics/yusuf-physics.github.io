@@ -92,6 +92,7 @@ category: "Uygulama"
 | 57 | Coğrafya | [Trafik ve kentleşme](/posts/bilim-lab-57-trafik-kentlesme/) |
 | 58 | Bilgisayar | [Yapay sinir ağı eğitimi](/posts/bilim-lab-58-yapay-sinir-agi/) |
 | 59 | Fizik | [Ising modeli](/posts/bilim-lab-59-ising-modeli/) |
+| 60 | Astronomi | [Ötegezegen keşfi](/posts/bilim-lab-60-otegezegen-kesfi/) |
 
 ### Bilim Lab'den önce
 

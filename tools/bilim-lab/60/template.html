@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilim Lab 60 · Astronomi · Ötegezegen keşfi</title>
+<meta name="claude:search" content="Etkileşimli ötegezegen keşfi laboratuvarı: kendi gezegen sistemini kur, transit fotometrisi, dikine hız (Doppler), astrometri ve görüntüleme ile gezegen avla. Işık eğrisi, kenar kararması, ikincil tutulma, BLS transit araması, Lomb–Scargle periyodogramı, M sin i, Kepler yasaları, yaşanabilir bölge (Kopparapu), kar çizgisi, denge sıcaklığı, NASA Ötegezegen Arşivi’nden 6429 gerçek gezegen, kütle–yarıçap diyagramı, yarıçap vadisi, TRAPPIST-1, 51 Pegasi b, HD 209458 b, Proxima b, Kepler-186 f, K2-18 b, TÜBİTAK Ulusal Gözlemevi T100. Exoplanet discovery, transit method, radial velocity, habitable zone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#555c67,#9aa3ae);
+--rule:light-dark(#dde1e6,#262c35);--panel:light-dark(#f4f6f9,#161b22);
+--field:light-dark(#2b2f7a,#22265e);--acc:light-dark(#3b40a8,#9ea3f0);--red:light-dark(#c1121f,#ff6b6b);--eq:light-dark(#0e7c66,#4fc7a8);
+--c2:light-dark(#1d5fb8,#6aa8f0);--c3:light-dark(#b87a00,#f2c14e);--c4:light-dark(#0e7c66,#4fc7a8);--c5:light-dark(#c1121f,#ff6b6b);--grid:light-dark(#eef0f3,#1b2028)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.top a{color:#fff}
+.crumb{font:500 14px/1.4 Inter,system-ui,sans-serif;opacity:.85;margin:0 0 10px}
+h1{font-weight:600;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:70ch;margin:0;font-size:17px;opacity:.92}
+h2{font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font:600 18px/1.3 Literata,serif;margin:18px 0 6px}
+.lab{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:grid;gap:10px}
+.fig{position:relative;min-height:240px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#main{height:auto;aspect-ratio:8/5;max-height:640px;min-height:0;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+#cv{touch-action:none!important;cursor:grab}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.leg i.ln{width:16px;height:3px;border-radius:0;vertical-align:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--rule)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.row>.sub{margin:10px 0 0;min-width:72px}
+.sub{font:500 14px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+#hint{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--mute)}
+.side{display:grid;gap:16px;border-left:1px solid var(--rule);padding-left:22px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-family:Inter,sans-serif}
+.read div{display:grid;gap:2px;align-content:start}
+.read span{font-size:13px;color:var(--mute)}
+.read strong{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big strong{font-size:24px;letter-spacing:-.01em;white-space:normal;line-height:1.15}
+#status{font:14px/1.5 Inter,sans-serif;color:var(--ink);margin:0;min-height:4.5em;background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 4px 4px 0}
+.ctl{display:grid;gap:12px;font-family:Inter,sans-serif}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;align-items:center}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc);margin:0}
+.tg{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px Inter,sans-serif}
+.tg label{display:flex;gap:8px;align-items:center;min-height:32px}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.charts .fig{height:280px;border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.eq{font:17px/1.5 Literata,Georgia,serif;background:var(--panel);border-left:3px solid var(--acc);padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+p{margin:0 0 12px;max-width:70ch}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .eq{background:var(--bg)}
+.data{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.4 Inter,sans-serif}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+details{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a,.links span{display:block;border-top:3px solid var(--acc);padding:12px 0 0;color:var(--ink);text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:17px}
+.links small{color:var(--mute);font:14px/1.4 Inter,sans-serif}
+.links .soon{border-color:var(--rule)}
+footer{font:14px Inter,sans-serif;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lab,.cols,.data{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}.read.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule)}.big strong{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,1fr)}.row>.sub{margin:4px 0 0}}
+[hidden]{display:none!important}
+.sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){#main{aspect-ratio:4/3}}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:0 max(5vw,16px)}
+.nav .wrap{display:flex;gap:4px 18px;flex-wrap:wrap;font:500 14px/1 Inter,sans-serif;padding:12px 0}
+.nav a{color:var(--mute);text-decoration:none;padding:6px 0}.nav a:hover{color:var(--acc)}
+#main{aspect-ratio:4/3;max-height:720px}
+.small{font:13px/1.45 Inter,sans-serif;color:var(--mute);margin:0}
+#log{font:13px/1.45 Inter,sans-serif;max-height:150px;overflow:auto;margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+#log li{padding:5px 0;border-bottom:1px solid var(--rule);margin:0;max-width:none}
+#log b{color:var(--acc);font-weight:600}
+.box{border:1px solid var(--rule);border-radius:6px;padding:12px 14px;display:grid;gap:8px;font-family:Inter,sans-serif}
+.box h3{margin:0;font:600 15px Inter,sans-serif}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font:14px/1.4 Inter,sans-serif}.kv span{color:var(--mute)}.kv b{font-weight:600;font-variant-numeric:tabular-nums}
+.stack{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:13px Inter,sans-serif}
+.stack .it{border:1px solid var(--rule);border-radius:4px;padding:4px 8px;font-variant-numeric:tabular-nums;background:var(--panel)}
+.tool{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+.tool .fig{aspect-ratio:4/3;border:1px solid var(--rule);border-radius:6px;min-height:0}
+.tool .fig.half{aspect-ratio:auto;height:300px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.out{font:14px/1.5 Inter,sans-serif;display:grid;gap:10px;overflow-x:auto}
+.ref{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px}
+.tl{list-style:none;padding:0;margin:0;border-left:2px solid var(--acc)}
+.tl li{padding:0 0 12px 16px;position:relative;max-width:none}.tl li::before{content:'';position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tl b{font-family:Inter,sans-serif}
+@media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}#main{aspect-ratio:1/1}.mgrid{grid-template-columns:repeat(var(--n,2),minmax(0,64px))}}
+
+select{font:500 15px Inter,sans-serif;min-height:40px;padding:0 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);max-width:100%}
+.sel{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font:14px Inter,sans-serif}
+.sel label{display:flex;gap:8px;align-items:center}
+#main{aspect-ratio:auto;height:clamp(420px,62vh,640px);max-height:none}
+#cv{cursor:crosshair}
+#tlw{height:64px;min-height:0;border:1px solid var(--rule);border-radius:6px}
+#tlw canvas{cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{min-height:34px;padding:0 10px;font-size:13px}
+.grp{display:grid;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.grp:last-child{border-bottom:0;padding-bottom:0}
+.grp h4{margin:0;font:600 14px Inter,sans-serif;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.grp h4 output{font-weight:600;font-variant-numeric:tabular-nums}
+.ev{display:grid;gap:4px;font:13px/1.4 Inter,sans-serif;margin:0;padding:0;list-style:none}
+.ev li{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--rule);border-radius:4px;padding:4px 4px 4px 8px;margin:0;max-width:none}
+.ev li button{min-height:30px;padding:0 8px;font-size:13px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font:600 12px/1.6 Inter,sans-serif;background:color-mix(in srgb,var(--acc) 15%,var(--bg));color:var(--ink)}
+.pill.warn{background:color-mix(in srgb,var(--red) 15%,var(--bg))}
+th.sort{cursor:pointer;user-select:none}th.sort:hover{color:var(--acc)}
+.tbl-sm td,.tbl-sm th{padding:5px 8px}
+.read.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){#main{height:auto;aspect-ratio:3/4}}
+.fig .ovl{position:absolute;right:8px;bottom:26px;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
+.fig .ovl button{font:500 11px/1.2 Inter,sans-serif;min-height:0;padding:3px 7px;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:rgba(15,18,30,.72);color:#e6e9ef;cursor:pointer}
+.fig .ovl button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+@media(max-width:560px){.fig .ovl{position:static;max-width:none;justify-content:flex-start;margin-top:6px}}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:10px}
+.clock{display:flex;flex-direction:column;min-width:220px}.clock strong{font:600 20px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .ch{font:600 11px Inter,sans-serif;color:var(--mute);text-align:center;padding:2px 0}
+
+/* VOICE an observatory control room for planet hunting: you build a planetary system, point instruments at it and watch whether its planets betray themselves
+   IDEA a planet is almost never seen; it is inferred from tiny tugs and shadows on its star, and every method has a blind spot
+   PICTURE a top-down view of orbits with the habitable zone on the left, a small inset of the star as seen from Earth; below it four live data streams: light curve, radial velocity, transit close-up and astrometric wobble
+   COLOUR Bilim Lab astronomy indigo; star disc coloured by temperature; methods have fixed colours across every chart
+   TYPE Literata for prose, Inter for controls and figures
+   LAYOUT laptop: system view + charts on the left, readouts and grouped controls on the right; six tools in tabs; reference and theory below */
+/* 60 */
+:root{--mT:light-dark(#3b40a8,#9ea3f0);--mR:light-dark(#c1121f,#ff7b7b);--mM:light-dark(#0e7c66,#4fc7a8);--mI:light-dark(#b87a00,#f2c14e);--mO:light-dark(#7a4fb5,#c4a3f0);--hz:light-dark(#2e8b57,#5fd08f)}
+#mainW{height:clamp(380px,60vh,600px);border:1px solid var(--rule);border-radius:6px;background:#05070d;position:relative;overflow:hidden}
+#mainW canvas{touch-action:none;width:100%;height:100%;display:block;cursor:crosshair}
+.charts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.charts .fig{height:220px}
+.leg2{display:flex;align-items:center;gap:6px 14px;font:12px Inter,sans-serif;color:var(--mute);margin-top:6px;flex-wrap:wrap}
+.leg2 b{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:-2px}
+.leg2 i{display:inline-block;width:22px;height:3px;margin-right:4px;vertical-align:3px}
+.plist{display:flex;flex-wrap:wrap;gap:6px}
+.plist button{min-height:34px;padding:0 10px;font-size:13px;display:flex;gap:6px;align-items:center}
+.plist button i{display:inline-block;width:10px;height:10px;border-radius:50%}
+.ptab{font:13px/1.35 Inter,sans-serif;width:100%}
+.ptab td,.ptab th{padding:4px 6px}
+.det{font:600 11px Inter,sans-serif;padding:1px 6px;border-radius:9px;white-space:nowrap}
+.det.y{background:color-mix(in srgb,var(--hz) 22%,var(--bg))}.det.n{background:var(--panel);color:var(--mute)}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:6px 8px;font:12px/1.4 Inter,sans-serif;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:4;max-width:240px}
+.mchips{display:flex;flex-wrap:wrap;gap:4px}.mchips button{min-height:30px;padding:0 8px;font-size:12px;display:flex;gap:5px;align-items:center}.mchips button i{display:inline-block;width:9px;height:9px;border-radius:50%}
+.calc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cards div{border:1px solid var(--rule);border-left:4px solid var(--acc);border-radius:6px;padding:10px 14px;background:var(--bg)}
+.cards h4{margin:0 0 6px;font:600 15px Inter,sans-serif}
+.cards p{margin:0;font-size:15px}
+.tool .fig{aspect-ratio:auto;height:440px}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:minmax(0,1fr)}#mainW{height:auto;aspect-ratio:1/1}.tool .fig{height:340px}.calc{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<p class="crumb"><a href="__HUB__">Bilim Lab</a> · 60 · Astronomi</p>
+<h1>Ötegezegen keşfi: görünmeyen dünyaları bulmak</h1>
+<p class="lead">Başka yıldızların gezegenleri neredeyse hiç doğrudan görünmez: yıldızlarından milyarlarca kat sönük ve onlara çok yakındırlar. Onları yıldızın üzerinde bıraktıkları izlerden buluruz. Önünden geçerken yıldızın ışığını biraz kısarlar, çekimleriyle yıldızı ileri geri sallarlar. Bu laboratuvarda bir gezegen sistemi kuruyor, ona teleskoplar yöneltiyor ve gezegenlerin hangi yöntemle, ne kadar sürede yakalanabildiğini görüyorsun. Karşılaştırma için NASA Ötegezegen Arşivi’nden bilinen 6429 gezegenin hepsi elinin altında.</p>
+</div></header>
+<nav class="nav" aria-label="Bölümler"><div class="wrap"><a href="#lab">Laboratuvar</a><a href="#araclar">Araçlar</a><a href="#basvuru">Başvuru</a><a href="#teori">Teori</a><a href="#yontem">Doğrulama</a><a href="#dene">Kendin dene</a><a href="#ilgili">Bağlantılar</a></div></nav>
+<main>
+<section class="band" id="lab"><div class="wrap lab">
+ <div class="stage">
+  <div class="row"><p class="sub">Hazır</p><div class="chips" id="pre"></div></div>
+  <div class="row"><p class="sub">Fare</p><div class="seg" id="toolSeg"></div></div>
+  <div class="fig" id="mainW"><canvas id="cv" tabindex="0" aria-label="Gezegen sistemi yukarıdan: ortada yıldız, çevresinde yörüngeler ve yeşil yaşanabilir bölge; aşağı ok Dünya’nın yönünü gösterir. Sağ üstte yıldızın Dünya’dan görünüşü. Tıklayarak gezegen seçebilir, sürükleyerek yörüngesini değiştirebilir, “Gezegen ekle” kipinde boş yere tıklayarak gezegen ekleyebilirsin."></canvas><div class="ovl" id="lay"></div></div>
+  <div class="leg2" id="mapLeg"></div>
+  <div class="bar"><button id="play" class="pri">Başlat</button><span class="sub" style="margin:0">Hız</span><div class="seg" id="spd"></div>
+   <button id="reset">Zamanı ve ölçümleri sıfırla</button><button id="undo" disabled>Geri al</button>
+   <button id="csvBtn" hidden>CSV indir</button><button id="pngBtn" hidden>Görüntü indir</button><button id="copyBtn">CSV’yi kopyala</button></div>
+  <div class="row"><p class="sub">Grafik</p><div class="seg" id="winSeg"></div><div class="seg" id="lcZ"></div></div>
+  <div class="charts">
+   <div><p class="sub">Işık eğrisi (fotometri)</p><div class="fig"><canvas id="fL" aria-label="Zamana göre yıldızın bağıl parlaklığı: ölçümler noktalarla, model çizgiyle; transitler aşağı doğru çukurlar"></canvas></div></div>
+   <div><p class="sub">Dikine hız (tayf)</p><div class="fig"><canvas id="fV" aria-label="Zamana göre yıldızın bize yaklaşma ve uzaklaşma hızı: ölçümler hata çubuklarıyla, model çizgiyle"></canvas></div></div>
+   <div><p class="sub" id="fZh">Transit yakın plan</p><div class="fig"><canvas id="fZ" aria-label="Seçili gezegenin transitleri üst üste katlanmış: transit merkezine göre saat ekseninde ışık eğrisi"></canvas></div></div>
+   <div><p class="sub">Yıldızın gökteki salınımı (astrometri)</p><div class="fig"><canvas id="fA" aria-label="Yıldızın gökyüzündeki konumunun mikro yay saniyesi cinsinden salınımı: model yol ve gürültülü ölçümler"></canvas></div></div>
+  </div>
+ </div>
+ <aside class="side">
+  <div class="read sticky">
+   <div><span>Gözlem süresi</span><strong id="oV1">0</strong></div>
+   <div><span>Gezegen</span><strong id="oV2">–</strong></div>
+   <div><span>Transitle bulunan</span><strong id="oV3">0</strong></div>
+   <div><span>Dikine hızla bulunan</span><strong id="oV4">0</strong></div>
+  </div>
+  <p id="status" aria-live="polite"></p>
+  <div class="grp"><h4>Gezegenler</h4><div class="plist" id="plist"></div>
+   <div class="bar" style="gap:6px"><button id="addP">Gezegen ekle</button><button id="dupP">Kopyala</button><button id="delP">Sil</button><button id="clrP">Hepsini sil</button></div></div>
+  <div class="grp"><h4>Seçili gezegen <output id="selName"></output></h4>
+   <p class="small" style="margin:0 0 2px">Tür</p><div class="seg" id="typeSeg"></div>
+   <div class="ctl" id="ctlP"></div><div class="kv" id="selOut"></div></div>
+  <div class="grp"><h4>Yıldız</h4><select id="starSel" aria-label="Yıldız seç"></select><div class="ctl" id="ctlS"></div><div class="kv" id="starOut"></div></div>
+  <div class="grp"><h4>Gözlem aracı</h4><div class="seg" id="instSeg"></div><div class="ctl" id="ctlI"></div><div class="tg"><label><input type="checkbox" id="ground"> Yerden gözlem (yalnız gece, %30 bulutlu)</label></div></div>
+  <div class="grp"><h4>Tespit durumu</h4><div class="scroll"><table class="ptab" id="detT"><thead><tr><th>Gezegen</th><th>Transit</th><th>Dikine hız</th><th>Astrometri</th></tr></thead><tbody></tbody></table></div><p class="small">Sinyal/gürültü ≥ 7,1 olunca “bulundu” sayılır (Kepler görevinin eşiği; dikine hız ve astrometri için de aynı ölçüt kullanılıyor).</p></div>
+  <div class="grp"><h4>Olay günlüğü</h4><ul id="log"></ul></div>
+  <div class="grp"><h4>Durumu paylaş</h4>
+   <div class="bar" style="gap:6px"><button id="shCopy">Kodu kopyala</button><button id="shLoad">Koddan yükle</button></div>
+   <input id="shIn" aria-label="Paylaşım kodu" placeholder="BL60:… kodunu buraya yapıştır" style="min-height:36px;font:13px Inter,sans-serif;padding:0 8px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink);min-width:0">
+   <p class="small">Kod yıldızı, gezegenleri, gözlem aracını ve katmanları taşır; birikmiş ölçümleri taşımaz.</p></div>
+ </aside>
+</div></section>
+<section class="band alt" id="araclar"><div class="wrap">
+ <h2>Araçlar</h2>
+ <p>Altı araç: ışık eğrisinde transit avı (BLS), dikine hız periyodogramı, gerçek gezegenlerin diyagramları, yaşanabilir bölge, keşiflerin tarihi ve bir hesap makinesi. İlk ikisi laboratuvarda biriktirdiğin ölçümleri de kullanabilir.</p>
+ <div class="chips" id="tabs" role="tablist" aria-label="Araçlar"></div>
+ <div id="tA" class="tool">
+  <div><div class="fig"><canvas id="cA" aria-label="Üstte deneme dönemine göre BLS gücü; altta bulunan dönemle katlanmış ışık eğrisi ve kutu modeli"></canvas></div></div>
+  <div class="out">
+   <p><b>Transit avı.</b> Gerçek bir ışık eğrisinde transitler çoğu zaman gürültünün içinde gözle görülmez. Kutu en küçük kareler (BLS) yöntemi binlerce deneme dönemi dener: her birinde veriyi o döneme göre katlar ve en iyi uyan dikdörtgen çukuru arar. Doğru dönemde bütün transitler üst üste biner ve sinyal belirginleşir. Kepler ve TESS gezegenlerinin çoğu bu tür bir aramayla bulundu.</p>
+   <div class="seg" id="aSrc"></div>
+   <div class="ctl" id="ctlA"></div>
+   <div class="bar" style="gap:6px"><button id="aRun" class="pri">Ara</button><button id="aMask">Bulunanı çıkar, yeniden ara</button></div>
+   <div class="kv" id="aOut"></div>
+  </div>
+ </div>
+ <div id="tB" class="tool" hidden>
+  <div><div class="fig"><canvas id="cB" aria-label="Üstte frekansa göre Lomb–Scargle gücü ve yanlış alarm eşikleri; altta bulunan dönemle katlanmış dikine hız ölçümleri ve sinüs uydurması"></canvas></div></div>
+  <div class="out">
+   <p><b>Dikine hız periyodogramı.</b> Gözlemler düzensiz gecelerde alınır; aralarda boşluklar, havanın kapalı olduğu haftalar vardır. Genelleştirilmiş Lomb–Scargle periyodogramı her deneme frekansında en iyi sinüsü uydurur ve ne kadar iyi uyduğunu ölçer. En yüksek tepe gezegenin dönemini, sinüsün genliği K’yı verir; K’dan gezegenin en küçük kütlesi M sin i bulunur. Sinyali çıkarıp kalanları yeniden aramak ikinci, üçüncü gezegeni ortaya çıkarır.</p>
+   <div class="seg" id="bSrc"></div>
+   <div class="ctl" id="ctlB"></div>
+   <div class="bar" style="gap:6px"><button id="bRun" class="pri">Periyodogram</button><button id="bMask">Sinyali çıkar, yeniden ara</button></div>
+   <div class="kv" id="bOut"></div>
+  </div>
+ </div>
+ <div id="tC" class="tool" hidden>
+  <div><div class="fig" id="cCw" style="position:relative"><canvas id="cC" aria-label="Bilinen ötegezegenlerin dağılımı, keşif yöntemine göre renkli noktalar; Güneş Sistemi gezegenleri harflerle, laboratuvardaki gezegenler halkalarla"></canvas><div class="tip" id="tipC" hidden></div></div></div>
+  <div class="out">
+   <p><b>Bilinen gezegenler.</b> NASA Ötegezegen Arşivi’nin bileşik parametre tablosundaki 6429 gezegen (tartışmalı olanlar hariç). Her yöntem farklı bir köşeyi görür: transit yakın ve büyük gezegenleri, dikine hız ağır gezegenleri, mikromercek ve görüntüleme uzaktakileri. Kütle–dönem diyagramındaki çizgiler, laboratuvarda seçtiğin araç ve yıldızla yakalanabilecek en küçük gezegenleri gösterir. Bir noktanın üzerine gelince adı görünür.</p>
+   <div class="seg" id="cAx"></div>
+   <p class="small" style="margin:4px 0 2px">Yöntem süzgeci</p><div class="mchips" id="cMeth"></div>
+   <div class="kv" id="cOut"></div>
+  </div>
+ </div>
+ <div id="tD" class="tool" hidden>
+  <div><div class="fig" id="cDw" style="position:relative"><canvas id="cD" aria-label="Yıldız sıcaklığına karşı gezegenin aldığı ışınım: Kopparapu yaşanabilir bölge sınırları ve küçük gezegenler"></canvas><div class="tip" id="tipD" hidden></div></div></div>
+  <div class="out">
+   <p><b>Yaşanabilir bölge.</b> Yüzeyinde sıvı su bulunabilecek bir kayalık gezegenin alabileceği ışınım aralığı. İç sınırda okyanuslar kaçak sera etkisiyle buharlaşır; dış sınırda en kalın CO₂ atmosferi bile gezegeni ısıtmaya yetmez. Sınırlar yıldızın sıcaklığına bağlıdır, çünkü kırmızı ışık atmosferde daha az saçılır ve buzda daha çok soğurulur. Eğriler Kopparapu ve arkadaşlarının (2014) hesabıdır; noktalar 2,5 Dünya yarıçapından küçük gerçek gezegenler.</p>
+   <div class="ctl" id="ctlD"></div>
+   <div class="kv" id="dOut"></div>
+   <div class="scroll"><table class="tbl-sm" id="hzT"><thead><tr><th>Gezegen</th><th class="n">R (R⊕)</th><th class="n">S (S⊕)</th><th class="n">Uzaklık (ışık yılı)</th></tr></thead><tbody></tbody></table></div>
+  </div>
+ </div>
+ <div id="tE" class="tool" hidden>
+  <div><div class="fig"><canvas id="cE" aria-label="Yıllara göre keşfedilen gezegen sayısı, yöntemlere göre yığılmış çubuklar; toplam sayının birikimli eğrisi"></canvas></div></div>
+  <div class="out">
+   <p><b>Keşiflerin tarihi.</b> 1992’de bir pulsarın çevresinde, 1995’te Güneş benzeri bir yıldızın çevresinde ilk gezegenler bulundu. 2009’da fırlatılan Kepler uzay teleskobu sayıyı birkaç yüzden birkaç bine çıkardı. 2014 ve 2016’daki iki büyük sıçrama, Kepler adaylarının istatistiksel yöntemlerle topluca doğrulandığı yıllardır. 2018’den beri TESS bütün gökyüzünü tarıyor.</p>
+   <div class="seg" id="eMode"></div>
+   <div class="kv" id="eOut"></div>
+  </div>
+ </div>
+ <div id="tF" class="tool" hidden>
+  <div><div class="fig"><canvas id="cF" aria-label="Seçilen gezegenin farklı yöntemlerle verdiği sinyallerin, tipik araçların duyarlılığıyla karşılaştırılması"></canvas></div></div>
+  <div class="out">
+   <p><b>Hesap makinesi.</b> Bir yıldız ve bir gezegen seç, uzaklığı ve yörüngeyi ayarla. Her yöntemin bu gezegen için vereceği sinyal ve bugünkü araçların sınırları yan yana görünür: bir Dünya ikizinin neden hâlâ bulunamadığı buradan anlaşılır.</p>
+   <div class="two"><label class="sel">Yıldız <select id="fStar" aria-label="Hesap makinesi yıldızı"></select></label><label class="sel">Gezegen <select id="fPl" aria-label="Hesap makinesi gezegeni"></select></label></div>
+   <div class="ctl" id="ctlF"></div>
+   <div class="kv" id="fOut"></div>
+  </div>
+ </div>
+</div></section>
+<section class="band" id="basvuru"><div class="wrap">
+ <h2>Başvuru</h2>
+ <h3>Keşif yöntemleri</h3>
+ <div class="scroll"><table class="tbl-sm" id="methT"><thead><tr><th>Yöntem</th><th>Neyi ölçer</th><th>Neyi verir</th><th>En iyi bulduğu</th><th class="n">Arşivdeki gezegen</th></tr></thead><tbody></tbody></table></div>
+ <h3 style="margin-top:24px">Ünlü gezegenler</h3>
+ <div class="scroll"><table class="tbl-sm" id="famT"><thead><tr><th>Gezegen</th><th>Keşif</th><th class="n">Dönem (gün)</th><th class="n">Kütle (M⊕)</th><th class="n">Yarıçap (R⊕)</th><th class="n">Uzaklık (ışık yılı)</th><th>Neden önemli</th></tr></thead><tbody></tbody></table></div>
+ <p class="small">Değerler NASA Ötegezegen Arşivi bileşik parametre tablosundan (indirme: 31 Aralık 2026). “*” işaretli kütleler en küçük kütledir (M sin i); boş hücre o büyüklüğün ölçülmediğini gösterir.</p>
+ <div class="ref" style="margin-top:24px">
+  <div><h3>En yakın gezegen sistemleri</h3><div class="scroll"><table class="tbl-sm" id="nearT"><thead><tr><th>Yıldız</th><th class="n">Uzaklık (ışık yılı)</th><th class="n">Gezegen</th><th>Yöntem</th></tr></thead><tbody></tbody></table></div></div>
+  <div><h3>Yıldızlar ve araçlar</h3><div class="scroll"><table class="tbl-sm" id="instT"><thead><tr><th>Araç</th><th>Tür</th><th>Tipik duyarlılık</th></tr></thead><tbody></tbody></table></div>
+   <p class="small">Duyarlılıklar yuvarlak, tipik değerlerdir; gerçek değer yıldızın parlaklığına, tayf türüne ve gözlem süresine bağlıdır.</p></div>
+ </div>
+ <div class="ref" style="margin-top:28px">
+  <div><h3>Sözlük</h3><div class="scroll"><table class="tbl-sm" id="gloT"><tbody></tbody></table></div></div>
+  <div><h3>Tarihçe</h3><ul class="tl" id="hist"></ul></div>
+ </div>
+ <h3 style="margin-top:24px">Sık yapılan yanlışlar</h3>
+ <ul id="myth"></ul>
+ <h3 style="margin-top:24px">Türkiye’den ötegezegen gözlemleri</h3>
+ <div class="cards" id="cards"></div>
+</div></section>
+
+<section class="band alt" id="teori"><div class="wrap cols">
+ <div>
+  <h2>Teori</h2>
+  <h3>1. Neden bu kadar zor?</h3>
+  <p>Güneş, görünür ışıkta Dünya’dan yaklaşık on milyar kat parlaktır. 10 parsek uzaktan bakan biri için Dünya, Güneş’ten yalnızca 0,1 yay saniyesi uzakta durur: bir kilometre öteden bakıldığında bir el fenerinin yanındaki ateş böceği gibi. Bu yüzden gezegenlerin çok büyük çoğunluğu dolaylı yollarla, yıldızın ışığındaki küçük değişimlerden bulunur.</p>
+  <h3>2. Yıldız da hareket eder</h3>
+  <p>Gezegen yıldızın çevresinde değil, ikisi ortak kütle merkezinin çevresinde döner. Yıldızın yörüngesi gezegeninkinin M<sub>p</sub>/M<sub>*</sub> katıdır. Jüpiter Güneş’i 12,5 m/s hızla, kabaca Güneş’in yarıçapı kadar bir çember üzerinde sallar; Dünya ise yalnızca 9 cm/s ile. Dönem Kepler’in üçüncü yasasından gelir:</p>
+  <div class="eq">P² = 4π² a³ / G(M<sub>*</sub> + M<sub>p</sub>)</div>
+  <p>Eksantrik yörüngede konum, Kepler denklemi E − e sin E = M’nin her an çözülmesiyle bulunur (M ortalama anomali, E eksantrik anomali).</p>
+  <h3>3. Dikine hız</h3>
+  <p>Yıldız bize yaklaşırken tayf çizgileri maviye, uzaklaşırken kırmızıya kayar: Δλ/λ = v/c. 1 m/s’lik hız, çizgiyi 3 × 10<sup>−9</sup> oranında kaydırır; binlerce çizgi birlikte ölçülerek yakalanır. Yıldızın hızı</p>
+  <div class="eq">v = K [cos(ω + f) + e cos ω], &nbsp; K = (2πG/P)<sup>1/3</sup> M<sub>p</sub> sin i / (M<sub>*</sub> + M<sub>p</sub>)<sup>2/3</sup> / √(1 − e²)</div>
+  <p>Yörüngenin eğimi i bilinmediğinden yalnızca en küçük kütle M<sub>p</sub> sin i bulunur. Eksantrik yörüngelerde eğri sinüs değil, dik sıçramalı bir testere dişidir.</p>
+  <h3>4. Transit</h3>
+  <p>Yörünge neredeyse tam kenardan görülüyorsa gezegen her turda yıldızın önünden geçer ve ışığın bir kısmını keser. Derinlik yarıçap oranının karesidir, δ ≈ (R<sub>p</sub>/R<sub>*</sub>)². Jüpiter Güneş’in ışığını %1, Dünya yüz binde 8,4 azaltır. Rastgele yönelmiş bir yörüngenin transit verme olasılığı yaklaşık R<sub>*</sub>/a’dır: Dünya için %0,47, sıcak Jüpiterler için %10.</p>
+  <div class="eq">T<sub>14</sub> = (P/π) arcsin[ (R<sub>*</sub>/a) √((1 + k)² − b²) / sin i ], &nbsp; b = a cos i / R<sub>*</sub></div>
+  <p>Yıldızın kenarı ortasından sönüktür (kenar kararması), bu yüzden transit dibi düz değil yuvarlaktır. Transit eğrisinin şeklinden a/R<sub>*</sub> ve dolayısıyla yıldızın yoğunluğu da bulunur.</p>
+  <h3>5. Kütle ve yarıçap birlikte</h3>
+  <p>Transit yarıçapı, dikine hız kütleyi verirse yoğunluk bulunur ve gezegenin neyden yapıldığı tahmin edilebilir. Kayalık gezegenler 1,5–1,7 Dünya yarıçapına kadar çıkar; daha büyükler genellikle kalın bir hidrojen–helyum zarfı taşır. İkisinin arasında az gezegen bulunan bir “yarıçap vadisi” vardır (Fulton ve ark. 2017): yıldızına yakın küçük gezegenler zarflarını kaybetmiş olabilir. Galaksimizde en yaygın gezegen türü, Güneş Sisteminde hiç örneği olmayan, Dünya ile Neptün arası büyüklükteki gezegenlerdir.</p>
+  <h3>6. Öteki yöntemler</h3>
+  <p><b>Astrometri</b> yıldızın gökyüzündeki küçük elipsini ölçer: α = (M<sub>p</sub>/M<sub>*</sub>) a / d. Gaia, milyarlarca yıldızın konumunu onlarca mikro yay saniyesi duyarlılıkla ölçüyor. <b>Mikromercek</b>te önden geçen bir yıldızın çekimi arkadaki yıldızın ışığını büyütür; gezegen bu büyütmeye kısa bir çıkıntı ekler. <b>Doğrudan görüntüleme</b> yıldızın ışığını koronagrafla örter ve genç, sıcak, yıldızından uzak dev gezegenleri kızılötesinde görür. <b>Zamanlama</b> yöntemleri (pulsar, transit zamanlaması) bir saatin düzenli tikindeki gecikmelerden gezegeni çıkarır.</p>
+  <h3>7. Yaşanabilir bölge</h3>
+  <p>Gezegenin aldığı ışınım S = L/(4πa²)’dir; Dünya’nınki S⊕ = 1361 W/m². Atmosfersiz bir gezegenin denge sıcaklığı</p>
+  <div class="eq">T<sub>eq</sub> = T<sub>*</sub> √(R<sub>*</sub>/2a) (1 − A)<sup>1/4</sup></div>
+  <p>Dünya için 254 K’dir; sera etkisi bunu 288 K’e çıkarır. Kopparapu ve arkadaşları (2014) iklim modelleriyle iç sınırı (kaçak sera, Güneş için 0,95 AU) ve dış sınırı (en büyük sera, 1,68 AU) hesapladı. Kırmızı cücelerin yaşanabilir bölgesi yıldıza çok yakındır: gezegen kütleçekim kilidine girer, güçlü parlamalara maruz kalır.</p>
+  <h3>8. Atmosferler</h3>
+  <p>Transit sırasında yıldız ışığının bir kısmı gezegenin atmosferinden süzülür. Atmosferin ölçek yüksekliği H = k<sub>B</sub>T / (μ m<sub>H</sub> g)’dir; soğurulan dalga boylarında gezegen birkaç H kadar daha büyük görünür ve derinlik yaklaşık 2HR<sub>p</sub>/R<sub>*</sub>² kadar değişir. Sıcak, hafif atmosferli şişkin gezegenlerde bu birkaç yüz ppm’dir; Dünya benzeri bir gezegende bir ppm’in altına iner. James Webb Uzay Teleskobu bu yöntemle su buharı, karbondioksit ve kükürt dioksit ölçtü.</p>
+ </div>
+ <div>
+  <h3>Gerçek dünyada</h3>
+  <p>İlk ötegezegenler 1992’de Aleksander Wolszczan ve Dale Frail tarafından bir pulsarın çevresinde bulundu. Güneş benzeri bir yıldızın ilk gezegeni 51 Pegasi b’yi 1995’te Michel Mayor ve Didier Queloz Haute-Provence Gözlemevi’nde dikine hızla keşfetti; bu buluş 2019 Nobel Fizik Ödülü’nün yarısını getirdi. Gezegen Jüpiter kadar ağırdı ama yıldızına Merkür’ün Güneş’e olduğundan sekiz kat yakındı: “sıcak Jüpiter” diye bir türün varlığını kimse beklemiyordu.</p>
+  <p>Bugün bilinen gezegenlerin dörtte üçü transitle bulundu. Kepler uzay teleskobu 2009–2018 arasında aynı 150 000 yıldızı dört yıl boyunca gözledi ve Dünya büyüklüğünde gezegenlerin yaygın olduğunu gösterdi. TESS en parlak ve yakın yıldızları tarıyor; böylece bulunan gezegenlerin kütlesi yerden ölçülebiliyor ve atmosferleri James Webb ile incelenebiliyor. Bu laboratuvarda gördüğün her ölçüm türü gerçek bir aracın veri akışına karşılık gelir.</p>
+  <p>Türkiye’de de bu alanda çalışılıyor. TÜBİTAK Ulusal Gözlemevi’nin (Antalya, Bakırlıtepe) 1 metrelik T100 teleskobuyla, odak dışı (defokus) gözlem tekniği kullanılarak bilinen gezegenlerin transitleri bir milikadir civarında duyarlılıkla ölçüldü ve transit zamanlaması çalışmalarında kullanıldı.</p>
+  <h3>Simülasyonun içi</h3>
+  <p>Her gezegenin konumu, Kepler denkleminin her zaman adımında Newton yöntemiyle çözülmesiyle (10<sup>−14</sup> duyarlılık) analitik olarak hesaplanır. Gezegenler birbirini çekmez (Kepler yaklaşımı); yıldızın hareketi her gezegenin yansıma hareketlerinin toplamıdır. Transit ışık eğrisi, yıldız diski ince halkalara bölünerek ve her halkanın gezegen diskiyle örtüşen yayı kesin hesaplanarak bulunur; kenar kararması ikinci dereceden yasayla eklenir. Bu integralin kenar kararmasız hâli kesin geometrik formülle karşılaştırılarak sınanır.</p>
+  <p>Ölçümler gerçek bir araç gibi üretilir: fotometri seçilen aralıklarla (2–60 dakika), dikine hız her gece seçilen sayıda, astrometri birkaç haftada bir alınır; her birine Gauss gürültüsü eklenir. “Yerden gözlem” seçiliyse ölçümler yalnızca 8 saatlik gecelerde ve gecelerin %70’inde alınır. Tespit durumu sinyal/gürültü oranından hesaplanır: transit için δ/σ √n, dikine hız için K/σ √(N/2), astrometri için α/σ √(N/2).</p>
+  <p>Transit avı aracındaki BLS, 2000–20 000 deneme frekansında katlanmış veriyi 200–600 bölmeye ayırır ve dört farklı süreli kutuyu kayan toplamlarla dener; en iyi tepenin çevresi ince bir ızgarayla yeniden taranır. Dikine hız aracı Zechmeister ve Kürster’in (2009) genelleştirilmiş Lomb–Scargle periyodogramını ve yanlış alarm olasılığı yaklaşımını kullanır.</p>
+ </div>
+</div></section>
+<section class="band" id="yontem"><div class="wrap">
+ <h2>Doğrulama</h2>
+ <p>Çekirdek; Kepler denklemi, Güneş Sistemi’nin bilinen değerleri, kesin geometri, korunum yasaları, tarihî keşiflerin yayımlanmış sayıları ve gerçek katalogla sınanır. Tablo yayın öncesi çalıştırılmış sonuçlardır; aynı testleri şimdi tarayıcında çalıştırabilirsin (bir saniyeden kısa).</p>
+ <div class="scroll"><table class="tbl-sm"><thead><tr><th>Test</th><th>Koşul</th><th>Büyüklük</th><th>Sonuç</th><th>Beklenen</th><th></th></tr></thead><tbody id="vbody"></tbody></table></div>
+ <div class="bar" style="margin-top:12px"><button id="runT">Testleri tarayıcıda çalıştır</button><span class="small" id="vnote"></span></div>
+ <h3 style="margin-top:24px">Basitleştirmeler</h3>
+ <p class="small">Gezegenler birbirini çekmez: yörüngeler sabit Kepler elipsleridir, bu yüzden transit zamanlaması değişimleri ve yörünge kayması yoktur. Bütün gezegenler gözlemciye göre aynı düğüm doğrultusunu paylaşır. Gürültü beyaz Gauss gürültüsüdür; gerçek yıldızlardaki leke, parlama, granülasyon ve titreşim gürültüsü, araçların sistematik hataları ve yıldızın dönüşünden gelen dikine hız sinyalleri yoktur. Yansıyan ışık Lambert küresi olarak hesaplanır; gezegenin ısıl ışıması ve gece–gündüz sıcaklık farkı yoktur. Astrometride yıldızın özdevinimi ve ıraklık açısı çıkarılmış varsayılır. Kenar kararması katsayıları Güneş benzeri bir yıldız için tipik değerlerdir (u₁ = 0,40, u₂ = 0,26); yıldızın sıcaklığına göre değiştirilmez. Araç duyarlılıkları yuvarlak, tipik değerlerdir. Kütle–yarıçap eğrileri yaklaşık ilişkilerdir (Zeng ve ark. 2016; Chen ve Kipping 2017).</p>
+ <p class="small"><b>Kaynaklar:</b> NASA Ötegezegen Arşivi, Planetary Systems Composite Parameters tablosu (TAP sorgusu, 31 Aralık 2026; tartışmalı gezegenler çıkarıldı); M. Mayor, D. Queloz, <i>Nature</i> 378, 355 (1995); D. Charbonneau ve ark., <i>ApJ</i> 529, L45 (2000); A. Wolszczan, D. Frail, <i>Nature</i> 355, 145 (1992); J. N. Winn, “Transits and Occultations”, <i>Exoplanets</i> (ed. S. Seager, 2010); G. Kovács, S. Zucker, T. Mazeh, <i>A&amp;A</i> 391, 369 (2002); M. Zechmeister, M. Kürster, <i>A&amp;A</i> 496, 577 (2009); R. K. Kopparapu ve ark., <i>ApJL</i> 787, L29 (2014); B. J. Fulton ve ark., <i>AJ</i> 154, 109 (2017); E. Agol ve ark., <i>PSJ</i> 2, 1 (2021); L. Zeng ve ark., <i>ApJ</i> 819, 127 (2016); J. Chen, D. Kipping, <i>ApJ</i> 834, 17 (2017); Ö. Baştürk ve ark., T100 ile odak dışı transit gözlemleri (arXiv:1508.04500, arXiv:1911.08330, arXiv:2203.00299); Güneş Sistemi değerleri: NASA gezegen bilgi sayfaları; sabitler: IAU 2015 nominal değerleri.</p>
+</div></section>
+<section class="band alt" id="dene"><div class="wrap">
+ <h2>Kendin dene</h2>
+ <div class="try" id="tryBox"></div>
+</div></section>
+<section class="band" id="ilgili"><div class="wrap">
+ <h2>Bağlantılı konular</h2>
+ <div class="links">
+  <a href="https://claude.ai/artifact/74vJ8GNXwa1wjj2DDKdoue"><b>Bilim Lab 15 · Güneş Sistemi’nin oluşumu</b><small>Gezegenler diskte nasıl doğar; kar çizgisi ve göç eden sıcak Jüpiterler.</small></a>
+  <a href="https://claude.ai/artifact/SWsv3Hupe2XkGBF6pQMx1j"><b>Bilim Lab 25 · Yıldız evrimi ve HR diyagramı</b><small>Ev sahibi yıldızların sıcaklığı, yarıçapı ve ömrü; yaşanabilir bölge onlarla birlikte kayar.</small></a>
+  <a href="https://claude.ai/artifact/8KqERgVTQrdqP46cVkmYGS"><b>Bilim Lab 46 · Atomik spektrumlar</b><small>Dikine hızın ölçtüğü tayf çizgileri ve atmosferlerin parmak izleri.</small></a>
+  <a href="https://claude.ai/artifact/DcZx4yPHnxcw9asKGzxwxF"><b>Bilim Lab 42 · Ay evreleri, tutulmalar ve mevsimler</b><small>Transit bir tutulmadır: aynı geometri, çok daha uzak bir sahnede.</small></a>
+  <a href="https://claude.ai/artifact/BMqWbUW4LV26jetUbywnYQ"><b>Kütleçekim Laboratuvarı</b><small>Gezegenlerin birbirini de çektiği tam N-cisim benzetimi.</small></a>
+  <a href="https://claude.ai/artifact/Mcr6bySkuGp1BPW4iZD7A4"><b>Yıldız Haritası</b><small>51 Pegasi, 55 Cancri ya da TRAPPIST-1’in gökyüzünde nerede olduğunu bul.</small></a>
+  <span class="soon"><b>Bilim Lab 72 · Lagrange noktaları</b><small>Yakında: kısıtlı üç cisim problemi ve Truva gezegenleri.</small></span>
+  <span class="soon"><b>Bilim Lab 132 · Atmosfer kaçışı</b><small>Yakında: yarıçap vadisini açan süreç, gezegenler havasını nasıl kaybeder.</small></span>
+ </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Bilim Lab serisi · 60 / Astronomi · 1 Ocak 2027 · Tüm hesaplar tarayıcında yapılır, veri gönderilmez · Yapay zekâ (Claude) yardımıyla hazırlanmıştır.</div></footer>
+
+<script>
+{
+/*CORE*/
+const $=id=>document.getElementById(id);
+const tr=(v,d)=>(Object.is(v,-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const sig=(v,n=3)=>{if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v),d=Math.max(0,Math.min(6,n-1-Math.floor(Math.log10(a))));return tr(v,d);};
+const sup=s=>String(s).replace('-','⁻').replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+const ex10=(v,d=2)=>{if(!isFinite(v)||v===0)return'0';const e=Math.floor(Math.log10(Math.abs(v)));if(e>=-2&&e<=4)return sig(v,d+1);return tr(v/10**e,Math.max(1,d-1))+' × 10'+sup(e);};
+const fi=v=>Math.round(v).toLocaleString('tr-TR').replace('-','−');
+const pct=(v,d=1)=>'%'+tr(v*100,d);
+const hot=window.claude?.hot;
+let col={},rgb={},dl=null;
+function fitc(c){const g=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h;}g.setTransform(d,0,0,d,0,0);return{g,W:r.width,H:r.height};}
+function nice(m){if(m<=0)return 1;const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=5?5:10)*p;}
+function ticks(a,b,n){const s=nice((b-a)/n),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9*s;v+=s)o.push(Math.abs(v)<1e-12*s?0:v);return o;}
+const lticks=(a,b)=>{const o=[];for(let e=Math.ceil(Math.log10(a)-1e-9);e<=Math.log10(b)+1e-9;e++)o.push(10**e);return o;};
+function axes(g,l,r,t,b,xt,yt,xl,yl){g.strokeStyle=col.rule;g.fillStyle=col.mute;g.lineWidth=1;g.font='11px Inter,sans-serif';
+ g.textAlign='right';g.textBaseline='middle';for(const[y,s]of yt){g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();g.fillText(s,l-5,y);}
+ g.textAlign='center';g.textBaseline='top';const lw=g.measureText(xl).width;let px=-1e9;for(const[x,s]of[...xt].sort((a,b)=>a[0]-b[0])){const w=g.measureText(s).width;if(x+w/2<r-lw-8&&x-w/2>px+6){g.fillText(s,x,b+4);px=x+w/2;}}
+ g.textAlign='right';g.fillText(xl,r,b+4);g.textAlign='left';g.textBaseline='bottom';g.fillText(yl,l+4,t-2);}
+// frame: doğrusal ya da logaritmik eksenli grafik çerçevesi
+function frame(id,x0,x1,y0,y1,xl,yl,o={}){const c=typeof id==='string'?$(id):id,{g,W,H:HH}=fitc(c);if(!o.keep)g.clearRect(0,0,W,HH);const l=(o.ox||0)+(o.l??50),r=(o.rx??W)-12,t=o.t??24,b=(o.bh??HH)-26;
+ const lx=o.logx,ly=o.logy,fx=v=>lx?Math.log10(v):v,fy=v=>ly?Math.log10(v):v;const X=x=>l+(fx(x)-fx(x0))/(fx(x1)-fx(x0))*(r-l),Y=y=>b-(fy(y)-fy(y0))/(fy(y1)-fy(y0))*(b-t);
+ const xt=o.xt||(lx?lticks(Math.min(x0,x1),Math.max(x0,x1)):ticks(Math.min(x0,x1),Math.max(x0,x1),5)),yt=o.yt||(ly?lticks(y0,y1):ticks(y0,y1,4));
+ axes(g,l,r,t,b,xt.map(v=>[X(v),o.xf?o.xf(v):sig(v,3)]),yt.map(v=>[Y(v),o.yf?o.yf(v):sig(v,3)]),xl,yl);
+ const line=(pts,c,w=1.8,dash)=>{g.strokeStyle=c;g.lineWidth=w;if(dash)g.setLineDash(dash);g.beginPath();let f=true;for(const[x,y]of pts){if(!isFinite(y)||!isFinite(x)){f=true;continue;}f?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));f=false;}g.stroke();g.setLineDash([]);};
+ const dot=(x,y,c,r=3.5)=>{g.fillStyle=c;g.beginPath();g.arc(X(x),Y(y),r,0,7);g.fill();};
+ g.save();g.beginPath();g.rect(l,t-2,r-l,b-t+4);g.clip();return{g,X,Y,l,r,t,b,W,H:HH,line,dot,done:()=>g.restore()};}
+const STATIC=__STATIC__;
+const CATS="__CAT__",CAT=parseCat(CATS);
+function colors(){const el=document.createElement('i');document.body.appendChild(el);const rs=v=>{el.style.color='var('+v+')';return getComputedStyle(el).color;};
+ for(const k of['bg','ink','mute','rule','acc','red','grid','panel','c2','c3','c4','c5','eq','field','mT','mR','mM','mI','mO','hz'])col[k]=rs('--'+k);el.remove();
+ for(const k in col){const m=col[k].match(/[\d.]+/g);rgb[k]=m?m.slice(0,3).map(Number):[0,0,0];}}
+const rgba=(k,a)=>'rgba('+rgb[k].join(',')+','+a+')';
+const MCOL=m=>col[{T:'mT',R:'mR',M:'mM',I:'mI'}[m]||'mO'];
+function chips(id,items,cur,fn){const el=$(id);el.innerHTML='';for(const[k,t]of items){const b=document.createElement('button');b.innerHTML=t;b.dataset.k=k;b.setAttribute('aria-pressed',String(k===cur));b.onclick=()=>fn(k,b);el.appendChild(b);}}
+const press=(id,k)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.k===k));};
+function mkSlider(host,lab,mn,mx,st,fm,get,set,live=true){const lb=document.createElement('label');lb.innerHTML=lab+' <output></output><input type="range" min="'+mn+'" max="'+mx+'" step="'+st+'">';const inp=lb.querySelector('input'),out=lb.querySelector('output');
+ let first=true;inp.value=get();out.textContent=fm(+inp.value);inp.oninput=()=>{if(first){pushUndo();first=false;}out.textContent=fm(+inp.value);if(live)set(+inp.value,false);};inp.onchange=()=>{first=true;set(+inp.value,true);};host.appendChild(lb);return{inp,out,lb,sync:()=>{inp.value=get();out.textContent=fm(+inp.value);}};}
+function setStatus(t){$('status').innerHTML=t;}
+function logE(t){const li=document.createElement('li');li.innerHTML=t;$('log').prepend(li);while($('log').children.length>40)$('log').lastChild.remove();}
+const kvh=a=>a.map(([k,v])=>'<span>'+k+'</span><b>'+v+'</b>').join('');
+const LY=3.26156;
+// ================= DURUM =================
+// Birimler: gezegen m (M⊕), R (R⊕), P (gün), e, w/i/ph (derece); yıldız T (K), R (R☉), M (M☉), d (pc)
+const PCOL=['#f2c14e','#4fc7a8','#ff8a65','#9ea3f0','#e57bd0','#7fd6ff','#c6e06b','#ff6b6b','#b39ddb','#ffd180'];
+const TYPES={earth:['Dünya',1,1],superE:['Süper Dünya',4,1.5],mini:['Mini Neptün',7,2.5],nep:['Neptün',17.1,3.88],sat:['Satürn',95.2,9.45],jup:['Jüpiter',317.8,11.21],sjup:['Süper Jüpiter',1500,11.5]};
+const INST={kepler:['Kepler',{ph:100,cad:30,rv:1,rvn:0,as:0,ground:false},'Uzayda, kesintisiz; 12. kadirden bir yıldız için 30 dakikalık noktada yaklaşık 100 ppm.'],
+ tess:['TESS',{ph:300,cad:30,rv:1,rvn:0,as:0,ground:false},'Uzayda, kesintisiz; 10. kadir civarı yıldızda 30 dakikada yaklaşık 300 ppm. Bir gökyüzü bölgesine genellikle 27 gün bakar.'],
+ t100:['Yerden: T100 (TUG)',{ph:1000,cad:2,rv:1,rvn:0,as:0,ground:true},'TÜBİTAK Ulusal Gözlemevi’nin 1 m teleskobu, odak dışı fotometri: noktada yaklaşık 1 milikadir (≈ 1000 ppm), yalnız geceleri.'],
+ elodie:['ELODIE (1995)',{ph:0,cad:30,rv:13,rvn:1,as:0,ground:true},'51 Pegasi b’nin bulunduğu tayfçeker: yaklaşık 13 m/s.'],
+ harps:['HARPS',{ph:0,cad:30,rv:1,rvn:1,as:0,ground:true},'La Silla’daki 3,6 m teleskopta; parlak, sakin yıldızlarda yaklaşık 1 m/s.'],
+ espresso:['ESPRESSO',{ph:0,cad:30,rv:0.2,rvn:1,as:0,ground:true},'VLT’de; en iyi durumda birkaç on cm/s. Dünya ikizi için gereken 9 cm/s’ye yaklaşan ilk araçlardan.'],
+ gaia:['Gaia (astrometri)',{ph:0,cad:30,rv:1,rvn:0,as:40,asd:25,ground:false},'Uzayda; parlak yıldızlarda bir geçişte birkaç on mikro yay saniyesi, yıldız başına yaklaşık 25 günde bir ölçüm.'],
+ hepsi:['Hepsi birden',{ph:100,cad:30,rv:1,rvn:1,as:40,asd:25,ground:false},'Kepler fotometrisi, HARPS dikine hızı ve Gaia astrometrisi aynı anda.']};
+function newC(){return{pre:'',star:{n:'Güneş',T:5772,R:1,M:1,d:10},pl:[],inst:Object.assign({ph:100,cad:30,rv:1,rvn:1,as:40,asd:25,ground:false},{}),ik:'hepsi',spd:'3',win:'auto',lay:{hz:true,snow:true,orb:true,wob:true,lab:true,sky:true,log:false},sel:0,tool:'sel',seed:1};}
+let LCZ=false,C=newC(),SYS=null,t=0,run=false,R=rng(1),OBS=null,DET=[],TR=[];const UNDO=[];
+function snap(){return JSON.stringify(C);}
+function pushUndo(){UNDO.push(snap());if(UNDO.length>40)UNDO.shift();$('undo').disabled=false;}
+const SPD=[['1','1 gün/s'],['2','10 gün/s'],['3','100 gün/s'],['4','2 yıl/s']],SPN={1:1,2:10,3:100,4:730};
+const WIN=[['auto','Otomatik'],['3','3 gün'],['30','30 gün'],['365','1 yıl'],['all','Hepsi']];
+function mkP(o){return Object.assign({n:'',m:1,R:1,P:365.256,e:0,w:90,i:90,ph:0,Ag:0.3},o);}
+// ---- Hazır sistemler (NASA Ötegezegen Arşivi; Güneş Sistemi: NASA bilgi sayfaları) ----
+const SOL=SOLAR.map(([n,m,r,a,e],j)=>mkP({n,m,R:r,P:365.256*a**1.5,e,w:90,i:90,ph:[11,52,0,77,33,160,250,300][j]}));
+const PRE={
+ gunes:['Güneş Sistemi',{star:'Güneş',pl:SOL,ik:'hepsi',spd:'4'},'Güneş Sistemi’ne 10 parsekten, tam kenardan bakıyoruz. Jüpiter Güneş’i 12,5 m/s sallar ve ışığını %1 keser; Dünya ise 9 cm/s ve 84 ppm ile neredeyse görünmez. Dört yıllık Kepler verisi Dünya’yı ancak sınırda yakalardı.'],
+ peg:['51 Pegasi b (1995)',{star:'51 Pegasi',pl:[mkP({n:'51 Peg b',m:150,R:14,P:4.2308,e:0.006,i:49.8,ph:30})],ik:'elodie',spd:'1'},'İlk keşif: dört günde bir dönen bir Jüpiter. Gerçek kütle 0,46 M♃ değil, eğim 50° olduğundan ≈ 0,6 M♃. ELODIE’nin 13 m/s’lik ölçümleri 56 m/s’lik sinyali birkaç gecede ortaya çıkarır. Eğim 50° olduğu için transit yok.'],
+ hd209:['HD 209458 b: ilk transit',{star:'HD 209458',pl:[mkP({n:'HD 209458 b',m:232,R:15.58,P:3.52475,i:86.71,ph:20})],ik:'t100',spd:'1'},'1999’da dikine hızla bulunan gezegenin yıldızın önünden geçtiği görüldü: ışık %1,5 azalıyordu. İlk kez bir ötegezegenin yarıçapı ve yoğunluğu ölçüldü. Bu düzende yerden, gece gece gözlüyorsun.'],
+ trappist:['TRAPPIST-1',{star:'TRAPPIST-1',pl:[['b',1.374,1.116,1.510826,89.728],['c',1.308,1.097,2.421937,89.778],['d',0.388,0.788,4.049219,89.896],['e',0.692,0.92,6.101013,89.793],['f',1.039,1.045,9.20754,89.74],['g',1.321,1.129,12.352446,89.742],['h',0.326,0.755,18.772866,89.805]].map(([n,m,r,P,i],j)=>mkP({n:'TRAPPIST-1 '+n,m,R:r,P,i,ph:[10,47,83,5,61,29,72][j]})),ik:'kepler',spd:'1',lay:{log:false}},'Bir kırmızı cücenin çevresinde yedi Dünya büyüklüğünde gezegen. Yıldız Jüpiter’den biraz büyük olduğu için her transit %0,4–0,8 derinliğinde. Dönem oranları neredeyse tam kesirler: 8:5, 5:3, 3:2, 3:2, 4:3, 3:2. e, f ve g yaşanabilir bölgede.'],
+ proxima:['Proxima Centauri b',{star:'Proxima Centauri',pl:[mkP({n:'Proxima b',m:1.4,R:1.1,P:11.18465,i:55,ph:0}),mkP({n:'Proxima d',m:0.33,R:0.7,P:5.12338,i:55,ph:140})],ik:'espresso',spd:'2'},'Güneş’e en yakın yıldızın gezegenleri. Yalnız en küçük kütleleri biliniyor (1,05 ve 0,26 M⊕); eğim bilinmediği için burada 55° varsayıldı, bu yüzden transit yok. b yaşanabilir bölgede; d’nin 39 cm/s’lik sinyali ESPRESSO’yla bulundu.'],
+ hd80606:['HD 80606 b: aşırı eksantrik',{star:'HD 80606',pl:[mkP({n:'HD 80606 b',m:1323,R:11.6,P:111.43677,e:0.9318,w:301,i:89.24,ph:10})],ik:'hepsi',spd:'2'},'e = 0,93: gezegen yıldızına 0,03 AU’ya kadar yaklaşıp 0,88 AU’ya uzaklaşıyor. Dikine hız eğrisi sinüs değil, keskin bir sıçrama; gezegen günlerce yavaş ilerleyip periastronda birkaç saatte yıldızın çevresini dolanıyor.'],
+ k186:['Kepler-186 f',{star:'Kepler-186',pl:[['b',1.07,3.88679],['c',1.25,7.267302],['d',1.4,13.34299],['e',1.27,22.4077],['f',1.17,129.9441]].map(([n,r,P],j)=>mkP({n:'Kepler-186 '+n,m:mrRock(r)**(1/0.27)>0?r**(1/0.27):1,R:r,P,i:89.9,ph:[8,51,22,70,35][j]})),ik:'kepler',spd:'3'},'Yaşanabilir bölgede bulunan ilk Dünya büyüklüğünde gezegen (2014). Kütleleri ölçülemedi; burada kayalık bileşimle tahmin edildi. Kepler’in hassas fotometrisiyle bile f’nin 470 ppm’lik transiti için yüzlerce gün gerekir.'],
+ hotj:['Sıcak Jüpiter: evre eğrisi',{star:'HD 189733',pl:[mkP({n:'HD 189733 b',m:359,R:12.67,P:2.218575,i:85.71,ph:30,Ag:0.4})],ik:'kepler',spd:'1',win:'3'},'HD 189733 b, %2,4 derinliğinde. Yansıtma oranı (albedo) yüksek tutuldu: transitten yarım dönem sonra gezegen yıldızın arkasına girer, onun yansıttığı ışık kaybolur (ikincil tutulma). Model yalnızca yansıyan ışığı içerir, gezegenin ısıl ışımasını içermez.'],
+ k218:['K2-18 b: yaşanabilir bölgede alt-Neptün',{star:'K2-18',pl:[mkP({n:'K2-18 b',m:8.92,R:2.37,P:32.939623,e:0.2,w:-5.7,i:89.58,ph:12})],ik:'hepsi',spd:'2'},'Yaşanabilir bölgede, Dünya’nın 2,4 katı yarıçaplı bir gezegen. Atmosferinde su buharı, metan ve karbondioksit ölçüldü; okyanus mu yoksa kalın gaz zarfı mı taşıdığı tartışmalı.'],
+ cnc:['55 Cancri: beş gezegen',{star:'55 Cancri A',pl:[['e',7.99,1.875,0.736547,0.05,86,83.59],['b',264,13.9,14.65155,0.0029,23,89.7],['c',54.5,8.5,44.3936,0.088,31,89.7],['f',44.8,7.6,260.58,0.063,100,89.7],['d',1232,13,4799,0.091,270,89.7]].map(([n,m,r,P,e,w,i],j)=>mkP({n:'55 Cnc '+n,m,R:r,P,e,w,i,ph:[0,23,55,71,40][j]})),ik:'harps',spd:'4'},'Beş gezegenli yakın bir sistem. 55 Cnc e 18 saatte bir dönen, yüzeyi muhtemelen erimiş bir süper Dünya; ötekilerin yarıçapı bilinmez, burada tahmin edildi. Dikine hız eğrisi beş sinüsün toplamıdır: dış gezegen d’nin 13 yıllık dönemi ancak uzun gözlemle çıkar.'],
+ tug:['Türkiye’den transit: T100',{star:'HD 189733',pl:[mkP({n:'HD 189733 b',m:359,R:12.67,P:2.218575,i:85.71,ph:40,Ag:0})],ik:'t100',spd:'1',win:'3'},'Antalya’daki TÜBİTAK Ulusal Gözlemevi’nin 1 m T100 teleskobuyla odak dışı fotometri: noktada ≈ 1000 ppm, yalnız geceleri ve açık havada. %2,4’lük transit tek gecede net görünür; zamanlama ölçümlerinin hassasiyeti buradan gelir.'],
+ bos:['Boş sistem: kendin kur',{star:'Güneş',pl:[],ik:'hepsi',spd:'3'},'Yalnızca bir yıldız. “Gezegen ekle”ye bas ya da fare kipini “Gezegen ekle” yapıp yörüngeye tıkla. Yıldızı değiştir, aracı seç ve gezegeninin bulunup bulunamayacağını gör.']};
+function loadPreset(k,quiet){const P=PRE[k];if(!P)return;if(!quiet)pushUndo();const o=P[1];C=newC();C.pre=k;const st=STARS.find(s=>s[0]===o.star);C.star={n:st[0],T:st[1],R:st[2],M:st[3],d:st[4]};
+ C.pl=o.pl.map(p=>Object.assign({},p));C.ik=o.ik;C.inst=Object.assign({ph:100,cad:30,rv:1,rvn:0,as:0,asd:25,ground:false},INST[o.ik][1]);C.spd=o.spd||'3';C.win=o.win||'auto';C.sel=0;if(o.lay)Object.assign(C.lay,o.lay);LCZ=k==='hotj';if($('lcZ').children.length)press('lcZ',LCZ?'1':'0');
+ build();resetObs();syncCtl();press('pre',k);setStatus('<b>'+P[0]+'.</b> '+P[2]);logE('Hazır düzen: '+P[0]+'.');redraw();}
+// ---- fiziksel sistem ----
+function build(){const s=C.star,Ms=s.M*MSUN,Rs=s.R*RSUN;SYS={Ms,Rs,T:s.T,L:lumOf(Rs,s.T),d:s.d*PC,u1:0.4,u2:0.26,planets:C.pl.map(p=>{const q={P:p.P*DAY,e:Math.min(0.97,p.e),w:p.w*Math.PI/180,i:p.i*Math.PI/180,m:p.m*MEARTH,R:p.R*REARTH,Ag:p.Ag,n:p.n};q.a=smaOf(q.P,Ms,q.m);q.tp=tpForTransit(q,p.ph/360*q.P);return q;})};
+ TR=SYS.planets.map(p=>transitInfo(p,Ms,Rs));}
+function resetObs(){t=0;R=rng(C.seed*7717+3);OBS={ph:{t:[],y:[]},rv:{t:[],v:[]},as:{t:[],x:[],y:[]},lastPh:-1e9,lastNight:-1,lastAs:-1e9};DET=C.pl.map(()=>({nIn:0,trs:0,rvN:0,asN:0,tF:null,rF:null,aF:null,last:-1}));}
+// ================= ÖLÇÜM ÜRETİMİ =================
+const clear=n=>{const x=Math.sin(n*12.9898+C.seed*78.233)*43758.5453;return x-Math.floor(x)>0.3;}; // gecelerin %70'i açık
+const night=td=>{const f=td-Math.floor(td);return f<1/3&&clear(Math.floor(td));};
+function dropOf(j,ts){const p=SYS.planets[j],q=planetPos(p,ts);if(q.Z<=0)return 0;return transitDrop(p.R/SYS.Rs,Math.hypot(q.X,q.Y)/SYS.Rs,SYS.u1,SYS.u2,40);}
+function advance(t0,t1){const I=C.inst,np=SYS.planets.length;
+ if(I.ph>0){const dc=I.cad/1440;let k=Math.max(Math.ceil(t0/dc),Math.floor(OBS.lastPh/dc)+1);const kmax=Math.floor(t1/dc);if(kmax-k>40000)k=kmax-40000;
+  for(;k<=kmax;k++){const td=k*dc;if(I.ground&&!night(td))continue;const ts=td*DAY;let F=1;for(let j=0;j<np;j++){const d=dropOf(j,ts);if(d>0){F-=d;DET[j].nIn++;}}
+   if(np&&SYS.planets.some(p=>p.Ag>0))F=fluxAt(SYS,ts,{refl:true,n:40});
+   OBS.ph.t.push(td);OBS.ph.y.push(F+gauss(R)*I.ph*1e-6);OBS.lastPh=td;}
+  if(OBS.ph.t.length>60000){OBS.ph.t.splice(0,10000);OBS.ph.y.splice(0,10000);}}
+ if(I.rv>0&&I.rvn>0){for(let n=Math.floor(t0);n<=Math.floor(t1);n++){if(n<=OBS.lastNight)continue;if(n+0.3>t1)break;OBS.lastNight=n;if(!clear(n))continue;
+   for(let q=0;q<I.rvn;q++){const td=n+0.03+q*0.1+R()*0.05;OBS.rv.t.push(td);OBS.rv.v.push(rvStar(SYS.planets,SYS.Ms,td*DAY)+gauss(R)*I.rv);for(const D of DET)D.rvN++;}}
+  if(OBS.rv.t.length>8000){OBS.rv.t.splice(0,2000);OBS.rv.v.splice(0,2000);}}
+ if(I.as>0){const de=I.asd||25;for(let td=Math.max(OBS.lastAs+de,Math.ceil(t0/de)*de);td<=t1;td+=de){const w=wob(td*DAY);OBS.as.t.push(td);OBS.as.x.push(w[0]+gauss(R)*I.as);OBS.as.y.push(w[1]+gauss(R)*I.as);OBS.lastAs=td;for(const D of DET)D.asN++;}}
+ // transit sayacı ve olaylar
+ SYS.planets.forEach((p,j)=>{if(!TR[j].transits)return;const n=Math.floor((t1*DAY-tcOf(j))/p.P);if(n>DET[j].last){const add=n-Math.max(DET[j].last,Math.floor((t0*DAY-tcOf(j))/p.P));if(DET[j].last>=0||n>=0){DET[j].trs+=Math.max(0,add);if(SPN[C.spd]<=10&&add>0&&DET[j].trs<=12)logE('<b>'+C.pl[j].n+'</b>: '+DET[j].trs+'. transit (gün '+tr(t1,1)+').');}DET[j].last=n;}});
+ checkDet(t1);}
+const tcOf=j=>{const p=SYS.planets[j];return C.pl[j].ph/360*p.P;}; // ilk transit anı (s)
+function wob(ts){let x=0,y=0;for(const p of SYS.planets){const q=planetPos(p,ts),f=p.m/(SYS.Ms+p.m)/SYS.d*RAD2UAS;x-=q.X*f;y-=q.Y*f;}return[x,y];}
+function snrs(j,tn){tn=tn??t;const p=SYS.planets[j],I=C.inst,D=DET[j];const st=TR[j].transits&&I.ph>0?snrTransit(TR[j].depth*1.1,I.ph*1e-6,D.nIn):0;const K=rvSemi(p,SYS.Ms),sr=I.rv>0&&I.rvn>0?snrRV(K,I.rv,D.rvN):0;
+ const al=astroAmp(p,SYS.Ms,SYS.d)*RAD2UAS*(1+Math.abs(Math.cos(p.i)))/2,sa=I.as>0?snrRV(al,I.as,D.asN*2):0;
+ // uzun dönemli gezegen yörüngesinin bir kısmı gözlenmişse sinyal tam ölçülemez
+ const cov=Math.min(1,tn/(p.P/DAY));return{st:D.trs>=2?st:0,sr:sr*cov,sa:sa*cov,K,al};}
+function checkDet(tn){tn=Math.max(tn??t,1e-6);C.pl.forEach((pp,j)=>{const s=snrs(j,tn),D=DET[j];if(!D.tF&&s.st>=7.1){D.tF=tn;logE('<b>'+pp.n+'</b> transitle bulundu: '+D.trs+' transit, S/G = '+tr(s.st,1)+' (gün '+tr(tn,1)+').');}
+ if(!D.rF&&s.sr>=7.1){D.rF=tn;logE('<b>'+pp.n+'</b> dikine hızla bulundu: K = '+sigK(s.K)+', '+D.rvN+' ölçüm (gün '+tr(tn,1)+').');}
+ if(!D.aF&&s.sa>=7.1){D.aF=tn;logE('<b>'+pp.n+'</b> astrometriyle bulundu: '+tr(s.al,1)+' µas (gün '+tr(tn,1)+').');}});}
+const sigK=K=>K>=1?tr(K,K<10?2:1)+' m/s':tr(K*100,1)+' cm/s';
+// ================= ÇİZİM: SİSTEM =================
+function starRGB(T){const t=Math.max(2000,Math.min(12000,T))/100;let r,g,b;if(t<=66){r=255;g=99.47*Math.log(t)-161.12;b=t<=19?0:138.52*Math.log(t-10)-305.04;}else{r=329.7*(t-60)**-0.1332;g=288.12*(t-60)**-0.0755;b=255;}return[r,g,b].map(v=>Math.round(Math.max(0,Math.min(255,v))));}
+let VIEW={sc:1,cx:0,cy:0,rmax:1};
+function viewScale(W,H){const n=SYS.planets.length;let amax=0.05*AU;for(const p of SYS.planets)amax=Math.max(amax,p.a*(1+p.e));if(C.lay.hz)amax=Math.max(amax,Math.min(hzAU('mg',SYS.T,SYS.L)*AU,n?amax*1.3:1e99));
+ const R0=Math.min(W,H)*0.46;VIEW={R0,amax,cx:W*0.42,cy:H*0.5};if(W<520)VIEW.cx=W*0.5;}
+function toPx(u,v){const r=Math.hypot(u,v);if(r===0)return[VIEW.cx,VIEW.cy];let rr;if(C.lay.log){const r0=VIEW.amax/300;rr=Math.log10(1+r/r0)/Math.log10(1+VIEW.amax/r0);}else rr=r/VIEW.amax;return[VIEW.cx+u/r*rr*VIEW.R0,VIEW.cy+v/r*rr*VIEW.R0];}
+function fromPx(x,y){const dx=x-VIEW.cx,dy=y-VIEW.cy,rr=Math.hypot(dx,dy)/VIEW.R0;let r;if(C.lay.log){const r0=VIEW.amax/300;r=r0*(10**(rr*Math.log10(1+VIEW.amax/r0))-1);}else r=rr*VIEW.amax;const a=Math.atan2(dy,dx);return[r*Math.cos(a),r*Math.sin(a),r];}
+function radPx(r){return Math.hypot(...toPx(r,0).map((v,i)=>v-[VIEW.cx,VIEW.cy][i]));}
+// düzlem koordinatı: u = −r cos(ω+f), v = r sin(ω+f) (v > 0: Dünya'ya doğru, ekranda aşağı)
+function planeUV(p,f){const r=p.a*(1-p.e*p.e)/(1+p.e*Math.cos(f)),w=p.w+f;return[-r*Math.cos(w),r*Math.sin(w)];}
+function drawSys(){const c=$('cv'),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);g.fillStyle='#05070d';g.fillRect(0,0,W,HH);viewScale(W,HH);const ts=t*DAY;
+ // yıldız alanı arka planı
+ g.fillStyle='rgba(255,255,255,.35)';for(let k=0;k<120;k++){const x=(Math.sin(k*91.7)*0.5+0.5)*W,y=(Math.sin(k*47.3+1)*0.5+0.5)*HH;g.fillRect(x,y,1,1);}
+ const L=SYS.L,T=SYS.T;
+ if(C.lay.hz&&T>=2400&&T<=7200){const ri=radPx(hzAU('rg',T,L)*AU),ro=radPx(hzAU('mg',T,L)*AU),rio=radPx(hzAU('rv',T,L)*AU),roo=radPx(hzAU('em',T,L)*AU);
+  const ring=(a,b,c)=>{g.fillStyle=c;g.beginPath();g.arc(VIEW.cx,VIEW.cy,a,0,2*Math.PI);g.moveTo(VIEW.cx+b,VIEW.cy);g.arc(VIEW.cx,VIEW.cy,b,0,2*Math.PI);g.fill('evenodd');};ring(roo,rio,'rgba(95,208,143,.13)');ring(ro,ri,'rgba(95,208,143,.22)');
+  if(C.lay.lab){g.fillStyle='rgba(140,230,170,.9)';g.font='11px Inter,sans-serif';g.textAlign='left';g.fillText('yaşanabilir bölge',VIEW.cx+(ri+ro)/2*0.7071+4,VIEW.cy-(ri+ro)/2*0.7071);}}
+ if(C.lay.snow){const rs=radPx(snowAU(L)*AU);if(rs<Math.max(W,HH)){g.strokeStyle='rgba(160,200,255,.45)';g.setLineDash([3,5]);g.beginPath();g.arc(VIEW.cx,VIEW.cy,rs,0,7);g.stroke();g.setLineDash([]);if(C.lay.lab){g.fillStyle='rgba(170,205,255,.8)';g.font='11px Inter,sans-serif';g.textAlign='center';g.fillText('kar çizgisi',VIEW.cx,VIEW.cy-rs-4);}}}
+ // gözlemci yönü
+ g.strokeStyle='rgba(255,255,255,.35)';g.fillStyle='rgba(255,255,255,.6)';g.setLineDash([2,4]);g.beginPath();g.moveTo(VIEW.cx,VIEW.cy);g.lineTo(VIEW.cx,HH-10);g.stroke();g.setLineDash([]);
+ g.beginPath();g.moveTo(VIEW.cx,HH-4);g.lineTo(VIEW.cx-5,HH-14);g.lineTo(VIEW.cx+5,HH-14);g.fill();g.font='11px Inter,sans-serif';g.textAlign='left';g.fillText('Dünya’ya doğru',VIEW.cx+8,HH-8);
+ // yörüngeler
+ SYS.planets.forEach((p,j)=>{const cc=PCOL[j%PCOL.length];if(C.lay.orb){g.strokeStyle=j===C.sel?cc:'rgba(255,255,255,.28)';g.lineWidth=j===C.sel?1.6:1;g.beginPath();for(let k=0;k<=180;k++){const [u,v]=planeUV(p,k/180*2*Math.PI),[x,y]=toPx(u,v);k?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();}});
+ // yıldız (kütle merkezi etrafında salınım, görünür olması için büyütülmüş)
+ let sx=0,sy=0;for(const p of SYS.planets){const q=planetPos(p,ts),k=p.m/(SYS.Ms+p.m);sx+=q.X*k;sy-=q.Z/Math.sin(p.i||1e-9)*0+k*(q.r*Math.sin(p.w+q.f));}
+ const rgbS=starRGB(T),sr=Math.max(5,Math.min(26,radPx(SYS.Rs)));let wx=0,wy=0;if(C.lay.wob&&SYS.planets.length){const mag=Math.hypot(sx,sy);if(mag>0){const sc=Math.min(sr*1.6,Math.max(radPx(mag),sr*0.25))/Math.max(1e-9,radPx(mag)||1);wx=-radPx(1)*0;const [px,py]=toPx(-sx,-sy);wx=(px-VIEW.cx)*sc;wy=(py-VIEW.cy)*sc;}
+  g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1;g.beginPath();g.moveTo(VIEW.cx-5,VIEW.cy);g.lineTo(VIEW.cx+5,VIEW.cy);g.moveTo(VIEW.cx,VIEW.cy-5);g.lineTo(VIEW.cx,VIEW.cy+5);g.stroke();}
+ const gr=g.createRadialGradient(VIEW.cx+wx,VIEW.cy+wy,0,VIEW.cx+wx,VIEW.cy+wy,sr*2.4);gr.addColorStop(0,'rgba('+rgbS+',1)');gr.addColorStop(0.4,'rgba('+rgbS+',.9)');gr.addColorStop(1,'rgba('+rgbS+',0)');g.fillStyle=gr;g.beginPath();g.arc(VIEW.cx+wx,VIEW.cy+wy,sr*2.4,0,7);g.fill();
+ // gezegenler
+ SYS.planets.forEach((p,j)=>{const q=planetPos(p,ts),[u,v]=planeUV(p,q.f),[x,y]=toPx(u,v),cc=PCOL[j%PCOL.length],r=Math.max(2.5,Math.min(9,2+Math.log2(1+C.pl[j].R)*1.6));
+  g.fillStyle=cc;g.beginPath();g.arc(x,y,r,0,7);g.fill();if(j===C.sel){g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(x,y,r+4,0,7);g.stroke();}
+  if(C.lay.lab){g.fillStyle='rgba(255,255,255,.88)';g.font='11px Inter,sans-serif';g.textAlign='left';g.fillText(C.pl[j].n.replace(/^.*\s(\S+)$/,'$1'),x+r+3,y-r-1);}});
+ if(C.lay.sky)drawSky(g,W,HH,ts,rgbS);
+ // ölçek
+ g.fillStyle='rgba(255,255,255,.7)';g.font='11px Inter,sans-serif';g.textAlign='left';const au=AU;let bar=nice(VIEW.amax/au/3);const bp=radPx(bar*au);if(!C.lay.log){g.fillRect(10,HH-12,bp,2);g.fillText(sig(bar,2).replace(/,0+$/,'')+' AU',10,HH-18);}else g.fillText('logaritmik uzaklık ölçeği',10,HH-10);
+ g.fillText('gün '+tr(t,1)+(t>365?' ('+tr(t/365.25,2)+' yıl)':''),10,16);if(C.lay.wob&&SYS.planets.length)g.fillText('+ kütle merkezi; yıldızın salınımı büyütülmüş',10,32);}
+// Dünya'dan görünüş: yıldız diski ve önünden geçen gezegenler
+function drawSky(g,W,HH,ts,rgbS){const S=Math.min(W,HH)*0.3,x0=W-S-10,y0=10,cx=x0+S/2,cy=y0+S/2,R0=S*0.32;g.fillStyle='rgba(0,0,0,.6)';g.strokeStyle='rgba(255,255,255,.25)';g.fillRect(x0,y0,S,S);g.strokeRect(x0+0.5,y0+0.5,S,S);
+ // kenar kararmalı disk
+ for(let k=24;k>=1;k--){const r=k/24,I=ldI(r,SYS.u1,SYS.u2);g.fillStyle='rgba('+rgbS.map(v=>Math.round(v*I)).join(',')+',1)';g.beginPath();g.arc(cx,cy,R0*r,0,7);g.fill();}
+ SYS.planets.forEach((p,j)=>{const q=planetPos(p,ts),X=q.X/SYS.Rs,Y=q.Y/SYS.Rs,b=TR[j].b;if(C.lay.orb&&Math.abs(Math.cos(p.i))*p.a/SYS.Rs<1.6){g.strokeStyle='rgba(255,255,255,.22)';g.setLineDash([2,3]);g.beginPath();g.moveTo(x0,cy-b*R0*Math.sign(Math.cos(p.i)||1)*-1);g.lineTo(x0+S,cy-b*R0*Math.sign(Math.cos(p.i)||1)*-1);g.stroke();g.setLineDash([]);}
+  if(Math.abs(X)>1.55||Math.abs(Y)>1.55)return;if(q.Z<0&&Math.hypot(X,Y)<1)return;const r=Math.max(1.2,p.R/SYS.Rs*R0);g.fillStyle=q.Z>0?'#000':PCOL[j%PCOL.length];g.beginPath();g.arc(cx-X*R0,cy-Y*R0,r,0,7);g.fill();if(q.Z>0&&r<3){g.strokeStyle=PCOL[j%PCOL.length];g.beginPath();g.arc(cx-X*R0,cy-Y*R0,r+3,0,7);g.stroke();}});
+ g.fillStyle='rgba(255,255,255,.8)';g.font='11px Inter,sans-serif';g.textAlign='left';g.fillText('Dünya’dan görünüş',x0+6,y0+S-6);}
+// ================= GRAFİKLER =================
+function winRange(){const w=C.win;if(w==='all')return[0,Math.max(t,1)];let span;if(w==='auto'){const sp=SYS.planets.filter((p,j)=>TR[j].transits).map(p=>p.P/DAY);const pm=SYS.planets.length?Math.min(...SYS.planets.map(p=>p.P/DAY)):10;span=Math.max(2,Math.min(400,(sp.length?Math.min(...sp):pm)*3));}else span=+w;return[Math.max(0,t-span),Math.max(t,span)];}
+function binned(T,Y,a,b,nmax){const i0=lowerB(T,a),i1=lowerB(T,b);const n=i1-i0;if(n<=nmax){const o=[];for(let i=i0;i<i1;i++)o.push([T[i],Y[i],0]);return{pts:o,bin:false,n};}
+ const nb=nmax>>1,o=[];for(let k=0;k<nb;k++){const ta=a+(b-a)*k/nb,tb=a+(b-a)*(k+1)/nb;let s=0,c=0;for(let i=lowerB(T,ta),e=lowerB(T,tb);i<e;i++){s+=Y[i];c++;}if(c)o.push([(ta+tb)/2,s/c,c]);}return{pts:o,bin:true,n};}
+function lowerB(a,x){let lo=0,hi=a.length;while(lo<hi){const m=(lo+hi)>>1;if(a[m]<x)lo=m+1;else hi=m;}return lo;}
+function drawLC(){const [a,b]=winRange();const B=binned(OBS.ph.t,OBS.ph.y,a,b,1600);const model=[];const N=600;let lo=1,hi=1;const refl=SYS.planets.some(p=>p.Ag>0);
+ const tsS=[];for(let k=0;k<=N;k++)tsS.push(a+(b-a)*k/N);SYS.planets.forEach((p,j)=>{if(!TR[j].transits)return;const P=p.P/DAY,tc=tcOf(j)/DAY,h=TR[j].T14/DAY*0.6;if((b-a)/P>400)return;for(let n=Math.ceil((a-tc)/P-1);tc+n*P<=b+P;n++){const c=tc+n*P;for(let q=-12;q<=12;q++){const x=c+q/12*h;if(x>=a&&x<=b)tsS.push(x);}}});tsS.sort((x,y)=>x-y);
+ for(const td of tsS){const F=fluxAt(SYS,td*DAY,{refl,n:40});model.push([td,(F-1)*1e6]);lo=Math.min(lo,F);hi=Math.max(hi,F);}
+ // derin transitleri kaçırmamak için seçili gezegenin transit ortasını da örnekle
+ let dmax=(1-lo)*1e6;for(const j in TR)if(TR[j].transits)dmax=Math.max(dmax,TR[j].depth*1.25e6);const sg=C.inst.ph||0;const yl=-(Math.max(dmax,3*sg/Math.sqrt(B.bin?Math.max(1,B.n/800):1))*1.15+10),yh=Math.max((hi-1)*1e6,0)+Math.max(30,sg*(B.bin?0.6:2.5),dmax*0.12);
+ let y0=yl,y1=yh;if(LCZ){let amp=0;SYS.planets.forEach(p=>{amp=Math.max(amp,p.Ag*(p.R/p.a)**2*1e6);});const zz=Math.max(amp*2.2,sg*(B.bin?0.5:2),30);y0=-zz;y1=zz;}const F=frame('fL',a,b,y0,y1,'gün','ppm',{xf:v=>tr(v,v%1?1:0),yf:v=>fi(v)});
+ F.g.fillStyle=rgba('mute',B.bin?0.75:0.55);for(const[x,y]of B.pts)F.g.fillRect(F.X(x)-1,F.Y((y-1)*1e6)-1,B.bin?2.4:2,B.bin?2.4:2);F.line(model,col.acc,1.6);F.done();
+ if(!C.inst.ph){F.g.fillStyle=col.mute;F.g.font='12px Inter,sans-serif';F.g.textAlign='center';F.g.fillText('Bu araç fotometri yapmıyor',(F.l+F.r)/2,(F.t+F.b)/2);}
+ else if(B.bin){F.g.fillStyle=col.mute;F.g.font='11px Inter,sans-serif';F.g.textAlign='right';F.g.fillText('noktalar kutulanmış ortalamalar',F.r,F.t+10);}}
+function drawRV(){const [a,b]=winRange();const T=OBS.rv.t,V=OBS.rv.v,i0=lowerB(T,a),i1=lowerB(T,b);const N=800,model=[];let m=0;for(let k=0;k<=N;k++){const td=a+(b-a)*k/N,v=rvStar(SYS.planets,SYS.Ms,td*DAY);model.push([td,v]);m=Math.max(m,Math.abs(v));}
+ const s=C.inst.rv;let ym=Math.max(m*1.25,(C.inst.rvn?s*3:0),0.05);const F=frame('fV',a,b,-ym,ym,'gün','m/s',{xf:v=>tr(v,v%1?1:0),yf:v=>sig(v,2)});F.line([[a,0],[b,0]],col.rule,1);
+ if(C.inst.rvn){F.g.strokeStyle=rgba('red',0.45);F.g.fillStyle=col.red;for(let i=i0;i<i1;i++){const x=F.X(T[i]),y=F.Y(V[i]);F.g.beginPath();F.g.moveTo(x,F.Y(V[i]-s));F.g.lineTo(x,F.Y(V[i]+s));F.g.stroke();F.g.fillRect(x-2,y-2,4,4);}}
+ F.line(model,col.acc,1.6);F.done();if(!C.inst.rvn){F.g.fillStyle=col.mute;F.g.font='12px Inter,sans-serif';F.g.textAlign='center';F.g.fillText('Bu araç dikine hız ölçmüyor; çizgi gerçek sinyal',(F.l+F.r)/2,F.b-8);}}
+function drawZoom(){const j=C.sel,p=SYS.planets[j],ti=TR[j];$('fZh').textContent=p?'Transit yakın plan: '+C.pl[j].n:'Transit yakın plan';
+ if(!p||!ti.transits){const F=frame('fZ',-3,3,-1,1,'saat','ppm');F.done();F.g.fillStyle=col.mute;F.g.font='12px Inter,sans-serif';F.g.textAlign='center';F.g.fillText(p?C.pl[j].n+' bu eğimde yıldızın önünden geçmiyor (b = '+tr(ti.b,2)+')':'Gezegen yok',(F.l+F.r)/2,(F.t+F.b)/2);return;}
+ const Ph=p.P/DAY,tc=tcOf(j)/DAY,hw=Math.max(ti.T14/DAY*0.9,0.05),Tg=OBS.ph.t,Yg=OBS.ph.y,pts=[];let nIn=0;
+ if(C.inst.ph)for(let i=0;i<Tg.length;i++){let ph=((Tg[i]-tc)/Ph)%1;if(ph>0.5)ph-=1;if(ph<-0.5)ph+=1;const dt=ph*Ph;if(Math.abs(dt)<hw){pts.push([dt*24,(Yg[i]-1)*1e6]);if(Math.abs(dt)<ti.T14/DAY/2)nIn++;}}
+ const model=[];for(let k=0;k<=300;k++){const dt=(-hw+2*hw*k/300);const ts=(tc+dt)*DAY;let F=1;F-=dropOf(j,ts+0*DAY);model.push([dt*24,(F-1)*1e6]);}
+ const dep=ti.depth*1.3e6,sg=C.inst.ph;const nb=60,bs=new Float64Array(nb),bn=new Float64Array(nb);for(const[x,y]of pts){const k=Math.floor((x/24+hw)/(2*hw)*nb);if(k>=0&&k<nb){bs[k]+=y;bn[k]++;}}
+ const yl=-Math.max(dep,sg*0.6)*1.25,yh=Math.max(dep*0.3,sg*0.6);const F=frame('fZ',-hw*24,hw*24,yl,yh,'transit ortasından saat','ppm',{yf:v=>fi(v)});
+ F.g.fillStyle=rgba('mute',pts.length>3000?0.18:0.45);for(const[x,y]of pts)F.g.fillRect(F.X(x)-1,F.Y(y)-1,2,2);F.g.fillStyle=col.red;for(let k=0;k<nb;k++)if(bn[k]>=3){const x=(-hw+2*hw*(k+0.5)/nb)*24;F.g.beginPath();F.g.arc(F.X(x),F.Y(bs[k]/bn[k]),2.6,0,7);F.g.fill();}
+ F.line(model,col.acc,2);F.done();F.g.fillStyle=col.mute;F.g.font='11px Inter,sans-serif';F.g.textAlign='right';F.g.fillText(DET[j].trs+' transit üst üste · kırmızı: kutulanmış ortalama',F.r,F.t+10);}
+function drawAst(){const n=SYS.planets.length;let pth=[],m=0;const P=n?Math.max(...SYS.planets.map(p=>p.P/DAY)):1,span=Math.min(Math.max(P,30),Math.max(t,P));for(let k=0;k<=500;k++){const td=Math.max(0,t-span)+span*k/500,w=wob(td*DAY);pth.push(w);m=Math.max(m,Math.abs(w[0]),Math.abs(w[1]));}
+ const s=C.inst.as;const ym=Math.max(m*1.3,s?s*2.5:0,1e-3);const F=frame('fA',-ym,ym,-ym,ym,'Δx (µas)','Δy (µas)',{xf:v=>sig(v,2),yf:v=>sig(v,2)});
+ if(s){F.g.fillStyle=rgba('mI',0.85);const T=OBS.as.t;for(let i=0;i<T.length;i++)if(T[i]>=t-span)F.g.fillRect(F.X(OBS.as.x[i])-2,F.Y(OBS.as.y[i])-2,4,4);}
+ F.line(pth,col.acc,1.6);const w=wob(t*DAY);F.dot(w[0],w[1],col.ink,4);F.done();if(!s){F.g.fillStyle=col.mute;F.g.font='12px Inter,sans-serif';F.g.textAlign='center';F.g.fillText('Bu araç astrometri yapmıyor',(F.l+F.r)/2,F.b-12);}
+ F.g.fillStyle=col.mute;F.g.font='11px Inter,sans-serif';F.g.textAlign='right';F.g.fillText('uzaklık '+tr(C.star.d*LY,1)+' ışık yılı',F.r,F.t+10);}
+function charts(){drawLC();drawRV();drawZoom();drawAst();}
+// ================= OKUMALAR =================
+function readouts(){$('oV1').textContent=t<730?tr(t,1)+' gün':tr(t/365.25,2)+' yıl';$('oV2').textContent=C.pl.length;$('oV3').textContent=DET.filter(d=>d.tF).length+' / '+TR.filter(x=>x.transits).length;$('oV4').textContent=DET.filter(d=>d.rF).length;
+ const tb=$('detT').querySelector('tbody');tb.innerHTML=C.pl.map((p,j)=>{const s=snrs(j),D=DET[j];const cell=(f,v,ok,na)=>na?'<span class="det n">'+na+'</span>':'<span class="det '+(f?'y':'n')+'">'+(f?'✓ ':'')+tr(v,1)+'</span>';
+  return'<tr><td><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+PCOL[j%PCOL.length]+'"></i> '+p.n+'</td><td>'+cell(D.tF,s.st,0,!TR[j].transits?'geçmez':!C.inst.ph?'–':0)+'</td><td>'+cell(D.rF,s.sr,0,!(C.inst.rvn&&C.inst.rv)?'–':0)+'</td><td>'+cell(D.aF,s.sa,0,!C.inst.as?'–':0)+'</td></tr>';}).join('')||'<tr><td colspan="4" class="small">Gezegen yok.</td></tr>';
+ selInfo();}
+function selInfo(){const j=C.sel,p=SYS.planets[j];$('selName').textContent=p?C.pl[j].n:'';if(!p){$('selOut').innerHTML='';return;}const ti=TR[j],K=rvSemi(p,SYS.Ms),S=SYS.L/(4*Math.PI*p.a**2)/1361,hz=SYS.T>=2400&&SYS.T<=7200?(p.a/AU>=hzAU('rg',SYS.T,SYS.L)&&p.a/AU<=hzAU('mg',SYS.T,SYS.L)?'evet (dar sınırlar)':p.a/AU>=hzAU('rv',SYS.T,SYS.L)&&p.a/AU<=hzAU('em',SYS.T,SYS.L)?'iyimser sınırlar içinde':'hayır'):'yıldız sıcaklığı aralık dışında';
+ const rho=C.pl[j].m/C.pl[j].R**3*5.51;
+ $('selOut').innerHTML=kvh([['Yarı büyük eksen',tr(p.a/AU,4)+' AU'],['Transit derinliği · süresi',ti.transits?fi(ti.depth*1e6)+' ppm · '+tr(ti.T14/3600,2)+' sa':'transit yok (b = '+tr(ti.b,2)+')'],['Transit olasılığı (rastgele eğim)',pct(ti.prob,2)],['Dikine hız K · M sin i',sigK(K)+' · '+sig(C.pl[j].m*Math.sin(p.i),3)+' M⊕'],['Astrometri (yarı genlik)',sig(astroAmp(p,SYS.Ms,SYS.d)*RAD2UAS,3)+' µas'],['Aldığı ışınım · T_eq (A = 0,3)',sig(S,3)+' S⊕ · '+fi(teq(SYS.T,SYS.Rs,p.a,0.3))+' K'],['Yaşanabilir bölgede mi',hz],['Ortalama yoğunluk',tr(rho,2)+' g/cm³']]);}
+function starInfo(){const s=SYS,L=s.L/LSUN;const hz=s.T>=2400&&s.T<=7200?(s.T<2600?"≈ ":"")+tr(hzAU('rg',s.T,s.L),3)+' – '+tr(hzAU('mg',s.T,s.L),3)+' AU':'tanımsız (2400–7200 K dışı)';
+ $('starOut').innerHTML=kvh([['Işıtma gücü',sig(L,3)+' L☉'],['Yaşanabilir bölge',hz],['Kar çizgisi (yaklaşık)',tr(snowAU(s.L),2)+' AU'],['Uzaklık',tr(C.star.d,2)+' pc = '+tr(C.star.d*LY,1)+' ışık yılı']]);}
+// ================= KONTROLLER =================
+const CT={};
+function ctlBuild(){chips('toolSeg',[['sel','Seç ve sürükle'],['add','Gezegen ekle']],C.tool,k=>{C.tool=k;press('toolSeg',k);});
+ chips('typeSeg',Object.entries(TYPES).map(([k,v])=>[k,v[0]]),'',k=>{const p=C.pl[C.sel];if(!p)return;pushUndo();p.m=TYPES[k][1];p.R=TYPES[k][2];changed();syncCtl();});
+ const h=$('ctlP');h.innerHTML='';const g=k=>()=>{const p=C.pl[C.sel];return p?k(p):0;};const st=(f)=>(v,fin)=>{const p=C.pl[C.sel];if(!p)return;f(p,v);changed(fin);};
+ CT.m=mkSlider(h,'Kütle',-1.5,3.6,0.01,v=>sig(10**v,3)+' M⊕',g(p=>Math.log10(p.m)),st((p,v)=>p.m=10**v));
+ CT.R=mkSlider(h,'Yarıçap',-0.5,1.4,0.005,v=>sig(10**v,3)+' R⊕',g(p=>Math.log10(p.R)),st((p,v)=>p.R=10**v));
+ CT.P=mkSlider(h,'Dönem',-0.7,5,0.002,v=>{const d=10**v;return d<730?sig(d,4)+' gün':sig(d/365.25,3)+' yıl';},g(p=>Math.log10(p.P)),st((p,v)=>p.P=10**v));
+ CT.e=mkSlider(h,'Dışmerkezlik e',0,0.95,0.005,v=>tr(v,3),g(p=>p.e),st((p,v)=>p.e=v));
+ CT.w=mkSlider(h,'Periastron açısı ω',0,360,1,v=>fi(v)+'°',g(p=>((p.w%360)+360)%360),st((p,v)=>p.w=v));
+ CT.i=mkSlider(h,'Eğim i (90° = kenardan)',0,90,0.01,v=>tr(v,2)+'°',g(p=>p.i),st((p,v)=>p.i=v));
+ CT.ph=mkSlider(h,'İlk transit anı (dönemin kesri)',0,360,1,v=>tr(v/360,2),g(p=>p.ph),st((p,v)=>p.ph=v));
+ CT.Ag=mkSlider(h,'Yansıtma oranı (geometrik albedo)',0,1,0.01,v=>tr(v,2),g(p=>p.Ag),st((p,v)=>p.Ag=v));
+ const ss=$('starSel');ss.innerHTML=STARS.map((s,k)=>'<option value="'+k+'">'+s[0]+' ('+s[5]+')</option>').join('')+'<option value="x">Kendi yıldızım</option>';
+ ss.onchange=()=>{pushUndo();const v=ss.value;if(v!=='x'){const s=STARS[+v];C.star={n:s[0],T:s[1],R:s[2],M:s[3],d:s[4]};}else C.star=Object.assign({},C.star,{n:'Kendi yıldızım'});changed(true);syncCtl();};
+ const hs=$('ctlS');hs.innerHTML='';const sst=f=>(v,fin)=>{f(v);C.star.n='Kendi yıldızım';$('starSel').value='x';changed(fin);};
+ CT.sT=mkSlider(hs,'Sıcaklık',2400,10000,10,v=>fi(v)+' K',()=>C.star.T,sst(v=>C.star.T=v));CT.sR=mkSlider(hs,'Yarıçap',-1.1,0.6,0.005,v=>sig(10**v,3)+' R☉',()=>Math.log10(C.star.R),sst(v=>C.star.R=10**v));
+ CT.sM=mkSlider(hs,'Kütle',-1.15,0.5,0.005,v=>sig(10**v,3)+' M☉',()=>Math.log10(C.star.M),sst(v=>C.star.M=10**v));CT.sd=mkSlider(hs,'Uzaklık',0,3,0.01,v=>sig(10**v,3)+' pc',()=>Math.log10(C.star.d),(v,fin)=>{C.star.d=10**v;changed(fin);});
+ chips('instSeg',Object.entries(INST).map(([k,v])=>[k,v[0]]),C.ik,k=>{pushUndo();C.ik=k;C.inst=Object.assign({ph:0,cad:30,rv:1,rvn:0,as:0,asd:25,ground:false},INST[k][1]);press('instSeg',k);syncCtl();resetObs();logE('Araç: '+INST[k][0]+'. '+INST[k][2]);redraw();});
+ const hi=$('ctlI');hi.innerHTML='';const ist=f=>(v,fin)=>{f(v);if(fin){resetObs();redraw();}};
+ CT.ph=mkSlider(hi,'Fotometri gürültüsü (nokta başına)',0,4,0.01,v=>v<=0?'kapalı':fi(10**v)+' ppm',()=>C.inst.ph>0?Math.log10(C.inst.ph):0,ist(v=>C.inst.ph=v<=0?0:10**v));
+ CT.cad=mkSlider(hi,'Fotometri aralığı',2,60,1,v=>fi(v)+' dk',()=>C.inst.cad,ist(v=>C.inst.cad=v));
+ CT.rv=mkSlider(hi,'Dikine hız gürültüsü',-1.3,1.7,0.01,v=>sigK(10**v),()=>Math.log10(C.inst.rv),ist(v=>C.inst.rv=10**v));
+ CT.rvn=mkSlider(hi,'Gece başına dikine hız ölçümü',0,4,1,v=>v?fi(v):'kapalı',()=>C.inst.rvn,ist(v=>C.inst.rvn=v));
+ CT.as=mkSlider(hi,'Astrometri gürültüsü (ölçüm başına)',0,3,0.01,v=>v<=0?'kapalı':fi(10**v)+' µas',()=>C.inst.as>0?Math.log10(C.inst.as):0,ist(v=>C.inst.as=v<=0?0:10**v));
+ $('ground').onchange=()=>{pushUndo();C.inst.ground=$('ground').checked;resetObs();redraw();};
+ chips('spd',SPD,C.spd,k=>{C.spd=k;press('spd',k);});chips('winSeg',WIN,C.win,k=>{C.win=k;press('winSeg',k);charts();});chips('lcZ',[['0','Işık ekseni: tam'],['1','yakın (ikincil tutulma)']],'0',k=>{LCZ=k==='1';press('lcZ',k);charts();});
+ const LAY=[['hz','Yaşanabilir bölge'],['snow','Kar çizgisi'],['orb','Yörüngeler'],['wob','Yıldızın salınımı'],['lab','Etiketler'],['sky','Dünya’dan görünüş'],['log','Log ölçek']];
+ $('lay').innerHTML='';for(const[k,n]of LAY){const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',String(!!C.lay[k]));b.onclick=()=>{C.lay[k]=!C.lay[k];b.setAttribute('aria-pressed',String(C.lay[k]));drawSys();};$('lay').appendChild(b);}
+ $('mapLeg').innerHTML='<span><b style="background:rgba(95,208,143,.6)"></b>yaşanabilir bölge (koyu: dar, açık: iyimser sınırlar)</span><span><i style="background:'+col.acc+'"></i>model</span><span><b style="background:'+col.mute+'"></b>fotometri</span><span><b style="background:'+col.red+';border-radius:2px"></b>dikine hız</span><span><b style="background:'+col.mI+';border-radius:2px"></b>astrometri</span>';}
+function syncCtl(){for(const k in CT)CT[k].sync&&CT[k].sync();$('ground').checked=!!C.inst.ground;press('instSeg',C.ik);press('spd',C.spd);press('winSeg',C.win);press('toolSeg',C.tool);
+ const si=STARS.findIndex(s=>s[0]===C.star.n);$('starSel').value=si>=0?String(si):'x';for(const b of $('lay').children){}const LK=['hz','snow','orb','wob','lab','sky','log'];[...$('lay').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(!!C.lay[LK[i]])));plist();}
+function plist(){const h=$('plist');h.innerHTML='';C.pl.forEach((p,j)=>{const b=document.createElement('button');b.innerHTML='<i style="background:'+PCOL[j%PCOL.length]+'"></i>'+p.n;b.setAttribute('aria-pressed',String(j===C.sel));b.onclick=()=>{C.sel=j;syncCtl();redraw();};h.appendChild(b);});
+ for(const id of['dupP','delP'])$(id).disabled=!C.pl.length;$('clrP').disabled=!C.pl.length;for(const k of['m','R','P','e','w','i','ph','Ag'])if(CT[k])CT[k].inp.disabled=!C.pl.length;}
+function changed(fin){build();if(fin!==false){resetObs();}redraw(fin!==false);if(fin)setStatus(C.pl[C.sel]?'<b>'+C.pl[C.sel].n+'</b> değişti; ölçümler sıfırlandı.':'Sistem değişti; ölçümler sıfırlandı.');}
+function nextName(){const base=(C.star.n==='Kendi yıldızım'?'Gezegen':C.star.n.replace(' Centauri','').replace(' Pegasi',' Peg'));const used=new Set(C.pl.map(p=>p.n));for(const L of'bcdefghijklmnop'){const n=base+' '+L;if(!used.has(n))return n;}return 'Gezegen '+(C.pl.length+1);}
+function addPlanet(o){pushUndo();const p=mkP(Object.assign({n:nextName()},o||{}));C.pl.push(p);C.sel=C.pl.length-1;C.pre='';press('pre','');changed(true);syncCtl();logE('Eklendi: <b>'+p.n+'</b>, P = '+sig(p.P,3)+' gün.');}
+$('addP').onclick=()=>{const hzm=SYS.T>=2400&&SYS.T<=7200?Math.sqrt(hzAU('rg',SYS.T,SYS.L)*hzAU('mg',SYS.T,SYS.L)):1;const a=hzm*AU*(0.9+0.2*Math.random());addPlanet({P:periodOf(a,SYS.Ms)/DAY,ph:Math.round(Math.random()*360)});};
+$('dupP').onclick=()=>{const p=C.pl[C.sel];if(!p)return;addPlanet(Object.assign({},p,{n:nextName(),P:p.P*1.6,ph:(p.ph+120)%360}));};
+$('delP').onclick=()=>{if(!C.pl.length)return;pushUndo();const n=C.pl[C.sel].n;C.pl.splice(C.sel,1);C.sel=Math.max(0,Math.min(C.sel,C.pl.length-1));changed(true);syncCtl();logE('Silindi: '+n+'.');};
+$('clrP').onclick=()=>{if(!C.pl.length)return;pushUndo();C.pl=[];C.sel=0;changed(true);syncCtl();logE('Bütün gezegenler silindi.');};
+// fare: seç, sürükle (yörünge yarıçapı ve evre), ekle
+let drag=null;
+function pick(x,y){let best=-1,bd=16;SYS.planets.forEach((p,j)=>{const q=planetPos(p,t*DAY),[u,v]=planeUV(p,q.f),[px,py]=toPx(u,v);const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=j;}});return best;}
+$('cv').addEventListener('pointerdown',e=>{const r=$('cv').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const S=Math.min(r.width,r.height)*0.3;if(C.lay.sky&&x>r.width-S-10&&y<S+10)return;
+ const j=pick(x,y);if(C.tool==='add'&&j<0){const [u,v,rr]=fromPx(x,y);if(rr<SYS.Rs*2)return;const f=Math.atan2(v,-u)-Math.PI/2;addPlanet({P:periodOf(rr,SYS.Ms)/DAY,ph:0,w:90});const p=C.pl[C.sel],q=SYS.planets[C.sel];// konumu tıklanan yere getir
+  const ang=Math.atan2(v,-u);/* ω+f = ang */const fTr=Math.PI/2;let dphi=(ang-fTr)/(2*Math.PI);p.ph=((((-dphi+t*DAY/q.P)%1)+1)%1)*360;changed(true);syncCtl();return;}
+ if(j>=0){C.sel=j;pushUndo();drag={j};$('cv').setPointerCapture(e.pointerId);syncCtl();redraw();}});
+$('cv').addEventListener('pointermove',e=>{if(!drag)return;const r=$('cv').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const [u,v,rr]=fromPx(x,y);if(rr<SYS.Rs*2)return;const p=C.pl[drag.j];
+ p.P=Math.max(0.2,Math.min(1e5,periodOf(rr/(1-p.e*0),SYS.Ms)/DAY));build();const q=SYS.planets[drag.j];const ang=Math.atan2(v,-u);// istenen ω+f
+ const f=ang-q.w;const E=2*Math.atan2(Math.sqrt(1-q.e)*Math.sin(f/2),Math.sqrt(1+q.e)*Math.cos(f/2)),M=E-q.e*Math.sin(E);const fT=Math.PI/2-q.w,ET=2*Math.atan2(Math.sqrt(1-q.e)*Math.sin(fT/2),Math.sqrt(1+q.e)*Math.cos(fT/2)),MT=ET-q.e*Math.sin(ET);
+ // şimdiki an (t) ortalama anomalisi M olsun: transit anı = t − (M − MT)/n
+ const tc=t*DAY-(M-MT)/(2*Math.PI)*q.P;p.ph=((((tc/q.P)%1)+1)%1)*360;build();drawSys();CT.P.sync();CT.ph.sync();});
+$('cv').addEventListener('pointerup',()=>{if(drag){drag=null;changed(true);syncCtl();}});
+// ================= ARAÇLAR =================
+const TABS=[['tA','Transit avı'],['tB','Dikine hız periyodogramı'],['tC','Bilinen gezegenler'],['tD','Yaşanabilir bölge'],['tE','Keşif tarihi'],['tF','Hesap makinesi']];
+const TL={tab:'tA',A:{src:'gen',days:90,noise:500,Pmin:0.5,Pmax:40,res:null,mask:[]},B:{src:'gen',n:60,sig:2,res:null,y:null},C:{ax:'mp',meth:{T:1,R:1,M:1,I:1,O:1},hover:-1},D:{T:5772,hover:-1},E:{mode:'bar'},F:{star:0,pl:2,a:1,d:10}};
+function toolTab(k){TL.tab=k;press('tabs',k);for(const[id]of TABS)$(id).hidden=id!==k;drawTool();}
+function drawTool(){const k=TL.tab;if(k==='tA')drawBLS();else if(k==='tB')drawGLS();else if(k==='tC')drawCat();else if(k==='tD')drawHZ();else if(k==='tE')drawHist();else drawCalc();}
+// --- A: BLS
+function blsData(){const A=TL.A;if(A.src==='lab'){const T=OBS.ph.t,Y=OBS.ph.y;if(T.length<50)return null;// 30 dakikalık kutulara indir
+  const dc=Math.max(C.inst.cad,30)/1440,o={t:[],y:[]};let k0=Math.floor(T[0]/dc),s=0,n=0;for(let i=0;i<T.length;i++){const k=Math.floor(T[i]/dc);if(k!==k0){if(n){o.t.push((k0+0.5)*dc);o.y.push(s/n);}k0=k;s=0;n=0;}s+=Y[i];n++;}if(n){o.t.push((k0+0.5)*dc);o.y.push(s/n);}return o;}
+ const Rg=rng(C.seed*31+7),o={t:[],y:[]};for(let k=0;k<A.days*48;k++){const td=k/48;o.t.push(td);o.y.push(fluxAt(SYS,td*DAY,{n:32})+gauss(Rg)*A.noise*1e-6);}return o;}
+function runBLS(keepMask){const A=TL.A;if(!keepMask)A.mask=[];const d=blsData();if(!d){$('aOut').innerHTML=kvh([['Veri yok','Laboratuvarda “Başlat”a basıp fotometri biriktir ya da “Yeni veri üret”i seç.']]);return;}
+ let t1=d.t,y1=d.y;if(A.mask.length){const tt=[],yy=[];for(let i=0;i<t1.length;i++){if(A.mask.some(m=>{let ph=((t1[i]-m.t0)/m.P)%1;if(ph>0.5)ph-=1;if(ph<-0.5)ph+=1;return Math.abs(ph*m.P)<m.q*m.P*0.75;}))continue;tt.push(t1[i]);yy.push(y1[i]);}t1=tt;y1=yy;}
+ const span=t1[t1.length-1]-t1[0];const Pmax=Math.min(A.Pmax,span/2);if(Pmax<=A.Pmin){$('aOut').innerHTML=kvh([['Süre yetersiz','En uzun deneme dönemi verinin yarısından kısa olmalı.']]);return;}
+ $('aRun').disabled=true;$('aRun').textContent='Hesaplanıyor…';setTimeout(()=>{const B=bls(t1,y1,{Pmin:A.Pmin,Pmax,nb:300,qs:[0.005,0.01,0.02,0.04,0.08],nfmax:Math.max(2000,Math.min(20000,Math.floor(3e7/t1.length)))});A.res={B,t:t1,y:y1,span};$('aRun').disabled=false;$('aRun').textContent='Ara';drawBLS();},20);}
+function drawBLS(){const A=TL.A,c=$('cA'),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);if(!A.res){g.fillStyle=col.mute;g.font='13px Inter,sans-serif';g.textAlign='center';g.fillText('“Ara”ya bas',W/2,HH/2);return;}
+ const{B,t:tt,y:yy}=A.res,b=B.best;let mx=0,sm=0;for(const v of B.SR){mx=Math.max(mx,v);sm+=v;}const mean=sm/B.SR.length;let sd=0;for(const v of B.SR)sd+=(v-mean)**2;sd=Math.sqrt(sd/B.SR.length);
+ const F=frame(c,A.Pmin,Math.max(...B.P),0,mx*1.1,'deneme dönemi (gün)','BLS gücü',{bh:HH*0.5,l:74,logx:true,xf:v=>sig(v,2),yf:v=>ex10(v,1)});const pts=[];for(let j=0;j<B.P.length;j++)pts.push([B.P[j],B.SR[j]]);F.line(pts,col.acc,1.2);
+ // gerçek dönemler
+ SYS.planets.forEach((p,j)=>{if(TR[j].transits){const x=p.P/DAY;F.line([[x,0],[x,mx*1.1]],PCOL[j%PCOL.length],1,[3,3]);}});F.done();
+ F.g.fillStyle=col.mute;F.g.font='11px Inter,sans-serif';F.g.textAlign='right';F.g.fillText('kesikli: gerçek dönemler',F.r,F.t+10);
+ const ph=[],hw=Math.min(0.5,Math.max(b.q*3,0.03));for(let i=0;i<tt.length;i++){let p=((tt[i]-b.t0)/b.P)%1;if(p>0.5)p-=1;if(p<-0.5)p+=1;if(Math.abs(p)<hw)ph.push([p*b.P*24,(yy[i]-1)*1e6]);}
+ const dep=Math.max(b.depth*1e6,1);const F2=frame(c,-hw*b.P*24,hw*b.P*24,-dep*2.2-A.noise*0.3,dep*1.2+A.noise*0.3,'katlanmış: transit ortasından saat','ppm',{keep:true,t:HH*0.5+30,yf:v=>fi(v)});F2.g.fillStyle=rgba('mute',ph.length>4000?0.2:0.5);for(const[x,y]of ph)F2.g.fillRect(F2.X(x)-1,F2.Y(y)-1,2,2);
+ const nb=50,bs=new Float64Array(nb),bn=new Float64Array(nb);for(const[x,y]of ph){const k=Math.floor((x/24/b.P/hw+1)/2*nb);if(k>=0&&k<nb){bs[k]+=y;bn[k]++;}}F2.g.fillStyle=col.red;for(let k=0;k<nb;k++)if(bn[k]>2){F2.g.beginPath();F2.g.arc(F2.X((-1+2*(k+0.5)/nb)*hw*b.P*24),F2.Y(bs[k]/bn[k]),2.6,0,7);F2.g.fill();}
+ const hq=b.q*b.P*12;F2.line([[-hw*b.P*24,0],[-hq,0],[-hq,-dep],[hq,-dep],[hq,0],[hw*b.P*24,0]],col.acc,2);F2.done();
+ const Rp=Math.sqrt(Math.max(0,b.depth))*SYS.Rs/REARTH,a=smaOf(b.P*DAY,SYS.Ms)/AU;const snr=(b.sr-mean)/sd;let match='';SYS.planets.forEach((p,j)=>{const r=b.P/(p.P/DAY);if(Math.abs(r-1)<0.01)match=C.pl[j].n;else if(!match&&(Math.abs(r-2)<0.02||Math.abs(r-0.5)<0.01))match=C.pl[j].n+' (dönemin '+(r>1?'2 katı':'yarısı')+')';});
+ $('aOut').innerHTML=kvh([['Bulunan dönem',tr(b.P,4)+' gün'],['Derinlik · süre',fi(b.depth*1e6)+' ppm · '+tr(b.q*b.P*24,1)+' sa'],['Yarıçap (derinlikten)',tr(Rp,2)+' R⊕'],['Yörünge (Kepler III)',tr(a,4)+' AU'],['Tepenin belirginliği',tr(snr,1)+' σ'+(snr<7?' (zayıf, gürültü olabilir)':'')],['Eşleşen gezegen',match||'yok: yanlış alarm olabilir'],['Veri',fi(tt.length)+' nokta, '+tr(A.res.span,1)+' gün'+(A.mask.length?', '+A.mask.length+' sinyal çıkarıldı':'')]]);}
+// --- B: GLS
+function glsData(){const B=TL.B;if(B.src==='lab'){if(OBS.rv.t.length<8)return null;return{t:OBS.rv.t.slice(),y:OBS.rv.v.slice(),s:OBS.rv.t.map(()=>C.inst.rv)};}
+ const Rg=rng(C.seed*57+3),o={t:[],y:[],s:[]};let td=0;for(let k=0;k<B.n;k++){td+=1+Math.floor(-Math.log(1-Rg()*0.98)*3)+Rg()*0.1;o.t.push(td);o.y.push(rvStar(SYS.planets,SYS.Ms,td*DAY)+gauss(Rg)*B.sig);o.s.push(B.sig);}return o;}
+function runGLS(resid){const B=TL.B;if(!resid){const d=glsData();if(!d){$('bOut').innerHTML=kvh([['Veri yok','Laboratuvarda dikine hız ölçen bir araçla “Başlat”a bas ya da “Yeni veri üret”i seç.']]);return;}B.d=d;B.y=d.y.slice();B.found=[];}
+ else if(B.res){const r=sineResid(B.d.t,B.y,B.d.s,B.res.best.P);B.y=r.res;}
+ const d=B.d,span=d.t[d.t.length-1]-d.t[0];const L=gls(d.t,B.y,d.s,1/Math.max(span*1.5,10),1/0.6,6000);B.res=L;if(resid||!B.found.length)B.found.push(L.best);drawGLS();}
+function drawGLS(){const B=TL.B,c=$('cB'),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);if(!B.res){g.fillStyle=col.mute;g.font='13px Inter,sans-serif';g.textAlign='center';g.fillText('“Periyodogram”a bas',W/2,HH/2);return;}
+ const L=B.res,b=L.best;const P0=1/L.F[L.F.length-1],P1=1/L.F[0];const F=frame(c,P0,P1,0,1,'dönem (gün)','güç',{bh:HH*0.5,logx:true,xf:v=>sig(v,2),yf:v=>tr(v,1)});const pts=[];for(let j=0;j<L.F.length;j++)pts.push([1/L.F[j],L.P[j]]);F.line(pts,col.red,1.2);
+ SYS.planets.forEach((p,j)=>{const x=p.P/DAY;if(x>=P0&&x<=P1)F.line([[x,0],[x,1]],PCOL[j%PCOL.length],1,[3,3]);});F.done();F.g.fillStyle=col.mute;F.g.font='11px Inter,sans-serif';F.g.textAlign='right';F.g.fillText('kesikli: gerçek dönemler',F.r,F.t+10);
+ const d=B.d,ph=d.t.map((ti,i)=>[((ti/b.P)%1+1)%1,B.y[i]]);let ym=0;for(const[,y]of ph)ym=Math.max(ym,Math.abs(y-b.c0));ym=Math.max(ym*1.2,0.1);const F2=frame(c,0,1,b.c0-ym,b.c0+ym,'evre','m/s',{keep:true,t:HH*0.5+30,xf:v=>tr(v,1)});
+ const md=[];for(let k=0;k<=200;k++){const x=k/200,om=2*Math.PI*x;md.push([x,b.c0+b.a*Math.cos(om)+b.b*Math.sin(om)]);}F2.g.strokeStyle=rgba('red',0.4);F2.g.fillStyle=col.red;for(let i=0;i<ph.length;i++){const[x,y]=ph[i];F2.g.beginPath();F2.g.moveTo(F2.X(x),F2.Y(y-d.s[i]));F2.g.lineTo(F2.X(x),F2.Y(y+d.s[i]));F2.g.stroke();F2.g.fillRect(F2.X(x)-2,F2.Y(y)-2,4,4);}F2.line(md,col.acc,2);F2.done();
+ // sinüsü uydurduğumuz evre: t/P mod 1; sinüs cos(2π t/P), sin(...) ile aynı
+ const m=msiniFromK(b.K,b.P*DAY,SYS.Ms)/MEARTH;let match='';SYS.planets.forEach((p,j)=>{if(Math.abs(b.P/(p.P/DAY)-1)<0.02)match=C.pl[j].n+' (gerçek K = '+sigK(rvSemi(p,SYS.Ms))+')';});
+ $('bOut').innerHTML=kvh([['En yüksek tepe',tr(b.P,4)+' gün'],['Yarı genlik K',sigK(b.K)],['En küçük kütle M sin i',sig(m,3)+' M⊕ = '+sig(m/317.83,3)+' M♃'],['Yanlış alarm olasılığı',b.fap<1e-6?'< 10⁻⁶':ex10(b.fap,2)+(b.fap>0.01?' (anlamlı değil)':'')],['Eşleşen gezegen',match||'yok'],['Veri',d.t.length+' ölçüm, '+tr(d.t[d.t.length-1]-d.t[0],0)+' gün'+(B.found.length>1?'; bulunan sinyaller: '+B.found.map(x=>tr(x.P,2)+' g').join(', '):'')]]);}
+// --- C: katalog diyagramı
+const AXS={mp:['Kütle – dönem','dönem (gün)','kütle (M⊕)',p=>p.P,p=>p.M,[0.1,1e6],[0.01,3e4]],rp:['Yarıçap – dönem','dönem (gün)','yarıçap (R⊕)',p=>p.P,p=>p.R,[0.1,1e5],[0.3,30]],rs:['Yarıçap – ışınım','aldığı ışınım (S⊕)','yarıçap (R⊕)',p=>p.S,p=>p.R,[1e5,1e-3],[0.3,30]],mr:['Kütle – yarıçap','kütle (M⊕)','yarıçap (R⊕)',p=>p.M,p=>p.R,[0.05,1e4],[0.3,30]],dy:['Uzaklık – yıl','keşif yılı','uzaklık (ışık yılı)',p=>p.y+((p.n.length*7919)%100)/120,p=>p.d*LY,[1989,2028],[3,3e4]]};
+let CPTS=[];
+function drawCat(){const A=AXS[TL.C.ax],c=$('cC'),[x0,x1]=A[5],[y0,y1]=A[6];const lx=TL.C.ax!=='dy';const F=frame(c,x0,x1,y0,y1,A[1],A[2],{logx:lx,logy:true,xf:v=>lx?(v>=1e4||v<0.01?'10'+sup(Math.round(Math.log10(v))):sig(v,2)):fi(v),yf:v=>v>=1e4||v<0.1?'10'+sup(Math.round(Math.log10(v))):sig(v,2)});
+ CPTS=[];const cnt={};let shown=0;const g=F.g;for(const p of CAT){if(!TL.C.meth[p.m in TL.C.meth?p.m:'O'])continue;const x=A[3](p),y=A[4](p);if(!(x>0&&y>0))continue;const X=F.X(x),Y=F.Y(y);if(X<F.l-2||X>F.r+2||Y<F.t-2||Y>F.b+2)continue;
+  g.fillStyle=MCOL(p.m);g.globalAlpha=p.ms?0.45:0.7;g.fillRect(X-1.5,Y-1.5,3,3);CPTS.push([X,Y,p]);cnt[p.m]=(cnt[p.m]||0)+1;shown++;}g.globalAlpha=1;
+ // kütle–yarıçap eğrileri
+ if(TL.C.ax==='mr'){const ms=[];for(let k=0;k<=80;k++)ms.push(10**(-1.3+k/80*4.3));F.line(ms.filter(m=>m<30).map(m=>[m,mrRock(m)]),col.ink,1.5,[5,3]);F.line(ms.filter(m=>m<30).map(m=>[m,mrWater(m)]),col.c2,1.5,[2,3]);}
+ if(TL.C.ax==='mp'){// algılama sınırları: seçili araç ve yıldız için K = 7,1 σ √(2/N) ve transit
+  const I=C.inst,Ms=SYS.Ms;const N=Math.max(10,Math.min(400,(DET[0]?.rvN)||100));const Kmin=(I.rv||1)*7.1*Math.sqrt(2/N);const ln=[];for(let k=0;k<=60;k++){const P=10**(-1+k/60*6);ln.push([P,msiniFromK(Kmin,P*DAY,Ms)/MEARTH]);}F.line(ln,col.red,1.6,[6,3]);
+  g.fillStyle=col.red;g.font='600 11px Inter,sans-serif';g.textAlign='left';g.fillText('dikine hız sınırı: σ = '+sigK(I.rv||1)+', '+N+' ölçüm',F.X(0.15),F.Y(msiniFromK(Kmin,0.15*DAY,Ms)/MEARTH)-6);}
+ if(TL.C.ax==='rp'&&C.inst.ph){const I=C.inst,dur=4/24;const ln=[];for(let k=0;k<=60;k++){const P=10**(-1+k/60*6),ntr=Math.max(0,Math.floor(4*365/P)),npt=ntr*Math.max(1,(transitInfo({a:smaOf(P*DAY,SYS.Ms),R:REARTH,P:P*DAY,e:0,w:Math.PI/2,i:Math.PI/2},SYS.Ms,SYS.Rs).T14/DAY)/(I.cad/1440));if(ntr<2){ln.push([P,NaN]);continue;}const dmin=7.1*I.ph*1e-6/Math.sqrt(npt);ln.push([P,Math.sqrt(dmin)*SYS.Rs/REARTH]);}F.line(ln,col.mT,1.6,[6,3]);
+  g.fillStyle=col.mT;g.font='600 11px Inter,sans-serif';g.textAlign='left';g.fillText('transit sınırı: '+fi(I.ph)+' ppm, 4 yıl',F.X(0.15),F.Y(10)-4);}
+ // Güneş Sistemi
+ const SS=SOLAR.map(([n,m,r,a])=>({n,M:m,R:r,P:365.256*a**1.5,S:1/a/a,y:NaN,d:NaN}));g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';for(const p of SS){const x=A[3](p),y=A[4](p);if(!(x>0&&y>0))continue;g.fillStyle=col.ink;g.fillText(p.n[0]+(p.n==='Mars'?'a':p.n==='Merkür'?'e':''),F.X(x),F.Y(y));}g.textBaseline='alphabetic';
+ // laboratuvardaki gezegenler
+ SYS.planets.forEach((p,j)=>{const q={P:p.P/DAY,M:C.pl[j].m,R:C.pl[j].R,S:SYS.L/(4*Math.PI*p.a**2)/1361,y:NaN,d:NaN},x=A[3](q),y=A[4](q);if(!(x>0&&y>0))return;g.strokeStyle=PCOL[j%PCOL.length];g.lineWidth=2;g.beginPath();g.arc(F.X(x),F.Y(y),6,0,7);g.stroke();});F.done();
+ $('cOut').innerHTML=kvh([['Gösterilen',fi(shown)+' gezegen'],...Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([m,n])=>[METH[m],fi(n)]),['Not',TL.C.ax==='mp'?'Soluk noktalar: yalnız en küçük kütle (M sin i)':TL.C.ax==='mr'?'Kesikli: kayalık (Dünya bileşimi); noktalı: yarısı su':TL.C.ax==='rs'?'1,5–2 R⊕ arasında yarıçap vadisine bak':'Harfler: Güneş Sistemi; halkalar: laboratuvardaki gezegenler']]);}
+function hoverTip(cv,tip,pts,fmt){cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=null,bd=8;for(const p of pts()){const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;b=p;}}if(!b){tip.hidden=true;return;}tip.hidden=false;tip.innerHTML=fmt(b[2]);tip.style.left=Math.min(r.width-200,x+12)+'px';tip.style.top=Math.max(0,y-10)+'px';});cv.addEventListener('pointerleave',()=>tip.hidden=true);}
+const pinfo=p=>'<b>'+p.n+'</b><br>'+METH[p.m]+', '+p.y+(isFinite(p.P)?'<br>P = '+sig(p.P,4)+' gün':'')+(isFinite(p.M)?'<br>M'+(p.ms?' sin i':'')+' = '+sig(p.M,3)+' M⊕':'')+(isFinite(p.R)?'<br>R = '+sig(p.R,3)+' R⊕':'')+(isFinite(p.S)?'<br>S = '+sig(p.S,3)+' S⊕':'')+(isFinite(p.d)?'<br>'+sig(p.d*LY,3)+' ışık yılı':'');
+// --- D: yaşanabilir bölge diyagramı
+let DPTS=[];
+function drawHZ(){const c=$('cD');const F=frame(c,10,0.05,2500,7300,'aldığı ışınım (S⊕), sağa doğru azalır','yıldız sıcaklığı (K)',{logx:true,xf:v=>sig(v,2),yf:v=>fi(v),yt:[3000,4000,5000,6000,7000]});const g=F.g;
+ const cv=k=>{const o=[];for(let T=2600;T<=7200;T+=50)o.push([seffHZ(k,T),T]);return o;};const ri=cv('rv'),rg=cv('rg'),mg=cv('mg'),em=cv('em');
+ g.fillStyle=rgba('hz',0.12);g.beginPath();ri.forEach(([s,T],k)=>k?g.lineTo(F.X(s),F.Y(T)):g.moveTo(F.X(s),F.Y(T)));[...em].reverse().forEach(([s,T])=>g.lineTo(F.X(s),F.Y(T)));g.fill();
+ g.fillStyle=rgba('hz',0.22);g.beginPath();rg.forEach(([s,T],k)=>k?g.lineTo(F.X(s),F.Y(T)):g.moveTo(F.X(s),F.Y(T)));[...mg].reverse().forEach(([s,T])=>g.lineTo(F.X(s),F.Y(T)));g.fill();
+ F.line(rg,col.hz,1.6);F.line(mg,col.hz,1.6);F.line(ri,col.hz,1,[3,3]);F.line(em,col.hz,1,[3,3]);
+ DPTS=[];for(const p of CAT){if(!(p.R>0&&p.R<2.5&&p.S>0&&p.T>2500&&p.T<7300))continue;const X=F.X(p.S),Y=F.Y(p.T);if(X<F.l||X>F.r)continue;g.fillStyle=MCOL(p.m);g.globalAlpha=0.75;const r=1.2+p.R;g.beginPath();g.arc(X,Y,r,0,7);g.fill();DPTS.push([X,Y,p]);}g.globalAlpha=1;
+ g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';for(const[n,,,a]of SOLAR.slice(0,4)){g.fillStyle=col.ink;g.fillText(n[0]+(n==='Mars'?'a':n==='Merkür'?'e':''),F.X(1/a/a),F.Y(5772));}g.textBaseline='alphabetic';
+ SYS.planets.forEach((p,j)=>{const S=SYS.L/(4*Math.PI*p.a**2)/1361;g.strokeStyle=PCOL[j%PCOL.length];g.lineWidth=2;g.beginPath();g.arc(F.X(S),F.Y(SYS.T),6,0,7);g.stroke();});
+ const T=TL.D.T;F.line([[10,T],[0.05,T]],col.mute,1,[2,4]);F.done();g.fillStyle=col.mute;g.font='11px Inter,sans-serif';g.textAlign='left';g.fillText('koyu: dar sınırlar (kaçak sera – en büyük sera); açık: iyimser (son Venüs – erken Mars)',F.l+4,F.t+10);
+ const L=TL.D.L||1;$('dOut').innerHTML=kvh([['Seçilen sıcaklık',fi(T)+' K'],['S sınırları (dar)',tr(seffHZ('rg',T),3)+' – '+tr(seffHZ('mg',T),3)+' S⊕'],['Laboratuvar yıldızı için uzaklık',SYS.T>=2400&&SYS.T<=7200?tr(hzAU('rg',SYS.T,SYS.L),3)+' – '+tr(hzAU('mg',SYS.T,SYS.L),3)+' AU':'aralık dışı']]);}
+function hzTable(){const L=CAT.filter(p=>p.R>0&&p.R<1.8&&p.S>0&&p.T>=2600&&p.T<=7200&&p.S<=seffHZ('rg',p.T)&&p.S>=seffHZ('mg',p.T)&&p.d>0).sort((a,b)=>a.d-b.d).slice(0,14);
+ $('hzT').querySelector('tbody').innerHTML=L.map(p=>'<tr><td>'+p.n+'</td><td class="n">'+tr(p.R,2)+'</td><td class="n">'+tr(p.S,2)+'</td><td class="n">'+fi(p.d*LY)+'</td></tr>').join('');}
+// --- E: keşif tarihi
+function drawHist(){const c=$('cE');const Y0=1989,Y1=2026,M=['T','R','M','I','O'];const by={};for(const p of CAT){const k=M.includes(p.m)?p.m:'O';by[p.y]=by[p.y]||{T:0,R:0,M:0,I:0,O:0};by[p.y][k]++;}
+ const tot=y=>by[y]?M.reduce((s,k)=>s+by[y][k],0):0;let mx=0,cum=[],cs=0;for(let y=Y0;y<=Y1;y++){mx=Math.max(mx,tot(y));cs+=tot(y);cum.push([y,cs]);}const log=TL.E.mode==='log';
+ const F=frame(c,Y0-0.5,Y1+0.5,log?1:0,log?3000:mx*1.08,'keşif yılı','gezegen sayısı (yıllık)',{logy:log,xf:v=>String(Math.round(v)),yf:v=>fi(v),xt:[1990,1995,2000,2005,2010,2015,2020,2025]});const g=F.g;const w=Math.max(2,(F.X(1)-F.X(0))*0.75);
+ for(let y=Y0;y<=Y1;y++){if(!by[y])continue;let base=0;for(const k of M){const n=by[y][k];if(!n)continue;const a=log?Math.max(1,base):base,b=base+n;g.fillStyle=MCOL(k);g.fillRect(F.X(y)-w/2,F.Y(b),w,F.Y(log?Math.max(a,1):a)-F.Y(b));base=b;}}
+ if(TL.E.mode==='cum'){F.done();const F2=frame(c,Y0-0.5,Y1+0.5,0,cs*1.05,'keşif yılı','toplam (birikimli)',{xf:v=>String(Math.round(v)),yf:v=>fi(v),xt:[1990,1995,2000,2005,2010,2015,2020,2025]});F2.line(cum,col.acc,2.4);F2.done();}
+ else{const ev=[[1992,'pulsar'],[1995,'51 Peg b'],[1999,'ilk transit'],[2009,'Kepler'],[2014,'Kepler: 715'],[2016,'Kepler: 1284'],[2018,'TESS'],[2021,'JWST']];g.font='600 10px Inter,sans-serif';g.textAlign='center';ev.forEach(([y,s],k)=>{g.fillStyle=col.ink;const yy=F.t+10+(k%3)*12;g.fillText(s,F.X(y),yy);});F.done();}
+ const L=[['Toplam',fi(CAT.length)],['En verimli yıl','2016: '+fi(tot(2016))],['Transit payı',pct(CAT.filter(p=>p.m==='T').length/CAT.length,0)],['Dikine hız payı',pct(CAT.filter(p=>p.m==='R').length/CAT.length,0)],['Renkler','mavi transit · kırmızı dikine hız · yeşil mikromercek · sarı görüntüleme · mor diğer']];$('eOut').innerHTML=kvh(L);}
+// --- F: hesap makinesi
+const CPL=[...SOLAR.map(([n,m,r])=>[n,m,r]),['Sıcak Jüpiter',318,13],['Süper Dünya (5 M⊕)',5,1.6],['Mini Neptün (8 M⊕)',8,2.6]];
+function drawCalc(){const s=STARS[TL.F.star],pl=CPL[TL.F.pl],Ms=s[3]*MSUN,Rs=s[2]*RSUN,Lr=lumOf(Rs,s[1]);const a=TL.F.a*AU,d=TL.F.d*PC,m=pl[1]*MEARTH,Rp=pl[2]*REARTH;const p={a,P:periodOf(a,Ms,m),m,R:Rp,e:0,w:Math.PI/2,i:Math.PI/2};
+ const ti=transitInfo(p,Ms,Rs),K=rvSemi(p,Ms),al=astroAmp(p,Ms,d)*RAD2UAS,sep=a/d*RAD2UAS/1000,con=0.3*(Rp/a)**2/Math.PI,S=Lr/(4*Math.PI*a*a)/1361,Tq=teq(s[1],Rs,a,0.3);
+ const rows=[['Dikine hız K',K,[['ELODIE 1995',13],['HARPS',1],['ESPRESSO',0.2],['Dünya ikizi (9 cm/s)',0.09]],'m/s'],['Transit derinliği',ti.depth*1e6,[['Yerden (1 mmag)',1000],['TESS (30 dk)',300],['Kepler (30 dk)',100],['Kepler, 4 yıl istif',20]],'ppm'],['Astrometrik salınım',al,[['Hipparcos',1000],['Gaia (bir ölçüm)',40],['Gaia (5 yıl)',10]],'µas'],['Görüntüleme: kontrast',con,[['JWST (geniş açı)',1e-6],['Roman koronagraf (hedef)',1e-8],['Dünya ikizi',1e-10]],'']];
+ const c=$('cF'),{g,W,H:HH}=fitc(c);g.clearRect(0,0,W,HH);const rh=(HH-20)/rows.length;rows.forEach(([name,v,lims,u],k)=>{const all=[v,...lims.map(x=>x[1])].filter(x=>x>0),lo=Math.min(...all)/5,hi=Math.max(...all)*5;
+  const F=frame(c,lo,hi,0,1,name+(u?' ('+u+')':''),'',{keep:true,t:20+k*rh+18,bh:20+(k+1)*rh-6,logx:true,yt:[],xf:v=>v<0.01||v>=1e5?ex10(v,1):sig(v,1)});const better=name.startsWith('Görüntüleme')?(x=>v>=x):(x=>v>=x);
+  lims.forEach(([n,x],q)=>{F.line([[x,0],[x,1]],better(x)?col.hz:col.mute,1.4,[3,3]);F.g.fillStyle=better(x)?col.hz:col.mute;F.g.font='10px Inter,sans-serif';F.g.textAlign='center';F.g.fillText(n,F.X(x),F.t+8+(q%2)*11);});
+  F.g.fillStyle=col.acc;F.g.beginPath();F.g.arc(F.X(v),F.Y(0.35),6,0,7);F.g.fill();F.done();});
+ $('fOut').innerHTML=kvh([['Dönem',p.P/DAY<730?tr(p.P/DAY,2)+' gün':tr(p.P/YR,2)+' yıl'],['Dikine hız K',sigK(K)],['Transit derinliği · süresi',fi(ti.depth*1e6)+' ppm · '+tr(ti.T14/3600,1)+' sa'],['Transit olasılığı',pct(ti.prob,3)],['Astrometri',sig(al,3)+' µas'],['Açısal uzaklık · kontrast',sig(sep,3)+' mas · '+ex10(con,1)],['Işınım · T_eq',sig(S,3)+' S⊕ · '+fi(Tq)+' K'],['Kırmızı noktalar','yeşil kesikli çizgi: o araç bu sinyali görebilir']]);}
+function toolCtl(){chips('aSrc',[['gen','Yeni veri üret'],['lab','Laboratuvardaki ölçümler']],TL.A.src,k=>{TL.A.src=k;press('aSrc',k);});$('ctlA').innerHTML='';
+ mkSlider($('ctlA'),'Gözlem süresi (yeni veri)',10,400,5,v=>fi(v)+' gün',()=>TL.A.days,v=>{TL.A.days=v;});mkSlider($('ctlA'),'Gürültü (yeni veri, 30 dk)',1,4,0.01,v=>fi(10**v)+' ppm',()=>Math.log10(TL.A.noise),v=>{TL.A.noise=10**v;});
+ mkSlider($('ctlA'),'En kısa deneme dönemi',0.2,5,0.05,v=>tr(v,2)+' gün',()=>TL.A.Pmin,v=>{TL.A.Pmin=v;});mkSlider($('ctlA'),'En uzun deneme dönemi',5,200,1,v=>fi(v)+' gün',()=>TL.A.Pmax,v=>{TL.A.Pmax=v;});
+ chips('bSrc',[['gen','Yeni veri üret'],['lab','Laboratuvardaki ölçümler']],TL.B.src,k=>{TL.B.src=k;press('bSrc',k);});$('ctlB').innerHTML='';
+ mkSlider($('ctlB'),'Ölçüm sayısı (yeni veri)',10,300,5,v=>fi(v),()=>TL.B.n,v=>{TL.B.n=v;});mkSlider($('ctlB'),'Ölçüm gürültüsü (yeni veri)',-1.3,1.5,0.01,v=>sigK(10**v),()=>Math.log10(TL.B.sig),v=>{TL.B.sig=10**v;});
+ chips('cAx',Object.entries(AXS).map(([k,v])=>[k,v[0]]),TL.C.ax,k=>{TL.C.ax=k;press('cAx',k);drawCat();});
+ const mc=$('cMeth');mc.innerHTML='';for(const[k,n]of[['T','Transit'],['R','Dikine hız'],['M','Mikromercek'],['I','Görüntüleme'],['O','Diğer']]){const b=document.createElement('button');b.innerHTML='<i style="background:'+MCOL(k)+'"></i>'+n;b.setAttribute('aria-pressed','true');b.onclick=()=>{TL.C.meth[k]=!TL.C.meth[k];b.setAttribute('aria-pressed',String(!!TL.C.meth[k]));drawCat();};mc.appendChild(b);}
+ $('ctlD').innerHTML='';mkSlider($('ctlD'),'Yıldız sıcaklığı',2600,7200,10,v=>fi(v)+' K',()=>TL.D.T,v=>{TL.D.T=v;drawHZ();});
+ chips('eMode',[['bar','Yıllık'],['log','Yıllık (log)'],['cum','Birikimli']],TL.E.mode,k=>{TL.E.mode=k;press('eMode',k);drawHist();});
+ $('fStar').innerHTML=STARS.map((s,k)=>'<option value="'+k+'">'+s[0]+'</option>').join('');$('fPl').innerHTML=CPL.map((p,k)=>'<option value="'+k+'"'+(k===2?' selected':'')+'>'+p[0]+'</option>').join('');
+ $('fStar').onchange=()=>{TL.F.star=+$('fStar').value;drawCalc();};$('fPl').onchange=()=>{TL.F.pl=+$('fPl').value;drawCalc();};$('ctlF').innerHTML='';
+ mkSlider($('ctlF'),'Yörünge yarıçapı',-2.3,1.7,0.01,v=>sig(10**v,3)+' AU',()=>Math.log10(TL.F.a),v=>{TL.F.a=10**v;drawCalc();});mkSlider($('ctlF'),'Uzaklık',0,3,0.01,v=>sig(10**v,3)+' pc ('+sig(10**v*LY,3)+' ışık yılı)',()=>Math.log10(TL.F.d),v=>{TL.F.d=10**v;drawCalc();});
+ $('aRun').onclick=()=>runBLS(false);$('aMask').onclick=()=>{const b=TL.A.res?.B.best;if(!b)return;TL.A.mask.push({P:b.P,t0:b.t0,q:b.q});runBLS(true);};$('bRun').onclick=()=>runGLS(false);$('bMask').onclick=()=>{if(TL.B.res)runGLS(true);};
+ hoverTip($('cC'),$('tipC'),()=>CPTS,pinfo);hoverTip($('cD'),$('tipD'),()=>DPTS,pinfo);}
+
+// ================= BAŞVURU =================
+function refBuild(){const cnt={};for(const p of CAT)cnt[p.m]=(cnt[p.m]||0)+1;
+ const MT=[['Transit','T','Yıldızın parlaklığındaki periyodik düşüş','Yarıçap, dönem, eğim; atmosfer tayfı','Yakın, büyük gezegenler; kenardan görülen yörüngeler'],['Dikine hız','R','Tayf çizgilerinin Doppler kayması','En küçük kütle M sin i, dönem, dışmerkezlik','Ağır gezegenler, parlak yakın yıldızlar'],['Mikromercek','M','Arka plan yıldızının kütleçekimsel büyütmesindeki kısa çıkıntı','Kütle oranı ve izdüşümsel uzaklık (tek seferlik)','Kar çizgisinin ötesindeki gezegenler, binlerce ışık yılı uzakta; serbest gezegenler'],['Doğrudan görüntüleme','I','Gezegenin kendi ışığı (koronagrafla yıldız örtülür)','Parlaklık, renk, tayf, yörünge hareketi','Genç, sıcak, yıldızından uzak dev gezegenler'],['Transit zamanlaması (TTV)','V','Transitlerin beklenen zamandan sapması','Görünmeyen komşu gezegen ve kütleler','Rezonansa yakın çok gezegenli sistemler'],['Astrometri','A','Yıldızın gökyüzündeki konum salınımı','Gerçek kütle ve yörünge eğimi','Yakın yıldızların uzak dev gezegenleri'],['Pulsar zamanlaması','P','Pulsar atımlarının gecikmesi','Çok küçük kütleler bile','Pulsar çevresindeki gezegenler (çok nadir)'],['Tutulma zamanlaması','E','Çift yıldız tutulmalarının sapması','Çevresel (iki yıldızlı) gezegenler','Tutulan çift yıldızlar']];
+ $('methT').querySelector('tbody').innerHTML=MT.map(r=>'<tr><td><b>'+r[0]+'</b></td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td class="n">'+fi(cnt[r[1]]||0)+'</td></tr>').join('');
+ const FAM=[['PSR B1257+12 c','İlk doğrulanan ötegezegenler (pulsar çevresinde)'],['51 Peg b','Güneş benzeri yıldızın ilk gezegeni; sıcak Jüpiter türünün ilki'],['HD 209458 b','İlk transit, ilk ötegezegen atmosferi ölçümü'],['HD 80606 b','Bilinen en eksantrik yörüngelerden biri (e = 0,93)'],['OGLE-2005-BLG-390L b','Mikromercekle bulunan soğuk bir süper Dünya'],['Kepler-22 b','Kepler’in yaşanabilir bölgedeki ilk gezegeni'],['Kepler-452 b','Güneş benzeri yıldızın yaşanabilir bölgesinde, 385 günlük yıl'],['Proxima Cen b','Güneş’e en yakın yıldızın yaşanabilir bölgesinde'],['TRAPPIST-1 e','Yedi gezegenli rezonans zincirinin yaşanabilir bölgedeki üyesi'],['TOI-700 d','TESS’in yaşanabilir bölgedeki ilk Dünya büyüklüğünde gezegeni'],['K2-18 b','Yaşanabilir bölgede, atmosferinde su buharı ve metan ölçülen alt-Neptün'],['55 Cnc e','18 saatlik yılı olan, yüzeyi erimiş olabilecek süper Dünya'],['WASP-12 b','Yıldızına doğru spiral çizerek yaklaşan sıcak Jüpiter'],['KELT-9 b','Bilinen en sıcak gezegenlerden; gündüz yüzü yaklaşık 4000 K']];
+ $('famT').querySelector('tbody').innerHTML=FAM.map(([n,w])=>{const p=CAT.find(q=>q.n===n);if(!p)return'';return'<tr><td><b>'+n+'</b></td><td>'+p.y+', '+METH[p.m].toLowerCase()+'</td><td class="n">'+(isFinite(p.P)?sig(p.P,4):'')+'</td><td class="n">'+(isFinite(p.M)?sig(p.M,3)+(p.ms?'*':''):'')+'</td><td class="n">'+(isFinite(p.R)?sig(p.R,3):'')+'</td><td class="n">'+(isFinite(p.d)?sig(p.d*LY,3):'')+'</td><td>'+w+'</td></tr>';}).join('');
+ const hosts={};for(const p of CAT){if(!(p.d>0))continue;const h=p.n.replace(/\s[a-z]$/,'').replace(/\s(b|c|d|e|f|g|h)$/,'');(hosts[h]=hosts[h]||{d:p.d,n:0,m:p.m}).n++;}
+ $('nearT').querySelector('tbody').innerHTML=Object.entries(hosts).sort((a,b)=>a[1].d-b[1].d).slice(0,12).map(([h,o])=>'<tr><td>'+h+'</td><td class="n">'+tr(o.d*LY,2)+'</td><td class="n">'+o.n+'</td><td>'+METH[o.m]+'</td></tr>').join('');
+ const IT=[['Kepler (2009–2018)','uzay fotometrisi','12. kadirde 6,5 saatte ≈ 30 ppm'],['TESS (2018–)','uzay fotometrisi','10. kadirde saatte ≈ 200–300 ppm'],['CHEOPS (2019–)','uzay fotometrisi','parlak yıldızlarda ≈ 20 ppm/saat; bilinen gezegenleri izler'],['T100, TUG (Antalya)','yer fotometrisi, odak dışı','≈ 0,6–1,4 milikadir'],['ELODIE (1994–2006)','tayfçeker','≈ 10–15 m/s'],['HARPS (2003–)','tayfçeker','≈ 1 m/s'],['ESPRESSO (2018–)','tayfçeker','≈ 0,1–0,3 m/s'],['Gaia (2013–2025)','astrometri','parlak yıldızda geçiş başına ≈ 30–100 µas'],['JWST (2021–)','tayf ve görüntüleme','atmosfer tayfında birkaç on ppm']];
+ $('instT').querySelector('tbody').innerHTML=IT.map(r=>'<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('');
+ const GL=[['Ötegezegen','Güneş dışındaki bir yıldızın (ya da serbest dolaşan) gezegeni.'],['Transit','Gezegenin yıldızın önünden geçerek ışığını biraz kesmesi.'],['İkincil tutulma','Gezegenin yıldızın arkasına girmesi; gezegenin kendi ışığı bir süre kaybolur.'],['Dikine hız','Yıldızın bakış doğrultumuzdaki hızı; Doppler kaymasından ölçülür.'],['K (yarı genlik)','Dikine hız eğrisinin tepeden tepeye yüksekliğinin yarısı.'],['M sin i','Dikine hızdan bulunan en küçük kütle; gerçek kütle eğime bağlıdır.'],['Etki parametresi b','Transit yolunun yıldız merkezinden uzaklığı, yıldız yarıçapı biriminde.'],['Kenar kararması','Yıldız diskinin kenarının ortasından daha sönük görünmesi.'],['Sıcak Jüpiter','Yıldızına birkaç günde bir dolanan dev gezegen.'],['Alt-Neptün','Dünya ile Neptün arası büyüklükte, kalın gaz zarflı gezegen; galakside en yaygın tür.'],['Yaşanabilir bölge','Kayalık bir gezegenin yüzeyinde sıvı su bulunabilecek uzaklık aralığı.'],['Periyodogram','Verideki periyodik sinyallerin hangi dönemlerde güçlü olduğunu gösteren grafik.'],['Yanlış alarm olasılığı','Görülen tepenin yalnızca gürültüden doğma olasılığı.'],['Kütleçekim kilidi','Gezegenin hep aynı yüzünü yıldızına dönmesi.']];
+ $('gloT').querySelector('tbody').innerHTML=GL.map(([a,b])=>'<tr><td><b>'+a+'</b></td><td>'+b+'</td></tr>').join('');
+ const HI=[['1952','Otto Struve, yakın dönen dev gezegenlerin dikine hız ve transitle bulunabileceğini önerir.'],['1992','Wolszczan ve Frail: PSR B1257+12 pulsarının çevresinde ilk ötegezegenler.'],['1995','Mayor ve Queloz: 51 Pegasi b, Güneş benzeri yıldızın ilk gezegeni.'],['1999','HD 209458 b’nin transiti görülür (Charbonneau; Henry).'],['2002','İlk ötegezegen atmosferi: HD 209458 b’de sodyum.'],['2004','Mikromercekle ilk gezegen (OGLE-2003-BLG-235).'],['2008','İlk doğrudan görüntüler: HR 8799’un gezegenleri, Fomalhaut b.'],['2009','Kepler uzay teleskobu fırlatılır.'],['2014','Kepler’in 715 gezegeni “çokluk yoluyla doğrulama” ile tek seferde onaylanır.'],['2016','Proxima Centauri b; Kepler’in 1284 gezegeni istatistiksel olarak doğrulanır.'],['2017','TRAPPIST-1’in yedi gezegeni.'],['2018','TESS fırlatılır; Kepler görevi biter.'],['2019','Mayor ve Queloz Nobel Fizik Ödülü’nün yarısını alır.'],['2022','Doğrulanmış gezegen sayısı 5000’i geçer; JWST ilk ötegezegen tayflarını verir.'],['2025','Doğrulanmış gezegen sayısı 6000’i geçer.']];
+ $('hist').innerHTML=HI.map(([y,t])=>'<li><b>'+y+'</b> '+t+'</li>').join('');
+ const MY=[['Ötegezegenleri teleskopla görüyoruz.','Bilinenlerin yüzde 98’inden fazlası yalnızca yıldızları üzerindeki etkisinden bulundu. Doğrudan görüntülenen yüz kadar gezegen de genç ve çok sıcak devlerdir; tek bir nokta olarak görünürler.'],['Transit gezegenleri özeldir, çoğu gezegen transit yapar.','Rastgele bir yörüngenin transit verme olasılığı R*/a kadardır: Dünya benzeri bir gezegen için yaklaşık %0,5. Her transit gezegenine karşılık yüzlerce benzeri yörüngesi uygun yönelmediği için görünmez.'],['Dikine hız gezegenin kütlesini verir.','Yalnızca M sin i verir; eğim bilinmiyorsa gerçek kütle daha büyük olabilir. Transit ya da astrometri eğimi verirse gerçek kütle bulunur.'],['Yaşanabilir bölgedeki gezegen yaşanabilirdir.','Bölge yalnızca uzaklığı söyler. Atmosferin varlığı, kütle, yıldızın parlamaları, kütleçekim kilidi, su miktarı bilinmeden yaşanabilirlik söylenemez. Venüs ve Mars da Güneş’in iyimser yaşanabilir bölgesinin kenarlarındadır.'],['Gezegen sayısındaki sıçramalar gezegen bolluğundan.','2014 ve 2016 sıçramaları, Kepler adaylarının istatistiksel yöntemlerle topluca doğrulanmasından gelir. Keşif sayıları evrenin değil araçların ve yöntemlerin tarihidir.'],['Güneş Sistemi tipik bir sistemdir.','Bilinen sistemlerin çoğunda Merkür’ün yörüngesinden içeride birden çok alt-Neptün var; Güneş Sistemi’nde böyle bir gezegen yok. Bu kısmen seçim etkisidir: uzak, küçük gezegenleri bulmak hâlâ çok zor.']];
+ $('myth').innerHTML=MY.map(([a,b])=>'<li><b>“'+a+'”</b> '+b+'</li>').join('');
+ const CA=[['TÜBİTAK Ulusal Gözlemevi (TUG)','Antalya Bakırlıtepe’de, 2500 m yükseklikte. 1 m çaplı T100 teleskobuyla bilinen gezegenlerin transitleri gözleniyor.'],['Odak dışı fotometri','Yıldızın görüntüsü bilerek bulanıklaştırılır; ışık birçok piksele yayılır, böylece uzun poz alınabilir ve piksel kusurları ortalanır. T100 ışık eğrilerinde 0,6–1,4 milikadir saçılma bildirildi (Baştürk ve ark. 2015).'],['Transit zamanlaması','Ankara Üniversitesi’ndeki ekip, yıllara yayılan transit zamanlarından yörünge küçülmesini ve görünmeyen komşu gezegenleri araştırıyor (ör. “Homogeneous Transit Timing Analyses of Ten Exoplanet Systems”, 2022).']];
+ $('cards').innerHTML=CA.map(([a,b])=>`<div><h4>${a}</h4><p>${b}</p></div>`).join('');}
+function tryBuild(){const T=[
+ ['“Güneş Sistemi” düzeninde aracı “Kepler” yap ve 2 yıl/s hızla 4 yıl gözle. Tespit tablosunda Jüpiter ile Dünya ne durumda?','Jüpiter bu süre içinde yalnızca bir kez transit yapar (12 yıllık yılı var), bu yüzden transitle “bulunmaz”: iki transit gerekir. Dünya her yıl bir transit yapar ve 4 yılda 4 transit birikir; 84 ppm’lik çukur 100 ppm gürültüde S/G ≈ 7’ye ancak ulaşır. Kepler’in Dünya ikizi bulamamasının nedeni tam olarak budur.'],
+ ['“51 Pegasi b” düzeninde ELODIE ile kaç gece sonra gezegen bulunuyor? Sonra aracı “HARPS” yap ve tekrarla.','ELODIE’nin 13 m/s gürültüsüyle K ≈ 56 m/s’lik sinyal yaklaşık 4–6 açık gecede S/G 7,1’i geçer. HARPS (1 m/s) ilk geceden geçer. 1995’te zor olan, bugün tek bir ölçümle görülüyor.'],
+ ['“TRAPPIST-1” düzeninde transit avı aracını “Yeni veri üret” ile 30 günlük, 500 ppm gürültülü veriyle çalıştır. Hangi gezegen önce çıkıyor? “Bulunanı çıkar, yeniden ara”ya birkaç kez bas.','En derin transitlere sahip olanlardan biri önce çıkar (b, c ya da g; derinlikleri %0,7–0,8). Bulunan transitler veriden çıkarıldıkça sıradaki gezegen belirginleşir. d ve h’nin transitleri yarı derinlikte olduğundan en son ve en zor çıkarlar. Gerçek keşif de böyle adım adım yapıldı.'],
+ ['Seçili gezegenin eğimini 90°’den yavaşça düşür. Transit hangi eğimde kayboluyor? “Transit olasılığı” ile karşılaştır.','Etki parametresi b = a cos i / R* değeri 1 + k’yı geçince transit biter. Dünya–Güneş için bu i ≈ 89,73°’dir: 90°’den yalnızca 0,27° sapma. Rastgele yönelimde bu dar açıya düşme olasılığı R*/a ≈ %0,47’dir.'],
+ ['“HD 80606 b” düzeninde dikine hız eğrisine bak. Sonra dışmerkezliği 0’a indir. K nasıl değişiyor?','e = 0,93’te eğri neredeyse düz bir çizgi üzerinde dik bir sıçramadır; K ≈ 470 m/s. Dışmerkezlik sıfırlanınca eğri sinüs olur ve K ≈ 175 m/s’ye düşer, çünkü K ∝ 1/√(1 − e²): 1/√(1 − 0,93²) ≈ 2,7. Periastron yakınında gezegen ve yıldız çok hızlı hareket eder.'],
+ ['Hesap makinesinde Güneş + Dünya, 1 AU, 10 pc seç. Hangi yöntem Dünya’yı bugünkü araçlarla görebilir?','Hiçbiri rahatça: K = 9 cm/s (ESPRESSO’nun en iyi hâlinin altında), transit 84 ppm (tek transitte Kepler sınırında), astrometri 0,3 µas (Gaia’dan yüz kat küçük), kontrast 10⁻¹⁰ (bugünkü koronagrafların çok ötesi). Dünya ikizi bulmak için yeni nesil araçlar gerekiyor.'],
+ ['Bilinen gezegenler aracında “Yarıçap – ışınım” görünümüne geç. 1,5–2 R⊕ arasında ve yıldızına yakın (S > 100) bölgede ne görüyorsun?','Noktalar o yarıçap aralığında seyrekleşir: yarıçap vadisi. Çok ışınım alan küçük gezegenler gaz zarflarını kaybetmiş, yalnızca kayalık çekirdekleri kalmış olabilir. Ham katalogda vadi hafiftir; dikkatle ölçülmüş yıldızlarla (Fulton ve ark. 2017) çok daha belirgin görünür.'],
+ ['“Türkiye’den transit: T100” düzeninde 1 gün/s hızla birkaç gün gözle. Neden bazı transitler hiç ölçülmüyor?','Ölçümler yalnızca gece ve gecelerin %70’inde alınıyor. 2,2 günlük dönem, transitlerin bir kısmını gündüze ya da bulutlu gecelere düşürüyor. Gerçek gözlemciler bu yüzden transit takvimi hazırlar ve aynı transiti farklı boylamlardaki teleskoplarla paylaşır.']];
+ $('tryBox').innerHTML=T.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');}
+// ================= DOĞRULAMA =================
+function vtable(rows){$('vbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]==='geçti'?'<span class="ok">geçti</span>':'<span class="bad">'+r[5]+'</span>'}</td></tr>`).join('');}
+$('runT').onclick=()=>{const b=$('runT');b.disabled=true;b.textContent='Çalışıyor…';setTimeout(()=>{const t0=performance.now();const R2=runTests(CATS);vtable(R2);b.disabled=false;b.textContent='Testleri tekrar çalıştır';$('vnote').textContent='Şimdi tarayıcında çalıştırıldı: '+R2.filter(r=>r[5]==='geçti').length+' / '+R2.length+' geçti, '+tr((performance.now()-t0)/1000,2)+' s.';},30);};
+// ================= İNDİRME VE PAYLAŞIM =================
+function csv(){let o='# Bilim Lab 60 · Ötegezegen keşfi · yıldız='+C.star.n+'; Teff='+C.star.T+' K; R='+tr(C.star.R,3)+' Rsun; M='+tr(C.star.M,3)+' Msun; d='+tr(C.star.d,2)+' pc; gozlem='+tr(t,2)+' gun\n';
+ o+='# gezegen;kutle_Mearth;yaricap_Rearth;donem_gun;a_AU;e;omega_deg;i_deg;transit_derinlik_ppm;K_m_s;transit_SG;RV_SG;astrometri_SG\n';C.pl.forEach((p,j)=>{const s=snrs(j);o+='# '+[p.n,tr(p.m,4),tr(p.R,4),tr(p.P,5),tr(SYS.planets[j].a/AU,5),tr(p.e,3),tr(p.w,1),tr(p.i,3),TR[j].transits?tr(TR[j].depth*1e6,1):'0',tr(s.K,4),tr(s.st,2),tr(s.sr,2),tr(s.sa,2)].join(';')+'\n';});
+ o+='\nzaman_gun;bagil_aki\n';const T=OBS.ph.t,Y=OBS.ph.y,st=Math.max(1,Math.ceil(T.length/20000));for(let i=0;i<T.length;i+=st)o+=tr(T[i],5)+';'+tr(Y[i],7)+'\n';
+ o+='\nzaman_gun;dikine_hiz_m_s;hata_m_s\n';for(let i=0;i<OBS.rv.t.length;i++)o+=tr(OBS.rv.t[i],5)+';'+tr(OBS.rv.v[i],4)+';'+tr(C.inst.rv,3)+'\n';
+ o+='\nzaman_gun;dx_uas;dy_uas\n';for(let i=0;i<OBS.as.t.length;i++)o+=tr(OBS.as.t[i],3)+';'+tr(OBS.as.x[i],3)+';'+tr(OBS.as.y[i],3)+'\n';return o.replace(/−/g,'-');}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('copyBtn').textContent='Kopyalandı';}catch(e){$('copyBtn').textContent='Kopyalanamadı';}setTimeout(()=>$('copyBtn').textContent='CSV’yi kopyala',1600);};
+window.claude?.use?.('downloads').then(d=>{if(!d)return;dl=d;for(const id of['csvBtn','pngBtn'])$(id).hidden=false;$('copyBtn').hidden=true;}).catch(()=>{});
+const save=async(name,data,btn)=>{try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined'){const o=btn.textContent;btn.textContent='Kaydedilemedi';setTimeout(()=>btn.textContent=o,1600);}}};
+$('csvBtn').onclick=()=>dl&&save('otegezegen-'+(C.pre||'kendi')+'.csv',csv(),$('csvBtn'));$('pngBtn').onclick=()=>{if(!dl)return;drawSys();$('cv').toBlob(b=>b&&save('otegezegen-'+(C.pre||'kendi')+'.png',b,$('pngBtn')),'image/png');};
+function fromObj(o){if(!o||typeof o!=='object')throw 0;const n=newC();const N=v=>typeof v==='number'&&isFinite(v);const cl=(v,a,b,d)=>N(v)?Math.max(a,Math.min(b,v)):d;
+ n.pre=PRE[o.pre]?o.pre:'';if(o.star&&typeof o.star==='object')n.star={n:String(o.star.n||'Kendi yıldızım').slice(0,40),T:cl(o.star.T,2400,10000,5772),R:cl(o.star.R,0.08,4,1),M:cl(o.star.M,0.07,3.2,1),d:cl(o.star.d,1,1000,10)};
+ n.pl=Array.isArray(o.pl)?o.pl.slice(0,10).filter(p=>p&&typeof p==='object').map(p=>mkP({n:String(p.n||'Gezegen').slice(0,40),m:cl(p.m,0.03,4000,1),R:cl(p.R,0.3,25,1),P:cl(p.P,0.2,1e5,365),e:cl(p.e,0,0.95,0),w:cl(p.w,-360,720,90),i:cl(p.i,0,90,90),ph:cl(p.ph,0,360,0),Ag:cl(p.Ag,0,1,0.3)})):[];
+ if(o.inst&&typeof o.inst==='object')n.inst={ph:cl(o.inst.ph,0,1e4,100),cad:cl(o.inst.cad,2,60,30),rv:cl(o.inst.rv,0.05,50,1),rvn:Math.round(cl(o.inst.rvn,0,4,1)),as:cl(o.inst.as,0,1000,0),asd:cl(o.inst.asd,1,100,25),ground:!!o.inst.ground};
+ if(INST[o.ik])n.ik=o.ik;if(SPN[o.spd])n.spd=o.spd;if(WIN.some(w=>w[0]===o.win))n.win=o.win;if(o.lay&&typeof o.lay==='object')for(const k in n.lay)if(k in o.lay)n.lay[k]=!!o.lay[k];n.sel=Math.round(cl(o.sel,0,9,0));if(n.sel>=n.pl.length)n.sel=0;n.seed=Math.round(cl(o.seed,1,1e6,1));return n;}
+function applyObj(o){C=fromObj(o);build();resetObs();syncCtl();press('pre',C.pre);redraw();}
+$('shCopy').onclick=async()=>{const code='BL60:'+JSON.stringify(C);$('shIn').value=code;try{await navigator.clipboard.writeText(code);$('shCopy').textContent='Kopyalandı';}catch(e){$('shCopy').textContent='Kutudan kopyala';}setTimeout(()=>$('shCopy').textContent='Kodu kopyala',1600);logE('Paylaşım kodu üretildi.');};
+$('shLoad').onclick=()=>{const s=$('shIn').value.trim();try{if(!s.startsWith('BL60:'))throw 0;const o=JSON.parse(s.slice(5));pushUndo();applyObj(o);logE('Paylaşım kodundan yüklendi.');}catch(e){$('shLoad').textContent='Kod geçersiz';setTimeout(()=>$('shLoad').textContent='Koddan yükle',1600);}};
+// ================= DÖNGÜ =================
+function redraw(full){drawSys();charts();readouts();starInfo();if(full!==false&&['tC','tD'].includes(TL.tab))drawTool();}
+$('play').onclick=()=>{run=!run;$('play').textContent=run?'Durdur':'Başlat';};
+$('reset').onclick=()=>{resetObs();logE('Zaman ve ölçümler sıfırlandı.');redraw();};
+$('undo').onclick=()=>{if(!UNDO.length)return;const s=JSON.parse(UNDO.pop());$('undo').disabled=!UNDO.length;applyObj(s);logE('Geri alındı.');};
+document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea,button'))return;if(e.key===' '){e.preventDefault();$('play').click();}else if(e.key==='z'||e.key==='Z'){$('undo').click();}});
+let fr=0,last=performance.now();
+function loop(now){fr++;const dt=Math.min(0.1,(now-last)/1000);last=now;if(run&&SYS){const t0=t;t+=SPN[C.spd]*dt;advance(t0,t);drawSys();if(fr%3===0){charts();readouts();}}requestAnimationFrame(loop);}
+const ro=new ResizeObserver(()=>{if(SYS){drawSys();charts();drawTool();}});for(const id of['mainW','araclar'])ro.observe($(id));
+function redrawAll(){colors();if(SYS){ctlLeg();redraw();drawTool();}}
+function ctlLeg(){$('mapLeg').innerHTML='<span><b style="background:rgba(95,208,143,.6)"></b>yaşanabilir bölge (koyu: dar, açık: iyimser sınırlar)</span><span><i style="background:'+col.acc+'"></i>model</span><span><b style="background:'+col.mute+'"></b>fotometri</span><span><b style="background:'+col.red+';border-radius:2px"></b>dikine hız</span><span><b style="background:'+col.mI+';border-radius:2px"></b>astrometri</span>';}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if(location.search.includes('pwtest'))window.__t={get C(){return C;},get SYS(){return SYS;},get OBS(){return OBS;},get DET(){return DET;},get t(){return t;},setT:v=>{t=v;},advance,loadPreset,redraw,toolTab,runBLS,runGLS,TL,snrs,csv,fromObj,applyObj,runTests:()=>runTests(CATS),setRun:v=>{run=v;},drawTool,addPlanet};
+function start(d){colors();chips('pre',Object.entries(PRE).map(([k,v])=>[k,v[0]]),'trappist',k=>loadPreset(k));chips('tabs',TABS,'tA',k=>toolTab(k));
+ refBuild();tryBuild();vtable(STATIC.rows);ctlBuild();toolCtl();hzTable();
+ let ok=false;if(d&&d.C){try{applyObj(d.C);ok=true;}catch(e){}}if(!ok)loadPreset('trappist',true);UNDO.length=0;$('undo').disabled=true;
+ toolTab('tA');logE('Laboratuvar açıldı: '+C.star.n+', '+C.pl.length+' gezegen. “Başlat”a bas.');requestAnimationFrame(loop);}
+hot?.snapshot?.(()=>({C:JSON.parse(JSON.stringify(C))}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
