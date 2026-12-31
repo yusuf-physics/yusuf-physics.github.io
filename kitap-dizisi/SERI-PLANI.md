@@ -28,6 +28,10 @@ kitap kendi tablosunda 🔄 olarak işaretlidir; bir derinleştirme bitince o ha
 | 2 | M2 Analiz I | 257 s. | 36 KB / 69 / 15; 0/15 | ✅ 23 Aralık: 2. sürüm 435 s.; 76 KB / 179 / 66; 15/15 çıtayı geçiyor |
 | 3 | F1 Mekanik | 210 s. | 31 KB / 39 / 12; 0/15 | ✅ 29 Aralık: 2. sürüm 369 s.; 68 KB / 121 / 58; 15/15 çıtayı geçiyor |
 | 4 | F2 Elektrik ve Manyetizma | 338 s. | 48 KB / 98 / 51; 3/19 | ✅ 31 Aralık: 2. sürüm 447 s.; 67 KB / 146 / 82; 19/19 çıtayı geçiyor |
+| 5 | F3 Titreşimler, Dalgalar ve Optik | 388 s. | 70 KB / 111 / 47; 15/16 | 🔄 31 Aralık: küçük eksikler (b03 kanıt; b06, b07 sayfa; 16 bölümün doğrulanması) |
+| 6 | M1 Mantık, Kümeler ve Kanıt | 409 s. | 69 KB / 136 / 42; 13/17 | 🔄 31 Aralık: küçük eksikler (b08, b10, b12, b13; 17 bölümün doğrulanması) |
+
+**31 Aralık 2026:** Kullanıcının isteğiyle 5 ve 6 bitince bu tablo kapanır; bundan sonra her gün bir yeni kitap, ilk yazımda çıtayı sağlayarak yazılır (sıra: M5 → F5 → M6 → F6 …).
 
 ## Fizik dizisi (ders sırasıyla)
 

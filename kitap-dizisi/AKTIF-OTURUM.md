@@ -5,3 +5,5 @@ Bir oturum, burada başka bir oturuma ait geçerli bir satır görürse o kitaba
 
 | Hat | Kitap | Üstlenen oturum | Başlangıç (UTC) |
 |---|---|---|---|
+| Fizik | F3 (küçük eksikler, doğrulama) | https://claude.ai/code/session_01MqEZBznj2Zw4GPUKK3ahSE | 2026-12-31 10:50 |
+| Matematik | M1 (küçük eksikler, doğrulama) | https://claude.ai/code/session_01MqEZBznj2Zw4GPUKK3ahSE | 2026-12-31 10:50 |

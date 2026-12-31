@@ -45,6 +45,14 @@ hatlar kitap kitap değişir ve derinleştirmeler kendi hatlarında yeni kitapla
 sürüyor) → M3 (yeni) → F1 düzeltmesi → M4 → F2 düzeltmesi → M5 → F5 → M6 → F6 … Token tasarrufu: bir yazar alt ajanına **tek bölüm**
 verilir (iki bölüm verilince bağlam şişip çok token harcıyor), hedef çıtanın hemen üstüdür (≈60–70 KB, test derlemesinde 18–20 s.;
 şişirme yok), bölüm başına web araması 6–8 ile sınırlıdır; kalite çıtası ve doğrulama kuralı aynen geçerlidir.
+**31 Aralık 2026 güncellemesi — ZENGİNLEŞTİRME BİTTİ, HER GÜN BİR YENİ KİTAP (geçerli olan budur):** F2'nin 2. sürümü yayımlanınca
+kullanıcı şunu yazdı: "O halde bu eksikleri de bitir ve zenginleştirme işlemine son ver. Bundan sonra her yeni çıkan eser zaten
+zenginleştirilmiş şekilde yazılsın. Her gün 1 kitap yaz ve böyle devam et." Bu yüzden:
+- F3 ve M1'deki küçük eksikler (SERI-PLANI ``Yeniden ele alınacaklar'' 5 ve 6) kapatılınca derinleştirme aşaması **kapanır**; yeni
+  derinleştirme planlanmaz. Yukarıdaki yeniden ele alma sıraları tarihsel kayıttır.
+- Her çalışma **tek yeni kitap** yazar; kitap 22 Aralık çıtasını (olc.py + 18 sayfa + doğrulama) **ilk yazımda** sağlar.
+- Sıra: M5 → F5 → M6 → F6 → M7 → F7 … (hatlar kitap kitap değişir, atlama yok). 🔄 kitap varsa önce o bitirilir.
+- Token kuralları (aynı anda tek yazar ajanı, ajana tek bölüm, hedef çıtanın hemen üstü) aynen geçerlidir.
 **Paralel yazar (alt ajan) yığını açma:** bölümleri sırayla yaz, aynı anda en çok bir yazar alt ajanı (ya da hiç). Her bölümden sonra commit ve push.
 
 ## Her çalışmada
