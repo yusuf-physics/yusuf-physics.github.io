@@ -68,3 +68,5 @@ Bütün kitap: **447 sayfa** (ilk sürüm 338); hata, tanımsız gönderim, 10 p
   b18-dalgalar.tex                    60.8 KB  kanıt 15  örnek  9  şekil  4  alıştırma 15  kutu  6  tamam
   b19-gorelilik-koprusu.tex           63.8 KB  kanıt 12  örnek  7  şekil  4  alıştırma 14  kutu  7  tamam
 ```
+
+**31 Aralık 2026: 2. sürüm yayımlandı (447 s.).** Adres: https://yusuf-physics.github.io/posts/fizik-2-elektrik-ve-manyetizma/ (PDF, TR/EN yazılar ve dizi sayfası güncellendi; GitHub Actions başarılı, sayfa ve PDF açılıyor). Sıradaki: M5 Diferansiyel Denklemler (yeni kitap).
