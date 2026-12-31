@@ -20,6 +20,7 @@ Bütün kitap: `kitap.tex`'in başındaki komut (kum havuzu yüzünden kitap-diz
 
 | Bölüm | KB | örnek | şekil | kanıt | alıştırma | kutu | test s. | doğrulama | durum |
 |---|---|---|---|---|---|---|---|---|---|
+| b01-degisimin-dili | 84,3 | 9 | 3 | 9 | 17 | 5 | 23 | 12 | ✅ 1 Ocak (Newton anagramı 24 Ekim 1676, Leibniz–Huygens 1691, Scala graduum caloris 1701, Malthus 1798, Verhulst 1838/1845, Pearl–Reed 1920, Libby 1949 ve 5568/5730, Torricelli 1643; ayrılabilir BDP teoremi, özerk denklemler ve kararlılık, lojistik, Torricelli kabında geçmişin belirsizliği) |
 
 ## Kalan iş
-b01–b15, önsöz, ekler, bütün kitabın derlenmesi ve denetimi, yayım.
+b02–b15, önsöz, ekler, bütün kitabın derlenmesi ve denetimi, yayım.
