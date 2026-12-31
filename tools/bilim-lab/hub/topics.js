@@ -167,5 +167,13 @@ const T=[
 [166, "Fizik", "Rezonans: salıncak, kırılan kadeh ve Tacoma köprüsü", null],
 [167, "Matematik", "Penrose döşemeleri ve yarı kristaller: hiç tekrarlamayan desen", null],
 [168, "Kimya", "Gazların çözünürlüğü: gazoz neden köpürür, dalgıç neden vurgun yer?", null],
-[169, "Coğrafya", "Deniz buzu ve buzdağları: tuzlu su nasıl donar?", null]
+[169, "Coğrafya", "Deniz buzu ve buzdağları: tuzlu su nasıl donar?", null],
+[170, "Fizik", "Kara cisim ışıması: demir neden önce kızarır, sonra beyazlaşır?", null],
+[171, "Matematik", "Müziğin matematiği: harmonikler, akort sistemleri ve Pisagor koması", null],
+[172, "Jeoloji", "Kuzey Anadolu Fayı: depremler neden batıya doğru göç etti?", null],
+[173, "Atmosfer bilimi", "Çöl tozunun yolculuğu: Sahra tozu Türkiye’ye nasıl gelir?", null],
+[174, "Fizik", "Uçuşun fiziği: kanat havayı nasıl taşır?", null],
+[175, "Matematik", "Benford yasası: sayıların çoğu neden 1 ile başlar?", null],
+[176, "Doğa ve iklim", "Ağaç halkaları: geçmişin iklim arşivi", null],
+[177, "Astronomi", "Gece neden karanlık? Olbers paradoksu ve ışık kirliliği", null]
 ];

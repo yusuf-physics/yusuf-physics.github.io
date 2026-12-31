@@ -105,3 +105,5 @@ Kullanıcı başka bir sayfanın öne alınmasını isterse sıra ona göre değ
 ## Kullanıcı geri bildirimleri
 
 (Kullanıcının "şurası iyi, burası eksik" yorumları buraya tarihle yazılır ve sonraki işlerde uygulanır.)
+
+- **31 Aralık 2026:** Kullanıcı yayımlanan simülasyonları inceledi: “ellerine sağlık, çok beğendim, böyle devam”. 30 ve 31 Aralık önerilerinin sekizi de onaylandı (170–177). Mevcut ölçüt ve ayrıntı düzeyi (çok araçlı laboratuvar, gerçek veri, kesin hesapla doğrulama, başvuru bölümü) aynen sürdürülür.
