@@ -175,5 +175,9 @@ const T=[
 [174, "Fizik", "Uçuşun fiziği: kanat havayı nasıl taşır?", null],
 [175, "Matematik", "Benford yasası: sayıların çoğu neden 1 ile başlar?", null],
 [176, "Doğa ve iklim", "Ağaç halkaları: geçmişin iklim arşivi", null],
-[177, "Astronomi", "Gece neden karanlık? Olbers paradoksu ve ışık kirliliği", null]
+[177, "Astronomi", "Gece neden karanlık? Olbers paradoksu ve ışık kirliliği", null],
+[178, "Fizik", "Isı makineleri: buhar makinesinden buzdolabına", null],
+[179, "Kimya", "Faz diyagramları: su dağda neden daha erken kaynar?", null],
+[180, "Meteoroloji", "Föhn rüzgârı: dağın iki yakası neden bu kadar farklı?", null],
+[181, "Matematik", "Kriptografi: Sezar şifresinden RSA’ya", null]
 ];
