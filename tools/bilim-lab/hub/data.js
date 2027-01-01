@@ -60,6 +60,7 @@ const D={
 ,59:{tarih:'31 Aralık 2026',baslik:'Ising modeli',ozet:'256 × 256 spinlik mıknatısı ısıt ve soğut: Metropolis, ısı banyosu, Wolff ve Kawasaki; ölçümler Onsager’ın kesin çözümüne düşer. Kritik nokta, kaba taneleşme, çekirdeklenme, histerezis, Binder kesişimi, kritik yavaşlama, Hopfield hafızası, 4 × 4 tam sayım. 17 test.'}
 ,60:{tarih:'1 Ocak 2027',baslik:'Ötegezegen keşfi',ozet:'Kendi gezegen sistemini kur, Kepler, TESS, HARPS ya da T100 ile gözle: transit, dikine hız ve astrometri canlı birikir, S/G 7,1’i geçince gezegen bulunur. TRAPPIST-1, 51 Peg b, HD 80606 b; BLS ve Lomb–Scargle, 6429 gerçek gezegen, yaşanabilir bölge. 17 test.'}
 ,61:{tarih:'1 Ocak 2027',baslik:'Özel görelilik',ozet:'Minkowski çizgesi, Lorentz dönüşümü, ikiz ve garaj paradoksları, müonlar, GPS saatleri ve göreli gökyüzü'}
+,62:{tarih:'2 Ocak 2027',baslik:'Bağışıklık sistemi',ozet:'Dokuda bakteri ve virüse karşı nötrofil, makrofaj, interferon, NK ve T hücreleri; antibiyotik direnci, aşı takvimi ve antikorlar, sürü bağışıklığı, afinite olgunlaşması'}
 };
 const PREV=[
 ["Atom ve Molekül Orbital Simülatörü","Kuantum · orbitaller","https://claude.ai/artifact/8PhqyS1AKUjDywBJsjnPmE"],

@@ -94,6 +94,7 @@ category: "Uygulama"
 | 59 | Fizik | [Ising modeli](/posts/bilim-lab-59-ising-modeli/) |
 | 60 | Astronomi | [Ötegezegen keşfi](/posts/bilim-lab-60-otegezegen-kesfi/) |
 | 61 | Fizik | [Özel görelilik](/posts/bilim-lab-61-ozel-gorelilik/) |
+| 62 | Biyoloji | [Bağışıklık sistemi](/posts/bilim-lab-62-bagisiklik-sistemi/) |
 
 ### Bilim Lab'den önce
 
