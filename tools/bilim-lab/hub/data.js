@@ -61,6 +61,7 @@ const D={
 ,60:{tarih:'1 Ocak 2027',baslik:'Ötegezegen keşfi',ozet:'Kendi gezegen sistemini kur, Kepler, TESS, HARPS ya da T100 ile gözle: transit, dikine hız ve astrometri canlı birikir, S/G 7,1’i geçince gezegen bulunur. TRAPPIST-1, 51 Peg b, HD 80606 b; BLS ve Lomb–Scargle, 6429 gerçek gezegen, yaşanabilir bölge. 17 test.'}
 ,61:{tarih:'1 Ocak 2027',baslik:'Özel görelilik',ozet:'Minkowski çizgesi, Lorentz dönüşümü, ikiz ve garaj paradoksları, müonlar, GPS saatleri ve göreli gökyüzü'}
 ,62:{tarih:'2 Ocak 2027',baslik:'Bağışıklık sistemi',ozet:'Dokuda bakteri ve virüse karşı nötrofil, makrofaj, interferon, NK ve T hücreleri; antibiyotik direnci, aşı takvimi ve antikorlar, sürü bağışıklığı, afinite olgunlaşması'}
+,63:{tarih:'2 Ocak 2027',baslik:'Oyun teorisi',ozet:'Mahkûm ikilemi tahtası, Nowak–May kaleydoskobu, Axelrod turnuvası, Nash dengesi çözücü, replikatör dinamiği, Press–Dyson şantajı ve Moran süreci'}
 };
 const PREV=[
 ["Atom ve Molekül Orbital Simülatörü","Kuantum · orbitaller","https://claude.ai/artifact/8PhqyS1AKUjDywBJsjnPmE"],

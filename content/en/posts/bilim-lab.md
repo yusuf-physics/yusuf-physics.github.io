@@ -95,6 +95,7 @@ category: "App"
 | 60 | Astronomy | [Exoplanet discovery](/en/posts/bilim-lab-60-otegezegen-kesfi/) |
 | 61 | Physics | [Special relativity](/en/posts/bilim-lab-61-ozel-gorelilik/) |
 | 62 | Biology | [Immune system](/en/posts/bilim-lab-62-bagisiklik-sistemi/) |
+| 63 | Mathematics | [Game theory](/en/posts/bilim-lab-63-oyun-teorisi/) |
 
 ### Before Bilim Lab
 

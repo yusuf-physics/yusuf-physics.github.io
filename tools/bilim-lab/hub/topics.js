@@ -61,7 +61,7 @@ const T=[
 [60, "Astronomi", "Ötegezegen keşfi", "https://claude.ai/artifact/CBuj4F5Xo19h52BWd7dZF5"],
 [61, "Fizik", "Özel görelilik", "https://claude.ai/artifact/7uNJyE277xf93XWYbqZe7S"],
 [62, "Biyoloji", "Bağışıklık sistemi", "https://claude.ai/artifact/Hyrp4hT4LckX6LeadfGa49"],
-[63, "Matematik", "Oyun teorisi", null],
+[63, "Matematik", "Oyun teorisi", "https://claude.ai/artifact/6nVnaZXwPaeTDeyPuF5L8r"],
 [64, "Fizik", "Feynman diyagramı çizici", null],
 [65, "Ekonomi", "Arz-talep ve piyasa", null],
 [66, "Fizik", "CMB güç spektrumu", null],

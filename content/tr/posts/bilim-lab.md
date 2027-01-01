@@ -95,6 +95,7 @@ category: "Uygulama"
 | 60 | Astronomi | [Ötegezegen keşfi](/posts/bilim-lab-60-otegezegen-kesfi/) |
 | 61 | Fizik | [Özel görelilik](/posts/bilim-lab-61-ozel-gorelilik/) |
 | 62 | Biyoloji | [Bağışıklık sistemi](/posts/bilim-lab-62-bagisiklik-sistemi/) |
+| 63 | Matematik | [Oyun teorisi](/posts/bilim-lab-63-oyun-teorisi/) |
 
 ### Bilim Lab'den önce
 
