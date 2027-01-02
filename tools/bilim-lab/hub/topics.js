@@ -179,5 +179,9 @@ const T=[
 [178, "Fizik", "Isı makineleri: buhar makinesinden buzdolabına", null],
 [179, "Kimya", "Faz diyagramları: su dağda neden daha erken kaynar?", null],
 [180, "Meteoroloji", "Föhn rüzgârı: dağın iki yakası neden bu kadar farklı?", null],
-[181, "Matematik", "Kriptografi: Sezar şifresinden RSA’ya", null]
+[181, "Matematik", "Kriptografi: Sezar şifresinden RSA’ya", null],
+[182, "Astronomi", "Kozmik uzaklık merdiveni: yıldızların uzaklığı nasıl ölçülür?", null],
+[183, "Fizik", "Üç cisim problemi: sekiz figürü ve fırlatılan yıldızlar", null],
+[184, "Optik", "Yıldızlar neden göz kırpar? Atmosfer türbülansı ve uyarlamalı optik", null],
+[185, "Astronomi", "Sarmal galaksiler: kollar neden sarılıp kaybolmaz?", null]
 ];
